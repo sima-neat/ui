@@ -1,0 +1,12 @@
+<neat-tabs label="Reply" [(value)]="tab" keepViews>
+  <neat-tab label="Speed" value="speed">
+    <ng-template>
+      <neat-gauge label="Reply speed" [value]="speed()" [max]="60" unit="tokens/s" />
+    </ng-template>
+  </neat-tab>
+  <neat-tab label="Notes" value="notes">
+    <ng-template>
+      <p class="showcase-muted">The gauge on the first tab keeps running while this one is open.</p>
+    </ng-template>
+  </neat-tab>
+</neat-tabs>

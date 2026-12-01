@@ -146,6 +146,26 @@ class ChangingTabsHost {
   readonly value = signal<string | undefined>('a');
 }
 
+@Component({
+  imports: [NeatTabs, NeatTab, TestPanel],
+  providers: [PanelLog],
+  template: `
+    <neat-tabs label="Kept" [(value)]="tab" [keepViews]="keep()">
+      <neat-tab label="A" value="a"
+        ><ng-template><neat-test-panel name="a" /></ng-template
+      ></neat-tab>
+      <neat-tab label="B" value="b"
+        ><ng-template><neat-test-panel name="b" /></ng-template
+      ></neat-tab>
+    </neat-tabs>
+  `,
+})
+class KeepTabsHost {
+  readonly tab = signal('a');
+  readonly keep = signal(true);
+  readonly log = inject(PanelLog);
+}
+
 async function render(setup: (host: TabsHost) => void = () => undefined) {
   const fixture = TestBed.createComponent(TabsHost);
   setup(fixture.componentInstance);
@@ -224,6 +244,58 @@ describe('NeatTabs', () => {
     expect([...host.log.alive]).toEqual(['general']);
     expect(shown()).toHaveLength(1);
     expect(shown()[0].textContent?.trim()).toBe('general panel');
+  });
+
+  describe('keepViews', () => {
+    async function keep(keepViews: boolean) {
+      const fixture = TestBed.createComponent(KeepTabsHost);
+      fixture.componentInstance.keep.set(keepViews);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const panels = () => Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+      const open = async (value: string) => {
+        fixture.componentInstance.tab.set(value);
+        await fixture.whenStable();
+      };
+      return { host: fixture.componentInstance, panels, open };
+    }
+
+    it('keeps a visited tab’s view alive while another is open', async () => {
+      const { host, open } = await keep(true);
+      const constructed: string[] = [];
+      const added = host.log.alive.add.bind(host.log.alive);
+      host.log.alive.add = (name) => (constructed.push(name), added(name));
+
+      await open('b');
+      await open('a');
+
+      expect([...host.log.alive].sort()).toEqual(['a', 'b']);
+      expect(constructed).toEqual(['b']);
+    });
+
+    it('renders a tab’s view only once it has been open', async () => {
+      const { host, panels } = await keep(true);
+
+      expect(panels().map((panel) => panel.textContent?.trim())).toEqual(['a panel', '']);
+      expect([...host.log.alive]).toEqual(['a']);
+    });
+
+    it('without keepViews a closed tab’s panel is empty', async () => {
+      const { panels, open } = await keep(false);
+
+      await open('b');
+
+      expect(panels().map((panel) => panel.textContent?.trim())).toEqual(['', 'b panel']);
+    });
+
+    it('a kept view’s panel stays hidden', async () => {
+      const { panels, open } = await keep(true);
+
+      await open('b');
+
+      expect(panels().map((panel) => panel.hidden)).toEqual([true, false]);
+      expect(panels()[0].textContent?.trim()).toBe('a panel');
+    });
   });
 
   it('a click opens a tab and writes back through [(value)]', async () => {

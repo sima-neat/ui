@@ -9,6 +9,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   model,
   TemplateRef,
   viewChild,
@@ -74,7 +75,8 @@ const TRIGGER_CLASSES = hlm(
  * </neat-tab>
  * ```
  *
- * The panel's content is created only while the tab is open, and destroyed when another one opens.
+ * The panel's content is created only while the tab is open, and destroyed when another one opens,
+ * unless the `neat-tabs` has `keepViews`.
  */
 @Component({
   selector: 'neat-tab',
@@ -137,7 +139,8 @@ let nextTabsId = 0;
  * Home and End jump to the ends. The open tab is the only tab stop.
  *
  * Every tab has a panel element, so each tab's `aria-controls` names one that exists. Only the open
- * tab's panel holds its content: the others are empty and `hidden`.
+ * tab's panel holds its content: the others are empty and `hidden`. With `keepViews`, a tab that has
+ * been open keeps its content in its `hidden` panel.
  *
  * A panel taller than the space it has is for the surrounding page or pane to scroll, which keeps
  * one scroll context. The tab list is the one part that scrolls itself. Tabs that do not fit their
@@ -172,7 +175,7 @@ let nextTabsId = 0;
     }
     @for (tab of tabs(); track tab.value(); let index = $index) {
       <div [brnTabsContent]="key(index)" [class]="contentClasses">
-        @if (index === openIndex()) {
+        @if (index === openIndex() || (keepViews() && opened().has(index))) {
           <ng-container [ngTemplateOutlet]="tab.content()" />
         }
       </div>
@@ -202,11 +205,29 @@ export class NeatTabs {
    * the old set. A new list is a new key manager. A label or `disabled` change keeps the list.
    */
   protected readonly tabSet = computed(() => JSON.stringify(this.tabs().map((tab) => tab.value())));
+  /**
+   * Keeps a tab's view once the tab has been open: it stays rendered, in its `hidden` panel, while
+   * another tab is open, and shows again as it was. Use it for tabs that one switches back and
+   * forth and whose parts hold state or motion, such as gauges or charts, which would otherwise
+   * start over on every visit. A tab not yet opened has no view, and a change of the tab set
+   * forgets which were opened. The views of kept tabs keep running while hidden, so leave it off
+   * for a view that is costly to keep.
+   */
+  readonly keepViews = input(false, { transform: booleanAttribute });
+
   /** The place of the tab shown open: the one `value` names, else the first enabled one; -1 for none. */
   protected readonly openIndex = computed(() => {
     const tabs = this.tabs();
     const named = tabs.findIndex((tab) => tab.value() === this.value());
     return named >= 0 ? named : tabs.findIndex((tab) => !tab.disabled());
+  });
+  /** The places of the tabs that have been open since the tab set last changed. */
+  protected readonly opened = linkedSignal<{ set: string; open: number }, ReadonlySet<number>>({
+    source: () => ({ set: this.tabSet(), open: this.openIndex() }),
+    computation: (now, previous) =>
+      new Set(
+        previous && previous.source.set === now.set ? [...previous.value, now.open] : [now.open],
+      ),
   });
   /** The strip is drawn once per tab set, like the list in it. */
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');

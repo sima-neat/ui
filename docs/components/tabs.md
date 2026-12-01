@@ -79,6 +79,65 @@ export class ChannelSettings {
 
 </details>
 
+### Kept views
+
+Two tabs with `keepViews`: a tab that has been open keeps its view, so the gauge on the first does not start over when you come back to it. Without it, the gauge is made anew on every visit and rises from zero again.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/tabs/kept-views.dark.webp">
+<img src="../images/tabs/kept-views.light.webp" alt="Tabs: Kept views" width="908">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`2-kept-views.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { NeatGauge } from '@sima/neat-ui/gauge';
+import { NeatTab, NeatTabs } from '@sima/neat-ui/tabs';
+
+/** The readings the gauge takes in turn, in tokens per second. */
+export const READINGS = [22, 41, 35, 52, 28] as const;
+
+@Component({
+  selector: 'app-kept-views',
+  imports: [NeatGauge, NeatTab, NeatTabs],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './2-kept-views.example.html',
+})
+export class KeptViews {
+  protected readonly tab = signal('speed');
+  protected readonly speed = signal<number>(READINGS[0]);
+
+  constructor() {
+    let step = 0;
+    const timer = setInterval(() => this.speed.set(READINGS[++step % READINGS.length]), 1000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+}
+```
+
+`2-kept-views.example.html`
+
+```html
+<neat-tabs label="Reply" [(value)]="tab" keepViews>
+  <neat-tab label="Speed" value="speed">
+    <ng-template>
+      <neat-gauge label="Reply speed" [value]="speed()" [max]="60" unit="tokens/s" />
+    </ng-template>
+  </neat-tab>
+  <neat-tab label="Notes" value="notes">
+    <ng-template>
+      <p class="showcase-muted">The gauge on the first tab keeps running while this one is open.</p>
+    </ng-template>
+  </neat-tab>
+</neat-tabs>
+```
+
+</details>
+
 ## API
 
 ### `NeatTabs`
@@ -91,7 +150,7 @@ The open tab is underlined. The tab list is named by `label`. When `value` names
 
 The arrow keys move to the next or previous tab and open it, skipping disabled tabs and wrapping. Home and End jump to the ends. The open tab is the only tab stop.
 
-Every tab has a panel element, so each tab's `aria-controls` names one that exists. Only the open tab's panel holds its content: the others are empty and `hidden`.
+Every tab has a panel element, so each tab's `aria-controls` names one that exists. Only the open tab's panel holds its content: the others are empty and `hidden`. With `keepViews`, a tab that has been open keeps its content in its `hidden` panel.
 
 A panel taller than the space it has is for the surrounding page or pane to scroll, which keeps one scroll context. The tab list is the one part that scrolls itself. Tabs that do not fit their container's width, such as an aside's, scroll sideways and never wrap. The open tab is brought into view when it changes.
 
@@ -102,6 +161,10 @@ Two tab sets with the same values do not share element ids. A value with spaces 
 - **`label`** `string`, required
 
   The tab list's accessible name.
+
+- **`keepViews`** `boolean`, default `false`, transform `booleanAttribute`
+
+  Keeps a tab's view once the tab has been open: it stays rendered, in its `hidden` panel, while another tab is open, and shows again as it was. Use it for tabs that one switches back and forth and whose parts hold state or motion, such as gauges or charts, which would otherwise start over on every visit. A tab not yet opened has no view, and a change of the tab set forgets which were opened. The views of kept tabs keep running while hidden, so leave it off for a view that is costly to keep.
 
 **Models (two-way)**
 
@@ -121,7 +184,7 @@ One tab of a `neat-tabs`, its panel in an `<ng-template>`.
 </neat-tab>
 ```
 
-The panel's content is created only while the tab is open, and destroyed when another one opens.
+The panel's content is created only while the tab is open, and destroyed when another one opens, unless the `neat-tabs` has `keepViews`.
 
 **Inputs**
 

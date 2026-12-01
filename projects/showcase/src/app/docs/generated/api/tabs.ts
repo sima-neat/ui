@@ -45,7 +45,23 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "The panel's content is created only while the tab is open, and destroyed when another one opens."
+              "text": "The panel's content is created only while the tab is open, and destroyed when another one opens, unless the "
+            },
+            {
+              "kind": "code",
+              "text": "neat-tabs"
+            },
+            {
+              "kind": "text",
+              "text": " has "
+            },
+            {
+              "kind": "code",
+              "text": "keepViews"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }
@@ -218,7 +234,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "."
+              "text": ". With "
+            },
+            {
+              "kind": "code",
+              "text": "keepViews"
+            },
+            {
+              "kind": "text",
+              "text": ", a tab that has been open keeps its content in its "
+            },
+            {
+              "kind": "code",
+              "text": "hidden"
+            },
+            {
+              "kind": "text",
+              "text": " panel."
             }
           ]
         },
@@ -261,6 +293,31 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The tab list's accessible name."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "keepViews",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Keeps a tab's view once the tab has been open: it stays rendered, in its "
+                },
+                {
+                  "kind": "code",
+                  "text": "hidden"
+                },
+                {
+                  "kind": "text",
+                  "text": " panel, while another tab is open, and shows again as it was. Use it for tabs that one switches back and forth and whose parts hold state or motion, such as gauges or charts, which would otherwise start over on every visit. A tab not yet opened has no view, and a change of the tab set forgets which were opened. The views of kept tabs keep running while hidden, so leave it off for a view that is costly to keep."
                 }
               ]
             }

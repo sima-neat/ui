@@ -5620,6 +5620,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "keepViews",
+    "part": "NeatTabs",
+    "text": "Keeps a tab's view once the tab has been open: it stays rendered, in its hidden panel, while another tab is open, and shows again as it was."
+  },
+  {
+    "kind": "member",
     "name": "value",
     "part": "NeatTabs",
     "text": "The open tab's value."
@@ -7318,17 +7324,17 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "motion",
     "id": "eased-signal",
     "text": "A progress bar whose value is neatEased of a signal."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Curves",
     "topic": "motion",
     "id": "curves",
     "text": "One bar per curve of the catalog, each fed neatEased of the same share with its own easing."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Time to first",
@@ -7734,6 +7740,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "tabs",
     "id": "channel-settings",
     "text": "Three tabs, the third disabled: the arrow keys wrap between the first two and skip it."
+  },
+  {
+    "kind": "example",
+    "name": "Kept views",
+    "topic": "tabs",
+    "id": "kept-views",
+    "text": "Two tabs with keepViews: a tab that has been open keeps its view, so the gauge on the first does not start over when you come back to it."
   },
   {
     "kind": "example",
