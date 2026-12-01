@@ -11,18 +11,18 @@ import { A65, EV74, HW, MLA } from './badges';
 
 /*
  * The reference sheet's messaging pipeline (a design drawing kept outside the repo):
- * laptop, cable, board, placed after the sheet with room for the kit's type and edge labels. The
+ * host, cable, board, placed after the sheet with room for the kit's type and edge labels. The
  * diagram fits each level to its box, so where a level starts does not matter.
  */
 
 const PIPELINE_NODES: readonly NeatDiagramNode[] = [
-  { id: 'laptop', role: 'group', label: 'Laptop', x: 0, y: 0, w: 170, h: 360 },
+  { id: 'host', role: 'group', label: 'Host', x: 0, y: 0, w: 170, h: 360 },
   {
     id: 'camera',
     role: 'block',
     label: 'Camera',
     detail: 'USB',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 56,
     w: 130,
@@ -34,7 +34,7 @@ const PIPELINE_NODES: readonly NeatDiagramNode[] = [
     label: 'Gateway',
     inSide: 'right',
     outSide: 'bottom',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 190,
     w: 130,
@@ -45,7 +45,7 @@ const PIPELINE_NODES: readonly NeatDiagramNode[] = [
     role: 'block',
     label: 'Browser',
     inSide: 'top',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 290,
     w: 130,

@@ -14,7 +14,7 @@ A hand-placed diagram in the kit's look:
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
-<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="864">
+<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="872">
 </picture>
 
 ```ts
@@ -37,7 +37,7 @@ The top bar's Fit calls [`NeatDiagramView.fit`](../components/diagram.md#neatdia
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/messaging-pipeline.dark.webp">
-<img src="../images/diagram/messaging-pipeline.light.webp" alt="Diagram: Messaging pipeline" width="776">
+<img src="../images/diagram/messaging-pipeline.light.webp" alt="Diagram: Messaging pipeline" width="780">
 </picture>
 
 <details>
@@ -119,18 +119,18 @@ import { A65, EV74, HW, MLA } from './badges';
 
 /*
  * The reference sheet's messaging pipeline (a design drawing kept outside the repo):
- * laptop, cable, board, placed after the sheet with room for the kit's type and edge labels. The
+ * host, cable, board, placed after the sheet with room for the kit's type and edge labels. The
  * diagram fits each level to its box, so where a level starts does not matter.
  */
 
 const PIPELINE_NODES: readonly NeatDiagramNode[] = [
-  { id: 'laptop', role: 'group', label: 'Laptop', x: 0, y: 0, w: 170, h: 360 },
+  { id: 'host', role: 'group', label: 'Host', x: 0, y: 0, w: 170, h: 360 },
   {
     id: 'camera',
     role: 'block',
     label: 'Camera',
     detail: 'USB',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 56,
     w: 130,
@@ -142,7 +142,7 @@ const PIPELINE_NODES: readonly NeatDiagramNode[] = [
     label: 'Gateway',
     inSide: 'right',
     outSide: 'bottom',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 190,
     w: 130,
@@ -155,7 +155,7 @@ const PIPELINE_NODES: readonly NeatDiagramNode[] = [
     // Its stats stopped: the whole card is grayed out, and the block template says why.
     stale: true,
     inSide: 'top',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 290,
     w: 130,
@@ -1083,7 +1083,7 @@ The card clips the drawing to its rounded corners. The top bar's Fit still fits 
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
-<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="864">
+<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="872">
 </picture>
 
 <details>
@@ -1138,18 +1138,18 @@ import { A65, EV74, HW, MLA } from './badges';
 
 /*
  * The reference sheet's messaging pipeline (a design drawing kept outside the repo):
- * laptop, cable, board, placed after the sheet with room for the kit's type and edge labels. The
+ * host, cable, board, placed after the sheet with room for the kit's type and edge labels. The
  * diagram fits each level to its box, so where a level starts does not matter.
  */
 
 const PIPELINE_NODES: readonly NeatDiagramNode[] = [
-  { id: 'laptop', role: 'group', label: 'Laptop', x: 0, y: 0, w: 170, h: 360 },
+  { id: 'host', role: 'group', label: 'Host', x: 0, y: 0, w: 170, h: 360 },
   {
     id: 'camera',
     role: 'block',
     label: 'Camera',
     detail: 'USB',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 56,
     w: 130,
@@ -1161,7 +1161,7 @@ const PIPELINE_NODES: readonly NeatDiagramNode[] = [
     label: 'Gateway',
     inSide: 'right',
     outSide: 'bottom',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 190,
     w: 130,
@@ -1174,7 +1174,7 @@ const PIPELINE_NODES: readonly NeatDiagramNode[] = [
     // Its stats stopped: the whole card is grayed out, and the block template says why.
     stale: true,
     inSide: 'top',
-    parent: 'laptop',
+    parent: 'host',
     x: 20,
     y: 290,
     w: 130,
