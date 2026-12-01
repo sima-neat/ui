@@ -47,16 +47,10 @@
 }
 
 .figure {
-  color: var(--foreground);
   font-size: 1.625rem;
   font-weight: 500;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
-}
-
-/* The clock keeps the text color while it counts, as it did before it was a `neat-elapsed`. */
-neat-elapsed[data-counting] {
-  color: inherit;
 }
 
 @media (prefers-reduced-motion: no-preference) {

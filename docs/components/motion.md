@@ -343,7 +343,9 @@ A figure that counts the seconds since a start until its moment comes, then show
 <neat-elapsed [since]="sentAt()" [value]="firstWordAfter()" />
 ```
 
-While `since` is set and `value` is not, it counts, muted, written once a frame outside change detection. Once `value` is set it shows that and stops, in the text color. With neither it shows "–". Its digits are tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number is not motion.
+While `since` is set and `value` is not, it counts, muted, written once a frame outside change detection. Once `value` is set it shows that and stops, in the text color. With neither it shows "–", without its unit. A `value` that is not a finite number of at least 0 counts as none, as does a `since` that is not a finite number, and a count never goes below 0. Its digits are tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number is not motion.
+
+In a chart card it is the card's value (`neatChartCardValue`), which draws the unit itself: there it leaves its own out with `[showUnit]="false"`.
 
 **Inputs**
 
@@ -358,6 +360,10 @@ While `since` is set and `value` is not, it counts, muted, written once a frame 
 - **`digits`** `number`, default `2`
 
   Digits after the decimal point.
+
+- **`showUnit`** `boolean`, default `true`, transform `booleanAttribute`
+
+  Whether the figure ends in its unit, " s". Off where what holds it draws the unit, as a chart card does with its `unit`.
 
 ### `NEAT_EASINGS`
 

@@ -107,7 +107,40 @@ export const API: DocsEntry = {
             [
               {
                 "kind": "text",
-                "text": "the value, large, with its unit smaller and muted after it;"
+                "text": "the value, large, with its unit smaller and muted after it: "
+              },
+              {
+                "kind": "code",
+                "text": "value"
+              },
+              {
+                "kind": "text",
+                "text": "'s text, or the content marked "
+              },
+              {
+                "kind": "code",
+                "text": "neatChartCardValue"
+              },
+              {
+                "kind": "text",
+                "text": " ("
+              },
+              {
+                "kind": "ref",
+                "text": "NeatChartCardValue",
+                "name": "NeatChartCardValue"
+              },
+              {
+                "kind": "text",
+                "text": ") for a figure that moves, such as a "
+              },
+              {
+                "kind": "code",
+                "text": "neat-elapsed"
+              },
+              {
+                "kind": "text",
+                "text": ";"
               }
             ],
             [
@@ -245,7 +278,24 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The current value, already worded: \"62.4\"."
+                  "text": "The current value, already worded: \"62.4\". Content marked "
+                },
+                {
+                  "kind": "code",
+                  "text": "neatChartCardValue"
+                },
+                {
+                  "kind": "text",
+                  "text": " takes its place, for a figure that moves ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatChartCardValue",
+                  "name": "NeatChartCardValue"
+                },
+                {
+                  "kind": "text",
+                  "text": ")."
                 }
               ]
             }
@@ -331,6 +381,61 @@ export const API: DocsEntry = {
                   "text": "The card was chosen, by its heading or a click on it."
                 }
               ]
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/charts/src/lib/chart-card.ts"
+    },
+    {
+      "name": "NeatChartCardValue",
+      "kind": "directive",
+      "selector": "[neatChartCardValue]",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Marks the content that a chart card shows as its value, in place of "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": "'s text: a figure that moves on its own, such as a "
+            },
+            {
+              "kind": "code",
+              "text": "neat-elapsed"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-chart-card heading=\"Time to first token\" unit=\"s\">\n  <neat-elapsed neatChartCardValue [showUnit]=\"false\" [since]=\"sentAt()\" [value]=\"took()\" />\n</neat-chart-card>"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The card draws it in the value's look, large, with "
+            },
+            {
+              "kind": "code",
+              "text": "unit"
+            },
+            {
+              "kind": "text",
+              "text": " after it in the unit's look, so a figure in the card needs no styles of its own and reads as every other card's value."
             }
           ]
         }

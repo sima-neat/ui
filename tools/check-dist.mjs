@@ -32,6 +32,7 @@ export const SECONDARY_ENTRIES = {
     'neat-stacked-chart',
     'neat-heatmap',
     'neat-chart-card',
+    '[neatChartCardValue]',
   ],
   chat: [
     'neat-chat-transcript',

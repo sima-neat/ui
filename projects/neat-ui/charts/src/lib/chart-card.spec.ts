@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { contrastRatio, type NeatColorScheme } from '@sima/neat-ui';
+import { contrastRatio, NeatElapsed, type NeatColorScheme } from '@sima/neat-ui';
 import { MIN_NON_TEXT_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
-import { NeatChartCard } from './chart-card';
+import { NeatChartCard, NeatChartCardValue } from './chart-card';
 import cardStyles from './chart-card.css' with { loader: 'text' };
 import { CLIPS_OR_STACKS, stylesheet } from './css.testing';
 import { NeatHeatmap } from './heatmap';
@@ -41,6 +41,20 @@ class CardHost {
   readonly selectable = signal(true);
   readonly selected = signal(false);
   activations = 0;
+}
+
+/** A card whose value is a figure of its own, beside `value`'s text that it takes the place of. */
+@Component({
+  imports: [NeatChartCard, NeatChartCardValue, NeatElapsed],
+  template: `
+    <neat-chart-card heading="Time to first token" value="ignored" [unit]="unit()" caption="Reply">
+      <neat-elapsed neatChartCardValue [showUnit]="false" [value]="took()" />
+    </neat-chart-card>
+  `,
+})
+class FigureHost {
+  readonly took = signal<number | null>(0.618);
+  readonly unit = signal('s');
 }
 
 /** The other two charts that read out a sample, each in its own selectable card. */
@@ -149,6 +163,27 @@ describe('NeatChartCard', () => {
 
     expect(text(one('.value'))).toBe('62.4');
     expect(one('.unit')).toBeNull();
+  });
+
+  it('shows the content marked neatChartCardValue as the value, with the unit after it', async () => {
+    const fixture = TestBed.createComponent(FigureHost);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const value = root.querySelector('.value')!;
+
+    // The figure takes the place of `value`'s text, inside the value's look, the unit after it.
+    expect(value.querySelector('neat-elapsed')).not.toBeNull();
+    expect(text(value)).toBe('0.62 s');
+    expect(value.lastElementChild!.className).toBe('unit');
+    expect(text(value.querySelector('.unit'))).toBe('s');
+    expect(text(root.querySelector('.caption'))).toBe('Reply');
+
+    // The figure keeps the value line though `value` is empty, and the unit follows `unit`.
+    fixture.componentInstance.unit.set('');
+    fixture.componentInstance.took.set(null);
+    await fixture.whenStable();
+    expect(text(root.querySelector('.value'))).toBe('–');
+    expect(root.querySelector('.unit')).toBeNull();
   });
 
   it('a selectable card emits activate from its heading button and from a click on the card', async () => {

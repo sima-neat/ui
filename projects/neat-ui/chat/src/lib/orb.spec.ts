@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ɵELAPSED_CLOCK } from '@sima/neat-ui';
 import { steppedFrames } from './chat.testing';
 import { NeatChatOrb } from './orb';
+import orbStyles from './orb.css' with { loader: 'text' };
 
 describe('NeatChatOrb', () => {
   let clock: ReturnType<typeof steppedFrames>;
@@ -39,5 +40,13 @@ describe('NeatChatOrb', () => {
     const { element } = render();
     expect(element.getAttribute('aria-hidden')).toBe('true');
     expect(element.querySelector('.orb')).not.toBeNull();
+  });
+
+  it('leaves the figure its own look: muted while it counts, as every elapsed figure is', () => {
+    const { element } = render();
+    expect(element.querySelector('neat-elapsed')!.hasAttribute('data-counting')).toBe(true);
+    // Nothing in the orb's sheet reaches into the figure or sets the clock's figure a color.
+    expect(orbStyles).not.toMatch(/neat-elapsed/);
+    expect(orbStyles).not.toMatch(/\.figure\s*\{[^}]*\bcolor:/);
   });
 });

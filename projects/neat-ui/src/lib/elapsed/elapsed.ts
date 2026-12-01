@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -34,15 +35,20 @@ export const ELAPSED_CLOCK = new InjectionToken<FrameClock>('ELAPSED_CLOCK', {
  *
  * While `since` is set and `value` is not, it counts, muted, written once a frame outside change
  * detection. Once `value` is set it shows that and stops, in the text color. With neither it
- * shows "–". Its digits are tabular, so the count keeps its width. Reduced motion does not stop
- * the count: a changing number is not motion.
+ * shows "–", without its unit. A `value` that is not a finite number of at least 0 counts as none,
+ * as does a `since` that is not a finite number, and a count never goes below 0. Its digits are
+ * tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number
+ * is not motion.
+ *
+ * In a chart card it is the card's value (`neatChartCardValue`), which draws the unit itself:
+ * there it leaves its own out with `[showUnit]="false"`.
  */
 @Component({
   selector: 'neat-elapsed',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-counting]': 'counting() ? "" : null' },
   template: `<span #figure></span>
-    @if (hasFigure()) {
+    @if (showUnit() && hasFigure()) {
       <span class="unit"> s</span>
     }`,
   styleUrl: './elapsed.css',
@@ -57,10 +63,22 @@ export class NeatElapsed {
   readonly value = input<number | null>(null);
   /** Digits after the decimal point. */
   readonly digits = input(2);
+  /**
+   * Whether the figure ends in its unit, " s". Off where what holds it draws the unit, as a chart
+   * card does with its `unit`.
+   */
+  readonly showUnit = input(true, { transform: booleanAttribute });
 
   private readonly figure = viewChild.required<ElementRef<HTMLElement>>('figure');
-  protected readonly counting = computed(() => this.since() !== null && this.value() === null);
-  protected readonly hasFigure = computed(() => this.since() !== null || this.value() !== null);
+  /** `since` when it is a finite number, else none. */
+  private readonly start = computed(() => finiteOrNull(this.since()));
+  /** `value` when it is a finite number of at least 0, else none. */
+  private readonly final = computed(() => {
+    const value = finiteOrNull(this.value());
+    return value !== null && value >= 0 ? value : null;
+  });
+  protected readonly counting = computed(() => this.start() !== null && this.final() === null);
+  protected readonly hasFigure = computed(() => this.start() !== null || this.final() !== null);
 
   constructor() {
     const clock = inject(ELAPSED_CLOCK);
@@ -71,8 +89,8 @@ export class NeatElapsed {
       () => this.counting(),
     );
     afterRenderEffect(() => {
-      this.since();
-      this.value();
+      this.start();
+      this.final();
       this.digits();
       this.write(clock.now());
       zone.runOutsideAngular(() => loop.start());
@@ -82,11 +100,15 @@ export class NeatElapsed {
 
   /** Writes the figure's text, only when it changes. */
   private write(now: number): void {
-    const since = this.since();
-    const value = this.value();
-    const seconds = value ?? (since === null ? null : (now - since) / 1000);
+    const since = this.start();
+    const seconds = this.final() ?? (since === null ? null : Math.max(0, now - since) / 1000);
     const text = seconds === null ? '–' : seconds.toFixed(this.digits());
     const element = this.figure().nativeElement;
     if (element.textContent !== text) element.textContent = text;
   }
+}
+
+/** The number when it is finite, else null. */
+function finiteOrNull(value: number | null): number | null {
+  return value !== null && Number.isFinite(value) ? value : null;
 }

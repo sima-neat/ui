@@ -193,7 +193,7 @@ The other states of a reply: one the visitor stopped, one that failed, with the 
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/transcript/states.dark.webp">
-<img src="../images/transcript/states.light.webp" alt="Transcript: States" width="867">
+<img src="../images/transcript/states.light.webp" alt="Transcript: States" width="875">
 </picture>
 
 <details>

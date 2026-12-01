@@ -2393,7 +2393,48 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " is set it shows that and stops, in the text color. With neither it shows \"–\". Its digits are tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number is not motion."
+              "text": " is set it shows that and stops, in the text color. With neither it shows \"–\", without its unit. A "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " that is not a finite number of at least 0 counts as none, as does a "
+            },
+            {
+              "kind": "code",
+              "text": "since"
+            },
+            {
+              "kind": "text",
+              "text": " that is not a finite number, and a count never goes below 0. Its digits are tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number is not motion."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "In a chart card it is the card's value ("
+            },
+            {
+              "kind": "code",
+              "text": "neatChartCardValue"
+            },
+            {
+              "kind": "text",
+              "text": "), which draws the unit itself: there it leaves its own out with "
+            },
+            {
+              "kind": "code",
+              "text": "[showUnit]=\"false\""
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }
@@ -2458,6 +2499,31 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "Digits after the decimal point."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "showUnit",
+          "type": "boolean",
+          "default": "true",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the figure ends in its unit, \" s\". Off where what holds it draws the unit, as a chart card does with its "
+                },
+                {
+                  "kind": "code",
+                  "text": "unit"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }

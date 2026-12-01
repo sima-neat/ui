@@ -126,9 +126,14 @@ look happens in one place. Every rule here protects that.
     counts the seconds since its `since` (milliseconds on the frame clock, `performance.now()`)
     once a frame, outside change detection and only when its text changes, muted, until its
     `value` (seconds) is set, which it shows in the text color and stops on; `value` wins, and with
-    neither it shows "–". Its `digits` default to 2. A changing number is not motion, so reduced
-    motion keeps the count. The chat's waiting orb counts through it, and `ɵELAPSED_CLOCK` is the
-    clock a spec steps.
+    neither it shows "–", without its unit. A `value` that is not a finite number of at least 0
+    counts as none, as does a `since` that is not finite, and a count never goes below 0, as the
+    gauge and `neatDuration` say "–" for what they cannot show. Its `digits` default to 2, and
+    `showUnit` false leaves its " s" out where what holds it draws the unit: a chart card, which
+    shows it as its value (`neatChartCardValue`) in the card's own value and unit look, so no page
+    styles the figure. A changing number is not motion, so reduced motion keeps the count. The
+    chat's waiting orb counts through it, muted while it counts as everywhere, and
+    `ɵELAPSED_CLOCK` is the clock a spec steps.
     `neatThemeColors` (the theme's tokens as `NeatRgb`, sRGB from 0 to 1, read again when the
     scheme changes) and `neatResolveColor` (any CSS color, resolved on a 1×1 canvas) are for code
     that draws outside CSS (three.js, a canvas), which takes colors as numbers: any CSS color a
@@ -274,7 +279,8 @@ look happens in one place. Every rule here protects that.
     how they are drawn is under "How the chat parts are drawn" below) and `charts` (live
     metric charts, drawn as SVG but for the heatmap, the score bars and the label timeline, which are
     HTML: `NeatSparkline`, `NeatTimeChart`,
-    `NeatStackedChart` and `NeatHeatmap`, `NeatChartCard`, the card they sit on, `NeatScoreBars`
+    `NeatStackedChart` and `NeatHeatmap`, `NeatChartCard`, the card they sit on, with
+    `NeatChartCardValue` for a value that moves, `NeatScoreBars`
     (a classifier's scores as labeled bars, with `NeatScore` and `neatLabelColor`, the one rule
     that colors a label like the bars do), `NeatLabelTimeline` (the classifier's recent results
     as colored runs over a time axis, with `NeatLabelRun`, colored by the same rule, and
@@ -760,7 +766,11 @@ late leaves no empty column), and its grid is one tab stop with a cell cursor. T
 internal; only the components and their types are exported.
 
 `NeatChartCard` is the one card for a metric (the overview cards, the Power tiles, a run view's
-tiles): heading, `[neatChartCardChip]`, value with unit, caption, then the chart. It is a preset of
+tiles): heading, `[neatChartCardChip]`, value with unit, caption, then the chart. The value is
+`value`'s text or, for a figure that moves (a `neat-elapsed` with `[showUnit]="false"`), the
+content marked `[neatChartCardValue]` (`NeatChartCardValue`, a directive the card finds by content
+query, which is why it is imported where the chip's attribute is not), in the same look with
+`unit` after it; a card without a chart is a figure's card, as a page's times are. It is a preset of
 `NeatCard` (`card`): the heading stands in the card's title (a button when selectable, through
 `neatCardTitle`; no heading role and no region, so its accessibility tree is what it was before),
 the chip is its header actions, the rest its content. The frame, the `--card` fill and

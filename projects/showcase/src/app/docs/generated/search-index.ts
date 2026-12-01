@@ -435,6 +435,12 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "text": "Digits after the decimal point."
   },
   {
+    "kind": "member",
+    "name": "showUnit",
+    "part": "NeatElapsed",
+    "text": "Whether the figure ends in its unit, \" s\"."
+  },
+  {
     "kind": "part",
     "name": "NeatExpand",
     "partKind": "directive",
@@ -1762,6 +1768,12 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatChartCardValue",
+    "partKind": "directive",
+    "text": "Marks the content that a chart card shows as its value, in place of value's text: a figure that moves on its own, such as a neat-elapsed."
+  },
+  {
+    "kind": "part",
     "name": "NeatChartFormat",
     "partKind": "type",
     "text": "How a chart words a value: the app's unit and precision, which the charts know nothing of."
@@ -2389,7 +2401,10 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "NeatChatDraft",
     "partKind": "interface",
     "text": "What the message box sends: the question's text and its pictures."
-  },
+  }
+];
+
+const CHUNK_1: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "text",
@@ -2401,10 +2416,7 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "pictures",
     "part": "NeatChatDraft",
     "text": ""
-  }
-];
-
-const CHUNK_1: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatChatErrorActions",
@@ -4792,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "commit",
     "part": "NeatNumberField",
     "text": "A whole number the user committed, by typing or by a step, that the field and accept took."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "focus",
@@ -4804,10 +4819,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "reset",
     "part": "NeatNumberField",
     "text": "Shows value again and drops what was typed, with its invalid mark."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatPopover",
@@ -6746,6 +6758,13 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Time figures",
+    "topic": "chart-card",
+    "id": "time-figures",
+    "text": "Two times as cards without a chart."
+  },
+  {
+    "kind": "example",
     "name": "Install command",
     "topic": "code-block",
     "id": "install-command",
@@ -7303,7 +7322,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "messaging",
     "id": "live-pipeline",
     "text": "A timer feeds camera frames at 30 Hz and results at 10 Hz, in batches of three frames that neatBatchTimes spreads."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Late notice",
@@ -7324,10 +7346,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "motion",
     "id": "eased-signal",
     "text": "A progress bar whose value is neatEased of a signal."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Curves",

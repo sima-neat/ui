@@ -1,6 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ELAPSED_CLOCK, NeatElapsed } from './elapsed';
+import elapsedStyles from './elapsed.css' with { loader: 'text' };
+import { contrastRatio } from '../theme/color';
+import { spartanThemeTokens } from '../theme/spartan-theme';
 
 /** A frame clock the spec steps by hand. */
 function steppedClock() {
@@ -31,12 +34,18 @@ function steppedClock() {
 
 @Component({
   imports: [NeatElapsed],
-  template: `<neat-elapsed [since]="since()" [value]="value()" [digits]="digits()" />`,
+  template: `<neat-elapsed
+    [since]="since()"
+    [value]="value()"
+    [digits]="digits()"
+    [showUnit]="showUnit()"
+  />`,
 })
 class Host {
   readonly since = signal<number | null>(null);
   readonly value = signal<number | null>(null);
   readonly digits = signal(2);
+  readonly showUnit = signal(true);
 }
 
 describe('NeatElapsed', () => {
@@ -121,5 +130,66 @@ describe('NeatElapsed', () => {
     host.value.set(0.618);
     await fixture.whenStable();
     expect(element.textContent).toBe('0.6 s');
+  });
+
+  it('counts a value that is not a finite number of at least 0 as none', async () => {
+    const { fixture, host, element } = await render();
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY, -0.12]) {
+      host.value.set(value);
+      await fixture.whenStable();
+      expect(element.textContent, String(value)).toBe('–');
+      expect(element.querySelector('.unit'), String(value)).toBeNull();
+    }
+
+    // As none, it leaves a running count counting.
+    host.since.set(clock.now());
+    host.value.set(Number.NaN);
+    await fixture.whenStable();
+    clock.set(host.since()! + 500);
+    clock.frame(0);
+    expect(element.textContent).toBe('0.50 s');
+    expect(element.hasAttribute('data-counting')).toBe(true);
+  });
+
+  it('counts a since that is not a finite number as none', async () => {
+    const { fixture, host, element } = await render();
+    for (const since of [Number.NaN, Number.NEGATIVE_INFINITY]) {
+      host.since.set(since);
+      await fixture.whenStable();
+      expect(element.textContent, String(since)).toBe('–');
+      expect(element.hasAttribute('data-counting'), String(since)).toBe(false);
+      expect(clock.pending(), String(since)).toBe(false);
+    }
+  });
+
+  it('never counts below 0, for a since still ahead of the clock', async () => {
+    const { fixture, host, element } = await render();
+    host.since.set(clock.now() + 1000);
+    await fixture.whenStable();
+    expect(element.textContent).toBe('0.00 s');
+  });
+
+  it('leaves its unit out with showUnit false, for a chart card that draws the unit', async () => {
+    const { fixture, host, element } = await render();
+    host.showUnit.set(false);
+    host.value.set(0.618);
+    await fixture.whenStable();
+    expect(element.textContent).toBe('0.62');
+    expect(element.querySelector('.unit')).toBeNull();
+  });
+
+  it('is muted while it counts, in a color that reads at 4.5:1 on the page and a card', () => {
+    expect(elapsedStyles).toMatch(
+      /:host\(\[data-counting\]\)\s*\{\s*color: var\(--muted-foreground\);/,
+    );
+    for (const scheme of ['light', 'dark'] as const) {
+      const tokens = spartanThemeTokens(scheme);
+      for (const surface of ['background', 'card']) {
+        expect(
+          contrastRatio(tokens['muted-foreground'], tokens[surface]),
+          `${scheme}: --muted-foreground on --${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

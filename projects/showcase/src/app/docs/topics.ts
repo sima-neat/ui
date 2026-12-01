@@ -931,7 +931,7 @@ export const GROUPS: readonly TopicGroup[] = [
           {
             id: 'chart-card',
             label: 'Chart card',
-            parts: ['NeatChartCard'],
+            parts: ['NeatChartCard', 'NeatChartCardValue'],
             leads: ['NeatChartCard'],
             load: async () => {
               const [api, examples] = await Promise.all([

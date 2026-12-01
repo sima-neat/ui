@@ -4,7 +4,7 @@
  * packages it draws with) only if a page it loads imports it. It imports the primary only by its
  * package name; the primary never imports it. Every export added here is a promise to consumers.
  */
-export { NeatChartCard } from './lib/chart-card';
+export { NeatChartCard, NeatChartCardValue } from './lib/chart-card';
 export { NeatHeatmap, type NeatHeatmapRow } from './lib/heatmap';
 // The swatch moved to the primary (the diagram's legend shows it too); still exported here so
 // the apps that import it from this entry keep working.

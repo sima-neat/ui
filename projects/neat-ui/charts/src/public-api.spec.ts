@@ -3,9 +3,11 @@ import * as charts from './public-api';
 
 describe('the charts entry', () => {
   it('exports its components, and from the primary only the swatch that moved there', () => {
-    // The geometry stays internal: only the components are runtime exports (the types are erased).
+    // The geometry stays internal: only the components and the card's value directive are runtime
+    // exports (the types are erased).
     expect(Object.keys(charts).sort()).toEqual([
       'NeatChartCard',
+      'NeatChartCardValue',
       'NeatHeatmap',
       'NeatLabelTimeline',
       'NeatScoreBars',

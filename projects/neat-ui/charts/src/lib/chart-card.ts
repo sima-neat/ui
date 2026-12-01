@@ -2,12 +2,30 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  contentChild,
+  Directive,
   ElementRef,
   inject,
   input,
   output,
 } from '@angular/core';
 import { NeatCard } from '@sima/neat-ui/card';
+
+/**
+ * Marks the content that a chart card shows as its value, in place of `value`'s text: a figure
+ * that moves on its own, such as a `neat-elapsed`.
+ *
+ * ```html
+ * <neat-chart-card heading="Time to first token" unit="s">
+ *   <neat-elapsed neatChartCardValue [showUnit]="false" [since]="sentAt()" [value]="took()" />
+ * </neat-chart-card>
+ * ```
+ *
+ * The card draws it in the value's look, large, with `unit` after it in the unit's look, so a
+ * figure in the card needs no styles of its own and reads as every other card's value.
+ */
+@Directive({ selector: '[neatChartCardValue]' })
+export class NeatChartCardValue {}
 
 /** The elements that handle a click of their own. */
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"]';
@@ -25,7 +43,9 @@ const CONTROLS = 'a[href], button, input, select, textarea, summary, [contentedi
  *
  * From top to bottom it shows:
  * - the heading, with the `[neatChartCardChip]` content beside it at the end;
- * - the value, large, with its unit smaller and muted after it;
+ * - the value, large, with its unit smaller and muted after it: `value`'s text, or the content
+ *   marked `neatChartCardValue` (`NeatChartCardValue`) for a figure that moves, such as a
+ *   `neat-elapsed`;
  * - the caption;
  * - the default content, the chart.
  *
@@ -72,11 +92,15 @@ const CONTROLS = 'a[href], button, input, select, textarea, summary, [contentedi
         <ng-content select="[neatChartCardChip]" />
       </span>
       <div class="body">
-        @if (value()) {
+        @if (valueContent() || value()) {
           <div class="value">
-            {{ value() }}
+            <ng-content select="[neatChartCardValue]" />
+            @if (!valueContent()) {
+              {{ value() }}
+            }
             @if (unit()) {
-              <span class="unit">{{ unit() }}</span>
+              <!-- A space the template keeps, since a figure's element leaves none before it. -->
+              &ngsp;<span class="unit">{{ unit() }}</span>
             }
           </div>
         }
@@ -92,7 +116,10 @@ const CONTROLS = 'a[href], button, input, select, textarea, summary, [contentedi
 export class NeatChartCard {
   /** What the card is about: "MLA temperature". */
   readonly heading = input.required<string>();
-  /** The current value, already worded: "62.4". */
+  /**
+   * The current value, already worded: "62.4". Content marked `neatChartCardValue` takes its place,
+   * for a figure that moves (`NeatChartCardValue`).
+   */
   readonly value = input('');
   /** The value's unit, after it: "°C". */
   readonly unit = input('');
@@ -104,6 +131,9 @@ export class NeatChartCard {
   readonly selected = input(false, { transform: booleanAttribute });
   /** The card was chosen, by its heading or a click on it. */
   readonly activate = output<void>();
+
+  /** The content that shows as the value, in place of `value`'s text. */
+  protected readonly valueContent = contentChild(NeatChartCardValue);
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 

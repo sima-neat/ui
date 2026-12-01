@@ -20,7 +20,7 @@ A card for a metric and its chart:
 </picture>
 
 ```ts
-import { NeatChartCard } from '@sima/neat-ui/charts';
+import { NeatChartCard, NeatChartCardValue } from '@sima/neat-ui/charts';
 ```
 
 ## Examples
@@ -176,6 +176,89 @@ export const TEMPERATURE: readonly number[] = sine(SAMPLES, 2, 62, 80);
 
 </details>
 
+### Time figures
+
+Two times as cards without a chart. A `neat-elapsed` marked `neatChartCardValue` is the first card's value: Send starts its count, muted while it runs, and Arrive keeps the time it took. The card draws the unit, so the figure leaves its own out, and the unit waits for a figure. The second card's time has settled, and its caption says what it is.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/chart-card/time-figures.dark.webp">
+<img src="../images/chart-card/time-figures.light.webp" alt="Chart card: Time figures" width="908">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`2-time-figures.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { NeatButton, NeatElapsed } from '@sima/neat-ui';
+import { NeatChartCard, NeatChartCardValue } from '@sima/neat-ui/charts';
+
+@Component({
+  selector: 'app-time-figures',
+  imports: [NeatButton, NeatChartCard, NeatChartCardValue, NeatElapsed],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './2-time-figures.example.html',
+  styleUrl: './time-figures.example.css',
+})
+export class TimeFigures {
+  /** When Send was pressed, on the frame clock. */
+  protected readonly since = signal<number | null>(null);
+  /** The seconds the wait took, once the first word arrived. */
+  protected readonly took = signal<number | null>(null);
+  /** The card's unit, once there is a figure to follow. */
+  protected readonly unit = computed(() =>
+    this.since() === null && this.took() === null ? '' : 's',
+  );
+
+  protected send(): void {
+    this.took.set(null);
+    this.since.set(performance.now());
+  }
+
+  protected arrive(): void {
+    const since = this.since();
+    if (since !== null) this.took.set((performance.now() - since) / 1000);
+  }
+}
+```
+
+`2-time-figures.example.html`
+
+```html
+<div class="grid">
+  <neat-chart-card heading="Time to first token" [unit]="unit()" caption="This reply">
+    <neat-elapsed neatChartCardValue [showUnit]="false" [since]="since()" [value]="took()" />
+  </neat-chart-card>
+  <neat-chart-card heading="Time to first audio" unit="s" caption="Read aloud, this reply">
+    <neat-elapsed neatChartCardValue [showUnit]="false" [value]="0.84" />
+  </neat-chart-card>
+</div>
+<div class="actions showcase-row">
+  <button neatButton type="button" variant="outlined" size="small" (click)="send()">Send</button>
+  <button neatButton type="button" variant="text" size="small" (click)="arrive()">Arrive</button>
+</div>
+```
+
+`time-figures.example.css`
+
+```css
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--neat-space-4);
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatChartCard`
@@ -185,7 +268,7 @@ Component from `@sima/neat-ui/charts`, selector `neat-chart-card`.
 From top to bottom it shows:
 
 - the heading, with the `[neatChartCardChip]` content beside it at the end;
-- the value, large, with its unit smaller and muted after it;
+- the value, large, with its unit smaller and muted after it: `value`'s text, or the content marked `neatChartCardValue` ([`NeatChartCardValue`](../components/chart-card.md#neatchartcardvalue)) for a figure that moves, such as a `neat-elapsed`;
 - the caption;
 - the default content, the chart.
 
@@ -205,7 +288,7 @@ The card is a [`NeatCard`](../components/card.md#neatcard): the frame, the `--ca
 
 - **`value`** `string`, default `''`
 
-  The current value, already worded: "62.4".
+  The current value, already worded: "62.4". Content marked `neatChartCardValue` takes its place, for a figure that moves ([`NeatChartCardValue`](../components/chart-card.md#neatchartcardvalue)).
 
 - **`unit`** `string`, default `''`
 
@@ -228,3 +311,17 @@ The card is a [`NeatCard`](../components/card.md#neatcard): the frame, the `--ca
 - **`activate`** `void`
 
   The card was chosen, by its heading or a click on it.
+
+### `NeatChartCardValue`
+
+Directive from `@sima/neat-ui/charts`, selector `[neatChartCardValue]`.
+
+Marks the content that a chart card shows as its value, in place of `value`'s text: a figure that moves on its own, such as a `neat-elapsed`.
+
+```html
+<neat-chart-card heading="Time to first token" unit="s">
+  <neat-elapsed neatChartCardValue [showUnit]="false" [since]="sentAt()" [value]="took()" />
+</neat-chart-card>
+```
+
+The card draws it in the value's look, large, with `unit` after it in the unit's look, so a figure in the card needs no styles of its own and reads as every other card's value.
