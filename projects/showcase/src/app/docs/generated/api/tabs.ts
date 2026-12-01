@@ -317,7 +317,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " panel, while another tab is open, and shows again as it was. Use it for tabs that one switches back and forth and whose parts hold state or motion, such as gauges or charts, which would otherwise start over on every visit. A tab not yet opened has no view, and a change of the tab set forgets which were opened. The views of kept tabs keep running while hidden, so leave it off for a view that is costly to keep."
+                  "text": " panel, while another tab is open, and shows again as it was. Use it for tabs that one switches back and forth and whose parts hold state or motion, such as gauges or charts, which would otherwise start over on every visit. A tab not yet opened has no view, and a tab that leaves the set forgets that it was opened. Which tabs have been open is tracked whether or not this is on, so turning it on later keeps the tabs visited before: their views are made again, fresh, and kept from then on. The views of kept tabs keep running while hidden, so leave it off for a view that is costly to keep."
                 }
               ]
             }

@@ -146,6 +146,26 @@ class ChangingTabsHost {
   readonly value = signal<string | undefined>('a');
 }
 
+/** Kept views over a set of tabs that changes while mounted. */
+@Component({
+  imports: [NeatTabs, NeatTab, TestPanel],
+  providers: [PanelLog],
+  template: `
+    <neat-tabs label="Kept set" [(value)]="tab" keepViews>
+      @for (name of names(); track name) {
+        <neat-tab [label]="name" [value]="name"
+          ><ng-template><neat-test-panel [name]="name" /></ng-template
+        ></neat-tab>
+      }
+    </neat-tabs>
+  `,
+})
+class KeepChangingHost {
+  readonly names = signal(['a', 'b']);
+  readonly tab = signal('a');
+  readonly log = inject(PanelLog);
+}
+
 @Component({
   imports: [NeatTabs, NeatTab, TestPanel],
   providers: [PanelLog],
@@ -286,6 +306,44 @@ describe('NeatTabs', () => {
       await open('b');
 
       expect(panels().map((panel) => panel.textContent?.trim())).toEqual(['', 'b panel']);
+    });
+
+    it('keeps a view alive when a tab is added, drops a removed tab’s and starts a re-added one empty', async () => {
+      const fixture = TestBed.createComponent(KeepChangingHost);
+      const host = fixture.componentInstance;
+      await fixture.whenStable();
+      const go = async (action: () => void) => {
+        action();
+        await fixture.whenStable();
+      };
+      const alive = () => [...host.log.alive].sort();
+
+      await go(() => host.tab.set('b'));
+      expect(alive()).toEqual(['a', 'b']);
+
+      await go(() => host.names.set(['c', 'a', 'b']));
+      expect(alive()).toEqual(['a', 'b']);
+
+      await go(() => {
+        host.tab.set('a');
+        host.names.set(['a', 'c']);
+      });
+      expect(alive()).toEqual(['a']);
+
+      await go(() => host.names.set(['a', 'b', 'c']));
+      expect(alive()).toEqual(['a']);
+    });
+
+    it('turning it on later keeps the tabs visited before, made again', async () => {
+      const { host, panels, open } = await keep(false);
+      await open('b');
+      expect([...host.log.alive]).toEqual(['b']);
+
+      host.keep.set(true);
+      await open('a');
+
+      expect([...host.log.alive].sort()).toEqual(['a', 'b']);
+      expect(panels().map((panel) => panel.hidden)).toEqual([false, true]);
     });
 
     it('a kept view’s panel stays hidden', async () => {

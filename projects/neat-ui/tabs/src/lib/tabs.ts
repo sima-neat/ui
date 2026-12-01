@@ -175,7 +175,8 @@ let nextTabsId = 0;
     }
     @for (tab of tabs(); track tab.value(); let index = $index) {
       <div [brnTabsContent]="key(index)" [class]="contentClasses">
-        @if (index === openIndex() || (keepViews() && opened().has(index))) {
+        @let visited = opened().has(tab.value());
+        @if (index === openIndex() || (keepViews() && visited)) {
           <ng-container [ngTemplateOutlet]="tab.content()" />
         }
       </div>
@@ -189,8 +190,8 @@ export class NeatTabs {
   // kit's keys are the instance's prefix and the tab's place in the list, so two tab sets with the
   // same values do not share ids and a value with spaces ("Board 1") is still a valid id. The tab
   // list is built anew when the set of tabs changes, so the keys follow tabs added or removed while
-  // mounted. Brain's lazy content keeps a visited panel alive, so the kit puts the open tab's
-  // template in its panel itself.
+  // mounted. Brain's lazy content always keeps a visited panel alive, so the kit puts the
+  // template in its panel itself: the open tab's, and a visited tab's only with `keepViews`.
 
   /** The open tab's `value`. */
   readonly value = model<string>();
@@ -209,8 +210,10 @@ export class NeatTabs {
    * Keeps a tab's view once the tab has been open: it stays rendered, in its `hidden` panel, while
    * another tab is open, and shows again as it was. Use it for tabs that one switches back and
    * forth and whose parts hold state or motion, such as gauges or charts, which would otherwise
-   * start over on every visit. A tab not yet opened has no view, and a change of the tab set
-   * forgets which were opened. The views of kept tabs keep running while hidden, so leave it off
+   * start over on every visit. A tab not yet opened has no view, and a tab that leaves the set
+   * forgets that it was opened. Which tabs have been open is tracked whether or not this is on, so
+   * turning it on later keeps the tabs visited before: their views are made again, fresh, and kept
+   * from then on. The views of kept tabs keep running while hidden, so leave it off
    * for a view that is costly to keep.
    */
   readonly keepViews = input(false, { transform: booleanAttribute });
@@ -221,13 +224,22 @@ export class NeatTabs {
     const named = tabs.findIndex((tab) => tab.value() === this.value());
     return named >= 0 ? named : tabs.findIndex((tab) => !tab.disabled());
   });
-  /** The places of the tabs that have been open since the tab set last changed. */
-  protected readonly opened = linkedSignal<{ set: string; open: number }, ReadonlySet<number>>({
-    source: () => ({ set: this.tabSet(), open: this.openIndex() }),
-    computation: (now, previous) =>
-      new Set(
-        previous && previous.source.set === now.set ? [...previous.value, now.open] : [now.open],
-      ),
+  /**
+   * The values of the tabs that have been open, pruned to those still in the set. It is read by
+   * every panel, so it follows the open tab whether or not `keepViews` is on.
+   */
+  protected readonly opened = linkedSignal<
+    { values: string[]; open: string | undefined },
+    ReadonlySet<string>
+  >({
+    source: () => ({
+      values: this.tabs().map((tab) => tab.value()),
+      open: this.tabs()[this.openIndex()]?.value(),
+    }),
+    computation: ({ values, open }, previous) => {
+      const kept = [...(previous?.value ?? [])].filter((value) => values.includes(value));
+      return new Set(open === undefined ? kept : [...kept, open]);
+    },
   });
   /** The strip is drawn once per tab set, like the list in it. */
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
