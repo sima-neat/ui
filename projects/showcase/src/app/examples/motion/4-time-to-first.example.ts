@@ -5,6 +5,7 @@ import { NeatButton, NeatElapsed } from '@sima/neat-ui';
  * Time to a first word. Send starts the count, in seconds since the start, muted while it runs;
  * Arrive stops it and keeps the time it took, in the text color.
  *
+ * @animated
  * @hide button
  * @play click button:first-of-type
  * @play wait 1500

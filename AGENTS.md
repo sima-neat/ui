@@ -1071,7 +1071,9 @@ check, which `charts`' label timeline, the `markdown` and `chat` motions and the
 motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost` (the motions'
 frames: one at a time while something moves, none while the page is hidden, starting again back in
 view, which the `markdown` text motions, the `chat` picture reading, listening and speaking motions
-and the `gauge`'s closing motion share),
+and the `gauge`'s closing motion share), `ɵELAPSED_CLOCK` (the clock `neat-elapsed` counts by, the
+browser's unless a spec provides one that it steps by hand; the `chat` orb reads its start from it
+so it and its figure agree, and the chat's specs step it),
 `ɵSEPARATOR_HELM_CLASSES` (helm's own `hlmSeparatorClass`, which the popover's divider shares with
 the rail's and the toolbar's, each merging its own classes over it with `hlm`; the vertical and
 horizontal variants need `data-vertical` or `data-horizontal` on the host, which brain's separator

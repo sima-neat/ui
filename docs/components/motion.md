@@ -234,8 +234,10 @@ button {
 Time to a first word. Send starts the count, in seconds since the start, muted while it runs; Arrive stops it and keeps the time it took, in the text color.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="../images/motion/time-to-first.dark.webp">
-<img src="../images/motion/time-to-first.light.webp" alt="Motion: Time to first" width="209">
+<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../images/motion/time-to-first.dark.webp">
+<source media="(prefers-reduced-motion: reduce)" srcset="../images/motion/time-to-first.light.webp">
+<source media="(prefers-color-scheme: dark)" srcset="../images/motion/time-to-first.dark.animated.webp">
+<img src="../images/motion/time-to-first.light.animated.webp" alt="Motion: Time to first" width="209">
 </picture>
 
 <details>

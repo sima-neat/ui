@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ɵELAPSED_CLOCK } from '@sima/neat-ui';
-import { CHAT_CLOCK } from './chat-clock';
 import { steppedFrames } from './chat.testing';
 import { NeatChatOrb } from './orb';
 
@@ -10,10 +9,7 @@ describe('NeatChatOrb', () => {
   beforeEach(() => {
     clock = steppedFrames();
     TestBed.configureTestingModule({
-      providers: [
-        { provide: CHAT_CLOCK, useValue: clock },
-        { provide: ɵELAPSED_CLOCK, useValue: clock },
-      ],
+      providers: [{ provide: ɵELAPSED_CLOCK, useValue: clock }],
     });
   });
 

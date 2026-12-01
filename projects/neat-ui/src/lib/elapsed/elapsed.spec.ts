@@ -100,6 +100,21 @@ describe('NeatElapsed', () => {
     expect(clock.pending()).toBe(false);
   });
 
+  it('requests no frame while the page is hidden and resumes when it shows again', async () => {
+    const { fixture, host, element } = await render();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    host.since.set(clock.now());
+    await fixture.whenStable();
+    expect(clock.pending()).toBe(false);
+
+    clock.set(host.since()! + 2000);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    clock.frame(0);
+    expect(element.textContent).toBe('2.00 s');
+    hidden.mockRestore();
+  });
+
   it('digits sets the decimals', async () => {
     const { fixture, host, element } = await render();
     host.digits.set(1);

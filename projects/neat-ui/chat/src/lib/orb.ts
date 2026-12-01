@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NeatElapsed } from '@sima/neat-ui';
-import { CHAT_CLOCK } from './chat-clock';
+import { NeatElapsed, ɵELAPSED_CLOCK } from '@sima/neat-ui';
 
 /**
  * A waiting reply's orb and clock: an orb that turns once a second (still under reduced motion)
@@ -21,6 +20,6 @@ import { CHAT_CLOCK } from './chat-clock';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NeatChatOrb {
-  /** The moment the orb appeared, on the chat's clock. */
-  protected readonly since = inject(CHAT_CLOCK).now();
+  /** The moment the orb appeared, on the clock the figure counts by, so the two agree. */
+  protected readonly since = inject(ɵELAPSED_CLOCK).now();
 }

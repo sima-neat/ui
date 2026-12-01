@@ -207,6 +207,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "id": "time-to-first",
     "title": "Time to first",
     "component": TimeToFirst,
+    "animated": true,
     "play": [{"action":"click","target":"button:first-of-type"},{"action":"wait","ms":1500},{"action":"click","target":"button:last-of-type"}],
     "hide": "button",
     "caption": [
