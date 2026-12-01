@@ -31,6 +31,11 @@ For app authors and their coding agents: the rules, each with its why.
   (`import { Rocket } from '@sima/neat-ui/lucide'`). Never import `lucide` or `@lucide/angular`
   yourself. Why: the kit's icon library stays swappable, and only the glyphs you import are
   bundled.
+- **Call the computer the board works with the host.** In a diagram, a label or any of the app's
+  words, the machine on the other side of the Modalix (a laptop, a PC, the workstation a PCIe card
+  sits in) is "Host", never the kind of machine it happens to be; the Modalix side is named by its
+  board ("DevKit", "PCIe card 0"). Why: the same app runs with any host, and every app names the
+  two sides the same way.
 - **Never put a CSS `transition` on something `neatEased` moves.** A transition restarted on each
   frame fights the easing.
 - **If nothing fits, propose a kit change instead of working around it.** A new component or a new

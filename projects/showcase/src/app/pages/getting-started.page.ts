@@ -142,9 +142,9 @@ const NEXT = GROUPS.map((group) => ({
           app" of <code neatCode>node_modules/@sima/neat-ui/README.md</code>: import UI only from
           the kit, one entry per part, pages in the rail, a page's sub-pages as its rail item's
           children, more in the page nav, never tabs that change the address, the kit's icon names
-          and curve names first, and propose a kit change instead of a workaround. Point the agent
-          at it before it writes UI. The repository's <code neatCode>AGENTS.md</code> is for working
-          on the kit itself.
+          and curve names first, the computer beside the board called the host, and propose a kit
+          change instead of a workaround. Point the agent at it before it writes UI. The
+          repository's <code neatCode>AGENTS.md</code> is for working on the kit itself.
         </neat-callout>
         <section class="showcase-section" aria-labelledby="next">
           <h2 id="next">Where next</h2>

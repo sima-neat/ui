@@ -93,6 +93,7 @@ describe('GettingStartedPage', () => {
       'one entry per part',
       "pages in the rail, a page's sub-pages as its rail item's children, more in the page nav, never tabs that change the address",
       'icon names and curve names first',
+      'the computer beside the board called the host',
       'propose a kit change instead of a workaround',
     ]) {
       expect(text).toContain(rule);
@@ -100,8 +101,10 @@ describe('GettingStartedPage', () => {
   });
 
   // The README is the rules' one home for an app; the note names them, so both must say the same.
-  it('finds the navigation rule it names in the README’s rules for an app', () => {
+  it('finds the navigation and host rules it names in the README’s rules for an app', () => {
     const rules = readme.slice(readme.indexOf('## Using the kit in an app')).replace(/\s+/g, ' ');
+
+    expect(rules).toContain('**Call the computer the board works with the host.**');
 
     expect(rules).toContain('**Navigate with the rail and the page nav, never with tabs.**');
     for (const part of ['`children`', '`nav[neatPageNav]`', 'route-linked tabs', '`neat-tabs`']) {
