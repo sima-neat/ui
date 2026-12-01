@@ -1764,8 +1764,8 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   element that exists; only the open tab's holds its template, and the others are empty and
   `hidden`, unless `keepViews` is set: then a tab that has been open keeps its view in its hidden
   panel, for parts with state or motion such as gauges and charts. The tabs opened are tracked by
-  `value` whether or not it is set, and a tab that leaves the set is forgotten. Brain's ids come
-  from the keys alone, so the kit's keys are the instance's prefix and
+  `value` whether or not `keepViews` is on, and a tab that leaves the set is forgotten. Brain's ids
+  come from the keys alone, so the kit's keys are the instance's prefix and
   the tab's index, never its `value`: a value with spaces ("Board 1") would be an invalid id.
   The tab list sits in a strip that scrolls sideways (`overflow-x-auto`) when the tabs do not fit
   their container, as in an aside: the tabs neither wrap nor push the page sideways, and the
