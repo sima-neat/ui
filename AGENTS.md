@@ -122,6 +122,13 @@ look happens in one place. Every rule here protects that.
     moves. Their `easing` is a catalog name (`NEAT_EASINGS`: `ease-in-out`, `ease-out`, `ease-in`,
     `linear`), so every app moves the same way; a custom function only where no name fits. The
     curve may be switched while a value moves, and the last frame always shows the target exactly.
+    `NeatElapsed` (`neat-elapsed`, an elapsed figure) is the figure for a time still running: it
+    counts the seconds since its `since` (milliseconds on the frame clock, `performance.now()`)
+    once a frame, outside change detection and only when its text changes, muted, until its
+    `value` (seconds) is set, which it shows in the text color and stops on; `value` wins, and with
+    neither it shows "–". Its `digits` default to 2. A changing number is not motion, so reduced
+    motion keeps the count. The chat's waiting orb counts through it, and `ɵELAPSED_CLOCK` is the
+    clock a spec steps.
     `neatThemeColors` (the theme's tokens as `NeatRgb`, sRGB from 0 to 1, read again when the
     scheme changes) and `neatResolveColor` (any CSS color, resolved on a 1×1 canvas) are for code
     that draws outside CSS (three.js, a canvas), which takes colors as numbers: any CSS color a

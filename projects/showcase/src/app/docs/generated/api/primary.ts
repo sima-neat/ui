@@ -2346,6 +2346,127 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/src/lib/motion/easing.ts"
     },
     {
+      "name": "NeatElapsed",
+      "kind": "component",
+      "selector": "neat-elapsed",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A figure that counts the seconds since a start until its moment comes, then shows the time it took: a reply's time to its first word, say."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-elapsed [since]=\"sentAt()\" [value]=\"firstWordAfter()\" />"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "While "
+            },
+            {
+              "kind": "code",
+              "text": "since"
+            },
+            {
+              "kind": "text",
+              "text": " is set and "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " is not, it counts, muted, written once a frame outside change detection. Once "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " is set it shows that and stops, in the text color. With neither it shows \"–\". Its digits are tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number is not motion."
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "since",
+          "type": "number | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The start, in milliseconds on the frame clock ("
+                },
+                {
+                  "kind": "code",
+                  "text": "performance.now()"
+                },
+                {
+                  "kind": "text",
+                  "text": "); null while there is none."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The final figure in seconds. Once it is set it is shown and the count stops; it wins over "
+                },
+                {
+                  "kind": "code",
+                  "text": "since"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "digits",
+          "type": "number",
+          "default": "2",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Digits after the decimal point."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/src/lib/elapsed/elapsed.ts"
+    },
+    {
       "name": "NeatExpand",
       "kind": "directive",
       "selector": "[neatExpand]",

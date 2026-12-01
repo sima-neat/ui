@@ -156,6 +156,7 @@ describe('the public API', () => {
       expect.arrayContaining([
         'neatEased',
         'NeatEasedNumber',
+        'NeatElapsed',
         'neatResolveColor',
         'neatThemeColors',
         'neatStoredSignal',
@@ -192,6 +193,7 @@ describe('the public API', () => {
     expect(shared.sort()).toEqual([
       'ɵBROWSER_CLOCK',
       'ɵCOLLAPSIBLE_CLASSES',
+      'ɵELAPSED_CLOCK',
       'ɵFIELD_LABEL_CLASSES',
       'ɵFIELD_WIDTH_CLASSES',
       'ɵFrameLoop',

@@ -96,6 +96,7 @@ wins over a name of our own.
 | level meter       | a live audio level as a bar of segments                                                      | `neat-level-meter`                         | VU meter                               |
 | live dot          | the red dot of something live                                                                | `NeatLiveDot`                              | recording dot                          |
 | live badge        | a pill on a picture that says whether it is live, led by the live dot, or what shows instead | `neat-live-badge`, `NeatLiveBadge`         | live indicator, live label             |
+| elapsed figure    | a figure that counts the seconds since a start until its moment, then shows how long it took | `neat-elapsed`, `NeatElapsed`              | timer, stopwatch                       |
 | swatch            | a small square of a color beside a label                                                     | `NeatSwatch`, `NeatSeriesSwatch`           | color chip                             |
 | icon              | a glyph of the kit's set, by name                                                            | `neat-icon`, `NeatIcon`                    |                                        |
 | favicon           | the browser tab's icon, the SiMa.ai mark the package ships                                   | `assets/favicon.svg`                       | tab icon, site icon                    |

@@ -18,7 +18,7 @@ readonly shownFps = neatEased(this.fps);
 </picture>
 
 ```ts
-import { neatEased, NeatEasedNumber, NEAT_EASINGS } from '@sima/neat-ui';
+import { neatEased, NeatEasedNumber, NeatElapsed, NEAT_EASINGS } from '@sima/neat-ui';
 ```
 
 ## Examples
@@ -229,6 +229,60 @@ button {
 
 </details>
 
+### Time to first
+
+Time to a first word. Send starts the count, in seconds since the start, muted while it runs; Arrive stops it and keeps the time it took, in the text color.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/motion/time-to-first.dark.webp">
+<img src="../images/motion/time-to-first.light.webp" alt="Motion: Time to first" width="209">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`4-time-to-first.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { NeatButton, NeatElapsed } from '@sima/neat-ui';
+
+@Component({
+  selector: 'app-time-to-first',
+  imports: [NeatButton, NeatElapsed],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './4-time-to-first.example.html',
+})
+export class TimeToFirst {
+  /** When Send was pressed, on the frame clock. */
+  protected readonly since = signal<number | null>(null);
+  /** The seconds the wait took, once the first word arrived. */
+  protected readonly took = signal<number | null>(null);
+
+  protected send(): void {
+    this.took.set(null);
+    this.since.set(performance.now());
+  }
+
+  protected arrive(): void {
+    const since = this.since();
+    if (since !== null) this.took.set((performance.now() - since) / 1000);
+  }
+}
+```
+
+`4-time-to-first.example.html`
+
+```html
+<div class="showcase-row">
+  <span>Time to first word: <neat-elapsed [since]="since()" [value]="took()" /></span>
+  <button neatButton type="button" variant="outlined" size="small" (click)="send()">Send</button>
+  <button neatButton type="button" variant="text" size="small" (click)="arrive()">Arrive</button>
+</div>
+```
+
+</details>
+
 ## API
 
 ### `neatEased`
@@ -276,6 +330,32 @@ It is the number only: the unit and the words around it are the app's.
 - **`easing`** `NeatEasing`, default `'ease-in-out'`
 
   The curve it moves by; a catalog name, or a function where none fits.
+
+### `NeatElapsed`
+
+Component from `@sima/neat-ui`, selector `neat-elapsed`.
+
+A figure that counts the seconds since a start until its moment comes, then shows the time it took: a reply's time to its first word, say.
+
+```html
+<neat-elapsed [since]="sentAt()" [value]="firstWordAfter()" />
+```
+
+While `since` is set and `value` is not, it counts, muted, written once a frame outside change detection. Once `value` is set it shows that and stops, in the text color. With neither it shows "–". Its digits are tabular, so the count keeps its width. Reduced motion does not stop the count: a changing number is not motion.
+
+**Inputs**
+
+- **`since`** `number | null`, default `null`
+
+  The start, in milliseconds on the frame clock (`performance.now()`); null while there is none.
+
+- **`value`** `number | null`, default `null`
+
+  The final figure in seconds. Once it is set it is shown and the count stops; it wins over `since`.
+
+- **`digits`** `number`, default `2`
+
+  Digits after the decimal point.
 
 ### `NEAT_EASINGS`
 

@@ -412,6 +412,30 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatElapsed",
+    "partKind": "component",
+    "text": "A figure that counts the seconds since a start until its moment comes, then shows the time it took: a reply's time to its first word, say."
+  },
+  {
+    "kind": "member",
+    "name": "since",
+    "part": "NeatElapsed",
+    "text": "The start, in milliseconds on the frame clock (performance.now()); null while there is none."
+  },
+  {
+    "kind": "member",
+    "name": "value",
+    "part": "NeatElapsed",
+    "text": "The final figure in seconds."
+  },
+  {
+    "kind": "member",
+    "name": "digits",
+    "part": "NeatElapsed",
+    "text": "Digits after the decimal point."
+  },
+  {
+    "kind": "part",
     "name": "NeatExpand",
     "partKind": "directive",
     "text": "Shows its host over the whole browser window, or over a part of the page, and puts it back: a video tile, a card or a 3D view, made large…"
@@ -2377,7 +2401,10 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "pictures",
     "part": "NeatChatDraft",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_1: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatChatErrorActions",
@@ -2401,10 +2428,7 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "role",
     "part": "NeatChatMessage",
     "text": ""
-  }
-];
-
-const CHUNK_1: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "text",
@@ -4780,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "reset",
     "part": "NeatNumberField",
     "text": "Shows value again and drops what was typed, with its invalid mark."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatPopover",
@@ -4804,10 +4831,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "open",
     "part": "NeatPopover",
     "text": "Whether the panel is open; it follows the trigger, Escape and outside clicks."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "toggle",
@@ -7301,6 +7325,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "motion",
     "id": "curves",
     "text": "One bar per curve of the catalog, each fed neatEased of the same share with its own easing."
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
+  {
+    "kind": "example",
+    "name": "Time to first",
+    "topic": "motion",
+    "id": "time-to-first",
+    "text": "Time to a first word."
   },
   {
     "kind": "example",
@@ -7329,10 +7363,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "number-field",
     "id": "steps-and-a-unit",
     "text": "A frame rate stepped by 5 down to 1, with its unit inside the field and its heading as its only visible name."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Widths",

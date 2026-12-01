@@ -85,6 +85,7 @@ export { neatDuration, type NeatDurationOptions } from './lib/time/duration';
 export { neatSecondsAgo } from './lib/time/seconds-ago';
 export { neatEased } from './lib/motion/eased';
 export { NeatEasedNumber } from './lib/motion/eased-number';
+export { NeatElapsed } from './lib/elapsed/elapsed';
 export { NEAT_EASINGS, type NeatEasing, type NeatEasingName } from './lib/motion/easing';
 export { neatStoredSignal } from './lib/stored-signal';
 export type { NeatTooltipPosition } from './lib/tooltip/tooltip';
@@ -119,6 +120,7 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   the reduced-motion check, which `charts`' label timeline, `code-block` and the `markdown` and
  *   `chat` motions share with `neatEased`.
  * - `ɵFrameLoop`, `ɵFrameLoopHost`: the motions' frame loop, which `markdown` and `chat` share.
+ * - `ɵELAPSED_CLOCK`: the clock an elapsed figure counts by, which the chat's specs step by hand.
  * - `ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵColorAllocator`, `ɵColorNamespace`,
  *   `ɵresolveColor`, `ɵheldColor`, `ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, `ɵclassStyles`,
  *   `ɵstyleFor`: the page's class colors with their identity palette and style rows, which
@@ -132,6 +134,7 @@ export {
   reducedMotion as ɵreducedMotion,
 } from './lib/motion/eased';
 export type { FrameClock as ɵFrameClock } from './lib/motion/eased';
+export { ELAPSED_CLOCK as ɵELAPSED_CLOCK } from './lib/elapsed/elapsed';
 export {
   FrameLoop as ɵFrameLoop,
   type FrameLoopHost as ɵFrameLoopHost,

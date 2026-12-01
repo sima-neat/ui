@@ -3,6 +3,7 @@ import type { DocsExample } from '../../model';
 import { EasedNumber } from '../../../examples/motion/1-eased-number.example';
 import { EasedSignal } from '../../../examples/motion/2-eased-signal.example';
 import { Curves } from '../../../examples/motion/3-curves.example';
+import { TimeToFirst } from '../../../examples/motion/4-time-to-first.example';
 
 export const EXAMPLES: readonly DocsExample[] = [
   {
@@ -198,6 +199,56 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "curves.example.css",
         "code": [
           ["comment","/* Each bar takes the row's width beside its name; the button stands under them. */"],["text","\n:host {\n  display: grid;\n  grid-template-columns: 6.5rem minmax(0, 1fr);\n  align-items: center;\n  gap: var(--neat-space-3);\n  max-width: 28rem;\n  font-size: var(--neat-text-sm);\n}\n\nbutton {\n  grid-column: 1 / -1;\n  justify-self: start;\n}\n"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "time-to-first",
+    "title": "Time to first",
+    "component": TimeToFirst,
+    "play": [{"action":"click","target":"button:first-of-type"},{"action":"wait","ms":1500},{"action":"click","target":"button:last-of-type"}],
+    "hide": "button",
+    "caption": [
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Time to a first word. Send starts the count, in seconds since the start, muted while it runs; Arrive stops it and keeps the time it took, in the text color."
+          }
+        ]
+      }
+    ],
+    "shows": [
+      "@sima/neat-ui#NeatButton",
+      "@sima/neat-ui#NeatElapsed"
+    ],
+    "files": [
+      {
+        "name": "4-time-to-first.example.ts",
+        "code": [
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatElapsed } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["string","'app-time-to-first'"],["text",",\n  imports: [NeatButton, NeatElapsed],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./4-time-to-first.example.html'"],["text",",\n})\n"],
+          ["keyword","export"],["text"," "],["keyword","class"],["text"," TimeToFirst {\n  "],
+          ["comment","/** When Send was pressed, on the frame clock. */"],["text","\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," since = signal<"],["keyword","number"],["text"," | "],["keyword","null"],["text",">("],["keyword","null"],["text",");\n  "],
+          ["comment","/** The seconds the wait took, once the first word arrived. */"],["text","\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," took = signal<"],["keyword","number"],["text"," | "],["keyword","null"],["text",">("],["keyword","null"],["text",");\n\n  "],
+          ["keyword","protected"],["text"," send(): "],["keyword","void"],["text"," {\n    "],
+          ["keyword","this"],["text",".took.set("],["keyword","null"],["text",");\n    "],
+          ["keyword","this"],["text",".since.set(performance.now());\n  }\n\n  "],
+          ["keyword","protected"],["text"," arrive(): "],["keyword","void"],["text"," {\n    "],
+          ["keyword","const"],["text"," since = "],["keyword","this"],["text",".since();\n    "],
+          ["keyword","if"],["text"," (since !== "],["keyword","null"],["text",") "],["keyword","this"],["text",".took.set((performance.now() - since) / 1000);\n  }\n}\n"]
+        ]
+      },
+      {
+        "name": "4-time-to-first.example.html",
+        "code": [
+          ["text","<div class=\"showcase-row\">\n  <span>Time to first word: <neat-elapsed [since]=\"since()\" [value]=\"took()\" /></span>\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"send()\">Send</button>\n  <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"arrive()\">Arrive</button>\n</div>\n"]
         ]
       }
     ]

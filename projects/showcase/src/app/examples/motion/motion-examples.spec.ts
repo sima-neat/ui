@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EasedNumber } from './1-eased-number.example';
 import { EasedSignal } from './2-eased-signal.example';
 import { Curves } from './3-curves.example';
+import { TimeToFirst } from './4-time-to-first.example';
 
 const button = (host: HTMLElement, name: string): HTMLButtonElement =>
   Array.from(host.querySelectorAll('button')).find((b) => b.textContent?.trim() === name)!;
@@ -81,5 +82,26 @@ describe('the motion examples', () => {
 
     await settle(fixture, 400);
     expect(now()).toEqual([100, 100, 100, 100]);
+  });
+
+  it('count from Send, then keep the time Arrive stops them at', async () => {
+    const fixture = TestBed.createComponent(TimeToFirst);
+    const host = fixture.nativeElement as HTMLElement;
+    const figure = () => host.querySelector('neat-elapsed')!;
+    await settle(fixture, 0);
+    expect(figure().textContent).toBe('–');
+
+    button(host, 'Send').click();
+    await settle(fixture, 1500);
+    expect(figure().hasAttribute('data-counting')).toBe(true);
+    expect(Number.parseFloat(figure().textContent!)).toBeGreaterThanOrEqual(1.4);
+
+    button(host, 'Arrive').click();
+    await settle(fixture, 500);
+    expect(figure().hasAttribute('data-counting')).toBe(false);
+    const kept = figure().textContent;
+    expect(Number.parseFloat(kept!)).toBeGreaterThanOrEqual(1.4);
+    await settle(fixture, 500);
+    expect(figure().textContent).toBe(kept);
   });
 });

@@ -54,6 +54,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The clock keeps the text color while it counts, as it did before it was a `neat-elapsed`. */
+neat-elapsed[data-counting] {
+  color: inherit;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .orb {
     animation: orb-turn 1s linear infinite;

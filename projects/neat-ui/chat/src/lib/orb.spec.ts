@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ɵELAPSED_CLOCK } from '@sima/neat-ui';
 import { CHAT_CLOCK } from './chat-clock';
 import { steppedFrames } from './chat.testing';
 import { NeatChatOrb } from './orb';
@@ -8,7 +9,12 @@ describe('NeatChatOrb', () => {
 
   beforeEach(() => {
     clock = steppedFrames();
-    TestBed.configureTestingModule({ providers: [{ provide: CHAT_CLOCK, useValue: clock }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CHAT_CLOCK, useValue: clock },
+        { provide: ɵELAPSED_CLOCK, useValue: clock },
+      ],
+    });
   });
 
   const render = () => {
@@ -19,9 +25,10 @@ describe('NeatChatOrb', () => {
 
   it('counts from its creation in hundredths', () => {
     const { element } = render();
-    expect(element.querySelector('.seconds')!.textContent).toBe('0.00');
+    const figure = () => element.querySelector('neat-elapsed')!.textContent;
+    expect(figure()).toBe('0.00 s');
     clock.frame(420);
-    expect(element.querySelector('.seconds')!.textContent).toBe('0.42');
+    expect(figure()).toBe('0.42 s');
     expect(element.querySelector('.clock')!.textContent).toContain('to the first word');
   });
 

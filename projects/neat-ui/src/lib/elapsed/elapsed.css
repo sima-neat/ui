@@ -1,0 +1,8 @@
+/* A count in tabular digits, muted while it counts and in the text color once it has settled. */
+:host {
+  font-variant-numeric: tabular-nums;
+}
+
+:host([data-counting]) {
+  color: var(--muted-foreground);
+}
