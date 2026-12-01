@@ -294,7 +294,7 @@ export class Glows {
 
 ### Voice and camera
 
-The message box with push-to-talk (`talk`) and the camera (`camera`): hold the microphone and speak, or tap it twice, and the box emits the recording, which an app sends to speech-to-text while `transcribing` (the example pretends for a moment and shows its size). Camera opens a dialog with the laptop camera's preview, and Take adds the photo to the draft. Pick how the voice shows while it records; in the message box, the waveform takes the text's place.
+The message box with push-to-talk (`talk`) and the camera (`camera`): hold the microphone and speak, or tap it twice, and the box emits the recording, which an app sends to speech-to-text while `transcribing` (the example pretends for a moment and shows its size). Camera opens a dialog with the host's camera's preview, and Take adds the photo to the draft. Pick how the voice shows while it records; in the message box, the waveform takes the text's place.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/message-box/voice-and-camera.dark.webp">
@@ -493,7 +493,9 @@ The text area grows with what is written, up to eight lines, then scrolls. Enter
 
 **Push-to-talk** (`talk`) sits beside Send: the visitor holds it, or taps it twice, to ask by voice ([`NeatPushToTalk`](../components/push-to-talk.md#neatpushtotalk)). The box emits the recording as `recorded` for the app to turn into a question, and forwards `recording` (both ways), `transcribing` and `listeningMotion` to it; `disabled` disables it too. A spoken question does not take the typed draft, which stays in the box. With the `in-message-box` listening motion, the voice shows as a waveform where the text was, the text area see-through beneath it (it keeps its size and stays in the accessibility tree); on release the bars collapse and stay so while `transcribing`. Under reduced motion push-to-talk says that it records and for how long instead. Recording does not change the glow, which is the board's.
 
-**The camera** (`camera`): a Camera button after Picture opens a dialog with the laptop camera's live preview and Take, which adds the frame to the draft as a picture ("Photo from the camera"). The button waits (`aria-disabled`) while the draft is full, while push-to-talk records and while the box is disabled. The camera stops as the dialog closes; a problem ("Camera blocked", "No camera") is said in the dialog. The camera exists only in a secure context (HTTPS or localhost).
+**The camera** (`camera`): a Camera button after Picture opens a dialog with the host's camera's live preview and Take, which adds the frame to the draft as a picture ("Photo from the camera"). The button waits (`aria-disabled`) while the draft is full, while push-to-talk records and while the box is disabled. The camera stops as the dialog closes; a problem ("Camera blocked", "No camera") is said in the dialog. The camera exists only in a secure context (HTTPS or localhost).
+
+In a box narrower than its fullest row of buttons needs (about 22rem), Picture and Camera show their icons alone, their words kept as their names and tooltips, so Send stays inside the box.
 
 `text` and `pictures` are models, so an app can keep or restore a draft.
 
@@ -529,7 +531,7 @@ The text area grows with what is written, up to eight lines, then scrolls. Enter
 
 - **`camera`** `boolean`, default `false`, transform `booleanAttribute`
 
-  Shows a Camera button after Picture, which takes a photo with the laptop camera.
+  Shows a Camera button after Picture, which takes a photo with the host's camera.
 
 - **`talk`** `boolean`, default `false`, transform `booleanAttribute`
 

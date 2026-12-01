@@ -16,7 +16,7 @@ const NAMES: Record<NeatListeningMotion, string> = {
  * The message box with push-to-talk (`talk`) and the camera (`camera`): hold the microphone and
  * speak, or tap it twice, and the box emits the recording, which an app sends to speech-to-text
  * while `transcribing` (the example pretends for a moment and shows its size). Camera opens a
- * dialog with the laptop camera's preview, and Take adds the photo to the draft. Pick how the
+ * dialog with the host's camera's preview, and Take adds the photo to the draft. Pick how the
  * voice shows while it records; in the message box, the waveform takes the text's place.
  *
  * @capture click neat-message-box button:has(neat-icon[data-icon="camera"])

@@ -102,11 +102,14 @@ const SIZES_ITSELF = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing'
  * push-to-talk says that it records and for how long instead. Recording does not change the glow,
  * which is the board's.
  *
- * **The camera** (`camera`): a Camera button after Picture opens a dialog with the laptop camera's
+ * **The camera** (`camera`): a Camera button after Picture opens a dialog with the host's camera's
  * live preview and Take, which adds the frame to the draft as a picture ("Photo from the camera").
  * The button waits (`aria-disabled`) while the draft is full, while push-to-talk records and while
  * the box is disabled. The camera stops as the dialog closes; a problem ("Camera blocked", "No
  * camera") is said in the dialog. The camera exists only in a secure context (HTTPS or localhost).
+ *
+ * In a box narrower than its fullest row of buttons needs (about 22rem), Picture and Camera show
+ * their icons alone, their words kept as their names and tooltips, so Send stays inside the box.
  *
  * `text` and `pictures` are models, so an app can keep or restore a draft.
  */
@@ -146,7 +149,7 @@ export class NeatMessageBox {
   readonly text = model('');
   /** The draft's pictures. */
   readonly pictures = model<readonly NeatChatPicture[]>([]);
-  /** Shows a Camera button after Picture, which takes a photo with the laptop camera. */
+  /** Shows a Camera button after Picture, which takes a photo with the host's camera. */
   readonly camera = input(false, { transform: booleanAttribute });
   /** Shows push-to-talk beside Send, for asking by voice. */
   readonly talk = input(false, { transform: booleanAttribute });

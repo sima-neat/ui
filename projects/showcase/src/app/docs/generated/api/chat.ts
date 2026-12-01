@@ -1505,7 +1505,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "): a Camera button after Picture opens a dialog with the laptop camera's live preview and Take, which adds the frame to the draft as a picture (\"Photo from the camera\"). The button waits ("
+              "text": "): a Camera button after Picture opens a dialog with the host's camera's live preview and Take, which adds the frame to the draft as a picture (\"Photo from the camera\"). The button waits ("
             },
             {
               "kind": "code",
@@ -1514,6 +1514,15 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": ") while the draft is full, while push-to-talk records and while the box is disabled. The camera stops as the dialog closes; a problem (\"Camera blocked\", \"No camera\") is said in the dialog. The camera exists only in a secure context (HTTPS or localhost)."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "In a box narrower than its fullest row of buttons needs (about 22rem), Picture and Camera show their icons alone, their words kept as their names and tooltips, so Send stays inside the box."
             }
           ]
         },
@@ -1729,7 +1738,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Shows a Camera button after Picture, which takes a photo with the laptop camera."
+                  "text": "Shows a Camera button after Picture, which takes a photo with the host's camera."
                 }
               ]
             }

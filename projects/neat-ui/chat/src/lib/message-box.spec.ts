@@ -317,6 +317,28 @@ describe('NeatMessageBox', () => {
     expect(button.getAttribute('aria-label')).toBe('Send');
   });
 
+  it('Picture and Camera keep their words as names and tooltips, which a narrow row hides', () => {
+    const { host, fixture, element } = render();
+    host.camera.set(true);
+    fixture.detectChanges();
+    for (const name of ['Picture', 'Camera']) {
+      const button = [...element.querySelectorAll('.row button')].find(
+        (each) => each.querySelector('.label')?.textContent?.trim() === name,
+      );
+      expect(button?.textContent?.trim()).toBe(name);
+      expect(
+        button?.getAttribute('neatTooltip') ?? button?.getAttribute('ng-reflect-neat-tooltip'),
+      ).toBe(name);
+    }
+    // jsdom has no container queries: the rule is held as written. Below it, the words leave the
+    // row (visually hidden, so still the names), and Send stays inside the box.
+    const css = messageBoxStyles.replace(/\s+/g, ' ');
+    expect(css).toContain('.row { container-type: inline-size;');
+    expect(css).toMatch(
+      /@container \(width < 22rem\) \{ \.label \{ position: absolute;[^}]*clip-path: inset\(50%\);/,
+    );
+  });
+
   it('a dropped image is added, a dropped text file is not', () => {
     const { host, drop, element } = render();
     drop([image('a.png'), new File(['x'], 'notes.txt', { type: 'text/plain' })]);

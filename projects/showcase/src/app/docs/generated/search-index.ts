@@ -2619,7 +2619,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "camera",
     "part": "NeatMessageBox",
-    "text": "Shows a Camera button after Picture, which takes a photo with the laptop camera."
+    "text": "Shows a Camera button after Picture, which takes a photo with the host's camera."
   },
   {
     "kind": "member",

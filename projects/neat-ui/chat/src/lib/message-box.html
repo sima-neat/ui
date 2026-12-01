@@ -77,10 +77,11 @@
         size="small"
         type="button"
         [attr.aria-disabled]="disabled() ? 'true' : null"
+        neatTooltip="Picture"
         (click)="disabled() || files.click()"
       >
         <neat-icon name="picture" />
-        Picture
+        <span class="label">Picture</span>
       </button>
       @if (camera()) {
         <button
@@ -89,10 +90,11 @@
           size="small"
           type="button"
           [attr.aria-disabled]="cameraWaits() ? 'true' : null"
+          neatTooltip="Camera"
           (click)="openCamera()"
         >
           <neat-icon name="camera" />
-          Camera
+          <span class="label">Camera</span>
         </button>
       }
       <input
