@@ -14,7 +14,7 @@ A hand-placed diagram in the kit's look:
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
-<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="847">
+<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="884">
 </picture>
 
 ```ts
@@ -1077,7 +1077,7 @@ The card clips the drawing to its rounded corners.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
-<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="847">
+<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="884">
 </picture>
 
 <details>
