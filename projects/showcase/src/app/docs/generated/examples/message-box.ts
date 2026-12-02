@@ -12,6 +12,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Message box",
     "component": MessageBox,
     "animated": true,
+    "still": 1.4,
     "caption": [
       {
         "kind": "paragraph",
@@ -143,6 +144,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "component": Glows,
     "animated": true,
     "animation": {"lossy":true},
+    "still": 1.4,
     "caption": [
       {
         "kind": "paragraph",
@@ -318,6 +320,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Reading aloud",
     "component": ReadingAloud,
     "animated": true,
+    "still": 1,
     "caption": [
       {
         "kind": "paragraph",

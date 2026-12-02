@@ -68,6 +68,7 @@ function voice(k: number, ms: number): Float32Array {
  * pause.
  *
  * @animated
+ * @still 2.5s
  */
 @Component({
   selector: 'app-read-aloud',

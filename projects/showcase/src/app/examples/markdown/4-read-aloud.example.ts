@@ -43,6 +43,7 @@ const SAMPLE_RATE = 16_000;
  * the reply that the transcript draws, shown by the read-aloud example of `NeatChatTranscript`.
  *
  * @animated
+ * @still 1.6s
  */
 @Component({
   selector: 'app-read-aloud',

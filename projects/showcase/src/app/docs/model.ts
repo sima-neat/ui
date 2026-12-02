@@ -238,6 +238,13 @@ export interface DocsExample {
   /** The controls the docs' pictures hide, which `play` still drives (`@hide <selector>`). */
   readonly hide?: string;
   /**
+   * How long, in seconds, the example runs before its still is taken, or before it is acted on
+   * with `capture` or `play` (`@still <seconds>s`), counted from its construction on the capture's
+   * fake clock; timers that start only after a load (a chunk, a grammar) are not pinned to it. The
+   * capture's settle time without it. The page itself does not read it.
+   */
+  readonly still?: number;
+  /**
    * What the docs' picture of the example does first (`@capture click <selector>` or `hover`),
    * for an example whose content opens in an overlay; the page itself does not read it.
    */

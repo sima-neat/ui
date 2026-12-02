@@ -246,6 +246,8 @@ describe('App', () => {
     '/nowhere/at/all',
     '/components/nothing',
     '/components/data/nothing',
+    // An example's capture route is the capture app's, never the showcase's.
+    '/capture/button/variants',
   ])('sends the unknown address %s to Getting started', async (path) => {
     await navigate(path);
 

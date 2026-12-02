@@ -9,11 +9,12 @@ import {
   browserArgs,
   budgetWarnings,
   cursorAt,
+  examplesToCapture,
   playTimeline,
   fileFor,
   parseArgs,
-  panesOfOthers,
   pictureFrame,
+  pictureAreaProblem,
   picturePath,
   serve,
   stalePictures,
@@ -97,28 +98,74 @@ describe('topicsToCapture', () => {
           })),
         );
 
-  it('lists every topic with examples at its address, leaving hand-made pages out', () => {
-    assert.deepEqual(topicsToCapture(groups, placed), [
-      { id: 'icons', path: '/theme/icons' },
-      { id: 'button', path: '/components/actions/button' },
-    ]);
+  it('lists every topic with examples in rail order, leaving hand-made pages out', () => {
+    assert.deepEqual(topicsToCapture(groups, placed), ['icons', 'button']);
   });
 
   it('keeps only the topics asked for, and refuses one that has no examples', () => {
-    assert.deepEqual(topicsToCapture(groups, placed, ['button']), [
-      { id: 'button', path: '/components/actions/button' },
-    ]);
+    assert.deepEqual(topicsToCapture(groups, placed, ['button']), ['button']);
     assert.throws(() => topicsToCapture(groups, placed, ['tokens', 'nope']), /tokens, nope/);
   });
 
-  it('reads the showcase’s own topics and routes', async () => {
+  it('reads the showcase’s own topics', async () => {
     const [{ GROUPS }, { placedTopics }] = await Promise.all([
       import('../projects/showcase/src/app/docs/topics.ts'),
       import('../projects/showcase/src/app/docs/docs-routes.ts'),
     ]);
     const topics = topicsToCapture(GROUPS, placedTopics);
-    assert.ok(topics.some(({ path }) => path === '/components/actions/button'));
-    assert.ok(!topics.some(({ id }) => id === 'tokens'), 'the tokens page has no examples');
+    assert.ok(topics.includes('button'));
+    assert.ok(!topics.includes('tokens'), 'the tokens page has no examples');
+  });
+});
+
+describe('pictureAreaProblem', () => {
+  it('passes a live area 900 px wide inside its border, and names one that is not', () => {
+    assert.equal(pictureAreaProblem('/capture/button/variants', { width: 900, height: 664 }), null);
+    assert.match(
+      pictureAreaProblem('/capture/button/variants', { width: 898, height: 664 }),
+      /^\/capture\/button\/variants: the live area is 898 CSS px wide inside its border, not 900/,
+    );
+  });
+
+  it('names a live area with no height inside its border', () => {
+    assert.match(
+      pictureAreaProblem('/capture/diagram/filling-its-card', { width: 900, height: 0 }),
+      /^\/capture\/diagram\/filling-its-card: the live area has no height inside its border/,
+    );
+  });
+});
+
+describe('examplesToCapture', () => {
+  const paths = {
+    capturePath: (topic, example) => `/capture/${topic}/${example}`,
+    demoPath: (topic, example) => `/demo/${topic}/${example}`,
+  };
+
+  it('takes an example on its capture route, a page example on its own, in the topic’s order', () => {
+    const examples = [
+      { id: 'basics', component: 'Basics', capture: { action: 'hover', target: 'button' } },
+      { id: 'whole', component: 'Whole', page: true },
+      { id: 'app', title: "The showcase's shell" },
+    ];
+    assert.deepEqual(examplesToCapture('shell', examples, paths), [
+      { ...examples[0], path: '/capture/shell/basics' },
+      { ...examples[1], path: '/demo/shell/whole' },
+    ]);
+  });
+
+  it('reads the showcase’s own addresses', async () => {
+    const { capturePath, demoPath } =
+      await import('../projects/showcase/src/app/docs/docs-routes.ts');
+    const pathOf = (topic, example) =>
+      examplesToCapture(topic, [example], { capturePath, demoPath })[0].path;
+    assert.equal(
+      pathOf('button', { id: 'variants', component: 'Variants' }),
+      '/capture/button/variants',
+    );
+    assert.equal(
+      pathOf('page', { id: 'details', component: 'Details', page: true }),
+      '/demo/page/details',
+    );
   });
 });
 
@@ -237,27 +284,6 @@ describe('pictureFrame', () => {
   it('keeps the clip inside the viewport, on whole pixels', () => {
     const tall = { x: -0.5, y: 700.4, width: 400.2, height: 300, radius: 0 };
     assert.deepEqual(frame([], false, tall).clip, { x: 0, y: 700, width: 400, height: 100 });
-  });
-});
-
-describe('panesOfOthers', () => {
-  const area = { x: 100, y: 200, width: 400, height: 100 };
-  const surface = (pane, x, y) => ({ pane, x, y, width: 200, height: 80 });
-
-  it('lists the open panes whose surfaces all stay clear of the example', () => {
-    const surfaces = [
-      surface('1', 900, 20),
-      surface('2', 120, 120),
-      surface('3', 100, -400),
-      surface('4', 300, 310),
-    ];
-    assert.deepEqual(panesOfOthers(area, surfaces), ['1', '3']);
-  });
-
-  it('keeps a pane that has one surface beside the example, and lists none for none', () => {
-    const own = [surface('1', 120, 120), surface('1', 900, 700)];
-    assert.deepEqual(panesOfOthers(area, own), []);
-    assert.deepEqual(panesOfOthers(area, []), []);
   });
 });
 

@@ -10,6 +10,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Reply speed",
     "component": ReplySpeed,
     "animated": true,
+    "still": 1.5,
     "caption": [
       {
         "kind": "paragraph",

@@ -116,7 +116,7 @@ A number field in a panel with `align="end"`, for a trigger at the right edge of
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/popover/aligned-to-the-end.dark.webp">
-<img src="../images/popover/aligned-to-the-end.light.webp" alt="Popover: Aligned to the end" width="539">
+<img src="../images/popover/aligned-to-the-end.light.webp" alt="Popover: Aligned to the end" width="305">
 </picture>
 
 <details>

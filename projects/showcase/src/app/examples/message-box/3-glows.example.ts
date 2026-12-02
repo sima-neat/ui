@@ -29,6 +29,7 @@ const NAMES: Record<NeatMessageBoxGlow, string> = {
  * the reply arrives, and goes once it is done. Under reduced motion each shows its colors still.
  *
  * @animated lossy
+ * @still 1.4s
  */
 @Component({
   selector: 'app-glows',

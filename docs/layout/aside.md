@@ -15,7 +15,7 @@ The column of an aside's content: its parts stacked one gap apart.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/aside/source-panel.dark.webp">
-<img src="../images/aside/source-panel.light.webp" alt="Aside: Source panel" width="1224">
+<img src="../images/aside/source-panel.light.webp" alt="Aside: Source panel" width="1232">
 </picture>
 
 ```ts
@@ -36,7 +36,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/aside/source-panel.dark.webp">
-<img src="../images/aside/source-panel.light.webp" alt="Aside: Source panel" width="1224">
+<img src="../images/aside/source-panel.light.webp" alt="Aside: Source panel" width="1232">
 </picture>
 
 <details>

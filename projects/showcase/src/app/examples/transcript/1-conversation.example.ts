@@ -29,6 +29,7 @@ const PIECES = REPLY.match(/\s+|\S+/g) ?? [];
  *
  * @gallery
  * @animated
+ * @still 1.42s
  */
 @Component({
   selector: 'app-conversation',

@@ -14,7 +14,7 @@ A page in the shell's content area: it fills the area and owns at most one scrol
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/page/overview.dark.webp">
-<img src="../images/page/overview.light.webp" alt="Page: Overview" width="1224">
+<img src="../images/page/overview.light.webp" alt="Page: Overview" width="1232">
 </picture>
 
 ```ts
@@ -39,7 +39,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/page/overview.dark.webp">
-<img src="../images/page/overview.light.webp" alt="Page: Overview" width="1224">
+<img src="../images/page/overview.light.webp" alt="Page: Overview" width="1232">
 </picture>
 
 <details>
@@ -141,7 +141,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/page/details.dark.webp">
-<img src="../images/page/details.light.webp" alt="Page: Details" width="1224">
+<img src="../images/page/details.light.webp" alt="Page: Details" width="1232">
 </picture>
 
 <details>
@@ -205,7 +205,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/page/full-bleed.dark.webp">
-<img src="../images/page/full-bleed.light.webp" alt="Page: Full bleed" width="1224">
+<img src="../images/page/full-bleed.light.webp" alt="Page: Full bleed" width="1232">
 </picture>
 
 <details>
@@ -275,7 +275,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/page/links-to-sections.dark.webp">
-<img src="../images/page/links-to-sections.light.webp" alt="Page: Links to sections" width="1224">
+<img src="../images/page/links-to-sections.light.webp" alt="Page: Links to sections" width="1232">
 </picture>
 
 <details>

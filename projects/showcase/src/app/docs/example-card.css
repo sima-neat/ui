@@ -18,26 +18,3 @@ article {
   align-items: baseline;
   gap: var(--neat-space-2);
 }
-
-/*
- * The example on the page's own surface, inset from the card: what the app would draw it on. It
- * gives the example the card's width; the example sizes its own height (a diagram's box).
- */
-.live {
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--background);
-}
-
-.live[data-unpadded='false'] {
-  padding: var(--neat-space-4);
-}
-
-/*
- * An example that fills the area to its edges (`@unpadded`, a drawing): no inset, and what it
- * draws is clipped to the area's rounded corners.
- */
-.live[data-unpadded='true'] {
-  overflow: hidden;
-}

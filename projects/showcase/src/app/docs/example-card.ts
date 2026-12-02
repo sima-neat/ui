@@ -1,33 +1,23 @@
-import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NeatButton, NeatCode, NeatNote } from '@sima-palette/ui';
 import { shownName } from './display';
 import { DocText } from './doc-text';
 import { demoPath } from './docs-routes';
+import { LiveArea } from './live-area';
 import type { DocsExample } from './model';
 import { PartRef } from './part-ref';
 import { Snippet } from './snippet';
 
 /**
- * One example of a topic: its title and caption, the parts it shows, the example itself, live,
- * and its code, which is the files that render above it. The live area is inset from the card's
- * own, or not for an example that fills it (`DocsExample.unpadded`). A page example
+ * One example of a topic: its title and caption, the parts it shows, the example itself, live in
+ * its `LiveArea`, and its code, which is the files that render above it. A page example
  * (`DocsExample.page`) is a link to its own route instead, and an example with no component (the
  * showcase's shell, which the page sits in) is a line saying so; both still show their code.
  */
 @Component({
   selector: 'app-example-card',
-  imports: [
-    DocText,
-    NeatButton,
-    NeatCode,
-    NeatNote,
-    NgComponentOutlet,
-    PartRef,
-    RouterLink,
-    Snippet,
-  ],
+  imports: [DocText, LiveArea, NeatButton, NeatCode, NeatNote, PartRef, RouterLink, Snippet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article [attr.aria-labelledby]="headingId()">
@@ -47,10 +37,8 @@ import { Snippet } from './snippet';
             Open the example
           </a>
         </p>
-      } @else if (example().component; as component) {
-        <div class="live" [attr.data-unpadded]="example().unpadded === true">
-          <ng-container *ngComponentOutlet="component" />
-        </div>
+      } @else if (example().component) {
+        <app-live-area [example]="example()" />
       } @else {
         <p neatNote>Not rendered here: this page already sits in it.</p>
       }
@@ -64,11 +52,11 @@ export class ExampleCard {
   /** The id of the example's topic, for a page example's route. */
   readonly topic = input.required<string>();
 
-  private readonly outlet = viewChild(NgComponentOutlet);
+  private readonly live = viewChild(LiveArea);
 
   /** The rendered example's component, once rendered; null when the card only links to it. */
   instance(): unknown {
-    return this.outlet()?.componentInstance ?? null;
+    return this.live()?.instance() ?? null;
   }
 
   /** Also the example's anchor, `#example-<id>`. */

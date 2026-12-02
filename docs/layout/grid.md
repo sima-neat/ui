@@ -15,7 +15,7 @@ Lays its children out in columns and rows, and arranges them anew from widths of
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/areas.dark.webp">
-<img src="../images/grid/areas.light.webp" alt="Grid: Areas" width="1116">
+<img src="../images/grid/areas.light.webp" alt="Grid: Areas" width="900">
 </picture>
 
 ```ts
@@ -30,7 +30,7 @@ Four cards in two equal columns. `columns="2"` is the whole arrangement: the car
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/two-columns.dark.webp">
-<img src="../images/grid/two-columns.light.webp" alt="Grid: Two columns" width="1116">
+<img src="../images/grid/two-columns.light.webp" alt="Grid: Two columns" width="900">
 </picture>
 
 <details>
@@ -76,7 +76,7 @@ A dashboard laid out by areas. Each row of `areas` names the cells in it, and a 
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/areas.dark.webp">
-<img src="../images/grid/areas.light.webp" alt="Grid: Areas" width="1116">
+<img src="../images/grid/areas.light.webp" alt="Grid: Areas" width="900">
 </picture>
 
 <details>
@@ -181,7 +181,7 @@ Columns of different widths: two shares, one share and a fixed 12rem. The fixed 
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/shares.dark.webp">
-<img src="../images/grid/shares.light.webp" alt="Grid: Shares" width="1116">
+<img src="../images/grid/shares.light.webp" alt="Grid: Shares" width="900">
 </picture>
 
 <details>
@@ -238,7 +238,7 @@ Drag the box's corner to make it narrower or wider; the line under it says how w
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/by-width.dark.webp">
-<img src="../images/grid/by-width.light.webp" alt="Grid: By width" width="1116">
+<img src="../images/grid/by-width.light.webp" alt="Grid: By width" width="900">
 </picture>
 
 <details>
@@ -339,7 +339,7 @@ Widen the box past 40rem: the board moves beside the figures, and their grid, na
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/nested.dark.webp">
-<img src="../images/grid/nested.light.webp" alt="Grid: Nested" width="1116">
+<img src="../images/grid/nested.light.webp" alt="Grid: Nested" width="900">
 </picture>
 
 <details>
@@ -421,7 +421,7 @@ Rows that split a height: one share and two shares of the 18rem the grid is give
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/rows-share-a-height.dark.webp">
-<img src="../images/grid/rows-share-a-height.light.webp" alt="Grid: Rows share a height" width="1116">
+<img src="../images/grid/rows-share-a-height.light.webp" alt="Grid: Rows share a height" width="900">
 </picture>
 
 <details>
@@ -480,7 +480,7 @@ Drag the box's corner to make it narrower or wider.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/grid/areas-by-width.dark.webp">
-<img src="../images/grid/areas-by-width.light.webp" alt="Grid: Areas by width" width="1116">
+<img src="../images/grid/areas-by-width.light.webp" alt="Grid: Areas by width" width="900">
 </picture>
 
 <details>

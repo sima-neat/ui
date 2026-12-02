@@ -182,7 +182,7 @@ Two times as cards without a chart. A `neat-elapsed` marked `neatChartCardValue`
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/chart-card/time-figures.dark.webp">
-<img src="../images/chart-card/time-figures.light.webp" alt="Chart card: Time figures" width="908">
+<img src="../images/chart-card/time-figures.light.webp" alt="Chart card: Time figures" width="900">
 </picture>
 
 <details>

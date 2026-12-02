@@ -29,6 +29,7 @@ const NAMES: Record<NeatTextMotion, string> = {
  *
  * @animated
  * @hide .controls
+ * @still 5.3s
  */
 @Component({
   selector: 'app-text-motion',

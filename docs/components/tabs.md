@@ -85,7 +85,7 @@ Two tabs with `keepViews`: a tab that has been open keeps its view, so the gauge
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/tabs/kept-views.dark.webp">
-<img src="../images/tabs/kept-views.light.webp" alt="Tabs: Kept views" width="908">
+<img src="../images/tabs/kept-views.light.webp" alt="Tabs: Kept views" width="900">
 </picture>
 
 <details>

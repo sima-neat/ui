@@ -51,6 +51,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Streaming",
     "component": Streaming,
     "animated": true,
+    "still": 4.3,
     "caption": [
       {
         "kind": "paragraph",
@@ -122,6 +123,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "component": TextMotion,
     "animated": true,
     "hide": ".controls",
+    "still": 5.3,
     "caption": [
       {
         "kind": "paragraph",
@@ -205,6 +207,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Read aloud",
     "component": ReadAloud,
     "animated": true,
+    "still": 1.6,
     "caption": [
       {
         "kind": "paragraph",
@@ -382,6 +385,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "A band under the reply",
     "component": ABandUnderTheReply,
     "animated": true,
+    "still": 5.6,
     "caption": [
       {
         "kind": "paragraph",

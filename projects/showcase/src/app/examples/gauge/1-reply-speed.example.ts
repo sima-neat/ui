@@ -9,6 +9,7 @@ import { REPLY_SPEEDS } from './data';
  * each reading.
  *
  * @animated
+ * @still 1.5s
  */
 @Component({
   selector: 'app-reply-speed',
