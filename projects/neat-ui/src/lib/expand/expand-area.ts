@@ -16,6 +16,9 @@ export const SHELL_CONTENT_AREA = new InjectionToken<ExpandArea>('neat-ui: the s
 /** The page's body, provided by `NeatPage`: the region `body`. */
 export const PAGE_BODY_AREA = new InjectionToken<ExpandArea>('neat-ui: the page body');
 
+/** The page's aside, provided by `NeatPage`: the region `aside`. It is there while the aside is open. */
+export const PAGE_ASIDE_AREA = new InjectionToken<ExpandArea>('neat-ui: the page aside');
+
 /**
  * Provides `token` as the element of the providing component's own template that `selector` finds
  * from its host (`:scope > …`, so a nested shell's or page's is not found). Looked up when an

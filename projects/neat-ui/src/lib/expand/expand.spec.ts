@@ -315,13 +315,18 @@ const placement = (host: HTMLElement) => ({
           <button id="last" type="button">Last</button>
         </section>
       }
-      <div neatPageAside>Inspector</div>
+      <div neatPageAside>
+        <section id="in-aside" neatExpand region="aside" [(expanded)]="asideExpanded">
+          <button id="aside-close" type="button">Close</button>
+        </section>
+      </div>
     </neat-page>
   `,
 })
 class RegionPage {
   readonly region = signal<NeatExpandRegion | 'card' | 'inner'>('content');
   readonly expanded = signal(false);
+  readonly asideExpanded = signal(false);
   readonly aside = signal<'open' | 'closed'>('closed');
   readonly sectionShown = signal(true);
 
@@ -412,6 +417,13 @@ describe('NeatExpand over a region', () => {
     element('#card').getBoundingClientRect = () => rect(88, 120, 320, 180);
   });
 
+  /** Opens the aside and gives it a box, as jsdom lays out nothing. */
+  async function openAside(): Promise<void> {
+    page().aside.set('open');
+    await settle();
+    element('neat-page aside').getBoundingClientRect = () => rect(672, 56, 352, 712);
+  }
+
   afterEach(() => {
     removePopoverApi();
     vi.unstubAllGlobals();
@@ -447,6 +459,45 @@ describe('NeatExpand over a region', () => {
       width: '608px',
       height: '712px',
     });
+  });
+
+  it('the aside region covers the page’s aside as it shows', async () => {
+    await openAside();
+    const inAside = element('#in-aside');
+
+    page().asideExpanded.set(true);
+    await settle();
+
+    expect(inAside.hasAttribute('data-neat-expand-region')).toBe(true);
+    expect(placement(inAside)).toEqual({
+      top: '56px',
+      left: '672px',
+      width: '352px',
+      height: '712px',
+    });
+  });
+
+  it('the aside region closes the host when the aside goes', async () => {
+    await openAside();
+    const opener = element('#opener');
+    opener.focus();
+    const inAside = element('#in-aside');
+    page().asideExpanded.set(true);
+    await settle();
+    expect(topLayer.has(inAside)).toBe(true);
+
+    page().aside.set('closed');
+    await settle();
+    // The DOM change is seen in a microtask, the region measured in the next frame.
+    await Promise.resolve();
+    frame();
+    await settle();
+
+    expect(page().asideExpanded()).toBe(false);
+    // The host left the document with the aside, and so the top layer: it is a plain element again.
+    expect(inAside.hasAttribute('popover')).toBe(false);
+    expect(inAside.hasAttribute('data-neat-expand-region')).toBe(false);
+    expect(document.activeElement).toBe(opener);
   });
 
   it('covers an element the app names', async () => {
@@ -636,6 +687,17 @@ describe('NeatExpand over a region', () => {
     frame();
 
     expect(placement(section()).left).toBe('200px');
+  });
+
+  it('the aside region covers the window outside an open aside, said once in dev mode', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    await open('aside');
+
+    expect(topLayer.has(section())).toBe(true);
+    expect(section().hasAttribute('data-neat-expand-region')).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('aside');
   });
 
   it('covers the window for an element that is the host or inside it, said in dev mode', async () => {

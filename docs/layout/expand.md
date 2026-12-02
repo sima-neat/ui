@@ -291,13 +291,14 @@ Put the button that closes it inside the host. The host covers the page, so a bu
 - `window` (the default): the whole browser window.
 - `content`: the shell's content area. The rail and the top bar stay in view and usable, so a rail item still navigates, and the page goes with its host. The page's aside is covered.
 - `body`: the page's body. The aside and the page nav stay beside it.
+- `aside`: the page's side panel, as it shows: beside the body, or over it on a narrow screen.
 - an element of the app's, such as a card around the host: that element's box.
 
 ```html
 <neat-video-tile [source]="camera" label="Camera 1" expandControl region="body" />
 ```
 
-The host follows its region as it moves or resizes: a resized window, an aside that opens, a box that scrolls it, a rail that moves it. In kiosk mode the content area and the body are what shows of them, so `content` is the whole window there. Outside a `neat-shell`, `content` covers the window, and outside a `neat-page`, `body` does. An element that is the host or inside it covers the window too. Each is said once in dev mode.
+The host follows its region as it moves or resizes: a resized window, an aside that opens, a box that scrolls it, a rail that moves it. In kiosk mode the content area and the body are what shows of them, so `content` is the whole window there. Outside a `neat-shell`, `content` covers the window, and outside a `neat-page`, `body` does, and so does `aside` outside a page's open aside. An element that is the host or inside it covers the window too. Each is said once in dev mode.
 
 An element the app names must show while the host covers it. It closes the host when it leaves the page or shows nothing: `display: none`, or no width or no height. `visibility: hidden` leaves its box, so the host stays. The host does not open over an element that shows nothing.
 
@@ -325,7 +326,7 @@ Overlays opened from inside it, such as a tooltip, a popover, a select's list or
 
 - **`region`** `NeatExpandRegion`, default `'window'`
 
-  What the host covers while expanded: `window` (the default), `content` (the shell's content area), `body` (the page's body) or an element of the app's. It may change while expanded.
+  What the host covers while expanded: `window` (the default), `content` (the shell's content area), `body` (the page's body), `aside` (the page's open aside) or an element of the app's. It may change while expanded.
 
 **Models (two-way)**
 
@@ -368,8 +369,9 @@ What an expanded element covers ([`NeatExpand`](../layout/expand.md#neatexpand)'
 - `window`: the whole browser window.
 - `content`: the shell's content area, below the top bar and beside the rail, with the page's aside under it.
 - `body`: the page's body, beside its aside and its page nav.
+- `aside`: the page's side panel, as it shows beside the body or over it.
 - an element: that element's box, such as a card around the element.
 
 ```ts
-type NeatExpandRegion = 'window' | 'content' | 'body' | HTMLElement
+type NeatExpandRegion = 'window' | 'content' | 'body' | 'aside' | HTMLElement
 ```

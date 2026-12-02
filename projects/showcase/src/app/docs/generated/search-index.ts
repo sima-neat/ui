@@ -450,7 +450,7 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "region",
     "part": "NeatExpand",
-    "text": "What the host covers while expanded: window (the default), content (the shell's content area), body (the page's body) or an element of the…"
+    "text": "What the host covers while expanded: window (the default), content (the shell's content area), body (the page's body), aside (the page's…"
   },
   {
     "kind": "member",
@@ -6570,7 +6570,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "region",
     "part": "NeatVideoTile",
-    "text": "What the tile covers while expanded (NeatExpandRegion): window (the default), content (the shell's content area), body (the page's body) or…"
+    "text": "What the tile covers while expanded (NeatExpandRegion): window (the default), content (the shell's content area), body (the page's body),…"
   },
   {
     "kind": "member",

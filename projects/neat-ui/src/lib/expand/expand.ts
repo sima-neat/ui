@@ -12,7 +12,7 @@ import {
   NgZone,
 } from '@angular/core';
 import { tabbablesIn } from '../overlay/overlay-focus';
-import { PAGE_BODY_AREA, SHELL_CONTENT_AREA } from './expand-area';
+import { PAGE_ASIDE_AREA, PAGE_BODY_AREA, SHELL_CONTENT_AREA } from './expand-area';
 import { clearRegion, regionBox, trackRegion } from './region-tracker';
 
 /**
@@ -22,9 +22,10 @@ import { clearRegion, regionBox, trackRegion } from './region-tracker';
  * - `content`: the shell's content area, below the top bar and beside the rail, with the page's
  *   aside under it.
  * - `body`: the page's body, beside its aside and its page nav.
+ * - `aside`: the page's side panel, as it shows beside the body or over it.
  * - an element: that element's box, such as a card around the element.
  */
-export type NeatExpandRegion = 'window' | 'content' | 'body' | HTMLElement;
+export type NeatExpandRegion = 'window' | 'content' | 'body' | 'aside' | HTMLElement;
 
 /** On the host while it covers a region other than the window, for `expand.css`. */
 const REGION_ATTRIBUTE = 'data-neat-expand-region';
@@ -33,6 +34,7 @@ const REGION_ATTRIBUTE = 'data-neat-expand-region';
 const WINDOW_INSTEAD = {
   content: 'region "content" covers the window outside a neat-shell',
   body: 'region "body" covers the window outside a neat-page',
+  aside: 'region "aside" covers the window outside a neat-page’s open aside',
   inside: 'a region that is the host or inside it covers the window',
 } as const;
 const warned = new Set<keyof typeof WINDOW_INSTEAD>();
@@ -63,6 +65,7 @@ const warned = new Set<keyof typeof WINDOW_INSTEAD>();
  * - `content`: the shell's content area. The rail and the top bar stay in view and usable, so a
  *   rail item still navigates, and the page goes with its host. The page's aside is covered.
  * - `body`: the page's body. The aside and the page nav stay beside it.
+ * - `aside`: the page's side panel, as it shows: beside the body, or over it on a narrow screen.
  * - an element of the app's, such as a card around the host: that element's box.
  *
  * ```html
@@ -72,7 +75,7 @@ const warned = new Set<keyof typeof WINDOW_INSTEAD>();
  * The host follows its region as it moves or resizes: a resized window, an aside that opens, a box
  * that scrolls it, a rail that moves it. In kiosk mode the content area and the body are what
  * shows of them, so `content` is the whole window there. Outside a `neat-shell`, `content` covers
- * the window, and outside a `neat-page`, `body` does. An element that is the host or inside it
+ * the window, and outside a `neat-page`, `body` does, and so does `aside` outside a page's open aside. An element that is the host or inside it
  * covers the window too. Each is said once in dev mode.
  *
  * An element the app names must show while the host covers it. It closes the host when it leaves
@@ -122,7 +125,7 @@ export class NeatExpand {
   readonly expanded = model(false);
   /**
    * What the host covers while expanded: `window` (the default), `content` (the shell's content
-   * area), `body` (the page's body) or an element of the app's. It may change while expanded.
+   * area), `body` (the page's body), `aside` (the page's open aside) or an element of the app's. It may change while expanded.
    */
   readonly region = input<NeatExpandRegion>('window');
 
@@ -132,6 +135,7 @@ export class NeatExpand {
   private readonly zone = inject(NgZone);
   private readonly contentArea = inject(SHELL_CONTENT_AREA, { optional: true });
   private readonly bodyArea = inject(PAGE_BODY_AREA, { optional: true });
+  private readonly asideArea = inject(PAGE_ASIDE_AREA, { optional: true });
   /** Whether the host is shown over its region now, which `expanded` leads by a render. */
   private shown = false;
   /** Where the focus was when the host opened, to go back to when it closes. */
@@ -296,8 +300,9 @@ export class NeatExpand {
   /** The element `region` names, or null for the window. */
   private areaOf(region: NeatExpandRegion): HTMLElement | null {
     if (region === 'window') return null;
-    if (region === 'content' || region === 'body') {
-      const area = (region === 'content' ? this.contentArea : this.bodyArea)?.element();
+    if (region === 'content' || region === 'body' || region === 'aside') {
+      const areas = { content: this.contentArea, body: this.bodyArea, aside: this.asideArea };
+      const area = areas[region]?.element();
       if (area) return area;
       return windowInstead(region);
     }

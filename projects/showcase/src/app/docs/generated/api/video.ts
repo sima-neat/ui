@@ -2935,7 +2935,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " (the page's body) or an element of the app's, such as the card around the tile grid."
+                  "text": " (the page's body), "
+                },
+                {
+                  "kind": "code",
+                  "text": "aside"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the page's open aside) or an element of the app's, such as the card around the tile grid."
                 }
               ]
             }

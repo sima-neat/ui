@@ -90,11 +90,11 @@ look happens in one place. Every rule here protects that.
     API the state changes and the host stays in place. Its `region` (`NeatExpandRegion`) is what it
     covers: `window` (the default, all of the above), `content` (the shell's content area: the rail
     and the top bar stay usable, a rail item navigates and the page goes with its host; the aside is
-    covered), `body` (the page's body, the aside and the page nav beside it) or an element the app
-    names. The shell and the page provide their areas to what is inside them (`SHELL_CONTENT_AREA`,
-    `PAGE_BODY_AREA` in `lib/expand/expand-area.ts`, internal), so a routed page in the shell's
+    covered), `body` (the page's body, the aside and the page nav beside it), `aside` (the page's aside as
+    it shows, beside the body or over it) or an element the app names. The shell and the page provide their areas to what is inside them (`SHELL_CONTENT_AREA`,
+    `PAGE_BODY_AREA`, `PAGE_ASIDE_AREA` in `lib/expand/expand-area.ts`, internal), so a routed page in the shell's
     outlet and content projected into `neat-page` find them through the element injectors. Outside a
-    shell or a page, `content` and `body` cover the window, and so does an element that is the host
+    shell or a page, `content` and `body` cover the window, `aside` does outside a page's open aside (the aside is rendered only while open), and so does an element that is the host
     or inside it; each is said once in the app in dev mode. For a region the host is still in the
     top layer (Escape, Tab and the focus as for the window), placed over the region's border box by
     `lib/expand/region-tracker.ts`, a unit outside Angular: a `ResizeObserver` on the region and on

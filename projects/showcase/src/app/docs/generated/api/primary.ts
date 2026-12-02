@@ -2636,6 +2636,16 @@ export const API: DocsEntry = {
             ],
             [
               {
+                "kind": "code",
+                "text": "aside"
+              },
+              {
+                "kind": "text",
+                "text": ": the page's side panel, as it shows: beside the body, or over it on a narrow screen."
+              }
+            ],
+            [
+              {
                 "kind": "text",
                 "text": "an element of the app's, such as a card around the host: that element's box."
               }
@@ -2692,7 +2702,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " does. An element that is the host or inside it covers the window too. Each is said once in dev mode."
+              "text": " does, and so does "
+            },
+            {
+              "kind": "code",
+              "text": "aside"
+            },
+            {
+              "kind": "text",
+              "text": " outside a page's open aside. An element that is the host or inside it covers the window too. Each is said once in dev mode."
             }
           ]
         },
@@ -2872,7 +2890,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " (the page's body) or an element of the app's. It may change while expanded."
+                  "text": " (the page's body), "
+                },
+                {
+                  "kind": "code",
+                  "text": "aside"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the page's open aside) or an element of the app's. It may change while expanded."
                 }
               ]
             }
@@ -2949,7 +2975,7 @@ export const API: DocsEntry = {
     {
       "name": "NeatExpandRegion",
       "kind": "type",
-      "definition": "'window' | 'content' | 'body' | HTMLElement",
+      "definition": "'window' | 'content' | 'body' | 'aside' | HTMLElement",
       "doc": [
         {
           "kind": "paragraph",
@@ -3008,6 +3034,16 @@ export const API: DocsEntry = {
               {
                 "kind": "text",
                 "text": ": the page's body, beside its aside and its page nav."
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "aside"
+              },
+              {
+                "kind": "text",
+                "text": ": the page's side panel, as it shows beside the body or over it."
               }
             ],
             [

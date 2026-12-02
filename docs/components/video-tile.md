@@ -2027,7 +2027,7 @@ The frame loop, and for encoded frames their decoding, runs outside Angular and 
 
 - **`region`** `NeatExpandRegion`
 
-  What the tile covers while expanded ([`NeatExpandRegion`](../layout/expand.md#neatexpandregion)): `window` (the default), `content` (the shell's content area), `body` (the page's body) or an element of the app's, such as the card around the tile grid.
+  What the tile covers while expanded ([`NeatExpandRegion`](../layout/expand.md#neatexpandregion)): `window` (the default), `content` (the shell's content area), `body` (the page's body), `aside` (the page's open aside) or an element of the app's, such as the card around the tile grid.
 
 **Models (two-way)**
 

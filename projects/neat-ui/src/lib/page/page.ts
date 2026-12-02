@@ -23,7 +23,7 @@ import {
   Router,
   UrlTree,
 } from '@angular/router';
-import { PAGE_BODY_AREA, provideExpandArea } from '../expand/expand-area';
+import { PAGE_ASIDE_AREA, PAGE_BODY_AREA, provideExpandArea } from '../expand/expand-area';
 import { reducedMotion } from '../motion/eased';
 import { inPageLinkTarget, scrollToTarget } from './fragment';
 import { NeatViewport } from './viewport';
@@ -121,8 +121,12 @@ const KEY_STEP = 16;
 @Component({
   selector: 'neat-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // To what expands inside the page's content (`NeatExpand`'s `body`).
-  providers: [provideExpandArea(PAGE_BODY_AREA, ':scope > .content > .body')],
+  // To what expands inside the page's content (`NeatExpand`'s `body` and `aside`).
+  providers: [
+    provideExpandArea(PAGE_BODY_AREA, ':scope > .content > .body'),
+    // Only while the aside is open: `NeatExpand`'s `aside` covers the window without it.
+    provideExpandArea(PAGE_ASIDE_AREA, ':scope > .content > aside'),
+  ],
   host: {
     '[attr.data-aside]': "viewport.narrow() ? 'overlay' : 'beside'",
     '[attr.data-nav]': "viewport.narrow() ? 'above' : 'beside'",

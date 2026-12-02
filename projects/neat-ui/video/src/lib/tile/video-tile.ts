@@ -206,8 +206,8 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
  * Bind it two-way to open the tile from the app's own control and follow it: the tile's button and
  * Escape change it too. `expandControl` gives the tile a button of its own.
  * @input region What the tile covers while expanded (`NeatExpandRegion`): `window` (the default),
- * `content` (the shell's content area), `body` (the page's body) or an element of the app's, such
- * as the card around the tile grid.
+ * `content` (the shell's content area), `body` (the page's body), `aside` (the page's open aside) or an element of the
+ * app's, such as the card around the tile grid.
  */
 @Component({
   selector: 'neat-video-tile',
