@@ -749,8 +749,10 @@ gauges in a side panel), and arranges them anew from widths of the grid itself, 
   only when its text changes and removed when the grid goes. Why container queries: they follow
   the grid's own room (a side panel, a card, another grid's cell) with no first frame drawn at the
   wrong width, no `ResizeObserver` and no change detection; a media query reads the window, which
-  says nothing about the room a panel gives. The cost: an `inline-size` container takes its width
-  from where it stands, never from its content, so in a flex row it needs `flex: 1` or a width.
+  says nothing about the room a panel gives. The cost: an `inline-size` container takes no width
+  from its content, so the host fills its container's width as a block does (`width: 100%`,
+  `min-width: 0`), also as a flex item, where it would otherwise be 0 wide; an app that wants it
+  narrower gives it a width.
 - **Values are refused, not escaped.** A track, a gap, a `minWidth` or an area name outside the
   rules above, rows of areas of different lengths, an area that is no rectangle, `columns` that do
   not match the areas, two layouts at one `minWidth`: each is said once in dev mode, and in

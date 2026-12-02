@@ -226,15 +226,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "), so a grid in a side panel or in another grid's cell follows the room it has. Such a container takes its width from where it stands and never from its content: as a block it fills its container's width, while in a flex row it needs "
-            },
-            {
-              "kind": "code",
-              "text": "flex: 1"
-            },
-            {
-              "kind": "text",
-              "text": " (or a width) to have one."
+              "text": "), so a grid in a side panel or in another grid's cell follows the room it has. It fills its container's width as a block does, also in a flex row or column, and shrinks beside its siblings there; give it a width to make it narrower."
             }
           ]
         },

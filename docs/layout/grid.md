@@ -497,7 +497,7 @@ readonly wide: NeatGridLayout[] = [{ minWidth: '36rem', areas: ['speed voice ttf
 
 **Gaps.** The grid owns the space between its cells and nothing around itself: the page, the side panel or the card it sits in owns its inset, so grids inside grids add nothing up. `gap` is a step of the kit's spacing scale ([`NeatGridGap`](../layout/grid.md#neatgridgap)), 3 by default.
 
-**Widths.** The arrangement in effect is the grid's own, or the one layout with the largest `minWidth` the grid's width reaches. That width is the grid's own, not the window's: the grid is a container (`container-type: inline-size`), so a grid in a side panel or in another grid's cell follows the room it has. Such a container takes its width from where it stands and never from its content: as a block it fills its container's width, while in a flex row it needs `flex: 1` (or a width) to have one.
+**Widths.** The arrangement in effect is the grid's own, or the one layout with the largest `minWidth` the grid's width reaches. That width is the grid's own, not the window's: the grid is a container (`container-type: inline-size`), so a grid in a side panel or in another grid's cell follows the room it has. It fills its container's width as a block does, also in a flex row or column, and shrinks beside its siblings there; give it a width to make it narrower.
 
 Its cells must be its own children ([`NeatGridCell`](../layout/grid.md#neatgridcell)). What is wrong in an arrangement (areas rows of different lengths, an area that is not a rectangle, a track that is no share, length or `'auto'`) is said once in dev mode, and the grid shows its children in one column instead.
 
