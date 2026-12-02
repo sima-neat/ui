@@ -8,7 +8,7 @@ One entry of a diagram's legend ([`NeatDiagramView.legend`](../components/diagra
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/legend/edge-colors.dark.webp">
-<img src="../images/legend/edge-colors.light.webp" alt="Legend: Edge colors" width="538">
+<img src="../images/legend/edge-colors.light.webp" alt="Legend: Edge colors" width="872">
 </picture>
 
 ## Examples
@@ -21,7 +21,7 @@ One [`NeatDiagramLegendItem`](../components/legend.md#neatdiagramlegenditem) of 
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/legend/edge-colors.dark.webp">
-<img src="../images/legend/edge-colors.light.webp" alt="Legend: Edge colors" width="538">
+<img src="../images/legend/edge-colors.light.webp" alt="Legend: Edge colors" width="872">
 </picture>
 
 <details>
