@@ -1,0 +1,5 @@
+/* A variant's name above its row of sizes. */
+h4 {
+  margin: 0 0 var(--neat-space-2);
+  font-weight: 500;
+}

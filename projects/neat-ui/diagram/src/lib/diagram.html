@@ -1,0 +1,306 @@
+@let focus = focused();
+<!--
+  The top row, over the drawing, unscaled, and first in the tab order: the level bar (back a level
+  and where you are) at its start, the diagram's own buttons at its end.
+-->
+@if (crumbs().length > 0 || fitButton() || expandControl()) {
+  <!-- A press on its controls is theirs: no pan starts and a double-click does not zoom. -->
+  <div
+    #topRow
+    class="top-row"
+    (mousedown)="$event.stopPropagation()"
+    (touchstart)="$event.stopPropagation()"
+    (dblclick)="$event.stopPropagation()"
+  >
+    @if (crumbs().length > 0) {
+      <div class="bar">
+        <button
+          neatButton
+          variant="outlined"
+          size="small"
+          type="button"
+          [attr.aria-label]="'Back to ' + backTo()"
+          (click)="back()"
+        >
+          <neat-icon name="previous" [size]="16" />
+          {{ backTo() }}
+        </button>
+        <neat-breadcrumbs class="crumbs" label="Levels" [crumbs]="crumbs()" (go)="goTo($event)" />
+      </div>
+    }
+    @if (fitButton() || expandControl()) {
+      <div class="controls">
+        @if (fitButton()) {
+          <button
+            neatButton
+            class="fit"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="bottom"
+            aria-label="Fit"
+            neatTooltip="Fit"
+            [attr.data-control]="fitControl()"
+            (click)="fitFromButton()"
+          >
+            <neat-icon name="fit-all" [size]="16" />
+          </button>
+        }
+        @if (expandControl()) {
+          <neat-expand-button class="expand" />
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- One container for every layer, so pan and zoom move one element. -->
+<div class="content" #content>
+  <div class="behind">
+    @for (part of drawn().behind; track part.node.id) {
+      @if (part.node.role !== 'band') {
+        <div
+          class="group"
+          [attr.data-node]="part.node.id"
+          [attr.data-look]="part.look"
+          [style.left.px]="part.rect.x"
+          [style.top.px]="part.rect.y"
+          [style.width.px]="part.rect.w"
+          [style.height.px]="part.rect.h"
+        >
+          <div class="title">{{ part.node.label }}</div>
+          @if (part.node.detail) {
+            <div class="detail">{{ part.node.detail }}</div>
+          }
+        </div>
+      } @else {
+        <div
+          class="band"
+          [class.upright]="part.rect.h > part.rect.w"
+          [class.dim]="focus !== null && !focus.nodes.has(part.node.id)"
+          [attr.data-node]="part.node.id"
+          [style.left.px]="part.rect.x"
+          [style.top.px]="part.rect.y"
+          [style.width.px]="part.rect.w"
+          [style.height.px]="part.rect.h"
+        >
+          {{ part.node.label }}
+        </div>
+      }
+    }
+  </div>
+
+  <svg class="edges" #edges aria-hidden="true" focusable="false">
+    @for (edge of drawn().edges; track edge.id) {
+      <g
+        class="edge"
+        [class.dim]="focus !== null && !focus.edges.has(edge.id)"
+        [attr.data-edge]="edge.id"
+        [attr.data-line]="edge.line"
+        [style.--edge]="edge.color"
+      >
+        <path class="hit" [attr.d]="edge.path" />
+        <path class="line" [attr.d]="edge.path" />
+        @for (marker of edge.markers; track marker.end) {
+          @if (marker.shape === 'arrow') {
+            <path
+              class="marker"
+              data-shape="arrow"
+              [attr.data-marker]="marker.end"
+              [attr.d]="marker.d"
+            />
+          } @else {
+            <circle
+              class="marker"
+              data-shape="dot"
+              [attr.data-marker]="marker.end"
+              [attr.cx]="marker.cx"
+              [attr.cy]="marker.cy"
+              [attr.r]="marker.r"
+            />
+          }
+        }
+      </g>
+    }
+    @for (note of notes(); track note.id) {
+      @if (placements().get(note.id)?.leader; as leader) {
+        <g
+          class="leader"
+          [class.dim]="focus !== null && !focus.notes.has(note.id)"
+          [attr.data-note]="note.id"
+        >
+          <line
+            [attr.x1]="leader[0].x"
+            [attr.y1]="leader[0].y"
+            [attr.x2]="leader[1].x"
+            [attr.y2]="leader[1].y"
+          />
+          <circle [attr.cx]="leader[0].x" [attr.cy]="leader[0].y" r="2.5" />
+        </g>
+      }
+    }
+  </svg>
+
+  <div class="front">
+    @for (part of drawn().front; track part.node.id) {
+      @if (part.node.role === 'block') {
+        @if (part.opens) {
+          <button
+            type="button"
+            class="block"
+            data-opens
+            [class]="part.node.stale ? staleClasses : ''"
+            [class.dim]="focus !== null && !focus.nodes.has(part.node.id)"
+            [attr.data-node]="part.node.id"
+            [attr.data-look]="part.look"
+            [attr.aria-label]="'Open ' + part.node.label"
+            [style.left.px]="part.rect.x"
+            [style.top.px]="part.rect.y"
+            [style.width.px]="part.rect.w"
+            [style.height.px]="part.rect.h"
+            (click)="open(part.node)"
+          >
+            <ng-container *ngTemplateOutlet="blockContent; context: { $implicit: part.node }" />
+            <span class="more" aria-hidden="true">›</span>
+          </button>
+        } @else {
+          <div
+            class="block"
+            [class]="part.node.stale ? staleClasses : ''"
+            [class.dim]="focus !== null && !focus.nodes.has(part.node.id)"
+            [attr.data-node]="part.node.id"
+            [attr.data-look]="part.look"
+            [style.left.px]="part.rect.x"
+            [style.top.px]="part.rect.y"
+            [style.width.px]="part.rect.w"
+            [style.height.px]="part.rect.h"
+          >
+            <ng-container *ngTemplateOutlet="blockContent; context: { $implicit: part.node }" />
+          </div>
+        }
+      } @else {
+        <div
+          class="bracket"
+          [class]="part.node.stale ? staleClasses : ''"
+          [class.dim]="focus !== null && !focus.nodes.has(part.node.id)"
+          [attr.data-node]="part.node.id"
+          [style.left.px]="part.rect.x"
+          [style.top.px]="part.rect.y"
+          [style.width.px]="part.rect.w"
+          [style.height.px]="part.rect.h"
+        >
+          <svg
+            [attr.viewBox]="'0 0 ' + part.rect.w + ' ' + BRACE_HEIGHT"
+            [attr.height]="BRACE_HEIGHT"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path [attr.d]="part.brace" />
+          </svg>
+          <span class="bracket-text">
+            <span class="label">{{ part.node.label }}</span>
+            @if (part.node.detail) {
+              <!-- Spaced in the text too, so it reads as words where it is not seen. -->
+              <span class="separator"> · </span>
+              <span>{{ part.node.detail }}</span>
+            }
+            @if (blockTemplate(); as body) {
+              <ng-container *ngTemplateOutlet="body.template; context: { $implicit: part.node }" />
+            }
+          </span>
+        </div>
+      }
+    }
+
+    @for (edge of drawn().edges; track edge.id) {
+      @if (edge.label; as label) {
+        <code
+          class="edge-label"
+          [neatDiagramEdgeLabelBox]="edge.id"
+          [class.dim]="focus !== null && !focus.edges.has(edge.id)"
+          [attr.data-edge]="edge.id"
+          [attr.data-side]="label.side"
+          [style.left.px]="label.at.x"
+          [style.top.px]="label.at.y"
+          >{{ label.text }}</code
+        >
+      }
+    }
+
+    @if (noteTemplate(); as content) {
+      @for (note of notes(); track note.id) {
+        @let placement = placements().get(note.id);
+        <div
+          class="note"
+          [neatDiagramNoteBox]="note.id"
+          [attr.data-note]="note.id"
+          [class.placed]="placement !== undefined"
+          [class.dim]="focus !== null && !focus.notes.has(note.id)"
+          [style.left.px]="placement?.box?.x ?? 0"
+          [style.top.px]="placement?.box?.y ?? 0"
+        >
+          <ng-container *ngTemplateOutlet="content.template; context: { $implicit: note }" />
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<!--
+  The messaging layer, over the whole drawing in the box's own coordinates (it maps through the
+  transform itself), under the bar, the legend and the tooltip.
+-->
+<ng-content select="neat-diagram-messages" />
+
+<!-- Bottom left over the drawing, unscaled: what its colors and lines stand for. -->
+@if (legend().length > 0) {
+  <div #legendBox class="legend">
+    <neat-diagram-legend-list [items]="legend()" />
+  </div>
+}
+
+<!--
+  A block's card: its label, detail, the app's body and its badges. Spans only, since an open
+  block's card is a button, which holds phrasing content.
+-->
+<ng-template #blockContent let-node>
+  <span class="text">
+    <span class="label">{{ node.label }}</span>
+    @if (node.detail) {
+      <span class="detail">{{ node.detail }}</span>
+    }
+    @if (blockTemplate(); as body) {
+      <span class="body">
+        <ng-container *ngTemplateOutlet="body.template; context: { $implicit: node }" />
+      </span>
+    }
+  </span>
+  @for (badge of badgesOf(node); track $index) {
+    <neat-badge [tone]="badge.tone">{{ badge.label }}</neat-badge>
+  }
+</ng-template>
+
+<!-- The level in words, after the drawing, so the picture is not only visual. -->
+<div class="sr-only">
+  <ul aria-label="Parts">
+    @for (part of described().nodes; track part.id) {
+      <li>{{ part.text }}</li>
+    }
+  </ul>
+  @if (described().edges.length > 0) {
+    <ul aria-label="Connections">
+      @for (edge of described().edges; track edge.id) {
+        <li>{{ edge.text }}</li>
+      }
+    </ul>
+  }
+</div>
+
+<!-- Placed by the pointer (hover.ts), in the box; presentational, as the list has the words. -->
+@if (edgeTooltip(); as tooltip) {
+  <div class="edge-tooltip" #tooltip aria-hidden="true">
+    <ng-container *ngTemplateOutlet="tooltip.template; context: { $implicit: tooltip.edge }" />
+  </div>
+}

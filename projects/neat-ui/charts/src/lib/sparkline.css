@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  height: 1.75rem;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+path {
+  fill: none;
+  stroke: var(--sparkline-stroke);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

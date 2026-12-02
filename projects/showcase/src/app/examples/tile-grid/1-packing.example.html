@@ -1,0 +1,17 @@
+<div class="width">
+  <span>Tile width</span>
+  <neat-slider label="Tile width" [min]="120" [max]="480" [step]="10" [(value)]="tileWidth" />
+  <span class="showcase-code showcase-muted">{{ tileWidth() }} px</span>
+</div>
+<p class="showcase-code showcase-muted" aria-live="polite">{{ summary() }}</p>
+<div class="box">
+  <neat-tile-grid
+    [tileWidth]="tileWidth()"
+    [count]="visible().length"
+    (layout)="layout.set($event)"
+  >
+    @for (tile of visible(); track tile) {
+      <neat-video-tile [label]="'Channel ' + tile" />
+    }
+  </neat-tile-grid>
+</div>

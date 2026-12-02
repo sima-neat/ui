@@ -1,0 +1,6 @@
+<div class="around">
+  <div #anchor class="target"><neat-badge tone="info">Detector</neat-badge></div>
+  @for (side of sides; track side) {
+    <neat-bubble [anchor]="anchor" [side]="side">On the {{ side }}</neat-bubble>
+  }
+</div>

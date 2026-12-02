@@ -1,0 +1,10 @@
+/* A slider fills its container's width, so the demos give it one. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-3);
+}
+
+neat-slider {
+  width: 16rem;
+}

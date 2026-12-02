@@ -1,0 +1,22 @@
+/*
+ * Where the readout of a chart whose pointer and keys read out what lies under them (the time
+ * chart, the stacked chart, the heatmap and the label timeline) stands: beside its place across
+ * the chart (`--at`, 0 to 1). How it looks is the kit's one readout look (`ɵREADOUT_CLASSES` in the
+ * primary, which the bird's-eye view shares), set on it by the chart's template. Its chart lists
+ * this sheet before its own in `styleUrls`.
+ */
+
+/* The readout stands to the right of its sample, and to the left past the middle of the plot. */
+.readout {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+}
+
+.readout:not([data-flip]) {
+  transform: translateX(var(--neat-space-2));
+}
+
+.readout[data-flip] {
+  transform: translateX(calc(-100% - var(--neat-space-2)));
+}

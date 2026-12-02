@@ -1,0 +1,404 @@
+/*
+ * The frame is the box's 2px edge, where the glow shows, the inner part its card: the look of the
+ * message box mockup the glows were chosen in.
+ */
+:host {
+  display: block;
+}
+
+.frame {
+  position: relative;
+  padding: 2px;
+  border-radius: calc(var(--radius) * 2 + 2px);
+  background: var(--border);
+}
+
+/*
+ * The text area draws no outline of its own: the box's edge takes the ring's color while it has
+ * the focus, as a text field's border does, so no ring stands apart from the edge. The glow runs
+ * over the edge as it does over its gray.
+ */
+.frame:has(.text:focus-visible) {
+  background: var(--ring);
+}
+
+/*
+ * The comet ("B comet" in the moments mockup): two copies of a conic gradient whose angle turns,
+ * the second blurred, behind the card and showing on its 2px edge. --neat-glow-angle is registered
+ * in the kit stylesheet (glow.css), since an encapsulated sheet must not declare a global.
+ */
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+:host([data-glow='comet']) .frame::before,
+:host([data-glow='comet']) .frame::after {
+  background: conic-gradient(
+    from var(--neat-glow-angle),
+    transparent 0 55%,
+    var(--neat-series-2) 75%,
+    var(--primary) 92%,
+    var(--neat-glow-head) 99%,
+    transparent 100%
+  );
+}
+
+:host([data-glow='comet']) .frame::after {
+  filter: blur(10px);
+}
+
+/*
+ * The steady comet: the comet's colors at one brightness from the question to the end of the
+ * reply, drawn as dashes along the edge (a 2px stroke on the edge, and a wider one blurred into a
+ * halo), so its head and its tail keep one speed and one length in pixels all the way round. Its
+ * engine sizes the rects and runs the dash offset they inherit (`glow/steady-comet.ts`), so no
+ * animation is set here.
+ */
+.comet {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.comet svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.comet .edge {
+  stroke-width: 2;
+}
+
+.comet .halo {
+  stroke-width: 8;
+  filter: blur(10px);
+}
+
+:host([data-glow='steady-comet']:is([data-activity='waiting'], [data-activity='streaming']))
+  .comet {
+  opacity: 0.8;
+}
+
+:host([data-glow='comet']:is([data-activity='waiting'], [data-activity='streaming']))
+  .frame::before,
+:host([data-glow='comet']:is([data-activity='waiting'], [data-activity='streaming']))
+  .frame::after {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host([data-glow='comet'][data-activity='waiting']) .frame::before,
+  :host([data-glow='comet'][data-activity='waiting']) .frame::after {
+    animation: glow-turn 1.6s linear infinite;
+  }
+
+  :host([data-glow='comet'][data-activity='streaming']) .frame::before {
+    opacity: 1;
+    animation: glow-turn calc(var(--neat-glow-turn) * 0.6) linear infinite;
+  }
+
+  :host([data-glow='comet'][data-activity='streaming']) .frame::after {
+    opacity: 0.9;
+    animation: glow-turn calc(var(--neat-glow-turn) * 0.6) linear infinite;
+  }
+}
+
+/*
+ * The ring ("A ring"): the series colors turning round the whole edge, the second copy blurred
+ * into a halo; it breathes while the board reads and turns once per --neat-glow-turn after.
+ */
+:host([data-glow='ring']) .frame::before,
+:host([data-glow='ring']) .frame::after {
+  background: conic-gradient(
+    from var(--neat-glow-angle),
+    var(--neat-series-1),
+    var(--neat-series-2),
+    var(--primary),
+    var(--neat-series-4),
+    var(--neat-series-1)
+  );
+}
+
+:host([data-glow='ring']) .frame::after {
+  filter: blur(14px);
+}
+
+:host([data-glow='ring']:is([data-activity='waiting'], [data-activity='streaming'])) .frame::before,
+:host([data-glow='ring']:is([data-activity='waiting'], [data-activity='streaming'])) .frame::after {
+  opacity: 0.5;
+}
+
+/*
+ * The aurora ("C aurora"): the series colors along the edge, and their light below the box,
+ * drifting from side to side.
+ */
+:host([data-glow='aurora']) .frame::before {
+  background: linear-gradient(
+    90deg,
+    var(--neat-series-1),
+    var(--neat-series-2),
+    var(--primary),
+    var(--neat-series-4)
+  );
+}
+
+:host([data-glow='aurora']) .frame::after {
+  inset: 6px -14px -18px;
+  border-radius: 30px;
+  filter: blur(22px);
+  background:
+    radial-gradient(circle at 20% 60%, var(--neat-series-1), transparent 40%),
+    radial-gradient(circle at 55% 40%, var(--neat-series-2), transparent 40%),
+    radial-gradient(circle at 85% 70%, var(--primary), transparent 40%);
+  background-size: 200% 100%;
+}
+
+:host([data-glow='aurora']:is([data-activity='waiting'], [data-activity='streaming']))
+  .frame::before {
+  opacity: 0.4;
+}
+
+:host([data-glow='aurora']:is([data-activity='waiting'], [data-activity='streaming']))
+  .frame::after {
+  opacity: 0.35;
+}
+
+/*
+ * The sheen ("D shimmer"): the series colors along the edge, and a band of light crossing the
+ * card while the board works.
+ */
+:host([data-glow='sheen']) .frame::before {
+  background: linear-gradient(
+    90deg,
+    var(--neat-series-4),
+    var(--neat-series-1),
+    var(--neat-series-2),
+    var(--primary)
+  );
+}
+
+:host([data-glow='sheen']:is([data-activity='waiting'], [data-activity='streaming']))
+  .frame::before {
+  opacity: 0.45;
+}
+
+:host([data-glow='sheen']) .inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in srgb, var(--neat-glow-head) 10%, transparent) 45%,
+    color-mix(in srgb, var(--primary) 22%, transparent) 50%,
+    color-mix(in srgb, var(--neat-glow-head) 10%, transparent) 55%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host([data-glow='ring'][data-activity='waiting']) .frame::before,
+  :host([data-glow='ring'][data-activity='waiting']) .frame::after {
+    animation:
+      glow-turn 2.4s linear infinite,
+      glow-breathe 1.2s ease-in-out infinite;
+  }
+
+  :host([data-glow='ring'][data-activity='streaming']) .frame::before {
+    opacity: 1;
+    animation: glow-turn var(--neat-glow-turn) linear infinite;
+  }
+
+  :host([data-glow='ring'][data-activity='streaming']) .frame::after {
+    opacity: 0.7;
+    animation: glow-turn var(--neat-glow-turn) linear infinite;
+  }
+
+  :host([data-glow='aurora'][data-activity='waiting']) .frame::after {
+    animation:
+      glow-drift 5s ease-in-out infinite alternate,
+      glow-breathe 1.2s ease-in-out infinite;
+  }
+
+  :host([data-glow='aurora'][data-activity='streaming']) .frame::before {
+    opacity: 0.9;
+  }
+
+  :host([data-glow='aurora'][data-activity='streaming']) .frame::after {
+    opacity: 0.85;
+    animation: glow-drift var(--neat-glow-turn) ease-in-out infinite alternate;
+  }
+
+  :host([data-glow='sheen'][data-activity='waiting']) .frame::before {
+    animation: glow-breathe 1.2s ease-in-out infinite;
+  }
+
+  :host([data-glow='sheen'][data-activity='streaming']) .frame::before {
+    opacity: 1;
+  }
+
+  :host([data-glow='sheen']:is([data-activity='waiting'], [data-activity='streaming']))
+    .inner::after {
+    opacity: 1;
+    animation: glow-sheen var(--neat-glow-turn) linear infinite;
+  }
+}
+
+@keyframes glow-turn {
+  to {
+    --neat-glow-angle: 360deg;
+  }
+}
+
+@keyframes glow-breathe {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes glow-drift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes glow-sheen {
+  from {
+    background-position: 130% 0;
+  }
+
+  to {
+    background-position: -30% 0;
+  }
+}
+
+.frame[data-dragging] {
+  background: var(--primary);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  padding: var(--neat-space-3);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--card);
+  --neat-surface: var(--card);
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+.thumb {
+  position: relative;
+  width: 5rem;
+  height: 5rem;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.remove {
+  position: absolute;
+  inset-block-start: calc(var(--neat-space-2) * -1);
+  inset-inline-end: calc(var(--neat-space-2) * -1);
+}
+
+.text {
+  width: 100%;
+  min-height: 1lh;
+  max-height: 8lh;
+  resize: none;
+  field-sizing: content;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--neat-text-base);
+}
+
+/* The text area and, while the voice shows in the box, the waveform laid over it. */
+.text-box {
+  position: relative;
+  display: flex;
+}
+
+/* See-through, not hidden: it keeps its size and stays in the accessibility tree. */
+.text.listening {
+  opacity: 0;
+}
+
+canvas.listening {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.text::placeholder {
+  color: var(--muted-foreground);
+}
+
+/*
+ * The row of buttons never wraps: once it is narrower than its fullest set needs (Picture and
+ * Camera with their words, push-to-talk, Stop reading aloud and Send: about 21rem in the kit's
+ * type), Picture and Camera show their icons alone, their words kept as their names and shown as
+ * their tooltips. One width for every set, so the words do not come and go as Stop reading aloud
+ * does; without it, Send was pushed out past the box.
+ */
+.row {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+@container (width < 22rem) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+.note {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+}

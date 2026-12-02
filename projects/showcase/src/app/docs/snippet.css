@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/*
+ * The trigger's row, after "Code": Copy, at the row's end, also when a narrow card puts it on a
+ * line of its own.
+ */
+.files {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* The line under the code, set off from it. */
+.classes {
+  margin-block-start: var(--neat-space-2);
+}

@@ -1,0 +1,89 @@
+/*
+ * The strip is the runs over their axis; the runs are positioned in percent of the window. The host
+ * is the containing block of the live region; no z-index, so the readout still hangs over what
+ * follows the strip.
+ */
+:host {
+  position: relative;
+  display: block;
+}
+
+:host(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/*
+ * The names stand above the strip in `--rows` rows, the first next to the strip, with a short foot
+ * below them through which the rules reach the strip.
+ */
+.names {
+  --name-line: 1.25rem;
+
+  position: relative;
+  height: calc(var(--rows) * var(--name-line) + 4px);
+}
+
+/*
+ * A name's text, in its row, from the rule at its run's start. A name held back from the strip's
+ * right end (`data-held`) starts left of its run, so its rule is not its border but the run's own
+ * line below. A name wider than the whole strip is cut with an ellipsis.
+ */
+.name {
+  position: absolute;
+  top: calc((var(--rows) - 1 - var(--row)) * var(--name-line));
+  max-width: 100%;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+  font-size: var(--neat-text-xs);
+  line-height: var(--name-line);
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name[data-held] {
+  border-left-color: transparent;
+}
+
+/* The rule from below a name's row down to the strip, at its run's start. */
+.rule {
+  position: absolute;
+  top: calc((var(--rows) - var(--row)) * var(--name-line));
+  bottom: 0;
+  border-left: 1px solid var(--border);
+}
+
+/* Measures a name as it is drawn, with the gap a row keeps after it; never seen. */
+.probe {
+  top: 0;
+  max-width: none;
+  padding-inline-end: var(--neat-space-2);
+  visibility: hidden;
+}
+
+.runs {
+  position: relative;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A bar with an edge on its right in the surface it sits on, so runs of one color side by side stay apart. */
+.run {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--run);
+  border-right: 2px solid var(--neat-surface);
+}
+
+.axis {
+  display: flex;
+  margin-top: 0.25rem;
+  justify-content: space-between;
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+}

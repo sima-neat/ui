@@ -1,0 +1,30 @@
+<div class="measurement">
+  <neat-chart-card
+    heading="Reply speed"
+    [caption]="average() === null ? 'While the model writes' : 'Over the whole reply'"
+  >
+    <neat-gauge
+      label="Reply speed"
+      [value]="speed()"
+      [result]="average()"
+      resultLabel="avg."
+      [finish]="finish()"
+      [max]="40"
+      unit="tokens/s"
+      [digits]="1"
+    />
+  </neat-chart-card>
+  <div class="showcase-row">
+    <neat-segmented label="Closing motion" [options]="finishes" [(value)]="finish" />
+    <button
+      neatButton
+      type="button"
+      variant="outlined"
+      size="small"
+      class="again"
+      (click)="measure()"
+    >
+      Measure again
+    </button>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+/*
+ * The keys side by side, a little apart; the host is the containing block of the hidden words. A
+ * key's own look is the kit's `neat-key` (prose.css), which `neatProse` gives a `kbd` too.
+ */
+:host {
+  position: relative;
+  display: inline-flex;
+  gap: 0.1875rem;
+  vertical-align: middle;
+}

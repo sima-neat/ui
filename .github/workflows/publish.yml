@@ -1,0 +1,85 @@
+name: Publish
+
+# A pushed tag v<version> publishes the kit to npm as @sima-palette/ui through npm's trusted
+# publishing (OIDC, no token; provenance comes with it) and attaches the same tarball to a GitHub
+# release. A version npm already has is not published again (the first, 0.49.0, was published by
+# hand, before npm could name this workflow its trusted publisher): the release then attaches the
+# tarball npm serves. A release that exists is not made again, so a tag's run can be repeated.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest # trusted publishing needs a GitHub-hosted runner
+    environment: npm # must match the environment named on npm's trusted publisher, if any
+    permissions:
+      contents: write # gh release create
+      id-token: write # the OIDC token npm exchanges for a publish
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: npm as the workspace pins it (trusted publishing needs 11.5.1 or later)
+        run: npm install -g "npm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
+      - name: The tag names the package's version
+        run: |
+          name=$(node -p "require('./projects/neat-ui/package.json').name")
+          version=$(node -p "require('./projects/neat-ui/package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version"
+            exit 1
+          fi
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          # The file `npm pack` writes: the name without its @, the scope's / as a -.
+          tarball=$(echo "$name" | sed 's/^@//; s#/#-#')
+          echo "TARBALL=dist/neat-ui/$tarball-$version.tgz" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --watch=false
+      - run: npm run test:tools
+      - run: npm run build:showcase
+      - run: npm run pack
+      - name: Publish to npm
+        run: |
+          # `npm view` fails with E404 for a package or a version npm does not have (older npm
+          # printed nothing for a missing version); any other failure fails the step.
+          if found=$(npm view "$NAME@$VERSION" version 2> "$RUNNER_TEMP/npm-view.err"); then
+            :
+          elif grep -q E404 "$RUNNER_TEMP/npm-view.err"; then
+            found=
+          else
+            cat "$RUNNER_TEMP/npm-view.err" >&2
+            exit 1
+          fi
+          if [ -n "$found" ]; then
+            # The release then attaches the tarball npm serves, in place of the one built here.
+            echo "::notice::$NAME@$VERSION is on npm already; not publishing it again."
+            npm pack "$NAME@$VERSION" --pack-destination dist/neat-ui
+            exit 0
+          fi
+          # npm refuses a pre-release as `latest`.
+          case "$VERSION" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish "$TARBALL" --access public --tag "$tag"
+      - name: GitHub release with the same tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::notice::The release $GITHUB_REF_NAME exists already; not making it again."
+            exit 0
+          fi
+          case "$VERSION" in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "$GITHUB_REF_NAME" "$TARBALL" \
+            --verify-tag --title "neat-ui $VERSION" --generate-notes $prerelease

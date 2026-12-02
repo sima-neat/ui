@@ -1,0 +1,24 @@
+/*
+ * The layout the guide pages share: Getting started's Quick start and the Tutorial. Their text is
+ * the kit's prose (`neatProse`); this sheet sets only the guide's measure, its lead and its wider
+ * spacing between its parts and between its steps.
+ */
+
+/* One column of prose and code, narrower than a docs page's `showcase-page` (72rem, for examples
+   that need the width), so the prose keeps a readable measure. Widths are measures of this
+   gallery, not spacing. */
+.guide {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+/* The lead, the steps, a note and a section, and each step, further apart than the prose's
+   blocks. */
+.guide > * + *,
+.steps > li + li {
+  margin-block-start: var(--neat-space-6);
+}
+
+.lead {
+  color: var(--muted-foreground);
+}

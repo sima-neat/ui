@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+}
+
+/* A slider fills its container's width, so the example gives it one. */
+.width {
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-3);
+}
+
+neat-slider {
+  width: 16rem;
+}
+
+/* The grid fills its parent, so the example gives it a box of a fixed height to fill. */
+.box {
+  height: 24rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}

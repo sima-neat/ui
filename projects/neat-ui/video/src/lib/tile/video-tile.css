@@ -1,0 +1,230 @@
+/*
+ * Fills the box it is given (a grid cell) and never draws outside it. Its own stacking context
+ * keeps the layers below from mixing with the page's. Its fill is the tile's own token, which
+ * shows on the page and on a card in both schemes (dark `--muted` is the card's color).
+ */
+:host {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--neat-video-surface);
+}
+
+.video,
+.frames,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * The picture: the video, or the frames canvas while the tile draws encoded frames. The canvas's
+ * backing store is the picture's own size, so `object-fit: contain` letterboxes both alike. Only
+ * one of the two shows: the video has no stream while frames play, and the canvas holds no picture
+ * of a stream.
+ */
+.video,
+.frames {
+  object-fit: contain;
+}
+
+:host([data-frames]) .video,
+:host(:not([data-frames])) .frames {
+  display: none;
+}
+
+.overlay {
+  pointer-events: none;
+}
+
+/*
+ * The app's overlay content (a region editor, say) covers the tile. It stays usable without video,
+ * so it is lifted (z-index 1) above what covers the image then: the empty state's surface, which
+ * stays in the base layer. The bar and the no-video note share its level and follow it in the DOM,
+ * so they stay on top. An empty layer paints nothing, so a tile without overlay content looks the
+ * same. It catches no pointer input itself, so the video under it keeps its hits (its context menu,
+ * say); projected content that wants input sets `pointer-events: auto` on the parts that take it.
+ */
+.overlay-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/*
+ * Empty: no frame of this stream yet, so an opaque layer of the surface covers the video and the
+ * overlay. The video stays rendered underneath, so every browser keeps delivering its frames.
+ */
+:host([data-state='empty'])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--neat-video-surface);
+}
+
+/*
+ * Mirrored, flipped or both (turned 180°): only the picture turns, the video or, in frames mode, the
+ * frames canvas (the overlay canvas draws its geometry turned and its text upright; the bar, the
+ * note and the app's layer are not turned).
+ * `transform` is the orientation's and the stopped state below scales through the separate `scale`
+ * property, so the two compose without a rule for their combination.
+ */
+:host([data-mirrored]) :is(.video, .frames) {
+  transform: scaleX(-1);
+}
+
+:host([data-flipped]) :is(.video, .frames) {
+  transform: scaleY(-1);
+}
+
+:host([data-mirrored][data-flipped]) :is(.video, .frames) {
+  transform: scale(-1, -1);
+}
+
+/*
+ * Stopped: the last frame stays, frosted and dimmed, with its overlays hidden. The frame is scaled
+ * up a little so the blur's transparent edge falls outside the tile. The dimming is the theme's,
+ * held so that the note's white text reads even over a frame that was white.
+ */
+:host([data-state='stopped']) :is(.video, .frames) {
+  filter: blur(9px) saturate(0.6) brightness(var(--neat-video-frost-brightness));
+  scale: 1.07;
+}
+
+:host([data-state='stopped']) .overlay {
+  visibility: hidden;
+}
+
+/*
+ * A note to read, not to press: it covers the tile, so it lets pointer input through to the
+ * overlay content under it (and, as before, on to the tile). No card: an icon above the words, in
+ * the muted text color on the empty tile's surface. The tile is its size container, so a small
+ * tile gets the small type and icon; `container-type: inline-size` on the host adds no size
+ * containment in the block direction, and the host already has its box from the app.
+ */
+:host {
+  container-type: inline-size;
+}
+
+.no-video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--neat-space-2);
+  margin: 0;
+  padding: var(--neat-space-2);
+  text-align: center;
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+}
+
+/* Over a stopped tile's frosted frame it is white, on the frame the theme dims to hold 4.5:1. */
+:host([data-state='stopped']) .no-video {
+  color: var(--neat-video-scrim-foreground);
+}
+
+/*
+ * The icon is drawn at 22 px (its `size` is a number of pixels, which a container query cannot
+ * change), shown at 18 px on a small tile by zoom, which scales its layout box too. The size is
+ * neat-icon's input, applied inside its own encapsulated view, which this stylesheet cannot reach
+ * (deep selectors are not allowed), hence zoom.
+ */
+.no-video-icon {
+  zoom: calc(18 / 22);
+}
+
+/* From 240 px of tile width: the larger type, the icon at its own size. */
+@container (min-width: 240px) {
+  .no-video {
+    font-size: var(--neat-text-sm);
+  }
+
+  .no-video-icon {
+    zoom: 1;
+  }
+}
+
+/*
+ * The picture while video plays (`videoBox`, set inline), so the notice sits on the picture and not
+ * on the letterbox; the whole tile until it is measured. It shares the layer of the note and the
+ * bar, and like them lets pointer input through.
+ */
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* The notice while video plays: a solid badge in the picture's top-right corner, small. */
+.notice {
+  position: absolute;
+  top: var(--neat-space-3);
+  right: var(--neat-space-3);
+  display: flex;
+  max-width: calc(50% - var(--neat-space-3));
+  margin: 0;
+}
+
+/* Along the bottom, on the scrim so its text reads over any video. */
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+  padding: var(--neat-space-2) var(--neat-space-3);
+  background: var(--neat-video-scrim);
+  color: var(--neat-video-scrim-foreground);
+  font-size: var(--neat-text-xs);
+}
+
+.label {
+  flex: none;
+  font-weight: 500;
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The expand control (`expandControl`, the kit's Expand button) in the tile's top-left corner,
+ * above the bar and the app's overlay content. When it shows is the button's own rule.
+ */
+.expand {
+  position: absolute;
+  top: var(--neat-space-2);
+  left: var(--neat-space-2);
+  z-index: 1;
+}
+
+/*
+ * Selected: a ring in the full ring color (3:1 against the surfaces, WCAG 1.4.11), drawn inside
+ * the tile and above the video and bar, so a grid that clips its cells never cuts it.
+ */
+:host([data-selected])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 var(--neat-focus-ring-width) var(--ring);
+  pointer-events: none;
+}

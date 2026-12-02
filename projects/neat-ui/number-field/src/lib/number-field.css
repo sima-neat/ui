@@ -1,0 +1,95 @@
+/* The label, the field and the suffix side by side; how wide is the `width` classes'. */
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+  font-size: var(--neat-text-sm);
+  white-space: nowrap;
+}
+
+/*
+ * With a unit and no steps, the number starts after the frame's inset and the unit ends before its
+ * end. Filling, the input takes the room between them (helm's `flex-1`); sized to its content, it
+ * has room for a page or channel number.
+ */
+.box[data-framed] input {
+  padding-inline: var(--neat-space-2) 0;
+}
+
+:host([data-width='content']) .box[data-framed]:not([data-steps]) input {
+  flex: none;
+  width: 2.5rem;
+}
+
+.unit {
+  padding-inline-end: var(--neat-space-2);
+}
+
+/*
+ * Between − and +, the number and its unit stand together in the middle of the box, at either
+ * width: the addons' auto margins share the room left, and the input is as wide as its number.
+ * Room for "120 fps" keeps the box from changing width as the number does. A browser without
+ * `field-sizing` gives the input room for three digits, its number centered in it.
+ */
+.box[data-steps] {
+  min-width: 7.5rem;
+}
+
+.box[data-steps] > [data-align='inline-start'] {
+  margin-inline-end: auto;
+}
+
+.box[data-steps] > [data-align='inline-end'] {
+  margin-inline-start: auto;
+}
+
+.box[data-steps] input {
+  flex: none;
+  width: 3ch;
+  padding-inline: 0;
+  text-align: center;
+}
+
+@supports (field-sizing: content) {
+  .box[data-steps] input {
+    field-sizing: content;
+    width: auto;
+    min-width: 1ch;
+  }
+}
+
+.box[data-steps] .unit {
+  padding-inline: 0.25rem 0;
+}
+
+/* A target of 24px (WCAG 2.5.8) in its addon, quiet until hovered as the search field's clear
+   button. */
+.step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* A step that cannot move the number; the button keeps its place and says why by its state. */
+.step[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.step:disabled {
+  cursor: inherit;
+}

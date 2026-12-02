@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-4);
+  padding-block-end: var(--neat-space-6);
+  border-block-end: 1px solid var(--border);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-3);
+}
+
+h2 {
+  margin: 0;
+}
+
+h3,
+h4 {
+  margin: 0;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+/* The base styles take a list's bullets away; a list of sentences wants them. */
+ul {
+  padding-inline-start: var(--neat-space-4);
+  list-style: disc;
+}
+
+.badges,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/*
+ * Pushes the buttons to the end of the header's row. It is also the containing block of the copy
+ * announcement beside them (`sr-only` is absolute): without it the span would fall back to the
+ * viewport and escape the page's scroll box.
+ */
+.actions {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+/* A wide table scrolls inside its own box, so the page never does sideways. */
+.scroll {
+  overflow-x: auto;
+}
+
+.trend {
+  inline-size: 10rem;
+}
+
+.load {
+  white-space: nowrap;
+}
+
+.group {
+  text-align: center;
+}
+
+/* A rule between one renderer's columns and the next. */
+.group-start {
+  border-inline-start: 1px solid var(--border);
+}
+
+.range {
+  color: var(--muted-foreground);
+}
+
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+  padding: var(--neat-space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-3);
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--neat-space-4);
+}
+
+figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+img {
+  inline-size: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}

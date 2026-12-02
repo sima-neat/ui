@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-3);
+}
+
+/*
+ * A diagram has no height of its own: the app gives it a bounded box, here 4:3 up to 40rem, so a
+ * phone's narrow box does not stand tall and empty around a drawing its width shrinks.
+ */
+.diagram {
+  /* The card's whole width: in this flex column the ratio would otherwise size the width from the
+     capped height, and the drawing would cut off partway across the card when panned. */
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 40rem;
+}
+
+/* A block's live figure (Decode's), below its label: small, quiet, steady digits. */
+.figure {
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

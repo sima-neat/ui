@@ -1,0 +1,20 @@
+/*
+ * The host is the container whose width the grid's layouts read (its name is per grid, bound on
+ * the host); the cells' own element is the CSS grid, which the grid's adopted stylesheet arranges.
+ * The container cannot be the grid itself: a container query matches the container's descendants,
+ * never the container. An inline-size container takes no width from its content, so the host
+ * fills its container's width as a block does, also as a flex item, where it would otherwise be 0
+ * wide; a width the app sets on it wins, and `min-width: 0` lets it shrink beside its siblings.
+ */
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* As high as the host: rows with shares split a height the app gives the host. */
+.cells {
+  display: grid;
+  height: 100%;
+}

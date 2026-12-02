@@ -1,0 +1,7 @@
+/* The reply's full height from the start, so nothing jumps as it streams. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-4);
+  min-height: 24rem;
+}

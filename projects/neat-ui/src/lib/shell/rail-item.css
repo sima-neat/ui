@@ -1,0 +1,68 @@
+/*
+ * A rail item's look is helm's menu button, as classes (`sidebar-classes.ts`, bound in
+ * `rail-item.ts`). What is left here is what no class table states.
+ */
+:host {
+  /* The containing block of the label hidden while the rail is collapsed (`sr-only`, absolutely
+     positioned), inside the nav that scrolls: past it, a label below the fold would make the
+     document scroll. */
+  position: relative;
+  /* The surface the item shows, which the state dot's ring takes so that it cuts the icon
+     cleanly: the sidebar's, or the fill of hover and the current page. */
+  --rail-item-surface: var(--sidebar);
+}
+
+:host(:hover),
+:host([aria-current='page']) {
+  --rail-item-surface: var(--sidebar-accent);
+}
+
+/*
+ * Each tone's detail line color (the rail item spec holds the text to 4.5:1 on the rail and on the
+ * hover fill, in both schemes; the dot's colors are `TONE_DOT_COLORS`). A good or
+ * neutral state is quiet, so its detail stays the rail's muted text; the others say themselves in
+ * their color. The theme's `--warning` is a fill (2.2:1 on white), too faint for text, so warning's
+ * words are its line step mixed a fifth of the way to the text color, which holds 4.5:1 on the hover
+ * fill where the step alone does not.
+ */
+:host([data-tone='success']) {
+  --rail-item-detail: var(--muted-foreground);
+}
+
+:host([data-tone='neutral']) {
+  --rail-item-detail: var(--muted-foreground);
+}
+
+:host([data-tone='warning']) {
+  --rail-item-detail: color-mix(in oklab, var(--neat-line-warning) 80%, var(--foreground));
+}
+
+:host([data-tone='danger']) {
+  --rail-item-detail: var(--destructive);
+}
+
+:host([data-tone='info']) {
+  --rail-item-detail: var(--info);
+}
+
+:host([data-tone='highlight']) {
+  --rail-item-detail: var(--highlight);
+}
+
+/* The state dot sits on the icon's corner (the icon slot is its containing block), ringed in the
+   surface under it. A custom property and a ring: no class table has either. */
+.dot {
+  position: absolute;
+  inset-block-end: -0.125rem;
+  inset-inline-end: -0.125rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--neat-tone-dot);
+  box-shadow: 0 0 0 0.125rem var(--rail-item-surface);
+}
+
+/* Without a tone, the detail is the rail's muted text, as a quiet state's is. */
+.detail {
+  color: var(--rail-item-detail, var(--muted-foreground));
+}

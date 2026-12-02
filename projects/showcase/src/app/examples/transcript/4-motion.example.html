@@ -1,0 +1,25 @@
+<div class="controls">
+  <neat-select
+    label="Text motion"
+    showLabel
+    labelPosition="inline"
+    width="content"
+    [options]="textMotions"
+    [(value)]="textMotion"
+  />
+  <neat-select
+    label="Picture motion"
+    showLabel
+    labelPosition="inline"
+    width="content"
+    [options]="pictureMotions"
+    [(value)]="pictureMotion"
+  />
+  <button neatSwitch [(checked)]="pictureFlight">Patches fly to the reply</button>
+</div>
+<neat-chat-transcript
+  [messages]="messages()"
+  [textMotion]="textMotion() ?? 'plain'"
+  [pictureMotion]="pictureMotion() ?? 'none'"
+  [pictureFlight]="pictureFlight()"
+/>

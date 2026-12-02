@@ -1,0 +1,11 @@
+/* The card as wide as a column of a dashboard's grid, the controls under it. */
+.measurement {
+  display: grid;
+  gap: var(--neat-space-4);
+  justify-items: start;
+}
+
+neat-chart-card {
+  width: 16rem;
+  max-width: 100%;
+}

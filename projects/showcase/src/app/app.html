@@ -1,0 +1,10 @@
+<neat-shell appName="neat-ui showcase" [appDetail]="kitVersion" [navItems]="navItems">
+  <neat-search-palette
+    neatTopbarEnd
+    label="Search docs"
+    [search]="search"
+    [allResults]="searchPage"
+  />
+  <router-outlet />
+</neat-shell>
+<neat-toast-host />

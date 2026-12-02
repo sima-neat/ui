@@ -1,0 +1,23 @@
+<table neatTable aria-label="Metrics of a run">
+  <thead>
+    <tr>
+      <th scope="col">Metric</th>
+      <th scope="col" neatNumeric>Mean</th>
+      <th scope="col" neatFigure>Max</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (metric of metrics; track metric.name) {
+      <tr>
+        <th scope="row">{{ metric.name }}</th>
+        <td neatNumeric>{{ metric.mean }}</td>
+        <td neatFigure>
+          <div class="max">
+            {{ metric.max }}
+            <neat-badge [tone]="metric.tone">{{ metric.status }}</neat-badge>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

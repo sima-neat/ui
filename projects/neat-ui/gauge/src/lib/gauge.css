@@ -1,0 +1,173 @@
+/*
+ * The gauge fills the width it is given. Its text is sized in container units of that width, so
+ * the figure fills the middle of the gauge track at any size: the drawing's 200 units across hold
+ * a figure of 34 units and a unit of 13, the range's ends 12 (17, 6.5 and 6cqw), the small ones no
+ * smaller than --neat-text-xs.
+ */
+:host {
+  display: block;
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/*
+ * The result color, which the sweep takes, and the figure while the result shows (the closing
+ * motion sets data-result-shown). `line` is the value arc's color by the zone the result is in;
+ * series 6 to 8 are not offered, being below 3:1 on the light page. The result's label is small
+ * text and stays muted.
+ */
+:host([data-result-color='line']) {
+  --gauge-result-color: var(--neat-line);
+}
+
+:host([data-result-color='line'][data-result-zone='warning']) {
+  --gauge-result-color: var(--neat-line-warning);
+}
+
+:host([data-result-color='line'][data-result-zone='danger']) {
+  --gauge-result-color: var(--neat-line-danger);
+}
+
+:host([data-result-color='primary']) {
+  --gauge-result-color: var(--primary);
+}
+
+:host([data-result-color='1']) {
+  --gauge-result-color: var(--neat-series-1);
+}
+
+:host([data-result-color='2']) {
+  --gauge-result-color: var(--neat-series-2);
+}
+
+:host([data-result-color='3']) {
+  --gauge-result-color: var(--neat-series-3);
+}
+
+:host([data-result-color='4']) {
+  --gauge-result-color: var(--neat-series-4);
+}
+
+:host([data-result-color='5']) {
+  --gauge-result-color: var(--neat-series-5);
+}
+
+.label {
+  margin-block-end: var(--neat-space-2);
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/*
+ * The drawing's box, its proportions the viewBox's (bound from the geometry), and the containing
+ * block of the reading over it. The SVG scales evenly with it, so nothing is stretched and the
+ * strokes scale with the drawing: no non-scaling strokes.
+ */
+.dial {
+  position: relative;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+path {
+  fill: none;
+}
+
+/* The strokes' widths are attributes, which the closing motion changes as it thins the track. */
+.track,
+.value,
+.drain,
+.sweep {
+  stroke-linecap: round;
+}
+
+.track {
+  stroke: var(--neat-gauge-track);
+}
+
+.value,
+.drain {
+  stroke: var(--neat-line);
+}
+
+/*
+ * The value arc takes the color of the zone its head is in; `data-zone` is set only inside one.
+ * The draining arc keeps the zone the arc was in when the result came.
+ */
+.value[data-zone='warning'],
+.drain[data-zone='warning'] {
+  stroke: var(--neat-line-warning);
+}
+
+.value[data-zone='danger'],
+.drain[data-zone='danger'] {
+  stroke: var(--neat-line-danger);
+}
+
+.sweep {
+  stroke: var(--gauge-result-color);
+}
+
+/* The figure over its unit, centered on the track's center (its top is bound from the geometry). */
+.reading {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.figure {
+  font-size: 17cqw;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The result's label stands above the figure without taking room, so the figure never moves. */
+.result-label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-block-end: 0.3em;
+  transform: translateX(-50%);
+  font-size: max(var(--neat-text-xs), 6.5cqw);
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+
+:host([data-result-shown]) .figure {
+  color: var(--gauge-result-color);
+}
+
+.unit {
+  margin-block-start: 0.15em;
+  font-size: max(var(--neat-text-xs), 6.5cqw);
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+
+/* The range's ends, each centered under its end of the track (placed from the geometry). */
+.ends {
+  position: relative;
+  height: 1lh;
+  font-size: max(var(--neat-text-xs), 6cqw);
+  line-height: 1.2;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.end {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}

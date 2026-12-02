@@ -1,0 +1,8 @@
+/* The theme's code colors, which keep 4.5:1 on the block's --muted fill in both schemes. */
+.keyword {
+  color: var(--neat-code-keyword);
+}
+
+.string {
+  color: var(--neat-code-string);
+}

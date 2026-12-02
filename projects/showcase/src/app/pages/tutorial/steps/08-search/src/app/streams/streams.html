@@ -1,0 +1,24 @@
+<neat-page scroll="none">
+  <div class="streams">
+    <neat-search
+      label="Filter streams"
+      placeholder="Name or source"
+      [status]="status()"
+      [(value)]="query"
+    />
+    <neat-select-list
+      label="Streams"
+      [items]="shown()"
+      [trackBy]="streamId"
+      [(selected)]="selected"
+    >
+      <ng-template neatColumn="name" header="Name" let-stream>{{ stream.name }}</ng-template>
+      <ng-template neatColumn="source" header="Source" let-stream>{{ stream.source }}</ng-template>
+      <ng-template neatColumn="state" header="State" width="6rem" let-stream>
+        <neat-badge [tone]="stream.live ? 'success' : 'neutral'">
+          {{ stream.live ? 'Live' : 'Idle' }}
+        </neat-badge>
+      </ng-template>
+    </neat-select-list>
+  </div>
+</neat-page>

@@ -1,0 +1,78 @@
+/*
+ * The chart card is a `neat-card` (the frame, the fill, the title) with the chart card's own
+ * states and body. The host takes the card's place in a layout, so a grid or a row sizes it as
+ * before.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card {
+  /* A chip is no taller than the heading, so the header is as tall as its text. */
+  --neat-card-header-min-height: 0;
+
+  flex: 1;
+}
+
+:host([data-selectable]) .card {
+  cursor: pointer;
+}
+
+/* The outline is 2px: the border's 1px and the same again inside it, so the card does not move. */
+:host([data-selected]) .card {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+/* The chip sits centered on the heading's line (the heading's `text-sm` over its normal leading). */
+.chip-slot {
+  display: flex;
+  align-items: center;
+  min-height: 1lh;
+  font-size: var(--neat-text-sm);
+  line-height: 1.5;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  min-width: 0;
+}
+
+.activator {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.activator:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: var(--neat-text-sm);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* The page's leading, which the caption had before the card's `text-sm` leading reached it. */
+.caption {
+  line-height: 1.5;
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+}

@@ -1,0 +1,193 @@
+/*
+ * The host is the containing block of Latest and the live region, and fills what its parent gives
+ * it; the box inside scrolls. The messages are helm's message and helm's bubble, their classes
+ * copied (transcript-classes.ts): the visitor's question on a tint at the end side, the reply
+ * across the width without a box. What is here is the transcript's own: the scrolling, the empty
+ * state, the pictures and their frames, and the states' words.
+ */
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.scroll:focus-visible {
+  outline: var(--neat-focus-ring-width) solid var(--ring);
+  outline-offset: calc(var(--neat-focus-ring-width) * -1);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-6);
+  min-height: 100%;
+  padding: var(--neat-space-4);
+}
+
+/* Before the first message: the no-messages icon, large, over the title and the hint, muted. */
+.empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--neat-space-2);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.empty neat-icon {
+  margin-bottom: var(--neat-space-2);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty-title {
+  font-size: var(--neat-text-base);
+  font-weight: 600;
+}
+
+.empty-hint {
+  font-size: var(--neat-text-sm);
+}
+
+/*
+ * A container, so a picture's cap can be the row's width without depending on its own size. Its
+ * layout is helm's message (a row whose content takes the width); this only adds the container.
+ */
+.message {
+  container-type: inline-size;
+}
+
+/*
+ * Inside the question's box, above its text. Each frame as tall as its own picture, not
+ * stretched to the tallest picture beside it.
+ */
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--neat-space-2);
+}
+
+.pictures:not(:last-child) {
+  margin-block-end: var(--neat-space-2);
+}
+
+/*
+ * A picture's frame holds the picture and, while the model reads it, its reading laid over it. The
+ * picture keeps its own proportions, so the reading's tiles match it exactly. Coming into focus
+ * hides the sharp picture under its blurred tiles until the reading fades out.
+ */
+.picture-frame {
+  position: relative;
+  display: inline-block;
+  border-radius: var(--radius);
+}
+
+/*
+ * In a 20 × 14 rem box times the transcript's scale, and never wider than the question's box can
+ * be: helm's `max-w-[80%]` of the message's row, less its content's `px-3.5` and 1px border at each
+ * side. The cap is in the row's units, not a percentage of the frame, which sizes itself to the
+ * picture: a percentage there would leave the frame its natural width, and a reading laid over the
+ * frame would reach past the picture.
+ */
+.picture {
+  display: block;
+  max-width: min(calc(20rem * var(--neat-picture-scale, 1)), calc(80cqw - 1.75rem - 2px));
+  max-height: calc(14rem * var(--neat-picture-scale, 1));
+  border-radius: inherit;
+}
+
+/*
+ * The Expand button (the kit's, as the video tile's) sits in the picture's top-right corner, and
+ * there it is Close while the picture is expanded. When it shows is the button's own rule.
+ */
+.expand {
+  position: absolute;
+  top: var(--neat-space-2);
+  right: var(--neat-space-2);
+}
+
+/*
+ * Expanded (NeatExpand, over the transcript): the picture fills the frame whole on the page's
+ * background, its proportions kept, the Expand button in the corner as Close. The reading is not
+ * drawn while expanded (the template leaves it out, so its frames stop), and the picture shows at
+ * full opacity.
+ */
+.picture-frame[data-neat-expanded]:popover-open {
+  display: grid;
+  padding: var(--neat-space-4);
+  border-radius: var(--radius);
+}
+
+.picture-frame[data-neat-expanded] > .picture {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  opacity: 1;
+}
+
+/* Hidden by its look alone, so the picture's alternative text stays for assistive technology. */
+.picture-frame:has(> neat-chat-picture-reading[data-motion='coming-into-focus']:not([data-ending]))
+  > .picture {
+  opacity: 0;
+}
+
+.question {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.waiting,
+.stopped {
+  color: var(--muted-foreground);
+}
+
+.stopped {
+  font-size: var(--neat-text-sm);
+}
+
+.latest {
+  position: absolute;
+  inset-block-end: var(--neat-space-3);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}
+
+/*
+ * The waveform's strip grows in under a reply being read aloud and shrinks away when its speech
+ * goes, so the footer below slides rather than jumps.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .strip-enter {
+    animation: strip-grow 0.2s ease-out;
+  }
+
+  .strip-leave {
+    animation: strip-grow 0.2s ease-in reverse;
+  }
+}
+
+@keyframes strip-grow {
+  from {
+    height: 0;
+  }
+
+  to {
+    height: 44px;
+  }
+}

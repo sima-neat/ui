@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--neat-space-3);
+}
+
+/* In the description's size, in the links' color. */
+.more {
+  color: var(--primary);
+  font-size: var(--neat-text-sm);
+}

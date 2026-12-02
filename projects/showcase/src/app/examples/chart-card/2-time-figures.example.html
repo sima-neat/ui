@@ -1,0 +1,12 @@
+<div class="grid">
+  <neat-chart-card heading="Time to first token" [unit]="unit()" caption="This reply">
+    <neat-elapsed neatChartCardValue [showUnit]="false" [since]="since()" [value]="took()" />
+  </neat-chart-card>
+  <neat-chart-card heading="Time to first audio" unit="s" caption="Read aloud, this reply">
+    <neat-elapsed neatChartCardValue [showUnit]="false" [value]="0.84" />
+  </neat-chart-card>
+</div>
+<div class="actions showcase-row">
+  <button neatButton type="button" variant="outlined" size="small" (click)="send()">Send</button>
+  <button neatButton type="button" variant="text" size="small" (click)="arrive()">Arrive</button>
+</div>

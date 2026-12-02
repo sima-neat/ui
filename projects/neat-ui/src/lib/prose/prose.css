@@ -1,0 +1,167 @@
+/*
+ * The look of long-form text (`NeatProse`), compiled into the kit stylesheet: a stylesheet of the
+ * kit's own, not a component's, since the text it styles is the app's (another template's, or
+ * `[innerHTML]`), which a component's encapsulated styles cannot reach.
+ *
+ * Its headings, paragraphs, bulleted lists, quotes and inline code are Spartan's typography: the
+ * classes of helm's `hlmH1` to `hlmH4`, `hlmP`, `hlmUl`, `hlmBlockquote` and `hlmCode`, which the
+ * kit's typography directives (`neatH1` and the rest) bind, so text in prose and text set element
+ * by element read alike. prose.spec holds each rule to the vendored helm file.
+ *
+ * Inline code and a key have one look in the kit, which prose shares: `neat-code` is
+ * `code[neatCode]`'s, `neat-key` is a key of `neat-shortcut`. Each is a utility, stated once here,
+ * that the part puts on its element and prose applies to plain `code` and `kbd`.
+ */
+
+/*
+ * Inline code: Spartan's (helm's `hlmCode`), a small monospace on a muted chip. Monospace has no
+ * spaces to break at, so it wraps anywhere rather than run past its line.
+ */
+@utility neat-code {
+  @apply relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold;
+  overflow-wrap: anywhere;
+}
+
+/* A key: a raised cap in the muted fill, its label small and monospaced. */
+@utility neat-key {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--muted);
+  font:
+    0.6875rem ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--muted-foreground);
+}
+
+/*
+ * The components layer: under the kit's utilities and under every unlayered style (an app's, a
+ * component's), so a kit part inside the prose keeps its look. `:where` keeps the flow's own
+ * selectors from adding weight.
+ *
+ * The flow is what prose styles: the host, its quotes, and the items of its lists and of the
+ * lists inside them. A list or a heading inside another component placed in the prose (a chart's
+ * legend, a card's title) is not part of it.
+ */
+@layer components {
+  :where(
+    .neat-prose,
+    .neat-prose > blockquote,
+    .neat-prose > :is(ul, ol) > li,
+    .neat-prose > :is(ul, ol) > li > :is(ul, ol) > li
+  ) {
+    /*
+     * Spartan's space between blocks, 1.5rem, before every block but the first. Helm states it on
+     * each element (a paragraph unless first, a quote, a list above and below); stated once here,
+     * it applies to every block, a kit part's too, and leaves the container's edges free (a chat
+     * bubble, a card). Inside a list item, blocks stay the kit's step apart, a little more than
+     * the items are.
+     */
+    &:where(:not(li)) > * + * {
+      @apply mt-6;
+    }
+
+    &:where(li) > * + * {
+      margin-block-start: var(--neat-space-3);
+    }
+
+    /*
+     * Spartan's headings (helm's `hlmH1` to `hlmH4`) less helm's `scroll-m-20`, as the typography
+     * directives: `neat-page` owns where a fragment link stops, so a heading adds no scroll margin.
+     */
+    & > h1 {
+      @apply text-4xl font-extrabold tracking-tight lg:text-5xl;
+    }
+
+    & > h2 {
+      @apply border-border border-b pb-2 text-3xl font-semibold tracking-tight transition-colors first:mt-0;
+    }
+
+    & > h3 {
+      @apply text-2xl font-semibold tracking-tight;
+    }
+
+    & > h4 {
+      @apply text-xl font-semibold tracking-tight;
+    }
+
+    /* Spartan has no h5 or h6: the kit's, a step below the text, h6 muted. */
+    & > :is(h5, h6) {
+      @apply text-(length:--neat-text-sm) font-medium;
+    }
+
+    & > h6 {
+      color: var(--muted-foreground);
+    }
+
+    /* Spartan's paragraph (helm's `hlmP`), its gap the flow's. */
+    & > p {
+      @apply leading-7;
+    }
+
+    /* Spartan's bulleted list (helm's `hlmUl`), its gaps the flow's and the items'. */
+    & > ul {
+      @apply ml-6 list-disc;
+    }
+
+    /* Spartan has no numbered list: the kit's, inset as far as the bulleted one. */
+    & > ol {
+      padding-inline-start: var(--neat-space-6);
+      list-style: decimal;
+    }
+
+    /* Items 0.5rem apart, Spartan's space between items; markers muted, so the text leads. */
+    & > :is(ul, ol) > li + li {
+      margin-block-start: var(--neat-space-2);
+    }
+
+    & > :is(ul, ol) > li::marker {
+      color: var(--muted-foreground);
+    }
+
+    & > ol > li::marker {
+      font-weight: 500;
+    }
+
+    /* Spartan's quote (helm's `hlmBlockquote`), its gap the flow's. */
+    & > blockquote {
+      @apply border-border border-l-2 pl-6 italic;
+    }
+
+    /*
+     * A link is its text's color, so it holds the contrast its text holds on any surface. The
+     * underline, not a color, sets it apart (WCAG 1.4.1), and the medium weight helps it show in
+     * muted text. An `a` without `href` is no link and keeps its looks.
+     */
+    & > :is(p, h1, h2, h3, h4, h5, h6) a[href],
+    &:where(li) a[href] {
+      font-weight: 500;
+      text-decoration: underline;
+    }
+
+    & > :is(p, h1, h2, h3, h4, h5, h6) a[href]:focus-visible,
+    &:where(li) a[href]:focus-visible {
+      outline: var(--neat-focus-ring-width) solid var(--ring);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Inline code in the kit's code look; code in a pre is a block's and is left alone. */
+    & > :is(p, h1, h2, h3, h4, h5, h6) code:not(pre code),
+    &:where(li) code:not(pre code) {
+      @apply neat-code;
+    }
+
+    & > :is(p, h1, h2, h3, h4, h5, h6) kbd,
+    &:where(li) kbd {
+      @apply neat-key;
+    }
+  }
+}

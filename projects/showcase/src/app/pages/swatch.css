@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.chip {
+  height: 3.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.name {
+  margin-top: var(--neat-space-2);
+  font-size: var(--neat-text-sm);
+}

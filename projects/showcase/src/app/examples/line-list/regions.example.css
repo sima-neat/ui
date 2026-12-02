@@ -1,0 +1,7 @@
+/* The example's parts one gap apart, in a column the width of an aside's list. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+  width: 18rem;
+}

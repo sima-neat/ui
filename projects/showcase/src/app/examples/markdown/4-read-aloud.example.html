@@ -1,0 +1,13 @@
+<neat-select
+  label="Speaking motion"
+  showLabel
+  labelPosition="inline"
+  [options]="motions"
+  [(value)]="motion"
+/>
+<neat-markdown
+  [text]="text()"
+  [streaming]="streaming()"
+  [speech]="speech()"
+  [speakingMotion]="motion() ?? 'sentence'"
+/>

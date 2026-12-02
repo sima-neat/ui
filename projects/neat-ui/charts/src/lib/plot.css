@@ -1,0 +1,70 @@
+/*
+ * What the plots with a drawn box share, the time chart's and the stacked chart's: the box, its
+ * grid, the labels on it and the crosshair. A series' swatch is `neat-series-swatch`, which an app
+ * shows beside the chart too, so it is styled there.
+ */
+
+.plot {
+  position: relative;
+  height: var(--plot-height);
+  /* A finger dragging along the plot reads it; a drag up or down still scrolls the page. */
+  touch-action: pan-y;
+}
+
+.plot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Labels sit on their line: above it, or below it when the line is at the top of the plot. */
+.tag {
+  position: absolute;
+  padding-inline: 0.25rem;
+  font-size: var(--neat-text-xs);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  /* A label sits over the lines: a halo in the surface's fill keeps it readable where one crosses. */
+  text-shadow:
+    0 0 2px var(--neat-surface),
+    0 0 2px var(--neat-surface);
+  pointer-events: none;
+}
+
+.tag:not([data-below]) {
+  transform: translateY(calc(-100% - 2px));
+}
+
+.tag[data-below] {
+  transform: translateY(2px);
+}
+
+.tag[data-side='start'] {
+  inset-inline-start: 0;
+}
+
+.tag[data-side='end'] {
+  inset-inline-end: 0;
+}
+
+.crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--muted-foreground);
+  pointer-events: none;
+}

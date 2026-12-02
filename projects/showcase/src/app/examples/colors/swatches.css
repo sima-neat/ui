@@ -1,0 +1,41 @@
+:host {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-4);
+}
+
+/*
+ * One ramp: a chip per step, each labeled by text, so no label depends on the color. A ramp has
+ * 11 or 12 steps: one row while all of them fit, otherwise two even rows (6 + 6 or 6 + 5), never a
+ * short leftover row. A hex value is about 3.7rem wide, so 12 columns need 57rem, 6 need 27rem;
+ * only a container narrower than that, a phone's, falls back to 3 columns.
+ */
+.ramp {
+  display: grid;
+  gap: var(--neat-space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container (min-width: 27rem) {
+  .ramp {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 57rem) {
+  .ramp {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.chip {
+  height: 3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.name {
+  margin-top: var(--neat-space-2);
+  font-size: var(--neat-text-sm);
+}

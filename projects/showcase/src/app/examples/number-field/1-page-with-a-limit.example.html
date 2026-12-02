@@ -1,0 +1,16 @@
+<div class="showcase-row">
+  <neat-number-field
+    #pageField
+    label="Page"
+    width="content"
+    [value]="page()"
+    [accept]="acceptPage"
+    (commit)="commit($event)"
+  >
+    <span neatNumberFieldSuffix>of {{ pageCount }}</span>
+  </neat-number-field>
+  <button neatButton type="button" variant="outlined" (click)="pageField.focus()">
+    Focus the page field
+  </button>
+</div>
+<p class="showcase-code showcase-muted">Page {{ page() }}, commits so far {{ commits() }}</p>

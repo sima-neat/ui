@@ -1,0 +1,139 @@
+<div #scroll class="scroll" role="log" aria-live="off" tabindex="0" [attr.aria-label]="label()">
+  <div class="log">
+    @if (!messages().length) {
+      <div class="empty">
+        <neat-icon name="no-messages" [size]="64" aria-hidden="true" />
+        <p class="empty-title">{{ emptyTitle() }}</p>
+        <p class="empty-hint">{{ emptyHint() }}</p>
+      </div>
+    }
+    @for (message of messages(); track message.id) {
+      @let asked = message.role === 'user';
+      <div
+        class="message"
+        data-slot="message"
+        [class]="classes.message"
+        [attr.data-align]="asked ? 'end' : 'start'"
+        [attr.data-role]="message.role"
+        [attr.data-message]="message.id"
+      >
+        <div data-slot="message-content" [class]="classes.messageContent">
+          <div
+            data-slot="bubble"
+            [class]="asked ? classes.questionBubble : classes.replyBubble"
+            [attr.data-variant]="asked ? 'tinted' : 'ghost'"
+            [attr.data-align]="asked ? 'end' : 'start'"
+          >
+            <div
+              data-slot="bubble-content"
+              [class]="asked ? classes.questionContent : classes.replyContent"
+            >
+              @if (asked) {
+                @if (message.pictures?.length) {
+                  <div class="pictures">
+                    @for (picture of message.pictures; track picture.id) {
+                      <span
+                        class="picture-frame"
+                        neatExpand
+                        #expand="neatExpand"
+                        role="group"
+                        [region]="host"
+                        [attr.aria-label]="picture.name"
+                      >
+                        <img class="picture" [src]="picture.src" [alt]="picture.name" />
+                        @if (!expand.expanded()) {
+                          @for (reading of readingOf(message.id, picture.id); track reading.id) {
+                            <neat-chat-picture-reading
+                              [motion]="reading.motion"
+                              [flight]="reading.flight"
+                              [src]="picture.src"
+                              [answered]="reading.answered"
+                              [target]="reading.target"
+                              (done)="finishReading(message.id, picture.id)"
+                            />
+                          }
+                        }
+                        <neat-expand-button class="expand" [label]="picture.name" />
+                      </span>
+                    }
+                  </div>
+                }
+                @if (message.text) {
+                  @if (arrivals().has(message.id)) {
+                    <p class="question">
+                      <neat-chat-heard [text]="message.text" (done)="finishArrival(message.id)" />
+                    </p>
+                  } @else {
+                    <p class="question">{{ message.text }}</p>
+                  }
+                }
+              } @else {
+                @switch (stateOf(message)) {
+                  @case ('waiting') {
+                    <div class="waiting">
+                      <neat-chat-orb /><span class="sr-only">Waiting for the reply</span>
+                    </div>
+                  }
+                  @case ('error') {
+                    @if (message.text) {
+                      <neat-markdown [text]="message.text" />
+                    }
+                    <neat-callout tone="danger" heading="The reply failed">
+                      {{ message.error }}
+                      @if (errorActions(); as actions) {
+                        <ng-container
+                          ngProjectAs="[neatCalloutActions]"
+                          *ngTemplateOutlet="actions.template; context: { $implicit: message }"
+                        />
+                      }
+                    </neat-callout>
+                  }
+                  @default {
+                    <neat-markdown
+                      [text]="message.text"
+                      [streaming]="stateOf(message) === 'streaming'"
+                      [motion]="motionFor(message)"
+                      [cloudWords]="cloudWords()"
+                      [cloudBox]="cloudBox()"
+                      [speech]="message.speech ?? null"
+                      [speakingMotion]="speakingMotion()"
+                    />
+                    @if (message.speech && strips()) {
+                      <neat-chat-speech-strip
+                        animate.enter="strip-enter"
+                        animate.leave="strip-leave"
+                        [speech]="message.speech"
+                      />
+                    }
+                    @if (stateOf(message) === 'stopped') {
+                      <p class="stopped">Stopped</p>
+                    }
+                  }
+                }
+              }
+            </div>
+          </div>
+          @if (footer(); as footer) {
+            <div data-slot="message-footer" [class]="classes.footer">
+              <ng-container *ngTemplateOutlet="footer.template; context: { $implicit: message }" />
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+@if (away()) {
+  <button
+    neatButton
+    variant="secondary"
+    size="small"
+    type="button"
+    class="latest"
+    (click)="latest()"
+  >
+    <neat-icon name="latest" />
+    Latest
+  </button>
+}
+<span class="sr-only" aria-live="polite">{{ announcement() }}</span>

@@ -1,0 +1,7 @@
+<neat-number-field
+  label="Draw on channel"
+  width="content"
+  [value]="channel()"
+  (commit)="channel.set($event)"
+/>
+<p class="showcase-code showcase-muted">Channel {{ channel() }}</p>

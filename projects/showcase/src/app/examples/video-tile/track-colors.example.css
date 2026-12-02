@@ -1,0 +1,36 @@
+/* The tile and the list side by side, the list below the tile where they do not fit. */
+.track-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+/* A tile fills its cell, so the cell gives it a size: a 16:9 box as wide as the grid column. */
+.cell {
+  aspect-ratio: 16 / 9;
+}
+
+/*
+ * A track's swatch before its id, as in a legend. A block-level flex box, so it takes no part in
+ * the cell's line: as an inline-flex box its baseline follows the empty swatch's bottom edge, and
+ * Firefox made a row with a swatch half a pixel taller than one without.
+ */
+.track {
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/*
+ * The list always has four rows, the road's four vehicles: the tracks, then filler rows that keep
+ * their height, leave the accessibility tree and show nothing, not even the rule under a row (a
+ * collapsed table border is painted whatever the row's visibility). The card never changes height
+ * as tracks come and go, in any browser, with no height written down. A change of a fraction of a
+ * pixel would move the cards below it, since the page's scroll anchoring corrects the scroll
+ * position in whole pixels only. With more than four tracks the table simply grows.
+ */
+.filler {
+  visibility: hidden;
+  border-color: transparent;
+}

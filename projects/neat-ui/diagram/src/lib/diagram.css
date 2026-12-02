@@ -1,0 +1,287 @@
+/*
+ * The diagram's box and layers, its edges, edge labels and notes, from the reference sheet and the
+ * Autoware demo's System page, in the theme's tokens; the nodes' look is in groups.css and
+ * blocks.css, the edges' lines (which the legend draws too) in lines.css. Sizes in px are diagram
+ * units (px at zoom 1), the space the app places its nodes in.
+ */
+
+/*
+ * The containing block of every layer; the app gives the box its size. The cards' small shadow
+ * (blocks and notes, as the demo's) is stated here once. The box is what the user drags, wheels
+ * and pinches (d3-zoom), so the browser's own touch panning and pinch-zoom stay off it; it is a
+ * tab stop for the keys. It clips without being a scroll container (`clip`, not `hidden`): a
+ * focused part out of view would otherwise scroll the drawing, the bar and the tooltip inside it, and
+ * nothing would scroll them back; pan and zoom bring a focused part into view instead.
+ */
+:host {
+  --diagram-card-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 8%, transparent);
+  /* How strong what is out of focus stays (`.dim`); the messaging layer's dots read it too. */
+  --diagram-dim: 0.25;
+
+  display: block;
+  position: relative;
+  overflow: clip;
+  touch-action: none;
+}
+
+:host(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Moved and scaled by pan and zoom (zoom.ts). */
+.content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* Parts without a size of their own (labels, notes) take their content's, not a squeezed one. */
+.edge-label,
+.note {
+  width: max-content;
+}
+
+/* --- edges, in one SVG between the groups and the blocks --- */
+
+/*
+ * A point to draw from: what it draws overflows it. Only the edges' hit paths catch the pointer.
+ * Pan and zoom (zoom.ts) set the zoom the drawing is at here, for the hit paths alone.
+ */
+.edges {
+  --diagram-zoom: 1;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/*
+ * What the pointer finds an edge by: unseen, under the line, 12 px wide on screen at any zoom (its
+ * width divided by the zoom the content is scaled by).
+ */
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: calc(12px / var(--diagram-zoom));
+  pointer-events: stroke;
+}
+
+.marker {
+  fill: var(--edge);
+  fill-opacity: 0.85;
+}
+
+/* A note's leader: dotted, from a dot on its anchor. */
+.leader line {
+  stroke: var(--muted-foreground);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.leader circle {
+  fill: var(--muted-foreground);
+}
+
+/* --- edge labels and notes, in front of the blocks --- */
+
+/* A short mono chip centered on its point of the route. */
+/* A label stands at its point by its side: centered on it, or with an edge on it (drawing.ts). */
+.edge-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 calc(var(--neat-space-2) / 2);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.edge-label[data-side='above'] {
+  transform: translate(-50%, -100%);
+}
+
+.edge-label[data-side='below'] {
+  transform: translate(-50%, 0);
+}
+
+.edge-label[data-side='left'] {
+  transform: translate(-100%, -50%);
+}
+
+.edge-label[data-side='right'] {
+  transform: translate(0, -50%);
+}
+
+/*
+ * The app's content in a box. Opaque: a leader may run on to its center underneath (`leaderTo`).
+ * Hidden until it is measured and placed, so it never shows at the corner first.
+ */
+.note {
+  position: absolute;
+  box-sizing: border-box;
+  padding: var(--neat-space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: var(--neat-text-xs);
+  line-height: 1.3;
+  box-shadow: var(--diagram-card-shadow);
+}
+
+.note:not(.placed) {
+  visibility: hidden;
+}
+
+/* --- focus, and the open blocks' buttons --- */
+
+/*
+ * While a block or an edge is in focus (hover.ts), what it is not joined to fades: nodes but
+ * groups, edges, edge labels, notes and their leaders. A group is the ground the parts stand on,
+ * and fading it would fade the picture's layout with the parts.
+ */
+.dim {
+  opacity: var(--diagram-dim);
+}
+
+/* A block that opens a level is a button: its card, its type and the kit's focus ring. */
+button.block {
+  margin: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.block:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/*
+ * --- what lies over the drawing: the top row and the legend, each along an edge of its own ---
+ *
+ * They lie outside the zoomed content, so they keep their size at any zoom, and are lifted to
+ * paint over the drawing and its messages (the edge tooltip, later in the box, paints over them).
+ * The top row holds the level bar at its start and the diagram's buttons at its end; the legend
+ * sits bottom left. A fit leaves the legend's height free below the level, and the top row's above
+ * it while the row holds something shown at all times (diagram.ts, zoom.ts), so neither covers the
+ * level. Only their controls catch the pointer: the drawing under their gaps stays draggable.
+ */
+.top-row,
+.legend {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  display: flex;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  pointer-events: none;
+}
+
+/*
+ * The top row, across the box and first in the tab order. The bar takes what the buttons leave and
+ * wraps its path within it, so the path never runs under them.
+ */
+.top-row {
+  top: 0;
+  right: 0;
+  align-items: flex-start;
+  gap: var(--neat-space-3);
+}
+
+/* Back a level and where you are. */
+.bar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-3);
+  min-width: 0;
+}
+
+/* The diagram's own buttons, at the row's end: Fit, then Expand at the corner. */
+.controls {
+  display: flex;
+  flex: none;
+  gap: var(--neat-space-2);
+  margin-left: auto;
+}
+
+.bar > *,
+.controls > * {
+  pointer-events: auto;
+}
+
+/*
+ * Fit in `auto` waits to be wanted: it shows while the pointer is over the drawing or the
+ * keyboard's focus is anywhere inside it, so it shows after a pan by the keys, and covers nothing
+ * of a drawing that is only looked at. It fades only: hidden, it still takes a click and the
+ * focus. Expand is the kit's Expand button, which shows by its own rule.
+ */
+.fit[data-control='auto'] {
+  opacity: 0;
+  transition: opacity var(--neat-transition-duration);
+}
+
+:host(:hover) .fit,
+:host(:focus-visible) .fit {
+  opacity: 1;
+}
+
+/* A rule of its own: a browser without `:has` drops only this one, not the hover above. */
+:host(:has(:focus-visible)) .fit {
+  opacity: 1;
+}
+
+/*
+ * What the colors and lines stand for, after the drawing it keys. As wide as its entries, wrapping
+ * them within the box. It holds no control, so a drag or a wheel over it is the drawing's.
+ */
+.legend {
+  bottom: 0;
+}
+
+/* On a veil of the surface, so the path reads over whatever is drawn under it. */
+.crumbs {
+  padding: calc(var(--neat-space-2) / 2) var(--neat-space-2);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--neat-surface) 85%, transparent);
+}
+
+/*
+ * The app's tooltip for the edge under the pointer, in the popover's colors and the charts' readout
+ * box (no shadow); placed by hover.ts, in the box, over the bar as well (it comes after it). It
+ * never catches the pointer, so it does not take the hover from the edge.
+ */
+.edge-tooltip {
+  --neat-surface: var(--popover);
+
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  max-width: min(16rem, 100%);
+  width: max-content;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: var(--neat-text-xs);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+/* An edge the app's template renders nothing for shows no tooltip. */
+.edge-tooltip:empty {
+  display: none;
+}

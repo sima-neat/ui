@@ -1,0 +1,20 @@
+<div class="box">
+  <neat-grid [layouts]="page">
+    <neat-grid [layouts]="figures">
+      <neat-chart-card heading="CPU usage" value="34" unit="%" caption="All cores" />
+      <neat-chart-card heading="Memory" value="2.1" unit="GB" caption="Of 8 GB" />
+      <neat-chart-card heading="MLA temperature" value="78.2" unit="°C" caption="Hottest of 8" />
+      <neat-chart-card heading="Board power" value="11.4" unit="W" caption="Now" />
+    </neat-grid>
+    <neat-card title="Board">
+      <dl neatDetails>
+        <dt>Model</dt>
+        <dd>Modalix DevKit</dd>
+        <dt>Address</dt>
+        <dd>192.168.1.20</dd>
+        <dt>Up for</dt>
+        <dd>3 d 04 h</dd>
+      </dl>
+    </neat-card>
+  </neat-grid>
+</div>

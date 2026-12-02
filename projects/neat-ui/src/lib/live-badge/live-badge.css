@@ -1,0 +1,24 @@
+:host {
+  /*
+   * The badge's shape comes from its classes; the gap beside the dot is wider than a badge's icon
+   * gap on purpose, and the colors are its own.
+   */
+  gap: var(--neat-space-2);
+  background: var(--accent);
+  color: var(--muted-foreground);
+}
+
+:host([data-on-picture]) {
+  background: var(--neat-video-scrim);
+  color: var(--neat-video-scrim-foreground);
+}
+
+/* The dot of a picture that is not live, as large as the live dot so the pill does not jump. */
+.idle {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}

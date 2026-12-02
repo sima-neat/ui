@@ -1,0 +1,14 @@
+/*
+ * A color as a small square: the one definition of the swatch, for the charts' legends and
+ * readouts, the diagram's legend, the bird's-eye view's readout and an app's labels beside them.
+ * `neat-swatch` and `neat-series-swatch` both take this sheet; each fills it with its color
+ * (`--swatch`) at full strength, so a swatch and what it names cannot differ.
+ */
+:host {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background: var(--swatch);
+}

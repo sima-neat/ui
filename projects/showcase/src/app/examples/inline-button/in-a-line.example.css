@@ -1,0 +1,18 @@
+/*
+ * Inline buttons take their line's size and color, so the card sets a small one and a width a
+ * list line fits.
+ */
+.card {
+  --neat-surface: var(--card);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  width: 18rem;
+  padding: var(--neat-space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: var(--neat-text-xs);
+}

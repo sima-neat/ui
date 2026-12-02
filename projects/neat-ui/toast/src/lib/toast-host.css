@@ -1,0 +1,4 @@
+/* The host renders nothing where it stands: its toasts live in an overlay (see the component). */
+:host {
+  display: none;
+}

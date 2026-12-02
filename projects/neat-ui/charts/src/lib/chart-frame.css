@@ -1,0 +1,56 @@
+/*
+ * What every chart that reads out a sample shares: the head and the time axis. A chart lists this
+ * sheet and `readout.css` (the readout that stands beside its sample) before its own in
+ * `styleUrls`.
+ */
+
+/*
+ * The host is the containing block of the chart's absolutely positioned parts, the visually
+ * hidden live region above all. A page's scroll body (neat-page's) is not positioned, so without
+ * this the region falls back to the viewport, and a chart below the fold makes the whole page
+ * scroll. No z-index: the host makes no stacking context, so a readout that hangs below its plot
+ * still paints over the next card.
+ */
+:host {
+  position: relative;
+  display: block;
+  font-size: var(--neat-text-sm);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--neat-space-2);
+  margin-block-end: var(--neat-space-2);
+}
+
+.title {
+  color: var(--muted-foreground);
+}
+
+.headline {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  position: relative;
+  /*
+   * In a filling chart's column the axis keeps its row: its spans are absolute, so no content
+   * holds it open.
+   */
+  flex-shrink: 0;
+  height: 1rem;
+  margin-block-start: 0.25rem;
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+}
+
+.axis span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  transform: translateX(calc(var(--at) * -100%));
+  white-space: nowrap;
+}

@@ -1,0 +1,57 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.history/*
+
+# Miscellaneous
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# The rendering bench's run files, screenshots and traces: large and machine-specific; each
+# campaign's summary is published as a page instead (AGENTS.md "The rendering bench"); the
+# campaigns' own summary file is the one thing kept, as the numbers the write-up is made from
+/projects/bench/results/*
+!/projects/bench/results/SUMMARY-*.md
+
+# Nx cache, created by the Spartan generator (npm run helm:add)
+/.nx
+
+# Agent workspaces and their specs and plans: kept outside the repo
+.superpowers/
+docs/superpowers/

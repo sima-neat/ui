@@ -1,0 +1,12 @@
+/* The generator's run kinds, in theme colors that keep 4.5:1 on --muted in both schemes. */
+.keyword {
+  color: var(--highlight);
+}
+
+.string {
+  color: var(--success);
+}
+
+.comment {
+  color: var(--muted-foreground);
+}

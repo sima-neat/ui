@@ -1,0 +1,33 @@
+<neat-grid [areas]="areas">
+  <neat-chart-card neatGridCell="chart" heading="CPU usage" value="34" unit="%" caption="All cores">
+    <neat-time-chart
+      label="CPU usage"
+      headless
+      [valueLabels]="false"
+      [series]="cpu"
+      [times]="times"
+      [domain]="[0, 100]"
+      [format]="percent"
+    />
+  </neat-chart-card>
+  <neat-card neatGridCell="side" title="Board">
+    <dl neatDetails>
+      <dt>Model</dt>
+      <dd>Modalix DevKit</dd>
+      <dt>Address</dt>
+      <dd>192.168.1.20</dd>
+      <dt>Up for</dt>
+      <dd>3 d 04 h</dd>
+      <dt>Streams</dt>
+      <dd>4</dd>
+    </dl>
+  </neat-card>
+  <neat-chart-card neatGridCell="power" heading="Board power" value="11.4" unit="W" caption="Now" />
+  <neat-chart-card
+    neatGridCell="temperature"
+    heading="MLA temperature"
+    value="78.2"
+    unit="°C"
+    caption="Hottest of 8 sensors"
+  />
+</neat-grid>

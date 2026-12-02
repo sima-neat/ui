@@ -1,0 +1,193 @@
+/*
+ * Tailwind source of the kit's stylesheet: Spartan's preset, the generated theme tokens and the
+ * kit's base rules. `npm run build:styles` compiles it into dist/neat-ui/styles/, next to
+ * neat-ui.css, which imports it; the showcase compiles it directly through PostCSS. Only the kit's
+ * own sources (the primary's and every entry point's) are scanned, so apps get exactly the
+ * utilities the kit uses and need no Tailwind of their own. Tailwind finds classes by reading the
+ * sources, so class strings must be literals.
+ */
+@import 'tailwindcss' source(none);
+@source '../lib';
+/* The secondary entry points sit beside src/ (projects/neat-ui/<name>/src), outside '../lib'. */
+@source '../../*/src/**/*.{ts,html}';
+/* After every positive source: an exclusion does not apply to a source declared below it. */
+@source not '../lib/**/*.spec.ts';
+@source not '../../*/src/**/*.spec.ts';
+/*
+ * Video has no utility classes (its styles are component CSS), and scanning its TypeScript emits
+ * utilities by accident: the words `paused` and `resize` become global `.paused` and `.resize`
+ * classes, and the `'--font-sans'` string the overlay reads from the canvas makes Tailwind define
+ * that variable, which switches the overlay's fonts from its fallbacks to the kit font.
+ */
+@source not '../../video/**';
+/*
+ * Vendored helm that no kit file imports: drift specs read it only as text, and the kit's own
+ * tables hold the classes it copied from it, so scanning it would compile helm's unused classes
+ * into every app's stylesheet. A folder a kit file starts to import comes off this list
+ * (tools/stylesheet-sources.test.mjs holds the list to the imports).
+ */
+@source not '../lib/ui/alert/**';
+@source not '../lib/ui/alert-dialog/**';
+@source not '../lib/ui/badge/**';
+@source not '../lib/ui/breadcrumb/**';
+@source not '../lib/ui/bubble/**';
+@source not '../lib/ui/card/**';
+@source not '../lib/ui/dialog/**';
+@source not '../lib/ui/empty/**';
+@source not '../lib/ui/field/**';
+@source not '../lib/ui/input/**';
+@source not '../lib/ui/input-group/**';
+@source not '../lib/ui/label/**';
+@source not '../lib/ui/message/**';
+@source not '../lib/ui/popover/**';
+@source not '../lib/ui/progress/**';
+@source not '../lib/ui/select/**';
+@source not '../lib/ui/sheet/**';
+@source not '../lib/ui/sidebar/**';
+@source not '../lib/ui/skeleton/**';
+@source not '../lib/ui/slider/**';
+@source not '../lib/ui/switch/**';
+@source not '../lib/ui/table/**';
+@source not '../lib/ui/textarea/**';
+
+/* Spartan's variants and color mapping (with the CDK overlay styles), and its animations. */
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import 'tw-animate-css';
+@import '../lib/theme/tokens.generated.css';
+/* Long-form text (`neatProse`), and the code and key looks it shares with NeatCode and NeatShortcut. */
+@import '../lib/prose/prose.css';
+/* An element shown over the whole window (`neatExpand`). */
+@import '../lib/expand/expand.css';
+/* The kit's Expand button (`neat-expand-button`): when it shows depends on its expandable host. */
+@import '../lib/expand/expand-button.css';
+/* The angle the message box's glow turns by (`neat-message-box`), registered once. */
+@import '../../chat/src/lib/glow.css';
+/* The speaking motions' highlights (`neat-markdown`'s `speech`), styled once for the document. */
+@import '../../markdown/src/lib/speech/speech.css';
+
+/*
+ * Dark mode follows ThemeService's class on <html>, never the OS preference. It comes after the
+ * preset so it replaces the preset's `.dark` variant.
+ */
+@custom-variant dark (&:where(.neat-dark, .neat-dark *));
+
+/* Kit extensions to Spartan's vocabulary, the brand font and the monospace. */
+@theme inline {
+  --color-primary-hover: var(--primary-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  /* A select-list row's tint per tone, and its hover and selection fill. */
+  --color-neat-tint-success: var(--neat-tint-success);
+  --color-neat-tint-success-accent: var(--neat-tint-success-accent);
+  --color-neat-tint-warning: var(--neat-tint-warning);
+  --color-neat-tint-warning-accent: var(--neat-tint-warning-accent);
+  --color-neat-tint-danger: var(--neat-tint-danger);
+  --color-neat-tint-danger-accent: var(--neat-tint-danger-accent);
+  --color-neat-tint-info: var(--neat-tint-info);
+  --color-neat-tint-info-accent: var(--neat-tint-info-accent);
+  --color-neat-tint-highlight: var(--neat-tint-highlight);
+  --color-neat-tint-highlight-accent: var(--neat-tint-highlight-accent);
+  /* A callout's border per tone. */
+  --color-neat-callout-border-success: var(--neat-callout-border-success);
+  --color-neat-callout-border-warning: var(--neat-callout-border-warning);
+  --color-neat-callout-border-danger: var(--neat-callout-border-danger);
+  --color-neat-callout-border-info: var(--neat-callout-border-info);
+  --color-neat-callout-border-highlight: var(--neat-callout-border-highlight);
+  /* The neutral badge's fill, and the soft warning badge's text. */
+  --color-neat-chip-neutral: var(--neat-chip-neutral);
+  --color-neat-warning-text: var(--neat-warning-text);
+  /* The segmented control's track, the raised thumb that slides under the chosen label, its edge. */
+  --color-neat-segmented-track: var(--neat-segmented-track);
+  --color-neat-segmented-thumb: var(--neat-segmented-thumb);
+  --color-neat-segmented-thumb-edge: var(--neat-segmented-thumb-edge);
+  /* The fill behind a question in the transcript (helm's tinted bubble, as a token). */
+  --color-neat-question-fill: var(--neat-question-fill);
+  --font-sans: var(--neat-font-family);
+  /* Spartan's preset maps `font-mono` to `--font-mono`, which it leaves for the app to set. */
+  --font-mono: var(--neat-font-mono);
+}
+
+:root {
+  --neat-font-family: Roboto, system-ui, sans-serif;
+  /*
+   * The kit's monospace (`font-mono`, inline code): Tailwind's default stack, which preflight's
+   * `code`, `kbd`, `samp` and `pre` fell back to before the kit set it, so they keep their font.
+   * A key (`neat-key`) keeps its own shorter stack.
+   */
+  --neat-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  /* For the kit's own component styles (the shell, the kiosk exit control). */
+  --neat-transition-duration: 150ms;
+  --neat-focus-ring-width: 2px;
+  /*
+   * The layout vocabulary for app and kit stylesheets: spacing (gaps, insets) and type sizes up
+   * to the base, taken from Tailwind's scale so they match the kit's components. A short set on
+   * purpose; a layout these cannot express is a kit change.
+   */
+  --neat-space-2: --spacing(2);
+  --neat-space-3: --spacing(3);
+  --neat-space-4: --spacing(4);
+  --neat-space-6: --spacing(6);
+  /* The width of a page's aside (neat-page's aside). */
+  --neat-aside-width: 22rem;
+  /*
+   * The fill of the surface a component sits on, for a part that must cover what scrolls under it
+   * (a select list's sticky header). The page's background here; a dialog panel and a popover set
+   * it to --popover, and an app's own surface (a card) sets it to its fill.
+   */
+  --neat-surface: var(--background);
+  --neat-text-xs: --theme(--text-xs inline);
+  --neat-text-sm: --theme(--text-sm inline);
+  --neat-text-base: --theme(--text-base inline);
+}
+
+@layer base {
+  /*
+   * Borders and focus outlines take the theme's colors. Outlines use the full ring color, not
+   * Spartan's `outline-ring/50`: a focus indicator needs 3:1 (WCAG 1.4.11), which the theme holds
+   * --ring to and the 50% mix misses (about 1.85:1 on white). Elements without a focus style of
+   * their own show it, such as a neat-page body the browser makes focusable because it scrolls.
+   */
+  * {
+    @apply border-border outline-ring;
+  }
+
+  /* The shell and pages own scrolling; the document itself never scrolls. */
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /*
+   * Tailwind's preflight leaves headings at body size and weight, for every app that loads the kit
+   * stylesheet; these give them a modest scale. Components that style a heading set their own.
+   */
+  h1 {
+    @apply text-2xl font-medium;
+  }
+
+  h2 {
+    @apply text-xl font-medium;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-base font-medium;
+  }
+}

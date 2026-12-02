@@ -1,0 +1,14 @@
+/*
+ * What the rate card adds to the figure card's sheet (`../figure-card.css`), which it takes first:
+ * a step's stage line, which needs its own width.
+ */
+:host(.timed) {
+  width: max-content;
+  min-width: 8.5rem;
+}
+
+.stage {
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,38 @@
+<div class="controls">
+  <button neatButton type="button" variant="outlined" size="small" (click)="burst()">Burst</button>
+  <neat-diagram-animation-settings [(settings)]="dots" [defaults]="calmDots" />
+</div>
+<neat-diagram
+  class="diagram"
+  [diagram]="pipeline"
+  label="A live messaging pipeline"
+  [legend]="legend"
+>
+  <neat-diagram-messages #messages [steps]="steps" [settings]="dots()" />
+  <ng-template neatDiagramBlock let-node>
+    @if (node.id === 'decode') {
+      <span class="figure">30.0 fps · 1080p</span>
+    }
+  </ng-template>
+  <ng-template neatDiagramNote let-note>
+    @switch (note.id) {
+      @case ('tracker-rate') {
+        <neat-diagram-rate-card
+          label="Into Tracker"
+          [rate]="messages.rate(['detector-tracker', 'nms-tracker'])()"
+          [showBytes]="false"
+        />
+      }
+      @case ('yolox-rate') {
+        <neat-diagram-rate-card
+          label="YOLOX → NMS"
+          [rate]="messages.rate('yolox-nms')()"
+          [stageMs]="yoloxMs()"
+        />
+      }
+      @case ('camera-rate') {
+        <neat-diagram-rate-card label="Camera → Decode" [rate]="messages.rate('camera-decode')()" />
+      }
+    }
+  </ng-template>
+</neat-diagram>

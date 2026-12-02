@@ -1,0 +1,401 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import {
+  DEFAULTS,
+  animationEncoding,
+  browserArgs,
+  budgetWarnings,
+  cursorAt,
+  playTimeline,
+  fileFor,
+  parseArgs,
+  panesOfOthers,
+  pictureFrame,
+  picturePath,
+  serve,
+  stalePictures,
+  topicsToCapture,
+  trimToContent,
+} from './docs-capture.mjs';
+
+describe('browserArgs', () => {
+  it('launches Chrome with the fake media flags and a fake voice file', () => {
+    assert.deepEqual(browserArgs('/tmp/fake-voice-x/voice.wav'), [
+      '--autoplay-policy=no-user-gesture-required',
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+      '--use-file-for-fake-audio-capture=/tmp/fake-voice-x/voice.wav',
+    ]);
+  });
+});
+
+describe('parseArgs', () => {
+  it('takes the defaults without arguments', () => {
+    const options = parseArgs([]);
+    assert.equal(options.out, DEFAULTS.out);
+    assert.equal(options.topics, null);
+    assert.equal(options.gallery, false);
+    assert.equal(options.only, 'all');
+    assert.equal(options.help, false);
+  });
+
+  it('reads the topics, the folders, the channel and the settle time', () => {
+    const options = parseArgs([
+      '--topic',
+      'button,bev',
+      '--out',
+      'x',
+      '--dist',
+      'y',
+      '--channel',
+      'chromium',
+      '--settle',
+      '0',
+    ]);
+    assert.deepEqual(options.topics, ['button', 'bev']);
+    assert.equal(options.out, 'x');
+    assert.equal(options.dist, 'y');
+    assert.equal(options.channel, 'chromium');
+    assert.equal(options.settleMs, 0);
+    assert.equal(parseArgs(['--gallery']).gallery, true);
+    assert.equal(parseArgs(['--only', 'animations']).only, 'animations');
+    assert.equal(parseArgs(['--only', 'stills']).only, 'stills');
+  });
+
+  it('refuses an unknown option, a missing value and a settle time that is no number', () => {
+    assert.throws(() => parseArgs(['--nope']), /unknown option --nope/);
+    assert.throws(() => parseArgs(['--out']), /--out needs a value/);
+    assert.throws(() => parseArgs(['--out', '--topic', 'a']), /--out needs a value/);
+    assert.throws(() => parseArgs(['--settle', 'soon']), /--settle takes a number/);
+    assert.throws(() => parseArgs(['--only', 'videos']), /--only takes all, stills, animations/);
+  });
+});
+
+describe('topicsToCapture', () => {
+  const load = async () => ({ entries: [], examples: [] });
+  const groups = [
+    {
+      id: 'theme',
+      topics: [
+        { id: 'tokens', page: class {} },
+        { id: 'icons', load },
+      ],
+    },
+    { id: 'components', categories: [{ id: 'actions', topics: [{ id: 'button', load }] }] },
+  ];
+  // As the showcase places them: a group's own topics, or its categories' topics.
+  const placed = (group) =>
+    group.topics
+      ? group.topics.map((topic) => ({ topic, path: `/${group.id}/${topic.id}` }))
+      : group.categories.flatMap((category) =>
+          category.topics.map((topic) => ({
+            topic,
+            path: `/${group.id}/${category.id}/${topic.id}`,
+          })),
+        );
+
+  it('lists every topic with examples at its address, leaving hand-made pages out', () => {
+    assert.deepEqual(topicsToCapture(groups, placed), [
+      { id: 'icons', path: '/theme/icons' },
+      { id: 'button', path: '/components/actions/button' },
+    ]);
+  });
+
+  it('keeps only the topics asked for, and refuses one that has no examples', () => {
+    assert.deepEqual(topicsToCapture(groups, placed, ['button']), [
+      { id: 'button', path: '/components/actions/button' },
+    ]);
+    assert.throws(() => topicsToCapture(groups, placed, ['tokens', 'nope']), /tokens, nope/);
+  });
+
+  it('reads the showcase’s own topics and routes', async () => {
+    const [{ GROUPS }, { placedTopics }] = await Promise.all([
+      import('../projects/showcase/src/app/docs/topics.ts'),
+      import('../projects/showcase/src/app/docs/docs-routes.ts'),
+    ]);
+    const topics = topicsToCapture(GROUPS, placedTopics);
+    assert.ok(topics.some(({ path }) => path === '/components/actions/button'));
+    assert.ok(!topics.some(({ id }) => id === 'tokens'), 'the tokens page has no examples');
+  });
+});
+
+describe('budgetWarnings', () => {
+  const budget = { pictureBytes: 100, animationBytes: 3000, totalBytes: 250 };
+
+  it('says nothing within the budget', () => {
+    assert.deepEqual(budgetWarnings([{ path: 'a', bytes: 100 }], budget), []);
+  });
+
+  it('names each picture over it, biggest first, then the total', () => {
+    const warnings = budgetWarnings(
+      [
+        { path: 'a', bytes: 2048 },
+        { path: 'b', bytes: 50 },
+        { path: 'c', bytes: 4096 },
+      ],
+      budget,
+    );
+    assert.equal(warnings.length, 3);
+    assert.match(warnings[0], /^c is 4 kB/);
+    assert.match(warnings[1], /^a is 2 kB/);
+    assert.match(warnings[2], /6 kB in all/);
+  });
+
+  it('holds an animation to its own budget', () => {
+    const warnings = budgetWarnings(
+      [
+        { path: 'a', bytes: 2048, animated: true },
+        { path: 'b', bytes: 4096, animated: true },
+      ],
+      { ...budget, totalBytes: 10_000 },
+    );
+    assert.deepEqual(warnings, ['b is 4 kB, over 3 kB']);
+  });
+});
+
+describe('trimToContent', () => {
+  const area = { x: 100, y: 200, width: 900, height: 300, radius: 9 };
+  const inset = { border: 1, padding: 16 };
+
+  it('cuts a wide area down to what its example draws, with the padding around it', () => {
+    const controls = { x: 117, y: 217, width: 200, height: 32 };
+    assert.deepEqual(trimToContent(area, controls, inset), {
+      x: 101,
+      y: 201,
+      width: 232,
+      height: 64,
+      radius: 8,
+    });
+  });
+
+  it('trims every side, for content in the middle of its area', () => {
+    const centered = { x: 400, y: 300, width: 100, height: 40 };
+    assert.deepEqual(trimToContent(area, centered, inset), {
+      x: 384,
+      y: 284,
+      width: 132,
+      height: 72,
+      radius: 8,
+    });
+  });
+
+  it('never leaves the area inside its border, and keeps it all without content', () => {
+    const spilling = { x: 50, y: 150, width: 2000, height: 1000 };
+    const inner = { x: 101, y: 201, width: 898, height: 298, radius: 8 };
+    assert.deepEqual(trimToContent(area, spilling, inset), inner);
+    assert.deepEqual(trimToContent(area, null, inset), inner);
+    assert.deepEqual(trimToContent(area, null), { ...area });
+  });
+});
+
+describe('pictureFrame', () => {
+  const viewport = { width: 1000, height: 800 };
+  const area = { x: 100, y: 200, width: 400, height: 100, radius: 8 };
+  const frame = (surfaces, modal = false, at = area) =>
+    pictureFrame({ area: at, surfaces, modal, viewport });
+
+  it('takes the area alone when nothing opened', () => {
+    assert.deepEqual(frame([]), {
+      clip: { x: 100, y: 200, width: 400, height: 100 },
+      shapes: [{ x: 0, y: 0, width: 400, height: 100, radius: 8 }],
+    });
+  });
+
+  it('takes the area with a panel that opens beside it, drawing only the two', () => {
+    const panel = { x: 40, y: 304, width: 200, height: 150, radius: 6 };
+    assert.deepEqual(frame([panel]), {
+      clip: { x: 40, y: 200, width: 460, height: 254 },
+      shapes: [
+        { x: 60, y: 0, width: 400, height: 100, radius: 8 },
+        { x: 0, y: 104, width: 200, height: 150, radius: 6 },
+      ],
+    });
+  });
+
+  it('takes a modal, or what opened away from the area, alone', () => {
+    const dialog = { x: 300, y: 250, width: 400, height: 300, radius: 12 };
+    assert.deepEqual(frame([dialog], true), {
+      clip: { x: 300, y: 250, width: 400, height: 300 },
+      shapes: [{ x: 0, y: 0, width: 400, height: 300, radius: 12 }],
+    });
+    const toasts = [
+      { x: 700, y: 600, width: 280, height: 60, radius: 6 },
+      { x: 700, y: 670, width: 280, height: 110, radius: 6 },
+    ];
+    assert.deepEqual(frame(toasts), {
+      clip: { x: 700, y: 600, width: 280, height: 180 },
+      shapes: [
+        { x: 0, y: 0, width: 280, height: 60, radius: 6 },
+        { x: 0, y: 70, width: 280, height: 110, radius: 6 },
+      ],
+    });
+  });
+
+  it('keeps the clip inside the viewport, on whole pixels', () => {
+    const tall = { x: -0.5, y: 700.4, width: 400.2, height: 300, radius: 0 };
+    assert.deepEqual(frame([], false, tall).clip, { x: 0, y: 700, width: 400, height: 100 });
+  });
+});
+
+describe('panesOfOthers', () => {
+  const area = { x: 100, y: 200, width: 400, height: 100 };
+  const surface = (pane, x, y) => ({ pane, x, y, width: 200, height: 80 });
+
+  it('lists the open panes whose surfaces all stay clear of the example', () => {
+    const surfaces = [
+      surface('1', 900, 20),
+      surface('2', 120, 120),
+      surface('3', 100, -400),
+      surface('4', 300, 310),
+    ];
+    assert.deepEqual(panesOfOthers(area, surfaces), ['1', '3']);
+  });
+
+  it('keeps a pane that has one surface beside the example, and lists none for none', () => {
+    const own = [surface('1', 120, 120), surface('1', 900, 700)];
+    assert.deepEqual(panesOfOthers(area, own), []);
+    assert.deepEqual(panesOfOthers(area, []), []);
+  });
+});
+
+describe('picturePath and stalePictures', () => {
+  it('puts a picture under its topic, named by its example and scheme', () => {
+    assert.equal(picturePath('bev', 'round', 'dark'), 'bev/round.dark.webp');
+    assert.equal(picturePath('bev', 'round', 'dark', true), 'bev/round.dark.animated.webp');
+  });
+
+  it('lists the pictures no example made, and nothing that is not a picture', () => {
+    const existing = ['bev/round.dark.webp', 'bev/gone.light.webp', 'README.md', 'a/b.webp'];
+    assert.deepEqual(stalePictures(existing, ['bev/round.dark.webp']), [
+      'a/b.webp',
+      'bev/gone.light.webp',
+    ]);
+  });
+});
+
+describe('fileFor', () => {
+  const root = '/srv/app';
+
+  it('serves a file by its path and an address without an extension as the app', () => {
+    assert.equal(fileFor(root, '/main-ABC.js'), '/srv/app/main-ABC.js');
+    assert.equal(fileFor(root, '/media/font.woff2?v=1'), '/srv/app/media/font.woff2');
+    assert.equal(fileFor(root, '/components/actions/button'), '/srv/app/index.html');
+    assert.equal(fileFor(root, '/'), '/srv/app/index.html');
+  });
+
+  it('refuses a path that leaves the folder, and one it cannot decode', () => {
+    assert.equal(fileFor(root, '/../etc/passwd.txt'), null);
+    assert.equal(fileFor(root, '/%2e%2e/secret.js'), null);
+    assert.equal(fileFor(root, '/%E0%A4%A.js'), null);
+  });
+});
+
+describe('serve', () => {
+  it('serves the app’s files and its index for a route, and nothing else', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'docs-capture-'));
+    try {
+      await mkdir(join(root, 'media'));
+      await writeFile(join(root, 'index.html'), '<app-root></app-root>');
+      await writeFile(join(root, 'media', 'main.js'), 'run()');
+      const server = await serve(root);
+      try {
+        const get = (path) => fetch(`${server.url}${path}`);
+        const route = await get('/components/actions/button');
+        assert.equal(route.status, 200);
+        assert.equal(await route.text(), '<app-root></app-root>');
+        const script = await get('/media/main.js');
+        assert.equal(script.headers.get('content-type'), 'text/javascript; charset=utf-8');
+        assert.equal(await script.text(), 'run()');
+        assert.equal((await get('/missing.js')).status, 404);
+        assert.equal((await get('/media')).status, 200, 'a folder name is a route');
+      } finally {
+        await server.close();
+      }
+    } finally {
+      await rm(root, { recursive: true });
+    }
+  });
+});
+
+describe('playTimeline and cursorAt', () => {
+  const timing = { moveMs: 100, holdMs: 200, pressMs: 50, tailMs: 400 };
+  const steps = [
+    { action: 'hover', target: '.a' },
+    { action: 'wait', ms: 300 },
+    { action: 'click', target: '.b' },
+  ];
+  const timeline = playTimeline(steps, timing);
+
+  it('moves, acts and holds each step in turn, then leaves the tail', () => {
+    assert.deepEqual(
+      timeline.steps.map(({ start, arrive, end }) => [start, arrive, end]),
+      [
+        [0, 100, 300],
+        [300, 300, 600],
+        [600, 700, 900],
+      ],
+    );
+    assert.equal(timeline.total, 1300);
+    assert.equal(playTimeline([], timing).total, 400);
+  });
+
+  it('glides the cursor to each target, rests there, and presses on a click', () => {
+    const points = [{ x: 100, y: 0 }, null, { x: 100, y: 100 }];
+    const from = { x: 0, y: 0 };
+    assert.deepEqual(cursorAt(timeline, points, from, 0, timing), { x: 0, y: 0, pressed: false });
+    assert.deepEqual(cursorAt(timeline, points, from, 50, timing), { x: 50, y: 0, pressed: false });
+    assert.deepEqual(cursorAt(timeline, points, from, 500, timing), {
+      x: 100,
+      y: 0,
+      pressed: false,
+    });
+    assert.deepEqual(cursorAt(timeline, points, from, 720, timing), {
+      x: 100,
+      y: 100,
+      pressed: true,
+    });
+    assert.deepEqual(cursorAt(timeline, points, from, 800, timing), {
+      x: 100,
+      y: 100,
+      pressed: false,
+    });
+  });
+
+  it('keeps the cursor where it was for a step whose target matched nothing', () => {
+    assert.deepEqual(
+      cursorAt(timeline, [{ x: 100, y: 0 }, null, null], { x: 0, y: 0 }, 800, timing),
+      {
+        x: 100,
+        y: 0,
+        pressed: false,
+      },
+    );
+  });
+});
+
+describe('animationEncoding', () => {
+  it('joins the frames losslessly at the slowest, smallest setting by default', () => {
+    assert.deepEqual(animationEncoding(undefined, 100, 3), {
+      lossless: true,
+      effort: 6,
+      minSize: true,
+      loop: 0,
+      delay: [100, 100, 100],
+    });
+  });
+
+  it('encodes an animation that asks for it lossy, at quality 85 with its alpha kept whole', () => {
+    assert.deepEqual(animationEncoding({ lossy: true }, 50, 2), {
+      quality: 85,
+      alphaQuality: 100,
+      smartSubsample: true,
+      effort: 6,
+      minSize: true,
+      loop: 0,
+      delay: [50, 50],
+    });
+  });
+});

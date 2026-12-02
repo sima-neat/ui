@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-3);
+}
+
+/*
+ * A diagram has no height of its own: the app gives it a bounded box, here 4:3 up to 40rem, so a
+ * phone's narrow box does not stand tall and empty around a drawing its width shrinks.
+ */
+.diagram {
+  /* The card's whole width: in this flex column the ratio would otherwise size the width from the
+     capped height, and the drawing would cut off partway across the card when panned. */
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 40rem;
+}
+
+/* A figure the app puts after a bracket's label: small, quiet, steady digits. */
+.bracket-figure {
+  font-size: var(--neat-text-xs);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}

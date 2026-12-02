@@ -1,0 +1,8 @@
+/*
+ * The surface a card draws, for what sits on it. The rest of the card's look is helm's classes in
+ * card.ts.
+ */
+:host {
+  /* The charts' labels and the timeline's run edges are drawn in the surface they sit on. */
+  --neat-surface: var(--card);
+}

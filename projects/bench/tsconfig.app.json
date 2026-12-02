@@ -1,0 +1,57 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    // The workspace's paths, which a config that sets its own replaces, and the diagram's bench
+    // seam (AGENTS.md "The rendering bench"), which only the bench may import. Keep them in step
+    // with the root tsconfig.json's; tools/bench-tsconfig.test.mjs fails until they are.
+    "paths": {
+      "@bench/diagram-seam": ["../neat-ui/diagram/src/bench-seam.ts"],
+      "@sima-palette/ui/badge": ["../neat-ui/badge/src/public-api.ts"],
+      "@sima-palette/ui/bev": ["../neat-ui/bev/src/public-api.ts"],
+      "@sima-palette/ui/bubble": ["../neat-ui/bubble/src/public-api.ts"],
+      "@sima-palette/ui/callout": ["../neat-ui/callout/src/public-api.ts"],
+      "@sima-palette/ui/chat": ["../neat-ui/chat/src/public-api.ts"],
+      "@sima-palette/ui/card": ["../neat-ui/card/src/public-api.ts"],
+      "@sima-palette/ui/charts": ["../neat-ui/charts/src/public-api.ts"],
+      "@sima-palette/ui/code-block": ["../neat-ui/code-block/src/public-api.ts"],
+      "@sima-palette/ui/collapsible": ["../neat-ui/collapsible/src/public-api.ts"],
+      "@sima-palette/ui/confirm": ["../neat-ui/confirm/src/public-api.ts"],
+      "@sima-palette/ui/details": ["../neat-ui/details/src/public-api.ts"],
+      "@sima-palette/ui/diagram": ["../neat-ui/diagram/src/public-api.ts"],
+      "@sima-palette/ui/dialog": ["../neat-ui/dialog/src/public-api.ts"],
+      "@sima-palette/ui/drop-zone": ["../neat-ui/drop-zone/src/public-api.ts"],
+      "@sima-palette/ui/empty": ["../neat-ui/empty/src/public-api.ts"],
+      "@sima-palette/ui/field": ["../neat-ui/field/src/public-api.ts"],
+      "@sima-palette/ui/file-browser": ["../neat-ui/file-browser/src/public-api.ts"],
+      "@sima-palette/ui/gauge": ["../neat-ui/gauge/src/public-api.ts"],
+      "@sima-palette/ui/grid": ["../neat-ui/grid/src/public-api.ts"],
+      "@sima-palette/ui/input": ["../neat-ui/input/src/public-api.ts"],
+      "@sima-palette/ui/insight": ["../neat-ui/insight/src/public-api.ts"],
+      "@sima-palette/ui/level-meter": ["../neat-ui/level-meter/src/public-api.ts"],
+      "@sima-palette/ui/line-list": ["../neat-ui/line-list/src/public-api.ts"],
+      "@sima-palette/ui/lucide": ["../neat-ui/lucide/src/public-api.ts"],
+      "@sima-palette/ui/markdown": ["../neat-ui/markdown/src/public-api.ts"],
+      "@sima-palette/ui/number-field": ["../neat-ui/number-field/src/public-api.ts"],
+      "@sima-palette/ui/popover": ["../neat-ui/popover/src/public-api.ts"],
+      "@sima-palette/ui/progress": ["../neat-ui/progress/src/public-api.ts"],
+      "@sima-palette/ui/segmented": ["../neat-ui/segmented/src/public-api.ts"],
+      "@sima-palette/ui/select": ["../neat-ui/select/src/public-api.ts"],
+      "@sima-palette/ui/select-list": ["../neat-ui/select-list/src/public-api.ts"],
+      "@sima-palette/ui/slider": ["../neat-ui/slider/src/public-api.ts"],
+      "@sima-palette/ui/search-palette": ["../neat-ui/search-palette/src/public-api.ts"],
+      "@sima-palette/ui/status-chip": ["../neat-ui/status-chip/src/public-api.ts"],
+      "@sima-palette/ui/stream": ["../neat-ui/stream/src/public-api.ts"],
+      "@sima-palette/ui/switch": ["../neat-ui/switch/src/public-api.ts"],
+      "@sima-palette/ui/table": ["../neat-ui/table/src/public-api.ts"],
+      "@sima-palette/ui/tabs": ["../neat-ui/tabs/src/public-api.ts"],
+      "@sima-palette/ui/toast": ["../neat-ui/toast/src/public-api.ts"],
+      "@sima-palette/ui/video": ["../neat-ui/video/src/public-api.ts"],
+      "@sima-palette/ui": ["../neat-ui/src/public-api.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.testing.ts"]
+}

@@ -1,0 +1,69 @@
+/*
+ * `size="fill"`: the host is a column and the plot takes what its height leaves after the title,
+ * legend and axis, from nothing up, never under the height medium has (`--plot-height`). The app
+ * gives the host its height; with none, the plot is that minimum.
+ */
+:host([data-fill]) {
+  display: flex;
+  flex-direction: column;
+}
+
+:host([data-fill]) .plot {
+  flex: 1 1 0;
+  min-height: var(--plot-height);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+.legend strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.level {
+  stroke: var(--level);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: var(--series);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.level-tag {
+  color: var(--level);
+}
+
+.dot {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--series);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

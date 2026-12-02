@@ -1,0 +1,7 @@
+/* The color typed, drawn as a chip. */
+.swatch {
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}

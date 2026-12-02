@@ -1,0 +1,8 @@
+/* Centered, so the outer tips have room to open away from the row. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--neat-space-3);
+}

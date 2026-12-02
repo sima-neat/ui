@@ -1,0 +1,139 @@
+/* The page nav, if the page has one, and the content row; the page itself never scrolls. */
+:host {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The list is the body's start column on a wide screen... */
+:host([data-nav='beside']) {
+  flex-direction: row;
+}
+
+/* ...and a section above it on a narrow one. */
+:host([data-nav='above']) {
+  flex-direction: column;
+}
+
+/* The body and, while open, the aside side by side, in what the page nav leaves of the page. It
+   is the containing block of the floating aside, so the aside stays inside this box, below the
+   narrow screen's page nav. It may shrink below its content's size so the body scrolls inside it
+   instead of growing it. */
+.content {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Takes the width the aside leaves and may shrink below its content's, so content never pushes
+   the aside out of the page. */
+.body {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.body[data-scroll='body'] {
+  overflow: auto;
+}
+
+.body[data-scroll='none'] {
+  overflow: hidden;
+}
+
+/* On the scroll container itself, so the inset scrolls with the content rather than framing it.
+   A fragment's element, or one the focus scrolls to, stops at the inset, where the first line sits
+   before the body scrolls. */
+.body[data-padding='page'] {
+  padding: var(--neat-space-6);
+  scroll-padding-top: var(--neat-space-6);
+}
+
+.body[data-padding='none'] {
+  padding: 0;
+}
+
+/* The drag handle on the panel's inline-start edge: a flex item that takes no room of its own (its
+   margins cancel its width), so its hit area spans the edge without moving the body or the panel.
+   Above both, since the panel's border and the body's scrollbar meet it. */
+.separator {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: var(--neat-space-2);
+  margin-inline: calc(var(--neat-space-2) / -2);
+  cursor: col-resize;
+  touch-action: none;
+  /* A drag starting here must not select text. */
+  user-select: none;
+}
+
+/* The line below is the focus indicator; the transparent outline is what forced-colors mode paints
+   in its place, since that mode drops backgrounds. Only on focus: forced colors draws a
+   transparent outline in a system color, so a static one would box the handle for good. */
+.separator:focus-visible {
+  outline: var(--neat-focus-ring-width) solid transparent;
+}
+
+.separator::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--neat-focus-ring-width) / 2);
+  width: var(--neat-focus-ring-width);
+  background: var(--ring);
+  opacity: 0;
+}
+
+.separator:hover::after,
+.separator:focus-visible::after,
+:host([data-resizing]) .separator::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .separator::after {
+    transition: opacity var(--neat-transition-duration);
+  }
+}
+
+/* A panel with its own scroll context and inset, divided from the body by the theme's border
+   color. Narrower than a page, so a smaller inset than the page's. Its width and place come from
+   whether it sits beside the body or over it. */
+aside {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--neat-space-4);
+  /* A fragment's element stops at the inset, as in the body. */
+  scroll-padding-top: var(--neat-space-4);
+  overflow: auto;
+  border-inline-start: 1px solid var(--border);
+}
+
+/* Beside the body: a fixed-width column of the row. */
+:host([data-aside='beside']) aside {
+  flex: none;
+  /* The default width, or the one the page sets, kept between the bounds the page computes
+     from its own width. Before it has measured itself there is no maximum yet, and the page's own
+     width stands in for it. */
+  width: clamp(
+    var(--neat-page-aside-min),
+    var(--neat-aside-width),
+    var(--neat-page-aside-max, 100%)
+  );
+}
+
+/* On a narrow screen the aside floats over the body's right edge instead of squeezing it, as wide
+   as the panel but never wider than the page. Its own fill, since the body shows through it
+   otherwise; the shadow is the kit's raised-surface one, set on the element as its utility. */
+:host([data-aside='overlay']) aside {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: min(var(--neat-aside-width), 100%);
+  background: var(--background);
+}

@@ -1,0 +1,307 @@
+@if (kiosk.active()) {
+  <div class="kiosk-chrome" [attr.data-shown]="!kiosk.pointerIdle()">
+    <!-- First in the tab order, so it is reachable from the keyboard; drawn last (right). -->
+    <neat-kiosk-exit (exited)="focusKioskButtonAfterExit()" />
+    @if (pageToolbar() || asideToggle()) {
+      <div class="kiosk-toolbar shadow-md" role="group" [attr.aria-label]="toolbarLabel">
+        <ng-template [cdkPortalOutlet]="pageToolbar()" />
+        <ng-template [cdkPortalOutlet]="asideToggle()" />
+      </div>
+    }
+  </div>
+} @else {
+  <!--
+    One branch at a time, so the app's items (the footer's slot) live in one place: switching, the
+    old branch's view goes, taking them out of the DOM, before the new one is made.
+  -->
+  @if (viewport.narrow()) {
+    <!-- The drawer: brain's sheet, a modal over the window, open while the rail shows its labels
+         (on a phone a transient flag, never the wide screen's remembered choice). It renders
+         nothing here; its panel is drawn in the CDK's overlay, and only while open. `closed` also
+         tells the shell of a close it did not ask for: the CDK's dialog closes on a history step (Back,
+         a phone's back gesture). Not `stateChanged`, which such a close completes without a
+         'closed'. -->
+    <ng-container
+      brnSheet
+      #drawer="brnSheet"
+      side="left"
+      [state]="railExpanded() ? 'open' : 'closed'"
+      [aria-label]="appName()"
+      [restoreFocus]="'#' + triggerId"
+      disableClose
+      (closed)="closeDrawer()"
+    >
+      <ng-container brnSheetOverlay [class]="drawerClasses.overlay" />
+      <!-- The focus goes to the current page's link (its cdkFocusInitial), else the first link. -->
+      <ng-template brnSheetContent>
+        <!-- Escape and the scrim close it through the shell (`DrawerDismiss`), not brain. -->
+        <div
+          #drawerPanel
+          data-slot="sheet-content"
+          data-side="left"
+          class="drawer"
+          [attr.data-state]="drawer.stateComputed()"
+          [class]="drawerClasses.panel"
+          neatDrawerDismiss
+          (dismissed)="closeDrawer()"
+        >
+          <div data-slot="sidebar-inner" data-sidebar="sidebar" [class]="classes.inner">
+            <ng-container [ngTemplateOutlet]="sidebarHeader" />
+            <ng-container [ngTemplateOutlet]="sidebarNav" />
+            <ng-container [ngTemplateOutlet]="sidebarFooter" />
+          </div>
+        </div>
+      </ng-template>
+    </ng-container>
+  } @else {
+    <!-- Helm's sidebar: the element its parts' `group-data-[…]` classes key on, a column of the
+         shell's grid rather than fixed to the viewport. First, so the tab order is the visual one:
+         the sidebar, the top bar, the content. -->
+    <div
+      #wideSidebar
+      data-slot="sidebar"
+      data-variant="sidebar"
+      data-side="left"
+      [attr.data-state]="railExpanded() ? 'expanded' : 'collapsed'"
+      [attr.data-collapsible]="railExpanded() ? '' : 'icon'"
+      [class]="classes.sidebar"
+    >
+      <div data-slot="sidebar-container" [class]="classes.container">
+        <div data-slot="sidebar-inner" data-sidebar="sidebar" [class]="classes.inner">
+          <ng-container [ngTemplateOutlet]="sidebarHeader" />
+          <ng-container [ngTemplateOutlet]="sidebarNav" />
+          <ng-container [ngTemplateOutlet]="sidebarFooter" />
+        </div>
+        <!-- Helm's edge strip, a pointer's shortcut for the rail's control in the footer, with its
+             name as a hint: no tab stop, and hidden from assistive technology, since the footer's
+             row is the control. A press leaves the focus where it was, which a click would put on
+             the strip. -->
+        <button
+          type="button"
+          data-slot="sidebar-rail"
+          data-sidebar="rail"
+          aria-hidden="true"
+          tabindex="-1"
+          [attr.title]="railControlLabel()"
+          [class]="classes.edge"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggleRail()"
+        ></button>
+      </div>
+    </div>
+  }
+
+  <header class="topbar" [attr.data-toolbar]="pageToolbar() ? 'true' : 'false'">
+    @if (viewport.narrow()) {
+      <div class="topbar-start">
+        <!-- No sidebar header on a narrow screen: the app's name is read out here. -->
+        <span class="app-name sr-only">{{ appName() }}</span>
+        <!-- The one way to the drawer. Its id is where the drawer gives the focus back. -->
+        <button
+          #trigger
+          neatButton
+          type="button"
+          variant="text"
+          size="small"
+          iconOnly
+          data-sidebar="trigger"
+          aria-haspopup="dialog"
+          aria-label="Show navigation"
+          neatTooltip="Show navigation"
+          neatTooltipPosition="bottom"
+          [id]="triggerId"
+          (click)="toggleRail()"
+        >
+          <neat-icon name="rail-expand" [size]="16" />
+        </button>
+      </div>
+    }
+    @if (pageTitle(); as title) {
+      @if (title.text) {
+        <!-- The muted part is inside the heading: it is where the person is, and the page's name
+             to a screen reader too. -->
+        <h1 class="page-title">
+          {{ title.text }}
+          @if (title.context) {
+            <span class="page-context">{{ title.context }}</span>
+          }
+        </h1>
+      }
+    }
+    @if (pageToolbar(); as toolbar) {
+      <div class="page-toolbar" role="group" [attr.aria-label]="toolbarLabel">
+        <ng-template [cdkPortalOutlet]="toolbar" />
+      </div>
+    }
+    <div class="topbar-end">
+      <ng-content select="[neatTopbarEnd]" />
+    </div>
+    <div class="topbar-actions">
+      <button
+        #kioskButton
+        neatButton
+        type="button"
+        variant="text"
+        size="large"
+        rounded
+        iconOnly
+        aria-label="Kiosk mode"
+        neatTooltip="Kiosk mode"
+        neatTooltipPosition="bottom"
+        (click)="kiosk.toggle()"
+      >
+        <neat-icon name="kiosk-enter" />
+      </button>
+    </div>
+    @if (asideToggle(); as toggle) {
+      <!-- The page's aside toggle, at the right edge above the panel. -->
+      <div class="aside-edge">
+        <ng-template [cdkPortalOutlet]="toggle" />
+      </div>
+    }
+  </header>
+}
+
+<main class="content">
+  <ng-content />
+</main>
+
+<!--
+  The sidebar's three parts, each a template that the wide sidebar and the drawer render, so the
+  markup is written once. The footer holds the shell's only slot for the app's items.
+-->
+
+<!-- The brand: the logo, the app's name and its detail, in helm's lg row; not a control. -->
+<ng-template #sidebarHeader>
+  <div data-slot="sidebar-header" data-sidebar="header" [class]="classes.header">
+    <div class="sidebar-brand" [class]="classes.brand">
+      <span class="flex size-8 shrink-0 items-center justify-center"><neat-logo /></span>
+      @if (appDetail(); as detail) {
+        <!-- Hidden as a whole while collapsed: the logo alone shows. -->
+        <div class="app-text" [class.sr-only]="!labelsShown()">
+          <ng-container
+            [ngTemplateOutlet]="name"
+            [ngTemplateOutletContext]="{ $implicit: false }"
+          />
+          <span class="app-detail">{{ detail }}</span>
+        </div>
+      } @else {
+        <ng-container
+          [ngTemplateOutlet]="name"
+          [ngTemplateOutletContext]="{ $implicit: !labelsShown() }"
+        />
+      }
+    </div>
+  </div>
+</ng-template>
+
+<!-- The pages, as helm's menu; the active page's sub-pages under it as helm's menu-sub, a short
+     line while collapsed. -->
+<ng-template #sidebarNav>
+  <div data-slot="sidebar-content" data-sidebar="content" [class]="classes.content">
+    <nav aria-label="Main" data-slot="sidebar-group" data-sidebar="group" [class]="classes.group">
+      <ul data-slot="sidebar-menu" data-sidebar="menu" [class]="classes.menu">
+        @for (item of navItems(); track item.path) {
+          <li data-slot="sidebar-menu-item" data-sidebar="menu-item" [class]="classes.menuItem">
+            @if (item.children?.length && !labelsShown()) {
+              <!-- Collapsed, a page with sub-pages is a link to the page like any other; hover and
+                   keyboard focus show the menu of its sub-pages beside the sidebar. -->
+              <a
+                neatRailItem
+                [label]="item.label"
+                [routerLink]="item.path"
+                [neatRailMenu]="item"
+                [neatRailMenuCurrent]="currentChild(item)"
+                [attr.aria-current]="isActivePage(item) ? 'page' : null"
+              >
+                <neat-icon [name]="item.icon" [size]="16" />
+              </a>
+            } @else {
+              <a
+                neatRailItem
+                [label]="item.label"
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="activeMatch"
+                [ariaCurrentWhenActive]="holdsOpenChild(item) ? undefined : 'page'"
+                [attr.data-branch]="holdsOpenChild(item) ? '' : null"
+                [attr.cdkFocusInitial]="isActivePage(item) && !holdsOpenChild(item) ? '' : null"
+              >
+                <neat-icon [name]="item.icon" [size]="16" />
+              </a>
+            }
+            <!-- Collapsed, the list stays as a short line under the icon, its rows hidden by
+                 their own classes and the list with its empty items left out of the accessibility
+                 tree; the menu beside the rail is the way to them then. -->
+            @if (withSubPages(); as open) {
+              @if (open.item === item) {
+                <ul
+                  data-slot="sidebar-menu-sub"
+                  data-sidebar="menu-sub"
+                  [attr.aria-hidden]="labelsShown() ? null : 'true'"
+                  [class]="classes.menuSub"
+                >
+                  @for (child of item.children; track child.path) {
+                    <li
+                      data-slot="sidebar-menu-sub-item"
+                      data-sidebar="menu-sub-item"
+                      [class]="classes.menuSubItem"
+                    >
+                      <!-- The row's text is the item's own label, which the rule cannot see. -->
+                      <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+                      <a
+                        neatRailItem
+                        data-child
+                        [label]="child.label"
+                        [routerLink]="child.path"
+                        [attr.aria-current]="isOpen(child) ? 'page' : null"
+                        [attr.cdkFocusInitial]="isOpen(child) ? '' : null"
+                      ></a>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</ng-template>
+
+<!-- The app's items, the kit's theme item and the rail's control: after the pages in the tab
+     order. -->
+<ng-template #sidebarFooter>
+  <div data-slot="sidebar-footer" data-sidebar="footer" [class]="classes.footer">
+    <div data-slot="sidebar-menu" data-sidebar="menu" [class]="classes.menu">
+      <hr neatRailDivider />
+      <ng-content select="[neatRailEnd]" />
+      <button
+        neatRailItem
+        type="button"
+        [label]="theme.scheme() === 'dark' ? 'Light theme' : 'Dark theme'"
+        (click)="theme.toggle()"
+      >
+        <neat-icon [name]="theme.scheme() === 'dark' ? 'sun' : 'moon'" [size]="16" />
+      </button>
+      @if (!viewport.narrow()) {
+        <!-- The wide sidebar's own control, last; the drawer has none, as collapsing means nothing
+             there. -->
+        <button
+          #railControl
+          neatRailItem
+          type="button"
+          [label]="railControlLabel()"
+          (click)="toggleRail()"
+        >
+          <neat-icon [name]="railExpanded() ? 'rail-collapse' : 'rail-expand'" [size]="16" />
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<!-- The app's name, visually hidden by itself when it is not inside the detail's column. -->
+<ng-template #name let-hidden>
+  <span class="app-name" [class.sr-only]="hidden">{{ appName() }}</span>
+</ng-template>

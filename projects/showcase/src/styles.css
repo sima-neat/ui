@@ -1,0 +1,50 @@
+/*
+ * Layout shared by the showcase pages, through the kit's tokens as an app would: colors from the
+ * theme, spacing and small type from the --neat-space-* and --neat-text-* set. Widths stay literal:
+ * they are measures of this gallery, not spacing. neat-page supplies the page inset.
+ */
+app-root {
+  display: block;
+  height: 100%;
+}
+
+.showcase-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-6);
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.showcase-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-4);
+}
+
+.showcase-section p {
+  margin: 0;
+  max-width: 46rem;
+}
+
+.showcase-muted {
+  color: var(--muted-foreground);
+}
+
+.showcase-code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: var(--neat-text-sm);
+}
+
+.showcase-grid {
+  display: grid;
+  gap: var(--neat-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
+.showcase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-3);
+}

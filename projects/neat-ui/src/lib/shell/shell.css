@@ -1,0 +1,338 @@
+/*
+ * On a wide screen, Spartan's sidebar layout: the sidebar is the first column, the shell's full
+ * height, and beside it the top bar sits over the content area. The sidebar's look is helm's, as
+ * classes (`sidebar-classes.ts`); what this sheet states is the shell's grid, the top bar and kiosk
+ * mode. Chrome text sits only where the theme guarantees 4.5:1: body and muted text on the
+ * background, and accent-foreground on the hover and selection fill (accent).
+ */
+:host {
+  /* Helm's widths, which the sidebar's classes read: expanded and collapsed to icons. */
+  --sidebar-width: 16rem;
+  --sidebar-width-icon: 3rem;
+  --neat-topbar-height: 3rem;
+
+  display: grid;
+  /*
+   * A shell is the app's root and fills the viewport. One placed in a bounded box (the docs' Rail
+   * items example) takes that box's height instead of overflowing it; at the root the parent has
+   * no definite height, so the cap does nothing there.
+   */
+  height: 100dvh;
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/*
+ * Wide: the sidebar's column is as wide as the sidebar, expanded or collapsed, so the content moves
+ * with it (helm's behavior); the top bar is one row high beside it.
+ */
+:host([data-kiosk='false'][data-narrow='false']) {
+  grid-template-areas:
+    'sidebar topbar'
+    'sidebar content';
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--neat-topbar-height) minmax(0, 1fr);
+}
+
+/*
+ * Narrow: no sidebar column, the content takes the whole width. The host is the containing block
+ * of the app name hidden in the top bar, which would otherwise reach the viewport's. The top bar's
+ * row is as high as its content: a phone has no room to put the page's tools beside the rest, so
+ * they take a row of their own (see `.page-toolbar`), and the bar is two rows high on a page that
+ * has tools. A bar without tools is held to the wide bar's height by `.topbar`'s min-height.
+ */
+:host([data-kiosk='false'][data-narrow='true']) {
+  position: relative;
+  grid-template-areas:
+    'topbar'
+    'content';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Kiosk mode: no sidebar or top bar, the content area is the whole viewport. */
+:host([data-kiosk='true']) {
+  grid-template-areas: 'content';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Sidebar */
+
+/*
+ * A grid item spanning both rows. Its pages scroll inside it (helm's `content`), so its own height
+ * is the shell's, never its content's.
+ */
+[data-slot='sidebar'] {
+  grid-area: sidebar;
+  min-height: 0;
+}
+
+/*
+ * The brand's text beside the logo: the name, and the detail under it. The name is a flex item of
+ * the brand's row when it has no detail, so it may shrink below its text to show the ellipsis.
+ */
+.app-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.app-detail {
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * The phone's drawer, drawn in the CDK's overlay: the mobile sidebar's width, as helm's mobile
+ * sidebar sets it on its sheet.
+ */
+.drawer {
+  --sidebar-width: 18rem;
+}
+
+/* Top bar */
+
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-block-end: 1px solid var(--border);
+  padding-inline-start: var(--neat-space-2);
+}
+
+/* Wide: the bar starts with the page title, set in from the sidebar's edge. */
+:host([data-narrow='false']) .topbar {
+  gap: 1rem;
+  padding-inline-start: var(--neat-space-4);
+  padding-inline-end: var(--neat-space-2);
+}
+
+/* A phone has no room for the wide bar's spacing: its icons would overlap the app's end content.
+   It wraps so that the page's toolbar can take the last row, with no gap between the rows. The
+   bar is as high as its rows, and no lower than the wide bar, so a page without tools keeps the
+   same 3rem. */
+:host([data-narrow='true']) .topbar {
+  flex-wrap: wrap;
+  min-height: var(--neat-topbar-height);
+  gap: 0 var(--neat-space-2);
+  padding-inline-end: var(--neat-space-2);
+}
+
+/* Narrow: the trigger, which opens the drawer, and the app's name read out beside it. */
+.topbar-start {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+}
+
+.page-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 500;
+  /* Body line height: the kit's base h1 style would bring text-2xl's. */
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * Narrow: the title takes the first row's free width and truncates in it, with no basis, so a long
+ * title never wraps the row (see `.topbar-end`).
+ */
+:host([data-narrow='true']) .page-title {
+  flex: 1 1 0;
+}
+
+/* The page the title belongs to, beside it: the title's size, the muted text color. */
+.page-context {
+  margin-inline-start: 0.5rem;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+/*
+ * The active page's toolbar (`*neatPageToolbar`). It scrolls sideways when its controls exceed its
+ * width instead of pushing the rest of the bar out; the inline padding keeps the focus rings of
+ * its first and last controls inside the scroll container, which clips.
+ */
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-inline: 0.25rem;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+
+/*
+ * Wide: beside the title, spanning the bar's height (room for a thin scrollbar). The free space
+ * of the top bar goes to one auto margin: the toolbar's, which puts it at the right end ahead of
+ * the end slot with the gap between the page title and the toolbar; or, on a page without a
+ * toolbar (`data-toolbar='false'` on the top bar), the end slot's, see below. It gives up width
+ * before the page title and the end slot do (the high shrink factor).
+ */
+:host([data-narrow='false']) .page-toolbar {
+  flex: 0 100 auto;
+  align-self: stretch;
+  margin-inline-start: auto;
+}
+
+/*
+ * Narrow: the last row of the wrapped top bar, the bar's whole width, so a phone shows the page's
+ * tools in full beside nothing else (the trigger, the end slot and the actions fill the first row).
+ * `order` moves it after the actions, which come later in the markup. It is a row of controls
+ * as tall as they are, never shrunk: past the width it scrolls.
+ */
+:host([data-narrow='true']) .page-toolbar {
+  order: 1;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+}
+
+.topbar-end {
+  display: flex;
+  /* Shrinks below its content's width, so wide end content (a status pill) truncates inside the
+     top bar instead of pushing out of it. */
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/*
+ * Narrow: a zero basis that grows. A wrapped flex line breaks on its items' max-content widths
+ * before anything shrinks, so an end slot sized by its content (a pill with a long name) would not
+ * fit beside the trigger and take a line of its own, and the actions another. With no basis it fits
+ * wherever there is any room, and its content, pushed to the right end, truncates inside it. It
+ * grows no wider than its content, so the page title beside it, which grows too, takes the rest
+ * (both share the room when both are long); without a title its auto margin keeps it at the end.
+ */
+:host([data-narrow='true']) .topbar-end {
+  flex: 1 1 0;
+  max-width: max-content;
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+
+/* Without a toolbar the end slot is the one to sit at the right edge. */
+.topbar[data-toolbar='false'] .topbar-end {
+  margin-inline-start: auto;
+}
+
+.topbar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/*
+ * The page's aside toggle, last in the bar on wide and narrow screens alike (on a phone the
+ * last item of the first row: the toolbar's `order` moves only the toolbar). A cell as wide as the
+ * bar is high, set apart by a divider the height of its row, so the toggle reads as the panel's
+ * and not as one of the page's tools. It reaches back across the bar's end inset (the same
+ * `--neat-space-2` on both screens), so the cell sits on the bar's edge.
+ */
+.aside-edge {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--neat-topbar-height);
+  margin-inline-end: calc(-1 * var(--neat-space-2));
+  border-inline-start: 1px solid var(--border);
+}
+
+/* Content area: pages size to it and own their scrolling. Its own stacking context keeps
+   whatever a page layers inside it below the kiosk exit control. */
+
+.content {
+  grid-area: content;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/*
+ * Kiosk mode: the exit control floats over the top right corner of the content area, and the page
+ * toolbar beside it to its left (the row is reversed so the exit control comes first in the tab
+ * order). The row is at most as wide as the content area inside its margins, so a toolbar too wide
+ * for the screen shrinks and scrolls instead of running off it.
+ */
+
+.kiosk-chrome {
+  grid-area: content;
+  place-self: start end;
+  z-index: 1;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: calc(100% - 2rem);
+  margin: 1rem;
+}
+
+/*
+ * The row fades out while the pointer rests and back in on pointer or touch input, the exit control
+ * and the toolbar together. Faded, it ignores pointers (a tap reaches the page and wakes the row)
+ * but stays in the tab order and the accessibility tree, and focus the browser shows on any of its
+ * controls (:focus-visible, keyboard use) keeps all of it visible. The browser decides
+ * :focus-visible live, so focus that a click gave the exit control (entering kiosk mode by click)
+ * lets the row fade, and a key press afterwards brings it back before Enter acts.
+ */
+.kiosk-chrome[data-shown='false']:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kiosk-chrome {
+    transition: opacity var(--neat-transition-duration);
+  }
+}
+
+neat-kiosk-exit {
+  flex: none;
+}
+
+/*
+ * The floating page toolbar: as tall as the exit control, on the page background its controls are
+ * made for, scrolling sideways when the screen is too narrow for it.
+ */
+.kiosk-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 3rem;
+  padding-inline: 0.75rem;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--background);
+}
