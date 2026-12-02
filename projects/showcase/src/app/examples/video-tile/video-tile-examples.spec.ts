@@ -93,7 +93,7 @@ describe('the expanding example', () => {
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
     const tile = host.querySelector<HTMLElement>('neat-video-tile')!;
-    const control = tile.querySelector<HTMLButtonElement>('button.expand')!;
+    const control = tile.querySelector<HTMLButtonElement>('.expand > button')!;
 
     expect(control.getAttribute('aria-label')).toBe('Expand Camera 1');
     control.click();

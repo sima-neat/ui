@@ -128,6 +128,8 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  * - `ɵREADOUT_CLASSES`: the readout's look, which `charts` and `bev` share.
  * - `ɵbadgeClasses`, `ɵbadgeButtonClasses`: the badge's look, which `badge` and the status chip's
  *   deprecated aliases share with the live badge.
+ * - `ɵNeatExpandButton`: the kit's Expand button for a part with `NeatExpand`, which `video`'s
+ *   tile, `diagram` and `chat`'s pictures share.
  */
 export {
   BROWSER_CLOCK as ɵBROWSER_CLOCK,
@@ -135,6 +137,7 @@ export {
 } from './lib/motion/eased';
 export type { FrameClock as ɵFrameClock } from './lib/motion/eased';
 export { ELAPSED_CLOCK as ɵELAPSED_CLOCK } from './lib/elapsed/elapsed';
+export { NeatExpandButton as ɵNeatExpandButton } from './lib/expand/expand-button';
 export {
   FrameLoop as ɵFrameLoop,
   type FrameLoopHost as ɵFrameLoopHost,

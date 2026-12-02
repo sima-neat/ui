@@ -202,6 +202,7 @@ describe('the public API', () => {
       'ɵINPUT_CLASSES',
       'ɵINPUT_HELM_CLASSES',
       'ɵIN_PAGE_TOOLBAR',
+      'ɵNeatExpandButton',
       'ɵNeatOverlayColors',
       'ɵOVERLAY_NEUTRAL_COLOR',
       'ɵOVERLAY_PALETTE',

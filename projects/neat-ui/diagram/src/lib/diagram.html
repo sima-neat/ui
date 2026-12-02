@@ -48,21 +48,7 @@
           </button>
         }
         @if (expandControl()) {
-          @let expanded = expand.expanded();
-          <button
-            neatButton
-            class="expand"
-            type="button"
-            variant="secondary"
-            size="small"
-            iconOnly
-            neatTooltipPosition="bottom"
-            [attr.aria-label]="expanded ? 'Close' : 'Expand'"
-            [neatTooltip]="expanded ? 'Close' : 'Expand'"
-            (click)="expand.toggle()"
-          >
-            <neat-icon [name]="expanded ? 'close' : 'expand-window'" [size]="16" />
-          </button>
+          <neat-expand-button class="expand" />
         }
       </div>
     }

@@ -3938,7 +3938,7 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": ", which the diagram carries itself). Escape closes it too. Expanding and closing fit the view anew. Do not put "
+                "text": ", which the diagram carries itself): the kit's one Expand button, as the video tile's, shown while the pointer is over the drawing, while it is expanded and while the button has the keyboard's focus. Escape closes it too. Expanding and closing fit the view anew. Do not put "
               },
               {
                 "kind": "code",

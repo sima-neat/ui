@@ -1945,7 +1945,7 @@ Content projected with `neatTileOverlay` fills a layer over the tile, above the 
 
 Without video, the layer stays above what covers the image and below the no-video note, which lets pointer input through. The layer itself catches no pointer input, so the video under it keeps its hits. Its content takes them only where it sets `pointer-events: auto`.
 
-With `expandControl` on, a button in the tile's top-left corner shows it over the whole window and puts it back ([`NeatExpand`](../layout/expand.md#neatexpand), which the tile carries itself). It shows while the pointer is over the tile or the button has the keyboard's focus, and always while the tile is expanded:
+With `expandControl` on, a button in the tile's top-left corner shows it over the whole window and puts it back ([`NeatExpand`](../layout/expand.md#neatexpand), which the tile carries itself): "Expand" and the tile's `label`, "Close" while expanded. It is the kit's one Expand button, as the diagram's and the chat's pictures' are: it shows while the pointer is over the tile, while the tile is expanded and while the button has the keyboard's focus, and fades otherwise, still taking a click and the focus:
 
 ```html
 <neat-video-tile [source]="source" label="Camera 1" expandControl />

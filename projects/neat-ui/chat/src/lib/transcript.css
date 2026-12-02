@@ -111,27 +111,20 @@
 }
 
 /*
- * The Expand button sits in the picture's top-right corner, shown on hover and on keyboard focus,
- * as the video tile's.
+ * The Expand button (the kit's, as the video tile's) sits in the picture's top-right corner, and
+ * there it is Close while the picture is expanded. When it shows is the button's own rule.
  */
 .expand {
   position: absolute;
   top: var(--neat-space-2);
   right: var(--neat-space-2);
-  opacity: 0;
-  transition: opacity var(--neat-transition-duration);
-}
-
-.picture-frame:hover .expand,
-.expand:focus-visible {
-  opacity: 1;
 }
 
 /*
  * Expanded (NeatExpand, over the transcript): the picture fills the frame whole on the page's
- * background, its proportions kept, Close in the corner. The Expand button gives way to Close. The
- * reading is not drawn while expanded (the template leaves it out, so its frames stop), and the
- * picture shows at full opacity.
+ * background, its proportions kept, the Expand button in the corner as Close. The reading is not
+ * drawn while expanded (the template leaves it out, so its frames stop), and the picture shows at
+ * full opacity.
  */
 .picture-frame[data-neat-expanded]:popover-open {
   display: grid;
@@ -146,16 +139,6 @@
   max-height: none;
   object-fit: contain;
   opacity: 1;
-}
-
-.picture-frame[data-neat-expanded] > .expand {
-  display: none;
-}
-
-.close {
-  position: absolute;
-  top: var(--neat-space-2);
-  right: var(--neat-space-2);
 }
 
 /* Hidden by its look alone, so the picture's alternative text stays for assistive technology. */

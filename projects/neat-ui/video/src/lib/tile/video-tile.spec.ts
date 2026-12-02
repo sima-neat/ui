@@ -1451,7 +1451,7 @@ describe('NeatVideoTile', () => {
   });
 
   describe('expandControl', () => {
-    const button = () => tileElement().querySelector<HTMLButtonElement>('button.expand');
+    const button = () => tileElement().querySelector<HTMLButtonElement>('.expand > button');
 
     it('gives the tile no button of its own by default', () => {
       create();
@@ -1868,7 +1868,7 @@ describe('NeatVideoTile', () => {
       expect(note()).toBeNull();
       expect(badge()?.textContent?.trim()).toBe('Inference stopped');
 
-      const button = tileElement().querySelector<HTMLButtonElement>('button.expand');
+      const button = tileElement().querySelector<HTMLButtonElement>('.expand > button');
       expect(button?.getAttribute('aria-label')).toBe('Expand 3');
       button!.click();
       render();

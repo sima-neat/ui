@@ -206,24 +206,14 @@
 }
 
 /*
- * The expand control (`expandControl`) in the tile's top-left corner, above the bar and the app's
- * overlay content. Hidden until the pointer is over the tile or the button has the keyboard's
- * focus, so it covers nothing of a picture that is only watched; always there while expanded,
- * where it is the way back. It fades only: hidden, it still takes a click and the focus.
+ * The expand control (`expandControl`, the kit's Expand button) in the tile's top-left corner,
+ * above the bar and the app's overlay content. When it shows is the button's own rule.
  */
 .expand {
   position: absolute;
   top: var(--neat-space-2);
   left: var(--neat-space-2);
   z-index: 1;
-  opacity: 0;
-  transition: opacity var(--neat-transition-duration);
-}
-
-:host(:hover) .expand,
-:host([data-neat-expanded]) .expand,
-.expand:focus-visible {
-  opacity: 1;
 }
 
 /*

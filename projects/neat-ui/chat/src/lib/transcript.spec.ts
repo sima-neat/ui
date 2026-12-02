@@ -240,7 +240,7 @@ describe('NeatChatTranscript', () => {
     laidOut(element);
     document.body.append(fixture.nativeElement);
     const frame = element.querySelector<HTMLElement>('.picture-frame')!;
-    const expand = frame.querySelector<HTMLButtonElement>('button.expand')!;
+    const expand = frame.querySelector<HTMLButtonElement>('.expand > button')!;
     expect(expand.getAttribute('aria-label')).toBe('Expand shelf.jpg');
     const directive = fixture.debugElement.query(By.css('.picture-frame')).injector.get(NeatExpand);
     // Over the transcript's own element, not the window.
@@ -272,7 +272,7 @@ describe('NeatChatTranscript', () => {
     laidOut(element);
     document.body.append(fixture.nativeElement);
     const log = element.querySelector<HTMLElement>('[role="log"]')!;
-    const expand = element.querySelector<HTMLButtonElement>('.picture-frame button.expand')!;
+    const expand = element.querySelector<HTMLButtonElement>('.picture-frame .expand > button')!;
     expand.click();
     fixture.detectChanges();
     // NeatExpand keeps Tab inside the frame, so nothing needs to be inert.
@@ -286,7 +286,7 @@ describe('NeatChatTranscript', () => {
     const { fixture, element, set } = render([question]);
     laidOut(element);
     document.body.append(fixture.nativeElement);
-    element.querySelector<HTMLButtonElement>('.picture-frame button.expand')!.click();
+    element.querySelector<HTMLButtonElement>('.picture-frame .expand > button')!.click();
     fixture.detectChanges();
     const close = element.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
     close.focus();
@@ -300,7 +300,7 @@ describe('NeatChatTranscript', () => {
     const { fixture, element, set } = render([question]);
     laidOut(element);
     document.body.append(fixture.nativeElement);
-    element.querySelector<HTMLButtonElement>('.picture-frame button.expand')!.click();
+    element.querySelector<HTMLButtonElement>('.picture-frame .expand > button')!.click();
     fixture.detectChanges();
     expect(element.querySelector('.picture-frame[data-neat-expanded]')).not.toBeNull();
     set([]);
@@ -445,7 +445,7 @@ describe('NeatChatTranscript', () => {
       set([question, waiting]);
       const frame = element.querySelector<HTMLElement>('.picture-frame')!;
       expect(readings(fixture)).toHaveLength(1);
-      element.querySelector<HTMLButtonElement>('.picture-frame button.expand')!.click();
+      element.querySelector<HTMLButtonElement>('.picture-frame .expand > button')!.click();
       fixture.detectChanges();
       // Left out of the template, so its frame loop is destroyed (see "stops its frames when
       // destroyed" in the picture reading's spec) instead of reading a hidden picture.

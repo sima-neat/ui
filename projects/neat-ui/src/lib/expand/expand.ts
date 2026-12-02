@@ -124,6 +124,8 @@ export function forgetWindowInstead(): void {
   selector: '[neatExpand]',
   exportAs: 'neatExpand',
   host: {
+    // Every host says it can expand, for the kit's Expand button (`expand-button.css`).
+    'data-neat-expand': '',
     '[attr.data-neat-expanded]': 'expanded() ? "" : null',
     '(keydown)': 'onKeydown($event)',
     '(toggle)': 'onToggle($event)',

@@ -221,25 +221,23 @@ button.block:focus-visible {
 }
 
 /*
- * A button that waits to be wanted (Fit in `auto`, Expand at rest) shows while the pointer is over
- * the drawing or the keyboard's focus is inside it, as the video tile's Expand does, so it covers
- * nothing of a drawing that is only looked at. It fades only: hidden, it still takes a click and
- * the focus. Close, while expanded, is the way back and always there.
+ * Fit in `auto` waits to be wanted: it shows while the pointer is over the drawing or the
+ * keyboard's focus is anywhere inside it, so it shows after a pan by the keys, and covers nothing
+ * of a drawing that is only looked at. It fades only: hidden, it still takes a click and the
+ * focus. Expand is the kit's Expand button, which shows by its own rule.
  */
-.fit[data-control='auto'],
-.expand {
+.fit[data-control='auto'] {
   opacity: 0;
   transition: opacity var(--neat-transition-duration);
 }
 
-:host(:hover) :is(.fit, .expand),
-:host(:focus-visible) :is(.fit, .expand),
-:host([data-neat-expanded]) .expand {
+:host(:hover) .fit,
+:host(:focus-visible) .fit {
   opacity: 1;
 }
 
 /* A rule of its own: a browser without `:has` drops only this one, not the hover above. */
-:host(:has(:focus-visible)) :is(.fit, .expand) {
+:host(:has(:focus-visible)) .fit {
   opacity: 1;
 }
 

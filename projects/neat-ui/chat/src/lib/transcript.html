@@ -53,37 +53,7 @@
                             />
                           }
                         }
-                        @let expandLabel = 'Expand ' + picture.name;
-                        <button
-                          neatButton
-                          class="expand"
-                          type="button"
-                          variant="secondary"
-                          size="small"
-                          iconOnly
-                          neatTooltipPosition="bottom"
-                          [attr.aria-label]="expandLabel"
-                          [neatTooltip]="expandLabel"
-                          (click)="expandPicture(expand, $any($event.currentTarget))"
-                        >
-                          <neat-icon name="expand-window" [size]="16" />
-                        </button>
-                        @if (expand.expanded()) {
-                          <button
-                            neatButton
-                            class="close"
-                            type="button"
-                            variant="secondary"
-                            size="small"
-                            iconOnly
-                            neatTooltipPosition="bottom"
-                            aria-label="Close"
-                            neatTooltip="Close"
-                            (click)="expand.close()"
-                          >
-                            <neat-icon name="close" [size]="16" />
-                          </button>
-                        }
+                        <neat-expand-button class="expand" [label]="picture.name" />
                       </span>
                     }
                   </div>

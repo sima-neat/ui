@@ -82,47 +82,64 @@ look happens in one place. Every rule here protects that.
     select's list, a dialog), and a host that covers the window leaves nothing outside to click.
     Escape inside it closes it unless a control handled the key first, Tab stays inside it, the
     focus goes in when it opens from outside and goes back when it closes. Its look is
-    `lib/expand/expand.css` in the kit stylesheet, only while `:popover-open`: what places and
-    sizes the host (position, inset, top, left, width, height, the minimum and maximum sizes,
-    `aspect-ratio`, margin) `!important`, the one place the kit uses it, since an expanded host is
-    not the app's to size, as an element in the browser's own top layer is not, and any rule of the
-    app's or of the host's component (a `:host` rule, a class, a class inside another, an id) would
-    otherwise contest it by specificity and order, and a higher kit specificity would only cover
-    the case it was raised for; so every size limit the host has in its place is lifted, over the
+    `lib/expand/expand.css` in the kit stylesheet, only while `:popover-open`: what places and sizes
+    the host (position, inset, top, left, width, height, the minimum and maximum sizes,
+    `aspect-ratio`, margin, and `transform`, `translate`, `scale` and `rotate`, each `none`)
+    `!important`, the one place the kit uses it, since an expanded host is not the app's to place or
+    size, as an element in the browser's own top layer is not, and any rule of the app's or of the
+    host's component (a `:host` rule, a class, a class inside another, an id) would otherwise
+    contest it by specificity and order, and a higher kit specificity would only cover the case it
+    was raised for; so every size limit and transform the host has in its place is lifted, over the
     window and a region, and a host the app capped there still fills what it covers. The corners and
-    the outline stay weak, and the fill, text color and overflow in the base layer, so a host's own win and a plain element
-    still covers the page. It adds no padding: the video tile measures its content box, and a
-    padding would shrink it under the tile's layers, which fill the padding box. Without the Popover
-    API the state changes and the host stays in place. Its `region` (`NeatExpandRegion`) is what it
-    covers: `window` (the default, all of the above), `content` (the shell's content area: the rail
-    and the top bar stay usable, a rail item navigates and the page goes with its host; the aside is
-    covered), `body` (the page's body, the aside and the page nav beside it), `aside` (the page's aside as
-    it shows, beside the body or over it) or an element the app names. The shell and the page provide their areas to what is inside them (`SHELL_CONTENT_AREA`,
-    `PAGE_BODY_AREA`, `PAGE_ASIDE_AREA` in `lib/expand/expand-area.ts`, internal), so a routed page in the shell's
-    outlet and content projected into `neat-page` find them through the element injectors. Outside a
-    shell or a page, `content` and `body` cover the window, `aside` does outside a page's open aside (the aside is rendered only while open), and so does an element that is the host
-    or inside it; each is said once in the app in dev mode. For a region the host is still in the
-    top layer (Escape, Tab and the focus as for the window), placed over the region's border box by
-    `lib/expand/region-tracker.ts`, a unit outside Angular: a `ResizeObserver` on the region and on
-    every element around it (an ancestor that resizes moves a region of a fixed size, as the rail
-    moves a card), the window's `resize` and one capturing `scroll` listener, coalesced to one
-    measurement a frame, write `--neat-expand-top`, `-left`, `-width` and `-height` on the host only
-    when they change, and `expand.css`'s rule for `[data-neat-expand-region]` (important as
-    the window's geometry, an attribute stronger and after it, so it wins over the window's rule
-    for what both set; `inset: auto`) places the host from them. Why custom properties and not inline `top` and
-    `width`: those are the app's own on its element, and would be lost when the host goes back. The
-    host takes the region's corner radius, read once, so it fits a card. Since what is beside a
-    region stays usable, the focus can leave the host; a capturing `focusin` listener on the
-    document then moves it into the host whenever it lands on an element of the region outside the
-    host, which is covered and could not be seen (WCAG 2.4.11). A region that leaves the document (a
-    `MutationObserver` on the document) or shows nothing (`display: none`, no width or no height;
-    `visibility: hidden` keeps its box) closes the host, and the host does not open over one; the
-    focus goes back as on a close, and also when the host itself goes from the page while expanded.
-    An element that holds the host and takes its size from it shrinks once the host leaves its
-    place, so such a region needs a size of its own. In kiosk mode the content area and the body are
-    what shows of them, so `content` is the window. The video tile carries it as a host directive
-    (its `expanded` and `region` forwarded, so an app never adds `neatExpand` to a tile, which
-    Angular refuses in dev mode), and its `expandControl` adds a button for it.
+    the outline stay weak, and the fill, text color and overflow in the base layer, so a host's own
+    win and a plain element still covers the page. It adds no padding: the video tile measures its
+    content box, and a padding would shrink it under the tile's layers, which fill the padding box.
+    Without the Popover API the state changes and the host stays in place. Its `region`
+    (`NeatExpandRegion`) is what it covers: `window` (the default, all of the above), `content` (the
+    shell's content area: the rail and the top bar stay usable, a rail item navigates and the page
+    goes with its host; the aside is covered), `body` (the page's body, the aside and the page nav
+    beside it), `aside` (the page's aside as it shows, beside the body or over it) or an element the
+    app names. The shell and the page provide their areas to what is inside them
+    (`SHELL_CONTENT_AREA`, `PAGE_BODY_AREA`, `PAGE_ASIDE_AREA` in `lib/expand/expand-area.ts`,
+    internal), so a routed page in the shell's outlet and content projected into `neat-page` find
+    them through the element injectors. Outside a shell or a page, `content` and `body` cover the
+    window, `aside` does outside a page's open aside (the aside is rendered only while open), and so
+    does an element that is the host or inside it; each is said once in the app in dev mode. For a
+    region the host is still in the top layer (Escape, Tab and the focus as for the window), placed
+    over the region's border box by `lib/expand/region-tracker.ts`, a unit outside Angular: a
+    `ResizeObserver` on the region and on every element around it (an ancestor that resizes moves a
+    region of a fixed size, as the rail moves a card), the window's `resize` and one capturing
+    `scroll` listener, coalesced to one measurement a frame, write `--neat-expand-top`, `-left`,
+    `-width` and `-height` on the host only when they change, and `expand.css`'s rule for
+    `[data-neat-expand-region]` (important as the window's geometry, an attribute stronger and after
+    it, so it wins over the window's rule for what both set; `inset: auto`) places the host from
+    them. Why custom properties and not inline `top` and `width`: those are the app's own on its
+    element, and would be lost when the host goes back. The host takes the region's corner radius,
+    read once, so it fits a card. Since what is beside a region stays usable, the focus can leave
+    the host; a capturing `focusin` listener on the document then moves it into the host whenever it
+    lands on an element of the region outside the host, which is covered and could not be seen (WCAG
+    2.4.11). A region that leaves the document (a `MutationObserver` on the document) or shows
+    nothing (`display: none`, no width or no height; `visibility: hidden` keeps its box) closes the
+    host, and the host does not open over one; the focus goes back as on a close, and also when the
+    host itself goes from the page while expanded. An element that holds the host and takes its size
+    from it shrinks once the host leaves its place, so such a region needs a size of its own. In
+    kiosk mode the content area and the body are what shows of them, so `content` is the window. The
+    video tile carries it as a host directive (its `expanded` and `region` forwarded, so an app
+    never adds `neatExpand` to a tile, which Angular refuses in dev mode), and its `expandControl`
+    adds a button for it.
+    **The kit's Expand button** is one internal part beside it, `neat-expand-button`
+    (`lib/expand/expand-button.ts`, exported as `ɵNeatExpandButton` for the entries), which the
+    video tile, the diagram and the chat's pictures use, each placing it in its own corner: the
+    small secondary icon button, driving the nearest `NeatExpand` around it, "Expand" (or "Expand
+    <label>", its `label` input) with the `expand-window` icon and "Close" with `close` while
+    expanded; a click focuses it first (Safari's click does not), so the focus stays on it as it
+    becomes Close and comes back to it on closing. It has one rule for when it shows, in
+    `expand-button.css` in the kit stylesheet, since it reads the expandable host, an element of the
+    app's or another component's host: shown while the pointer is over that host (the nearest:
+    `neat-expand-button:not([data-neat-expand]:not(:hover) *)`, every `NeatExpand` host carrying
+    `data-neat-expand`, so a tile in an expandable card shows its button only under the pointer
+    itself), while expanded and while the button has the keyboard's focus; hidden, it fades only and
+    still takes a click and the focus.
     `neatEased` (a number signal that eases to each new value in 400 ms, ease-in-out cubic by
     default, and follows at once under reduced motion or after no value) and `NeatEasedNumber`
     (that figure in tabular digits, "–" while there is none) are the kit's one way a live figure
@@ -367,11 +384,10 @@ look happens in one place. Every rule here protects that.
     (`NeatFrameStats`).
     `barHeight` (a signal beside `videoBox`) is the bar's laid-out height in CSS pixels, 0 without a
     bar, for content in the `neatTileOverlay` layer that keeps clear of it.
-    `expandControl` puts a button in the tile's top-left corner, shown on hover, on keyboard focus
-    and while expanded, that shows the tile over its `region`, the whole window by default
-    (`NeatExpand`, which every tile carries): "Expand <label>" in place, "Close" expanded, the kit's
-    `expand-window` and `close` glyphs. The tile's ResizeObserver resizes its canvas for the new
-    size, so the overlays follow.
+    `expandControl` puts the kit's Expand button (`ɵNeatExpandButton`, below) in the tile's
+    top-left corner, which shows the tile over its `region`, the whole window by default
+    (`NeatExpand`, which every tile carries): "Expand <label>" in place, "Close" expanded. The
+    tile's ResizeObserver resizes its canvas for the new size, so the overlays follow.
     `notice` is what keeps the stream from showing as it should ("No signal", "Inference stopped"),
     with or without bars: without video it takes the no-video note's place, an icon above the words
     with no card, muted on the empty tile and white on a stopped tile's frosted frame; while video
@@ -1059,39 +1075,42 @@ the whole in the kit's look.
   in Angular's zone), which the diagram keeps as its `following` signal. An edge's hit path stays
   12 px wide on screen at any zoom.
 - **The diagram's own buttons** sit at the end of the top row, in the drawing's top-right corner,
-  Fit first and Expand at the corner: small secondary icon buttons as the video tile's Expand
-  (`fit-all`, `expand-window`, `close`; "Fit", "Expand", "Close", with tooltips), after the level
-  bar in the tab order. Not "Expand <label>" as on the tile: a diagram's `label` describes it ("The
-  chat pipeline"), which reads badly after "Expand", and the buttons sit inside the figure it
-  names. `fitControl` (`NeatDiagramFitControl`): `none` (the default) draws no button, the app's
-  own on `fit()` still working; `always` draws Fit at all times; `auto` draws it only while the
-  view does not fit by itself (`following` false), shown while the pointer is over the drawing or
-  the keyboard's focus is inside it (`:host(:hover)`, `:host(:focus-visible)`,
-  `:host(:has(:focus-visible))`), as the Autoware demo's 3D view shows its controls; a press
-  focuses the box but shows nothing, so a drag's Fit goes when the pointer leaves. Phones are
-  secondary: `auto` has no touch rule of its own. `expandControl` draws Expand, shown by the same
-  rule and always while expanded (`data-neat-expanded`), where it is Close; Escape closes too
-  (`NeatExpand`'s own). The diagram carries `NeatExpand` as a host directive, as the tile does, so
-  an app never adds `neatExpand` to it. A button that waits to be shown fades only: hidden, it
-  still takes a click and the focus. **The top row spans the box** (`.top-row` in
-  `diagram.css`): the level bar at its start takes what the buttons leave and wraps its path within
-  it, never under them. It is the zoom's top inset (`setTopInset`) only while it holds something
-  shown at all times (the level bar, Fit with `always`, Close); a button that waits to be shown
-  (Expand at rest, Fit in `auto`) lies over the drawing and keeps no room, as the tile's does.
+  Fit first and Expand at the corner, after the level bar in the tab order. Fit is a small
+  secondary icon button (`fit-all`, "Fit", with a tooltip); Expand is the kit's Expand button
+  (`ɵNeatExpandButton`, as the video tile's and the chat's pictures'), named "Expand" alone, not
+  "Expand <label>" as on the tile: a diagram's `label` describes it ("The chat pipeline"), which
+  reads badly after "Expand", and the buttons sit inside the figure it names. `fitControl`
+  (`NeatDiagramFitControl`): `none` (the default) draws no button, the app's own on `fit()` still
+  working; `always` draws Fit at all times; `auto` draws it only while the view does not fit by
+  itself (`following` false), shown while the pointer is over the drawing or the keyboard's focus
+  is anywhere inside it (`:host(:hover)`, `:host(:focus-visible)`,
+  `:host(:has(:focus-visible))`), so it shows after a pan by the keys; a press focuses the box but
+  shows nothing, so a drag's Fit goes when the pointer leaves. Phones are secondary: `auto` has no
+  touch rule of its own. `expandControl` draws Expand, which shows by the Expand button's own rule
+  and is Close while expanded; Escape closes too (`NeatExpand`'s own). The diagram carries
+  `NeatExpand` as a host directive, as the tile does, so an app never adds `neatExpand` to it. A
+  button that waits to be shown fades only: hidden, it still takes a click and the focus. **The
+  top row spans the box** (`.top-row` in `diagram.css`): the level bar at its start takes what the
+  buttons leave and wraps its path within it, never under them. It is the zoom's top inset
+  (`setTopInset`) only while it holds something shown at all times (the level bar, Fit with
+  `always`, Close); a button that waits to be shown (Expand at rest, Fit in `auto`) lies over the
+  drawing and keeps no room, as the tile's does.
 - **The legend is part of the diagram.** `neat-diagram`'s `legend` (`NeatDiagramLegendItem[]`:
   `series?`, `line?`, `label`; none while empty, the default) is drawn by the diagram as the demo's
   legend chip, a list named "Legend", over the drawing in its bottom-left corner, outside the
   zoomed content so it keeps its size, wrapping its items within the box; it holds no control and
   takes no pointer, so a drag over it pans. A fit leaves its height free below the level, as it
-  leaves the level bar's above (`setBottomInset` beside `setTopInset` in `zoom.ts`), so it never
-  covers the drawing, and a part the keyboard focuses is panned out from under it. What lies over
-  the drawing is placed together in `diagram.css`, each along its edge: the top row (the level bar
-  and the buttons) at the top, the legend bottom left. A series without a `line` shows the kit's `NeatSeriesSwatch` (from the
-  primary, so no d3 comes with it); any other item shows a short sample of its line (solid when
-  unset) drawn by the edges' own rules in the color its edges take, muted for a ghost, without a
-  series or for a series not 1 to 8. One internal component draws the list (`legend.ts`), for the diagram and for
-  `neat-diagram-legend`, the legend on its own outside the diagram, which is deprecated in 0.49 and
-  kept for one release, so there stays one way to show a diagram's legend. Why inside: a legend
+  leaves the level bar's above (`setBottomInset` beside `setTopInset` in `zoom.ts`), so where the
+  box has room for the top row and the legend beside the level the legend covers none of it, and a
+  part the keyboard focuses is panned out from under it. What lies over the drawing is placed
+  together in `diagram.css`, each along its edge: the top row (the level bar and the buttons) at
+  the top, the legend bottom left. A series without a `line` shows the kit's `NeatSeriesSwatch`
+  (from the primary, so no d3 comes with it); any other item shows a short sample of its line
+  (solid when unset) drawn by the edges' own rules in the color its edges take, muted for a ghost,
+  without a series or for a series not 1 to 8. One internal component draws the list
+  (`legend.ts`), for the diagram and for `neat-diagram-legend`, the legend on its own outside the
+  diagram, which is deprecated in 0.49 and kept for one release, so there stays one way to show a
+  diagram's legend. Why inside: a legend
   keys the drawing it sits on, and an app that placed it by hand had to keep it clear of the level
   bar and could not keep the fit clear of it.
 - **The messages** (`messages/`): `neat-diagram-messages`, projected into `neat-diagram`, draws the
@@ -1193,7 +1212,9 @@ does not write, so each divider sets its own), `ɵREADOUT_CLASSES` (the readout'
 `charts` shares with `bev`; its surface is held to the panel surface's), `ɵbadgeClasses` and
 `ɵbadgeButtonClasses` (the badge's look by tone and variant, and the badge button's, which `badge`
 shares with the status chip's deprecated aliases; in the primary so that the primary's live badge
-can take it too), and the page's class colors, which `video`'s overlays share with `bev`:
+can take it too), `ɵNeatExpandButton` (`neat-expand-button`, the kit's one Expand button for a part
+with `NeatExpand`, which the video tile, the diagram and the chat's pictures share; see
+`NeatExpand` above), and the page's class colors, which `video`'s overlays share with `bev`:
 `ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵresolveColor`, `ɵheldColor` (a color read back for
 `colorOf`), the identity palette (`ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, in
 `lib/theme/identity-palette.ts`) and the style-row lookup (`ɵclassStyles`, `ɵstyleFor`); `video`
@@ -1594,8 +1615,9 @@ owns, the kit draws it.
     Expand, which shows it whole over the transcript, not the window: the picture's frame is a
     `NeatExpand` whose `region` is the transcript's own element (the host is moved into the top
     layer over its box and follows it). The picture fills the frame on the page's background, its
-    proportions kept; the Expand button gives way to Close, shown only while expanded, and Escape
-    closes too, the focus going back to Expand. The log is not inert: `NeatExpand` keeps Tab inside
+    proportions kept; its button is the kit's Expand button (`ɵNeatExpandButton`, "Expand
+    <picture's name>"), which becomes Close while expanded and keeps the focus, and Escape closes
+    too, the focus going back to the button. The log is not inert: `NeatExpand` keeps Tab inside
     and moves a focus that lands on a covered control into the frame. The picture's reading is
     left out while it is expanded (its frames stop) and starts again on closing, and a picture whose
     message goes (a new chat) closes with it, the focus going to the log.

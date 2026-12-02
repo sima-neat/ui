@@ -26,6 +26,7 @@ import {
   NeatExpand,
   NeatIcon,
   NeatTooltip,
+  ɵNeatExpandButton,
   ɵSTALE_CLASSES,
 } from '@sima/neat-ui';
 import { NeatBadge } from '@sima/neat-ui/badge';
@@ -119,8 +120,9 @@ import { DiagramZoom } from './zoom';
  * - `fitControl` gives it a Fit button: `always`, or `auto`, once the user has moved the view and
  *   while the pointer is over the drawing or the keyboard's focus is inside it.
  * - `expandControl` gives it an Expand button that shows the drawing over its `region`, the whole
- *   window by default, and becomes Close (`NeatExpand`, which the diagram carries itself). Escape
- *   closes it too. Expanding and closing fit the view anew. Do not put `neatExpand` on a diagram as
+ *   window by default, and becomes Close (`NeatExpand`, which the diagram carries itself): the
+ *   kit's one Expand button, as the video tile's, shown while the pointer is over the drawing,
+ *   while it is expanded and while the button has the keyboard's focus. Escape closes it too. Expanding and closing fit the view anew. Do not put `neatExpand` on a diagram as
  *   well: Angular refuses a directive twice on one element in dev mode.
  *
  * A button that waits for the pointer or the keyboard to show lies over the drawing. One that
@@ -152,6 +154,7 @@ import { DiagramZoom } from './zoom';
     NeatTooltip,
     NgTemplateOutlet,
     NoteBox,
+    ɵNeatExpandButton,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [

@@ -2383,7 +2383,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", which the tile carries itself). It shows while the pointer is over the tile or the button has the keyboard's focus, and always while the tile is expanded:"
+              "text": ", which the tile carries itself): \"Expand\" and the tile's "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ", \"Close\" while expanded. It is the kit's one Expand button, as the diagram's and the chat's pictures' are: it shows while the pointer is over the tile, while the tile is expanded and while the button has the keyboard's focus, and fades otherwise, still taking a click and the focus:"
             }
           ]
         },

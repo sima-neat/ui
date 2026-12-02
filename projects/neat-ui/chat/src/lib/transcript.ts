@@ -12,7 +12,6 @@ import {
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   NgZone,
   signal,
@@ -20,7 +19,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatExpand, NeatIcon, NeatTooltip, ɵreducedMotion } from '@sima/neat-ui';
+import { NeatButton, NeatExpand, NeatIcon, ɵNeatExpandButton, ɵreducedMotion } from '@sima/neat-ui';
 import { NeatCallout } from '@sima/neat-ui/callout';
 import {
   NEAT_CLOUD_BOX,
@@ -164,7 +163,7 @@ const ANNOUNCED_CHARACTERS = 200;
     NeatCallout,
     NeatChatOrb,
     NeatIcon,
-    NeatTooltip,
+    ɵNeatExpandButton,
     NeatMarkdown,
     PictureReading,
     HeardArrival,
@@ -242,7 +241,6 @@ export class NeatChatTranscript {
   private readonly scrollBox = viewChild.required<ElementRef<HTMLElement>>('scroll');
   /** The transcript's own element, which an expanded picture covers. */
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
   private follow: FollowScroll | null = null;
   private readonly seen = new Map<string, NeatChatState>();
   /** The replies seen waiting or streaming in a render: theirs is the text motion. */
@@ -408,20 +406,6 @@ export class NeatChatTranscript {
     if (readingsChanged) this.readings.set(readings);
     if (arrivalsChanged) this.arrivals.set(arrivals);
     return asked;
-  }
-
-  /**
-   * Expands a picture over the transcript. `from` takes the focus first, so the focus goes back to
-   * it on closing in every browser (Safari does not focus a button on a click); once the frame
-   * is expanded, `from` is hidden, so Close takes the focus, which keeps Escape working.
-   */
-  protected expandPicture(expand: NeatExpand, from: HTMLElement): void {
-    from.focus({ preventScroll: true });
-    expand.open();
-    const frame = from.parentElement;
-    afterNextRender(() => frame?.querySelector<HTMLElement>('.close')?.focus(), {
-      injector: this.injector,
-    });
   }
 
   /**

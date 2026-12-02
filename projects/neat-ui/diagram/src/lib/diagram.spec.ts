@@ -666,7 +666,7 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
         host,
         stable,
         fit: () => host.querySelector<HTMLButtonElement>('button.fit'),
-        expand: () => host.querySelector<HTMLButtonElement>('button.expand'),
+        expand: () => host.querySelector<HTMLButtonElement>('.expand > button'),
         /** The user pans the view by a key, so it stops fitting by itself. */
         async pan() {
           host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
@@ -730,11 +730,13 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
       expect(view.fit()).toBeNull();
 
       // Shown while the pointer is over the drawing or the keyboard's focus is inside it.
-      const showing = rulesFor(':is(.fit, .expand)');
+      const showing = rulesFor('.fit');
       for (const state of [':hover', ':focus-visible', ':has(:focus-visible)']) {
-        const rule = showing.find((text) => text.includes(`:host(${state}) :is(.fit, .expand)`));
+        const rule = showing.find((text) => text.includes(`:host(${state}) .fit`));
         expect(rule, state).toMatch(/opacity: 1;/);
       }
+      // Expand shows by the kit's Expand button's own rule, not the diagram's.
+      expect(rulesFor('.expand').join('\n')).not.toMatch(/opacity/);
     });
 
     it('a fit from Fit’s button leaves the focus on the box', async () => {
@@ -751,7 +753,7 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
       const view = await renderButtons('always', true);
       const row = view.host.querySelector<HTMLElement>('.top-row')!;
       expect(row.firstElementChild).toBe(view.fit()!.parentElement);
-      expect(view.fit()!.nextElementSibling).toBe(view.expand());
+      expect(view.fit()!.nextElementSibling).toBe(view.expand()!.parentElement);
       expect(row.compareDocumentPosition(view.host.querySelector('.content')!)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );

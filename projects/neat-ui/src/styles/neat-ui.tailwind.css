@@ -58,6 +58,8 @@
 @import '../lib/prose/prose.css';
 /* An element shown over the whole window (`neatExpand`). */
 @import '../lib/expand/expand.css';
+/* The kit's Expand button (`neat-expand-button`): when it shows depends on its expandable host. */
+@import '../lib/expand/expand-button.css';
 /* The angle the message box's glow turns by (`neat-message-box`), registered once. */
 @import '../../chat/src/lib/glow.css';
 /* The speaking motions' highlights (`neat-markdown`'s `speech`), styled once for the document. */

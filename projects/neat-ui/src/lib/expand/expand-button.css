@@ -1,0 +1,30 @@
+/*
+ * The kit's Expand button (`neat-expand-button`, `ɵNeatExpandButton`), compiled into the kit
+ * stylesheet: a stylesheet of the kit's own, not the component's, since when it shows depends on
+ * its expandable host, an element of the app's (a picture's frame) or another component's host
+ * (the video tile, the diagram), which no component's encapsulated styles reach.
+ *
+ * Its look is the small secondary icon button's (`neatButton`); where it sits is the part that
+ * holds it. It fades only: hidden, it still takes a click and the focus, so a keyboard or a
+ * touch reaches it while it is not shown.
+ */
+neat-expand-button {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--neat-transition-duration);
+}
+
+/*
+ * The one rule for when it shows: while the pointer is over its expandable host, while it is
+ * expanded, and while the button has the keyboard's focus. Its host is the nearest element with
+ * `NeatExpand` around it (`data-neat-expand`). A host inside another (a tile in an expandable
+ * card) shows its button only while the pointer is over it, not over the card alone: the button
+ * shows unless some expandable element around it is not under the pointer, and the pointer over
+ * the nearest is over every one around that. One rule: the compiled stylesheet merges rules alike,
+ * and every browser Angular supports has `:has` and a selector list in `:not`.
+ */
+neat-expand-button:not([data-neat-expand]:not(:hover) *),
+neat-expand-button[data-expanded],
+neat-expand-button:has(> button:focus-visible) {
+  opacity: 1;
+}

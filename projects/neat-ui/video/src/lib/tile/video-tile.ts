@@ -19,7 +19,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatExpand, NeatIcon, type NeatTone, NeatTooltip } from '@sima/neat-ui';
+import { NeatExpand, NeatIcon, type NeatTone, ɵNeatExpandButton } from '@sima/neat-ui';
 import { NeatBadge } from '@sima/neat-ui/badge';
 import { NeatOverlayColors } from '../overlays/colors';
 import type { NeatOverlayState, NeatOverlayView } from '../overlays/draw-frame';
@@ -184,8 +184,10 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
  * keeps its hits. Its content takes them only where it sets `pointer-events: auto`.
  *
  * With `expandControl` on, a button in the tile's top-left corner shows it over the whole window
- * and puts it back (`NeatExpand`, which the tile carries itself). It shows while the pointer is
- * over the tile or the button has the keyboard's focus, and always while the tile is expanded:
+ * and puts it back (`NeatExpand`, which the tile carries itself): "Expand" and the tile's `label`,
+ * "Close" while expanded. It is the kit's one Expand button, as the diagram's and the chat's
+ * pictures' are: it shows while the pointer is over the tile, while the tile is expanded and while
+ * the button has the keyboard's focus, and fades otherwise, still taking a click and the focus:
  *
  * ```html
  * <neat-video-tile [source]="source" label="Camera 1" expandControl />
@@ -193,8 +195,8 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
  *
  * The tile's own `expanded` model is that state, so an app can open the tile from a control of its
  * own and follow it: `[(expanded)]="large"`. Do not put `neatExpand` on a tile as well: Angular
- * refuses a directive twice on one element in dev mode. The same live tile is shown, so the video plays on and
- * the overlays take the new size.
+ * refuses a directive twice on one element in dev mode. The same live tile is shown, so the video
+ * plays on and the overlays take the new size.
  *
  * The frame loop, and for encoded frames their decoding, runs outside Angular and touches no
  * signal. Per frame, it matches the queued metadata to the presented frame, holds a type that is
@@ -206,12 +208,12 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
  * Bind it two-way to open the tile from the app's own control and follow it: the tile's button and
  * Escape change it too. `expandControl` gives the tile a button of its own.
  * @input region What the tile covers while expanded (`NeatExpandRegion`): `window` (the default),
- * `content` (the shell's content area), `body` (the page's body), `aside` (the page's open aside) or an element of the
- * app's, such as the card around the tile grid.
+ * `content` (the shell's content area), `body` (the page's body), `aside` (the page's open aside)
+ * or an element of the app's, such as the card around the tile grid.
  */
 @Component({
   selector: 'neat-video-tile',
-  imports: [NeatBadge, NeatButton, NeatIcon, NeatTooltip],
+  imports: [NeatBadge, NeatIcon, ɵNeatExpandButton],
   hostDirectives: [
     { directive: NeatExpand, inputs: ['expanded', 'region'], outputs: ['expandedChange'] },
   ],
@@ -257,20 +259,7 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
       </div>
     }
     @if (expandControl()) {
-      <button
-        neatButton
-        class="expand"
-        type="button"
-        variant="secondary"
-        size="small"
-        iconOnly
-        neatTooltipPosition="bottom"
-        [attr.aria-label]="expandLabel()"
-        [neatTooltip]="expandLabel()"
-        (click)="expand.toggle()"
-      >
-        <neat-icon [name]="expand.expanded() ? 'close' : 'expand-window'" [size]="16" />
-      </button>
+      <neat-expand-button class="expand" [label]="label()" />
     }
   `,
   styleUrl: './video-tile.css',
@@ -366,12 +355,6 @@ export class NeatVideoTile {
   protected readonly state = signal<NeatTileState>('empty');
   /** Whether the tile draws encoded frames rather than playing a stream. */
   protected readonly playsFrames = signal(false);
-  /** The tile's own `NeatExpand`, which `expandControl`'s button drives. */
-  protected readonly expand = inject(NeatExpand, { self: true });
-  protected readonly expandLabel = computed(() => {
-    if (this.expand.expanded()) return 'Close';
-    return this.label() ? `Expand ${this.label()}` : 'Expand';
-  });
   /** What the tile says without video: the notice, else the no-video note with bars. */
   protected readonly noVideoText = computed(
     () => this.notice() ?? (this.bars() ? NO_VIDEO_TEXT : null),
