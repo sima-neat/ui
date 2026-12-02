@@ -96,8 +96,9 @@ npm run bench:build
 
 ## Release
 
-A release is a version bump, a packed tarball and a GitHub release that carries it. Apps never
-build the kit; they keep the released tarball in their repository.
+A release is a version bump and a tag. The tag's workflow (`.github/workflows/publish.yml`)
+publishes the package to npm as `@sima-neat/ui` and makes a GitHub release that carries the same
+tarball. Apps install the kit from npm; they never build it.
 
 1. Bump `version` in `projects/neat-ui/package.json`, then run `npm run docs:emit`: it writes the
    new version into `projects/showcase/src/app/docs/generated/kit-version.ts`, which the
@@ -106,22 +107,26 @@ build the kit; they keep the released tarball in their repository.
    is the workspace, not the package.
 2. Run `npm test -- --watch=false && npm run lint && npm run test:tools`, then `npm run pack`. It
    builds the kit and its stylesheet, runs `check:dist` and writes
-   `dist/neat-ui/sima-neat-ui-<version>.tgz`. Inspect it with `tar -tzf`: it holds one FESM bundle
-   per entry point (`fesm2022/sima-neat-ui.mjs` and `fesm2022/sima-neat-ui-<name>.mjs`), the types,
-   `styles/neat-ui.css`, `styles/neat-ui.tailwind.css` and `assets/favicon.svg`. Every build
-   empties `dist/neat-ui`, tarball included, so the GitHub release (step 6) is the tarball's lasting home, not the checkout.
+   `dist/neat-ui/sima-neat-ui-<version>.tgz`, the file the workflow publishes. Inspect it with
+   `tar -tzf`: it holds one FESM bundle per entry point (`fesm2022/sima-neat-ui.mjs` and
+   `fesm2022/sima-neat-ui-<name>.mjs`), the types, `styles/neat-ui.css`,
+   `styles/neat-ui.tailwind.css`, `assets/favicon.svg`, `LICENSE` and `THIRD-PARTY-NOTICES.md`.
 3. Retake the pictures, `npm run docs:capture`, then `npm run docs:pages`, and commit what
    changed.
 4. Commit the bump as `Release neat-ui <version>` and tag it `v<version>`.
-5. Push with the tag: `git push --follow-tags`.
-6. Create the GitHub release with the tarball attached:
+5. Push main and the tag: `git push origin main v<version>`.
+6. The tag's workflow runs the checks again, publishes `@sima-neat/ui@<version>` through npm's
+   trusted publishing, with no token, and creates the GitHub release with the tarball. A
+   pre-release (a version with a `-`, such as `0.50.0-rc.1`) goes to the dist-tag `next`, so a plain
+   `npm install @sima-neat/ui` never picks it. The workflow fails if the tag does not name the
+   package's version.
+7. In each app, `npm install @sima-neat/ui@<version>` and commit the manifest and the lockfile.
 
-   ```bash
-   gh release create v<version> dist/neat-ui/sima-neat-ui-<version>.tgz \
-     --title "neat-ui <version>" --notes "<what changed>"
-   ```
+To try a kit change in an app before it is released, run `npm run build` here and, in the app,
+`npm install <neat-ui>/dist/neat-ui --no-save --install-links`, which installs the build as a
+packed package without writing it into the app's manifest.
 
-7. Put the tarball into each app, as `insight-next`'s `AGENTS.md` describes: copy it into the
-   app's `frontend/vendor/`, run `npm install ./vendor/sima-neat-ui-<version>.tgz` there, remove
-   the previous tarball and commit the new one with the lockfile. Apps commit the tarball, never a
-   path into a local checkout of the kit.
+Once only: the first version on npm, 0.49.0, was published by hand
+(`npm publish dist/neat-ui/sima-neat-ui-0.49.0.tgz --access public`), since npm sets up a trusted
+publisher only for a package that exists. The workflow skips publishing a version npm already has
+and still makes its GitHub release.

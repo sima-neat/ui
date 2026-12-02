@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NeatViewport } from '@sima-neat/ui';
-import kit from '../../../../../neat-ui/package.json';
 import { TUTORIAL_FILES } from '../../docs/generated/tutorial';
 import { App as ShellApp } from './steps/05-shell/src/app/app';
 import { routes as pageRoutes } from './steps/06-pages/src/app/app.routes';
 import { Streams as SearchedStreams } from './steps/08-search/src/app/streams/streams';
 import { Streams as PanelStreams } from './steps/09-panel/src/app/streams/streams';
-import { DOWNLOAD_KIT, INSTALL_KIT, TARBALL, TutorialPage } from './tutorial.page';
+import { INSTALL } from '../getting-started.page';
+import { TutorialPage } from './tutorial.page';
 
 class NoopResizeObserver {
   observe = vi.fn();
@@ -36,12 +36,6 @@ describe('the tutorial', () => {
   beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
   afterEach(() => vi.unstubAllGlobals());
 
-  it('installs the kit’s tarball at the kit’s own version', () => {
-    expect(TARBALL).toBe(`sima-neat-ui-${kit.version}.tgz`);
-    expect(INSTALL_KIT).toBe(`npm install ./vendor/${TARBALL}`);
-    expect(DOWNLOAD_KIT).toContain(`gh release download v${kit.version} `);
-  });
-
   it('shows nine steps, each step’s changed files and a picture of what it shows', async () => {
     setUp([
       { path: 'tutorial', component: TutorialPage },
@@ -64,6 +58,7 @@ describe('the tutorial', () => {
       'Search them',
       'Show the picked stream',
     ]);
+    expect(steps[3].textContent).toContain(INSTALL);
     const shown = (index: number) =>
       Array.from(steps[index].querySelectorAll('.file-name'), (name) => name.textContent?.trim());
     for (const [index, folder] of [

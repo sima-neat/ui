@@ -3,19 +3,15 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NeatCode, NeatPage, NeatProse } from '@sima-neat/ui';
 import { NeatCodeBlock } from '@sima-neat/ui/code-block';
-import kit from '../../../../../neat-ui/package.json';
 import type { DocsTutorialFile } from '../../docs/model';
 import { TUTORIAL_FILES } from '../../docs/generated/tutorial';
-import { ICON_ASSETS, ICON_LINK, STYLES } from '../getting-started.page';
+import { ICON_ASSETS, ICON_LINK, INSTALL, STYLES } from '../getting-started.page';
 
 /*
  * The steps' commands, exported for the page's spec. The steps' files are real files under
  * `steps/`, which `docs:emit` reads into `TUTORIAL_FILES`: the build type-checks them and the
  * spec renders them, so the tutorial follows the kit as it changes.
  */
-
-/** The kit's tarball as a release names it, at the kit's own version. */
-export const TARBALL = `sima-neat-ui-${kit.version}.tgz`;
 
 /** Step 1: checking Node.js and npm. */
 export const CHECK_NODE = `node --version
@@ -27,10 +23,6 @@ nvm install 24`;
 export const NEW_APP = `npx @angular/cli@22 new streams --style=css --ssr=false --defaults
 cd streams
 npm start`;
-/** Step 4: the tarball, downloaded with the GitHub CLI. */
-export const DOWNLOAD_KIT = `gh release download v${kit.version} --repo <owner>/neat-ui --pattern '*.tgz' --dir vendor`;
-/** Step 4: the tarball, installed. */
-export const INSTALL_KIT = `npm install ./vendor/${TARBALL}`;
 /** Step 6: the two pages, generated. */
 export const GENERATE_PAGES = `npx ng generate component streams
 npx ng generate component about`;
@@ -131,14 +123,9 @@ export const filesOf = (step: string): readonly DocsTutorialFile[] => TUTORIAL_F
           <li>
             <h2>Add the kit</h2>
             <p>
-              The kit is one file, <code neatCode>{{ tarball }}</code
-              >, which your app keeps in its own folder. Download it from the Releases page of the
-              kit's repository (ask whoever gave you access to it for the address), into a new
-              folder <code neatCode>vendor</code> inside <code neatCode>streams</code>. With
-              GitHub's command line tool, <code neatCode>gh</code>, that is:
+              The kit is a package on npm, <code neatCode>&#64;sima-neat/ui</code>. Stop the app in
+              its terminal with Ctrl+C, and install the kit:
             </p>
-            <neat-code-block [code]="downloadKit" overflow="scroll" copy="command" />
-            <p>Stop the app in its terminal with Ctrl+C, and install the kit:</p>
             <neat-code-block [code]="installKit" overflow="scroll" copy="command" />
             <p>
               The kit brings its own stylesheet. In <code neatCode>angular.json</code>, find
@@ -287,12 +274,10 @@ export const filesOf = (step: string): readonly DocsTutorialFile[] => TUTORIAL_F
   styleUrls: ['../guide.css', './tutorial.page.css'],
 })
 export class TutorialPage {
-  protected readonly tarball = TARBALL;
   protected readonly checkNode = CHECK_NODE;
   protected readonly installNode = INSTALL_NODE;
   protected readonly newApp = NEW_APP;
-  protected readonly downloadKit = DOWNLOAD_KIT;
-  protected readonly installKit = INSTALL_KIT;
+  protected readonly installKit = INSTALL;
   protected readonly styles = STYLES;
   protected readonly iconAssets = ICON_ASSETS;
   protected readonly iconLink = ICON_LINK;

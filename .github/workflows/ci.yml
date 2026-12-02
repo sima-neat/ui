@@ -1,10 +1,10 @@
 name: CI
 
-# On a push to main only: the repository lives on a personal account, whose Actions minutes a run
-# on every branch and pull request would spend.
+# On a push to main and on every pull request.
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read

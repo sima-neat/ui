@@ -6,13 +6,13 @@ import { NeatCodeBlock } from '@sima-neat/ui/code-block';
 import { GROUPS } from '../docs/topics';
 
 /*
- * The steps' code, exported for the page's spec, which holds it to the kit as it is: the tarball's
+ * The steps' code, exported for the page's spec, which holds it to the kit as it is: the package's
  * name, the stylesheet's export, the favicon the package ships, and each part imported from the
  * entry that exports it.
  */
 
-/** Step 1: the vendored tarball, as the kit's README has apps install it. */
-export const INSTALL = 'npm install ./vendor/sima-neat-ui-<version>.tgz';
+/** Step 1: the package from npm, as the kit's README has apps install it. */
+export const INSTALL = 'npm install @sima-neat/ui';
 
 /** Step 2: the kit's providers, configured once in the app's config. */
 export const APP_CONFIG = `import { ApplicationConfig } from '@angular/core';
@@ -80,19 +80,26 @@ const NEXT = GROUPS.map((group) => ({
       <div class="guide" neatProse>
         <p class="lead">
           An Angular app on <code neatCode>&#64;sima-neat/ui</code> in five steps. The kit is a
-          tarball that each app keeps in its repository, so a build never needs the kit's checkout.
-          New to Angular or Node.js? The <a routerLink="/getting-started/tutorial">Tutorial</a>
+          package on npm, so a build never needs the kit's checkout. New to Angular or Node.js? The
+          <a routerLink="/getting-started/tutorial">Tutorial</a>
           builds a first app step by step.
         </p>
         <ol class="steps">
           <li>
             <h2>Add the package</h2>
-            <p>
-              Copy a release's tarball (or the one <code neatCode>npm run pack</code> writes into
-              the kit's <code neatCode>dist/neat-ui/</code>) into the app's
-              <code neatCode>vendor/</code> folder, commit it, and install it:
-            </p>
+            <p>Install the kit from npm:</p>
             <neat-code-block [code]="install" overflow="scroll" copy="install command" />
+            <p>
+              To try a build of the kit that is not released, run
+              <code neatCode>npm run build</code> in the kit's checkout and install its
+              <code neatCode>dist/neat-ui</code> folder instead, without saving it to the app's
+              manifest:
+              <code neatCode
+                >npm install &lt;neat-ui&gt;/dist/neat-ui --no-save --install-links</code
+              >. A pre-release, such as <code neatCode>0.50.0-rc.1</code>, is on npm under the tag
+              <code neatCode>next</code>:
+              <code neatCode>npm install &#64;sima-neat/ui&#64;next</code>.
+            </p>
           </li>
           <li>
             <h2>Provide the kit</h2>

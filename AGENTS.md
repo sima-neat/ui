@@ -449,7 +449,7 @@ CONTRIBUTING.md's release steps say.
 - **The rail has four items: Getting started, Theme, Layout and Components.** Getting started is
   the showcase's own, in no group, with two sub-pages in the rail: the Quick start
   (`/getting-started`, `pages/getting-started.page.ts`), how an app starts on the kit, its snippets
-  held to the kit by its spec (the tarball's name, the stylesheet's export, the favicon the
+  held to the kit by its spec (the package's name, the stylesheet's export, the favicon the
   package ships, each part imported from its entry), and its note for coding agents held to the package README's rules for an app; and
   the Tutorial (`/getting-started/tutorial`, `pages/tutorial/`), for someone following by hand,
   from installing Node.js to a small streams app, each step ending with a picture of what it shows
@@ -2459,7 +2459,7 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 | `npm run bench`          | Rendering bench dev server, on port 4300                                        |
 | `npm run bench:build`    | Build the bench for measuring (production, source maps, named chunks, commit)   |
 | `npm run bench:run`      | The bench's harness (`projects/bench/harness/run.mjs`; `-- --help` for usage)   |
-| `npm run pack`           | Build, then write `dist/neat-ui/sima-neat-ui-<version>.tgz` for apps to install |
+| `npm run pack`           | Build, then write `dist/neat-ui/sima-neat-ui-<version>.tgz`, which CI publishes |
 
 Run lint, tests and the three builds (library, showcase, bench) before opening a PR; CI runs the
 same.

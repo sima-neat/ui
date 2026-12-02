@@ -485,12 +485,12 @@ Also: [Markdown](docs/components/markdown.md), [Message box](docs/components/mes
 
 ## Quick start
 
-The kit ships as a tarball that each app keeps in its repository. In your Angular app:
+The kit is the npm package `@sima-neat/ui`. In your Angular app:
 
-1. Install the tarball:
+1. Install it:
 
    ```bash
-   npm install ./vendor/sima-neat-ui-<version>.tgz
+   npm install @sima-neat/ui
    ```
 
 2. Add the kit's providers in `app.config.ts`:

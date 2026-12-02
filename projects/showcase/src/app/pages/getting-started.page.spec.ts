@@ -127,10 +127,8 @@ describe('GettingStartedPage', () => {
   });
 
   // The snippets are text, so these hold them to the kit as it is: a rename or a move fails here.
-  it('installs the tarball `npm pack` names after the package', () => {
-    const tarball = `${kit.name.replace('@', '').replace('/', '-')}-<version>.tgz`;
-
-    expect(INSTALL).toBe(`npm install ./vendor/${tarball}`);
+  it('installs the package by its name', () => {
+    expect(INSTALL).toBe(`npm install ${kit.name}`);
   });
 
   it('imports a stylesheet the kit’s package exports', () => {
