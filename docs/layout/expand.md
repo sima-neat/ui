@@ -17,7 +17,7 @@ Shows its host over the whole browser window, or over a part of the page, and pu
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/expand/expanding-a-card.dark.webp">
-<img src="../images/expand/expanding-a-card.light.webp" alt="Expand: Expanding a card" width="1116">
+<img src="../images/expand/expanding-a-card.light.webp" alt="Expand: Expanding a card" width="900">
 </picture>
 
 ```ts
@@ -34,7 +34,7 @@ Press Expand, then Close or Escape. The button sits inside the card, which cover
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/expand/expanding-a-card.dark.webp">
-<img src="../images/expand/expanding-a-card.light.webp" alt="Expand: Expanding a card" width="1116">
+<img src="../images/expand/expanding-a-card.light.webp" alt="Expand: Expanding a card" width="900">
 </picture>
 
 <details>
@@ -138,7 +138,7 @@ Pick a region, then press Expand. Open the side panel, resize the window, or scr
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/expand/covering-a-region.dark.webp">
-<img src="../images/expand/covering-a-region.light.webp" alt="Expand: Covering a region" width="1116">
+<img src="../images/expand/covering-a-region.light.webp" alt="Expand: Covering a region" width="900">
 </picture>
 
 <details>

@@ -8,7 +8,7 @@ Light/dark switch for the kit. Light is the default regardless of the OS prefere
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/colors/color-scales.dark.webp">
-<img src="../images/colors/color-scales.light.webp" alt="Colors: Color scales" width="1025">
+<img src="../images/colors/color-scales.light.webp" alt="Colors: Color scales" width="900">
 </picture>
 
 ```ts
@@ -75,7 +75,7 @@ Every color of [`SIMA_PALETTE`](../theme/colors.md#sima_palette), the brand's fi
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/colors/palette.dark.webp">
-<img src="../images/colors/palette.light.webp" alt="Colors: Palette" width="934">
+<img src="../images/colors/palette.light.webp" alt="Colors: Palette" width="900">
 </picture>
 
 <details>
@@ -170,7 +170,7 @@ The primary ramp is the accent's. The others are the functional colors the palet
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/colors/color-scales.dark.webp">
-<img src="../images/colors/color-scales.light.webp" alt="Colors: Color scales" width="1025">
+<img src="../images/colors/color-scales.light.webp" alt="Colors: Color scales" width="900">
 </picture>
 
 <details>
@@ -312,7 +312,7 @@ They start at 0 because white sits above the brand's off-white 50 and 100. That 
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/colors/surface-scales.dark.webp">
-<img src="../images/colors/surface-scales.light.webp" alt="Colors: Surface scales" width="1116">
+<img src="../images/colors/surface-scales.light.webp" alt="Colors: Surface scales" width="900">
 </picture>
 
 <details>
@@ -558,7 +558,7 @@ Any one CSS color as red, green and blue from 0 to 1, resolved by [`neatResolveC
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/colors/resolve-a-color.dark.webp">
-<img src="../images/colors/resolve-a-color.light.webp" alt="Colors: Resolve a color" width="1116">
+<img src="../images/colors/resolve-a-color.light.webp" alt="Colors: Resolve a color" width="900">
 </picture>
 
 <details>

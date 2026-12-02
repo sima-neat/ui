@@ -129,7 +129,7 @@ A bubble on each side of what it points at, by `side`. Where a side has no room,
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/bubble/sides.dark.webp">
-<img src="../images/bubble/sides.light.webp" alt="Bubble: Sides" width="320">
+<img src="../images/bubble/sides.light.webp" alt="Bubble: Sides" width="322">
 </picture>
 
 <details>

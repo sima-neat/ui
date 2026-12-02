@@ -12,7 +12,7 @@ An icon from the kit's set, named for what it means.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/icons/gallery.dark.webp">
-<img src="../images/icons/gallery.light.webp" alt="Icons: Gallery" width="1116">
+<img src="../images/icons/gallery.light.webp" alt="Icons: Gallery" width="900">
 </picture>
 
 ```ts
@@ -27,7 +27,7 @@ Every name `neat-icon` accepts, in the order of [`NEAT_ICON_NAMES`](../theme/ico
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/icons/gallery.dark.webp">
-<img src="../images/icons/gallery.light.webp" alt="Icons: Gallery" width="1116">
+<img src="../images/icons/gallery.light.webp" alt="Icons: Gallery" width="900">
 </picture>
 
 <details>

@@ -14,7 +14,7 @@ A hand-placed diagram in the kit's look:
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
-<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="884">
+<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="876">
 </picture>
 
 ```ts
@@ -37,7 +37,7 @@ The top bar's Fit calls [`NeatDiagramView.fit`](../components/diagram.md#neatdia
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/messaging-pipeline.dark.webp">
-<img src="../images/diagram/messaging-pipeline.light.webp" alt="Diagram: Messaging pipeline" width="745">
+<img src="../images/diagram/messaging-pipeline.light.webp" alt="Diagram: Messaging pipeline" width="741">
 </picture>
 
 <details>
@@ -340,7 +340,7 @@ A column of steps, with a muted input beside it and a ghost for the step that is
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/compile-flow.dark.webp">
-<img src="../images/diagram/compile-flow.light.webp" alt="Diagram: Compile flow" width="743">
+<img src="../images/diagram/compile-flow.light.webp" alt="Diagram: Compile flow" width="739">
 </picture>
 
 <details>
@@ -541,7 +541,7 @@ Levels go two deep: Stages opens its stages, and Dark5 opens its layers. [`NeatD
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/model-graph.dark.webp">
-<img src="../images/diagram/model-graph.light.webp" alt="Diagram: Model graph" width="811">
+<img src="../images/diagram/model-graph.light.webp" alt="Diagram: Model graph" width="807">
 </picture>
 
 <details>
@@ -868,7 +868,7 @@ An edge's tooltip shows in every mode.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/highlight.dark.webp">
-<img src="../images/diagram/highlight.light.webp" alt="Diagram: Highlight" width="755">
+<img src="../images/diagram/highlight.light.webp" alt="Diagram: Highlight" width="751">
 </picture>
 
 <details>
@@ -1081,7 +1081,7 @@ The card clips the drawing to its rounded corners.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
-<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="884">
+<img src="../images/diagram/filling-its-card.light.webp" alt="Diagram: Filling its card" width="876">
 </picture>
 
 <details>
@@ -1356,7 +1356,7 @@ Here both edges leave the Source on its right, as its `outSide` says, except the
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/edge-sides.dark.webp">
-<img src="../images/diagram/edge-sides.light.webp" alt="Diagram: Edge sides" width="872">
+<img src="../images/diagram/edge-sides.light.webp" alt="Diagram: Edge sides" width="864">
 </picture>
 
 <details>

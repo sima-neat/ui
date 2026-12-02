@@ -92,7 +92,7 @@ The work is simulated, and runs on its own, as an upload does. So leaving the pa
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/toast/progress.dark.webp">
-<img src="../images/toast/progress.light.webp" alt="Toast: Progress" width="927">
+<img src="../images/toast/progress.light.webp" alt="Toast: Progress" width="362">
 </picture>
 
 <details>
