@@ -625,17 +625,19 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
       imports: [NeatDiagramView],
       template: `
         <neat-diagram
-          [diagram]="diagram"
+          [diagram]="diagram()"
           label="Modalix pipeline"
           [fitControl]="fitControl()"
           [expandControl]="expandControl()"
           [(expanded)]="expanded"
+          [(level)]="level"
           [region]="region()"
         />
       `,
     })
     class ButtonsHost {
-      readonly diagram = PAIR;
+      readonly diagram = signal<NeatDiagramSet>(PAIR);
+      readonly level = signal<string[]>([]);
       readonly fitControl = signal<NeatDiagramFitControl>('none');
       readonly expandControl = signal(false);
       readonly expanded = signal(false);
@@ -737,6 +739,25 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
       }
       // Expand shows by the kit's Expand button's own rule, not the diagram's.
       expect(rulesFor('.expand').join('\n')).not.toMatch(/opacity/);
+    });
+
+    it('auto: a new level fits by itself again, and Fit goes', async () => {
+      const view = await renderButtons('auto');
+      const [camera, decode] = PAIR.overview.nodes;
+      // Decode opens a level drawn as the overview is, so it fits as the overview does.
+      view.fixture.componentInstance.diagram.set({
+        overview: { ...PAIR.overview, nodes: [camera, { ...decode, opens: 'inside' }] },
+        levels: { inside: PAIR.overview },
+      });
+      await view.stable();
+      await view.pan();
+      expect(view.fit()).not.toBeNull();
+
+      view.fixture.componentInstance.level.set(['inside']);
+      await view.stable();
+
+      expect(view.fit()).toBeNull();
+      view.fitted();
     });
 
     it('a fit from Fit’s button leaves the focus on the box', async () => {

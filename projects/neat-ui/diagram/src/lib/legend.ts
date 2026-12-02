@@ -83,8 +83,8 @@ export class DiagramLegendList {
  * <neat-diagram-legend [items]="legend" />
  * ```
  *
- * The diagram now draws its legend itself, in its bottom-left corner, from its `legend`: the legend
- * is part of the diagram. This component draws the same list, and is kept for one release so apps
+ * The diagram draws its legend itself, in its bottom-left corner, from its `legend`: the legend is
+ * part of the diagram. This component draws the same list, and is kept for one release so apps
  * that use it keep working.
  *
  * @deprecated Give the diagram its legend: `neat-diagram`'s `legend` input.

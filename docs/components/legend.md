@@ -167,7 +167,7 @@ What a diagram's colors and lines stand for, as a list of its own outside the di
 <neat-diagram-legend [items]="legend" />
 ```
 
-The diagram now draws its legend itself, in its bottom-left corner, from its `legend`: the legend is part of the diagram. This component draws the same list, and is kept for one release so apps that use it keep working.
+The diagram draws its legend itself, in its bottom-left corner, from its `legend`: the legend is part of the diagram. This component draws the same list, and is kept for one release so apps that use it keep working.
 
 **Inputs**
 

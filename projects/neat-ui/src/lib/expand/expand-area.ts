@@ -16,7 +16,10 @@ export const SHELL_CONTENT_AREA = new InjectionToken<ExpandArea>('neat-ui: the s
 /** The page's body, provided by `NeatPage`: the region `body`. */
 export const PAGE_BODY_AREA = new InjectionToken<ExpandArea>('neat-ui: the page body');
 
-/** The page's aside, provided by `NeatPage`: the region `aside`. It is there while the aside is open. */
+/**
+ * The page's aside, provided by `NeatPage`: the region `aside`. It is there while the aside is
+ * open.
+ */
 export const PAGE_ASIDE_AREA = new InjectionToken<ExpandArea>('neat-ui: the page aside');
 
 /**

@@ -586,16 +586,16 @@ CONTRIBUTING.md's release steps say.
 - **The Markdown docs** are written by `npm run docs:pages` (`tools/docs-pages.mjs`):
   `docs/README.md`, the index, and `docs/<group>/<topic>.md` for each topic generated from the kit
   (a hand-made one, the theme's tokens, has none). A page is the writing guide's page shape: the
-  lead part's first paragraph, a picture, the import, each example (caption, picture, code folded
+  lead part's first paragraph, a picture, the import (without the deprecated parts, which are no
+  parts to start using and are named only in the API), each example (caption, picture, code folded
   in `<details>`), then each part's API (kind, entry, selector, doc, inputs, models, outputs and the
-  rest, a part's name linked to the page that documents it). It shows an example's picture only when
-  `docs/images` has it, so a new example never waits for a capture, and its animation in the
+  rest, a part's name linked to the page that documents it). It shows an example's picture only
+  when `docs/images` has it, so a new example never waits for a capture, and its animation in the
   picture's place when that is taken too: a `<picture>` whose first sources give the still to a
-  reader who asked for reduced motion (`pictureSources`, which the gallery's cells share). The pages
-  are generated: never
-  edit them, and Prettier leaves them alone (`.prettierignore`); `npm run test:tools` fails when
-  they are stale, and a page of a topic that is gone is removed (only a `.md` file directly in a
-  group's folder, `removablePage`).
+  reader who asked for reduced motion (`pictureSources`, which the gallery's cells share). The
+  pages are generated: never edit them, and Prettier leaves them alone (`.prettierignore`);
+  `npm run test:tools` fails when they are stale, and a page of a topic that is gone is removed
+  (only a `.md` file directly in a group's folder, `removablePage`).
 - **The README's gallery** is written by `npm run docs:gallery` (`tools/readme-gallery.mjs`)
   between its two markers, from `topics.ts` (a group's own topics or each category as a section,
   Charts, Diagram and Video first, `LEAD`, then the rest in rail order) and the `@gallery` examples, each picture light and dark in a `<picture>` and linked to
@@ -1051,12 +1051,13 @@ the whole in the kit's look.
   the model set to it (`levels.ts`). So an app renders the diagram once its data is there: the path
   is checked against the diagram it is given, and a routed path is cut while a placeholder diagram
   is shown. While a level is open the level bar, at the start of the top row over the drawing
-  (below), unscaled and first in the tab order, has a back button (an outlined small `neatButton` with the registry's `previous` icon,
-  named "Overview" or after the level before, by the block that opens it) and the path as
-  `neat-breadcrumbs`, each crumb named by the block that opens its level and the last, where the
-  user is, followed by that block's detail, muted; a fit leaves the top row's height free above the
-  level (and fits again when the path wraps). A pressed control that leaves with what it did (an
-  open button, the last crumb, Fit in `auto`) leaves the focus on the box, and a part the keyboard focuses is panned into view (the box clips with
+  (below), unscaled and first in the tab order, has a back button (an outlined small `neatButton`
+  with the registry's `previous` icon, named "Overview" or after the level before, by the block
+  that opens it) and the path as `neat-breadcrumbs`, each crumb named by the block that opens its
+  level and the last, where the user is, followed by that block's detail, muted; a fit leaves the
+  top row's height free above the level (and fits again when the path wraps). A pressed control
+  that leaves with what it did (an open button, the last crumb, Fit in `auto`) leaves the focus on
+  the box, and a part the keyboard focuses is panned into view (the box clips with
   `overflow: clip` and never scrolls). `neatDrillDownLevel(diagram, blockId)` places the level a
   block opens from a diagram that holds the block's insides, as the demo does: the block as the
   group, what it holds inside as placed, the nodes it exchanges edges with in a column left

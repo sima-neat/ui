@@ -84,8 +84,9 @@ export function forgetWindowInstead(): void {
  * The host follows its region as it moves or resizes: a resized window, an aside that opens, a box
  * that scrolls it, a rail that moves it. In kiosk mode the content area and the body are what
  * shows of them, so `content` is the whole window there. Outside a `neat-shell`, `content` covers
- * the window, and outside a `neat-page`, `body` does, and so does `aside` outside a page's open aside. An element that is the host or inside it
- * covers the window too. Each is said once in dev mode.
+ * the window, and outside a `neat-page`, `body` does, and so does `aside` outside a page's open
+ * aside. An element that is the host or inside it covers the window too. Each is said once in dev
+ * mode.
  *
  * An element the app names must show while the host covers it. It closes the host when it leaves
  * the page or shows nothing: `display: none`, or no width or no height. `visibility: hidden` leaves
@@ -136,7 +137,8 @@ export class NeatExpand {
   readonly expanded = model(false);
   /**
    * What the host covers while expanded: `window` (the default), `content` (the shell's content
-   * area), `body` (the page's body), `aside` (the page's open aside) or an element of the app's. It may change while expanded.
+   * area), `body` (the page's body), `aside` (the page's open aside) or an element of the app's. It
+   * may change while expanded.
    */
   readonly region = input<NeatExpandRegion>('window');
 

@@ -13,13 +13,13 @@ import type { Rect } from './layout';
 /*
  * Pan, zoom and fit for one diagram, as the Autoware demo's System page does them: the view fits
  * the level by itself (on its first size, a resize, a new extent, a new level, a new height of
- * what covers its top or its bottom) until the user pans or zooms; Fit fits again and hands the view
- * back, and so does a new level or the diagram expanding or going back (`fitAnew`). It tells the
- * diagram when the view stops and starts fitting by itself (`onFollow`), for its Fit button.
+ * what covers its top or its bottom) until the user pans or zooms; Fit fits again and hands the
+ * view back, and so does a new level or the diagram expanding or going back (`fitAnew`). It tells
+ * the diagram when the view stops and starts fitting by itself (`onFollow`), for its Fit button.
  * d3-zoom handles the pointer (drag, wheel, pinch, double-click) on the box; the keys are this
  * unit's, and so is the wheel's default: every wheel over the box is the diagram's, also at the
- * zoom's limits, where d3-zoom alone lets the page scroll away under the pointer. The transform is written to the
- * content container's style, never through a signal, and every listener, the box's
+ * zoom's limits, where d3-zoom alone lets the page scroll away under the pointer. The transform is
+ * written to the content container's style, never through a signal, and every listener, the box's
  * ResizeObserver and the animation frames stay here (AGENTS.md: raw browser APIs stay isolated,
  * outside change detection).
  */

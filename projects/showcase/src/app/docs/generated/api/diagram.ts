@@ -1542,7 +1542,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "The diagram now draws its legend itself, in its bottom-left corner, from its "
+              "text": "The diagram draws its legend itself, in its bottom-left corner, from its "
             },
             {
               "kind": "code",
@@ -3813,7 +3813,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " says what the colors and lines stand for, in the bottom-left corner over the drawing. The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit leaves its height free below the level, so it never covers the drawing."
+              "text": " says what the colors and lines stand for, in the bottom-left corner over the drawing. The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit leaves its height free below the level where the box has room for it, so there it covers none of the drawing."
             }
           ]
         },

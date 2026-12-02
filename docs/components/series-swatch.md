@@ -276,7 +276,7 @@ Such a label is a run's chip, a summary row, or a chart's or a diagram's legend.
 
 It is in the primary entry point, not in `charts`, so the diagram's legend shows it without the charts' d3. `@sima/neat-ui/charts` still exports it, for the apps that import it from there.
 
-The time and stacked charts draw their legends' and readouts' swatches with it, and so does `neat-diagram-legend`. It has the look of `neat-swatch`, the square for any color.
+The time and stacked charts draw their legends' and readouts' swatches with it, and so does the diagram's legend. It has the look of `neat-swatch`, the square for any color.
 
 It is `aria-hidden`: the text beside it names the series, and a color alone is not a name.
 

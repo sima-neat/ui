@@ -99,7 +99,8 @@ import { DiagramZoom } from './zoom';
  *
  * `legend` says what the colors and lines stand for, in the bottom-left corner over the drawing.
  * The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit
- * leaves its height free below the level, so it never covers the drawing.
+ * leaves its height free below the level where the box has room for it, so there it covers none
+ * of the drawing.
  *
  * `level` is the path of open levels, which an app can bind to its route. The bar over the drawing
  * goes back and shows the path. A path that leads nowhere, such as a stale route, is cut to the
@@ -366,7 +367,8 @@ export class NeatDiagramView {
               onFollow: (following) => this.zone.run(() => this.following.set(following)),
             }),
         );
-        // A fit leaves the top row's and the legend's heights free, so the level lies under neither.
+        // A fit leaves the top row's and the legend's heights free, so the level lies under
+        // neither where the box has room for both.
         this.zoom.setTopInset(topInset);
         this.zoom.setBottomInset(legend);
         this.zoom.setExtent(extent);

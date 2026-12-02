@@ -6554,15 +6554,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "The time and stacked charts draw their legends' and readouts' swatches with it, and so does "
-            },
-            {
-              "kind": "code",
-              "text": "neat-diagram-legend"
-            },
-            {
-              "kind": "text",
-              "text": ". It has the look of "
+              "text": "The time and stacked charts draw their legends' and readouts' swatches with it, and so does the diagram's legend. It has the look of "
             },
             {
               "kind": "code",

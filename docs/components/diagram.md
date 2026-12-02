@@ -2209,7 +2209,7 @@ With `highlight` set, a part in focus stays as it is with what it is joined to, 
 
 `activated` reports a click on a block or an edge. A block that opens a level is a button that opens it, and the click opens it too.
 
-`legend` says what the colors and lines stand for, in the bottom-left corner over the drawing. The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit leaves its height free below the level, so it never covers the drawing.
+`legend` says what the colors and lines stand for, in the bottom-left corner over the drawing. The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit leaves its height free below the level where the box has room for it, so there it covers none of the drawing.
 
 `level` is the path of open levels, which an app can bind to its route. The bar over the drawing goes back and shows the path. A path that leads nowhere, such as a stale route, is cut to the part that does, and the model is set to it. So render the diagram once its data is there: a routed path is checked against the diagram given, a placeholder too.
 
