@@ -774,6 +774,34 @@ describe('the expanded look', () => {
     }
   });
 
+  it('outweighs an app’s class on the host and lifts its size limits, over the window and a region', () => {
+    // Angular's emulated styles make an app's class on the host a class and an attribute
+    // (`.diagram[_ngcontent-…]`, two selectors), which come later than the kit stylesheet: the
+    // geometry needs more to win, with no `!important`.
+    const rules = [...unlayered.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector, body]) => ({
+      selector: selector.trim(),
+      body,
+    }));
+    const strength = (selector: string) =>
+      (selector.match(/\[[^\]]+\]/g) ?? []).length + (selector.match(/:[\w-]+/g) ?? []).length;
+    expect(rules.length).toBeGreaterThan(0);
+    for (const { selector } of rules) expect(strength(selector), selector).toBeGreaterThan(2);
+
+    // The window's rule matches over a region too, so its resets hold in both.
+    const window = rules.find(({ selector }) => !selector.includes('data-neat-expand-region'));
+    const region = rules.find(({ selector }) => selector.includes('data-neat-expand-region'));
+    expect(strength(region!.selector)).toBeGreaterThan(strength(window!.selector));
+    for (const declaration of [
+      'min-width: 0',
+      'min-height: 0',
+      'max-width: none',
+      'max-height: none',
+      'aspect-ratio: auto',
+    ]) {
+      expect(window!.body).toContain(declaration);
+    }
+  });
+
   it('gives its fill and colors in the base layer, so the host’s own win', () => {
     for (const declaration of ['background-color: var(--background)', 'color: var(--foreground)']) {
       expect(layered).toContain(declaration);
@@ -783,7 +811,7 @@ describe('the expanded look', () => {
 
   it('places a host over its region from the tracker’s geometry, outweighing the window’s', () => {
     const rule =
-      /\[data-neat-expanded\]\[data-neat-expand-region\]:popover-open\s*\{([^}]*)\}/.exec(
+      /\[data-neat-expanded\]\[data-neat-expanded\]\[data-neat-expand-region\]:popover-open\s*\{([^}]*)\}/.exec(
         unlayered,
       )?.[1];
     for (const declaration of [

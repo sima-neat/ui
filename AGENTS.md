@@ -83,7 +83,10 @@ look happens in one place. Every rule here protects that.
     Escape inside it closes it unless a control handled the key first, Tab stays inside it, the
     focus goes in when it opens from outside and goes back when it closes. Its look is
     `lib/expand/expand.css` in the kit stylesheet, only while `:popover-open`: the geometry
-    unlayered and two selectors strong, so it outweighs a host's own sizing (a `:host` rule), and
+    unlayered and three selectors strong (the attribute twice), so it outweighs a host's own sizing
+    (a `:host` rule, or an app's class, which emulated styles make a class and an attribute), with
+    every size limit lifted (minimum, maximum, `aspect-ratio`), over the window and a region, so a
+    host the app capped in its place still fills what it covers, and
     the fill, text color and overflow in the base layer, so a host's own win and a plain element
     still covers the page. It adds no padding: the video tile measures its content box, and a
     padding would shrink it under the tile's layers, which fill the padding box. Without the Popover
@@ -101,7 +104,7 @@ look happens in one place. Every rule here protects that.
     every element around it (an ancestor that resizes moves a region of a fixed size, as the rail
     moves a card), the window's `resize` and one capturing `scroll` listener, coalesced to one
     measurement a frame, write `--neat-expand-top`, `-left`, `-width` and `-height` on the host only
-    when they change, and `expand.css`'s rule for `[data-neat-expand-region]` (three selectors
+    when they change, and `expand.css`'s rule for `[data-neat-expand-region]` (four selectors
     strong, `inset: auto`) places the host from them. Why custom properties and not inline `top` and
     `width`: those are the app's own on its element, and would be lost when the host goes back. The
     host takes the region's corner radius, read once, so it fits a card. Since what is beside a

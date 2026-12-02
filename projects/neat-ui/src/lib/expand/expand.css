@@ -9,18 +9,25 @@
  */
 
 /*
- * Where it is: over the whole window. Unlayered and two selectors strong, so it outweighs the
- * host's own sizing and positioning, from its component's styles (`:host`) or from the app's. No
+ * Where it is: over the whole window. Unlayered and three selectors strong (the attribute twice), so
+ * it outweighs the host's own sizing and positioning, from its component's styles (`:host`) or from
+ * the app's: a class on the host, which Angular's emulated styles make a class and an attribute
+ * (`.diagram[_ngcontent-…]`, two selectors). Every size limit the host may have is lifted (minimum,
+ * maximum, aspect ratio), so a box the app capped in its place (`max-height: 40rem`) still fills
+ * what it covers. This rule matches over a region too, so the limits are lifted there as well. No
  * focus outline: the focus is on the host itself only after a control outside it opened it, and a
  * ring round the whole window would mark nothing.
  */
-[data-neat-expanded]:popover-open {
+[data-neat-expanded][data-neat-expanded]:popover-open {
   position: fixed;
   inset: 0;
   width: auto;
   height: auto;
+  min-width: 0;
+  min-height: 0;
   max-width: none;
   max-height: none;
+  aspect-ratio: auto;
   margin: 0;
   border-radius: 0;
   outline: none;
@@ -32,11 +39,11 @@
  * region's border box, which the region tracker (`region-tracker.ts`) measures and writes on the
  * host as custom properties, in the window's pixels, as the region moves or resizes. Custom
  * properties, not inline `top` or `width`: those are the app's own on its element. `inset: auto`
- * first, so the window's `inset: 0` does not pull the far edges; three selectors strong, so it
- * outweighs the window's rule wherever either sits. The corners are the region's, so the host fits
+ * first, so the window's `inset: 0` does not pull the far edges; four selectors strong, so it
+ * outweighs the window's rule wherever either sits, and an app's class on the host. The corners are the region's, so the host fits
  * a card.
  */
-[data-neat-expanded][data-neat-expand-region]:popover-open {
+[data-neat-expanded][data-neat-expanded][data-neat-expand-region]:popover-open {
   inset: auto;
   top: var(--neat-expand-top);
   left: var(--neat-expand-left);
