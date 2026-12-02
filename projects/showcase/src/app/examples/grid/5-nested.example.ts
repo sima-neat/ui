@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NeatDetails } from '@sima/neat-ui/details';
-import { NeatGrid, type NeatGridLayout } from '@sima/neat-ui/grid';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatGrid, type NeatGridLayout } from '@sima-neat/ui/grid';
 
 /**
  * A grid in another grid's cell, each arranged by its own width. The outer grid puts the board

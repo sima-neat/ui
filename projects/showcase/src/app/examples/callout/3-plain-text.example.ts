@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCallout } from '@sima/neat-ui/callout';
+import { NeatCallout } from '@sima-neat/ui/callout';
 
 /**
  * A longer note with `plainText`: the icon and the heading keep the tone's color and the text is

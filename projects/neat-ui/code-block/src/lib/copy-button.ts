@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NeatButton, NeatIcon, NeatInlineButton } from '@sima/neat-ui';
+import { NeatButton, NeatIcon, NeatInlineButton } from '@sima-neat/ui';
 
 /** How long the button says what happened before it offers to copy again. */
 const SETTLE_MS = 2500;

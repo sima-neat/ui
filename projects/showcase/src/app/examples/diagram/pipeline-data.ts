@@ -6,7 +6,7 @@ import {
   type NeatDiagramNode,
   type NeatDiagramSet,
   neatDrillDownLevel,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { A65, EV74, HW, MLA } from './badges';
 
 /*

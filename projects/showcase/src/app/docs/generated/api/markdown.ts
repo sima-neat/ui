@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "markdown",
-  "import": "@sima/neat-ui/markdown",
+  "import": "@sima-neat/ui/markdown",
   "parts": [
     {
       "name": "NEAT_CLOUD_BOX",

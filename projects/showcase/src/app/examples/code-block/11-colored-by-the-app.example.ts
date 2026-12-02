@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima/neat-ui/code-block';
+import { NeatCodeBlock } from '@sima-neat/ui/code-block';
 
 /** A stretch of code and the kind of text it is, as a highlighter gives them. */
 interface Run {

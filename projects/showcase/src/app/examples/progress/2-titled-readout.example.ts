@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatProgress } from '@sima/neat-ui/progress';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatProgress } from '@sima-neat/ui/progress';
+import { NeatSlider } from '@sima-neat/ui/slider';
 
 /**
  * Two titled readouts. The first follows the slider. Its detail is longer than the line, so it is

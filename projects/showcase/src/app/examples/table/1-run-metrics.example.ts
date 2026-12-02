@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatFigure, NeatNumeric, NeatTable } from '@sima/neat-ui/table';
-import { NeatBadge } from '@sima/neat-ui/badge';
+import { NeatFigure, NeatNumeric, NeatTable } from '@sima-neat/ui/table';
+import { NeatBadge } from '@sima-neat/ui/badge';
 
 /**
  * The metrics of a run.

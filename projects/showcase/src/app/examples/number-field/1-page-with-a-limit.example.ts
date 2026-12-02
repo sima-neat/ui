@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 const PAGE_COUNT = 9;
 

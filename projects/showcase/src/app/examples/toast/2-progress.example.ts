@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatToasts } from '@sima/neat-ui/toast';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatToasts } from '@sima-neat/ui/toast';
 
 /** How a progress toast ends, as the outcome the button names. */
 type Outcome = 'done' | 'fail' | 'unknown' | 'dismiss';

@@ -1,5 +1,5 @@
 import type { Type } from '@angular/core';
-import type { NeatIconName } from '@sima/neat-ui';
+import type { NeatIconName } from '@sima-neat/ui';
 import type { DocsEntry, DocsExample } from './model';
 
 /** What a topic generated from the kit loads: its API modules and its examples module. */

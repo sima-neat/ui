@@ -1,4 +1,4 @@
-import type { NeatScore } from '@sima/neat-ui/charts';
+import type { NeatScore } from '@sima-neat/ui/charts';
 
 /** IPN Hand's 14 classes; the first is the quiet one. */
 export const CLASSES: readonly string[] = [

@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { type NeatBevFrame, NeatBev } from '@sima/neat-ui/bev';
+import { type NeatBevFrame, NeatBev } from '@sima-neat/ui/bev';
 import { CallbackTimer } from '../measure/callback-timer';
 import { calibrateRefresh, FrameRecorder } from '../measure/frame-recorder';
 import { type FrameStats, frameStats, percentile } from '../measure/stats';

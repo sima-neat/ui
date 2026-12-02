@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatChatErrorActions, NeatChatTranscript, type NeatChatMessage } from '@sima/neat-ui/chat';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatChatErrorActions, NeatChatTranscript, type NeatChatMessage } from '@sima-neat/ui/chat';
 
 /** A conversation that holds every state a reply has. */
 const CONVERSATION: NeatChatMessage[] = [

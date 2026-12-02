@@ -8,8 +8,8 @@ export {
   ɵheldColor as heldColor,
   ɵNeatOverlayColors as NeatOverlayColors,
   ɵresolveColor as resolveColor,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 export type {
   ɵColorAllocator as ColorAllocator,
   ɵColorNamespace as ColorNamespace,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';

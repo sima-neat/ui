@@ -6,10 +6,10 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { NeatCode, NeatNote } from '@sima/neat-ui';
-import { NeatCodeBlock, NeatCopyButton } from '@sima/neat-ui/code-block';
-import { NeatCollapsible } from '@sima/neat-ui/collapsible';
-import { NeatTab, NeatTabs } from '@sima/neat-ui/tabs';
+import { NeatCode, NeatNote } from '@sima-neat/ui';
+import { NeatCodeBlock, NeatCopyButton } from '@sima-neat/ui/code-block';
+import { NeatCollapsible } from '@sima-neat/ui/collapsible';
+import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
 import type { DocsExampleFile, DocsToken } from './model';
 import { Runs } from './runs';
 

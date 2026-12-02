@@ -10,8 +10,8 @@ import {
   input,
   NgZone,
 } from '@angular/core';
-import { ɵFrameLoop, type ɵFrameClock } from '@sima/neat-ui';
-import type { NeatSpeech } from '@sima/neat-ui/markdown';
+import { ɵFrameLoop, type ɵFrameClock } from '@sima-neat/ui';
+import type { NeatSpeech } from '@sima-neat/ui/markdown';
 import { CHAT_CLOCK } from './chat-clock';
 import { SizedCanvas } from './voice/sized-canvas';
 

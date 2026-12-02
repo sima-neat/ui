@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NeatDropZone } from '@sima/neat-ui/drop-zone';
+import { NeatDropZone } from '@sima-neat/ui/drop-zone';
 import { campaign, climb, phase, step, withPhases } from './results.testing';
 import { ResultsView } from './results-view';
 

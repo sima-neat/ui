@@ -7,7 +7,7 @@ import {
   NeatPageToolbar,
   NeatPageToolbarDivider,
   NeatViewport,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 const PAGE_NAV: readonly NeatPageNavGroup[] = [
   {

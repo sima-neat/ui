@@ -8,8 +8,8 @@ import {
   NeatViewport,
   provideNeatTitles,
   provideNeatUi,
-} from '@sima/neat-ui';
-import { NeatToastHost } from '@sima/neat-ui/toast';
+} from '@sima-neat/ui';
+import { NeatToastHost } from '@sima-neat/ui/toast';
 import { signal } from '@angular/core';
 import kit from '../../../../neat-ui/package.json' with { type: 'json' };
 import kitPackaging from '../../../../neat-ui/ng-package.json' with { type: 'json' };
@@ -31,7 +31,7 @@ function kitImports(): Map<string, string> {
   const imports = new Map<string, string>();
   for (const snippet of [APP_CONFIG, APP_COMPONENT]) {
     for (const [, names, from] of snippet.matchAll(
-      /import \{([^}]+)\} from '(@sima\/neat-ui[^']*)'/g,
+      /import \{([^}]+)\} from '(@sima-neat\/ui[^']*)'/g,
     )) {
       for (const name of names.split(',').map((each) => each.trim())) imports.set(name, from);
     }
@@ -85,7 +85,7 @@ describe('GettingStartedPage', () => {
 
     expect(note.querySelector('[role="heading"]')?.textContent?.trim()).toBe('For coding agents');
     const text = note.textContent?.replace(/\s+/g, ' ') ?? '';
-    expect(text).toContain('node_modules/@sima/neat-ui/README.md');
+    expect(text).toContain('node_modules/@sima-neat/ui/README.md');
     expect(text).toContain('Using the kit in an app');
     expect(text).toContain('AGENTS.md is for working on the kit itself');
     for (const rule of [
@@ -134,13 +134,13 @@ describe('GettingStartedPage', () => {
   });
 
   it('imports a stylesheet the kit’s package exports', () => {
-    const path = /"@sima\/neat-ui\/([^"]+)"/.exec(STYLES)?.[1];
+    const path = /"@sima-neat\/ui\/([^"]+)"/.exec(STYLES)?.[1];
 
     expect(Object.keys(kit.exports)).toContain(`./${path}`);
   });
 
   it('copies the favicon the package ships, and links the file it copies', () => {
-    const entry = /\{ "glob": "([^"]+)", "input": "node_modules\/@sima\/neat-ui\/([^"]+)" \}/.exec(
+    const entry = /\{ "glob": "([^"]+)", "input": "node_modules\/@sima-neat\/ui\/([^"]+)" \}/.exec(
       ICON_ASSETS,
     );
     const shipped = kitPackaging.assets.find(
@@ -155,10 +155,10 @@ describe('GettingStartedPage', () => {
 
   it('imports the providers, the shell and the toast host from their entries', () => {
     const parts: [string, unknown, string][] = [
-      ['provideNeatUi', provideNeatUi, '@sima/neat-ui'],
-      ['provideNeatTitles', provideNeatTitles, '@sima/neat-ui'],
-      ['NeatShell', NeatShell, '@sima/neat-ui'],
-      ['NeatToastHost', NeatToastHost, '@sima/neat-ui/toast'],
+      ['provideNeatUi', provideNeatUi, '@sima-neat/ui'],
+      ['provideNeatTitles', provideNeatTitles, '@sima-neat/ui'],
+      ['NeatShell', NeatShell, '@sima-neat/ui'],
+      ['NeatToastHost', NeatToastHost, '@sima-neat/ui/toast'],
     ];
     const imports = kitImports();
 

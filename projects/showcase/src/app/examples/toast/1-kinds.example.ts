@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatToasts } from '@sima/neat-ui/toast';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatToasts } from '@sima-neat/ui/toast';
 
 /**
  * One toast of each short kind. They show in the host the showcase renders once, beside its shell

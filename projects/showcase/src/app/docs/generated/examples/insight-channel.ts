@@ -47,18 +47,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/callout#NeatCallout",
-      "@sima/neat-ui/insight#neatInsightChannel",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui/callout#NeatCallout",
+      "@sima-neat/ui/insight#neatInsightChannel",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
         "name": "1-watching-a-channel.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/callout'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatInsightChannel } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/insight'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/callout'"],["text",";\n"],
+          ["keyword","import"],["text"," { neatInsightChannel } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/insight'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-watching-a-channel'"],["text",",\n  imports: [NeatCallout, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-watching-a-channel.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./watching-a-channel.example.css'"],["text",",\n})\n"],
@@ -111,18 +111,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/insight#neatInsightChannel",
-      "@sima/neat-ui/slider#NeatSlider",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui/insight#neatInsightChannel",
+      "@sima-neat/ui/slider#NeatSlider",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
         "name": "2-holding-the-video.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatInsightChannel } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/insight'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/slider'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { neatInsightChannel } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/insight'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-holding-the-video'"],["text",",\n  imports: [NeatSlider, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-holding-the-video.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./watching-a-channel.example.css'"],["text",",\n})\n"],

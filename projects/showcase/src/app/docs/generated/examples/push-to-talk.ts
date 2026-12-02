@@ -30,11 +30,11 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/chat#NEAT_LISTENING_MOTIONS",
-      "@sima/neat-ui/chat#NeatPushToTalk",
-      "@sima/neat-ui/chat#NeatListeningMotion",
-      "@sima/neat-ui/select#NeatSelect",
-      "@sima/neat-ui/select#NeatSelectOption"
+      "@sima-neat/ui/chat#NEAT_LISTENING_MOTIONS",
+      "@sima-neat/ui/chat#NeatPushToTalk",
+      "@sima-neat/ui/chat#NeatListeningMotion",
+      "@sima-neat/ui/select#NeatSelect",
+      "@sima-neat/ui/select#NeatSelectOption"
     ],
     "files": [
       {
@@ -43,8 +43,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NEAT_LISTENING_MOTIONS,\n  NeatPushToTalk,\n  "],
           ["keyword","type"],["text"," NeatListeningMotion,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/select'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
           ["comment","/** What the example says about the last recording, and where it plays from. */"],["text","\n"],
           ["keyword","interface"],["text"," Recording {\n  "],
           ["keyword","readonly"],["text"," words: "],["keyword","string"],["text",";\n  "],

@@ -11,7 +11,7 @@ import type { Type } from '@angular/core';
 export interface DocsEntry {
   /** `primary`, or the secondary entry's folder name (`charts`). */
   readonly entry: string;
-  /** What an app imports it as: `@sima/neat-ui` or `@sima/neat-ui/<entry>`. */
+  /** What an app imports it as: `@sima-neat/ui` or `@sima-neat/ui/<entry>`. */
   readonly import: string;
   /** Sorted by name. */
   readonly parts: readonly DocsPart[];
@@ -246,7 +246,7 @@ export interface DocsExample {
   readonly caption: readonly DocBlock[];
   /**
    * The kit parts the file imports, as `<import path>#<name>`:
-   * `@sima/neat-ui/badge#NeatBadge`.
+   * `@sima-neat/ui/badge#NeatBadge`.
    */
   readonly shows: readonly string[];
   /**

@@ -20,15 +20,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/callout#NeatCallout",
-      "@sima/neat-ui/slider#NeatSlider",
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#bufferSettleMs",
-      "@sima/neat-ui/video#lateNoticeDetails",
-      "@sima/neat-ui/video#NeatGlobalBufferAction",
-      "@sima/neat-ui/video#NeatLateNoticeBlocker",
-      "@sima/neat-ui/video#nextWarningActive"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/callout#NeatCallout",
+      "@sima-neat/ui/slider#NeatSlider",
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#bufferSettleMs",
+      "@sima-neat/ui/video#lateNoticeDetails",
+      "@sima-neat/ui/video#NeatGlobalBufferAction",
+      "@sima-neat/ui/video#NeatLateNoticeBlocker",
+      "@sima-neat/ui/video#nextWarningActive"
     ],
     "files": [
       {
@@ -36,14 +36,14 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  inject,\n  linkedSignal,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/callout'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/slider'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/callout'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  bufferSettleMs,\n  lateNoticeDetails,\n  "],
           ["keyword","type"],["text"," NeatGlobalBufferAction,\n  "],
           ["keyword","type"],["text"," NeatLateNoticeBlocker,\n  nextWarningActive,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["comment","/** Why a notice has no suggestion to offer, in words. */"],["text","\n"],
           ["keyword","const"],["text"," BLOCKED: Record<NeatLateNoticeBlocker, "],["keyword","string"],["text","> = {\n  unsupported: "],
           ["string","'This browser cannot set a buffer.'"],["text",",\n  unmeasured: "],

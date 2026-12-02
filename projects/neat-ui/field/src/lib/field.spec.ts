@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { contrastRatio, NeatButton, type NeatColorScheme } from '@sima/neat-ui';
-import { NeatInput } from '@sima/neat-ui/input';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
-import { NeatSelect } from '@sima/neat-ui/select';
+import { contrastRatio, NeatButton, type NeatColorScheme } from '@sima-neat/ui';
+import { NeatInput } from '@sima-neat/ui/input';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
+import { NeatSelect } from '@sima-neat/ui/select';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { splitVariants, stateColor } from '../../../src/lib/theme/state-colors';
 import { NeatErrorNote } from './error-note';

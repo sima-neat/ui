@@ -8,14 +8,14 @@ and its reason; this page is the way in, and links there for the details.
 
 | Folder              | What it holds                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------ |
-| `projects/neat-ui`  | The kit, published as `@sima/neat-ui`: one primary entry point, one per component    |
+| `projects/neat-ui`  | The kit, published as `@sima-neat/ui`: one primary entry point, one per component    |
 | `projects/showcase` | The kit's docs app: every topic's examples, live, with their code and the API        |
 | `projects/bench`    | The rendering bench, which measures how much diagram a machine draws. Never shipped  |
 | `tools`             | The repo's scripts: docs generation, pictures, checks                                |
 | `docs`              | The [writing guide](docs/writing.md), the [glossary](docs/glossary.md), the pictures |
 
-The kit's primary entry point (`@sima/neat-ui`) holds what the shell and every page need. Every
-other component has its own entry point (`@sima/neat-ui/dialog`, `@sima/neat-ui/charts`, …), so an
+The kit's primary entry point (`@sima-neat/ui`) holds what the shell and every page need. Every
+other component has its own entry point (`@sima-neat/ui/dialog`, `@sima-neat/ui/charts`, …), so an
 app's main bundle carries only what its shell imports. AGENTS.md lists them all under
 [What this repo is](AGENTS.md#what-this-repo-is).
 

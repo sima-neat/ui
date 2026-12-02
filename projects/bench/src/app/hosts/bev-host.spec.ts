@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 import { By } from '@angular/platform-browser';
 import {
   BEV_MEASURE_MS,

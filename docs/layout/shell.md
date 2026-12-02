@@ -18,7 +18,7 @@ The app frame: a rail of pages on the left, a top bar, and the content area for 
 </picture>
 
 ```ts
-import { NeatShell, NeatRailItem, NeatBoardItem, NeatRailDivider, provideNeatTitles, KioskService, KIOSK_POINTER_IDLE_MS } from '@sima/neat-ui';
+import { NeatShell, NeatRailItem, NeatBoardItem, NeatRailDivider, provideNeatTitles, KioskService, KIOSK_POINTER_IDLE_MS } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -38,7 +38,7 @@ Kiosk mode for an expo, from [`KioskService`](../layout/shell.md#kioskservice).
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { KIOSK_POINTER_IDLE_MS, KioskService, NeatButton } from '@sima/neat-ui';
+import { KIOSK_POINTER_IDLE_MS, KioskService, NeatButton } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-kiosk',
@@ -141,9 +141,9 @@ import {
   NeatRailDivider,
   NeatRailItem,
   NeatShell,
-} from '@sima/neat-ui';
-import { LayoutDashboard } from '@sima/neat-ui/lucide';
-import { NeatToasts } from '@sima/neat-ui/toast';
+} from '@sima-neat/ui';
+import { LayoutDashboard } from '@sima-neat/ui/lucide';
+import { NeatToasts } from '@sima-neat/ui/toast';
 
 @Component({
   selector: 'app-rail-items',
@@ -250,9 +250,9 @@ The showcase's own root. [`NeatShell`](../layout/shell.md#neatshell) takes the a
 ```ts
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NeatNavItem, NeatShell } from '@sima/neat-ui';
-import { NeatSearchPalette } from '@sima/neat-ui/search-palette';
-import { NeatToastHost } from '@sima/neat-ui/toast';
+import { NeatNavItem, NeatShell } from '@sima-neat/ui';
+import { NeatSearchPalette } from '@sima-neat/ui/search-palette';
+import { NeatToastHost } from '@sima-neat/ui/toast';
 import { GETTING_STARTED, SEARCH, TUTORIAL } from './app.routes';
 import { groupNavItems } from './docs/docs-routes';
 import { KIT_VERSION } from './docs/generated/kit-version';
@@ -311,7 +311,7 @@ export class App {
 
 ### `NeatShell`
 
-Component from `@sima/neat-ui`, selector `neat-shell`.
+Component from `@sima-neat/ui`, selector `neat-shell`.
 
 The rail is the app's, the top bar is the page's. The rail comes first in the DOM, so the tab order is the visual one: rail, top bar, content.
 
@@ -366,7 +366,7 @@ The trigger, "Show navigation", is the one way to a drawer from the left: a moda
 
 ### `NeatRailItem`
 
-Component from `@sima/neat-ui`, selector `button[neatRailItem], a[neatRailItem]`.
+Component from `@sima-neat/ui`, selector `button[neatRailItem], a[neatRailItem]`.
 
 An app's own item in the shell's rail, in the sidebar's footer below the pages.
 
@@ -378,7 +378,7 @@ An app's own item in the shell's rail, in the sidebar's footer below the pages.
 
 It has the look of every rail item: the page links and the theme item. Mark it `neatRailEnd` to place it in the footer.
 
-The content is the icon: a `neat-icon` with a name of the kit's set, or a glyph from `@sima/neat-ui/lucide` where no name fits. It is drawn at 16 px, whatever its `size`. `label` is the visible text while the rail is expanded. Collapsed, it stays as the item's visually hidden text, so the name is kept, and shows as a tooltip on the right.
+The content is the icon: a `neat-icon` with a name of the kit's set, or a glyph from `@sima-neat/ui/lucide` where no name fits. It is drawn at 16 px, whatever its `size`. `label` is the visible text while the rail is expanded. Collapsed, it stays as the item's visually hidden text, so the name is kept, and shows as a tooltip on the right.
 
 An item with a state, such as a board or a connection, says it with the kit's inputs:
 
@@ -429,7 +429,7 @@ The tooltip is off while the labels show. It is off too on a collapsed page item
 
 ### `NeatBoardItem`
 
-Component from `@sima/neat-ui`, selector `neat-board-item`.
+Component from `@sima-neat/ui`, selector `neat-board-item`.
 
 The shell's rail block for the board an app works with: its name, its address and how the app stands with it.
 
@@ -478,7 +478,7 @@ Why a button: it opens the app's dialog for choosing and checking the board, as 
 
 ### `NeatBoardConnection`
 
-Type from `@sima/neat-ui`.
+Type from `@sima-neat/ui`.
 
 How the app stands with its board, the kit's words for it.
 
@@ -502,7 +502,7 @@ type NeatBoardConnection = | 'loading'
 
 ### `NeatBoardStatus`
 
-Interface from `@sima/neat-ui`.
+Interface from `@sima-neat/ui`.
 
 What the app says about its board beyond the connection: words and the tone of their dot.
 
@@ -518,7 +518,7 @@ What the app says about its board beyond the connection: words and the tone of t
 
 ### `NeatRailDivider`
 
-Directive from `@sima/neat-ui`, selector `hr[neatRailDivider]`.
+Directive from `@sima-neat/ui`, selector `hr[neatRailDivider]`.
 
 A line between groups of the rail's bottom items.
 
@@ -534,7 +534,7 @@ It is decorative (`role="none"`, so it exposes nothing). The items' names say wh
 
 ### `NeatNavItem`
 
-Interface from `@sima/neat-ui`.
+Interface from `@sima-neat/ui`.
 
 One page in the shell's rail.
 
@@ -546,7 +546,7 @@ One page in the shell's rail.
 
 - **`icon`** `NeatIconName | NeatIconGlyph`
 
-  The page's icon, as `neat-icon`'s `name` takes it: a name of the kit's set (`'home'`) first, and a glyph from `@sima/neat-ui/lucide` only where no name fits.
+  The page's icon, as `neat-icon`'s `name` takes it: a name of the kit's set (`'home'`) first, and a glyph from `@sima-neat/ui/lucide` only where no name fits.
 
 - **`path`** `string`
 
@@ -564,7 +564,7 @@ One page in the shell's rail.
 
 ### `NeatNavChild`
 
-Interface from `@sima/neat-ui`.
+Interface from `@sima-neat/ui`.
 
 One sub-page of a page in the shell's rail. It has no icon: sub-pages are rows of text under their page, which carries the icon.
 
@@ -582,7 +582,7 @@ One sub-page of a page in the shell's rail. It has no icon: sub-pages are rows o
 
 ### `provideNeatTitles`
 
-Function from `@sima/neat-ui`.
+Function from `@sima-neat/ui`.
 
 Titles the document `<appName> · <route title>`, so every app's browser tabs read the same way.
 
@@ -598,7 +598,7 @@ provideNeatTitles(appName: string): EnvironmentProviders
 
 ### `KioskService`
 
-Service from `@sima/neat-ui`.
+Service from `@sima-neat/ui`.
 
 Kiosk mode for expos: the shell hides its rail and top bar, and pages can hide their own chrome while the pointer rests (`pointerIdle`). Kiosk keeps the current color scheme and is not persisted; it comes from the button or from a `?kiosk` URL parameter read once at start.
 
@@ -648,7 +648,7 @@ Some components have UI that lives outside the floating chrome but belongs to it
 
 ### `KIOSK_POINTER_IDLE_MS`
 
-Constant from `@sima/neat-ui`.
+Constant from `@sima-neat/ui`.
 
 How long the pointer must rest before [`KioskService.pointerIdle`](../layout/shell.md#kioskservice) turns true.
 

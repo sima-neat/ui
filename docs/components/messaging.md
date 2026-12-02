@@ -20,7 +20,7 @@ The messages moving through a diagram, projected into it:
 </picture>
 
 ```ts
-import { NeatDiagramMessages, NeatDiagramRateCard, NeatDiagramAnimationSettings, NEAT_DIAGRAM_MESSAGE_DEFAULTS, neatParseMessageSettings, neatBatchTimes } from '@sima/neat-ui/diagram';
+import { NeatDiagramMessages, NeatDiagramRateCard, NeatDiagramAnimationSettings, NEAT_DIAGRAM_MESSAGE_DEFAULTS, neatParseMessageSettings, neatBatchTimes } from '@sima-neat/ui/diagram';
 ```
 
 ## Examples
@@ -59,7 +59,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatButton, neatStoredSignal } from '@sima/neat-ui';
+import { NeatButton, neatStoredSignal } from '@sima-neat/ui';
 import {
   NEAT_DIAGRAM_MESSAGE_DEFAULTS,
   neatBatchTimes,
@@ -71,7 +71,7 @@ import {
   NeatDiagramRateCard,
   NeatDiagramView,
   neatParseMessageSettings,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { PIPELINE_MESSAGE_STEPS } from './message-steps';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
@@ -223,7 +223,7 @@ export class LivePipeline {
 `message-steps.ts`
 
 ```ts
-import type { NeatDiagramMessageStep } from '@sima/neat-ui/diagram';
+import type { NeatDiagramMessageStep } from '@sima-neat/ui/diagram';
 
 /**
  * The Detector's steps for the messaging layer: a frame that reaches Resize goes on to YOLOX once
@@ -246,7 +246,7 @@ import {
   type NeatDiagramNode,
   type NeatDiagramSet,
   neatDrillDownLevel,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { A65, EV74, HW, MLA } from './badges';
 
 /*
@@ -413,7 +413,7 @@ export const PIPELINE_LEGEND: readonly NeatDiagramLegendItem[] = [
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima/neat-ui/diagram';
+import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -467,7 +467,7 @@ export const A65: NeatDiagramBadge = { label: 'A65', tone: 'neutral' };
 
 ### `NeatDiagramMessages`
 
-Component from `@sima/neat-ui/diagram`, selector `neat-diagram-messages`.
+Component from `@sima-neat/ui/diagram`, selector `neat-diagram-messages`.
 
 The app feeds it by id: `push(edgeId, bytes)` for each message on an edge, and `stageMs(nodeId, stage, ms)` for the stage times its step dots take.
 
@@ -545,7 +545,7 @@ The frames run only while a dot is on its way. They stop while the page is hidde
 
 ### `NeatDiagramRateCard`
 
-Component from `@sima/neat-ui/diagram`, selector `neat-diagram-rate-card`.
+Component from `@sima-neat/ui/diagram`, selector `neat-diagram-rate-card`.
 
 An edge's live numbers, for a note of the diagram:
 
@@ -595,7 +595,7 @@ The note supplies the card's box, with its border, fill and padding, so the card
 
 ### `NeatDiagramAnimationSettings`
 
-Component from `@sima/neat-ui/diagram`, selector `neat-diagram-animation-settings`.
+Component from `@sima-neat/ui/diagram`, selector `neat-diagram-animation-settings`.
 
 The Animation panel for `neat-diagram-messages`: sliders for the dots, behind an icon button.
 
@@ -628,7 +628,7 @@ An app whose dots start otherwise than the kit's gives its starting settings as 
 
 ### `NeatDiagramMessageSettings`
 
-Interface from `@sima/neat-ui/diagram`.
+Interface from `@sima-neat/ui/diagram`.
 
 How the layer animates its dots: tuning only, the numbers count every message regardless.
 
@@ -650,7 +650,7 @@ How the layer animates its dots: tuning only, the numbers count every message re
 
 ### `NeatDiagramMessageStep`
 
-Interface from `@sima/neat-ui/diagram`.
+Interface from `@sima-neat/ui/diagram`.
 
 An edge drawn inside a block's drill-down, whose dots no message feeds.
 
@@ -672,7 +672,7 @@ Its dots follow the dots that enter the step's `from` side, timed by a measured 
 
 ### `NeatDiagramEdgeRate`
 
-Interface from `@sima/neat-ui/diagram`.
+Interface from `@sima-neat/ui/diagram`.
 
 An edge's messages and bytes per second over the last second, and its messages per second.
 
@@ -688,7 +688,7 @@ An edge's messages and bytes per second over the last second, and its messages p
 
 ### `NEAT_DIAGRAM_MESSAGE_DEFAULTS`
 
-Constant from `@sima/neat-ui/diagram`.
+Constant from `@sima-neat/ui/diagram`.
 
 The demo's settings: its median overview edge takes about 1.2 s at this speed.
 
@@ -698,7 +698,7 @@ const NEAT_DIAGRAM_MESSAGE_DEFAULTS: NeatDiagramMessageSettings
 
 ### `neatParseMessageSettings`
 
-Function from `@sima/neat-ui/diagram`.
+Function from `@sima-neat/ui/diagram`.
 
 `raw` as message settings, for the parse of an app's [`neatStoredSignal`](../components/stored-signal.md#neatstoredsignal).
 
@@ -723,7 +723,7 @@ neatParseMessageSettings(raw: unknown, defaults: NeatDiagramMessageSettings = NE
 
 ### `neatBatchTimes`
 
-Function from `@sima/neat-ui/diagram`.
+Function from `@sima-neat/ui/diagram`.
 
 The start times of a batch's messages, for an app whose transport delivers messages in batches.
 

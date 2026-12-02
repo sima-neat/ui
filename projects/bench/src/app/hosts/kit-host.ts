@@ -3,7 +3,7 @@ import {
   NeatDiagramMessages,
   NeatDiagramNoteTemplate,
   NeatDiagramView,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { domGestures } from '../run/gesture-player';
 import { readTransform, registerBenchHost } from './bench-host';
 import { BenchLoad, feedMessages } from './bench-load';

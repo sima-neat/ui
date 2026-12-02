@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatCallout } from '@sima/neat-ui/callout';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatCallout } from '@sima-neat/ui/callout';
 import { BenchHosts } from './hosts/bench-host';
 import { installBenchGlobals } from './run/bench-globals';
 import { autoParams } from './run/auto-params';

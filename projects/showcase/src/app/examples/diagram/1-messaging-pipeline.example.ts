@@ -3,7 +3,7 @@ import {
   NeatDiagramBlockTemplate,
   NeatDiagramNoteTemplate,
   NeatDiagramView,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 /**

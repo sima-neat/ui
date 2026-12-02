@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { contrastRatio, SIMA_PALETTE } from '@sima/neat-ui';
-import { NeatInput } from '@sima/neat-ui/input';
+import { contrastRatio, SIMA_PALETTE } from '@sima-neat/ui';
+import { NeatInput } from '@sima-neat/ui/input';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 /** WCAG 2.x AA for normal text. */

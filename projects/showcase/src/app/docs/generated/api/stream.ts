@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "stream",
-  "import": "@sima/neat-ui/stream",
+  "import": "@sima-neat/ui/stream",
   "parts": [
     {
       "name": "NeatEventStream",

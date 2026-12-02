@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatDialog } from '@sima/neat-ui/dialog';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatDialog } from '@sima-neat/ui/dialog';
 import { SourceDialog, type SourceKind } from './source-dialog';
 
 /**

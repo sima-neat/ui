@@ -1,5 +1,5 @@
 import type { Route, Routes } from '@angular/router';
-import type { NeatNavItem } from '@sima/neat-ui';
+import type { NeatNavItem } from '@sima-neat/ui';
 import type { DocsPageNav, DocsTopic } from './docs-context';
 import type { LoadTopic, TopicCategory, TopicConfig, TopicGroup } from './topics';
 

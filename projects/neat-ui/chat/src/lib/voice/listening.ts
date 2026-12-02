@@ -8,7 +8,7 @@ import {
   type Signal,
   signal,
 } from '@angular/core';
-import { ɵreducedMotion, type ɵFrameClock } from '@sima/neat-ui';
+import { ɵreducedMotion, type ɵFrameClock } from '@sima-neat/ui';
 import { CHAT_CLOCK } from '../chat-clock';
 import { BoxWaveEngine } from './box-wave';
 import { RadialEngine } from './radial';

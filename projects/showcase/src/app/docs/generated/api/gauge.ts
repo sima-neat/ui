@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "gauge",
-  "import": "@sima/neat-ui/gauge",
+  "import": "@sima-neat/ui/gauge",
   "parts": [
     {
       "name": "NEAT_GAUGE_FINISHES",

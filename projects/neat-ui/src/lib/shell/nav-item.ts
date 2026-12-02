@@ -24,7 +24,7 @@ export interface NeatNavItem {
   label: string;
   /**
    * The page's icon, as `neat-icon`'s `name` takes it: a name of the kit's set (`'home'`) first,
-   * and a glyph from `@sima/neat-ui/lucide` only where no name fits.
+   * and a glyph from `@sima-neat/ui/lucide` only where no name fits.
    */
   icon: NeatIconName | NeatIconGlyph;
   /** Absolute app path, for example `/media`; the item stays active on routes nested under it. */

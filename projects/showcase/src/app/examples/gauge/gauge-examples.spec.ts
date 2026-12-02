@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NeatGauge } from '@sima/neat-ui/gauge';
+import { NeatGauge } from '@sima-neat/ui/gauge';
 import { ReplySpeed } from './1-reply-speed.example';
 import { WithZones } from './2-with-zones.example';
 import { Measurement } from './3-measurement.example';

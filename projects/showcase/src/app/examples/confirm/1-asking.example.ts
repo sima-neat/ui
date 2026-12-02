@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatConfirm } from '@sima/neat-ui/confirm';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatConfirm } from '@sima-neat/ui/confirm';
 
 /**
  * Two questions, and what `ask` resolved.

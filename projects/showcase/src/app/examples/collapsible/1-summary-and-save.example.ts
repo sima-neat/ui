@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatCollapsible } from '@sima/neat-ui/collapsible';
-import { NeatDetails } from '@sima/neat-ui/details';
-import { NeatInput } from '@sima/neat-ui/input';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatCollapsible } from '@sima-neat/ui/collapsible';
+import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatInput } from '@sima-neat/ui/input';
 
 /**
  * Two sections. Details says what it holds while it is closed. Open Change board and press Save:

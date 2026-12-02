@@ -1,6 +1,6 @@
 import { Component, inject, Injectable, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { contrastRatio, type NeatColorScheme } from '@sima/neat-ui';
+import { contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
 import helmTabs from '../../../src/lib/ui/tabs/src/lib/hlm-tabs.ts?source' with { loader: 'text' };
 import helmContent from '../../../src/lib/ui/tabs/src/lib/hlm-tabs-content.ts?source' with {
   loader: 'text',

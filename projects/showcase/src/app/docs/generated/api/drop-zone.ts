@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "drop-zone",
-  "import": "@sima/neat-ui/drop-zone",
+  "import": "@sima-neat/ui/drop-zone",
   "parts": [
     {
       "name": "NeatDropZone",

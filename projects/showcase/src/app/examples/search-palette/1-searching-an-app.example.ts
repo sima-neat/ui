@@ -3,7 +3,7 @@ import {
   NeatSearchPalette,
   type NeatSearchGroup,
   type NeatSearchItem,
-} from '@sima/neat-ui/search-palette';
+} from '@sima-neat/ui/search-palette';
 
 /** A few pages of these docs, as an app would list its own. */
 const PAGES: readonly NeatSearchItem[] = [

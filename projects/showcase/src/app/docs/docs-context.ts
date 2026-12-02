@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type { NeatPageNavGroup } from '@sima/neat-ui';
+import type { NeatPageNavGroup } from '@sima-neat/ui';
 import type { DocsDeclaredPart, DocsEntry, DocsExample } from './model';
 
 /**

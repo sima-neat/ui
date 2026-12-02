@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatLabelRun, NeatLabelTimeline, NeatTimelineMotion } from '@sima/neat-ui/charts';
+import { NeatLabelRun, NeatLabelTimeline, NeatTimelineMotion } from '@sima-neat/ui/charts';
 import { CLASSES, classAt, durationAt, NO_GESTURE } from './data';
 
 const WINDOW_MS = 30_000;

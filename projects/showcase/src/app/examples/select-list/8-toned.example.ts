@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { type NeatTone } from '@sima/neat-ui';
-import { NeatBadge } from '@sima/neat-ui/badge';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { type NeatTone } from '@sima-neat/ui';
+import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 
 /** A stream: its state's tone tints the row and colors its badge. */
 interface Stream {

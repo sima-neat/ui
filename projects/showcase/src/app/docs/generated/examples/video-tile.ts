@@ -25,9 +25,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#NeatTileState",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#NeatTileState",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -35,8 +35,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTileState, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTileState, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { TestPatternSource } "],["keyword","from"],["text"," "],["string","'./test-pattern-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-test-pattern-tiles'"],["text",",\n  imports: [NeatSwitch, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-test-pattern-tiles.example.html'"],["text",",\n  styleUrl: "],
@@ -62,7 +62,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "test-pattern-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["keyword","const"],["text"," BAR_COLORS = [\n  SIMA_PALETTE.orange,\n  SIMA_PALETTE.purple,\n  SIMA_PALETTE.blue,\n  SIMA_PALETTE.mint,\n  SIMA_PALETTE.green,\n  SIMA_PALETTE.lime,\n];\n"],
           ["comment","/** The size of the box the pattern moves, in video pixels. */"],["text","\n"],
@@ -103,7 +103,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -221,12 +221,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#SIMA_PALETTE",
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#NEAT_OVERLAY_DEFAULTS",
-      "@sima/neat-ui/video#NeatOverlaySettings",
-      "@sima/neat-ui/video#NeatTileFrame",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui#SIMA_PALETTE",
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#NEAT_OVERLAY_DEFAULTS",
+      "@sima-neat/ui/video#NeatOverlaySettings",
+      "@sima-neat/ui/video#NeatTileFrame",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -234,12 +234,12 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NEAT_OVERLAY_DEFAULTS,\n  "],
           ["keyword","type"],["text"," NeatOverlaySettings,\n  "],
           ["keyword","type"],["text"," NeatTileFrame,\n  NeatVideoTile,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { PoseSource } "],["keyword","from"],["text"," "],["string","'./pose-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-poses'"],["text",",\n  imports: [NeatSwitch, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-poses.example.html'"],["text",",\n  styleUrl: "],
@@ -273,8 +273,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "pose-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, FRAMES_PER_SECOND, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["comment","/** MediaPipe's hand landmarks in snake case, wrist first, then the thumb and the four fingers. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HAND_LANDMARKS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
@@ -340,7 +340,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -413,8 +413,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -422,8 +422,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { TestPatternSource } "],["keyword","from"],["text"," "],["string","'./test-pattern-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-notice'"],["text",",\n  imports: [NeatSwitch, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-notice.example.html'"],["text",",\n  styleUrl: "],
@@ -449,7 +449,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "test-pattern-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["keyword","const"],["text"," BAR_COLORS = [\n  SIMA_PALETTE.orange,\n  SIMA_PALETTE.purple,\n  SIMA_PALETTE.blue,\n  SIMA_PALETTE.mint,\n  SIMA_PALETTE.green,\n  SIMA_PALETTE.lime,\n];\n"],
           ["comment","/** The size of the box the pattern moves, in video pixels. */"],["text","\n"],
@@ -490,7 +490,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -590,12 +590,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatNote",
-      "@sima/neat-ui#NeatSwatch",
-      "@sima/neat-ui/card#NeatCard",
-      "@sima/neat-ui/table#NeatTable",
-      "@sima/neat-ui/video#NeatTileFrame",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui#NeatNote",
+      "@sima-neat/ui#NeatSwatch",
+      "@sima-neat/ui/card#NeatCard",
+      "@sima-neat/ui/table#NeatTable",
+      "@sima-neat/ui/video#NeatTileFrame",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -603,10 +603,10 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNote, NeatSwatch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTable } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/table'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTileFrame, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatNote, NeatSwatch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTable } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/table'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTileFrame, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { TrackSource } "],["keyword","from"],["text"," "],["string","'./track-source'"],["text",";\n\n"],
           ["comment","/** A row of the list: a track on screen. */"],["text","\n"],
           ["keyword","interface"],["text"," Track {\n  "],
@@ -643,7 +643,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "track-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["comment","/** The vehicles on the road, each in its lane, pixels per frame, and size. */"],["text","\n"],
           ["keyword","const"],["text"," VEHICLES = [\n  { label: "],
@@ -684,7 +684,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -774,8 +774,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -783,8 +783,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { TestPatternSource } "],["keyword","from"],["text"," "],["string","'./test-pattern-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-expanding-a-tile'"],["text",",\n  imports: [NeatButton, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-expanding-a-tile.example.html'"],["text",",\n  styleUrl: "],
@@ -807,7 +807,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "test-pattern-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["keyword","const"],["text"," BAR_COLORS = [\n  SIMA_PALETTE.orange,\n  SIMA_PALETTE.purple,\n  SIMA_PALETTE.blue,\n  SIMA_PALETTE.mint,\n  SIMA_PALETTE.green,\n  SIMA_PALETTE.lime,\n];\n"],
           ["comment","/** The size of the box the pattern moves, in video pixels. */"],["text","\n"],
@@ -848,7 +848,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -971,8 +971,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -980,8 +980,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { RotatedBoxSource } "],["keyword","from"],["text"," "],["string","'./rotated-box-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-rotated-boxes'"],["text",",\n  imports: [NeatSwitch, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-rotated-boxes.example.html'"],["text",",\n  styleUrl: "],
@@ -1005,7 +1005,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "rotated-box-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["comment","/** The turning box: its center, its size and how far it turns each frame, in radians. */"],["text","\n"],
           ["keyword","const"],["text"," CENTER = [WIDTH / 2, HEIGHT / 2] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n"],
@@ -1042,7 +1042,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -1165,11 +1165,11 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#SIMA_PALETTE",
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#NEAT_OVERLAY_DEFAULTS",
-      "@sima/neat-ui/video#NeatOverlaySettings",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui#SIMA_PALETTE",
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#NEAT_OVERLAY_DEFAULTS",
+      "@sima-neat/ui/video#NeatOverlaySettings",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -1177,11 +1177,11 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NEAT_OVERLAY_DEFAULTS,\n  "],
           ["keyword","type"],["text"," NeatOverlaySettings,\n  NeatVideoTile,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { JpegFrameSource } "],["keyword","from"],["text"," "],["string","'./jpeg-frame-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-encoded-frames'"],["text",",\n  imports: [NeatSwitch, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./7-encoded-frames.example.html'"],["text",",\n  styleUrl: "],
@@ -1210,7 +1210,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatEncodedFrame,\n  NeatEncodedFrames,\n  NeatMetadataMessage,\n  NeatTileSource,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { FRAMES_PER_SECOND, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n"],
           ["keyword","import"],["text"," { BOX, paintTestPattern } "],["keyword","from"],["text"," "],["string","'./test-pattern-source'"],["text",";\n\n"],
           ["comment","/** RTP's video clock runs at 90 kHz, so a frame at 30 a second is 3,000 ticks. */"],["text","\n"],
@@ -1280,7 +1280,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "canvas-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMetadataMessage, NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n\n"],
@@ -1323,7 +1323,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "test-pattern-source.ts",
         "code": [
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["keyword","const"],["text"," BAR_COLORS = [\n  SIMA_PALETTE.orange,\n  SIMA_PALETTE.purple,\n  SIMA_PALETTE.blue,\n  SIMA_PALETTE.mint,\n  SIMA_PALETTE.green,\n  SIMA_PALETTE.lime,\n];\n"],
           ["comment","/** The size of the box the pattern moves, in video pixels. */"],["text","\n"],

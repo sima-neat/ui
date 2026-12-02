@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatStale } from '@sima/neat-ui';
+import { NeatButton, NeatStale } from '@sima-neat/ui';
 
 /** A readout from before a connection dropped. Press Stale to switch it between stale and fresh. */
 @Component({

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { type NeatTileFrameListener, NeatVideoTile } from '@sima/neat-ui/video';
+import { type NeatTileFrameListener, NeatVideoTile } from '@sima-neat/ui/video';
 import { TrackColors } from './4-track-colors.example';
 import { roadTracks } from './track-source';
 

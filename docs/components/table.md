@@ -23,7 +23,7 @@ A data table's look, on a native `table` whose rows and cells the app writes.
 </picture>
 
 ```ts
-import { NeatTable, NeatNumeric, NeatFigure } from '@sima/neat-ui/table';
+import { NeatTable, NeatNumeric, NeatFigure } from '@sima-neat/ui/table';
 ```
 
 ## Examples
@@ -46,8 +46,8 @@ The Mean column is end-aligned (`neatNumeric`). The Max column is not, since eac
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatFigure, NeatNumeric, NeatTable } from '@sima/neat-ui/table';
-import { NeatBadge } from '@sima/neat-ui/badge';
+import { NeatFigure, NeatNumeric, NeatTable } from '@sima-neat/ui/table';
+import { NeatBadge } from '@sima-neat/ui/badge';
 
 @Component({
   selector: 'app-run-metrics',
@@ -111,7 +111,7 @@ export class RunMetrics {
 
 ### `NeatTable`
 
-Directive from `@sima/neat-ui/table`, selector `table[neatTable]`.
+Directive from `@sima-neat/ui/table`, selector `table[neatTable]`.
 
 The table is Spartan's: full width, a rule under every row, a row filling under the pointer, and its headings medium-weight.
 
@@ -119,13 +119,13 @@ It sets the look only. The columns and what a cell holds are the app's. So is ho
 
 ### `NeatNumeric`
 
-Directive from `@sima/neat-ui/table`, selector `td[neatNumeric], th[neatNumeric]`.
+Directive from `@sima-neat/ui/table`, selector `td[neatNumeric], th[neatNumeric]`.
 
 A figure's cell or heading as `neatFigure`, end-aligned as well. Put it on a column's heading as well as on its cells so that the heading sits over the figures. It marks the cell as a figure itself, so the cell needs no `neatFigure` beside it.
 
 ### `NeatFigure`
 
-Directive from `@sima/neat-ui/table`, selector `td[neatFigure], th[neatFigure]`.
+Directive from `@sima-neat/ui/table`, selector `td[neatFigure], th[neatFigure]`.
 
 A figure's cell or heading in a `neatTable`, on one line with tabular digits, not end-aligned.
 

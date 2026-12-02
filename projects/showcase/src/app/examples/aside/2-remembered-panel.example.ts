@@ -6,7 +6,7 @@ import {
   NeatAsideToggle,
   NeatPage,
   neatStoredSignal,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 /**
  * A panel whose state is remembered.

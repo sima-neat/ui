@@ -9,7 +9,7 @@ import { NEAT_ICONS, NeatIconGlyph, NeatIconName } from './icon-registry';
  * <neat-icon name="info" />
  * ```
  *
- * Where no name of the set fits, give it a glyph from `@sima/neat-ui/lucide` instead:
+ * Where no name of the set fits, give it a glyph from `@sima-neat/ui/lucide` instead:
  * `<neat-icon [name]="Rocket" />`, with `Rocket` imported from that entry point.
  *
  * An icon is decorative by default, hidden from assistive technology. Give it a `label` when it
@@ -38,7 +38,7 @@ import { NEAT_ICONS, NeatIconGlyph, NeatIconName } from './icon-registry';
 export class NeatIcon {
   /**
    * Which glyph to draw: a name of the kit's set (`NEAT_ICON_NAMES` lists them all) first, and
-   * only where none fits a glyph imported from `@sima/neat-ui/lucide`.
+   * only where none fits a glyph imported from `@sima-neat/ui/lucide`.
    */
   readonly name = input.required<NeatIconName | NeatIconGlyph>();
   /** Edge length in pixels. */

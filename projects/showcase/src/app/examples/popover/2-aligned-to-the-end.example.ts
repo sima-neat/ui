@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima/neat-ui';
-import { NeatInput } from '@sima/neat-ui/input';
-import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima/neat-ui/popover';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
+import { NeatInput } from '@sima-neat/ui/input';
+import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-neat/ui/popover';
 
 /**
  * A number field in a panel with `align="end"`, for a trigger at the right edge of a toolbar. The

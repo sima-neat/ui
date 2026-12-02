@@ -22,7 +22,7 @@ Several metrics over time as rows of colored cells, such as the load of each cor
 </picture>
 
 ```ts
-import { NeatHeatmap } from '@sima/neat-ui/charts';
+import { NeatHeatmap } from '@sima-neat/ui/charts';
 ```
 
 ## Examples
@@ -43,7 +43,7 @@ The load of sixteen cores over eight minutes. The busiest cores' figures at the 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatHeatmap } from '@sima/neat-ui/charts';
+import { NeatHeatmap } from '@sima-neat/ui/charts';
 import { CORES, percent, TIMES } from './data';
 
 @Component({
@@ -77,7 +77,7 @@ export class CoreLoad {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatHeatmapRow } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatHeatmapRow } from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -158,8 +158,8 @@ The card shows both. Its button points the heatmap at the saturated core's newes
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { type NeatHeatmapCell, type NeatHeatmapPick, NeatHeatmap } from '@sima/neat-ui/charts';
+import { NeatButton } from '@sima-neat/ui';
+import { type NeatHeatmapCell, type NeatHeatmapPick, NeatHeatmap } from '@sima-neat/ui/charts';
 import { CORES, percent, TIMES } from './data';
 
 /** A moment as the card says it: the time of day, in UTC like the demo's data. */
@@ -233,7 +233,7 @@ export class HeatmapFromTheApp {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatHeatmapRow } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatHeatmapRow } from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -345,7 +345,7 @@ export const CORES: readonly NeatHeatmapRow[] = Array.from({ length: 16 }, (_, i
 
 ### `NeatHeatmap`
 
-Component from `@sima/neat-ui/charts`, selector `neat-heatmap`.
+Component from `@sima-neat/ui/charts`, selector `neat-heatmap`.
 
 A row's samples are split into at most 48 columns of time, each cell the mean of its samples. `times` (ms, oldest first) place them, so a pause in the polling stays an empty stretch. A history shorter than the columns gets one column per sampling interval.
 
@@ -405,7 +405,7 @@ As on the time chart, each key press, and only a key press, is repeated in a pol
 
 ### `NeatHeatmapRow`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 One row of a heatmap: its samples become the cells, and `end` is the figure beside them.
 
@@ -431,7 +431,7 @@ One row of a heatmap: its samples become the cells, and `end` is the figure besi
 
 ### `NeatHeatmapCell`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 A heatmap cell as `hovered` names it: its row's `key`, and the time of the newest sample its column shows (ms, as `times` has it).
 
@@ -443,7 +443,7 @@ A heatmap cell as `hovered` names it: its row's `key`, and the time of the newes
 
 ### `NeatHeatmapPick`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 A heatmap cell a click (or Enter) chose: its row, its time when `times` give one, and its mean.
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCode } from '@sima/neat-ui';
-import { NeatCopyButton } from '@sima/neat-ui/code-block';
+import { NeatCode } from '@sima-neat/ui';
+import { NeatCopyButton } from '@sima-neat/ui/code-block';
 
 /**
  * The Copy button on its own, beside a URL in running text. Its name is "Copy stream URL".

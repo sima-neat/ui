@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
+import { NeatButton } from '@sima-neat/ui';
 import {
   type NeatHeatmapCell,
   type NeatHeatmapRow,
@@ -8,7 +8,7 @@ import {
   NeatLabelTimeline,
   NeatStackedChart,
   NeatTimeChart,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 import { CLUSTERS, CORES, CPU, percent, TIMES } from './data';
 
 /** The board's state over the eight minutes, as a classifier of its own would report it. */

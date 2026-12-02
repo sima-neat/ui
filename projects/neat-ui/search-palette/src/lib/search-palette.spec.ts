@@ -2,7 +2,7 @@ import { APP_BASE_HREF } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { NeatViewport } from '@sima/neat-ui';
+import { NeatViewport } from '@sima-neat/ui';
 import helmOverlay from '../../../src/lib/ui/dialog/src/lib/hlm-dialog-overlay.ts?source' with {
   loader: 'text',
 };

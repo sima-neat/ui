@@ -1,6 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { provideNeatTitles, provideNeatUi } from '@sima/neat-ui';
+import { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';
 import { routes } from './app.routes';
 import { DOCS_TOPIC_OF } from './docs/docs-context';
 import { partTopicPath } from './docs/docs-routes';

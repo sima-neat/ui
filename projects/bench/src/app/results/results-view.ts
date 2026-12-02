@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatNote } from '@sima/neat-ui';
-import { NeatCallout } from '@sima/neat-ui/callout';
-import { NeatDropZone } from '@sima/neat-ui/drop-zone';
+import { NeatNote } from '@sima-neat/ui';
+import { NeatCallout } from '@sima-neat/ui/callout';
+import { NeatDropZone } from '@sima-neat/ui/drop-zone';
 import { analyzeCampaign, type CampaignAnalysis } from './analysis';
 import { CampaignView } from './campaign-view';
 import { type CampaignResult, parseCampaign } from './result-file';

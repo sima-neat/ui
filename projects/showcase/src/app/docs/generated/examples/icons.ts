@@ -39,15 +39,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NEAT_ICON_NAMES",
-      "@sima/neat-ui#NeatIcon"
+      "@sima-neat/ui#NEAT_ICON_NAMES",
+      "@sima-neat/ui#NeatIcon"
     ],
     "files": [
       {
         "name": "1-gallery.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_ICON_NAMES, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NEAT_ICON_NAMES, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-gallery'"],["text",",\n  imports: [NeatIcon],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-gallery.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./gallery.example.css'"],["text",",\n})\n"],
@@ -93,14 +93,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatIcon"
+      "@sima-neat/ui#NeatIcon"
     ],
     "files": [
       {
         "name": "2-sizes-and-labels.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-sizes-and-labels'"],["text",",\n  imports: [NeatIcon],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-sizes-and-labels.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./sizes-and-labels.example.css'"],["text",",\n})\n"],
@@ -136,7 +136,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "code",
-            "text": "@sima/neat-ui/lucide"
+            "text": "@sima-neat/ui/lucide"
           },
           {
             "kind": "text",
@@ -163,18 +163,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatIcon",
-      "@sima/neat-ui/lucide#Anchor",
-      "@sima/neat-ui/lucide#Bell",
-      "@sima/neat-ui/lucide#Rocket"
+      "@sima-neat/ui#NeatIcon",
+      "@sima-neat/ui/lucide#Anchor",
+      "@sima-neat/ui/lucide#Bell",
+      "@sima-neat/ui/lucide#Rocket"
     ],
     "files": [
       {
         "name": "3-any-lucide-glyph.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { Anchor, Bell, Rocket } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/lucide'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { Anchor, Bell, Rocket } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/lucide'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-any-lucide-glyph'"],["text",",\n  imports: [NeatIcon],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-any-lucide-glyph.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./any-lucide-glyph.example.css'"],["text",",\n})\n"],

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NeatVideoTile } from '@sima/neat-ui/video';
+import { NeatVideoTile } from '@sima-neat/ui/video';
 import { DrawingRegions } from './1-drawing-regions.example';
 import { TestPatternSource } from './test-pattern-source';
 

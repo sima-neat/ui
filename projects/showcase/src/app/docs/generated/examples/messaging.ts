@@ -127,18 +127,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#neatStoredSignal",
-      "@sima/neat-ui/diagram#NEAT_DIAGRAM_MESSAGE_DEFAULTS",
-      "@sima/neat-ui/diagram#neatBatchTimes",
-      "@sima/neat-ui/diagram#NeatDiagramAnimationSettings",
-      "@sima/neat-ui/diagram#NeatDiagramBlockTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramMessageSettings",
-      "@sima/neat-ui/diagram#NeatDiagramMessages",
-      "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramRateCard",
-      "@sima/neat-ui/diagram#NeatDiagramView",
-      "@sima/neat-ui/diagram#neatParseMessageSettings"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#neatStoredSignal",
+      "@sima-neat/ui/diagram#NEAT_DIAGRAM_MESSAGE_DEFAULTS",
+      "@sima-neat/ui/diagram#neatBatchTimes",
+      "@sima-neat/ui/diagram#NeatDiagramAnimationSettings",
+      "@sima-neat/ui/diagram#NeatDiagramBlockTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramMessageSettings",
+      "@sima-neat/ui/diagram#NeatDiagramMessages",
+      "@sima-neat/ui/diagram#NeatDiagramNoteTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramRateCard",
+      "@sima-neat/ui/diagram#NeatDiagramView",
+      "@sima-neat/ui/diagram#neatParseMessageSettings"
     ],
     "files": [
       {
@@ -146,10 +146,10 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  inject,\n  signal,\n  viewChild,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, neatStoredSignal } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, neatStoredSignal } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NEAT_DIAGRAM_MESSAGE_DEFAULTS,\n  neatBatchTimes,\n  NeatDiagramAnimationSettings,\n  NeatDiagramBlockTemplate,\n  "],
           ["keyword","type"],["text"," NeatDiagramMessageSettings,\n  NeatDiagramMessages,\n  NeatDiagramNoteTemplate,\n  NeatDiagramRateCard,\n  NeatDiagramView,\n  neatParseMessageSettings,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE_MESSAGE_STEPS } "],["keyword","from"],["text"," "],["string","'./message-steps'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE, PIPELINE_LEGEND } "],["keyword","from"],["text"," "],["string","'./pipeline-data'"],["text",";\n\n"],
           ["comment","/**\n * The pipeline's feed: a camera frame every 33 ms (30 Hz) and a result for every third (10 Hz),\n * delivered as a transport would, in a batch of three frames every 99 ms.\n */"],
@@ -219,7 +219,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "message-steps.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramMessageStep } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramMessageStep } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/**\n * The Detector's steps for the messaging layer: a frame that reaches Resize goes on to YOLOX once\n * Resize's stage time has passed, and on to NMS after YOLOX's.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," PIPELINE_MESSAGE_STEPS: Readonly<Record<"],["keyword","string"],["text",", NeatDiagramMessageStep>> = {\n  "],
@@ -237,7 +237,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatDiagramLegendItem,\n  "],
           ["keyword","type"],["text"," NeatDiagramNode,\n  "],
           ["keyword","type"],["text"," NeatDiagramSet,\n  neatDrillDownLevel,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { A65, EV74, HW, MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * The reference sheet's messaging pipeline (a design drawing kept outside the repo):\n * host, cable, board, placed after the sheet with room for the kit's type and edge labels. The\n * diagram fits each level to its box, so where a level starts does not matter.\n */"],
           ["text","\n\n"],
@@ -322,7 +322,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],

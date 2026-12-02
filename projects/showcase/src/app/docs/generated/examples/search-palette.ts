@@ -45,9 +45,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/search-palette#NeatSearchPalette",
-      "@sima/neat-ui/search-palette#NeatSearchGroup",
-      "@sima/neat-ui/search-palette#NeatSearchItem"
+      "@sima-neat/ui/search-palette#NeatSearchPalette",
+      "@sima-neat/ui/search-palette#NeatSearchGroup",
+      "@sima-neat/ui/search-palette#NeatSearchItem"
     ],
     "files": [
       {
@@ -57,7 +57,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  NeatSearchPalette,\n  "],
           ["keyword","type"],["text"," NeatSearchGroup,\n  "],
           ["keyword","type"],["text"," NeatSearchItem,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/search-palette'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/search-palette'"],["text",";\n\n"],
           ["comment","/** A few pages of these docs, as an app would list its own. */"],["text","\n"],
           ["keyword","const"],["text"," PAGES: "],["keyword","readonly"],["text"," NeatSearchItem[] = [\n  {\n    id: "],
           ["string","'search'"],["text",",\n    label: "],

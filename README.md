@@ -498,7 +498,7 @@ The kit ships as a tarball that each app keeps in its repository. In your Angula
    ```ts
    import { ApplicationConfig } from '@angular/core';
    import { provideRouter } from '@angular/router';
-   import { provideNeatTitles, provideNeatUi } from '@sima/neat-ui';
+   import { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';
    import { routes } from './app.routes';
 
    export const appConfig: ApplicationConfig = {
@@ -509,7 +509,7 @@ The kit ships as a tarball that each app keeps in its repository. In your Angula
 3. Add the kit's stylesheet before your own, in `angular.json`:
 
    ```json
-   "styles": ["@sima/neat-ui/styles/neat-ui.css", "src/styles.css"]
+   "styles": ["@sima-neat/ui/styles/neat-ui.css", "src/styles.css"]
    ```
 
 4. Give the browser tab the kit's icon, the SiMa.ai mark: copy it in `angular.json`'s assets,
@@ -517,7 +517,7 @@ The kit ships as a tarball that each app keeps in its repository. In your Angula
    ```json
    "assets": [
      { "glob": "**/*", "input": "public" },
-     { "glob": "favicon.svg", "input": "node_modules/@sima/neat-ui/assets" }
+     { "glob": "favicon.svg", "input": "node_modules/@sima-neat/ui/assets" }
    ]
    ```
 
@@ -532,8 +532,8 @@ The kit ships as a tarball that each app keeps in its repository. In your Angula
    ```ts
    import { Component } from '@angular/core';
    import { RouterOutlet } from '@angular/router';
-   import { NeatNavItem, NeatShell } from '@sima/neat-ui';
-   import { NeatToastHost } from '@sima/neat-ui/toast';
+   import { NeatNavItem, NeatShell } from '@sima-neat/ui';
+   import { NeatToastHost } from '@sima-neat/ui/toast';
 
    @Component({
      selector: 'app-root',
@@ -564,7 +564,7 @@ Your app needs no Tailwind: the stylesheet holds every style the kit uses.
   both themes.
 - **Follow the rules for an app.** They ship with the package, in
   [projects/neat-ui/README.md](projects/neat-ui/README.md). Point your coding agent at
-  `node_modules/@sima/neat-ui/README.md`.
+  `node_modules/@sima-neat/ui/README.md`.
 - **Use the kit's words.** [docs/glossary.md](docs/glossary.md) names each thing the kit draws.
 - **Work on the kit.** Start with [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents read
   [AGENTS.md](AGENTS.md), the complete guide.

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { neatSecondsAgo } from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { neatSecondsAgo } from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /** Ages in seconds: one ahead of now, then both sides of each switch of unit. */
 const AGES = [-5, 0, 9, 10, 59, 60, 3599, 3600, 86_399, 86_400, 259_200];

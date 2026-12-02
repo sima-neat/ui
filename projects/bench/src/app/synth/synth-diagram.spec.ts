@@ -1,4 +1,4 @@
-import type { NeatDiagramEdge, NeatDiagramNode } from '@sima/neat-ui/diagram';
+import type { NeatDiagramEdge, NeatDiagramNode } from '@sima-neat/ui/diagram';
 import { fingerprint } from './fingerprint.testing';
 import {
   D1,

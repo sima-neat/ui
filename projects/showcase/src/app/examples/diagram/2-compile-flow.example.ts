@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramNoteTemplate, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramNoteTemplate, NeatDiagramView } from '@sima-neat/ui/diagram';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
 /**

@@ -21,18 +21,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatChartCard",
-      "@sima/neat-ui/charts#NeatSparkline",
-      "@sima/neat-ui/charts#NeatTimeChart",
-      "@sima/neat-ui/badge#NeatBadge"
+      "@sima-neat/ui/charts#NeatChartCard",
+      "@sima-neat/ui/charts#NeatSparkline",
+      "@sima-neat/ui/charts#NeatTimeChart",
+      "@sima-neat/ui/badge#NeatBadge"
     ],
     "files": [
       {
         "name": "1-selectable-cards.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard, NeatSparkline, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/badge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard, NeatSparkline, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n"],
           ["keyword","import"],["text"," { celsius, CPU, CPU_THRESHOLDS, percent, TEMPERATURE, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-selectable-cards'"],["text",",\n  imports: [NeatChartCard, NeatSparkline, NeatBadge, NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-selectable-cards.example.html'"],["text",",\n  styleUrl: "],
@@ -56,7 +56,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries, NeatThreshold } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries, NeatThreshold } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -118,18 +118,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#NeatElapsed",
-      "@sima/neat-ui/charts#NeatChartCard",
-      "@sima/neat-ui/charts#NeatChartCardValue"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#NeatElapsed",
+      "@sima-neat/ui/charts#NeatChartCard",
+      "@sima-neat/ui/charts#NeatChartCardValue"
     ],
     "files": [
       {
         "name": "2-time-figures.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatElapsed } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard, NeatChartCardValue } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatElapsed } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard, NeatChartCardValue } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-time-figures'"],["text",",\n  imports: [NeatButton, NeatChartCard, NeatChartCardValue, NeatElapsed],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-time-figures.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./time-figures.example.css'"],["text",",\n})\n"],

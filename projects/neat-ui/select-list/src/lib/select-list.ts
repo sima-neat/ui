@@ -18,7 +18,7 @@ import {
   TemplateRef,
   viewChild,
 } from '@angular/core';
-import { NeatIcon, type NeatTone, NeatTooltip } from '@sima/neat-ui';
+import { NeatIcon, type NeatTone, NeatTooltip } from '@sima-neat/ui';
 
 /*
  * Class strings stay literals: Tailwind finds the classes the kit stylesheet needs by reading

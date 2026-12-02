@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   ɵcreateColorAllocator as createColorAllocator,
   ɵNeatOverlayColors as NeatOverlayColors,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import { dashOf, LabelColors, LINE_WIDTH } from './colors';
 

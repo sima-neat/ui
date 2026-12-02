@@ -31,16 +31,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/card#NeatCard"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/card#NeatCard"
     ],
     "files": [
       {
         "name": "1-titled-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-titled-card'"],["text",",\n  imports: [NeatButton, NeatCard],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-titled-card.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./card.example.css'"],["text",",\n})\n"],
@@ -78,14 +78,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/card#NeatCard"
+      "@sima-neat/ui/card#NeatCard"
     ],
     "files": [
       {
         "name": "2-content-only.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-content-only-card'"],["text",",\n  imports: [NeatCard],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-content-only.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./card.example.css'"],["text",",\n})\n"],
@@ -133,14 +133,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/card#NeatCard"
+      "@sima-neat/ui/card#NeatCard"
     ],
     "files": [
       {
         "name": "3-filling-the-row.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-filling-the-row'"],["text",",\n  imports: [NeatCard],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-filling-the-row.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./filling-the-row.example.css'"],["text",",\n})\n"],
@@ -178,16 +178,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/card#NeatCard"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/card#NeatCard"
     ],
     "files": [
       {
         "name": "4-actions-only.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-actions-only-card'"],["text",",\n  imports: [NeatButton, NeatCard],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-actions-only.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./card.example.css'"],["text",",\n})\n"],
@@ -241,14 +241,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/card#NeatCard"
+      "@sima-neat/ui/card#NeatCard"
     ],
     "files": [
       {
         "name": "5-title-as-a-button.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-title-button-card'"],["text",",\n  imports: [NeatCard],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-title-as-a-button.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./card.example.css'"],["text",",\n})\n"],

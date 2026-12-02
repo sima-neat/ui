@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "confirm",
-  "import": "@sima/neat-ui/confirm",
+  "import": "@sima-neat/ui/confirm",
   "parts": [
     {
       "name": "NeatConfirm",

@@ -7,13 +7,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { SIMA_PALETTE } from '@sima/neat-ui';
-import { NeatSwitch } from '@sima/neat-ui/switch';
+import { SIMA_PALETTE } from '@sima-neat/ui';
+import { NeatSwitch } from '@sima-neat/ui/switch';
 import {
   NEAT_OVERLAY_DEFAULTS,
   type NeatOverlaySettings,
   NeatVideoTile,
-} from '@sima/neat-ui/video';
+} from '@sima-neat/ui/video';
 import { JpegFrameSource } from './jpeg-frame-source';
 
 /**

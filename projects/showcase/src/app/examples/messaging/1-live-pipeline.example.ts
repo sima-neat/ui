@@ -7,7 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatButton, neatStoredSignal } from '@sima/neat-ui';
+import { NeatButton, neatStoredSignal } from '@sima-neat/ui';
 import {
   NEAT_DIAGRAM_MESSAGE_DEFAULTS,
   neatBatchTimes,
@@ -19,7 +19,7 @@ import {
   NeatDiagramRateCard,
   NeatDiagramView,
   neatParseMessageSettings,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { PIPELINE_MESSAGE_STEPS } from './message-steps';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 

@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "collapsible",
-  "import": "@sima/neat-ui/collapsible",
+  "import": "@sima-neat/ui/collapsible",
   "parts": [
     {
       "name": "NeatCollapsible",

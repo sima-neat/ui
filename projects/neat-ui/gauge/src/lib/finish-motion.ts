@@ -4,7 +4,7 @@
  * knows no Angular; it writes only attributes and the reading's and label's inline `transform` and
  * `opacity`. Internal.
  */
-import { NEAT_EASINGS, ɵFrameLoop, type ɵFrameClock } from '@sima/neat-ui';
+import { NEAT_EASINGS, ɵFrameLoop, type ɵFrameClock } from '@sima-neat/ui';
 import { arcPath } from './arc';
 import {
   finishFrame,

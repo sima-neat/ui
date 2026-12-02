@@ -18,7 +18,7 @@ A live value within a range, drawn as a ¾ arc: tokens per second, a frame rate,
 </picture>
 
 ```ts
-import { NeatGauge, NEAT_GAUGE_FINISHES } from '@sima/neat-ui/gauge';
+import { NeatGauge, NEAT_GAUGE_FINISHES } from '@sima-neat/ui/gauge';
 ```
 
 ## Examples
@@ -41,8 +41,8 @@ A reply's speed in tokens per second, a new reading each second, in a chart card
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NeatGauge } from '@sima/neat-ui/gauge';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NeatGauge } from '@sima-neat/ui/gauge';
 import { REPLY_SPEEDS } from './data';
 
 @Component({
@@ -124,7 +124,7 @@ Three temperatures from 0 to 110 °C, with a warning zone from 85 °C and a dang
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatGauge } from '@sima/neat-ui/gauge';
+import { NeatGauge } from '@sima-neat/ui/gauge';
 import { SENSORS, TEMPERATURE_ZONES } from './data';
 
 @Component({
@@ -213,10 +213,10 @@ Pick a closing motion, then press Measure again to see it.
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NEAT_GAUGE_FINISHES, NeatGauge, type NeatGaugeFinish } from '@sima/neat-ui/gauge';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NEAT_GAUGE_FINISHES, NeatGauge, type NeatGaugeFinish } from '@sima-neat/ui/gauge';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 import { MEASURED_AVERAGE, MEASURED_SPEEDS, READING_MS } from './measurement-data';
 
 const NAMES: Record<NeatGaugeFinish, string> = {
@@ -346,7 +346,7 @@ neat-chart-card {
 
 ### `NeatGauge`
 
-Component from `@sima/neat-ui/gauge`, selector `neat-gauge`.
+Component from `@sima-neat/ui/gauge`, selector `neat-gauge`.
 
 The gauge track, thick and round-capped, turns from the bottom left clockwise to the bottom right, and the value arc covers it from the start to the value. The figure and its unit stand inside, and `min` and `max` below the track's ends. With `zones`, the value arc takes the color of the zone it has reached: the threshold lines' colors (`--neat-line-warning`, then `--neat-line-danger`) from where each zone starts, `--neat-line` below. The thresholds are not drawn ahead of the value. The color follows the arc as it eases, turning where its end crosses a threshold, while the words say the new value's zone at once; once the arc has settled, its color and the words name the same zone, also for a value past `max`.
 
@@ -423,7 +423,7 @@ A part of the kit's own: Spartan 1.8 has no gauge (brain's progress is a bar), a
 
 ### `NeatGaugeZones`
 
-Interface from `@sima/neat-ui/gauge`.
+Interface from `@sima-neat/ui/gauge`.
 
 Where a gauge's zones start, each a value from which its zone runs up to `max`: warning to the danger start (or to `max` without one), danger to `max`. The value arc takes the color of the zone it is in.
 
@@ -439,7 +439,7 @@ Where a gauge's zones start, each a value from which its zone runs up to `max`: 
 
 ### `NeatGaugeFinish`
 
-Type from `@sima/neat-ui/gauge`.
+Type from `@sima-neat/ui/gauge`.
 
 How a gauge marks its result once the measurement ends. `settle` drains the arc and shows the label; `thin` also thins the track, enlarges the figure with its unit and shows the figure in the result color; `lap` drains the arc faster and sends one bright sweep around the track into a pop of the figure with its unit; `thin-lap` thins the track while it does that.
 
@@ -449,7 +449,7 @@ type NeatGaugeFinish = 'settle' | 'thin' | 'lap' | 'thin-lap'
 
 ### `NEAT_GAUGE_FINISHES`
 
-Constant from `@sima/neat-ui/gauge`.
+Constant from `@sima-neat/ui/gauge`.
 
 The names of the gauge's closing motions, from the quietest to the liveliest: `settle`, `thin`, `lap` and `thin-lap`. For a control that lets a reader pick one.
 
@@ -459,7 +459,7 @@ const NEAT_GAUGE_FINISHES: readonly NeatGaugeFinish[]
 
 ### `NeatGaugeResultColor`
 
-Type from `@sima/neat-ui/gauge`.
+Type from `@sima-neat/ui/gauge`.
 
 The color of a gauge's result: of the sweep, and of the figure while the result shows. `line` is the value arc's own, `--neat-line`, or with `zones` the color of the zone the result is in; `primary` is `--primary`; a number is that series' color, `--neat-series-1` to `--neat-series-5`.
 

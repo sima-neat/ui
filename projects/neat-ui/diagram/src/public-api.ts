@@ -1,5 +1,5 @@
 /*
- * Public API surface of @sima/neat-ui/diagram: hand-placed diagrams in the kit's look, nodes in
+ * Public API surface of @sima-neat/ui/diagram: hand-placed diagrams in the kit's look, nodes in
  * frames with the edges routed between them and a legend that names their colors and lines, drawn
  * by `neat-diagram` with its own Fit and Expand buttons (the standalone `neat-diagram-legend` is
  * deprecated), and the messages moving

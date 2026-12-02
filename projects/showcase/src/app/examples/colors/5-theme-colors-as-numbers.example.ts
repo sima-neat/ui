@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { type NeatRgb, neatThemeColors } from '@sima/neat-ui';
+import { type NeatRgb, neatThemeColors } from '@sima-neat/ui';
 
 /** The tokens a WebGL or canvas drawing might take, named as the drawing names them. */
 const TOKENS = {

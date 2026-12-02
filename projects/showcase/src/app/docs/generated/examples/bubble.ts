@@ -46,16 +46,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/bubble#NeatBubble"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/bubble#NeatBubble"
     ],
     "files": [
       {
         "name": "1-explaining-a-part.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBubble } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/bubble'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBubble } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bubble'"],["text",";\n\n"],
           ["comment","/** A stage of the pipeline, with what its bubble says. */"],["text","\n"],
           ["keyword","interface"],["text"," Stage {\n  "],
           ["keyword","readonly"],["text"," name: "],["keyword","string"],["text",";\n  "],
@@ -114,17 +114,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/badge#NeatBadge",
-      "@sima/neat-ui/bubble#NeatBubble",
-      "@sima/neat-ui/bubble#NeatBubbleSide"
+      "@sima-neat/ui/badge#NeatBadge",
+      "@sima-neat/ui/bubble#NeatBubble",
+      "@sima-neat/ui/bubble#NeatBubbleSide"
     ],
     "files": [
       {
         "name": "2-sides.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/badge'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBubble, "],["keyword","type"],["text"," NeatBubbleSide } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/bubble'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBubble, "],["keyword","type"],["text"," NeatBubbleSide } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bubble'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-sides'"],["text",",\n  imports: [NeatBubble, NeatBadge],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-sides.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./bubble.example.css'"],["text",",\n})\n"],

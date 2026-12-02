@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ThemeService } from '@sima/neat-ui';
+import { ThemeService } from '@sima-neat/ui';
 import { zoomTransform } from 'd3-zoom';
 import { NeatDiagramView } from '../diagram';
 import type { Rect } from '../layout';

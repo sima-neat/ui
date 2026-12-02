@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatLabelRun, NeatLabelTimeline } from '@sima/neat-ui/charts';
+import { NeatLabelRun, NeatLabelTimeline } from '@sima-neat/ui/charts';
 import { CLASSES, NO_GESTURE } from './data';
 
 const WINDOW_MS = 30_000;

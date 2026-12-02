@@ -1,5 +1,5 @@
 import { afterRenderEffect, DestroyRef, inject, NgZone, type Signal } from '@angular/core';
-import { ɵreducedMotion } from '@sima/neat-ui';
+import { ɵreducedMotion } from '@sima-neat/ui';
 import { SteadyComet } from './steady-comet';
 
 /**

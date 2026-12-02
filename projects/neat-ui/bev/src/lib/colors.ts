@@ -8,8 +8,8 @@ import {
   type ɵNeatOverlayColors as NeatOverlayColors,
   ɵresolveColor as resolveColor,
   ɵstyleFor as styleFor,
-} from '@sima/neat-ui';
-import type { NeatOverlayClassStyle, NeatOverlayLineStyle } from '@sima/neat-ui/video';
+} from '@sima-neat/ui';
+import type { NeatOverlayClassStyle, NeatOverlayLineStyle } from '@sima-neat/ui/video';
 
 /*
  * The color and line of each label, as the video overlays draw it: a style row for the label (or

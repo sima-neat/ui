@@ -5,7 +5,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { NeatIcon, type NeatIconName, type NeatTone } from '@sima/neat-ui';
+import { NeatIcon, type NeatIconName, type NeatTone } from '@sima-neat/ui';
 
 /** Numbers each callout, for the id its heading has. */
 let nextCalloutId = 0;

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, type NeatCodeMark } from '@sima/neat-ui/code-block';
+import { NeatCodeBlock, type NeatCodeMark } from '@sima-neat/ui/code-block';
 import { SESSION } from './session';
 
 /**

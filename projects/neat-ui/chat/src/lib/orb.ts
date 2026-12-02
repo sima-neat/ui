@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NeatElapsed, ɵELAPSED_CLOCK } from '@sima/neat-ui';
+import { NeatElapsed, ɵELAPSED_CLOCK } from '@sima-neat/ui';
 
 /**
  * A waiting reply's orb and clock: an orb that turns once a second (still under reduced motion)

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { neatDuration } from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { neatDuration } from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /** Lengths in seconds, as a run's might be: under a second, under a minute, and past one. */
 const LENGTHS = [0.85, 34.38, 59.99, 60, 307.5];

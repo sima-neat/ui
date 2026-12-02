@@ -16,7 +16,7 @@ A text or number field.
 </picture>
 
 ```ts
-import { NeatInput } from '@sima/neat-ui/input';
+import { NeatInput } from '@sima-neat/ui/input';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ A text field, a small number field and a disabled one, each named by the label a
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatInput } from '@sima/neat-ui/input';
+import { NeatInput } from '@sima-neat/ui/input';
 
 @Component({
   selector: 'app-sizes-and-states',
@@ -109,14 +109,14 @@ A switch, a slider, a segmented control, an input and a select sit in a row. Two
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatDropZone } from '@sima/neat-ui/drop-zone';
-import { NeatInput } from '@sima/neat-ui/input';
-import { NeatProgress } from '@sima/neat-ui/progress';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
-import { NeatSlider } from '@sima/neat-ui/slider';
-import { NeatSwitch } from '@sima/neat-ui/switch';
-import { NeatTab, NeatTabs } from '@sima/neat-ui/tabs';
+import { NeatDropZone } from '@sima-neat/ui/drop-zone';
+import { NeatInput } from '@sima-neat/ui/input';
+import { NeatProgress } from '@sima-neat/ui/progress';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
 
 type Shape = '16:9' | '1:1';
 
@@ -255,7 +255,7 @@ export class ControlsOnACard {
 
 ### `NeatInput`
 
-Directive from `@sima/neat-ui/input`, selector `input[neatInput]`.
+Directive from `@sima-neat/ui/input`, selector `input[neatInput]`.
 
 Every native attribute (type, inputmode, min, max, placeholder, id, disabled) keeps its meaning. The kit only styles the field. Name it with a `<label for>` or an `aria-label`.
 
@@ -281,7 +281,7 @@ An `id` the app sets stays on the element, so a label can point at it.
 
 ### `NeatInputSize`
 
-Type from `@sima/neat-ui/input`.
+Type from `@sima-neat/ui/input`.
 
 `medium` matches the kit's medium button (2.25rem), `small` its small one (2rem).
 

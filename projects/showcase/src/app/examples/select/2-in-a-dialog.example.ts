@@ -5,9 +5,9 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima/neat-ui/dialog';
-import { NeatSelect } from '@sima/neat-ui/select';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-neat/ui/dialog';
+import { NeatSelect } from '@sima-neat/ui/select';
 import { SOURCES } from './sources';
 
 /**

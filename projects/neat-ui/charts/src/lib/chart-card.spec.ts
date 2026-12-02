@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { contrastRatio, NeatElapsed, type NeatColorScheme } from '@sima/neat-ui';
+import { contrastRatio, NeatElapsed, type NeatColorScheme } from '@sima-neat/ui';
 import { MIN_NON_TEXT_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { NeatChartCard, NeatChartCardValue } from './chart-card';

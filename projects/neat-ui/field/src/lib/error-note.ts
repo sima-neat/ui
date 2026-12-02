@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ɵhlm as hlm } from '@sima/neat-ui';
+import { ɵhlm as hlm } from '@sima-neat/ui';
 import { FIELD_HELM_CLASSES } from './field-classes';
 
 /*

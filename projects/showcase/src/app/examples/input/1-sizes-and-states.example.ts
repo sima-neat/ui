@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatInput } from '@sima/neat-ui/input';
+import { NeatInput } from '@sima-neat/ui/input';
 
 /**
  * A text field, a small number field and a disabled one, each named by the label around it. The

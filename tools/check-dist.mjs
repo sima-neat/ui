@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const DIST = fileURLToPath(new URL('../dist/neat-ui', import.meta.url));
 const ALIAS = '@neat-ui/helm';
 /**
- * The kit's secondary entry points (@sima/neat-ui/<name>) and every selector each declares. A
+ * The kit's secondary entry points (@sima-neat/ui/<name>) and every selector each declares. A
  * selector appears in the primary FESM only if that entry's code leaked into it, and listing all of
  * an entry's selectors catches a partial leak too. A new entry point is added here; the test
  * compares this table with the entry folders on disk, so one missing from it fails the test.
@@ -221,7 +221,7 @@ export function findProblems(dist) {
     for (const [name, selectors] of Object.entries(SECONDARY_ENTRIES)) {
       for (const selector of selectors.filter((candidate) => source.includes(candidate))) {
         problems.push(
-          `${primary} contains "${selector}"; that code belongs in @sima/neat-ui/${name} only`,
+          `${primary} contains "${selector}"; that code belongs in @sima-neat/ui/${name} only`,
         );
       }
     }
@@ -229,7 +229,7 @@ export function findProblems(dist) {
   for (const name of Object.keys(SECONDARY_ENTRIES)) {
     if (!existsSync(fesm(name))) {
       problems.push(
-        `${fesm(name)} is missing; the @sima/neat-ui/${name} entry point was not built`,
+        `${fesm(name)} is missing; the @sima-neat/ui/${name} entry point was not built`,
       );
     }
   }
@@ -252,7 +252,7 @@ export function findProblems(dist) {
         );
       }
       if (!CODE_BLOCK_FILES.test(path) && SHIKI_SPECIFIER.test(source)) {
-        problems.push(`${file} names Shiki, which only @sima/neat-ui/code-block loads`);
+        problems.push(`${file} names Shiki, which only @sima-neat/ui/code-block loads`);
       }
       if (path.endsWith('.mjs') && source.includes(GRAMMAR_FINGERPRINT)) {
         problems.push(

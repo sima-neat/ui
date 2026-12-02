@@ -54,14 +54,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/file-browser#NeatFileBrowser"
+      "@sima-neat/ui/file-browser#NeatFileBrowser"
     ],
     "files": [
       {
         "name": "1-picking.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatFileBrowser } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/file-browser'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatFileBrowser } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/file-browser'"],["text",";\n"],
           ["keyword","import"],["text"," { DEMO_TREE } "],["keyword","from"],["text"," "],["string","'./demo-tree'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-picking'"],["text",",\n  imports: [NeatFileBrowser],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-picking.example.html'"],["text",",\n  styleUrls: ["],
@@ -81,7 +81,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "demo-tree.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatFileNode } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/file-browser'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatFileNode } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/file-browser'"],["text",";\n\n"],
           ["keyword","const"],["text"," file = (path: "],["keyword","string"],["text",", extra: Partial<NeatFileNode> = {}): NeatFileNode => ({\n  name: path.split("],
           ["string","'/'"],["text",").pop()!,\n  path,\n  type: "],
           ["string","'file'"],["text",",\n  ...extra,\n});\n"],
@@ -162,16 +162,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/select-list#NeatColumn",
-      "@sima/neat-ui/file-browser#NeatFileBrowser"
+      "@sima-neat/ui/select-list#NeatColumn",
+      "@sima-neat/ui/file-browser#NeatFileBrowser"
     ],
     "files": [
       {
         "name": "2-managing.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/select-list'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatFileBrowser } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/file-browser'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatFileBrowser } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/file-browser'"],["text",";\n"],
           ["keyword","import"],["text"," { DEMO_TREE, demoSize } "],["keyword","from"],["text"," "],["string","'./demo-tree'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-managing'"],["text",",\n  imports: [NeatColumn, NeatFileBrowser],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-managing.example.html'"],["text",",\n  styleUrls: ["],
@@ -197,7 +197,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "demo-tree.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatFileNode } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/file-browser'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatFileNode } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/file-browser'"],["text",";\n\n"],
           ["keyword","const"],["text"," file = (path: "],["keyword","string"],["text",", extra: Partial<NeatFileNode> = {}): NeatFileNode => ({\n  name: path.split("],
           ["string","'/'"],["text",").pop()!,\n  path,\n  type: "],
           ["string","'file'"],["text",",\n  ...extra,\n});\n"],

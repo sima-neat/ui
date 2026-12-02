@@ -6,7 +6,7 @@ describe('NeatCopyButton', () => {
 
   async function render(inline = false) {
     const fixture = TestBed.createComponent(NeatCopyButton);
-    fixture.componentRef.setInput('text', "import { NeatX } from '@sima/neat-ui';");
+    fixture.componentRef.setInput('text', "import { NeatX } from '@sima-neat/ui';");
     fixture.componentRef.setInput('what', 'import line');
     fixture.componentRef.setInput('inline', inline);
     await fixture.whenStable();
@@ -39,7 +39,7 @@ describe('NeatCopyButton', () => {
     button.click();
     await fixture.whenStable();
 
-    expect(writeText).toHaveBeenCalledWith("import { NeatX } from '@sima/neat-ui';");
+    expect(writeText).toHaveBeenCalledWith("import { NeatX } from '@sima-neat/ui';");
     expect(button.textContent?.trim()).toBe('Copied');
     expect(button.querySelector('neat-icon')?.getAttribute('data-icon')).toBe('check');
     expect(status.textContent?.trim()).toBe('Copied to the clipboard.');
@@ -85,7 +85,7 @@ describe('NeatCopyButton', () => {
     button.click();
     await fixture.whenStable();
 
-    expect(writeText).toHaveBeenCalledWith("import { NeatX } from '@sima/neat-ui';");
+    expect(writeText).toHaveBeenCalledWith("import { NeatX } from '@sima-neat/ui';");
     expect(button.textContent?.trim()).toBe('Copied');
   });
 });

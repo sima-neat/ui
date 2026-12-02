@@ -43,17 +43,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatAsideActions",
-      "@sima/neat-ui#NeatAsideHeading",
-      "@sima/neat-ui#NeatAsidePanel",
-      "@sima/neat-ui#NeatAsideTitle",
-      "@sima/neat-ui#NeatAsideToggle",
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#NeatCode",
-      "@sima/neat-ui#NeatNote",
-      "@sima/neat-ui#NeatPage",
-      "@sima/neat-ui#NeatPageToolbar",
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui#NeatAsideActions",
+      "@sima-neat/ui#NeatAsideHeading",
+      "@sima-neat/ui#NeatAsidePanel",
+      "@sima-neat/ui#NeatAsideTitle",
+      "@sima-neat/ui#NeatAsideToggle",
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#NeatCode",
+      "@sima-neat/ui#NeatNote",
+      "@sima-neat/ui#NeatPage",
+      "@sima-neat/ui#NeatPageToolbar",
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
@@ -61,8 +61,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatAsideActions,\n  NeatAsideHeading,\n  NeatAsidePanel,\n  NeatAsideTitle,\n  NeatAsideToggle,\n  NeatButton,\n  NeatCode,\n  NeatNote,\n  NeatPage,\n  NeatPageToolbar,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-source-panel'"],["text",",\n  imports: [\n    NeatAsideActions,\n    NeatAsideHeading,\n    NeatAsidePanel,\n    NeatAsideTitle,\n    NeatAsideToggle,\n    NeatButton,\n    NeatCode,\n    NeatDetails,\n    NeatNote,\n    NeatPage,\n    NeatPageToolbar,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-source-panel.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," SourcePanel {\n  "],
@@ -112,12 +112,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatAsidePanel",
-      "@sima/neat-ui#neatAsideOpen",
-      "@sima/neat-ui#NeatAsideTitle",
-      "@sima/neat-ui#NeatAsideToggle",
-      "@sima/neat-ui#NeatPage",
-      "@sima/neat-ui#neatStoredSignal"
+      "@sima-neat/ui#NeatAsidePanel",
+      "@sima-neat/ui#neatAsideOpen",
+      "@sima-neat/ui#NeatAsideTitle",
+      "@sima-neat/ui#NeatAsideToggle",
+      "@sima-neat/ui#NeatPage",
+      "@sima-neat/ui#neatStoredSignal"
     ],
     "files": [
       {
@@ -125,7 +125,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatAsidePanel,\n  neatAsideOpen,\n  NeatAsideTitle,\n  NeatAsideToggle,\n  NeatPage,\n  neatStoredSignal,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-remembered-panel'"],["text",",\n  imports: [NeatAsidePanel, NeatAsideTitle, NeatAsideToggle, NeatPage],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-remembered-panel.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," RememberedPanel {\n  "],

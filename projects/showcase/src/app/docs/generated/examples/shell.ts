@@ -81,16 +81,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#KIOSK_POINTER_IDLE_MS",
-      "@sima/neat-ui#KioskService",
-      "@sima/neat-ui#NeatButton"
+      "@sima-neat/ui#KIOSK_POINTER_IDLE_MS",
+      "@sima-neat/ui#KioskService",
+      "@sima-neat/ui#NeatButton"
     ],
     "files": [
       {
         "name": "1-kiosk.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { KIOSK_POINTER_IDLE_MS, KioskService, NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { KIOSK_POINTER_IDLE_MS, KioskService, NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-kiosk'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-kiosk.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./kiosk.example.css'"],["text",",\n})\n"],
@@ -250,14 +250,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatBoardItem",
-      "@sima/neat-ui#NeatIcon",
-      "@sima/neat-ui#NeatNavItem",
-      "@sima/neat-ui#NeatRailDivider",
-      "@sima/neat-ui#NeatRailItem",
-      "@sima/neat-ui#NeatShell",
-      "@sima/neat-ui/lucide#LayoutDashboard",
-      "@sima/neat-ui/toast#NeatToasts"
+      "@sima-neat/ui#NeatBoardItem",
+      "@sima-neat/ui#NeatIcon",
+      "@sima-neat/ui#NeatNavItem",
+      "@sima-neat/ui#NeatRailDivider",
+      "@sima-neat/ui#NeatRailItem",
+      "@sima-neat/ui#NeatShell",
+      "@sima-neat/ui/lucide#LayoutDashboard",
+      "@sima-neat/ui/toast#NeatToasts"
     ],
     "files": [
       {
@@ -265,9 +265,9 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, inject } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatBoardItem,\n  NeatIcon,\n  NeatNavItem,\n  NeatRailDivider,\n  NeatRailItem,\n  NeatShell,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { LayoutDashboard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/lucide'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatToasts } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/toast'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { LayoutDashboard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/lucide'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatToasts } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/toast'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-rail-items'"],["text",",\n  imports: [NeatBoardItem, NeatIcon, NeatRailDivider, NeatRailItem, NeatShell],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-rail-items.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," RailItems {\n  "],
@@ -357,10 +357,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatNavItem",
-      "@sima/neat-ui#NeatShell",
-      "@sima/neat-ui/search-palette#NeatSearchPalette",
-      "@sima/neat-ui/toast#NeatToastHost"
+      "@sima-neat/ui#NeatNavItem",
+      "@sima-neat/ui#NeatShell",
+      "@sima-neat/ui/search-palette#NeatSearchPalette",
+      "@sima-neat/ui/toast#NeatToastHost"
     ],
     "files": [
       {
@@ -368,9 +368,9 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { Component, inject } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { RouterOutlet } "],["keyword","from"],["text"," "],["string","'@angular/router'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNavItem, NeatShell } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSearchPalette } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/search-palette'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatToastHost } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/toast'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatNavItem, NeatShell } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSearchPalette } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/search-palette'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatToastHost } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/toast'"],["text",";\n"],
           ["keyword","import"],["text"," { GETTING_STARTED, SEARCH, TUTORIAL } "],["keyword","from"],["text"," "],["string","'./app.routes'"],["text",";\n"],
           ["keyword","import"],["text"," { groupNavItems } "],["keyword","from"],["text"," "],["string","'./docs/docs-routes'"],["text",";\n"],
           ["keyword","import"],["text"," { KIT_VERSION } "],["keyword","from"],["text"," "],["string","'./docs/generated/kit-version'"],["text",";\n"],

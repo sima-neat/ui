@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatFileBrowser } from '@sima/neat-ui/file-browser';
+import { NeatFileBrowser } from '@sima-neat/ui/file-browser';
 import { DEMO_TREE } from './demo-tree';
 
 /**

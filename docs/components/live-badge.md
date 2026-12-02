@@ -18,7 +18,7 @@ A pill that says what a picture is: "Live", with the pulsing live dot, or what s
 </picture>
 
 ```ts
-import { NeatLiveBadge } from '@sima/neat-ui';
+import { NeatLiveBadge } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -49,9 +49,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatLiveBadge } from '@sima/neat-ui';
-import { NeatSwitch } from '@sima/neat-ui/switch';
-import { NeatVideoTile } from '@sima/neat-ui/video';
+import { NeatLiveBadge } from '@sima-neat/ui';
+import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatVideoTile } from '@sima-neat/ui/video';
 import { ColorBarsSource } from './color-bars-source';
 
 @Component({
@@ -97,8 +97,8 @@ export class OnAPicture {
 
 ```ts
 import { signal } from '@angular/core';
-import { SIMA_PALETTE } from '@sima/neat-ui';
-import type { NeatTileSource } from '@sima/neat-ui/video';
+import { SIMA_PALETTE } from '@sima-neat/ui';
+import type { NeatTileSource } from '@sima-neat/ui/video';
 
 const WIDTH = 640;
 const HEIGHT = 360;
@@ -190,7 +190,7 @@ neat-live-badge {
 
 ### `NeatLiveBadge`
 
-Component from `@sima/neat-ui`, selector `neat-live-badge`.
+Component from `@sima-neat/ui`, selector `neat-live-badge`.
 
 `onPicture` puts it on the video scrim, which reads over any frame; without it the pill is muted, for an empty frame. The app says which, since only it knows whether a picture shows yet. The app places it too, usually in the picture's top-left corner (the video tile's `neatTileOverlay` layer). Its shape, text size and weight are the badge's; its colors are its own, since they must read over any video. The text is the badge's meaning; the dots are hidden from assistive technology.
 

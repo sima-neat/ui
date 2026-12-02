@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { DiagramTransform } from '@bench/diagram-seam';
-import { NeatDiagramMessages } from '@sima/neat-ui/diagram';
+import { NeatDiagramMessages } from '@sima-neat/ui/diagram';
 import { reducerGestures } from '../run/gesture-player';
 import { BenchDiagramContext } from './bench-diagram-context';
 import { registerBenchHost } from './bench-host';

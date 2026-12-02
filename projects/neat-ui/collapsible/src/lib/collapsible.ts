@@ -20,7 +20,7 @@ import {
   ɵCOLLAPSIBLE_CLASSES as CLASSES,
   ɵTONE_DOT_COLORS as TONE_DOT_COLORS,
   type NeatTone,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 /*
  * The trigger, chevron, label, summary and content are the primary's collapsible look

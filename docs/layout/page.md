@@ -18,7 +18,7 @@ A page in the shell's content area: it fills the area and owns at most one scrol
 </picture>
 
 ```ts
-import { NeatPage, NeatPageNav, NeatPageToolbar, NeatPageToolbarDivider, NeatViewport } from '@sima/neat-ui';
+import { NeatPage, NeatPageNav, NeatPageToolbar, NeatPageToolbarDivider, NeatViewport } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -57,7 +57,7 @@ import {
   NeatPageToolbar,
   NeatPageToolbarDivider,
   NeatViewport,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 const PAGE_NAV: readonly NeatPageNavGroup[] = [
   {
@@ -151,7 +151,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatPage, NeatPageNav, type NeatPageNavGroup } from '@sima/neat-ui';
+import { NeatPage, NeatPageNav, type NeatPageNavGroup } from '@sima-neat/ui';
 
 const PAGE_NAV: readonly NeatPageNavGroup[] = [
   {
@@ -215,7 +215,7 @@ _This example needs a page of its own: it runs in the showcase._
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatPage } from '@sima/neat-ui';
+import { NeatPage } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-full-bleed',
@@ -286,7 +286,7 @@ _This example needs a page of its own: it runs in the showcase._
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatPage } from '@sima/neat-ui';
+import { NeatPage } from '@sima-neat/ui';
 
 /** The page's sections, each with the id its link names. */
 const SECTIONS = [
@@ -343,7 +343,7 @@ export class LinksToSections {
 
 ### `NeatPage`
 
-Component from `@sima/neat-ui`, selector `neat-page`.
+Component from `@sima-neat/ui`, selector `neat-page`.
 
 With `scroll="body"` (the default) its body is the single scroll container. With `scroll="none"` nothing scrolls, and the content sizes itself to the page, such as a grid that fits the screen.
 
@@ -407,7 +407,7 @@ An in-page link (`href="#setup"`) becomes such a navigation, so it keeps the rou
 
 ### `NeatPageNav`
 
-Component from `@sima/neat-ui`, selector `nav[neatPageNav]`.
+Component from `@sima-neat/ui`, selector `nav[neatPageNav]`.
 
 The page nav: a list of a page's links, beside its body, for the third level of navigation.
 
@@ -446,7 +446,7 @@ On a narrow screen ([`NeatViewport`](../layout/page.md#neatviewport)), it is a c
 
 ### `NeatPageNavGroup`
 
-Interface from `@sima/neat-ui`.
+Interface from `@sima-neat/ui`.
 
 A group of the page nav's links, under a heading when it has a `label`.
 
@@ -460,7 +460,7 @@ A group of the page nav's links, under a heading when it has a `label`.
 
 ### `NeatPageNavLink`
 
-Interface from `@sima/neat-ui`.
+Interface from `@sima-neat/ui`.
 
 One link of the page nav.
 
@@ -478,7 +478,7 @@ One link of the page nav.
 
 ### `NeatPageToolbar`
 
-Structural directive from `@sima/neat-ui`, selector `[neatPageToolbar]`.
+Structural directive from `@sima-neat/ui`, selector `[neatPageToolbar]`.
 
 The page's toolbar, rendered in the shell's top bar while the page exists.
 
@@ -496,7 +496,7 @@ One page toolbar at a time: a second one throws in dev mode.
 
 ### `NeatPageToolbarDivider`
 
-Directive from `@sima/neat-ui`, selector `hr[neatPageToolbarDivider]`.
+Directive from `@sima-neat/ui`, selector `hr[neatPageToolbarDivider]`.
 
 A short vertical line between groups of tools in the page toolbar.
 
@@ -514,7 +514,7 @@ It is decorative (`role="none"`, so it exposes nothing). The page tools are a gr
 
 ### `NeatViewport`
 
-Service from `@sima/neat-ui`.
+Service from `@sima-neat/ui`.
 
 Whether the screen is narrow, a phone's width: below 48rem.
 

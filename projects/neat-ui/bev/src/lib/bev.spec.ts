@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ThemeService } from '@sima/neat-ui';
-import type { NeatOverlayClassStyle } from '@sima/neat-ui/video';
+import { ThemeService } from '@sima-neat/ui';
+import type { NeatOverlayClassStyle } from '@sima-neat/ui/video';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import { NeatBev } from './bev';
 import { BevCanvas, type BevInputs, type BevTheme } from './bev-canvas';

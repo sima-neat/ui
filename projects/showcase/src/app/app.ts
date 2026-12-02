@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NeatNavItem, NeatShell } from '@sima/neat-ui';
-import { NeatSearchPalette } from '@sima/neat-ui/search-palette';
-import { NeatToastHost } from '@sima/neat-ui/toast';
+import { NeatNavItem, NeatShell } from '@sima-neat/ui';
+import { NeatSearchPalette } from '@sima-neat/ui/search-palette';
+import { NeatToastHost } from '@sima-neat/ui/toast';
 import { GETTING_STARTED, SEARCH, TUTORIAL } from './app.routes';
 import { groupNavItems } from './docs/docs-routes';
 import { KIT_VERSION } from './docs/generated/kit-version';

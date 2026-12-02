@@ -16,7 +16,7 @@ Markdown, as a model writes its replies, drawn in the kit's prose: headings, par
 </picture>
 
 ```ts
-import { NeatMarkdown, NEAT_TEXT_MOTIONS, NEAT_CLOUD_BOX, neatSpeakable, NEAT_SPEAKING_MOTIONS } from '@sima/neat-ui/markdown';
+import { NeatMarkdown, NEAT_TEXT_MOTIONS, NEAT_CLOUD_BOX, neatSpeakable, NEAT_SPEAKING_MOTIONS } from '@sima-neat/ui/markdown';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ A model's reply in Markdown: a heading, a list, a table and code, drawn in the k
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMarkdown } from '@sima/neat-ui/markdown';
+import { NeatMarkdown } from '@sima-neat/ui/markdown';
 
 @Component({
   selector: 'app-reply',
@@ -93,7 +93,7 @@ A reply streaming in at 25 pieces a second, as a model writes it: half-written m
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatMarkdown } from '@sima/neat-ui/markdown';
+import { NeatMarkdown } from '@sima-neat/ui/markdown';
 
 /** The reply this example streams, a piece at a time. */
 const REPLY = `Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is
@@ -175,9 +175,9 @@ A reply streaming in each of the kit's text motions: pick one, and the pieces pe
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NEAT_TEXT_MOTIONS, NeatMarkdown, type NeatTextMotion } from '@sima/neat-ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NEAT_TEXT_MOTIONS, NeatMarkdown, type NeatTextMotion } from '@sima-neat/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+import { NeatSlider } from '@sima-neat/ui/slider';
 
 /** The reply this example streams, a piece at a time. */
 const REPLY = `Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is
@@ -329,8 +329,8 @@ import {
   neatSpeakable,
   type NeatSpeakingMotion,
   type NeatSpeech,
-} from '@sima/neat-ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
+} from '@sima-neat/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
 
 /** The reply this example streams, a piece at a time. */
 const REPLY = `Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is
@@ -474,7 +474,7 @@ The word cloud as a band as wide as the reply: `cloudBox` gives a box of a width
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatMarkdown, type NeatCloudBox } from '@sima/neat-ui/markdown';
+import { NeatMarkdown, type NeatCloudBox } from '@sima-neat/ui/markdown';
 
 /** The reply this example streams, a piece at a time. */
 const REPLY = `Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is
@@ -537,7 +537,7 @@ export class ABandUnderTheReply {
 
 ### `NeatMarkdown`
 
-Component from `@sima/neat-ui/markdown`, selector `neat-markdown`.
+Component from `@sima-neat/ui/markdown`, selector `neat-markdown`.
 
 It draws the Markdown with its own templates, never as HTML: raw HTML in the text shows as text, an image as its alt text in brackets, and a link is a link only to an `http:` or `https:` address (opened in a new tab), else its text. So text from a model can be shown as it comes.
 
@@ -587,7 +587,7 @@ The host is prose ([`NeatProse`](../layout/prose.md#neatprose)) and a block; the
 
 ### `NeatTextMotion`
 
-Type from `@sima/neat-ui/markdown`.
+Type from `@sima-neat/ui/markdown`.
 
 How a streaming reply's newest text appears in `neat-markdown` (its `motion`), in prose only: code blocks, tables and inline code grow plainly.
 
@@ -607,7 +607,7 @@ type NeatTextMotion = 'plain' | 'focus' | 'decrypt' | 'reverse-explosion' | 'tok
 
 ### `NEAT_TEXT_MOTIONS`
 
-Constant from `@sima/neat-ui/markdown`.
+Constant from `@sima-neat/ui/markdown`.
 
 Every [`NeatTextMotion`](../components/markdown.md#neattextmotion), in the order a picker lists them.
 
@@ -617,7 +617,7 @@ const NEAT_TEXT_MOTIONS: readonly NeatTextMotion[]
 
 ### `NeatCloudBox`
 
-Interface from `@sima/neat-ui/markdown`.
+Interface from `@sima-neat/ui/markdown`.
 
 Where the word cloud floats, as a box in CSS pixels. Its words orbit inside it, and the box as a whole stays inside the reply, 30 px from its sides.
 
@@ -641,7 +641,7 @@ Where the word cloud floats, as a box in CSS pixels. Its words orbit inside it, 
 
 ### `NEAT_CLOUD_BOX`
 
-Constant from `@sima/neat-ui/markdown`.
+Constant from `@sima-neat/ui/markdown`.
 
 The word cloud's box when an app gives none: a band of 240 by 64 px under the newest piece.
 
@@ -651,7 +651,7 @@ const NEAT_CLOUD_BOX: NeatCloudBox
 
 ### `neatSpeakable`
 
-Function from `@sima/neat-ui/markdown`.
+Function from `@sima-neat/ui/markdown`.
 
 The sentences a reply is read aloud in, from its Markdown text: each one's words without the Markdown and its range in the text, so what an app speaks and what `neat-markdown`'s `speech` lights are the same characters.
 
@@ -671,7 +671,7 @@ neatSpeakable(text: string, options: NeatSpeakableOptions = {}): readonly NeatSp
 
 ### `NeatSpeakableSentence`
 
-Interface from `@sima/neat-ui/markdown`.
+Interface from `@sima-neat/ui/markdown`.
 
 A sentence of a reply as read aloud speaks it.
 
@@ -693,7 +693,7 @@ A sentence of a reply as read aloud speaks it.
 
 ### `NeatSpeakableOptions`
 
-Interface from `@sima/neat-ui/markdown`.
+Interface from `@sima-neat/ui/markdown`.
 
 How [`neatSpeakable`](../components/markdown.md#neatspeakable) reads a text.
 
@@ -709,7 +709,7 @@ How [`neatSpeakable`](../components/markdown.md#neatspeakable) reads a text.
 
 ### `NeatSpeech`
 
-Interface from `@sima/neat-ui/markdown`.
+Interface from `@sima-neat/ui/markdown`.
 
 The sentence of a reply being said now, as read aloud plays it.
 
@@ -731,7 +731,7 @@ The sentence of a reply being said now, as read aloud plays it.
 
 ### `NeatSpeechSamples`
 
-Interface from `@sima/neat-ui/markdown`.
+Interface from `@sima-neat/ui/markdown`.
 
 The audio of a sentence as samples, one channel.
 
@@ -743,7 +743,7 @@ The audio of a sentence as samples, one channel.
 
 ### `NeatSpeakingMotion`
 
-Type from `@sima/neat-ui/markdown`.
+Type from `@sima-neat/ui/markdown`.
 
 How a reply being read aloud shows how far the voice got, on the sentence being said:
 
@@ -759,7 +759,7 @@ type NeatSpeakingMotion = 'sentence' | 'equalizer' | 'waveform'
 
 ### `NEAT_SPEAKING_MOTIONS`
 
-Constant from `@sima/neat-ui/markdown`.
+Constant from `@sima-neat/ui/markdown`.
 
 Every speaking motion, the still form first, for a picker.
 

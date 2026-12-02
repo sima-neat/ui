@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatProse } from '@sima/neat-ui';
+import { NeatProse } from '@sima-neat/ui';
 
 /** A README as a server might send it, converted from Markdown to HTML. */
 const README = `

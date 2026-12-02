@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatIcon } from '@sima/neat-ui';
+import { NeatIcon } from '@sima-neat/ui';
 
 /**
  * An icon at 16, 20 (the default) and 24 px. Without a `label` it is decorative and hidden from

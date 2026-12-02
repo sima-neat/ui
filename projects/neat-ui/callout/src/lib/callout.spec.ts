@@ -10,7 +10,7 @@ import helmAlertTitle from '../../../src/lib/ui/alert/src/lib/hlm-alert-title.ts
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { contrastRatio, NeatIcon, type NeatColorScheme, type NeatTone } from '@sima/neat-ui';
+import { contrastRatio, NeatIcon, type NeatColorScheme, type NeatTone } from '@sima-neat/ui';
 import { MIN_NON_TEXT_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor } from '../../../src/lib/theme/state-colors';

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatField } from '@sima/neat-ui/field';
-import { NeatInput } from '@sima/neat-ui/input';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatField } from '@sima-neat/ui/field';
+import { NeatInput } from '@sima-neat/ui/input';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
 
 const SIZES = ['small', 'medium'] as const;
 

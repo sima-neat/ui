@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NeatIcon } from '@sima/neat-ui';
+import { NeatIcon } from '@sima-neat/ui';
 
 /*
  * The zone is a dashed outline in `--input`, the theme's form-control boundary, which is held to

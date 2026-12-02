@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NEAT_GAUGE_FINISHES, NeatGauge, type NeatGaugeFinish } from '@sima/neat-ui/gauge';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NEAT_GAUGE_FINISHES, NeatGauge, type NeatGaugeFinish } from '@sima-neat/ui/gauge';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 import { MEASURED_AVERAGE, MEASURED_SPEEDS, READING_MS } from './measurement-data';
 
 const NAMES: Record<NeatGaugeFinish, string> = {

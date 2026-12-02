@@ -13,7 +13,7 @@ readonly bars = neatStoredSignal('my-app:bars', true, (stored) =>
 ```
 
 ```ts
-import { neatStoredSignal } from '@sima/neat-ui';
+import { neatStoredSignal } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -29,7 +29,7 @@ A count kept in localStorage: press, then reload the page, and the count stays.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, neatStoredSignal } from '@sima/neat-ui';
+import { NeatButton, neatStoredSignal } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-press-counter',
@@ -70,7 +70,7 @@ export class PressCounter {
 
 ### `neatStoredSignal`
 
-Function from `@sima/neat-ui`.
+Function from `@sima-neat/ui`.
 
 Use it for a panel's choices or a view's options. It needs no injection context.
 

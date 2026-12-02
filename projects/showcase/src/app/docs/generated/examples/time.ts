@@ -39,16 +39,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#neatSecondsAgo",
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui#neatSecondsAgo",
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
         "name": "1-ages.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatSecondsAgo } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { neatSecondsAgo } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n"],
           ["comment","/** Ages in seconds: one ahead of now, then both sides of each switch of unit. */"],["text","\n"],
           ["keyword","const"],["text"," AGES = [-5, 0, 9, 10, 59, 60, 3599, 3600, 86_399, 86_400, 259_200];\n\n@Component({\n  selector: "],
           ["string","'app-ages'"],["text",",\n  imports: [NeatDetails],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -107,16 +107,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#neatDuration",
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui#neatDuration",
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
         "name": "2-durations.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatDuration } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { neatDuration } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n"],
           ["comment","/** Lengths in seconds: both sides of each switch of unit, a fraction, and no value. */"],["text","\n"],
           ["keyword","const"],["text"," LENGTHS = [0, 59.9, 60, 307, 3599, 3600, 7559, 86_399, 86_400, 273_540, -1, "],["keyword","null"],["text","];\n\n@Component({\n  selector: "],
           ["string","'app-durations'"],["text",",\n  imports: [NeatDetails],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -174,16 +174,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#neatDuration",
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui#neatDuration",
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
         "name": "3-tenths-of-a-second.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatDuration } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { neatDuration } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n"],
           ["comment","/** Lengths in seconds, as a run's might be: under a second, under a minute, and past one. */"],["text","\n"],
           ["keyword","const"],["text"," LENGTHS = [0.85, 34.38, 59.99, 60, 307.5];\n\n@Component({\n  selector: "],
           ["string","'app-tenths-of-a-second'"],["text",",\n  imports: [NeatDetails],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],

@@ -21,16 +21,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/code-block#NeatCopyButton",
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui/code-block#NeatCopyButton",
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
         "name": "1-source-facts.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCopyButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/code-block'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCopyButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-source-facts'"],["text",",\n  imports: [NeatDetails, NeatCopyButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-source-facts.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./panel.css'"],["text",", "],["string","'./source-facts.example.css'"],["text","],\n})\n"],
@@ -81,14 +81,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
         "name": "2-aligned-lists.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-aligned-lists'"],["text",",\n  imports: [NeatDetails],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-aligned-lists.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./panel.css'"],["text",", "],["string","'./aligned-lists.example.css'"],["text","],\n})\n"],

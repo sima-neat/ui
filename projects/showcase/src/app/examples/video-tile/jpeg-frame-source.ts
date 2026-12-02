@@ -4,7 +4,7 @@ import type {
   NeatEncodedFrames,
   NeatMetadataMessage,
   NeatTileSource,
-} from '@sima/neat-ui/video';
+} from '@sima-neat/ui/video';
 import { FRAMES_PER_SECOND, HEIGHT, WIDTH } from './canvas-source';
 import { BOX, paintTestPattern } from './test-pattern-source';
 

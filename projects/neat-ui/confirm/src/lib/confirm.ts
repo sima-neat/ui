@@ -13,7 +13,7 @@ import {
   injectBrnDialogContext,
 } from '@spartan-ng/brain/dialog';
 import { filter } from 'rxjs';
-import { NeatButton, ɵhlm as hlm } from '@sima/neat-ui';
+import { NeatButton, ɵhlm as hlm } from '@sima-neat/ui';
 
 /** What `NeatConfirm.ask` asks: the copy of the dialog and the weight of its confirm button. */
 export interface NeatConfirmOptions {

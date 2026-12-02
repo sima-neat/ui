@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatSlider } from '@sima-neat/ui/slider';
 
 /** An opacity slider with its value beside it: drag, and the number follows every step. */
 @Component({

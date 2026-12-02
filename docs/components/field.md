@@ -18,7 +18,7 @@ A form control under its visible name, with an optional hint and error under it:
 </picture>
 
 ```ts
-import { NeatField, NeatErrorNote } from '@sima/neat-ui/field';
+import { NeatField, NeatErrorNote } from '@sima-neat/ui/field';
 ```
 
 ## Examples
@@ -39,8 +39,8 @@ A hint under the first field and an error under the second, whose control is dra
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatField } from '@sima/neat-ui/field';
-import { NeatInput } from '@sima/neat-ui/input';
+import { NeatField } from '@sima-neat/ui/field';
+import { NeatInput } from '@sima-neat/ui/input';
 
 @Component({
   selector: 'app-hint-and-error',
@@ -95,11 +95,11 @@ The small row also has a number field, which has no other size.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatField } from '@sima/neat-ui/field';
-import { NeatInput } from '@sima/neat-ui/input';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatField } from '@sima-neat/ui/field';
+import { NeatInput } from '@sima-neat/ui/input';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
 
 const SIZES = ['small', 'medium'] as const;
 
@@ -212,7 +212,7 @@ A failure from a server, said in place on two lines.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatErrorNote } from '@sima/neat-ui/field';
+import { NeatErrorNote } from '@sima-neat/ui/field';
 
 @Component({
   selector: 'app-error-note',
@@ -238,7 +238,7 @@ export class ErrorNote {
 
 ### `NeatField`
 
-Component from `@sima/neat-ui/field`, selector `neat-field`.
+Component from `@sima-neat/ui/field`, selector `neat-field`.
 
 The control is the content: one `input neatInput`, inside a `label` whose text is `label`. The label names the control, and a click on the name focuses it. The app may swap the control with an `@if` in the content, and the field follows the control it has. `neat-select` shows its own name with `showLabel` instead, drawn the same way.
 
@@ -268,7 +268,7 @@ Align a row of fields and a button of one size at their bottom edge (`align-item
 
 ### `NeatErrorNote`
 
-Component from `@sima/neat-ui/field`, selector `neat-error-note`.
+Component from `@sima-neat/ui/field`, selector `neat-error-note`.
 
 A failure said in place, under the form or the work it belongs to.
 
@@ -286,7 +286,7 @@ A message of several lines, such as a server's diagnostics, keeps its line break
 
 ### `NeatFieldWidth`
 
-Type from `@sima/neat-ui`.
+Type from `@sima-neat/ui`.
 
 How wide a field part is (`neatInput`, `neat-number-field`, `neat-select` and `neat-search` take it as `width`):
 

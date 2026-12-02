@@ -38,16 +38,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramSet",
-      "@sima/neat-ui/diagram#neatDrillDownLevel",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramSet",
+      "@sima-neat/ui/diagram#neatDrillDownLevel",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
         "name": "1-detector-level.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatDiagramSet, neatDrillDownLevel, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatDiagramSet, neatDrillDownLevel, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { OVERVIEW, WITH_STEPS } "],["keyword","from"],["text"," "],["string","'./pipeline-data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-detector-level'"],["text",",\n  imports: [NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-detector-level.example.html'"],["text",",\n  styleUrl: "],
@@ -67,7 +67,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "pipeline-data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagram, NeatDiagramNode } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagram, NeatDiagramNode } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/** The overview's blocks: the Detector's card is too small to hold its steps. */"],["text","\n"],
           ["keyword","const"],["text"," OVERVIEW_NODES: "],["keyword","readonly"],["text"," NeatDiagramNode[] = [\n  { id: "],
           ["string","'camera'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Camera'"],["text",", x: 0, y: 0, w: 170, h: 46, outSide: "],["string","'bottom'"],["text"," },\n  {\n    id: "],

@@ -1,4 +1,4 @@
-import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima/neat-ui/diagram';
+import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-neat/ui/diagram';
 import { MLA } from './badges';
 
 /*

@@ -1,4 +1,4 @@
-import { NEAT_EASINGS, ɵFrameLoop, type ɵFrameClock } from '@sima/neat-ui';
+import { NEAT_EASINGS, ɵFrameLoop, type ɵFrameClock } from '@sima-neat/ui';
 import { HighlightRanges } from './highlights';
 import { readableDomRange, readableNodes, type ReadableNodes } from './readable-dom';
 import type { NeatSpeakingMotion } from './speaking-motions';

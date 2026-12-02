@@ -28,14 +28,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/switch#NeatSwitch"
+      "@sima-neat/ui/switch#NeatSwitch"
     ],
     "files": [
       {
         "name": "1-on-and-off.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-on-and-off'"],["text",",\n  imports: [NeatSwitch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-on-and-off.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./on-and-off.example.css'"],["text",",\n})\n"],

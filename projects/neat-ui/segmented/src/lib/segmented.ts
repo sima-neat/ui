@@ -8,7 +8,7 @@ import {
   model,
   viewChildren,
 } from '@angular/core';
-import { NeatIcon, type NeatIconName } from '@sima/neat-ui';
+import { NeatIcon, type NeatIconName } from '@sima-neat/ui';
 
 /** One choice of a `neat-segmented`: its value, its label and an optional icon before the label. */
 export interface NeatSegmentedOption<T> {

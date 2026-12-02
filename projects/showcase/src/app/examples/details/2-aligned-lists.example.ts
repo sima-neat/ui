@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /**
  * Two lists on one term column: `--neat-details-term-width` is set on their common ancestor. The

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge, NeatBadgeButton } from '@sima/neat-ui/badge';
+import { NeatBadge, NeatBadgeButton } from '@sima-neat/ui/badge';
 import { BADGES, SURFACES } from './badges';
 
 /**

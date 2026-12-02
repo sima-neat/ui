@@ -19,7 +19,7 @@ A speech bubble that points at what it explains: the content inside the element,
 </picture>
 
 ```ts
-import { NeatBubble } from '@sima/neat-ui/bubble';
+import { NeatBubble } from '@sima-neat/ui/bubble';
 ```
 
 ## Examples
@@ -42,8 +42,8 @@ Press a stage, and press it again to hide its note.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatBubble } from '@sima/neat-ui/bubble';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatBubble } from '@sima-neat/ui/bubble';
 
 /** A stage of the pipeline, with what its bubble says. */
 interface Stage {
@@ -139,8 +139,8 @@ A bubble on each side of what it points at, by `side`. Where a side has no room,
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge } from '@sima/neat-ui/badge';
-import { NeatBubble, type NeatBubbleSide } from '@sima/neat-ui/bubble';
+import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatBubble, type NeatBubbleSide } from '@sima-neat/ui/bubble';
 
 @Component({
   selector: 'app-sides',
@@ -196,7 +196,7 @@ export class Sides {
 
 ### `NeatBubble`
 
-Component from `@sima/neat-ui/bubble`, selector `neat-bubble`.
+Component from `@sima-neat/ui/bubble`, selector `neat-bubble`.
 
 For a note on a part of the page: a step of a walk through code, a remark on a figure, a pointer to a control. It shows while it has an anchor: null hides it, so the app decides when, and it may move to another anchor while it shows. It is not a tooltip, which repeats a control's name in the inverted look while the control is hovered or focused, nor a popover, which a trigger opens and which holds controls.
 
@@ -228,7 +228,7 @@ It is drawn in the overlay above the page, not where the element stands, so a ca
 
 ### `NeatBubbleSide`
 
-Type from `@sima/neat-ui/bubble`.
+Type from `@sima-neat/ui/bubble`.
 
 The side of its anchor a bubble prefers: it takes another where this one has no room.
 
@@ -238,7 +238,7 @@ type NeatBubbleSide = TailSide
 
 ### `NeatBubbleAnchor`
 
-Type from `@sima/neat-ui/bubble`.
+Type from `@sima-neat/ui/bubble`.
 
 What a bubble points at: an element, an `ElementRef` (a template reference to a component), or several elements, which it treats as the one box around them all (the lines of a passage).
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatIcon } from '@sima/neat-ui';
-import { NeatBadge } from '@sima/neat-ui/badge';
+import { NeatIcon } from '@sima-neat/ui';
+import { NeatBadge } from '@sima-neat/ui/badge';
 
 /**
  * A `NeatIcon` before the words, at Spartan's badge icon size, `[size]="12"`. The badge lays the

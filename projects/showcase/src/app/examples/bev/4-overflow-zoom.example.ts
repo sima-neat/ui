@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev, type NeatBevBounds } from '@sima/neat-ui/bev';
+import { NeatBev, type NeatBevBounds } from '@sima-neat/ui/bev';
 import { streetFrames } from './scene';
 
 /**

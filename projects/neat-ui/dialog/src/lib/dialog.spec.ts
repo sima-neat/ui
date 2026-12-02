@@ -25,8 +25,8 @@ import helmOverlay from '../../../src/lib/ui/dialog/src/lib/hlm-dialog-overlay.t
 import helmTitle from '../../../src/lib/ui/dialog/src/lib/hlm-dialog-title.ts?source' with {
   loader: 'text',
 };
-import { NeatButton, contrastRatio, type NeatColorScheme } from '@sima/neat-ui';
-import { NeatConfirm } from '@sima/neat-ui/confirm';
+import { NeatButton, contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
+import { NeatConfirm } from '@sima-neat/ui/confirm';
 import { MIN_NON_TEXT_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor } from '../../../src/lib/theme/state-colors';

@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "switch",
-  "import": "@sima/neat-ui/switch",
+  "import": "@sima-neat/ui/switch",
   "parts": [
     {
       "name": "NeatSwitch",

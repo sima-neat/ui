@@ -29,7 +29,7 @@ import {
   NeatViewport,
   ɵhlm as hlm,
   ɵPANEL_SURFACE_CLASSES as PANEL_SURFACE_CLASSES,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 /** One result: what it is called, where it is, and the address it opens. */
 export interface NeatSearchItem {

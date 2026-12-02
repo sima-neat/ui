@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { NeatChatTranscript, NeatMessageBox } from '@sima/neat-ui/chat';
-import { neatSpeakable } from '@sima/neat-ui/markdown';
+import { NeatChatTranscript, NeatMessageBox } from '@sima-neat/ui/chat';
+import { neatSpeakable } from '@sima-neat/ui/markdown';
 import { MOCKUP_REPLY } from '../synth/chat-load';
 import {
   CHAT_WARMUP_MS,

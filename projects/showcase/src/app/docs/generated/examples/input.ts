@@ -45,14 +45,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/input#NeatInput"
+      "@sima-neat/ui/input#NeatInput"
     ],
     "files": [
       {
         "name": "1-sizes-and-states.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/input'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-sizes-and-states'"],["text",",\n  imports: [NeatInput],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-sizes-and-states.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./sizes-and-states.example.css'"],["text",",\n})\n"],
@@ -99,31 +99,31 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/drop-zone#NeatDropZone",
-      "@sima/neat-ui/input#NeatInput",
-      "@sima/neat-ui/progress#NeatProgress",
-      "@sima/neat-ui/segmented#NeatSegmented",
-      "@sima/neat-ui/segmented#NeatSegmentedOption",
-      "@sima/neat-ui/select#NeatSelect",
-      "@sima/neat-ui/select#NeatSelectOption",
-      "@sima/neat-ui/slider#NeatSlider",
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/tabs#NeatTab",
-      "@sima/neat-ui/tabs#NeatTabs"
+      "@sima-neat/ui/drop-zone#NeatDropZone",
+      "@sima-neat/ui/input#NeatInput",
+      "@sima-neat/ui/progress#NeatProgress",
+      "@sima-neat/ui/segmented#NeatSegmented",
+      "@sima-neat/ui/segmented#NeatSegmentedOption",
+      "@sima-neat/ui/select#NeatSelect",
+      "@sima-neat/ui/select#NeatSelectOption",
+      "@sima-neat/ui/slider#NeatSlider",
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/tabs#NeatTab",
+      "@sima-neat/ui/tabs#NeatTabs"
     ],
     "files": [
       {
         "name": "2-controls-on-a-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDropZone } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/drop-zone'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/input'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/progress'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/segmented'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/select'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/slider'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTab, NeatTabs } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/tabs'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatDropZone } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/drop-zone'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/progress'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTab, NeatTabs } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/tabs'"],["text",";\n\n"],
           ["keyword","type"],["text"," Shape = "],["string","'16:9'"],["text"," | "],["string","'1:1'"],["text",";\n\n"],
           ["keyword","const"],["text"," SHAPES: NeatSegmentedOption<Shape>[] = [\n  { value: "],
           ["string","'16:9'"],["text",", label: "],["string","'16:9'"],["text",", icon: "],["string","'aspect-wide'"],["text"," },\n  { value: "],

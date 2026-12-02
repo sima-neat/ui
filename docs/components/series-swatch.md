@@ -16,7 +16,7 @@ A color as a small square, beside a label that stands for something drawn in tha
 </picture>
 
 ```ts
-import { NeatSwatch, NeatSeriesSwatch } from '@sima/neat-ui';
+import { NeatSwatch, NeatSeriesSwatch } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -37,8 +37,8 @@ A chip for each of three compared runs, over the chart that draws them. The chip
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSeriesSwatch } from '@sima/neat-ui';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatSeriesSwatch } from '@sima-neat/ui';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { percent, RUNS, TIMES } from './data';
 
 @Component({
@@ -78,7 +78,7 @@ export class RunChips {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -170,7 +170,7 @@ Here it makes a legend of the classes an app draws in colors of its own. They ar
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSwatch, SIMA_PALETTE } from '@sima/neat-ui';
+import { NeatSwatch, SIMA_PALETTE } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-any-color',
@@ -246,7 +246,7 @@ export class AnyColor {
 
 ### `NeatSwatch`
 
-Component from `@sima/neat-ui`, selector `neat-swatch`.
+Component from `@sima-neat/ui`, selector `neat-swatch`.
 
 Such a label names a class in the video overlays or the bird's-eye view, or an item in an app's own legend. `color` is any CSS color.
 
@@ -262,7 +262,7 @@ It is `aria-hidden`: the text beside it names the thing, and a color alone is no
 
 ### `NeatSeriesSwatch`
 
-Component from `@sima/neat-ui`, selector `neat-series-swatch`.
+Component from `@sima-neat/ui`, selector `neat-series-swatch`.
 
 A series' color as a small square, beside a label outside the chart that stands for the series.
 
@@ -274,7 +274,7 @@ Such a label is a run's chip, a summary row, or a chart's or a diagram's legend.
 
 `index` is the series' place in the chart's `series`, from 0. The swatch takes the color that series is drawn in (`--neat-series-1` to `-8`), so a label and its line match in either theme. A chart folds a ninth series and beyond into "Other" (index 7), so an index past 7 names no color. A chart's lone series is drawn in its tone's color instead, and needs no swatch.
 
-It is in the primary entry point, not in `charts`, so the diagram's legend shows it without the charts' d3. `@sima/neat-ui/charts` still exports it, for the apps that import it from there.
+It is in the primary entry point, not in `charts`, so the diagram's legend shows it without the charts' d3. `@sima-neat/ui/charts` still exports it, for the apps that import it from there.
 
 The time and stacked charts draw their legends' and readouts' swatches with it, and so does the diagram's legend. It has the look of `neat-swatch`, the square for any color.
 

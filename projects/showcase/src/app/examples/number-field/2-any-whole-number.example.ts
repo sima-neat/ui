@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 /** A field without `accept`: type 0 or 4096 and it commits, as any whole number does. */
 @Component({

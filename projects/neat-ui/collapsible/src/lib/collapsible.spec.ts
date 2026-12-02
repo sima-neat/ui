@@ -7,7 +7,7 @@ import {
   ɵTONE_DOT_COLORS as TONE_DOT_COLORS,
   type NeatColorScheme,
   type NeatTone,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor } from '../../../src/lib/theme/state-colors';
 import { NeatCollapsible, type NeatCollapsibleVariant } from './collapsible';

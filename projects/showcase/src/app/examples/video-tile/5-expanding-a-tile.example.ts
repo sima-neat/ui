@@ -7,8 +7,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatVideoTile } from '@sima/neat-ui/video';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatVideoTile } from '@sima-neat/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 /**

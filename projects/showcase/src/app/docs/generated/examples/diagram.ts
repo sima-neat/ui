@@ -118,9 +118,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramBlockTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramBlockTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramNoteTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
@@ -128,7 +128,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatDiagramBlockTemplate,\n  NeatDiagramNoteTemplate,\n  NeatDiagramView,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE, PIPELINE_LEGEND } "],["keyword","from"],["text"," "],["string","'./pipeline-data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-messaging-pipeline'"],["text",",\n  imports: [NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-messaging-pipeline.example.html'"],["text",",\n  styleUrls: ["],
@@ -158,7 +158,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatDiagramLegendItem,\n  "],
           ["keyword","type"],["text"," NeatDiagramNode,\n  "],
           ["keyword","type"],["text"," NeatDiagramSet,\n  neatDrillDownLevel,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { A65, EV74, HW, MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * The reference sheet's messaging pipeline (a design drawing kept outside the repo):\n * host, cable, board, placed after the sheet with room for the kit's type and edge labels. The\n * diagram fits each level to its box, so where a level starts does not matter.\n */"],
           ["text","\n\n"],
@@ -243,7 +243,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],
@@ -287,15 +287,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramNoteTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
         "name": "2-compile-flow.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramNoteTemplate, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramNoteTemplate, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { COMPILE_FLOW, COMPILE_LEGEND } "],["keyword","from"],["text"," "],["string","'./compile-flow-data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-compile-flow'"],["text",",\n  imports: [NeatDiagramNoteTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-compile-flow.example.html'"],["text",",\n  styleUrl: "],
@@ -318,7 +318,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "compile-flow-data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * A compile flow, placed after the reference sheet: a column of steps, with an input beside it and\n * an optional step.\n */"],
           ["text","\n\n"],
@@ -369,7 +369,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],
@@ -461,9 +461,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramBlockTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramEdgeTooltipTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramBlockTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramEdgeTooltipTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
@@ -471,7 +471,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatDiagramBlockTemplate,\n  NeatDiagramEdgeTooltipTemplate,\n  NeatDiagramView,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } "],["keyword","from"],["text"," "],["string","'./model-graph-data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-model-graph'"],["text",",\n  imports: [NeatDiagramBlockTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-model-graph.example.html'"],["text",",\n  styleUrl: "],
@@ -497,7 +497,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "model-graph-data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramNode, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramNode, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { EV74, MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * A model graph, placed after the reference sheet: tensor shapes on the edges, a backbone, and\n * levels two deep.\n */"],
           ["text","\n\n"],
@@ -588,7 +588,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],
@@ -680,18 +680,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramView",
-      "@sima/neat-ui/diagram#NeatDiagramHighlight",
-      "@sima/neat-ui/segmented#NeatSegmented",
-      "@sima/neat-ui/segmented#NeatSegmentedOption"
+      "@sima-neat/ui/diagram#NeatDiagramView",
+      "@sima-neat/ui/diagram#NeatDiagramHighlight",
+      "@sima-neat/ui/segmented#NeatSegmented",
+      "@sima-neat/ui/segmented#NeatSegmentedOption"
     ],
     "files": [
       {
         "name": "4-highlight.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramHighlight } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/segmented'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramHighlight } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n"],
           ["keyword","import"],["text"," { COMPILE_FLOW, COMPILE_LEGEND } "],["keyword","from"],["text"," "],["string","'./compile-flow-data'"],["text",";\n\n"],
           ["keyword","const"],["text"," MODES: NeatSegmentedOption<NeatDiagramHighlight>[] = [\n  { value: "],
           ["string","'none'"],["text",", label: "],["string","'None'"],["text"," },\n  { value: "],
@@ -720,7 +720,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "compile-flow-data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * A compile flow, placed after the reference sheet: a column of steps, with an input beside it and\n * an optional step.\n */"],
           ["text","\n\n"],
@@ -771,7 +771,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],
@@ -873,14 +873,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
         "name": "5-filling-its-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE, PIPELINE_LEGEND } "],["keyword","from"],["text"," "],["string","'./pipeline-data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-filling-its-card'"],["text",",\n  imports: [NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-filling-its-card.example.html'"],["text",",\n  styleUrl: "],
@@ -910,7 +910,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatDiagramLegendItem,\n  "],
           ["keyword","type"],["text"," NeatDiagramNode,\n  "],
           ["keyword","type"],["text"," NeatDiagramSet,\n  neatDrillDownLevel,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { A65, EV74, HW, MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * The reference sheet's messaging pipeline (a design drawing kept outside the repo):\n * host, cable, board, placed after the sheet with room for the kit's type and edge labels. The\n * diagram fits each level to its box, so where a level starts does not matter.\n */"],
           ["text","\n\n"],
@@ -995,7 +995,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],
@@ -1090,14 +1090,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
         "name": "6-edge-sides.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { EDGE_SIDES, EDGE_SIDES_LEGEND } "],["keyword","from"],["text"," "],["string","'./edge-sides-data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-edge-sides'"],["text",",\n  imports: [NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-edge-sides.example.html'"],["text",",\n  styleUrl: "],
@@ -1120,7 +1120,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "edge-sides-data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * A source that sends to a display and to an archive. Both edges leave the source on its `outSide`\n * (right) unless an edge says otherwise: the archive copy leaves on the source's bottom and enters\n * the archive on its left, with `fromSide` and `toSide` on that one edge.\n */"],
           ["text","\n\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," EDGE_SIDES: NeatDiagramSet = {\n  overview: {\n    nodes: [\n      {\n        id: "],
@@ -1214,16 +1214,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramPart",
-      "@sima/neat-ui/diagram#NeatDiagramPick",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramPart",
+      "@sima-neat/ui/diagram#NeatDiagramPick",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
         "name": "7-from-the-app.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatDiagramPart, "],["keyword","type"],["text"," NeatDiagramPick, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatDiagramPart, "],["keyword","type"],["text"," NeatDiagramPick, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { COMPILE_FLOW } "],["keyword","from"],["text"," "],["string","'./compile-flow-data'"],["text",";\n\n"],
           ["comment","/** The overview's blocks, for the list beside the drawing. */"],["text","\n"],
           ["keyword","const"],["text"," BLOCKS = COMPILE_FLOW.overview.nodes\n  .filter((node) => node.role === "],
@@ -1259,7 +1259,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "compile-flow-data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramLegendItem, NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/*\n * A compile flow, placed after the reference sheet: a column of steps, with an input beside it and\n * an optional step.\n */"],
           ["text","\n\n"],
@@ -1310,7 +1310,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],
@@ -1372,15 +1372,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramView",
-      "@sima/neat-ui/diagram#NeatDiagramSet"
+      "@sima-neat/ui/diagram#NeatDiagramView",
+      "@sima-neat/ui/diagram#NeatDiagramSet"
     ],
     "files": [
       {
         "name": "8-parallel-loops.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/** Two blocks on a row, joined twice over their tops, and twice back behind the first. */"],["text","\n"],
           ["keyword","const"],["text"," LOOPS: NeatDiagramSet = {\n  overview: {\n    nodes: [\n      { id: "],
           ["string","'camera'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Camera'"],["text",", x: 0, y: 80, w: 150, h: 46 },\n      { id: "],
@@ -1481,15 +1481,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramView",
-      "@sima/neat-ui/diagram#NeatDiagramSet"
+      "@sima-neat/ui/diagram#NeatDiagramView",
+      "@sima-neat/ui/diagram#NeatDiagramSet"
     ],
     "files": [
       {
         "name": "9-placed-by-the-app.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramSet } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/** A camera feeding an encoder, and a copy routed by hand round the encoder to the archive. */"],["text","\n"],
           ["keyword","const"],["text"," PLACED: NeatDiagramSet = {\n  overview: {\n    nodes: [\n      { id: "],
           ["string","'camera'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Camera'"],["text",", x: 0, y: 60, w: 150, h: 46 },\n      { id: "],
@@ -1586,10 +1586,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramFigureCard",
-      "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramSet",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramFigureCard",
+      "@sima-neat/ui/diagram#NeatDiagramNoteTemplate",
+      "@sima-neat/ui/diagram#NeatDiagramSet",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
@@ -1599,7 +1599,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatDiagramFigureCard,\n  NeatDiagramNoteTemplate,\n  "],
           ["keyword","type"],["text"," NeatDiagramSet,\n  NeatDiagramView,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { A65, MLA } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n"],
           ["comment","/** A camera feeding a detector and a tracker, with a note under each of the two. */"],["text","\n"],
           ["keyword","const"],["text"," TRACKING: NeatDiagramSet = {\n  overview: {\n    nodes: [\n      { id: "],
@@ -1655,7 +1655,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "badges.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDiagramBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/*\n * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,\n * EV74 highlight, MLA info, A65 neutral.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," HW: NeatDiagramBadge = { label: "],["string","'HW'"],["text",", tone: "],["string","'success'"],["text"," };\n"],

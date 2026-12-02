@@ -20,7 +20,7 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { ɵhlm as hlm, ɵPANEL_SURFACE_CLASSES as PANEL_SURFACE_CLASSES } from '@sima/neat-ui';
+import { ɵhlm as hlm, ɵPANEL_SURFACE_CLASSES as PANEL_SURFACE_CLASSES } from '@sima-neat/ui';
 import {
   anchorElements,
   type NeatBubbleAnchor,

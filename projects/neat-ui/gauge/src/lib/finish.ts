@@ -4,7 +4,7 @@
  * time after the result came; it knows no Angular and no DOM. Internal but for `NeatGaugeFinish`
  * and `NEAT_GAUGE_FINISHES`, which the entry exports.
  */
-import { NEAT_EASINGS } from '@sima/neat-ui';
+import { NEAT_EASINGS } from '@sima-neat/ui';
 
 /**
  * How a gauge marks its result once the measurement ends. `settle` drains the arc and shows the

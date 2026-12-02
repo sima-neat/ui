@@ -5,8 +5,8 @@ import {
   type NeatColorScheme,
   type NeatFieldWidth,
   ɵFIELD_LABEL_CLASSES as FIELD_LABEL_CLASSES,
-} from '@sima/neat-ui';
-import { NeatDialog } from '@sima/neat-ui/dialog';
+} from '@sima-neat/ui';
+import { NeatDialog } from '@sima-neat/ui/dialog';
 import helmContent from '../../../src/lib/ui/select/src/lib/hlm-select-content.ts?source' with {
   loader: 'text',
 };

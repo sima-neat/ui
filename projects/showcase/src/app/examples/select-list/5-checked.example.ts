@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { ASSET_TYPES, hasFiles, typeId } from './asset-types';
 
 /**

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSeriesSwatch } from '@sima/neat-ui';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatSeriesSwatch } from '@sima-neat/ui';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { percent, RUNS, TIMES } from './data';
 
 /**

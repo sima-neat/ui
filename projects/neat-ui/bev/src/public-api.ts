@@ -1,5 +1,5 @@
 /*
- * Public API surface of @sima/neat-ui/bev: a bird's-eye view around a vehicle, with what it sees
+ * Public API surface of @sima-neat/ui/bev: a bird's-eye view around a vehicle, with what it sees
  * and what its sensors cover. A secondary entry point, so an app's main bundle carries it only if
  * a page it loads imports it. It imports the primary entry point, whose class colors the video
  * overlays draw with too, so a label has one color in the view and in the tiles; from the video

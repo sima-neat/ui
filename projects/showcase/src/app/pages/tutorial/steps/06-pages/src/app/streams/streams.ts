@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NeatPage } from '@sima/neat-ui';
+import { NeatPage } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-streams',

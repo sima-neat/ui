@@ -1,4 +1,4 @@
-import type { NeatSpeech } from '@sima/neat-ui/markdown';
+import type { NeatSpeech } from '@sima-neat/ui/markdown';
 
 /** Who wrote a message: the visitor (`user`) or the model (`assistant`), as OpenAI's API says. */
 export type NeatChatRole = 'user' | 'assistant';

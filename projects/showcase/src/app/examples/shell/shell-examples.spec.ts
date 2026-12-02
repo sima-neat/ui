@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { KIOSK_POINTER_IDLE_MS, KioskService } from '@sima/neat-ui';
-import { NeatToasts } from '@sima/neat-ui/toast';
+import { KIOSK_POINTER_IDLE_MS, KioskService } from '@sima-neat/ui';
+import { NeatToasts } from '@sima-neat/ui/toast';
 import { Kiosk } from './1-kiosk.example';
 import { RailItems } from './2-rail-items.example';
 

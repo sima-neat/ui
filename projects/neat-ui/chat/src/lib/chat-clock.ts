@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { ɵBROWSER_CLOCK, type ɵFrameClock } from '@sima/neat-ui';
+import { ɵBROWSER_CLOCK, type ɵFrameClock } from '@sima-neat/ui';
 
 /**
  * The clock and frames the chat parts' motions run by: the browser's, or a spec's that it steps by

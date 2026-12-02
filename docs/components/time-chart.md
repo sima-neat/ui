@@ -24,7 +24,7 @@ A metric over time as a line chart with a hover and keyboard readout:
 </picture>
 
 ```ts
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 ```
 
 ## Examples
@@ -45,7 +45,7 @@ One series with a warning and a critical threshold, the headline beside the titl
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { CPU, CPU_THRESHOLDS, percent, TIMES } from './data';
 
 @Component({
@@ -88,7 +88,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -225,7 +225,7 @@ A single series in the warning color (`tone="warning"`), on a domain that starts
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { celsius, TEMPERATURE, TEMPERATURE_THRESHOLDS, TIMES } from './data';
 
 @Component({
@@ -268,7 +268,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -407,7 +407,7 @@ The second chart has ten. It draws the seven with the largest mean, and an Other
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { CLUSTERS, CORES, percent, TIMES } from './data';
 
 @Component({
@@ -459,7 +459,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -596,7 +596,7 @@ export const ROWS = [
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { CPU, percent, TIMES } from './data';
 
 @Component({
@@ -636,7 +636,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -773,7 +773,7 @@ A reference is a level that is neither a warning nor a danger, here the session'
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { POWER, POWER_AVERAGE, TIMES, watts } from './data';
 
 @Component({
@@ -816,7 +816,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -955,7 +955,7 @@ Two cards sit on one row, which stretches the shorter to the taller one's height
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { CORES, MLA, percent, TIMES } from './data';
 
 @Component({
@@ -1009,7 +1009,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -1162,7 +1162,7 @@ Each row is the app's own: a name, the chart taking what is left, and a value. T
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { percent, ROWS } from './data';
 
 @Component({
@@ -1208,7 +1208,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -1377,7 +1377,7 @@ The card shows the moment, and the last click on any of the charts. Its buttons 
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
+import { NeatButton } from '@sima-neat/ui';
 import {
   type NeatHeatmapCell,
   type NeatHeatmapRow,
@@ -1386,7 +1386,7 @@ import {
   NeatLabelTimeline,
   NeatStackedChart,
   NeatTimeChart,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 import { CLUSTERS, CORES, CPU, percent, TIMES } from './data';
 
 /** The board's state over the eight minutes, as a classifier of its own would report it. */
@@ -1538,7 +1538,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima/neat-ui/charts';
+} from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -1697,7 +1697,7 @@ export const ROWS = [
 
 ### `NeatTimeChart`
 
-Component from `@sima/neat-ui/charts`, selector `neat-time-chart`.
+Component from `@sima-neat/ui/charts`, selector `neat-time-chart`.
 
 `times` (ms, oldest first) place the samples, so a delayed poll shows as a gap. Without usable times, the samples are spaced evenly.
 
@@ -1796,7 +1796,7 @@ The readout follows the pointer. With focus, it shows the newest sample. The arr
 
 ### `NeatSeries`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 One line or band of a chart. A `null` is a sample that was not taken, which breaks the line.
 
@@ -1810,7 +1810,7 @@ One line or band of a chart. A `null` is a sample that was not taken, which brea
 
 ### `NeatThreshold`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 A level the chart marks as a warning or a danger.
 
@@ -1824,7 +1824,7 @@ A level the chart marks as a warning or a danger.
 
 ### `NeatReference`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 A level the chart marks that is neither, such as a limit or a target.
 
@@ -1836,7 +1836,7 @@ A level the chart marks that is neither, such as a limit or a target.
 
 ### `NeatChartFormat`
 
-Type from `@sima/neat-ui/charts`.
+Type from `@sima-neat/ui/charts`.
 
 How a chart words a value: the app's unit and precision, which the charts know nothing of.
 
@@ -1846,7 +1846,7 @@ type NeatChartFormat = (value: number) => string
 
 ### `NeatChartAxis`
 
-Type from `@sima/neat-ui/charts`.
+Type from `@sima-neat/ui/charts`.
 
 What a time chart's x axis counts: `recent` or `elapsed`.
 
@@ -1858,7 +1858,7 @@ type NeatChartAxis = 'recent' | 'elapsed'
 
 ### `NeatChartTone`
 
-Type from `@sima/neat-ui/charts`.
+Type from `@sima-neat/ui/charts`.
 
 How a chart draws its line: the default color, or a threshold's.
 
@@ -1868,7 +1868,7 @@ type NeatChartTone = 'default' | 'warning' | 'danger'
 
 ### `NeatSamplePick`
 
-Interface from `@sima/neat-ui/charts`.
+Interface from `@sima-neat/ui/charts`.
 
 A sample of a time chart or a stacked chart that a click, or Enter, chose.
 

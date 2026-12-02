@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "chat",
-  "import": "@sima/neat-ui/chat",
+  "import": "@sima-neat/ui/chat",
   "parts": [
     {
       "name": "NEAT_LISTENING_MOTIONS",

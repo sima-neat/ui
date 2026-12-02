@@ -3,7 +3,7 @@ import type { MockInstance } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { zoomTransform } from 'd3-zoom';
-import { NeatExpand, type NeatExpandRegion, ɵSTALE_CLASSES } from '@sima/neat-ui';
+import { NeatExpand, type NeatExpandRegion, ɵSTALE_CLASSES } from '@sima-neat/ui';
 import { NeatDiagramView } from './diagram';
 import diagramStyles from './diagram.css' with { loader: 'text' };
 import groupStyles from './groups.css' with { loader: 'text' };

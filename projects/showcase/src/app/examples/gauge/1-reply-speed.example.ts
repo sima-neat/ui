@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NeatGauge } from '@sima/neat-ui/gauge';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NeatGauge } from '@sima-neat/ui/gauge';
 import { REPLY_SPEEDS } from './data';
 
 /**

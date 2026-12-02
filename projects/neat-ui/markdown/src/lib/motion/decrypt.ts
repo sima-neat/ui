@@ -1,4 +1,4 @@
-import { ɵFrameLoop as FrameLoop } from '@sima/neat-ui';
+import { ɵFrameLoop as FrameLoop } from '@sima-neat/ui';
 import type { MotionEngine, MotionHost } from './engine';
 
 /** The glyphs a pending letter shows. */

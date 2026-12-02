@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatDropZone } from '@sima/neat-ui/drop-zone';
-import { NeatInput } from '@sima/neat-ui/input';
-import { NeatProgress } from '@sima/neat-ui/progress';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
-import { NeatSlider } from '@sima/neat-ui/slider';
-import { NeatSwitch } from '@sima/neat-ui/switch';
-import { NeatTab, NeatTabs } from '@sima/neat-ui/tabs';
+import { NeatDropZone } from '@sima-neat/ui/drop-zone';
+import { NeatInput } from '@sima-neat/ui/input';
+import { NeatProgress } from '@sima-neat/ui/progress';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
 
 type Shape = '16:9' | '1:1';
 

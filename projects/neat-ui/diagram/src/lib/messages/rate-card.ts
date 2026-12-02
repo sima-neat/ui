@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { NeatSparkline } from '@sima/neat-ui/charts';
+import { NeatSparkline } from '@sima-neat/ui/charts';
 import type { NeatDiagramEdgeRate } from './messages';
 
 const perSecond = (value: number) => `${Math.round(value)} msg/s`;

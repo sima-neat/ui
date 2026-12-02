@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NeatSeriesSwatch } from '@sima/neat-ui';
+import { NeatSeriesSwatch } from '@sima-neat/ui';
 import { stylesheet } from './css.testing';
 import plotStyles from './plot.css' with { loader: 'text' };
 import stackedStyles from './stacked-chart.css' with { loader: 'text' };

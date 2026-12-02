@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatInlineButton, NeatNote } from '@sima/neat-ui';
-import { NeatLine, NeatLineEnd, NeatLineList } from '@sima/neat-ui/line-list';
+import { NeatInlineButton, NeatNote } from '@sima-neat/ui';
+import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-neat/ui/line-list';
 
 /**
  * Inline buttons set into a note and into the lines of a list, each taking the size and color of

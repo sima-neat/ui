@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ɵELAPSED_CLOCK } from '@sima/neat-ui';
+import { ɵELAPSED_CLOCK } from '@sima-neat/ui';
 import { steppedFrames } from './chat.testing';
 import { NeatChatOrb } from './orb';
 import orbStyles from './orb.css' with { loader: 'text' };

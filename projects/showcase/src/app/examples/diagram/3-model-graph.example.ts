@@ -3,7 +3,7 @@ import {
   NeatDiagramBlockTemplate,
   NeatDiagramEdgeTooltipTemplate,
   NeatDiagramView,
-} from '@sima/neat-ui/diagram';
+} from '@sima-neat/ui/diagram';
 import { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } from './model-graph-data';
 
 /**

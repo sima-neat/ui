@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatLiveBadge, NeatLiveDot } from '@sima/neat-ui';
+import { NeatLiveBadge, NeatLiveDot } from '@sima-neat/ui';
 
 /**
  * A still dot, a pulsing one before "Recording 0:34", and one in a live badge (`NeatLiveBadge`) on

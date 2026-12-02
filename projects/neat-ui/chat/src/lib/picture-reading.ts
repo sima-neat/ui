@@ -13,7 +13,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { ɵFrameLoop, type ɵFrameClock } from '@sima/neat-ui';
+import { ɵFrameLoop, type ɵFrameClock } from '@sima-neat/ui';
 import { CHAT_CLOCK } from './chat-clock';
 import { readingAt } from './reading-pace';
 

@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';
-import { ɵhlm as hlm, ɵlistVariants as listVariants } from '@sima/neat-ui';
+import { ɵhlm as hlm, ɵlistVariants as listVariants } from '@sima-neat/ui';
 
 /**
  * Helm's tabs classes (`lib/ui/tabs`), copied because helm keeps them inline; the list's classes

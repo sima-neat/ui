@@ -26,9 +26,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/chat#NeatChatMessageFooter",
-      "@sima/neat-ui/chat#NeatChatTranscript",
-      "@sima/neat-ui/chat#NeatChatMessage"
+      "@sima-neat/ui/chat#NeatChatMessageFooter",
+      "@sima-neat/ui/chat#NeatChatTranscript",
+      "@sima-neat/ui/chat#NeatChatMessage"
     ],
     "files": [
       {
@@ -38,7 +38,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatChatMessageFooter,\n  NeatChatTranscript,\n  "],
           ["keyword","type"],["text"," NeatChatMessage,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n"],
           ["comment","/** The reply this example streams. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY =\n  "],
           ["string","'Three jars of dried pasta, a bottle of **olive oil** and canned tomatoes. Together that is most '"],["text"," +\n  "],
@@ -122,14 +122,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/chat#NeatChatTranscript"
+      "@sima-neat/ui/chat#NeatChatTranscript"
     ],
     "files": [
       {
         "name": "2-before-the-first-message.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChatTranscript } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatChatTranscript } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-before-the-first-message'"],["text",",\n  imports: [NeatChatTranscript],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-before-the-first-message.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./before-the-first-message.example.css'"],["text",",\n})\n"],
@@ -166,18 +166,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/chat#NeatChatErrorActions",
-      "@sima/neat-ui/chat#NeatChatTranscript",
-      "@sima/neat-ui/chat#NeatChatMessage"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/chat#NeatChatErrorActions",
+      "@sima-neat/ui/chat#NeatChatTranscript",
+      "@sima-neat/ui/chat#NeatChatMessage"
     ],
     "files": [
       {
         "name": "3-states.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChatErrorActions, NeatChatTranscript, "],["keyword","type"],["text"," NeatChatMessage } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChatErrorActions, NeatChatTranscript, "],["keyword","type"],["text"," NeatChatMessage } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n"],
           ["comment","/** A conversation that holds every state a reply has. */"],["text","\n"],
           ["keyword","const"],["text"," CONVERSATION: NeatChatMessage[] = [\n  { id: "],
           ["string","'q1'"],["text",", role: "],["string","'user'"],["text",", text: "],["string","'Describe the picture in detail.'"],["text"," },\n  { id: "],
@@ -254,15 +254,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/chat#NEAT_PICTURE_MOTIONS",
-      "@sima/neat-ui/chat#NeatChatTranscript",
-      "@sima/neat-ui/chat#NeatChatMessage",
-      "@sima/neat-ui/chat#NeatPictureMotion",
-      "@sima/neat-ui/markdown#NEAT_TEXT_MOTIONS",
-      "@sima/neat-ui/markdown#NeatTextMotion",
-      "@sima/neat-ui/select#NeatSelect",
-      "@sima/neat-ui/select#NeatSelectOption",
-      "@sima/neat-ui/switch#NeatSwitch"
+      "@sima-neat/ui/chat#NEAT_PICTURE_MOTIONS",
+      "@sima-neat/ui/chat#NeatChatTranscript",
+      "@sima-neat/ui/chat#NeatChatMessage",
+      "@sima-neat/ui/chat#NeatPictureMotion",
+      "@sima-neat/ui/markdown#NEAT_TEXT_MOTIONS",
+      "@sima-neat/ui/markdown#NeatTextMotion",
+      "@sima-neat/ui/select#NeatSelect",
+      "@sima-neat/ui/select#NeatSelectOption",
+      "@sima-neat/ui/switch#NeatSwitch"
     ],
     "files": [
       {
@@ -273,10 +273,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  NEAT_PICTURE_MOTIONS,\n  NeatChatTranscript,\n  "],
           ["keyword","type"],["text"," NeatChatMessage,\n  "],
           ["keyword","type"],["text"," NeatPictureMotion,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_TEXT_MOTIONS, "],["keyword","type"],["text"," NeatTextMotion } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/markdown'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/select'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n"],
+          ["keyword","import"],["text"," { NEAT_TEXT_MOTIONS, "],["keyword","type"],["text"," NeatTextMotion } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n\n"],
           ["comment","/** The reply this example streams. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY =\n  "],
           ["string","'Three jars of dried pasta, a bottle of **olive oil** and canned tomatoes. Together that is most '"],["text"," +\n  "],
@@ -375,9 +375,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/chat#NeatChatMessageFooter",
-      "@sima/neat-ui/chat#NeatChatTranscript",
-      "@sima/neat-ui/chat#NeatChatMessage"
+      "@sima-neat/ui/chat#NeatChatMessageFooter",
+      "@sima-neat/ui/chat#NeatChatTranscript",
+      "@sima-neat/ui/chat#NeatChatMessage"
     ],
     "files": [
       {
@@ -386,7 +386,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatChatMessageFooter,\n  NeatChatTranscript,\n  "],
           ["keyword","type"],["text"," NeatChatMessage,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n"],
           ["comment","/** The question as speech-to-text heard it. */"],["text","\n"],
           ["keyword","const"],["text"," HEARD = "],["string","\"What's on this shelf, and which of it would you cook with?\""],["text",";\n"],
           ["comment","/** How long each heard question stays before the next. */"],["text","\n"],
@@ -462,14 +462,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/chat#NeatChatTranscript",
-      "@sima/neat-ui/chat#NeatChatMessage",
-      "@sima/neat-ui/markdown#NEAT_SPEAKING_MOTIONS",
-      "@sima/neat-ui/markdown#neatSpeakable",
-      "@sima/neat-ui/markdown#NeatSpeakingMotion",
-      "@sima/neat-ui/markdown#NeatSpeech",
-      "@sima/neat-ui/select#NeatSelect",
-      "@sima/neat-ui/select#NeatSelectOption"
+      "@sima-neat/ui/chat#NeatChatTranscript",
+      "@sima-neat/ui/chat#NeatChatMessage",
+      "@sima-neat/ui/markdown#NEAT_SPEAKING_MOTIONS",
+      "@sima-neat/ui/markdown#neatSpeakable",
+      "@sima-neat/ui/markdown#NeatSpeakingMotion",
+      "@sima-neat/ui/markdown#NeatSpeech",
+      "@sima-neat/ui/select#NeatSelect",
+      "@sima-neat/ui/select#NeatSelectOption"
     ],
     "files": [
       {
@@ -477,12 +477,12 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChatTranscript, "],["keyword","type"],["text"," NeatChatMessage } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/chat'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChatTranscript, "],["keyword","type"],["text"," NeatChatMessage } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NEAT_SPEAKING_MOTIONS,\n  neatSpeakable,\n  "],
           ["keyword","type"],["text"," NeatSpeakingMotion,\n  "],
           ["keyword","type"],["text"," NeatSpeech,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/markdown'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/select'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
           ["comment","/** The reply read aloud: the moments mockup's two sentences. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY =\n  "],
           ["string","'Three jars of dried pasta, a bottle of olive oil, canned tomatoes and a braid of garlic. '"],["text"," +\n  "],

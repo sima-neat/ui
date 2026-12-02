@@ -16,10 +16,10 @@ wins over a name of our own.
 
 | Name         | What it is                                                               | In the code             | Others say              |
 | ------------ | ------------------------------------------------------------------------ | ----------------------- | ----------------------- |
-| the kit      | `@sima/neat-ui`: the shared look and components of Neat apps             | `projects/neat-ui`      | the library, neat-ui    |
+| the kit      | `@sima-neat/ui`: the shared look and components of Neat apps             | `projects/neat-ui`      | the library, neat-ui    |
 | app          | a Neat application built on the kit (Neat Insight, a demo)               |                         | application, consumer   |
 | host         | the computer a Modalix board works with, whatever it is                  |                         | laptop, PC, workstation |
-| entry point  | one importable part of the kit: the primary or a secondary one           | `@sima/neat-ui/<name>`  | sub-package, module     |
+| entry point  | one importable part of the kit: the primary or a secondary one           | `@sima-neat/ui/<name>`  | sub-package, module     |
 | the showcase | the kit's docs app: each topic's examples, live, with their code and API | `projects/showcase`     | the demo, the docs app  |
 | topic        | one page of the showcase: a component and its parts                      | `docs/topics.ts`        |                         |
 | example      | a live, copyable use of a part on a topic's page                         | `*.example.ts`          | demo, sample            |

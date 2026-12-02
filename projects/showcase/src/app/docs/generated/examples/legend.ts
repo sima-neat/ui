@@ -47,9 +47,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramLegendItem",
-      "@sima/neat-ui/diagram#NeatDiagramSet",
-      "@sima/neat-ui/diagram#NeatDiagramView"
+      "@sima-neat/ui/diagram#NeatDiagramLegendItem",
+      "@sima-neat/ui/diagram#NeatDiagramSet",
+      "@sima-neat/ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
@@ -59,7 +59,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  "],
           ["keyword","type"],["text"," NeatDiagramLegendItem,\n  "],
           ["keyword","type"],["text"," NeatDiagramSet,\n  NeatDiagramView,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/diagram'"],["text",";\n\n"],
           ["comment","/**\n * Two rows of blocks, each edge in one of the legend's colors or lines: the camera's image and the\n * detector's results in series colors, a preview on request dashed, an archive not run here as a\n * ghost, and the settings in the muted line.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," PIPELINE: NeatDiagramSet = {\n  overview: {\n    nodes: [\n      { id: "],

@@ -20,7 +20,7 @@ A card for a metric and its chart:
 </picture>
 
 ```ts
-import { NeatChartCard, NeatChartCardValue } from '@sima/neat-ui/charts';
+import { NeatChartCard, NeatChartCardValue } from '@sima-neat/ui/charts';
 ```
 
 ## Examples
@@ -41,8 +41,8 @@ Three selectable cards and one that is not; the readout says which is chosen. Cl
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatChartCard, NeatSparkline, NeatTimeChart } from '@sima/neat-ui/charts';
-import { NeatBadge } from '@sima/neat-ui/badge';
+import { NeatChartCard, NeatSparkline, NeatTimeChart } from '@sima-neat/ui/charts';
+import { NeatBadge } from '@sima-neat/ui/badge';
 import { celsius, CPU, CPU_THRESHOLDS, percent, TEMPERATURE, TIMES } from './data';
 
 @Component({
@@ -120,7 +120,7 @@ export class SelectableCards {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries, NeatThreshold } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries, NeatThreshold } from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -192,8 +192,8 @@ Two times as cards without a chart. A `neat-elapsed` marked `neatChartCardValue`
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton, NeatElapsed } from '@sima/neat-ui';
-import { NeatChartCard, NeatChartCardValue } from '@sima/neat-ui/charts';
+import { NeatButton, NeatElapsed } from '@sima-neat/ui';
+import { NeatChartCard, NeatChartCardValue } from '@sima-neat/ui/charts';
 
 @Component({
   selector: 'app-time-figures',
@@ -263,7 +263,7 @@ export class TimeFigures {
 
 ### `NeatChartCard`
 
-Component from `@sima/neat-ui/charts`, selector `neat-chart-card`.
+Component from `@sima-neat/ui/charts`, selector `neat-chart-card`.
 
 From top to bottom it shows:
 
@@ -314,7 +314,7 @@ The card is a [`NeatCard`](../components/card.md#neatcard): the frame, the `--ca
 
 ### `NeatChartCardValue`
 
-Directive from `@sima/neat-ui/charts`, selector `[neatChartCardValue]`.
+Directive from `@sima-neat/ui/charts`, selector `[neatChartCardValue]`.
 
 Marks the content that a chart card shows as its value, in place of `value`'s text: a figure that moves on its own, such as a `neat-elapsed`.
 

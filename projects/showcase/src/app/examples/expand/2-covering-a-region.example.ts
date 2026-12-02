@@ -6,10 +6,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatExpand, type NeatExpandRegion, NeatIcon } from '@sima/neat-ui';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatButton, NeatExpand, type NeatExpandRegion, NeatIcon } from '@sima-neat/ui';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 import { MLA_USAGE, percent, TIMES } from './data';
 
 /** What the choice names: a region of the kit's, or the board card around the chart. */

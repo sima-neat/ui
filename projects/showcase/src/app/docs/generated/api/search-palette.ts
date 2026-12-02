@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "search-palette",
-  "import": "@sima/neat-ui/search-palette",
+  "import": "@sima-neat/ui/search-palette",
   "parts": [
     {
       "name": "NeatSearchGroup",

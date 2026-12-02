@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, type NeatButtonVariant, NeatIcon, NeatTooltip } from '@sima/neat-ui';
+import { NeatButton, type NeatButtonVariant, NeatIcon, NeatTooltip } from '@sima-neat/ui';
 import { VARIANTS } from './variants';
 
 /**

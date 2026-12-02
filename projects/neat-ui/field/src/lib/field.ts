@@ -6,8 +6,8 @@ import {
   ElementRef,
   input,
 } from '@angular/core';
-import { ɵFIELD_LABEL_CLASSES as FIELD_LABEL_CLASSES, ɵhlm as hlm } from '@sima/neat-ui';
-import { NeatInput } from '@sima/neat-ui/input';
+import { ɵFIELD_LABEL_CLASSES as FIELD_LABEL_CLASSES, ɵhlm as hlm } from '@sima-neat/ui';
+import { NeatInput } from '@sima-neat/ui/input';
 import { NeatErrorNote } from './error-note';
 import { FIELD_HELM_CLASSES } from './field-classes';
 

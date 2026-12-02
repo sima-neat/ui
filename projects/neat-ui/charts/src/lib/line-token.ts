@@ -22,4 +22,4 @@ export function textToken(tone: NeatChartTone): string {
  * The palette color of the series at `index` (from 0): `--neat-series-1` to `-8`, by the kit's
  * one rule, which the primary keeps with `NeatSeriesSwatch` so a swatch and a line cannot differ.
  */
-export { ɵseriesToken as seriesToken } from '@sima/neat-ui';
+export { ɵseriesToken as seriesToken } from '@sima-neat/ui';

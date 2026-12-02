@@ -18,7 +18,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
+import { NeatButton } from '@sima-neat/ui';
 import type { NeatRoiPolygon } from '../overlays/overlay-settings';
 import { OVERLAY_ROI_COLORS } from '../theme/overlay-palette';
 import { neatRoiNames } from './roi-names';

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NeatNavItem, NeatShell } from '@sima/neat-ui';
+import { NeatNavItem, NeatShell } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-root',

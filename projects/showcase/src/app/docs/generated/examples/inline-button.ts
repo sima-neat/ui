@@ -20,11 +20,11 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatInlineButton",
-      "@sima/neat-ui#NeatNote",
-      "@sima/neat-ui/line-list#NeatLine",
-      "@sima/neat-ui/line-list#NeatLineEnd",
-      "@sima/neat-ui/line-list#NeatLineList"
+      "@sima-neat/ui#NeatInlineButton",
+      "@sima-neat/ui#NeatNote",
+      "@sima-neat/ui/line-list#NeatLine",
+      "@sima-neat/ui/line-list#NeatLineEnd",
+      "@sima-neat/ui/line-list#NeatLineList"
     ],
     "files": [
       {
@@ -32,8 +32,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { RouterLink } "],["keyword","from"],["text"," "],["string","'@angular/router'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInlineButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLine, NeatLineEnd, NeatLineList } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/line-list'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatInlineButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatLine, NeatLineEnd, NeatLineList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/line-list'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-in-a-line'"],["text",",\n  imports: [NeatInlineButton, NeatLine, NeatLineEnd, NeatLineList, NeatNote, RouterLink],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-in-a-line.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./in-a-line.example.css'"],["text",",\n})\n"],

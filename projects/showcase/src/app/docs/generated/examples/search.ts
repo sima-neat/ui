@@ -38,14 +38,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatSearch"
+      "@sima-neat/ui#NeatSearch"
     ],
     "files": [
       {
         "name": "1-filtering-a-list.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSearch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatSearch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-filtering-a-list'"],["text",",\n  imports: [NeatSearch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-filtering-a-list.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./filtering-a-list.example.css'"],["text",",\n})\n"],
@@ -97,16 +97,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#NeatIcon",
-      "@sima/neat-ui#NeatSearch"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#NeatIcon",
+      "@sima-neat/ui#NeatSearch"
     ],
     "files": [
       {
         "name": "2-small-in-a-toolbar.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatSearch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatSearch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-small-in-a-toolbar'"],["text",",\n  imports: [NeatButton, NeatIcon, NeatSearch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-small-in-a-toolbar.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./small-in-a-toolbar.example.css'"],["text",",\n})\n"],
@@ -160,15 +160,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatSearch",
-      "@sima/neat-ui#NeatSearchVariant"
+      "@sima-neat/ui#NeatSearch",
+      "@sima-neat/ui#NeatSearchVariant"
     ],
     "files": [
       {
         "name": "3-looks-and-sizes.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSearch, "],["keyword","type"],["text"," NeatSearchVariant } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatSearch, "],["keyword","type"],["text"," NeatSearchVariant } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-looks-and-sizes'"],["text",",\n  imports: [NeatSearch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-looks-and-sizes.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./looks-and-sizes.example.css'"],["text",",\n})\n"],

@@ -16,7 +16,7 @@ neatSecondsAgo((Date.now() - lastSeen) / 1000); // "3 min ago"
 </picture>
 
 ```ts
-import { neatSecondsAgo, neatDuration } from '@sima/neat-ui';
+import { neatSecondsAgo, neatDuration } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -39,8 +39,8 @@ The words [`neatSecondsAgo`](../components/time.md#neatsecondsago) says for the 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { neatSecondsAgo } from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { neatSecondsAgo } from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /** Ages in seconds: one ahead of now, then both sides of each switch of unit. */
 const AGES = [-5, 0, 9, 10, 59, 60, 3599, 3600, 86_399, 86_400, 259_200];
@@ -98,8 +98,8 @@ The words [`neatDuration`](../components/time.md#neatduration) says for the leng
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { neatDuration } from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { neatDuration } from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /** Lengths in seconds: both sides of each switch of unit, a fraction, and no value. */
 const LENGTHS = [0, 59.9, 60, 307, 3599, 3600, 7559, 86_399, 86_400, 273_540, -1, null];
@@ -155,8 +155,8 @@ A run's length read closely: with `{ tenths: true }`, [`neatDuration`](../compon
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { neatDuration } from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { neatDuration } from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /** Lengths in seconds, as a run's might be: under a second, under a minute, and past one. */
 const LENGTHS = [0.85, 34.38, 59.99, 60, 307.5];
@@ -200,7 +200,7 @@ export class TenthsOfASecond {
 
 ### `neatSecondsAgo`
 
-Function from `@sima/neat-ui`.
+Function from `@sima-neat/ui`.
 
 It says "just now" under 10 s, then "12 s ago", "3 min ago", "2 h ago" and "4 d ago". Each is cut to whole units: a minute is 60 whole seconds, an hour 60 minutes.
 
@@ -216,7 +216,7 @@ neatSecondsAgo(seconds: number): string
 
 ### `neatDuration`
 
-Function from `@sima/neat-ui`.
+Function from `@sima-neat/ui`.
 
 A length of time in the kit's style: "42 s", "5 min 07 s", "2 h 05 min", "3 d 04 h".
 
@@ -240,7 +240,7 @@ neatDuration(seconds: number | null | undefined, options: NeatDurationOptions = 
 
 ### `NeatDurationOptions`
 
-Interface from `@sima/neat-ui`.
+Interface from `@sima-neat/ui`.
 
 How [`neatDuration`](../components/time.md#neatduration) says a length of time.
 

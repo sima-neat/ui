@@ -20,18 +20,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/slider#NeatSlider",
-      "@sima/neat-ui/video#NeatTileGrid",
-      "@sima/neat-ui/video#NeatTileLayout",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui/slider#NeatSlider",
+      "@sima-neat/ui/video#NeatTileGrid",
+      "@sima-neat/ui/video#NeatTileLayout",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
         "name": "1-packing.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/slider'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTileGrid, "],["keyword","type"],["text"," NeatTileLayout, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTileGrid, "],["keyword","type"],["text"," NeatTileLayout, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","const"],["text"," TILE_COUNT = 48;\n"],
           ["keyword","const"],["text"," TILES = Array.from({ length: TILE_COUNT }, (_, index) => index + 1);\n\n@Component({\n  selector: "],
           ["string","'app-packing'"],["text",",\n  imports: [NeatSlider, NeatTileGrid, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -80,24 +80,24 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/slider#NeatSlider",
-      "@sima/neat-ui/video#fitAllTileWidth",
-      "@sima/neat-ui/video#NEAT_MIN_TILE_WIDTH",
-      "@sima/neat-ui/video#NeatTileGrid",
-      "@sima/neat-ui/video#NeatTileLayout",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/slider#NeatSlider",
+      "@sima-neat/ui/video#fitAllTileWidth",
+      "@sima-neat/ui/video#NEAT_MIN_TILE_WIDTH",
+      "@sima-neat/ui/video#NeatTileGrid",
+      "@sima-neat/ui/video#NeatTileLayout",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
         "name": "2-fit-all.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/slider'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  fitAllTileWidth,\n  NEAT_MIN_TILE_WIDTH,\n  NeatTileGrid,\n  "],
           ["keyword","type"],["text"," NeatTileLayout,\n  NeatVideoTile,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","const"],["text"," TILE_COUNT = 12;\n"],
           ["keyword","const"],["text"," TILES = Array.from({ length: TILE_COUNT }, (_, index) => index + 1);\n\n@Component({\n  selector: "],
           ["string","'app-fit-all'"],["text",",\n  imports: [NeatButton, NeatSlider, NeatTileGrid, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],

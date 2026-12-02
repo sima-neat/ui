@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NEAT_HIGHLIGHT_BASE, SIMA_PALETTE } from '@sima/neat-ui';
-import { NeatBev } from '@sima/neat-ui/bev';
-import type { NeatOverlayClassStyle } from '@sima/neat-ui/video';
+import { NEAT_HIGHLIGHT_BASE, SIMA_PALETTE } from '@sima-neat/ui';
+import { NeatBev } from '@sima-neat/ui/bev';
+import type { NeatOverlayClassStyle } from '@sima-neat/ui/video';
 import { streetFrames } from './scene';
 
 /**

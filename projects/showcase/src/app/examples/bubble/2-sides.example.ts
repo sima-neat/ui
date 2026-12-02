@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge } from '@sima/neat-ui/badge';
-import { NeatBubble, type NeatBubbleSide } from '@sima/neat-ui/bubble';
+import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatBubble, type NeatBubbleSide } from '@sima-neat/ui/bubble';
 
 /**
  * A bubble on each side of what it points at, by `side`. Where a side has no room, its bubble

@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "status-chip",
-  "import": "@sima/neat-ui/status-chip",
+  "import": "@sima-neat/ui/status-chip",
   "parts": [
     {
       "name": "NeatStatusChip",
@@ -71,7 +71,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima/neat-ui/badge"
+              "text": "@sima-neat/ui/badge"
             },
             {
               "kind": "text",
@@ -210,7 +210,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima/neat-ui/badge"
+              "text": "@sima-neat/ui/badge"
             },
             {
               "kind": "text",
@@ -334,7 +334,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima/neat-ui/badge"
+              "text": "@sima-neat/ui/badge"
             },
             {
               "kind": "text",

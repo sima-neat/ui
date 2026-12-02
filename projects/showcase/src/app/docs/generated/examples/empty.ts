@@ -19,16 +19,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/empty#NeatEmpty"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/empty#NeatEmpty"
     ],
     "files": [
       {
         "name": "1-hidden-tiles.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatEmpty } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/empty'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatEmpty } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/empty'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-hidden-tiles'"],["text",",\n  imports: [NeatButton, NeatEmpty],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-hidden-tiles.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./hidden-tiles.example.css'"],["text",",\n})\n"],

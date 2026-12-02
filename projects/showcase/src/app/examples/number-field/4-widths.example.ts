@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 /**
  * By default a number field fills its container, as every field does: its box takes the room its

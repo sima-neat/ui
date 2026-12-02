@@ -28,16 +28,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatShortcut",
-      "@sima/neat-ui/details#NeatDetails"
+      "@sima-neat/ui#NeatShortcut",
+      "@sima-neat/ui/details#NeatDetails"
     ],
     "files": [
       {
         "name": "1-keys-of-an-app.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatShortcut } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatShortcut } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n\n"],
           ["comment","/** What a page does, and the keys that do it. */"],["text","\n"],
           ["keyword","interface"],["text"," Action {\n  "],
           ["keyword","readonly"],["text"," label: "],["keyword","string"],["text",";\n  "],
@@ -109,16 +109,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#NeatNote",
-      "@sima/neat-ui#NeatShortcut"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#NeatNote",
+      "@sima-neat/ui#NeatShortcut"
     ],
     "files": [
       {
         "name": "2-in-a-button.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatNote, NeatShortcut } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatNote, NeatShortcut } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-in-a-button'"],["text",",\n  imports: [NeatButton, NeatNote, NeatShortcut],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { "],
           ["string","'(document:keydown)'"],["text",": "],["string","'onKeydown($event)'"],["text"," },\n  templateUrl: "],
           ["string","'./2-in-a-button.example.html'"],["text",",\n})\n"],

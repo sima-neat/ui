@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "bubble",
-  "import": "@sima/neat-ui/bubble",
+  "import": "@sima-neat/ui/bubble",
   "parts": [
     {
       "name": "NeatBubble",

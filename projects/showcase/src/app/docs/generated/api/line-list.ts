@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "line-list",
-  "import": "@sima/neat-ui/line-list",
+  "import": "@sima-neat/ui/line-list",
   "parts": [
     {
       "name": "NeatLine",

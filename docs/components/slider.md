@@ -16,7 +16,7 @@ A horizontal slider for one number.
 </picture>
 
 ```ts
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatSlider } from '@sima-neat/ui/slider';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ An opacity slider with its value beside it: drag, and the number follows every s
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatSlider } from '@sima-neat/ui/slider';
 
 @Component({
   selector: 'app-live-value',
@@ -94,7 +94,7 @@ A slider described by the note beside it, and a disabled one.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatSlider } from '@sima-neat/ui/slider';
 
 @Component({
   selector: 'app-described-and-disabled',
@@ -161,7 +161,7 @@ neat-slider {
 
 ### `NeatSlider`
 
-Component from `@sima/neat-ui/slider`, selector `neat-slider`.
+Component from `@sima-neat/ui/slider`, selector `neat-slider`.
 
 `label` is the accessible name, and is not displayed. The arrow keys step. Page Up and Page Down step by ten, as do the arrow keys with Shift. Home and End jump to the ends.
 

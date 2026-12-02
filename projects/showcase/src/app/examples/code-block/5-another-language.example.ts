@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, provideNeatCodeLanguages } from '@sima/neat-ui/code-block';
+import { NeatCodeBlock, provideNeatCodeLanguages } from '@sima-neat/ui/code-block';
 
 const CHANGE = `--- a/run_model.py
 +++ b/run_model.py

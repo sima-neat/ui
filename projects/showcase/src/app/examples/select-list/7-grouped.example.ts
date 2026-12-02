@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList, type NeatSelectListGroup } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList, type NeatSelectListGroup } from '@sima-neat/ui/select-list';
 
 /** A device, in scan order: the list groups the devices by kind. */
 interface Device {

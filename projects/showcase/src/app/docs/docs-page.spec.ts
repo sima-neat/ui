@@ -6,7 +6,7 @@ import {
   withComponentInputBinding,
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NeatViewport } from '@sima/neat-ui';
+import { NeatViewport } from '@sima-neat/ui';
 import { DOCS_TOPIC_OF, type DocsPageNav, type DocsTopic } from './docs-context';
 import { DOCS_ASIDE_OPEN_KEY, DOCS_ASIDE_WIDTH_KEY, DocsPage, topicParts } from './docs-page';
 import type { DocBlock, DocsEntry } from './model';
@@ -18,7 +18,7 @@ const SOURCE = 'projects/neat-ui/diagram/src/lib/diagram.ts';
 
 const DIAGRAM: DocsEntry = {
   entry: 'diagram',
-  import: '@sima/neat-ui/diagram',
+  import: '@sima-neat/ui/diagram',
   parts: [
     {
       name: 'NeatDiagramBlockTemplate',
@@ -57,7 +57,7 @@ const DIAGRAM: DocsEntry = {
       ],
       source: SOURCE,
     },
-    { name: 'NeatSeriesSwatch', kind: 'reexport', from: '@sima/neat-ui', note: [] },
+    { name: 'NeatSeriesSwatch', kind: 'reexport', from: '@sima-neat/ui', note: [] },
   ],
 };
 
@@ -76,9 +76,9 @@ const TOPIC: DocsTopic = {
       component: Pipeline,
       caption: words('A pipeline.'),
       shows: [
-        '@sima/neat-ui/diagram#NeatDiagramRole',
-        '@sima/neat-ui/diagram#NeatDiagramLegend',
-        '@sima/neat-ui/diagram#NeatDiagramView',
+        '@sima-neat/ui/diagram#NeatDiagramRole',
+        '@sima-neat/ui/diagram#NeatDiagramLegend',
+        '@sima-neat/ui/diagram#NeatDiagramView',
       ],
       files: [{ name: 'pipeline.example.ts', code: [['text', 'export class Pipeline {}\n']] }],
     },
@@ -392,10 +392,10 @@ describe('DocsPage', () => {
 describe('topicParts', () => {
   it("finds each part in the entry that declares it, with that entry's import", () => {
     expect(topicParts(TOPIC).map((item) => [item.part.name, item.import])).toEqual([
-      ['NeatDiagramView', '@sima/neat-ui/diagram'],
-      ['NeatDiagramBlockTemplate', '@sima/neat-ui/diagram'],
-      ['NeatDiagramRole', '@sima/neat-ui/diagram'],
-      ['NeatDiagramSet', '@sima/neat-ui/diagram'],
+      ['NeatDiagramView', '@sima-neat/ui/diagram'],
+      ['NeatDiagramBlockTemplate', '@sima-neat/ui/diagram'],
+      ['NeatDiagramRole', '@sima-neat/ui/diagram'],
+      ['NeatDiagramSet', '@sima-neat/ui/diagram'],
     ]);
   });
 

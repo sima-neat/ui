@@ -60,7 +60,7 @@ test('check-dist fails when a listed secondary entry FESM is missing', () => {
     const problems = findProblems(distWith(withoutEntry));
     assert.equal(problems.length, 1, name);
     assert.match(problems[0], new RegExp(`sima-neat-ui-${name}\\.mjs is missing`), name);
-    assert.match(problems[0], new RegExp(`@sima/neat-ui/${name} entry point`), name);
+    assert.match(problems[0], new RegExp(`@sima-neat/ui/${name} entry point`), name);
   }
 });
 
@@ -70,13 +70,13 @@ test('check-dist fails when the primary FESM contains a moved selector such as "
   );
   assert.equal(problems.length, 1);
   assert.match(problems[0], /sima-neat-ui\.mjs contains "neat-segmented"/);
-  assert.match(problems[0], /@sima\/neat-ui\/segmented/);
+  assert.match(problems[0], /@sima-neat\/ui\/segmented/);
 });
 
 test('check-dist fails when the primary FESM contains any selector of an entry, not only its first', () => {
   const problems = findProblems(distWith({ ...SHIPPABLE, [PRIMARY]: 'selector: "neat-tab"\n' }));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /contains "neat-tab"; that code belongs in @sima\/neat-ui\/tabs/);
+  assert.match(problems[0], /contains "neat-tab"; that code belongs in @sima-neat\/ui\/tabs/);
 });
 
 test('check-dist fails when the primary FESM contains the string "neat-video-tile"', () => {
@@ -294,7 +294,7 @@ test('check-dist fails another entry that names Shiki, even lazily', () => {
   const lazy = "const python = () => import('@shikijs/langs/python');";
   const problems = findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: lazy }));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /only @sima\/neat-ui\/code-block/);
+  assert.match(problems[0], /only @sima-neat\/ui\/code-block/);
 });
 
 test('check-dist fails a module that holds a TextMate grammar', () => {

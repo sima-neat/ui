@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSelect } from '@sima/neat-ui/select';
+import { NeatSelect } from '@sima-neat/ui/select';
 import { SOURCES } from './sources';
 
 /**

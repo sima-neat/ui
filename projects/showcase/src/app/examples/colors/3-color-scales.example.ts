@@ -6,7 +6,7 @@ import {
   NEAT_PRIMARY_BASE,
   NEAT_SERIES_TEAL_BASE,
   NEAT_WARN_BASE,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 interface Ramp {
   readonly name: string;

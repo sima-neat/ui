@@ -20,7 +20,7 @@ A card: a surface with an optional title and subtitle, actions beside them and a
 </picture>
 
 ```ts
-import { NeatCard } from '@sima/neat-ui/card';
+import { NeatCard } from '@sima-neat/ui/card';
 ```
 
 ## Examples
@@ -41,8 +41,8 @@ A card with a title, a subtitle, an action at the header's end and a footer. It 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatCard } from '@sima/neat-ui/card';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatCard } from '@sima-neat/ui/card';
 
 @Component({
   selector: 'app-titled-card',
@@ -100,7 +100,7 @@ A card with content only: no header, no landmark, and no space kept for either.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
+import { NeatCard } from '@sima-neat/ui/card';
 
 @Component({
   selector: 'app-content-only-card',
@@ -158,7 +158,7 @@ The content takes the height the card has left. So the untitled card gives its i
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
+import { NeatCard } from '@sima-neat/ui/card';
 
 @Component({
   selector: 'app-filling-the-row',
@@ -238,8 +238,8 @@ A card with actions and no title: they still sit at the header's end, and the ca
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatCard } from '@sima/neat-ui/card';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatCard } from '@sima-neat/ui/card';
 
 @Component({
   selector: 'app-actions-only-card',
@@ -297,7 +297,7 @@ A card whose title is a button, projected with `neatCardTitle` in place of the t
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
+import { NeatCard } from '@sima-neat/ui/card';
 
 @Component({
   selector: 'app-title-button-card',
@@ -346,7 +346,7 @@ p {
 
 ### `NeatCard`
 
-Component from `@sima/neat-ui/card`, selector `neat-card`.
+Component from `@sima-neat/ui/card`, selector `neat-card`.
 
 The title stands at the start of the header, with the subtitle under it. Elements marked `neatCardActions` go to the header's end, and elements marked `neatCardFooter` to the footer. Everything else is the content.
 

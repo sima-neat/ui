@@ -20,7 +20,7 @@ A short list of small lines under a thin rule, such as the channels that overrid
 </picture>
 
 ```ts
-import { NeatLineList, NeatLine, NeatLineEnd } from '@sima/neat-ui/line-list';
+import { NeatLineList, NeatLine, NeatLineEnd } from '@sima-neat/ui/line-list';
 ```
 
 ## Examples
@@ -41,8 +41,8 @@ The regions of a channel, each with a Delete at the end of its line. Delete one 
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatInlineButton, NeatNote } from '@sima/neat-ui';
-import { NeatLine, NeatLineEnd, NeatLineList } from '@sima/neat-ui/line-list';
+import { NeatButton, NeatInlineButton, NeatNote } from '@sima-neat/ui';
+import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-neat/ui/line-list';
 
 const REGIONS = ['Inclusion 1', 'Exclusion 1', 'Exclusion 2'];
 
@@ -111,13 +111,13 @@ export class Regions {
 
 ### `NeatLineList`
 
-Directive from `@sima/neat-ui/line-list`, selector `ul[neatLineList], ol[neatLineList]`.
+Directive from `@sima-neat/ui/line-list`, selector `ul[neatLineList], ol[neatLineList]`.
 
 It sets the look only: the rule, the inset, the text size. A line's content, and the roles of the list, are the app's. The text color is the parent's.
 
 ### `NeatLine`
 
-Directive from `@sima/neat-ui/line-list`, selector `li[neatLine]`.
+Directive from `@sima-neat/ui/line-list`, selector `li[neatLine]`.
 
 One line of a `neatLineList`, its parts side by side.
 
@@ -125,7 +125,7 @@ It is a flex row, at least 1.5rem high, so the buttons of neighboring lines keep
 
 ### `NeatLineEnd`
 
-Directive from `@sima/neat-ui/line-list`, selector `[neatLineEnd]`.
+Directive from `@sima-neat/ui/line-list`, selector `[neatLineEnd]`.
 
 Marks the element of a `neatLine` that sits at the line's end, such as its action.
 

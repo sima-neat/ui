@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatMarkdown, type NeatCloudBox } from '@sima/neat-ui/markdown';
+import { NeatMarkdown, type NeatCloudBox } from '@sima-neat/ui/markdown';
 
 /** The reply this example streams, a piece at a time. */
 const REPLY = `Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMarkdown } from '@sima/neat-ui/markdown';
+import { NeatMarkdown } from '@sima-neat/ui/markdown';
 
 /**
  * A model's reply in Markdown: a heading, a list, a table and code, drawn in the kit's prose, its

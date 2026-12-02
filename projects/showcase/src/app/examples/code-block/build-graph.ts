@@ -1,4 +1,4 @@
-import type { NeatCodeStep } from '@sima/neat-ui/code-block';
+import type { NeatCodeStep } from '@sima-neat/ui/code-block';
 
 /** A short Python Neat example: describe a frame, compose a graph, build it and run a frame. */
 export const BUILD_GRAPH = `import numpy as np

@@ -1,4 +1,4 @@
-import type { ɵFrameClock } from '@sima/neat-ui';
+import type { ɵFrameClock } from '@sima-neat/ui';
 import { type MediaProblem, mediaProblemOf } from './media-problem';
 
 /** What the recorder takes from the browser, so a spec can give fakes. */

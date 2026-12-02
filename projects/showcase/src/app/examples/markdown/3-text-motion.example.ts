@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NEAT_TEXT_MOTIONS, NeatMarkdown, type NeatTextMotion } from '@sima/neat-ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NEAT_TEXT_MOTIONS, NeatMarkdown, type NeatTextMotion } from '@sima-neat/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+import { NeatSlider } from '@sima-neat/ui/slider';
 
 /** The reply this example streams, a piece at a time. */
 const REPLY = `Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is

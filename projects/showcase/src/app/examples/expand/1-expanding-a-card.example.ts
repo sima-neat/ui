@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatExpand, NeatIcon } from '@sima/neat-ui';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatButton, NeatExpand, NeatIcon } from '@sima-neat/ui';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { MLA_USAGE, percent, TIMES } from './data';
 
 /**

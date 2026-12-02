@@ -16,7 +16,7 @@ A text action set into a line of text, such as "Use global" at the end of a list
 </picture>
 
 ```ts
-import { NeatInlineButton } from '@sima/neat-ui';
+import { NeatInlineButton } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -38,8 +38,8 @@ Inline buttons set into a note and into the lines of a list, each taking the siz
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatInlineButton, NeatNote } from '@sima/neat-ui';
-import { NeatLine, NeatLineEnd, NeatLineList } from '@sima/neat-ui/line-list';
+import { NeatInlineButton, NeatNote } from '@sima-neat/ui';
+import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-neat/ui/line-list';
 
 @Component({
   selector: 'app-in-a-line',
@@ -107,7 +107,7 @@ export class InALine {}
 
 ### `NeatInlineButton`
 
-Directive from `@sima/neat-ui`, selector `button[neatInlineButton], a[neatInlineButton]`.
+Directive from `@sima-neat/ui`, selector `button[neatInlineButton], a[neatInlineButton]`.
 
 It is medium weight and underlined on hover, as tall as its text, in the font size and color of its parent. Its label does not wrap, so keep it to a few words.
 

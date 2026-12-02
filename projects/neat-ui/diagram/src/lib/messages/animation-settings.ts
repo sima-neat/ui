@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import { NeatButton, NeatIcon } from '@sima/neat-ui';
-import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima/neat-ui/popover';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatButton, NeatIcon } from '@sima-neat/ui';
+import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-neat/ui/popover';
+import { NeatSlider } from '@sima-neat/ui/slider';
 import { NEAT_DIAGRAM_MESSAGE_DEFAULTS, type NeatDiagramMessageSettings } from './messages';
 
 /** The range of each number, for the sliders and for settings read back from storage. */

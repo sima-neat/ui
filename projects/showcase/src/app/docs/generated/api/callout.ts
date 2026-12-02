@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "callout",
-  "import": "@sima/neat-ui/callout",
+  "import": "@sima-neat/ui/callout",
   "parts": [
     {
       "name": "NeatCallout",

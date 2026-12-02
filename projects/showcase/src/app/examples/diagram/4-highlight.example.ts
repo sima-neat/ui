@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
-import { NeatDiagramView, type NeatDiagramHighlight } from '@sima/neat-ui/diagram';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatDiagramView, type NeatDiagramHighlight } from '@sima-neat/ui/diagram';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
 const MODES: NeatSegmentedOption<NeatDiagramHighlight>[] = [

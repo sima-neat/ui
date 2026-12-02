@@ -22,7 +22,7 @@ Where the visitor writes a question, adds pictures to it, sends it, or stops the
 </picture>
 
 ```ts
-import { NeatMessageBox, NEAT_MESSAGE_BOX_GLOWS, pictureFromFile } from '@sima/neat-ui/chat';
+import { NeatMessageBox, NEAT_MESSAGE_BOX_GLOWS, pictureFromFile } from '@sima-neat/ui/chat';
 ```
 
 ## Examples
@@ -49,7 +49,7 @@ import {
   NeatMessageBox,
   type NeatChatDraft,
   type NeatMessageBoxActivity,
-} from '@sima/neat-ui/chat';
+} from '@sima-neat/ui/chat';
 
 /** How long the example's pretend board spends on each activity, in ms. */
 const PHASES: readonly (readonly [NeatMessageBoxActivity, number])[] = [
@@ -136,7 +136,7 @@ A draft the app hands the box: its text and a picture made with [`pictureFromFil
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatMessageBox, pictureFromFile, type NeatChatPicture } from '@sima/neat-ui/chat';
+import { NeatMessageBox, pictureFromFile, type NeatChatPicture } from '@sima-neat/ui/chat';
 
 @Component({
   selector: 'app-restoring-a-draft',
@@ -207,7 +207,7 @@ import {
   NeatMessageBox,
   type NeatMessageBoxActivity,
   type NeatMessageBoxGlow,
-} from '@sima/neat-ui/chat';
+} from '@sima-neat/ui/chat';
 
 /** How long the example's pretend board spends on each activity, in ms. */
 const PHASES: readonly (readonly [NeatMessageBoxActivity, number])[] = [
@@ -313,8 +313,8 @@ import {
   NeatMessageBox,
   type NeatChatPicture,
   type NeatListeningMotion,
-} from '@sima/neat-ui/chat';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
+} from '@sima-neat/ui/chat';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
 
 const NAMES: Record<NeatListeningMotion, string> = {
   radial: 'Radial',
@@ -412,7 +412,7 @@ While the app reads a reply aloud (`speaking`), Stop reading aloud stands before
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatMessageBox, type NeatMessageBoxActivity } from '@sima/neat-ui/chat';
+import { NeatMessageBox, type NeatMessageBoxActivity } from '@sima-neat/ui/chat';
 
 /** The pretend reply's rounds: what the board does, whether the app reads aloud, and for how long. */
 const PHASES: readonly (readonly [NeatMessageBoxActivity, boolean, number])[] = [
@@ -483,7 +483,7 @@ export class ReadingAloud {
 
 ### `NeatMessageBox`
 
-Component from `@sima/neat-ui/chat`, selector `neat-message-box`.
+Component from `@sima-neat/ui/chat`, selector `neat-message-box`.
 
 The text area grows with what is written, up to eight lines, then scrolls. Enter sends, Shift+Enter starts a new line, and Enter while an input method composes (Japanese, say) only composes. A draft is its text and its pictures; one with neither cannot be sent, and Send says so (`aria-disabled`). Sent, the box is empty again.
 
@@ -583,7 +583,7 @@ In a box narrower than its fullest row of buttons needs (about 22rem), Picture a
 
 ### `NeatMessageBoxActivity`
 
-Type from `@sima/neat-ui/chat`.
+Type from `@sima-neat/ui/chat`.
 
 What the board is doing with the last question: `idle` (nothing), `waiting` (sent, no word yet) or `streaming` (the reply arrives).
 
@@ -593,7 +593,7 @@ type NeatMessageBoxActivity = 'idle' | 'waiting' | 'streaming'
 
 ### `NeatMessageBoxGlow`
 
-Type from `@sima/neat-ui/chat`.
+Type from `@sima-neat/ui/chat`.
 
 How the box shows that the board works on a reply:
 
@@ -612,7 +612,7 @@ type NeatMessageBoxGlow = 'comet' | 'steady-comet' | 'ring' | 'aurora' | 'sheen'
 
 ### `NEAT_MESSAGE_BOX_GLOWS`
 
-Constant from `@sima/neat-ui/chat`.
+Constant from `@sima-neat/ui/chat`.
 
 Every glow of the message box, the default first, for a picker.
 
@@ -622,7 +622,7 @@ const NEAT_MESSAGE_BOX_GLOWS: readonly NeatMessageBoxGlow[]
 
 ### `NeatChatDraft`
 
-Interface from `@sima/neat-ui/chat`.
+Interface from `@sima-neat/ui/chat`.
 
 What the message box sends: the question's text and its pictures.
 
@@ -634,7 +634,7 @@ What the message box sends: the question's text and its pictures.
 
 ### `NeatChatPicture`
 
-Interface from `@sima/neat-ui/chat`.
+Interface from `@sima-neat/ui/chat`.
 
 A picture attached to a question: shown as a thumbnail in the message box and in the message. `src` is what an `img` shows (an object URL from [`pictureFromFile`](../components/message-box.md#picturefromfile), or any address), `name` its alternative text, and `file` the picture itself, for the app to send.
 
@@ -652,7 +652,7 @@ A picture attached to a question: shown as a thumbnail in the message box and in
 
 ### `pictureFromFile`
 
-Function from `@sima/neat-ui/chat`.
+Function from `@sima-neat/ui/chat`.
 
 A picture for the message box or a message, from an image file: an object URL to show it, its file name as its alternative text, and the file itself, for the app to send. The object URL lives until it is revoked: the message box revokes a picture removed from it, and once a draft is sent its pictures are the app's, to revoke when they are no longer shown.
 

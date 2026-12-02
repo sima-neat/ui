@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 /**
  * A frame rate stepped by 5 down to 1, with its unit inside the field and its heading as its only

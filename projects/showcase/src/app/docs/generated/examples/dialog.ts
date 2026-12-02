@@ -123,13 +123,13 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/dialog#NeatDialog",
-      "@sima/neat-ui/dialog#NeatDialogActions",
-      "@sima/neat-ui/dialog#NeatDialogBody",
-      "@sima/neat-ui/dialog#NeatDialogRef",
-      "@sima/neat-ui/input#NeatInput",
-      "@sima/neat-ui/switch#NeatSwitch"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/dialog#NeatDialog",
+      "@sima-neat/ui/dialog#NeatDialogActions",
+      "@sima-neat/ui/dialog#NeatDialogBody",
+      "@sima-neat/ui/dialog#NeatDialogRef",
+      "@sima-neat/ui/input#NeatInput",
+      "@sima-neat/ui/switch#NeatSwitch"
     ],
     "files": [
       {
@@ -138,12 +138,12 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  inject,\n  signal,\n  "],
           ["keyword","type"],["text"," TemplateRef,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatDialog,\n  NeatDialogActions,\n  NeatDialogBody,\n  "],
           ["keyword","type"],["text"," NeatDialogRef,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/dialog'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/input'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/dialog'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-rename-a-source'"],["text",",\n  imports: [NeatButton, NeatDialogActions, NeatDialogBody, NeatInput, NeatSwitch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-rename-a-source.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./rename-a-source.example.css'"],["text",",\n})\n"],
@@ -200,10 +200,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/dialog#NeatDialog",
-      "@sima/neat-ui/dialog#NeatDialogActions",
-      "@sima/neat-ui/dialog#NeatDialogBody"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/dialog#NeatDialog",
+      "@sima-neat/ui/dialog#NeatDialogActions",
+      "@sima-neat/ui/dialog#NeatDialogBody"
     ],
     "files": [
       {
@@ -212,8 +212,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  inject,\n  signal,\n  "],
           ["keyword","type"],["text"," TemplateRef,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDialog, NeatDialogActions, NeatDialogBody } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/dialog'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDialog, NeatDialogActions, NeatDialogBody } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/dialog'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-long-content'"],["text",",\n  imports: [NeatButton, NeatDialogActions, NeatDialogBody],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-long-content.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./long-content.example.css'"],["text",",\n})\n"],
@@ -280,16 +280,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/dialog#NeatDialog"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/dialog#NeatDialog"
     ],
     "files": [
       {
         "name": "3-component-with-inputs.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDialog } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/dialog'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDialog } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/dialog'"],["text",";\n"],
           ["keyword","import"],["text"," { SourceDialog, "],["keyword","type"],["text"," SourceKind } "],["keyword","from"],["text"," "],["string","'./source-dialog'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-component-with-inputs'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-component-with-inputs.example.html'"],["text",",\n})\n"],
@@ -313,9 +313,9 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "source-dialog.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, inject, input, linkedSignal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDialogActions, NeatDialogBody, NeatDialogRef } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/dialog'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/segmented'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDialogActions, NeatDialogBody, NeatDialogRef } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/dialog'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n\n"],
           ["comment","/** Where a slot's video comes from, as the dialog offers it. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","type"],["text"," SourceKind = "],["string","'file'"],["text"," | "],["string","'camera'"],["text"," | "],["string","'stream'"],["text",";\n\n"],
           ["keyword","const"],["text"," KINDS: NeatSegmentedOption<SourceKind>[] = [\n  { value: "],

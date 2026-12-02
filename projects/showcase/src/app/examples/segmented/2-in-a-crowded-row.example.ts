@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 
 const VIEWS: NeatSegmentedOption<string>[] = [
   { value: 'live', label: 'Live' },

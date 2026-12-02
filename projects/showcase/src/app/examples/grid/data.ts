@@ -1,4 +1,4 @@
-import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
 
 /**
  * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.

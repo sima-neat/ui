@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatIcon } from '@sima/neat-ui';
+import { NeatButton, NeatIcon } from '@sima-neat/ui';
 
 /**
  * The action that starts something and the one that stops it: `success` with a filled `play` icon,

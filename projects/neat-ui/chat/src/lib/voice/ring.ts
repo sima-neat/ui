@@ -1,4 +1,4 @@
-import { ɵFrameLoop } from '@sima/neat-ui';
+import { ɵFrameLoop } from '@sima-neat/ui';
 import type { ListeningEngine, ListeningHost } from './listening';
 
 /** How far the ring swells at full level. */

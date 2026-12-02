@@ -21,7 +21,7 @@ A short text label shown on hover and on keyboard focus.
 </picture>
 
 ```ts
-import { NeatTooltip } from '@sima/neat-ui';
+import { NeatTooltip } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ A tooltip on each of the four sides of its button; hover a button or focus it wi
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatTooltip, type NeatTooltipPosition } from '@sima/neat-ui';
+import { NeatButton, NeatTooltip, type NeatTooltipPosition } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-positions',
@@ -96,7 +96,7 @@ export class Positions {
 
 ### `NeatTooltip`
 
-Directive from `@sima/neat-ui`, selector `[neatTooltip]`.
+Directive from `@sima-neat/ui`, selector `[neatTooltip]`.
 
 It shows on mouse or pen hover and on keyboard focus, and hides on leave, blur and Escape. The host carries `aria-describedby` while it is shown.
 
@@ -120,7 +120,7 @@ It never opens on touch, since a tap would trigger the host's action too. So it 
 
 ### `NeatTooltipPosition`
 
-Type from `@sima/neat-ui`.
+Type from `@sima-neat/ui`.
 
 The side of its host a tooltip opens on.
 

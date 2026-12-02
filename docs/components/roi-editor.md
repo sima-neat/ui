@@ -14,7 +14,7 @@ Draws regions of interest on a video tile's image, and lets the user add regions
 </picture>
 
 ```ts
-import { NeatRoiEditor, NeatRoiSwatch, neatRoiNames } from '@sima/neat-ui/video';
+import { NeatRoiEditor, NeatRoiSwatch, neatRoiNames } from '@sima-neat/ui/video';
 ```
 
 ## Examples
@@ -50,9 +50,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
-import { NeatSwitch } from '@sima/neat-ui/switch';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatSwitch } from '@sima-neat/ui/switch';
 import {
   NEAT_OVERLAY_DEFAULTS,
   NeatRoiEditor,
@@ -62,7 +62,7 @@ import {
   neatRoiNames,
   NeatRoiSwatch,
   NeatVideoTile,
-} from '@sima/neat-ui/video';
+} from '@sima-neat/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 const MODES: NeatSegmentedOption<NeatRoiDrawMode>[] = [
@@ -165,8 +165,8 @@ export class DrawingRegions {
 
 ```ts
 import { signal } from '@angular/core';
-import { SIMA_PALETTE } from '@sima/neat-ui';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima/neat-ui/video';
+import { SIMA_PALETTE } from '@sima-neat/ui';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
 
 const WIDTH = 640;
 const HEIGHT = 360;
@@ -303,7 +303,7 @@ export class TestPatternSource implements NeatTileSource {
 
 ### `NeatRoiEditor`
 
-Component from `@sima/neat-ui/video`, selector `neat-roi-editor`.
+Component from `@sima-neat/ui/video`, selector `neat-roi-editor`.
 
 Project it into the `neat-video-tile` with `neatTileOverlay`:
 
@@ -367,7 +367,7 @@ Elsewhere, the editor leaves mode `off` to what is under it.
 
 ### `NeatRoiSwatch`
 
-Component from `@sima/neat-ui/video`, selector `neat-roi-swatch`.
+Component from `@sima-neat/ui/video`, selector `neat-roi-swatch`.
 
 A dot in the outline color of a region type, as `neat-roi-editor` draws it on the video.
 
@@ -385,7 +385,7 @@ Put it before a region's name in a list, so the list and the image read alike. I
 
 ### `NeatRoiPolygon`
 
-Interface from `@sima/neat-ui/video`.
+Interface from `@sima-neat/ui/video`.
 
 A region of interest. Coordinates are normalized to 0..1 of the video frame, so a polygon fits any resolution the stream is sent at.
 
@@ -397,7 +397,7 @@ A region of interest. Coordinates are normalized to 0..1 of the video frame, so 
 
 ### `NeatRoiDrawMode`
 
-Type from `@sima/neat-ui/video`.
+Type from `@sima-neat/ui/video`.
 
 What a click does: nothing, or places points of an inclusion or an exclusion polygon.
 
@@ -407,7 +407,7 @@ type NeatRoiDrawMode = 'off' | 'inclusion' | 'exclusion'
 
 ### `neatRoiNames`
 
-Function from `@sima/neat-ui/video`.
+Function from `@sima-neat/ui/video`.
 
 The name of each region, in the order given: its type, numbered per type in list order ("Inclusion 1", "Exclusion 1", "Exclusion 2", "Inclusion 2"). Every region counts, drawable or not, so an app's region list and `neat-roi-editor`'s Delete bubble name the same region alike.
 

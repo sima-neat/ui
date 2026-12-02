@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DIAGRAM_MESSAGES_CONTEXT, type Rect } from '@bench/diagram-seam';
-import { NeatDiagramMessages } from '@sima/neat-ui/diagram';
+import { NeatDiagramMessages } from '@sima-neat/ui/diagram';
 import { VflowComponent } from 'ngx-vflow';
 import { D1 } from '../synth/synth-diagram';
 import { BenchLoad } from './bench-load';

@@ -19,7 +19,7 @@ Lays its children out in columns and rows, and arranges them anew from widths of
 </picture>
 
 ```ts
-import { NeatGrid, NeatGridCell } from '@sima/neat-ui/grid';
+import { NeatGrid, NeatGridCell } from '@sima-neat/ui/grid';
 ```
 
 ## Examples
@@ -40,8 +40,8 @@ Four cards in two equal columns. `columns="2"` is the whole arrangement: the car
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NeatGrid } from '@sima/neat-ui/grid';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NeatGrid } from '@sima-neat/ui/grid';
 
 @Component({
   selector: 'app-two-columns',
@@ -86,10 +86,10 @@ A dashboard laid out by areas. Each row of `areas` names the cells in it, and a 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatChartCard, NeatTimeChart } from '@sima/neat-ui/charts';
-import { NeatDetails } from '@sima/neat-ui/details';
-import { NeatGrid, NeatGridCell } from '@sima/neat-ui/grid';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatChartCard, NeatTimeChart } from '@sima-neat/ui/charts';
+import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatGrid, NeatGridCell } from '@sima-neat/ui/grid';
 import { CPU, percent, TIMES } from './data';
 
 @Component({
@@ -147,7 +147,7 @@ export class Areas {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
 
 /**
  * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.
@@ -191,8 +191,8 @@ Columns of different widths: two shares, one share and a fixed 12rem. The fixed 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatGrid } from '@sima/neat-ui/grid';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatGrid } from '@sima-neat/ui/grid';
 
 @Component({
   selector: 'app-shares',
@@ -257,8 +257,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NeatGrid, type NeatGridLayout } from '@sima/neat-ui/grid';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NeatGrid, type NeatGridLayout } from '@sima-neat/ui/grid';
 
 @Component({
   selector: 'app-by-width',
@@ -349,10 +349,10 @@ Widen the box past 40rem: the board moves beside the figures, and their grid, na
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatChartCard } from '@sima/neat-ui/charts';
-import { NeatDetails } from '@sima/neat-ui/details';
-import { NeatGrid, type NeatGridLayout } from '@sima/neat-ui/grid';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatChartCard } from '@sima-neat/ui/charts';
+import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatGrid, type NeatGridLayout } from '@sima-neat/ui/grid';
 
 @Component({
   selector: 'app-nested',
@@ -431,8 +431,8 @@ Rows that split a height: one share and two shares of the 18rem the grid is give
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatGrid } from '@sima/neat-ui/grid';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatGrid } from '@sima-neat/ui/grid';
 
 @Component({
   selector: 'app-rows-share-a-height',
@@ -490,10 +490,10 @@ Drag the box's corner to make it narrower or wider.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatChartCard, NeatTimeChart } from '@sima/neat-ui/charts';
-import { NeatDetails } from '@sima/neat-ui/details';
-import { NeatGrid, NeatGridCell, type NeatGridLayout } from '@sima/neat-ui/grid';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatChartCard, NeatTimeChart } from '@sima-neat/ui/charts';
+import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatGrid, NeatGridCell, type NeatGridLayout } from '@sima-neat/ui/grid';
 import { CPU, percent, TIMES } from './data';
 
 @Component({
@@ -559,7 +559,7 @@ export class AreasByWidth {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
 
 /**
  * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.
@@ -612,7 +612,7 @@ export const percent: NeatChartFormat = (value) => `${value.toFixed(0)}%`;
 
 ### `NeatGrid`
 
-Component from `@sima/neat-ui/grid`, selector `neat-grid`.
+Component from `@sima-neat/ui/grid`, selector `neat-grid`.
 
 For a page's or a panel's parts side by side: cards on a dashboard, gauges in a side panel. Its own inputs are its arrangement at any width, and `layouts` gives other arrangements from given widths of the grid on:
 
@@ -673,7 +673,7 @@ Its cells must be its own children ([`NeatGridCell`](../layout/grid.md#neatgridc
 
 ### `NeatGridCell`
 
-Directive from `@sima/neat-ui/grid`, selector `[neatGridCell]`.
+Directive from `@sima-neat/ui/grid`, selector `[neatGridCell]`.
 
 Names a child of `neat-grid`, so the grid can place it in the area of that name:
 
@@ -696,7 +696,7 @@ In an arrangement with areas, a named cell those areas do not use is not shown, 
 
 ### `NeatGridLayout`
 
-Interface from `@sima/neat-ui/grid`.
+Interface from `@sima-neat/ui/grid`.
 
 A grid layout: an arrangement that takes effect from a width of the grid on. It replaces the grid's own arrangement, which a layout that sets any of `columns`, `rows` and `areas` does for the shape as a whole; a gap it leaves out stays the grid's own.
 
@@ -708,7 +708,7 @@ A grid layout: an arrangement that takes effect from a width of the grid on. It 
 
 ### `NeatGridArrangement`
 
-Interface from `@sima/neat-ui/grid`.
+Interface from `@sima-neat/ui/grid`.
 
 How a grid places its cells: the tracks, the named areas and the gaps. Anything left out takes its default: as many equal columns as the areas are wide (or one), rows that fit their content and a gap of 3.
 
@@ -740,7 +740,7 @@ How a grid places its cells: the tracks, the named areas and the gaps. Anything 
 
 ### `NeatGridTracks`
 
-Type from `@sima/neat-ui/grid`.
+Type from `@sima-neat/ui/grid`.
 
 The columns or the rows of a grid: a number is that many equal tracks, a list gives each track.
 
@@ -750,7 +750,7 @@ type NeatGridTracks = number | readonly NeatGridTrack[]
 
 ### `NeatGridTrack`
 
-Type from `@sima/neat-ui/grid`.
+Type from `@sima-neat/ui/grid`.
 
 One track of a grid: a number is a share of the room the tracks have, a string is a fixed length (`'12rem'`, `'240px'`) or `'auto'`, which takes its content's size.
 
@@ -760,7 +760,7 @@ type NeatGridTrack = number | string
 
 ### `NeatGridGap`
 
-Type from `@sima/neat-ui/grid`.
+Type from `@sima-neat/ui/grid`.
 
 A step of the kit's spacing scale for the space between a grid's cells: `0`, or `2`, `3`, `4` and `6` for `--neat-space-2` to `--neat-space-6`.
 

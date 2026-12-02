@@ -3,13 +3,13 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "lucide",
-  "import": "@sima/neat-ui/lucide",
+  "import": "@sima-neat/ui/lucide",
   "parts": [
     {
       "name": "lucide",
       "kind": "reexport",
       "package": true,
-      "import": "@sima/neat-ui/lucide",
+      "import": "@sima-neat/ui/lucide",
       "doc": [
         {
           "kind": "paragraph",
@@ -36,7 +36,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "import { Rocket } from '@sima/neat-ui/lucide'"
+              "text": "import { Rocket } from '@sima-neat/ui/lucide'"
             },
             {
               "kind": "text",

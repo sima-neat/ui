@@ -6,14 +6,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatChatTranscript, type NeatChatMessage } from '@sima/neat-ui/chat';
+import { NeatChatTranscript, type NeatChatMessage } from '@sima-neat/ui/chat';
 import {
   NEAT_SPEAKING_MOTIONS,
   neatSpeakable,
   type NeatSpeakingMotion,
   type NeatSpeech,
-} from '@sima/neat-ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
+} from '@sima-neat/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
 
 /** The reply read aloud: the moments mockup's two sentences. */
 const REPLY =

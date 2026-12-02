@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 
 /** A choice for the tile's shape; the kit's tiles are always 16:9, so this is the app's own. */
 type Shape = '16:9' | '1:1';

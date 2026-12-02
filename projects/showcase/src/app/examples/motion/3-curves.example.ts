@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NEAT_EASINGS, NeatButton, type NeatEasingName, neatEased } from '@sima/neat-ui';
-import { NeatProgress } from '@sima/neat-ui/progress';
+import { NEAT_EASINGS, NeatButton, type NeatEasingName, neatEased } from '@sima-neat/ui';
+import { NeatProgress } from '@sima-neat/ui/progress';
 
 /** The shares the bars move through, in turn, in percent. */
 const SHARES = [0, 100];

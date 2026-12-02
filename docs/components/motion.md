@@ -18,7 +18,7 @@ readonly shownFps = neatEased(this.fps);
 </picture>
 
 ```ts
-import { neatEased, NeatEasedNumber, NeatElapsed, NEAT_EASINGS } from '@sima/neat-ui';
+import { neatEased, NeatEasedNumber, NeatElapsed, NEAT_EASINGS } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -41,7 +41,7 @@ A frame rate that eases to each value instead of jumping. Press Next value for a
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatEasedNumber } from '@sima/neat-ui';
+import { NeatButton, NeatEasedNumber } from '@sima-neat/ui';
 
 /** The values the number moves through, in turn: steps up and down, small and large. */
 const FPS_VALUES = [24, 29.9, 12.4, 18.2];
@@ -97,8 +97,8 @@ A progress bar whose value is [`neatEased`](../components/motion.md#neateased) o
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton, neatEased } from '@sima/neat-ui';
-import { NeatProgress } from '@sima/neat-ui/progress';
+import { NeatButton, neatEased } from '@sima-neat/ui';
+import { NeatProgress } from '@sima-neat/ui/progress';
 
 /** The shares the bar moves through, in turn, in percent. */
 const SHARES = [20, 85, 40, 100];
@@ -165,8 +165,8 @@ One bar per curve of the catalog, each fed [`neatEased`](../components/motion.md
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NEAT_EASINGS, NeatButton, type NeatEasingName, neatEased } from '@sima/neat-ui';
-import { NeatProgress } from '@sima/neat-ui/progress';
+import { NEAT_EASINGS, NeatButton, type NeatEasingName, neatEased } from '@sima-neat/ui';
+import { NeatProgress } from '@sima-neat/ui/progress';
 
 /** The shares the bars move through, in turn, in percent. */
 const SHARES = [0, 100];
@@ -247,7 +247,7 @@ Time to a first word. Send starts the count, in seconds since the start, muted w
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatElapsed } from '@sima/neat-ui';
+import { NeatButton, NeatElapsed } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-time-to-first',
@@ -289,7 +289,7 @@ export class TimeToFirst {
 
 ### `neatEased`
 
-Function from `@sima/neat-ui`.
+Function from `@sima-neat/ui`.
 
 A figure that updates twice a second then reads as moving rather than flickering. Call it in an injection context.
 
@@ -307,7 +307,7 @@ neatEased(source: Signal<number | null | undefined>, options: { durationMs?: num
 
 ### `NeatEasedNumber`
 
-Component from `@sima/neat-ui`, selector `neat-eased-number`.
+Component from `@sima-neat/ui`, selector `neat-eased-number`.
 
 A figure that eases to each new value instead of jumping.
 
@@ -335,7 +335,7 @@ It is the number only: the unit and the words around it are the app's.
 
 ### `NeatElapsed`
 
-Component from `@sima/neat-ui`, selector `neat-elapsed`.
+Component from `@sima-neat/ui`, selector `neat-elapsed`.
 
 A figure that counts the seconds since a start until its moment comes, then shows the time it took: a reply's time to its first word, say.
 
@@ -367,7 +367,7 @@ In a chart card it is the card's value (`neatChartCardValue`), which draws the u
 
 ### `NEAT_EASINGS`
 
-Constant from `@sima/neat-ui`.
+Constant from `@sima-neat/ui`.
 
 The catalog: cubic curves, so they differ in where they hurry and where they settle.
 
@@ -377,7 +377,7 @@ const NEAT_EASINGS: Readonly<Record<NeatEasingName, (t: number) => number>>
 
 ### `NeatEasing`
 
-Type from `@sima/neat-ui`.
+Type from `@sima-neat/ui`.
 
 A curve for [`neatEased`](../components/motion.md#neateased): a catalog name, or a function.
 
@@ -389,7 +389,7 @@ type NeatEasing = NeatEasingName | ((t: number) => number)
 
 ### `NeatEasingName`
 
-Type from `@sima/neat-ui`.
+Type from `@sima-neat/ui`.
 
 The kit's named easing curves: a progress `t` from 0 to 1 in, the eased share out.
 

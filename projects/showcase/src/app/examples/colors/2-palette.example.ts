@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SIMA_PALETTE } from '@sima/neat-ui';
+import { SIMA_PALETTE } from '@sima-neat/ui';
 
 /**
  * Every color of `SIMA_PALETTE`, the brand's fixed palette, with its value under the name.

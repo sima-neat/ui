@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "charts",
-  "import": "@sima/neat-ui/charts",
+  "import": "@sima-neat/ui/charts",
   "parts": [
     {
       "name": "NeatChartAxis",
@@ -2131,7 +2131,7 @@ export const API: DocsEntry = {
     {
       "name": "NeatSeriesSwatch",
       "kind": "reexport",
-      "from": "@sima/neat-ui",
+      "from": "@sima-neat/ui",
       "note": [
         {
           "kind": "paragraph",

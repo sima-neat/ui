@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { contrastRatio, type NeatColorScheme } from '@sima/neat-ui';
-import { NeatDialog } from '@sima/neat-ui/dialog';
+import { contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
+import { NeatDialog } from '@sima-neat/ui/dialog';
 import { MIN_FILL_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor } from '../../../src/lib/theme/state-colors';

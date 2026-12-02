@@ -23,7 +23,7 @@ Tabs that show one panel at a time, for views inside one page.
 </picture>
 
 ```ts
-import { NeatTabs, NeatTab } from '@sima/neat-ui/tabs';
+import { NeatTabs, NeatTab } from '@sima-neat/ui/tabs';
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ Three tabs, the third disabled: the arrow keys wrap between the first two and sk
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatTab, NeatTabs } from '@sima/neat-ui/tabs';
+import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
 
 @Component({
   selector: 'app-channel-settings',
@@ -95,8 +95,8 @@ Two tabs with `keepViews`: a tab that has been open keeps its view, so the gauge
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatGauge } from '@sima/neat-ui/gauge';
-import { NeatTab, NeatTabs } from '@sima/neat-ui/tabs';
+import { NeatGauge } from '@sima-neat/ui/gauge';
+import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
 
 /** The readings the gauge takes in turn, in tokens per second. */
 export const READINGS = [22, 41, 35, 52, 28] as const;
@@ -142,7 +142,7 @@ export class KeptViews {
 
 ### `NeatTabs`
 
-Component from `@sima/neat-ui/tabs`, selector `neat-tabs`.
+Component from `@sima-neat/ui/tabs`, selector `neat-tabs`.
 
 Use tabs for views that are not addresses, such as a dialog's sections. A page's route-linked views are its rail item's `children` or links in its page nav, never tabs.
 
@@ -174,7 +174,7 @@ Two tab sets with the same values do not share element ids. A value with spaces 
 
 ### `NeatTab`
 
-Component from `@sima/neat-ui/tabs`, selector `neat-tab`.
+Component from `@sima-neat/ui/tabs`, selector `neat-tab`.
 
 One tab of a `neat-tabs`, its panel in an `<ng-template>`.
 

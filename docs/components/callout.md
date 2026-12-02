@@ -19,7 +19,7 @@ A note set apart on a tint of its tone, with an optional heading and a row of ac
 </picture>
 
 ```ts
-import { NeatCallout } from '@sima/neat-ui/callout';
+import { NeatCallout } from '@sima-neat/ui/callout';
 ```
 
 ## Examples
@@ -40,8 +40,8 @@ A banner with a heading, a line of text and one action.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatCallout } from '@sima/neat-ui/callout';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatCallout } from '@sima-neat/ui/callout';
 
 @Component({
   selector: 'app-banner',
@@ -79,7 +79,7 @@ One callout per tone, with no heading: the icon, the tint, the border and the te
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCallout } from '@sima/neat-ui/callout';
+import { NeatCallout } from '@sima-neat/ui/callout';
 
 @Component({
   selector: 'app-tones',
@@ -137,7 +137,7 @@ A longer note with `plainText`: the icon and the heading keep the tone's color a
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCallout } from '@sima/neat-ui/callout';
+import { NeatCallout } from '@sima-neat/ui/callout';
 
 @Component({
   selector: 'app-plain-text',
@@ -165,7 +165,7 @@ export class PlainText {}
 
 ### `NeatCallout`
 
-Component from `@sima/neat-ui/callout`, selector `neat-callout`.
+Component from `@sima-neat/ui/callout`, selector `neat-callout`.
 
 For a banner over a page, a problem or a guide in a dialog, a note in a panel. `tone` (a [`NeatTone`](../theme/colors.md#neattone), `info` by default) picks the tint, the border and the color of the icon, heading and text, and the icon: `error` for danger, `warning`, `check` for success, `info` otherwise. It is Spartan's alert in the kit's tones: a bordered card with the icon in a column beside the heading and text. Neutral is Spartan's plain card. A short notice reads well in the tone's color; for a longer one, set `plainText` and only the heading and icon keep it. The content is the body; elements marked `neatCalloutActions` go to a row under it.
 

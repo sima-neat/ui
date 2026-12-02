@@ -8,8 +8,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatSwitch } from '@sima/neat-ui/switch';
-import { type NeatTileState, NeatVideoTile } from '@sima/neat-ui/video';
+import { NeatSwitch } from '@sima-neat/ui/switch';
+import { type NeatTileState, NeatVideoTile } from '@sima-neat/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 /**

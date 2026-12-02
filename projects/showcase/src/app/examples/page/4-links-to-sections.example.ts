@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatPage } from '@sima/neat-ui';
+import { NeatPage } from '@sima-neat/ui';
 
 /** The page's sections, each with the id its link names. */
 const SECTIONS = [

@@ -20,7 +20,7 @@ Lays video tiles out as 16:9 tiles of one width, as many as fit its box without 
 </picture>
 
 ```ts
-import { NeatTileGrid, NEAT_MIN_TILE_WIDTH, fitAllTileWidth } from '@sima/neat-ui/video';
+import { NeatTileGrid, NEAT_MIN_TILE_WIDTH, fitAllTileWidth } from '@sima-neat/ui/video';
 ```
 
 ## Examples
@@ -41,8 +41,8 @@ Forty-eight video tiles, each named by its channel, in a box of a fixed height. 
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatSlider } from '@sima/neat-ui/slider';
-import { NeatTileGrid, type NeatTileLayout, NeatVideoTile } from '@sima/neat-ui/video';
+import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatTileGrid, type NeatTileLayout, NeatVideoTile } from '@sima-neat/ui/video';
 
 const TILE_COUNT = 48;
 const TILES = Array.from({ length: TILE_COUNT }, (_, index) => index + 1);
@@ -136,15 +136,15 @@ Twelve video tiles, and a button that sets the tile width to the widest one at w
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatSlider } from '@sima/neat-ui/slider';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatSlider } from '@sima-neat/ui/slider';
 import {
   fitAllTileWidth,
   NEAT_MIN_TILE_WIDTH,
   NeatTileGrid,
   type NeatTileLayout,
   NeatVideoTile,
-} from '@sima/neat-ui/video';
+} from '@sima-neat/ui/video';
 
 const TILE_COUNT = 12;
 const TILES = Array.from({ length: TILE_COUNT }, (_, index) => index + 1);
@@ -237,7 +237,7 @@ neat-slider {
 
 ### `NeatTileGrid`
 
-Component from `@sima/neat-ui/video`, selector `neat-tile-grid`.
+Component from `@sima-neat/ui/video`, selector `neat-tile-grid`.
 
 The grid is centered. The tile width comes from the page, from a slider say. The grid works out the columns, rows and tiles per page, and reports them through `layout`, so the page can slice its items to `perPage`. The grid never pages itself.
 
@@ -269,7 +269,7 @@ The gap defaults to the kit's `--neat-space-2` token, read once when the grid in
 
 ### `NeatTileLayout`
 
-Interface from `@sima/neat-ui/video`.
+Interface from `@sima-neat/ui/video`.
 
 What the grid reports: the packing, the gap it used between tiles and the content box it was packed into.
 
@@ -287,7 +287,7 @@ A page that sizes tiles itself, to fit a count say, needs the gap the grid used.
 
 ### `NeatTilePack`
 
-Interface from `@sima/neat-ui/video`.
+Interface from `@sima-neat/ui/video`.
 
 How tiles of one size fill an area: the grid they form and the size each tile gets.
 
@@ -309,7 +309,7 @@ How tiles of one size fill an area: the grid they form and the size each tile ge
 
 ### `NeatTileArea`
 
-Interface from `@sima/neat-ui/video`.
+Interface from `@sima-neat/ui/video`.
 
 The box tiles are laid out in, in CSS pixels ([`NeatTileGrid`](../components/tile-grid.md#neattilegrid) measures it from its host).
 
@@ -321,7 +321,7 @@ The box tiles are laid out in, in CSS pixels ([`NeatTileGrid`](../components/til
 
 ### `NEAT_MIN_TILE_WIDTH`
 
-Constant from `@sima/neat-ui/video`.
+Constant from `@sima-neat/ui/video`.
 
 The narrowest tile the kit lays out, in CSS pixels. Below this a tile is a postage stamp, so with very many items in a small area the page pages instead of shrinking tiles further. Only an area smaller than this makes a tile narrower (it then shrinks to the area).
 
@@ -331,7 +331,7 @@ const NEAT_MIN_TILE_WIDTH: 64
 
 ### `fitAllTileWidth`
 
-Function from `@sima/neat-ui/video`.
+Function from `@sima-neat/ui/video`.
 
 The widest tile, in whole CSS pixels, at which `count` tiles fit into `area` on one page.
 

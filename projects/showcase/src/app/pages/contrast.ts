@@ -1,4 +1,4 @@
-import { contrastRatio } from '@sima/neat-ui';
+import { contrastRatio } from '@sima-neat/ui';
 
 /** WCAG 2.x AA for normal text. */
 const AA = 4.5;

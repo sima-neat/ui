@@ -18,7 +18,7 @@ A bird's-eye view: what a vehicle sees around it, drawn from above.
 </picture>
 
 ```ts
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 ```
 
 ## Examples
@@ -45,7 +45,7 @@ Each label takes its color from the page's class colors, as a video tile's class
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 import { streetFrames } from './scene';
 
 @Component({
@@ -76,7 +76,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -501,7 +501,7 @@ Without a height of the app's, the view takes the rectangle's proportions. Witho
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev, type NeatBevBounds } from '@sima/neat-ui/bev';
+import { NeatBev, type NeatBevBounds } from '@sima-neat/ui/bev';
 import { streetFrames } from './scene';
 
 @Component({
@@ -533,7 +533,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -958,7 +958,7 @@ Neither draws an outline. With nothing cut at the shape, its edge would only cro
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 import { streetFrames } from './scene';
 
 @Component({
@@ -1000,7 +1000,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -1425,7 +1425,7 @@ Try scrolling or pinching to zoom, then reset with the button that shows.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev, type NeatBevBounds } from '@sima/neat-ui/bev';
+import { NeatBev, type NeatBevBounds } from '@sima-neat/ui/bev';
 import { streetFrames } from './scene';
 
 @Component({
@@ -1480,7 +1480,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -1905,7 +1905,7 @@ Both take lines, polygons and points, in their labels' colors. They are drawn wi
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 import { BUILDINGS, SAFETY_ZONE, streetFrames } from './scene';
 
 @Component({
@@ -1938,7 +1938,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -2363,7 +2363,7 @@ Try scrolling or pinching to zoom and dragging to pan, then reset with the butto
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 import { streetFrames } from './scene';
 
 @Component({
@@ -2403,7 +2403,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -2826,9 +2826,9 @@ Here the street reads in the brand's colors instead of the page's class colors: 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NEAT_HIGHLIGHT_BASE, SIMA_PALETTE } from '@sima/neat-ui';
-import { NeatBev } from '@sima/neat-ui/bev';
-import type { NeatOverlayClassStyle } from '@sima/neat-ui/video';
+import { NEAT_HIGHLIGHT_BASE, SIMA_PALETTE } from '@sima-neat/ui';
+import { NeatBev } from '@sima-neat/ui/bev';
+import type { NeatOverlayClassStyle } from '@sima-neat/ui/video';
 import { streetFrames } from './scene';
 
 @Component({
@@ -2865,7 +2865,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -3296,7 +3296,7 @@ The vehicle drives round the ring, with traffic in every lane. The view stays th
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBev } from '@sima/neat-ui/bev';
+import { NeatBev } from '@sima-neat/ui/bev';
 import { roadFrames } from './roads';
 
 @Component({
@@ -3321,7 +3321,7 @@ export class Polygons {
 
 ```ts
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
-import type { NeatBevFrame, NeatBevLine, NeatBevObject } from '@sima/neat-ui/bev';
+import type { NeatBevFrame, NeatBevLine, NeatBevObject } from '@sima-neat/ui/bev';
 
 /*
  * A made-up road network for the polygon example, laid out in a world frame of its own (meters,
@@ -3789,16 +3789,16 @@ The objects carry their tracks' ids, so a car is the same car from frame to fram
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatSwatch } from '@sima/neat-ui';
+import { NeatSwatch } from '@sima-neat/ui';
 import {
   NeatBev,
   type NeatBevObject,
   type NeatBevObjectId,
   type NeatBevPick,
   type NeatBevPoint,
-} from '@sima/neat-ui/bev';
-import { NeatCard } from '@sima/neat-ui/card';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+} from '@sima-neat/ui/bev';
+import { NeatCard } from '@sima-neat/ui/card';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { streetFrames } from './scene';
 
 /** A vehicle in the card's list: its track, as the view names it. */
@@ -3928,7 +3928,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima/neat-ui/bev';
+} from '@sima-neat/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):
@@ -4337,7 +4337,7 @@ figcaption {
 
 ### `NeatBev`
 
-Component from `@sima/neat-ui/bev`, selector `neat-bev`.
+Component from `@sima-neat/ui/bev`, selector `neat-bev`.
 
 It draws three things:
 
@@ -4473,7 +4473,7 @@ It draws on one canvas, outside change detection: at the next animation frame af
 
 ### `NeatBevFrame`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 What `neat-bev` draws at one moment. Every part is optional.
 
@@ -4489,7 +4489,7 @@ What `neat-bev` draws at one moment. Every part is optional.
 
 ### `NeatBevObject`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 An object seen around the vehicle, such as a detection or a track.
 
@@ -4531,7 +4531,7 @@ It is a box centered on `x`, `y`: `length` long along its heading `yaw`, and `wi
 
 ### `NeatBevPoints`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 Points in one label's color, such as radar or lidar returns.
 
@@ -4549,7 +4549,7 @@ Points in one label's color, such as radar or lidar returns.
 
 ### `NeatBevLine`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 A polyline in one label's color, such as a planned path, a lane or a boundary.
 
@@ -4581,7 +4581,7 @@ A label's polygons fill as one area, so a road network given as overlapping piec
 
 ### `NeatBevGrid`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 A grid of cells over a rectangle, such as a drivable area or an occupancy map.
 
@@ -4615,7 +4615,7 @@ Give a new array for new cells. The grid is redrawn when its `cells` array chang
 
 ### `NeatBevLayer`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 What the app draws besides a frame, under the data (`background`) or over it (`foreground`).
 
@@ -4631,7 +4631,7 @@ It is drawn with the view's cached layers, so it is for what changes rarely: a m
 
 ### `NeatBevSpoke`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 A line out to the plot's edge: from `origin` (the vehicle's center by default) at `angle`, radians counter-clockwise from forward.
 
@@ -4643,7 +4643,7 @@ A line out to the plot's edge: from `origin` (the vehicle's center by default) a
 
 ### `NeatBevShape`
 
-Type from `@sima/neat-ui/bev`.
+Type from `@sima-neat/ui/bev`.
 
 The plot's shape: `'round'` or `'rect'`.
 
@@ -4655,7 +4655,7 @@ type NeatBevShape = 'round' | 'rect'
 
 ### `NeatBevBounds`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 A rectangle around the vehicle in meters, as [`NeatBevGrid`](../components/bev.md#neatbevgrid) sets one.
 
@@ -4669,7 +4669,7 @@ A rectangle around the vehicle in meters, as [`NeatBevGrid`](../components/bev.m
 
 ### `NeatBevOverflow`
 
-Type from `@sima/neat-ui/bev`.
+Type from `@sima-neat/ui/bev`.
 
 What lies outside the shape: `'clip'` or `'visible'`.
 
@@ -4681,7 +4681,7 @@ type NeatBevOverflow = 'clip' | 'visible'
 
 ### `NeatBevGuides`
 
-Type from `@sima/neat-ui/bev`.
+Type from `@sima-neat/ui/bev`.
 
 Where the guides (rings or grid lines, spokes, sensors' edges, the outline) are drawn: `'over'` the data or `'under'` it. Their labels and the vehicle's marker are always on top.
 
@@ -4691,7 +4691,7 @@ type NeatBevGuides = 'over' | 'under'
 
 ### `NeatBevObjectId`
 
-Type from `@sima/neat-ui/bev`.
+Type from `@sima-neat/ui/bev`.
 
 What identifies an object across frames: its `id`, or its index in `objects` without one.
 
@@ -4701,7 +4701,7 @@ type NeatBevObjectId = string | number
 
 ### `NeatBevPick`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 A click or tap on the view (not a drag): what it hit, and where.
 
@@ -4721,7 +4721,7 @@ A click or tap on the view (not a drag): what it hit, and where.
 
 ### `NeatBevPoint`
 
-Interface from `@sima/neat-ui/bev`.
+Interface from `@sima-neat/ui/bev`.
 
 A point around the vehicle, meters: x forward, y to the left.
 

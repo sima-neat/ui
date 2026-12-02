@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatDialogActions, NeatDialogBody, NeatDialogRef } from '@sima/neat-ui/dialog';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatDialogActions, NeatDialogBody, NeatDialogRef } from '@sima-neat/ui/dialog';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
 
 /** Where a slot's video comes from, as the dialog offers it. */
 export type SourceKind = 'file' | 'camera' | 'stream';

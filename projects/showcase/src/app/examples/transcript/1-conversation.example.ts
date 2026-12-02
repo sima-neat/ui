@@ -10,7 +10,7 @@ import {
   NeatChatMessageFooter,
   NeatChatTranscript,
   type NeatChatMessage,
-} from '@sima/neat-ui/chat';
+} from '@sima-neat/ui/chat';
 
 /** The reply this example streams. */
 const REPLY =

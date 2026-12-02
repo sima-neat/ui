@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NEAT_ICON_NAMES, NeatViewport } from '@sima/neat-ui';
+import { NEAT_ICON_NAMES, NeatViewport } from '@sima-neat/ui';
 import { IconFinderPage } from './icon-finder.page';
 import { ICON_INDEX } from './icon-index';
 
@@ -95,7 +95,7 @@ describe('IconFinderPage', { timeout: 20_000 }, () => {
 
     expect(panel().querySelector('[neatAsideTitle]')?.textContent?.trim()).toBe('X');
     expect(panel().querySelector('neat-code-block')?.textContent).toContain(
-      "import { X } from '@sima/neat-ui/lucide';",
+      "import { X } from '@sima-neat/ui/lucide';",
     );
     const callout = panel().querySelector('neat-callout')!;
     expect(callout.textContent).toContain('The kit has a name for it');

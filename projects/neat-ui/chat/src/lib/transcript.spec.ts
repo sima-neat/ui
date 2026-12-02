@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NeatExpand } from '@sima/neat-ui';
+import { NeatExpand } from '@sima-neat/ui';
 import {
   NEAT_CLOUD_BOX,
   NeatMarkdown,
@@ -9,7 +9,7 @@ import {
   type NeatSpeakingMotion,
   type NeatSpeech,
   type NeatTextMotion,
-} from '@sima/neat-ui/markdown';
+} from '@sima-neat/ui/markdown';
 import { steppedFrames } from './chat.testing';
 import { CHAT_CLOCK } from './chat-clock';
 import { HeardArrival } from './heard';

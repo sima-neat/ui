@@ -19,7 +19,7 @@ import {
   type NeatMessageBoxActivity,
   type NeatMessageBoxGlow,
   type NeatPictureMotion,
-} from '@sima/neat-ui/chat';
+} from '@sima-neat/ui/chat';
 import {
   NEAT_SPEAKING_MOTIONS,
   NEAT_TEXT_MOTIONS,
@@ -27,7 +27,7 @@ import {
   type NeatSpeakingMotion,
   type NeatSpeech,
   type NeatTextMotion,
-} from '@sima/neat-ui/markdown';
+} from '@sima-neat/ui/markdown';
 import { CallbackTimer } from '../measure/callback-timer';
 import { calibrateRefresh, FrameRecorder, type Refresh } from '../measure/frame-recorder';
 import { LoafCollector, type LoafSummary } from '../measure/loaf-collector';

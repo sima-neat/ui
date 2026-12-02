@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { NeatSeriesSwatch } from '@sima/neat-ui';
+import { NeatSeriesSwatch } from '@sima-neat/ui';
 import { lineColor, seriesIndex } from './drawing';
 import type { NeatDiagramLine } from './model';
 

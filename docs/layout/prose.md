@@ -23,7 +23,7 @@ Long-form text in the kit's type: the headings, paragraphs, lists, links, code, 
 </picture>
 
 ```ts
-import { NeatProse } from '@sima/neat-ui';
+import { NeatProse } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -46,7 +46,7 @@ For an app's own shortcut, `neat-shortcut` shows the keys a Mac has. A `kbd` her
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatProse } from '@sima/neat-ui';
+import { NeatProse } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-help-page',
@@ -123,7 +123,7 @@ Text from elsewhere, here a README converted from Markdown, set with `[innerHTML
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatProse } from '@sima/neat-ui';
+import { NeatProse } from '@sima-neat/ui';
 
 /** A README as a server might send it, converted from Markdown to HTML. */
 const README = `
@@ -173,7 +173,7 @@ export class ConvertedREADME {
 
 ### `NeatProse`
 
-Directive from `@sima/neat-ui`, selector `[neatProse]`.
+Directive from `@sima-neat/ui`, selector `[neatProse]`.
 
 Use it for text a page shows at length: help, an explanation, a README. The elements inside are plain HTML, so content set with `[innerHTML]` (a README converted from Markdown) is styled too. Outside it, the kit's reset stays: lists have no markers and links no underline.
 

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { NeatPage } from '@sima/neat-ui';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
-import { NeatBadge } from '@sima/neat-ui/badge';
+import { NeatPage } from '@sima-neat/ui';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
+import { NeatBadge } from '@sima-neat/ui/badge';
 
 export interface Stream {
   id: string;

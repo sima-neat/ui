@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatButton, NeatIcon } from '@sima/neat-ui';
+import { NeatButton, NeatIcon } from '@sima-neat/ui';
 import { VARIANTS } from './variants';
 
 /**

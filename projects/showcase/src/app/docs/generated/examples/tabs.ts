@@ -21,15 +21,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/tabs#NeatTab",
-      "@sima/neat-ui/tabs#NeatTabs"
+      "@sima-neat/ui/tabs#NeatTab",
+      "@sima-neat/ui/tabs#NeatTabs"
     ],
     "files": [
       {
         "name": "1-channel-settings.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTab, NeatTabs } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/tabs'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatTab, NeatTabs } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/tabs'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-channel-settings'"],["text",",\n  imports: [NeatTab, NeatTabs],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-channel-settings.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," ChannelSettings {\n  "],
@@ -68,17 +68,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/gauge#NeatGauge",
-      "@sima/neat-ui/tabs#NeatTab",
-      "@sima/neat-ui/tabs#NeatTabs"
+      "@sima-neat/ui/gauge#NeatGauge",
+      "@sima-neat/ui/tabs#NeatTab",
+      "@sima-neat/ui/tabs#NeatTabs"
     ],
     "files": [
       {
         "name": "2-kept-views.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGauge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/gauge'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTab, NeatTabs } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/tabs'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatGauge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/gauge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTab, NeatTabs } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/tabs'"],["text",";\n\n"],
           ["comment","/** The readings the gauge takes in turn, in tokens per second. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," READINGS = [22, 41, 35, 52, 28] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-kept-views'"],["text",",\n  imports: [NeatGauge, NeatTab, NeatTabs],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],

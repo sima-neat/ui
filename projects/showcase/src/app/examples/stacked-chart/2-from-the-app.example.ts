@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { type NeatSamplePick, NeatStackedChart } from '@sima/neat-ui/charts';
+import { NeatButton } from '@sima-neat/ui';
+import { type NeatSamplePick, NeatStackedChart } from '@sima-neat/ui/charts';
 import { RAILS, TIMES, watts } from './data';
 
 /** A moment as the card says it: the time of day, in UTC like the demo's data. */

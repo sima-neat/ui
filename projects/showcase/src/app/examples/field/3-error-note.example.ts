@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatErrorNote } from '@sima/neat-ui/field';
+import { NeatErrorNote } from '@sima-neat/ui/field';
 
 /** A failure from a server, said in place on two lines. */
 @Component({

@@ -11,10 +11,10 @@ import {
   NeatChatTranscript,
   type NeatChatMessage,
   type NeatPictureMotion,
-} from '@sima/neat-ui/chat';
-import { NEAT_TEXT_MOTIONS, type NeatTextMotion } from '@sima/neat-ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima/neat-ui/select';
-import { NeatSwitch } from '@sima/neat-ui/switch';
+} from '@sima-neat/ui/chat';
+import { NEAT_TEXT_MOTIONS, type NeatTextMotion } from '@sima-neat/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+import { NeatSwitch } from '@sima-neat/ui/switch';
 
 /** The reply this example streams. */
 const REPLY =

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { RunChips } from './1-run-chips.example';
 import { AnyColor } from './2-any-color.example';
-import { SIMA_PALETTE } from '@sima/neat-ui';
+import { SIMA_PALETTE } from '@sima-neat/ui';
 
 describe('the series swatch examples', () => {
   it('give each run’s chip the color of the series the chart draws the run in', async () => {

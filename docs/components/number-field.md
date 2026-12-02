@@ -18,7 +18,7 @@ A small field for one whole number, for jumping to a number such as a page or a 
 </picture>
 
 ```ts
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 ```
 
 ## Examples
@@ -39,8 +39,8 @@ A page field that accepts 1 to 9, with "of 9" after the input. Type 12 or a word
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 const PAGE_COUNT = 9;
 
@@ -114,7 +114,7 @@ A field without `accept`: type 0 or 4096 and it commits, as any whole number doe
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 @Component({
   selector: 'app-any-whole-number',
@@ -169,7 +169,7 @@ A frame rate stepped by 5 down to 1, with its unit inside the field and its head
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 @Component({
   selector: 'app-steps-and-a-unit',
@@ -241,7 +241,7 @@ By default a number field fills its container, as every field does: its box take
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatNumberField } from '@sima/neat-ui/number-field';
+import { NeatNumberField } from '@sima-neat/ui/number-field';
 
 @Component({
   selector: 'app-widths',
@@ -295,7 +295,7 @@ export class Widths {
 
 ### `NeatNumberField`
 
-Component from `@sima/neat-ui/number-field`, selector `neat-number-field`.
+Component from `@sima-neat/ui/number-field`, selector `neat-number-field`.
 
 Its label sits before it; `showLabel` false hides it where a heading already names the field, and it stays the input's accessible name. Content marked `neatNumberFieldSuffix` follows the field, such as "of 9". A `unit` ("fps") sits inside the field's box, after the number.
 

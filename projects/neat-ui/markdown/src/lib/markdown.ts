@@ -12,9 +12,9 @@ import {
   NgZone,
   type Signal,
 } from '@angular/core';
-import { NeatProse, ɵreducedMotion } from '@sima/neat-ui';
-import { NeatCodeBlock } from '@sima/neat-ui/code-block';
-import { NeatTable } from '@sima/neat-ui/table';
+import { NeatProse, ɵreducedMotion } from '@sima-neat/ui';
+import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatTable } from '@sima-neat/ui/table';
 import type { Token } from 'marked';
 import { type MarkdownBlock, MarkdownBlocks } from './blocks';
 import { TextArrivals } from './motion/arrivals';

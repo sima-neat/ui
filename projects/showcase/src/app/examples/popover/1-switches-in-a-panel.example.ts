@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima/neat-ui';
-import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima/neat-ui/popover';
-import { NeatSwitch } from '@sima/neat-ui/switch';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
+import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-neat/ui/popover';
+import { NeatSwitch } from '@sima-neat/ui/switch';
 
 /**
  * A panel of view options below an icon-only trigger. `[(open)]` follows the trigger, Escape and

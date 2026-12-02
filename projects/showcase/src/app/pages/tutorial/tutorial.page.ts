@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatCode, NeatPage, NeatProse } from '@sima/neat-ui';
-import { NeatCodeBlock } from '@sima/neat-ui/code-block';
+import { NeatCode, NeatPage, NeatProse } from '@sima-neat/ui';
+import { NeatCodeBlock } from '@sima-neat/ui/code-block';
 import kit from '../../../../../neat-ui/package.json';
 import type { DocsTutorialFile } from '../../docs/model';
 import { TUTORIAL_FILES } from '../../docs/generated/tutorial';

@@ -83,13 +83,13 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#NeatPage",
-      "@sima/neat-ui#NeatPageNav",
-      "@sima/neat-ui#NeatPageNavGroup",
-      "@sima/neat-ui#NeatPageToolbar",
-      "@sima/neat-ui#NeatPageToolbarDivider",
-      "@sima/neat-ui#NeatViewport"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#NeatPage",
+      "@sima-neat/ui#NeatPageNav",
+      "@sima-neat/ui#NeatPageNavGroup",
+      "@sima-neat/ui#NeatPageToolbar",
+      "@sima-neat/ui#NeatPageToolbarDivider",
+      "@sima-neat/ui#NeatViewport"
     ],
     "files": [
       {
@@ -98,7 +98,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatButton,\n  NeatPage,\n  NeatPageNav,\n  "],
           ["keyword","type"],["text"," NeatPageNavGroup,\n  NeatPageToolbar,\n  NeatPageToolbarDivider,\n  NeatViewport,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["keyword","const"],["text"," PAGE_NAV: "],["keyword","readonly"],["text"," NeatPageNavGroup[] = [\n  {\n    label: "],
           ["string","'Views'"],["text",",\n    items: [\n      { label: "],
           ["string","'Overview'"],["text",", path: "],["string","'/demo/page/overview'"],["text"," },\n      { label: "],
@@ -167,16 +167,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatPage",
-      "@sima/neat-ui#NeatPageNav",
-      "@sima/neat-ui#NeatPageNavGroup"
+      "@sima-neat/ui#NeatPage",
+      "@sima-neat/ui#NeatPageNav",
+      "@sima-neat/ui#NeatPageNavGroup"
     ],
     "files": [
       {
         "name": "2-details.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatPage, NeatPageNav, "],["keyword","type"],["text"," NeatPageNavGroup } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatPage, NeatPageNav, "],["keyword","type"],["text"," NeatPageNavGroup } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["keyword","const"],["text"," PAGE_NAV: "],["keyword","readonly"],["text"," NeatPageNavGroup[] = [\n  {\n    label: "],
           ["string","'Views'"],["text",",\n    items: [\n      { label: "],
           ["string","'Overview'"],["text",", path: "],["string","'/demo/page/overview'"],["text"," },\n      { label: "],
@@ -231,14 +231,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatPage"
+      "@sima-neat/ui#NeatPage"
     ],
     "files": [
       {
         "name": "3-full-bleed.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatPage } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatPage } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-full-bleed'"],["text",",\n  imports: [NeatPage],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-full-bleed.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./full-bleed.example.css'"],["text",",\n})\n"],
@@ -319,7 +319,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatPage"
+      "@sima-neat/ui#NeatPage"
     ],
     "files": [
       {
@@ -327,7 +327,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { RouterLink } "],["keyword","from"],["text"," "],["string","'@angular/router'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatPage } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatPage } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["comment","/** The page's sections, each with the id its link names. */"],["text","\n"],
           ["keyword","const"],["text"," SECTIONS = [\n  { id: "],
           ["string","'install'"],["text",", title: "],["string","'Install'"],["text"," },\n  { id: "],

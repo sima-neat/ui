@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramView } from '@sima-neat/ui/diagram';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 /**

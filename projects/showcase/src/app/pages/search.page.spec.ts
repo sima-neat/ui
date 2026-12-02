@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NeatViewport } from '@sima/neat-ui';
+import { NeatViewport } from '@sima-neat/ui';
 import { DocsSearch } from '../search/docs-search';
 import { SearchPage } from './search.page';
 

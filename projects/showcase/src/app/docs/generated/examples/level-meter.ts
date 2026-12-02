@@ -29,16 +29,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/level-meter#NeatLevelMeter"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/level-meter#NeatLevelMeter"
     ],
     "files": [
       {
         "name": "1-sine-wave.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLevelMeter } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/level-meter'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatLevelMeter } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/level-meter'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-sine-wave'"],["text",",\n  imports: [NeatButton, NeatLevelMeter],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-sine-wave.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./sine-wave.example.css'"],["text",",\n})\n"],

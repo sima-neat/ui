@@ -45,18 +45,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/table#NeatFigure",
-      "@sima/neat-ui/table#NeatNumeric",
-      "@sima/neat-ui/table#NeatTable",
-      "@sima/neat-ui/badge#NeatBadge"
+      "@sima-neat/ui/table#NeatFigure",
+      "@sima-neat/ui/table#NeatNumeric",
+      "@sima-neat/ui/table#NeatTable",
+      "@sima-neat/ui/badge#NeatBadge"
     ],
     "files": [
       {
         "name": "1-run-metrics.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatFigure, NeatNumeric, NeatTable } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/table'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/badge'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatFigure, NeatNumeric, NeatTable } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/table'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-run-metrics'"],["text",",\n  imports: [NeatFigure, NeatNumeric, NeatBadge, NeatTable],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-run-metrics.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./run-metrics.example.css'"],["text",",\n})\n"],

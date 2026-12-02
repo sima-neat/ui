@@ -28,9 +28,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatLiveBadge",
-      "@sima/neat-ui/switch#NeatSwitch",
-      "@sima/neat-ui/video#NeatVideoTile"
+      "@sima-neat/ui#NeatLiveBadge",
+      "@sima-neat/ui/switch#NeatSwitch",
+      "@sima-neat/ui/video#NeatVideoTile"
     ],
     "files": [
       {
@@ -38,9 +38,9 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  DOCUMENT,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLiveBadge } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/switch'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatLiveBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { ColorBarsSource } "],["keyword","from"],["text"," "],["string","'./color-bars-source'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-on-a-picture'"],["text",",\n  imports: [NeatLiveBadge, NeatSwitch, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-on-a-picture.example.html'"],["text",",\n  styleUrl: "],
@@ -64,8 +64,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "color-bars-source.ts",
         "code": [
           ["keyword","import"],["text"," { signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/video'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatTileSource } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n\n"],
           ["keyword","const"],["text"," WIDTH = 640;\n"],
           ["keyword","const"],["text"," HEIGHT = 360;\n"],
           ["keyword","const"],["text"," FRAMES_PER_SECOND = 30;\n"],

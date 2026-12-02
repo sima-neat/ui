@@ -1,4 +1,4 @@
-import { NEAT_ICON_NAMES, type NeatIconGlyph, type NeatIconName } from '@sima/neat-ui';
+import { NEAT_ICON_NAMES, type NeatIconGlyph, type NeatIconName } from '@sima-neat/ui';
 // Lucide's own data rather than the lucide entry: importing every glyph from `lucide` would put
 // them all into the showcase's first chunk, beside the few the kit's icon registry imports.
 import lucideDrawings from 'lucide-static/icon-nodes.json';
@@ -11,7 +11,7 @@ export interface LucideGlyph {
   readonly kind: 'lucide';
   /** The finder's id for it, `lucide:<Name>`, the `icon` query parameter that selects it. */
   readonly id: string;
-  /** The canonical name, as `@sima/neat-ui/lucide` exports it (`Trash`). */
+  /** The canonical name, as `@sima-neat/ui/lucide` exports it (`Trash`). */
   readonly name: string;
   /** The other names it is exported by (`Trash2`). */
   readonly aliases: readonly string[];
@@ -54,7 +54,7 @@ export interface IconSources {
   readonly drawings: Readonly<Record<string, NeatIconGlyph>>;
   /** Each glyph's tags (`lucide-static`'s tags.json). */
   readonly tags: Readonly<Record<string, readonly string[]>>;
-  /** The other names `@sima/neat-ui/lucide` exports a glyph by (`docs:emit`'s table). */
+  /** The other names `@sima-neat/ui/lucide` exports a glyph by (`docs:emit`'s table). */
   readonly aliases: Readonly<Record<string, readonly string[]>>;
   /** The kit's names, in the registry's order. */
   readonly kitNames: readonly NeatIconName[];
@@ -129,7 +129,7 @@ export const ICON_INDEX = buildIconIndex({
 export function usageOf(icon: FinderIcon): string {
   if (icon.kind === 'kit') return `<neat-icon name="${icon.name}" />`;
   return [
-    `import { ${icon.name} } from '@sima/neat-ui/lucide';`,
+    `import { ${icon.name} } from '@sima-neat/ui/lucide';`,
     '',
     `// In the component class:`,
     `protected readonly ${icon.name} = ${icon.name};`,

@@ -1,5 +1,5 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { ɵhlm as hlm } from '@sima/neat-ui';
+import { ɵhlm as hlm } from '@sima-neat/ui';
 
 /** Numbers each card, for the id its title has. */
 let nextCardId = 0;

@@ -1,5 +1,5 @@
 /*
- * Global stylesheet for apps built on @sima/neat-ui: the brand font and the kit's compiled styles
+ * Global stylesheet for apps built on @sima-neat/ui: the brand font and the kit's compiled styles
  * (theme tokens, Spartan's base and the utilities the kit's components use). The font imports stay
  * out of the Tailwind compile so they remain package imports the app's build resolves; Tailwind
  * would inline them without rebasing their url()s.

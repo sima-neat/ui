@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { NeatEasedNumber } from '@sima/neat-ui';
-import { NeatSparkline } from '@sima/neat-ui/charts';
-import type { NeatChartFormat } from '@sima/neat-ui/charts';
+import { NeatEasedNumber } from '@sima-neat/ui';
+import { NeatSparkline } from '@sima-neat/ui/charts';
+import type { NeatChartFormat } from '@sima-neat/ui/charts';
 
 /**
  * A labeled figure for a note of the diagram, such as a count or a time:

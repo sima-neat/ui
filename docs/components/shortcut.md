@@ -16,7 +16,7 @@ A keyboard shortcut's keys, each drawn as a key, with what a screen reader says 
 </picture>
 
 ```ts
-import { NeatShortcut } from '@sima/neat-ui';
+import { NeatShortcut } from '@sima-neat/ui';
 ```
 
 ## Examples
@@ -37,8 +37,8 @@ A page's actions beside their keys. `Mod` shows ⌘ on a Mac and Ctrl elsewhere,
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatShortcut } from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+import { NeatShortcut } from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /** What a page does, and the keys that do it. */
 interface Action {
@@ -105,7 +105,7 @@ Press Ctrl Enter (⌘ Enter on a Mac), or the button.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatNote, NeatShortcut } from '@sima/neat-ui';
+import { NeatButton, NeatNote, NeatShortcut } from '@sima-neat/ui';
 
 @Component({
   selector: 'app-in-a-button',
@@ -154,7 +154,7 @@ export class InAButton {
 
 ### `NeatShortcut`
 
-Component from `@sima/neat-ui`, selector `neat-shortcut`.
+Component from `@sima-neat/ui`, selector `neat-shortcut`.
 
 `keys` are named as `aria-keyshortcuts` names them: the browser's key values (`Control`, `Alt`, `Shift`, `Meta`, `Escape`, `ArrowUp`, `K`, `F1`), plus `Mod`, the platform's own modifier. `Mod` shows ⌘ on a Mac and Ctrl elsewhere, as an app's handler that takes either key expects. On a Mac the modifiers are its symbols (⌃ ⌥ ⇧ ⌘). `Escape` is Esc, and the arrows are arrows. A single letter is shown in capitals, and any other name as it is written.
 

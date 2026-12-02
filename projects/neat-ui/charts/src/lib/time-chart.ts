@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { NeatSeriesSwatch, ɵREADOUT_CLASSES } from '@sima/neat-ui';
+import { NeatSeriesSwatch, ɵREADOUT_CLASSES } from '@sima-neat/ui';
 import {
   chartName,
   FLIP_BELOW,

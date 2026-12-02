@@ -1,4 +1,4 @@
-import type { NeatFileNode } from '@sima/neat-ui/file-browser';
+import type { NeatFileNode } from '@sima-neat/ui/file-browser';
 
 const file = (path: string, extra: Partial<NeatFileNode> = {}): NeatFileNode => ({
   name: path.split('/').pop()!,

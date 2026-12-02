@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatNote, NeatShortcut } from '@sima/neat-ui';
+import { NeatButton, NeatNote, NeatShortcut } from '@sima-neat/ui';
 
 /**
  * A button that shows its shortcut, and the page's handler for it. The button's

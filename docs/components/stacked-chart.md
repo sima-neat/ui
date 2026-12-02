@@ -23,7 +23,7 @@ A total split into its parts over time, as bands stacked into one area:
 </picture>
 
 ```ts
-import { NeatStackedChart } from '@sima/neat-ui/charts';
+import { NeatStackedChart } from '@sima-neat/ui/charts';
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ The board's eight power rails stacked into its total, one band in each series co
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatStackedChart } from '@sima/neat-ui/charts';
+import { NeatStackedChart } from '@sima-neat/ui/charts';
 import { RAILS, TIMES, watts } from './data';
 
 @Component({
@@ -79,7 +79,7 @@ export class PowerRails {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -160,8 +160,8 @@ The card shows both. Its buttons set the moment from outside.
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { type NeatSamplePick, NeatStackedChart } from '@sima/neat-ui/charts';
+import { NeatButton } from '@sima-neat/ui';
+import { type NeatSamplePick, NeatStackedChart } from '@sima-neat/ui/charts';
 import { RAILS, TIMES, watts } from './data';
 
 /** A moment as the card says it: the time of day, in UTC like the demo's data. */
@@ -238,7 +238,7 @@ export class StackedFromTheApp {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -350,7 +350,7 @@ export const RAILS: readonly NeatSeries[] = [
 
 ### `NeatStackedChart`
 
-Component from `@sima/neat-ui/charts`, selector `neat-stacked-chart`.
+Component from `@sima-neat/ui/charts`, selector `neat-stacked-chart`.
 
 The series stack bottom first, in the order given. Each band is in `--neat-series-1` to `-8` at 0.85 opacity, with a hairline in `--neat-surface` between bands. So inside a card, set that to the card's fill. More than eight fold into "Other", as on the time chart.
 

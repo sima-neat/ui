@@ -13,8 +13,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima/neat-ui';
-import { NeatDialog, type NeatDialogRef } from '@sima/neat-ui/dialog';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
+import { NeatDialog, type NeatDialogRef } from '@sima-neat/ui/dialog';
 import { CameraDialog } from './camera/camera-dialog';
 import { pictureFromFile, revokePicture } from './pictures';
 import { type NeatListeningMotion, NeatPushToTalk } from './push-to-talk';

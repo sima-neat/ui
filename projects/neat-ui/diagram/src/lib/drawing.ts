@@ -1,4 +1,4 @@
-import { ɵseriesToken } from '@sima/neat-ui';
+import { ɵseriesToken } from '@sima-neat/ui';
 import {
   absoluteRects,
   type Cover,

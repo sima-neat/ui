@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge } from '@sima/neat-ui/badge';
+import { NeatBadge } from '@sima-neat/ui/badge';
 
 /**
  * A badge in a column narrower than its text. It cuts its text and keeps the column's width, where

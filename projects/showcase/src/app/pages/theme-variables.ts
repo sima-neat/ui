@@ -1,5 +1,5 @@
 import { computed, DOCUMENT, inject, Signal } from '@angular/core';
-import { ThemeService } from '@sima/neat-ui';
+import { ThemeService } from '@sima-neat/ui';
 
 /**
  * The values the kit stylesheet gives the theme variables `names` (without `--`) in the active

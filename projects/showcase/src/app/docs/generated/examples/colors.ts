@@ -63,16 +63,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui#NeatColorScheme",
-      "@sima/neat-ui#ThemeService"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui#NeatColorScheme",
+      "@sima-neat/ui#ThemeService"
     ],
     "files": [
       {
         "name": "1-color-scheme.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, inject } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, "],["keyword","type"],["text"," NeatColorScheme, ThemeService } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, "],["keyword","type"],["text"," NeatColorScheme, ThemeService } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-color-scheme'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-color-scheme.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," ColorScheme {\n  "],
@@ -116,14 +116,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#SIMA_PALETTE"
+      "@sima-neat/ui#SIMA_PALETTE"
     ],
     "files": [
       {
         "name": "2-palette.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-palette'"],["text",",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-palette.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./swatches.css'"],["text",",\n})\n"],
@@ -191,12 +191,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#buildColorScale",
-      "@sima/neat-ui#NEAT_DANGER_BASE",
-      "@sima/neat-ui#NEAT_HIGHLIGHT_BASE",
-      "@sima/neat-ui#NEAT_PRIMARY_BASE",
-      "@sima/neat-ui#NEAT_SERIES_TEAL_BASE",
-      "@sima/neat-ui#NEAT_WARN_BASE"
+      "@sima-neat/ui#buildColorScale",
+      "@sima-neat/ui#NEAT_DANGER_BASE",
+      "@sima-neat/ui#NEAT_HIGHLIGHT_BASE",
+      "@sima-neat/ui#NEAT_PRIMARY_BASE",
+      "@sima-neat/ui#NEAT_SERIES_TEAL_BASE",
+      "@sima-neat/ui#NEAT_WARN_BASE"
     ],
     "files": [
       {
@@ -204,7 +204,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  buildColorScale,\n  NEAT_DANGER_BASE,\n  NEAT_HIGHLIGHT_BASE,\n  NEAT_PRIMARY_BASE,\n  NEAT_SERIES_TEAL_BASE,\n  NEAT_WARN_BASE,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["keyword","interface"],["text"," Ramp {\n  "],
           ["keyword","readonly"],["text"," name: "],["keyword","string"],["text",";\n  "],
           ["keyword","readonly"],["text"," base: "],["keyword","string"],["text",";\n  "],
@@ -302,11 +302,11 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#buildNeutralSurfaceScale",
-      "@sima/neat-ui#buildSurfaceScale",
-      "@sima/neat-ui#NEAT_NEAR_BLACK",
-      "@sima/neat-ui#SIMA_PALETTE",
-      "@sima/neat-ui#SurfaceScale"
+      "@sima-neat/ui#buildNeutralSurfaceScale",
+      "@sima-neat/ui#buildSurfaceScale",
+      "@sima-neat/ui#NEAT_NEAR_BLACK",
+      "@sima-neat/ui#SIMA_PALETTE",
+      "@sima-neat/ui#SurfaceScale"
     ],
     "files": [
       {
@@ -315,7 +315,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  buildNeutralSurfaceScale,\n  buildSurfaceScale,\n  NEAT_NEAR_BLACK,\n  SIMA_PALETTE,\n  "],
           ["keyword","type"],["text"," SurfaceScale,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["keyword","interface"],["text"," Ramp {\n  "],
           ["keyword","readonly"],["text"," name: "],["keyword","string"],["text",";\n  "],
           ["comment","/** What the darkest step is made from, and its value. */"],["text","\n  "],
@@ -379,15 +379,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatRgb",
-      "@sima/neat-ui#neatThemeColors"
+      "@sima-neat/ui#NeatRgb",
+      "@sima-neat/ui#neatThemeColors"
     ],
     "files": [
       {
         "name": "5-theme-colors-as-numbers.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatRgb, neatThemeColors } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatRgb, neatThemeColors } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["comment","/** The tokens a WebGL or canvas drawing might take, named as the drawing names them. */"],["text","\n"],
           ["keyword","const"],["text"," TOKENS = {\n  background: "],
           ["string","'--background'"],["text",",\n  foreground: "],
@@ -465,16 +465,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#neatResolveColor",
-      "@sima/neat-ui/input#NeatInput"
+      "@sima-neat/ui#neatResolveColor",
+      "@sima-neat/ui/input#NeatInput"
     ],
     "files": [
       {
         "name": "6-resolve-a-color.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatResolveColor } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/input'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { neatResolveColor } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-resolve-a-color'"],["text",",\n  imports: [NeatInput],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-resolve-a-color.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./color-field.css'"],["text",", "],["string","'./resolve-a-color.example.css'"],["text","],\n})\n"],
@@ -538,17 +538,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#contrastRatio",
-      "@sima/neat-ui#SIMA_PALETTE",
-      "@sima/neat-ui/input#NeatInput"
+      "@sima-neat/ui#contrastRatio",
+      "@sima-neat/ui#SIMA_PALETTE",
+      "@sima-neat/ui/input#NeatInput"
     ],
     "files": [
       {
         "name": "7-contrast.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { contrastRatio, SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/input'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { contrastRatio, SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n\n"],
           ["keyword","const"],["text"," HEX = /^#[0-9a-f]{6}$/i;\n"],
           ["comment","/** WCAG 2.x AA for normal text. */"],["text","\n"],
           ["keyword","const"],["text"," AA = 4.5;\n\n@Component({\n  selector: "],

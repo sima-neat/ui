@@ -19,7 +19,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrnDialogRef, BrnDialogTitle, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { filter } from 'rxjs';
-import { NeatButton, NeatIcon, ɵhlm as hlm } from '@sima/neat-ui';
+import { NeatButton, NeatIcon, ɵhlm as hlm } from '@sima-neat/ui';
 import { NeatDialogRef } from './dialog-ref';
 
 /** How wide the dialog is on screens wider than a phone: 24, 32 and 48 rem. */

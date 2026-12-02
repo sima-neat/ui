@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatField } from '@sima/neat-ui/field';
-import { NeatInput } from '@sima/neat-ui/input';
+import { NeatField } from '@sima-neat/ui/field';
+import { NeatInput } from '@sima-neat/ui/input';
 
 /**
  * A hint under the first field and an error under the second, whose control is drawn invalid. Each

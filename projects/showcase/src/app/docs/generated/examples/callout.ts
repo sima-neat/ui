@@ -21,16 +21,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/callout#NeatCallout"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/callout#NeatCallout"
     ],
     "files": [
       {
         "name": "1-banner.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/callout'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/callout'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-banner'"],["text",",\n  imports: [NeatButton, NeatCallout],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-banner.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Banner {}\n"]
@@ -61,14 +61,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/callout#NeatCallout"
+      "@sima-neat/ui/callout#NeatCallout"
     ],
     "files": [
       {
         "name": "2-tones.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/callout'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/callout'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-tones'"],["text",",\n  imports: [NeatCallout],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-tones.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./tones.example.css'"],["text",",\n})\n"],
@@ -121,14 +121,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/callout#NeatCallout"
+      "@sima-neat/ui/callout#NeatCallout"
     ],
     "files": [
       {
         "name": "3-plain-text.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/callout'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCallout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/callout'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-plain-text'"],["text",",\n  imports: [NeatCallout],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-plain-text.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," PlainText {}\n"]

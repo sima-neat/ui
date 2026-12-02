@@ -10,8 +10,8 @@ import {
   NeatNote,
   NeatPage,
   NeatPageToolbar,
-} from '@sima/neat-ui';
-import { NeatDetails } from '@sima/neat-ui/details';
+} from '@sima-neat/ui';
+import { NeatDetails } from '@sima-neat/ui/details';
 
 /**
  * A page's aside as an inspector, which the toggle in the top bar opens and closes.

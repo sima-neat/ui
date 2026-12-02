@@ -34,14 +34,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "1-cpu-usage.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CPU, CPU_THRESHOLDS, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-cpu-usage'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-cpu-usage.example.html'"],["text",",\n  styleUrl: "],
@@ -63,7 +63,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -152,14 +152,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "2-mla-temperature.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { celsius, TEMPERATURE, TEMPERATURE_THRESHOLDS, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-mla-temperature'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-mla-temperature.example.html'"],["text",",\n  styleUrl: "],
@@ -181,7 +181,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -288,14 +288,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "3-several-series.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLUSTERS, CORES, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-several-series'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-several-series.example.html'"],["text",",\n  styleUrl: "],
@@ -317,7 +317,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -402,14 +402,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "4-elapsed-axis.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CPU, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-elapsed-axis'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-elapsed-axis.example.html'"],["text",",\n  styleUrl: "],
@@ -430,7 +430,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -511,14 +511,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "5-reference-line.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { POWER, POWER_AVERAGE, TIMES, watts } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-reference-line'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-reference-line.example.html'"],["text",",\n  styleUrl: "],
@@ -540,7 +540,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -634,14 +634,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "6-filling-a-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CORES, MLA, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-filling-a-card'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-filling-a-card.example.html'"],["text",",\n  styleUrls: ["],
@@ -663,7 +663,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -763,14 +763,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "7-compact-rows.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { percent, ROWS } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-compact-rows'"],["text",",\n  imports: [NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./7-compact-rows.example.html'"],["text",",\n  styleUrls: ["],
@@ -790,7 +790,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -915,26 +915,26 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatButton",
-      "@sima/neat-ui/charts#NeatHeatmapCell",
-      "@sima/neat-ui/charts#NeatHeatmapRow",
-      "@sima/neat-ui/charts#NeatHeatmap",
-      "@sima/neat-ui/charts#NeatLabelRun",
-      "@sima/neat-ui/charts#NeatLabelTimeline",
-      "@sima/neat-ui/charts#NeatStackedChart",
-      "@sima/neat-ui/charts#NeatTimeChart"
+      "@sima-neat/ui#NeatButton",
+      "@sima-neat/ui/charts#NeatHeatmapCell",
+      "@sima-neat/ui/charts#NeatHeatmapRow",
+      "@sima-neat/ui/charts#NeatHeatmap",
+      "@sima-neat/ui/charts#NeatLabelRun",
+      "@sima-neat/ui/charts#NeatLabelTimeline",
+      "@sima-neat/ui/charts#NeatStackedChart",
+      "@sima-neat/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "8-shared-crosshair.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  "],
           ["keyword","type"],["text"," NeatHeatmapCell,\n  "],
           ["keyword","type"],["text"," NeatHeatmapRow,\n  NeatHeatmap,\n  "],
           ["keyword","type"],["text"," NeatLabelRun,\n  NeatLabelTimeline,\n  NeatStackedChart,\n  NeatTimeChart,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLUSTERS, CORES, CPU, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n"],
           ["comment","/** The board's state over the eight minutes, as a classifier of its own would report it. */"],["text","\n"],
           ["keyword","const"],["text"," STATES = ["],["string","'idle'"],["text",", "],["string","'warm-up'"],["text",", "],["string","'inference'"],["text",", "],["string","'idle'"],["text",", "],["string","'inference'"],["text",", "],["string","'cool-down'"],["text","];\n"],
@@ -987,7 +987,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatChartFormat,\n  NeatReference,\n  NeatSeries,\n  NeatThreshold,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],

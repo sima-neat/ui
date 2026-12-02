@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { NeatSpeech } from '@sima/neat-ui/markdown';
+import type { NeatSpeech } from '@sima-neat/ui/markdown';
 import { steppedFrames } from './chat.testing';
 import { peaksOf, SpeechStrip } from './speech-strip';
 import { boxOf, recordingContext, visibleDocument } from './voice/listening.testing';

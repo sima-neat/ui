@@ -69,11 +69,11 @@ function kitWith(files) {
   const root = mkdtempSync(join(tmpdir(), 'docs-emit-'));
   roots.push(root);
   symlinkSync(join(ROOT, 'node_modules'), join(root, 'node_modules'), 'dir');
-  const paths = { '@sima/neat-ui': ['./projects/neat-ui/src/public-api.ts'], vendor: ['./vendor'] };
+  const paths = { '@sima-neat/ui': ['./projects/neat-ui/src/public-api.ts'], vendor: ['./vendor'] };
   for (const path of Object.keys(files)) {
     const entry = path.match(/^([\w-]+)\/src\/public-api\.ts$/)?.[1];
     if (!entry || entry === 'src') continue;
-    paths[`@sima/neat-ui/${entry}`] = [`./projects/neat-ui/${entry}/src/public-api.ts`];
+    paths[`@sima-neat/ui/${entry}`] = [`./projects/neat-ui/${entry}/src/public-api.ts`];
     write(root, `projects/neat-ui/${entry}/ng-package.json`, '{}\n');
   }
   write(
@@ -650,7 +650,7 @@ export class NeatSwatch {}
 export { BrnChart } from 'vendor';
 // The swatch moved to the primary; still exported here so the apps that import it from
 // \`charts\` keep working.
-export { NeatSwatch } from '@sima/neat-ui';
+export { NeatSwatch } from '@sima-neat/ui';
 `,
   'charts/src/lib/chart.ts': `import { Component } from '@angular/core';
 
@@ -678,17 +678,17 @@ test('a re-export is documented once, at its owner, and the other entry gets a s
   assert.deepEqual(partOf(reexports(), 'charts', 'NeatSwatch'), {
     name: 'NeatSwatch',
     kind: 'reexport',
-    from: '@sima/neat-ui',
+    from: '@sima-neat/ui',
     note,
   });
   const owned = partOf(reexports(), 'primary', 'NeatSwatch');
   assert.equal(owned.kind, 'component');
-  assert.deepEqual(owned.alsoExportedFrom, [{ import: '@sima/neat-ui/charts', note }]);
+  assert.deepEqual(owned.alsoExportedFrom, [{ import: '@sima-neat/ui/charts', note }]);
   assert.deepEqual(
     reexports().entries.map((e) => [e.entry, e.import]),
     [
-      ['primary', '@sima/neat-ui'],
-      ['charts', '@sima/neat-ui/charts'],
+      ['primary', '@sima-neat/ui'],
+      ['charts', '@sima-neat/ui/charts'],
     ],
   );
 });
@@ -725,7 +725,7 @@ test("an entry's `export *` of a package is one part named after it, with the st
     name: 'vendor',
     kind: 'reexport',
     package: true,
-    import: '@sima/neat-ui/glyphs',
+    import: '@sima-neat/ui/glyphs',
     doc: [
       {
         kind: 'paragraph',
@@ -1148,8 +1148,8 @@ const CAPTION = [
 ];
 const TONES = source(
   "import { ChangeDetectionStrategy, Component } from '@angular/core';",
-  "import type { NeatTone } from '@sima/neat-ui';",
-  "import { NeatStatusChip } from '@sima/neat-ui/status-chip';",
+  "import type { NeatTone } from '@sima-neat/ui';",
+  "import { NeatStatusChip } from '@sima-neat/ui/status-chip';",
   '',
   ...CAPTION,
   '@Component({',
@@ -1169,7 +1169,7 @@ const TONES = source(
 );
 const SIZES = source(
   "import { Component } from '@angular/core';",
-  "import { NeatStatusChip as Chip } from '@sima/neat-ui/status-chip';",
+  "import { NeatStatusChip as Chip } from '@sima-neat/ui/status-chip';",
   "import { SIZES } from './sizes-data';",
   '',
   '/** Both sizes. */',
@@ -1290,11 +1290,11 @@ test("the class's doc is the caption as blocks, references resolved, and not in 
 
 test('`shows` lists what the file imports from the kit, as import path and name', () => {
   assert.deepEqual(example('tones').shows, [
-    '@sima/neat-ui#NeatTone',
-    '@sima/neat-ui/status-chip#NeatStatusChip',
+    '@sima-neat/ui#NeatTone',
+    '@sima-neat/ui/status-chip#NeatStatusChip',
   ]);
   // The name is the kit's, not the file's alias; Angular and side-effect imports show nothing.
-  assert.deepEqual(example('sizes').shows, ['@sima/neat-ui/status-chip#NeatStatusChip']);
+  assert.deepEqual(example('sizes').shows, ['@sima-neat/ui/status-chip#NeatStatusChip']);
 });
 
 test('the snippet is the file as written, less the caption comment', () => {
@@ -1810,8 +1810,8 @@ test('a caption naming a member of a public part passes, as a part doc does', ()
 const APP_SOURCE = source(
   "import { Component } from '@angular/core';",
   "import { RouterOutlet } from '@angular/router';",
-  "import { NeatShell } from '@sima/neat-ui';",
-  "import { NeatStatusChip } from '@sima/neat-ui/status-chip';",
+  "import { NeatShell } from '@sima-neat/ui';",
+  "import { NeatStatusChip } from '@sima-neat/ui/status-chip';",
   "import { GROUPS } from './docs/topics';",
   '',
   '/**',
@@ -1855,8 +1855,8 @@ test("the showcase's app.ts is one more example of the shell topic: code only, n
     },
   ]);
   assert.deepEqual(app.shows, [
-    '@sima/neat-ui#NeatShell',
-    '@sima/neat-ui/status-chip#NeatStatusChip',
+    '@sima-neat/ui#NeatShell',
+    '@sima-neat/ui/status-chip#NeatStatusChip',
   ]);
   assert.equal(app.component, undefined);
   // Only app.ts: its relative imports are the showcase's own, not files of a topic folder.

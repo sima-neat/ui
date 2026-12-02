@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NeatIcon, NeatPage, NeatSearch } from '@sima/neat-ui';
+import { NeatIcon, NeatPage, NeatSearch } from '@sima-neat/ui';
 import { map } from 'rxjs';
 import { type DocsHit, DocsSearch } from '../search/docs-search';
 

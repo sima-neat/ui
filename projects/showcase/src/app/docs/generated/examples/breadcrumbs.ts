@@ -28,17 +28,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui#NeatBreadcrumb",
-      "@sima/neat-ui#NeatBreadcrumbs",
-      "@sima/neat-ui#NeatInlineButton",
-      "@sima/neat-ui#NeatNote"
+      "@sima-neat/ui#NeatBreadcrumb",
+      "@sima-neat/ui#NeatBreadcrumbs",
+      "@sima-neat/ui#NeatInlineButton",
+      "@sima-neat/ui#NeatNote"
     ],
     "files": [
       {
         "name": "1-walking-a-path.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatBreadcrumb, NeatBreadcrumbs, NeatInlineButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatBreadcrumb, NeatBreadcrumbs, NeatInlineButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
           ["keyword","const"],["text"," PLACES: "],["keyword","readonly"],["text"," NeatBreadcrumb[] = [\n  { label: "],
           ["string","'Overview'"],["text"," },\n  { label: "],
           ["string","'Detector'"],["text",", detail: "],["string","'YOLOX'"],["text"," },\n  { label: "],

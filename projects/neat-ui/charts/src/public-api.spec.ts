@@ -1,4 +1,4 @@
-import * as primary from '@sima/neat-ui';
+import * as primary from '@sima-neat/ui';
 import * as charts from './public-api';
 
 describe('the charts entry', () => {

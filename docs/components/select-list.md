@@ -19,7 +19,7 @@ A list of items in columns, one row each, with one row selected.
 </picture>
 
 ```ts
-import { NeatSelectList, NeatColumn } from '@sima/neat-ui/select-list';
+import { NeatSelectList, NeatColumn } from '@sima-neat/ui/select-list';
 ```
 
 ## Examples
@@ -40,8 +40,8 @@ Channels in three columns, the last holding a button. Press Up or Down in the li
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatInlineButton } from '@sima/neat-ui';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { NeatInlineButton } from '@sima-neat/ui';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { type Channel, CHANNELS, channelId } from './channels';
 
 @Component({
@@ -158,7 +158,7 @@ The same list on a card. The card sets `--neat-surface` to its own fill, and the
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { type Channel, CHANNELS, channelId } from './channels';
 
 @Component({
@@ -261,8 +261,8 @@ A list whose Rate column leaves below 300 px (`hideBelow`). Narrow the list with
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
-import { NeatSwitch } from '@sima/neat-ui/switch';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
+import { NeatSwitch } from '@sima-neat/ui/switch';
 import { CHANNELS, channelId } from './channels';
 
 @Component({
@@ -367,7 +367,7 @@ A list with no items: `emptyLabel` says why there are no rows.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { type Channel, channelId } from './channels';
 
 @Component({
@@ -446,7 +446,7 @@ Asset types with a box each, Drones having none since it has no files. The Files
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { ASSET_TYPES, hasFiles, typeId } from './asset-types';
 
 @Component({
@@ -550,7 +550,7 @@ A cap of two checked types: with two checked, the other boxes are drawn disabled
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 import { type AssetType, ASSET_TYPES, hasFiles, typeId } from './asset-types';
 
 /** How many types the list compares at most. */
@@ -662,7 +662,7 @@ Devices under headings. The scan found them in a mixed order and the list sorts 
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn, NeatSelectList, type NeatSelectListGroup } from '@sima/neat-ui/select-list';
+import { NeatColumn, NeatSelectList, type NeatSelectListGroup } from '@sima-neat/ui/select-list';
 
 /** A device, in scan order: the list groups the devices by kind. */
 interface Device {
@@ -750,9 +750,9 @@ Streams with each row tinted by its state, and the same tone on its badge, solid
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { type NeatTone } from '@sima/neat-ui';
-import { NeatBadge } from '@sima/neat-ui/badge';
-import { NeatColumn, NeatSelectList } from '@sima/neat-ui/select-list';
+import { type NeatTone } from '@sima-neat/ui';
+import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
 
 /** A stream: its state's tone tints the row and colors its badge. */
 interface Stream {
@@ -834,7 +834,7 @@ export class Toned {
 
 ### `NeatSelectList`
 
-Component from `@sima/neat-ui/select-list`, selector `neat-select-list`.
+Component from `@sima-neat/ui/select-list`, selector `neat-select-list`.
 
 The app lays out the columns with `neatColumn` templates. The list fills its container, which needs a height, and scrolls its rows inside, under a header that stays put.
 
@@ -989,7 +989,7 @@ Typing a letter to jump to a row, Page Up and Page Down, and a disabled row are 
 
 ### `NeatColumn`
 
-Template directive from `@sima/neat-ui/select-list`, selector `ng-template[neatColumn]`.
+Template directive from `@sima-neat/ui/select-list`, selector `ng-template[neatColumn]`.
 
 One column of a `neat-select-list`, as a template for the cells in it:
 
@@ -1029,7 +1029,7 @@ A cell is a block that may shrink to nothing (`min-width: 0`), so it does not pu
 
 ### `NeatSelectListGroup`
 
-Interface from `@sima/neat-ui/select-list`.
+Interface from `@sima-neat/ui/select-list`.
 
 A group of a `neat-select-list`'s rows, under a heading.
 
@@ -1045,7 +1045,7 @@ A group of a `neat-select-list`'s rows, under a heading.
 
 ### `NeatActivateOn`
 
-Type from `@sima/neat-ui/select-list`.
+Type from `@sima-neat/ui/select-list`.
 
 What a pointer does to a row: `click` or `double-click`.
 

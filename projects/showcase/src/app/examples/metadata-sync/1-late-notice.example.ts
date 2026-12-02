@@ -7,17 +7,17 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { NeatButton } from '@sima/neat-ui';
-import { NeatCallout } from '@sima/neat-ui/callout';
-import { NeatSlider } from '@sima/neat-ui/slider';
-import { NeatSwitch } from '@sima/neat-ui/switch';
+import { NeatButton } from '@sima-neat/ui';
+import { NeatCallout } from '@sima-neat/ui/callout';
+import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatSwitch } from '@sima-neat/ui/switch';
 import {
   bufferSettleMs,
   lateNoticeDetails,
   type NeatGlobalBufferAction,
   type NeatLateNoticeBlocker,
   nextWarningActive,
-} from '@sima/neat-ui/video';
+} from '@sima-neat/ui/video';
 
 /** Why a notice has no suggestion to offer, in words. */
 const BLOCKED: Record<NeatLateNoticeBlocker, string> = {

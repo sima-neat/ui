@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatTimeChart } from '@sima-neat/ui/charts';
 import { CPU, CPU_THRESHOLDS, percent, TIMES } from './data';
 
 /**

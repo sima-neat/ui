@@ -1,4 +1,4 @@
-import { NEAT_DANGER_BASE, SIMA_PALETTE } from '@sima/neat-ui';
+import { NEAT_DANGER_BASE, SIMA_PALETTE } from '@sima-neat/ui';
 
 /*
  * Colors of the video overlays besides the identity colors: the label plate, ROI polygons and
@@ -10,7 +10,7 @@ import { NEAT_DANGER_BASE, SIMA_PALETTE } from '@sima/neat-ui';
 export {
   ɵOVERLAY_NEUTRAL_COLOR as OVERLAY_NEUTRAL_COLOR,
   ɵOVERLAY_PALETTE as OVERLAY_PALETTE,
-} from '@sima/neat-ui';
+} from '@sima-neat/ui';
 
 /** The dark plate behind track and pose labels, so the label reads in its identity color. */
 export const OVERLAY_LABEL_PLATE_COLOR = 'rgba(15, 23, 42, 0.82)';
