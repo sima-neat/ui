@@ -97,8 +97,9 @@ npm run bench:build
 ## Release
 
 A release is a version bump, merged into `main` through a pull request, and a tag on the merge
-commit. The tag's workflow (`.github/workflows/publish.yml`) builds the kit again, publishes it to
-npm as `@sima-palette/ui` and makes a GitHub release that carries the same tarball. Apps install the
+commit. The tag's workflow (`.github/workflows/publish.yml`) builds the kit again, stages it on
+npm as `@sima-palette/ui`, where a maintainer approves it, and makes a GitHub release that carries
+the same tarball. Apps install the
 kit from npm; they never build it. `main` on github.com/sima-neat/ui is protected: no direct push
 and no force push; a change goes in through a pull request that a code owner approves, merged as a
 merge commit. Tags are not protected.
@@ -129,17 +130,32 @@ merge commit. Tags are not protected.
    git push origin v<version>
    ```
 
-7. The tag's workflow runs the checks again, publishes `@sima-palette/ui@<version>` through npm's
-   trusted publishing, with no token, and creates the GitHub release with the tarball. A
-   pre-release (a version with a `-`, such as `0.50.0-next.1`) goes to the dist-tag `next`, so a
-   plain `npm install @sima-palette/ui` never picks it. The workflow fails if the tag does not name
-   the package's version. A version npm has already is not published again: the run attaches the
+7. The tag's workflow runs the checks again, stages `@sima-palette/ui@<version>` on npm through
+   npm's trusted publishing, with no token, and creates the GitHub release with the tarball. The
+   trusted publisher may only stage: the version goes live once a maintainer of the npm package
+   approves it, on the package's page on npmjs.com or with `npm stage approve <stage-id>` (the id
+   from `npm stage list @sima-palette/ui`), with two-factor authentication. A pre-release (a
+   version with a `-`, such as `0.50.0-next.1`) goes to the dist-tag `next`, so a plain
+   `npm install @sima-palette/ui` never picks it. The workflow fails if the tag does not name
+   the package's version. A version npm has already is not staged again: the run attaches the
    tarball npm serves to the release instead.
-8. In each app, `npm install @sima-palette/ui@<version>` and commit the manifest and the lockfile.
+8. Once it is approved, in each app, `npm install @sima-palette/ui@<version>` and commit the
+   manifest and the lockfile.
 
 To try a kit change in an app before it is released, run `npm run build` here and, in the app,
 `npm install <neat-ui>/dist/neat-ui --no-save --install-links`, which installs the build as a
-packed package without writing it into the app's manifest.
+packed package without writing it into the app's manifest. An app's branch that should hold an
+unreleased kit for a while takes the kit branch's dev build instead: every push to a branch but
+`main` packs the kit (`.github/workflows/dev-build.yml`) as `<version>-dev.<commit>` and puts it
+on a rolling GitHub pre-release of that branch, `dev-<branch>` (a `/` as `-`), which the app
+installs by its address, and installs again for a newer push:
+
+```bash
+npm install https://github.com/sima-neat/ui/releases/download/dev-<branch>/sima-palette-ui-dev.tgz
+```
+
+Deleting the branch deletes its pre-release. The app moves to a released version before its own
+branch is merged.
 
 ### The first release, 0.49.0
 
@@ -154,7 +170,8 @@ by hand, once, before its tag is pushed, in this order:
 4. `npm publish dist/neat-ui/sima-palette-ui-0.49.0.tgz --access public`, with the one-time
    password when npm asks for it (or `--otp <code>`).
 5. On npmjs.com, the package `@sima-palette/ui`'s Settings, Trusted publisher, GitHub Actions:
-   organization `sima-neat`, repository `ui`, workflow file `publish.yml`, environment `npm`.
+   organization `sima-neat`, repository `ui`, workflow file `publish.yml`, environment `npm`, and
+   neither "Allow npm publish" nor "Allow npm dist-tag", so the workflow may only stage.
 6. In the same settings, publishing access: "Require two-factor authentication and disallow
    tokens".
 7. Tag the merge commit and push the tag: `git tag v0.49.0`, then `git push origin v0.49.0`. The
