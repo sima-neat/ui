@@ -8,11 +8,16 @@ import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
  * The box rule is the other examples', so the drawing takes the card's whole width. The legend is
  * the diagram's own, in its bottom-left corner, clear of the bar a level opens in the top left.
  *
- * The card clips the drawing to its rounded corners. The top bar's Fit still fits it
- * (`NeatDiagramView.fit`).
+ * Its own buttons sit in the top-right corner and show while the pointer is over the drawing.
+ * Expand (`expandControl`) shows the drawing over the page's body (`region="body"`), with Close to
+ * put it back. Fit (`fitControl="auto"`) comes once the drawing has been dragged or zoomed. The top
+ * bar's Fit still fits it too (`NeatDiagramView.fit`).
+ *
+ * The card clips the drawing to its rounded corners.
  *
  * @unpadded
  * @gallery
+ * @play hover neat-diagram
  */
 @Component({
   selector: 'app-filling-its-card',

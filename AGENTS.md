@@ -294,8 +294,10 @@ look happens in one place. Every rule here protects that.
     `NeatBevSpoke`, `NeatBevShape`, `NeatBevBounds`, `NeatBevOverflow`, `NeatBevGuides`,
     `NeatBevObjectId`, `NeatBevPick` and `NeatBevPoint`; how it draws is under "How the bird's-eye
     view is drawn" below), `diagram`
-    (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates and
-    its legend's `NeatDiagramLegendItem`, `NeatDiagramLegend` (`neat-diagram-legend`, the legend
+    (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
+    its legend's `NeatDiagramLegendItem`, its own Fit button's `NeatDiagramFitControl` and its
+    Expand button (`expandControl`, with `NeatExpand`'s `expanded` and `region` forwarded as the
+    video tile does), `NeatDiagramLegend` (`neat-diagram-legend`, the legend
     on its own, deprecated in 0.49 and kept for one release), `NeatDiagramMessages`
     (`neat-diagram-messages`) with its `NeatDiagramRateCard` (`neat-diagram-rate-card`) and
     `NeatDiagramAnimationSettings` (`neat-diagram-animation-settings`), `NeatDiagramFigureCard`
@@ -1016,13 +1018,13 @@ the whole in the kit's look.
   block of the level before opens; one that leads further nowhere (a stale route) is cut there and
   the model set to it (`levels.ts`). So an app renders the diagram once its data is there: the path
   is checked against the diagram it is given, and a routed path is cut while a placeholder diagram
-  is shown. While a level is open a bar top left over the drawing, unscaled and first in the tab
-  order, has a back button (an outlined small `neatButton` with the registry's `previous` icon,
+  is shown. While a level is open the level bar, at the start of the top row over the drawing
+  (below), unscaled and first in the tab order, has a back button (an outlined small `neatButton` with the registry's `previous` icon,
   named "Overview" or after the level before, by the block that opens it) and the path as
   `neat-breadcrumbs`, each crumb named by the block that opens its level and the last, where the
-  user is, followed by that block's detail, muted; a fit leaves the bar's height free above the
-  level (and fits again when the path wraps). A pressed control that leaves with its level leaves
-  the focus on the box, and a part the keyboard focuses is panned into view (the box clips with
+  user is, followed by that block's detail, muted; a fit leaves the top row's height free above the
+  level (and fits again when the path wraps). A pressed control that leaves with what it did (an
+  open button, the last crumb, Fit in `auto`) leaves the focus on the box, and a part the keyboard focuses is panned into view (the box clips with
   `overflow: clip` and never scrolls). `neatDrillDownLevel(diagram, blockId)` places the level a
   block opens from a diagram that holds the block's insides, as the demo does: the block as the
   group, what it holds inside as placed, the nodes it exchanges edges with in a column left
@@ -1032,10 +1034,34 @@ the whole in the kit's look.
 - **Pan, zoom and fit** (`zoom.ts`, d3-zoom on the box): drag, wheel, pinch and double-click; the
   box is a tab stop whose arrow keys pan 48 px, `+`/`=` and `-` zoom 1.25× about its center and `0`
   fits; zoom 0.2 to 3. It fits its level to its box by itself (on its first size, a resize, a new
-  extent or level, a new height of the level bar or the legend) until the user pans or zooms, as
+  extent or level, a new height of the top row or the legend) until the user pans or zooms, as
   the demo does (a press that moves 3 px or less is a click, not a pan). Its `fit()`, for an app's
   Fit button, fits again, over 250 ms or at once under reduced motion, and hands the view back to
-  fitting by itself. An edge's hit path stays 12 px wide on screen at any zoom.
+  fitting by itself; a new level, and expanding or closing, fit at once and hand it back too
+  (`fitAnew`), since a pan and zoom made for one size mean nothing at the other. The zoom tells
+  the diagram when the view stops and starts fitting by itself (`onFollow`, only on a change, back
+  in Angular's zone), which the diagram keeps as its `following` signal. An edge's hit path stays
+  12 px wide on screen at any zoom.
+- **The diagram's own buttons** sit at the end of the top row, in the drawing's top-right corner,
+  Fit first and Expand at the corner: small secondary icon buttons as the video tile's Expand
+  (`fit-all`, `expand-window`, `close`; "Fit", "Expand", "Close", with tooltips), after the level
+  bar in the tab order. Not "Expand <label>" as on the tile: a diagram's `label` describes it ("The
+  chat pipeline"), which reads badly after "Expand", and the buttons sit inside the figure it
+  names. `fitControl` (`NeatDiagramFitControl`): `none` (the default) draws no button, the app's
+  own on `fit()` still working; `always` draws Fit at all times; `auto` draws it only while the
+  view does not fit by itself (`following` false), shown while the pointer is over the drawing or
+  the keyboard's focus is inside it (`:host(:hover)`, `:host(:focus-visible)`,
+  `:host(:has(:focus-visible))`), as the Autoware demo's 3D view shows its controls; a press
+  focuses the box but shows nothing, so a drag's Fit goes when the pointer leaves. Phones are
+  secondary: `auto` has no touch rule of its own. `expandControl` draws Expand, shown by the same
+  rule and always while expanded (`data-neat-expanded`), where it is Close; Escape closes too
+  (`NeatExpand`'s own). The diagram carries `NeatExpand` as a host directive, as the tile does, so
+  an app never adds `neatExpand` to it. A button that waits to be shown fades only: hidden, it
+  still takes a click and the focus. **The top row spans the box** (`.top-row` in
+  `diagram.css`): the level bar at its start takes what the buttons leave and wraps its path within
+  it, never under them. It is the zoom's top inset (`setTopInset`) only while it holds something
+  shown at all times (the level bar, Fit with `always`, Close); a button that waits to be shown
+  (Expand at rest, Fit in `auto`) lies over the drawing and keeps no room, as the tile's does.
 - **The legend is part of the diagram.** `neat-diagram`'s `legend` (`NeatDiagramLegendItem[]`:
   `series?`, `line?`, `label`; none while empty, the default) is drawn by the diagram as the demo's
   legend chip, a list named "Legend", over the drawing in its bottom-left corner, outside the
@@ -1043,8 +1069,8 @@ the whole in the kit's look.
   takes no pointer, so a drag over it pans. A fit leaves its height free below the level, as it
   leaves the level bar's above (`setBottomInset` beside `setTopInset` in `zoom.ts`), so it never
   covers the drawing, and a part the keyboard focuses is panned out from under it. What lies over
-  the drawing is placed together in `diagram.css`, each in its corner: the level bar top left, the
-  legend bottom left. A series without a `line` shows the kit's `NeatSeriesSwatch` (from the
+  the drawing is placed together in `diagram.css`, each along its edge: the top row (the level bar
+  and the buttons) at the top, the legend bottom left. A series without a `line` shows the kit's `NeatSeriesSwatch` (from the
   primary, so no d3 comes with it); any other item shows a short sample of its line (solid when
   unset) drawn by the edges' own rules in the color its edges take, muted for a ghost, without a
   series or for a series not 1 to 8. One internal component draws the list (`legend.ts`), for the diagram and for

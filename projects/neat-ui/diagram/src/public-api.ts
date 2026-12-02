@@ -1,7 +1,8 @@
 /*
  * Public API surface of @sima/neat-ui/diagram: hand-placed diagrams in the kit's look, nodes in
  * frames with the edges routed between them and a legend that names their colors and lines, drawn
- * by `neat-diagram` (the standalone `neat-diagram-legend` is deprecated), and the messages moving
+ * by `neat-diagram` with its own Fit and Expand buttons (the standalone `neat-diagram-legend` is
+ * deprecated), and the messages moving
  * along the edges (`neat-diagram-messages`), with the rate card for its numbers
  * (`neat-diagram-rate-card`) and the Animation panel for its tuning
  * (`neat-diagram-animation-settings`), and the figure card for a note's count or time
@@ -18,6 +19,7 @@ export type {
   NeatDiagramBadge,
   NeatDiagramChip,
   NeatDiagramEdge,
+  NeatDiagramFitControl,
   NeatDiagramHighlight,
   NeatDiagramLabelSide,
   NeatDiagramPart,

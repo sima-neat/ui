@@ -1071,7 +1071,9 @@ The pipeline filling its card to the edges, as a page like the demo's System pag
 
 The box rule is the other examples', so the drawing takes the card's whole width. The legend is the diagram's own, in its bottom-left corner, clear of the bar a level opens in the top left.
 
-The card clips the drawing to its rounded corners. The top bar's Fit still fits it ([`NeatDiagramView.fit`](../components/diagram.md#neatdiagramview)).
+Its own buttons sit in the top-right corner and show while the pointer is over the drawing. Expand (`expandControl`) shows the drawing over the page's body (`region="body"`), with Close to put it back. Fit (`fitControl="auto"`) comes once the drawing has been dragged or zoomed. The top bar's Fit still fits it too ([`NeatDiagramView.fit`](../components/diagram.md#neatdiagramview)).
+
+The card clips the drawing to its rounded corners.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/diagram/filling-its-card.dark.webp">
@@ -1115,6 +1117,9 @@ export class FillingItsCard {
   [diagram]="pipeline"
   label="A messaging pipeline, edge to edge"
   [legend]="legend"
+  fitControl="auto"
+  expandControl
+  region="body"
 />
 ```
 
@@ -2210,6 +2215,17 @@ With `highlight` set, a part in focus stays as it is with what it is joined to, 
 
 The user pans and zooms it by drag, wheel, pinch and double-click. With the box focused, the arrow keys, `+`, `-` and `0` do too. It fits its level to the box by itself until the user pans or zooms, and `fit()` fits it again.
 
+Its own buttons sit in its top-right corner, over the drawing and unscaled, after the level bar in the tab order:
+
+```html
+<neat-diagram [diagram]="system" label="The demo's system" fitControl="auto" expandControl />
+```
+
+- `fitControl` gives it a Fit button: `always`, or `auto`, once the user has moved the view and while the pointer is over the drawing or the keyboard's focus is inside it.
+- `expandControl` gives it an Expand button that shows the drawing over its `region`, the whole window by default, and becomes Close ([`NeatExpand`](../layout/expand.md#neatexpand), which the diagram carries itself). Escape closes it too. Expanding and closing fit the view anew. Do not put `neatExpand` on a diagram as well: Angular refuses a directive twice on one element in dev mode.
+
+A button that waits for the pointer or the keyboard to show lies over the drawing. One that shows at all times (Fit with `always`, Close) shares the row of the level bar, and a fit leaves that row's height free above the level.
+
 It takes the wheel and touch over its box (`touch-action: none`). So give it a bounded box, not a long stretch of a scrolling page.
 
 A `neat-diagram-messages` projected into it draws the messages moving along its edges, over the drawing. The diagram gives it the level, its edges, and the pan and zoom it draws by.
@@ -2228,6 +2244,16 @@ A `neat-diagram-messages` projected into it draws the messages moving along its 
 
   What the drawing's colors and lines stand for, in the order shown: a list named "Legend" in the bottom-left corner, over the drawing and unscaled. None while it is empty, the default.
 
+- **`fitControl`** `NeatDiagramFitControl`, default `'none'`
+
+  When the diagram shows its own Fit button, in its top-right corner: `none` (the default), `always`, or `auto`, once the user has panned or zoomed the view and while the pointer is over the drawing or the keyboard's focus is inside it. The button fits the level to the box, as `fit()` does, and the view then fits by itself again.
+
+- **`expandControl`** `boolean`, default `false`, transform `booleanAttribute`
+
+  Whether the diagram has its own Expand button, in its top-right corner, that shows the drawing over its `region` and puts it back.
+
+  It shows while the pointer is over the drawing or the keyboard's focus is inside it, and always while the diagram is expanded, where it is "Close". Escape closes the diagram too.
+
 - **`highlight`** `NeatDiagramHighlight`, default `'none'`
 
   What dims the rest while something is under the pointer: `none`, `edges` or `all`.
@@ -2237,6 +2263,10 @@ A `neat-diagram-messages` projected into it draws the messages moving along its 
   - `all` is for when a block's links are worth tracing too.
 
   An edge's tooltip shows whatever this is.
+
+- **`region`** `NeatExpandRegion`
+
+  What the diagram covers while expanded ([`NeatExpandRegion`](../layout/expand.md#neatexpandregion)): `window` (the default), `content` (the shell's content area), `body` (the page's body), `aside` (the page's open aside) or an element of the app's, such as the card around the diagram.
 
 **Models (two-way)**
 
@@ -2249,6 +2279,10 @@ A `neat-diagram-messages` projected into it draws the messages moving along its 
   The part in focus.
 
   It is the pointer's block or edge, or the keyboard's block, while they are on one, and null once they leave. While they are on none, it is one the app sets.
+
+- **`expanded`** `boolean`
+
+  Whether the diagram is shown over its region ([`NeatExpand`](../layout/expand.md#neatexpand)), false by default. Bind it two-way to open the diagram from the app's own control and follow it: the Expand button and Escape change it too.
 
 **Outputs**
 
@@ -2720,6 +2754,20 @@ The old name of [`NeatDiagramMarker`](../components/diagram.md#neatdiagrammarker
 
 ```ts
 type NeatDiagramTip = NeatDiagramMarker
+```
+
+### `NeatDiagramFitControl`
+
+Type from `@sima/neat-ui/diagram`.
+
+When a diagram shows its own Fit button, in its top-right corner.
+
+- `none` draws none. An app's own button on `fit()` still works.
+- `always` shows it at all times.
+- `auto` shows it once the user has panned or zoomed the view, and only while the pointer is over the drawing or the keyboard's focus is inside it. After a fit, or on a new level, the view fits by itself again and the button goes.
+
+```ts
+type NeatDiagramFitControl = 'auto' | 'always' | 'none'
 ```
 
 ### `NeatDiagramHighlight`

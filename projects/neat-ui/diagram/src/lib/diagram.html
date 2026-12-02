@@ -1,26 +1,71 @@
 @let focus = focused();
-<!-- Over the drawing, unscaled, and first in the tab order: back a level and where you are. -->
-@if (crumbs().length > 0) {
+<!--
+  The top row, over the drawing, unscaled, and first in the tab order: the level bar (back a level
+  and where you are) at its start, the diagram's own buttons at its end.
+-->
+@if (crumbs().length > 0 || fitButton() || expandControl()) {
   <!-- A press on its controls is theirs: no pan starts and a double-click does not zoom. -->
   <div
-    #bar
-    class="bar"
+    #topRow
+    class="top-row"
     (mousedown)="$event.stopPropagation()"
     (touchstart)="$event.stopPropagation()"
     (dblclick)="$event.stopPropagation()"
   >
-    <button
-      neatButton
-      variant="outlined"
-      size="small"
-      type="button"
-      [attr.aria-label]="'Back to ' + backTo()"
-      (click)="back()"
-    >
-      <neat-icon name="previous" [size]="16" />
-      {{ backTo() }}
-    </button>
-    <neat-breadcrumbs class="crumbs" label="Levels" [crumbs]="crumbs()" (go)="goTo($event)" />
+    @if (crumbs().length > 0) {
+      <div class="bar">
+        <button
+          neatButton
+          variant="outlined"
+          size="small"
+          type="button"
+          [attr.aria-label]="'Back to ' + backTo()"
+          (click)="back()"
+        >
+          <neat-icon name="previous" [size]="16" />
+          {{ backTo() }}
+        </button>
+        <neat-breadcrumbs class="crumbs" label="Levels" [crumbs]="crumbs()" (go)="goTo($event)" />
+      </div>
+    }
+    @if (fitButton() || expandControl()) {
+      <div class="controls">
+        @if (fitButton()) {
+          <button
+            neatButton
+            class="fit"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="bottom"
+            aria-label="Fit"
+            neatTooltip="Fit"
+            [attr.data-control]="fitControl()"
+            (click)="fitFromButton()"
+          >
+            <neat-icon name="fit-all" [size]="16" />
+          </button>
+        }
+        @if (expandControl()) {
+          @let expanded = expand.expanded();
+          <button
+            neatButton
+            class="expand"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="bottom"
+            [attr.aria-label]="expanded ? 'Close' : 'Expand'"
+            [neatTooltip]="expanded ? 'Close' : 'Expand'"
+            (click)="expand.toggle()"
+          >
+            <neat-icon [name]="expanded ? 'close' : 'expand-window'" [size]="16" />
+          </button>
+        }
+      </div>
+    }
   </div>
 }
 

@@ -13,7 +13,9 @@ import type { Rect } from './layout';
 /*
  * Pan, zoom and fit for one diagram, as the Autoware demo's System page does them: the view fits
  * the level by itself (on its first size, a resize, a new extent, a new level, a new height of
- * what covers its top or its bottom) until the user pans or zooms; Fit fits again and hands the view back.
+ * what covers its top or its bottom) until the user pans or zooms; Fit fits again and hands the view
+ * back, and so does a new level or the diagram expanding or going back (`fitAnew`). It tells the
+ * diagram when the view stops and starts fitting by itself (`onFollow`), for its Fit button.
  * d3-zoom handles the pointer (drag, wheel, pinch, double-click) on the box; the keys are this
  * unit's, and so is the wheel's default: every wheel over the box is the diagram's, also at the
  * zoom's limits, where d3-zoom alone lets the page scroll away under the pointer. The transform is written to the
@@ -80,6 +82,17 @@ function shiftInto(start: number, end: number, room: number): number {
 /** Cubic ease in and out, d3's default for a transition. */
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
+/** What the diagram hears from its pan and zoom, outside Angular. */
+export interface DiagramZoomCallbacks {
+  /** Called after each new transform is written (the messaging layer redraws by it). */
+  readonly onDraw?: () => void;
+  /**
+   * Called when the view stops fitting by itself (`false`: the user panned or zoomed it) and when
+   * it starts again (`true`: a fit, or the view fitting anew), only when that changes.
+   */
+  readonly onFollow?: (following: boolean) => void;
+}
+
 /** The diagram's pan and zoom on its box. Created once the box and its content are rendered. */
 export class DiagramZoom {
   private readonly behavior: ZoomBehavior<HTMLElement, unknown>;
@@ -93,7 +106,10 @@ export class DiagramZoom {
   private topInset: HTMLElement | null = null;
   /** What covers the bottom of the box (`setBottomInset`). */
   private bottomInset: HTMLElement | null = null;
-  /** Set once the user pans or zooms; the view then fits only when asked or on a new level. */
+  /**
+   * Set once the user pans or zooms; the view then fits only when asked or anew (`fitAnew`). Set
+   * through `follow`, which reports each change.
+   */
   private userMoved = false;
   /**
    * True while this unit sets the transform. During a user's press d3-zoom gives every zoom event
@@ -112,8 +128,7 @@ export class DiagramZoom {
     private readonly box: HTMLElement,
     private readonly content: HTMLElement,
     private readonly edges: SVGElement,
-    /** Called after each new transform is written (the messaging layer redraws by it). */
-    private readonly onDraw: () => void = () => undefined,
+    private readonly callbacks: DiagramZoomCallbacks = {},
   ) {
     this.behavior = zoom<HTMLElement, unknown>()
       .scaleExtent([ZOOM_LIMITS[0], ZOOM_LIMITS[1]])
@@ -161,8 +176,9 @@ export class DiagramZoom {
   }
 
   /**
-   * An element over the top of the box (the level bar), whose height a fit leaves free above the
-   * level; null for none. Watched, so a new height (its path wrapping) fits again.
+   * An element over the top of the box (the diagram's top row, while it holds something shown at
+   * all times), whose height a fit leaves free above the level; null for none. Watched, so a new
+   * height (the level bar's path wrapping) fits again.
    */
   setTopInset(element: HTMLElement | null): void {
     if (element === this.topInset) return;
@@ -184,14 +200,18 @@ export class DiagramZoom {
 
   /** Fits the level, animated, and hands the view back: it fits by itself again. */
   fit(): void {
-    this.userMoved = false;
+    this.follow(true);
     const to = this.fitted();
     if (to) this.animate(to);
   }
 
-  /** A new level is shown: it fits at once, whatever the user did with the last one. */
-  levelChanged(): void {
-    this.userMoved = false;
+  /**
+   * The view starts over: a new level is shown, or the diagram is expanded or put back, where a pan
+   * and zoom made for the old size mean nothing. It fits at once, whatever the user did, and fits
+   * by itself again; a resize still to come (the expanded size, laid out after this) fits too.
+   */
+  fitAnew(): void {
+    this.follow(true);
     this.autoFit();
   }
 
@@ -261,8 +281,15 @@ export class DiagramZoom {
   }
 
   private moved(): void {
-    this.userMoved = true;
+    this.follow(false);
     this.stopAnimation();
+  }
+
+  /** Whether the view fits by itself (the user has not moved it), reported when it changes. */
+  private follow(following: boolean): void {
+    if (this.userMoved === !following) return;
+    this.userMoved = !following;
+    this.callbacks.onFollow?.(following);
   }
 
   /**
@@ -274,7 +301,7 @@ export class DiagramZoom {
   private draw({ k, x, y }: ZoomTransform): void {
     this.content.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
     this.edges.style.setProperty('--diagram-zoom', String(k));
-    this.onDraw();
+    this.callbacks.onDraw?.();
   }
 
   /** Sets the transform at once; d3-zoom keeps it and draws it through `draw`. */

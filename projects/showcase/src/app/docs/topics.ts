@@ -1110,6 +1110,7 @@ export const GROUPS: readonly TopicGroup[] = [
               'NeatDiagramLook',
               'NeatDiagramMarker',
               'NeatDiagramTip',
+              'NeatDiagramFitControl',
               'NeatDiagramHighlight',
               'NeatDiagramLabelSide',
               'NeatDiagramPart',

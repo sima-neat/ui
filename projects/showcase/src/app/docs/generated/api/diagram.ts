@@ -1390,6 +1390,66 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/diagram/src/lib/figure-card.ts"
     },
     {
+      "name": "NeatDiagramFitControl",
+      "kind": "type",
+      "definition": "'auto' | 'always' | 'none'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "When a diagram shows its own Fit button, in its top-right corner."
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "code",
+                "text": "none"
+              },
+              {
+                "kind": "text",
+                "text": " draws none. An app's own button on "
+              },
+              {
+                "kind": "code",
+                "text": "fit()"
+              },
+              {
+                "kind": "text",
+                "text": " still works."
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "always"
+              },
+              {
+                "kind": "text",
+                "text": " shows it at all times."
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "auto"
+              },
+              {
+                "kind": "text",
+                "text": " shows it once the user has panned or zoomed the view, and only while the pointer is over the drawing or the keyboard's focus is inside it. After a fit, or on a new level, the view fits by itself again and the button goes."
+              }
+            ]
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/diagram/src/lib/model.ts"
+    },
+    {
       "name": "NeatDiagramHighlight",
       "kind": "type",
       "definition": "'none' | 'edges' | 'all'",
@@ -3816,6 +3876,103 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Its own buttons sit in its top-right corner, over the drawing and unscaled, after the level bar in the tab order:"
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-diagram [diagram]=\"system\" label=\"The demo's system\" fitControl=\"auto\" expandControl />"
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "code",
+                "text": "fitControl"
+              },
+              {
+                "kind": "text",
+                "text": " gives it a Fit button: "
+              },
+              {
+                "kind": "code",
+                "text": "always"
+              },
+              {
+                "kind": "text",
+                "text": ", or "
+              },
+              {
+                "kind": "code",
+                "text": "auto"
+              },
+              {
+                "kind": "text",
+                "text": ", once the user has moved the view and while the pointer is over the drawing or the keyboard's focus is inside it."
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "expandControl"
+              },
+              {
+                "kind": "text",
+                "text": " gives it an Expand button that shows the drawing over its "
+              },
+              {
+                "kind": "code",
+                "text": "region"
+              },
+              {
+                "kind": "text",
+                "text": ", the whole window by default, and becomes Close ("
+              },
+              {
+                "kind": "ref",
+                "text": "NeatExpand",
+                "name": "NeatExpand"
+              },
+              {
+                "kind": "text",
+                "text": ", which the diagram carries itself). Escape closes it too. Expanding and closing fit the view anew. Do not put "
+              },
+              {
+                "kind": "code",
+                "text": "neatExpand"
+              },
+              {
+                "kind": "text",
+                "text": " on a diagram as well: Angular refuses a directive twice on one element in dev mode."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A button that waits for the pointer or the keyboard to show lies over the drawing. One that shows at all times (Fit with "
+            },
+            {
+              "kind": "code",
+              "text": "always"
+            },
+            {
+              "kind": "text",
+              "text": ", Close) shares the row of the level bar, and a fit leaves that row's height free above the level."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "It takes the wheel and touch over its box ("
             },
             {
@@ -3890,6 +4047,88 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "What the drawing's colors and lines stand for, in the order shown: a list named \"Legend\" in the bottom-left corner, over the drawing and unscaled. None while it is empty, the default."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fitControl",
+          "type": "NeatDiagramFitControl",
+          "default": "'none'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "When the diagram shows its own Fit button, in its top-right corner: "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default), "
+                },
+                {
+                  "kind": "code",
+                  "text": "always"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", once the user has panned or zoomed the view and while the pointer is over the drawing or the keyboard's focus is inside it. The button fits the level to the box, as "
+                },
+                {
+                  "kind": "code",
+                  "text": "fit()"
+                },
+                {
+                  "kind": "text",
+                  "text": " does, and the view then fits by itself again."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "expandControl",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the diagram has its own Expand button, in its top-right corner, that shows the drawing over its "
+                },
+                {
+                  "kind": "code",
+                  "text": "region"
+                },
+                {
+                  "kind": "text",
+                  "text": " and puts it back."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It shows while the pointer is over the drawing or the keyboard's focus is inside it, and always while the diagram is expanded, where it is \"Close\". Escape closes the diagram too."
                 }
               ]
             }
@@ -3978,6 +4217,63 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "region",
+          "type": "NeatExpandRegion",
+          "forwarded": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the diagram covers while expanded ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatExpandRegion",
+                  "name": "NeatExpandRegion"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "window"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default), "
+                },
+                {
+                  "kind": "code",
+                  "text": "content"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the shell's content area), "
+                },
+                {
+                  "kind": "code",
+                  "text": "body"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the page's body), "
+                },
+                {
+                  "kind": "code",
+                  "text": "aside"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the page's open aside) or an element of the app's, such as the card around the diagram."
+                }
+              ]
+            }
+          ]
         }
       ],
       "models": [
@@ -4033,6 +4329,31 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "It is the pointer's block or edge, or the keyboard's block, while they are on one, and null once they leave. While they are on none, it is one the app sets."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "forwarded": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the diagram is shown over its region ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatExpand",
+                  "name": "NeatExpand"
+                },
+                {
+                  "kind": "text",
+                  "text": "), false by default. Bind it two-way to open the diagram from the app's own control and follow it: the Expand button and Escape change it too."
                 }
               ]
             }

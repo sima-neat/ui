@@ -153,28 +153,31 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 
 ## Diagram
 
-| Name         | What it is                                                               | In the code                           | Others say               |
-| ------------ | ------------------------------------------------------------------------ | ------------------------------------- | ------------------------ |
-| diagram      | a drawing the app places by hand: nodes, edges and notes                 | `neat-diagram`, `NeatDiagram`         | graph, flow chart        |
-| diagram set  | a diagram's overview and the levels its blocks open                      | `NeatDiagramSet`                      |                          |
-| overview     | the top level of a diagram set                                           | `[(level)]` of `[]`                   | root, main view          |
-| level        | one diagram of a set, opened from a block                                | `opens`, `[(level)]`                  | sub-diagram, drill-down  |
-| node         | anything placed on the diagram: a group, a block, a band or a bracket    | `NeatDiagramNode`                     | element, item            |
-| block        | a node drawn as a card, with a label, badges and the app's content       | `role: 'block'`                       | box, card, step          |
-| group        | a node that holds other nodes, drawn behind the edges                    | `role: 'group'`                       | frame, cluster, subgraph |
-| band         | a strip across the drawing: a cable or a bus                             | `role: 'band'`                        | lane, bus                |
-| bracket      | a brace under a row of sibling nodes                                     | `role: 'bracket'`                     | brace                    |
-| edge         | a line from one node to another                                          | `NeatDiagramEdge`                     | arrow, link, connection  |
-| port         | where an edge meets its node                                             |                                       | anchor, handle           |
-| end marker   | the mark at an edge's start or end: none, an arrow or a dot              | `NeatDiagramMarker`                   | tip, arrowhead           |
-| edge label   | the small chip along an edge                                             | `label`, `labelAt`                    | edge chip                |
-| edge tooltip | what the app shows while the pointer is over an edge                     | `ng-template[neatDiagramEdgeTooltip]` | edge tip                 |
-| note         | a box of the app's content joined to edges or a point by a dotted leader | `NeatDiagramNote`                     | annotation, callout      |
-| leader       | the dotted line from a note to what it is about                          | `leaderTo`                            | connector                |
-| message      | one thing sent along an edge, drawn as a moving dot                      | `neat-diagram-messages`, `push`       | packet, particle         |
-| step         | an edge inside a block that no message feeds, which dots go on along     | `NeatDiagramMessageStep`              |                          |
-| rate card    | a note's readout of an edge's messages per second                        | `neat-diagram-rate-card`              |                          |
-| figure card  | a note's labeled figure that is not a rate: a count, a time              | `neat-diagram-figure-card`            | metric note, stat card   |
+| Name         | What it is                                                                                                           | In the code                           | Others say               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------ |
+| diagram      | a drawing the app places by hand: nodes, edges and notes                                                             | `neat-diagram`, `NeatDiagram`         | graph, flow chart        |
+| diagram set  | a diagram's overview and the levels its blocks open                                                                  | `NeatDiagramSet`                      |                          |
+| overview     | the top level of a diagram set                                                                                       | `[(level)]` of `[]`                   | root, main view          |
+| level        | one diagram of a set, opened from a block                                                                            | `opens`, `[(level)]`                  | sub-diagram, drill-down  |
+| node         | anything placed on the diagram: a group, a block, a band or a bracket                                                | `NeatDiagramNode`                     | element, item            |
+| block        | a node drawn as a card, with a label, badges and the app's content                                                   | `role: 'block'`                       | box, card, step          |
+| group        | a node that holds other nodes, drawn behind the edges                                                                | `role: 'group'`                       | frame, cluster, subgraph |
+| band         | a strip across the drawing: a cable or a bus                                                                         | `role: 'band'`                        | lane, bus                |
+| bracket      | a brace under a row of sibling nodes                                                                                 | `role: 'bracket'`                     | brace                    |
+| edge         | a line from one node to another                                                                                      | `NeatDiagramEdge`                     | arrow, link, connection  |
+| port         | where an edge meets its node                                                                                         |                                       | anchor, handle           |
+| end marker   | the mark at an edge's start or end: none, an arrow or a dot                                                          | `NeatDiagramMarker`                   | tip, arrowhead           |
+| edge label   | the small chip along an edge                                                                                         | `label`, `labelAt`                    | edge chip                |
+| edge tooltip | what the app shows while the pointer is over an edge                                                                 | `ng-template[neatDiagramEdgeTooltip]` | edge tip                 |
+| note         | a box of the app's content joined to edges or a point by a dotted leader                                             | `NeatDiagramNote`                     | annotation, callout      |
+| leader       | the dotted line from a note to what it is about                                                                      | `leaderTo`                            | connector                |
+| message      | one thing sent along an edge, drawn as a moving dot                                                                  | `neat-diagram-messages`, `push`       | packet, particle         |
+| step         | an edge inside a block that no message feeds, which dots go on along                                                 | `NeatDiagramMessageStep`              |                          |
+| rate card    | a note's readout of an edge's messages per second                                                                    | `neat-diagram-rate-card`              |                          |
+| figure card  | a note's labeled figure that is not a rate: a count, a time                                                          | `neat-diagram-figure-card`            | metric note, stat card   |
+| fit          | to scale and move the view so the level shows whole in the box; the view fits by itself until the user pans or zooms | `fit()`, `fitControl`                 | zoom to fit, reset view  |
+| top row      | the row over the top of the drawing: the level bar at its start, the diagram's own buttons (Fit, Expand) at its end  | `.top-row`                            | toolbar, header          |
+| level bar    | the back button and the path of open levels, at the start of the top row                                             | `.bar`                                | breadcrumb bar           |
 
 ## Bird's-eye view
 

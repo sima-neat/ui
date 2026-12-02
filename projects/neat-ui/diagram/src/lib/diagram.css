@@ -167,14 +167,16 @@ button.block:focus-visible {
 }
 
 /*
- * --- the level bar and the legend: over the drawing, each in a corner of its own ---
+ * --- what lies over the drawing: the top row and the legend, each along an edge of its own ---
  *
  * They lie outside the zoomed content, so they keep their size at any zoom, and are lifted to
  * paint over the drawing and its messages (the edge tooltip, later in the box, paints over them).
- * A fit leaves the heights of the bar and the legend free (zoom.ts), so neither covers the level.
- * The corners: the level bar top left, the legend bottom left.
+ * The top row holds the level bar at its start and the diagram's buttons at its end; the legend
+ * sits bottom left. A fit leaves the legend's height free below the level, and the top row's above
+ * it while the row holds something shown at all times (diagram.ts, zoom.ts), so neither covers the
+ * level. Only their controls catch the pointer: the drawing under their gaps stays draggable.
  */
-.bar,
+.top-row,
 .legend {
   position: absolute;
   z-index: 1;
@@ -185,18 +187,60 @@ button.block:focus-visible {
 }
 
 /*
- * Back a level and where you are. It comes before the drawing, first in the tab order. Only its
- * controls catch the pointer; the drawing under its gaps stays draggable.
+ * The top row, across the box and first in the tab order. The bar takes what the buttons leave and
+ * wraps its path within it, so the path never runs under them.
  */
-.bar {
+.top-row {
   top: 0;
-  flex-wrap: wrap;
-  align-items: center;
+  right: 0;
+  align-items: flex-start;
   gap: var(--neat-space-3);
 }
 
-.bar > * {
+/* Back a level and where you are. */
+.bar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-3);
+  min-width: 0;
+}
+
+/* The diagram's own buttons, at the row's end: Fit, then Expand at the corner. */
+.controls {
+  display: flex;
+  flex: none;
+  gap: var(--neat-space-2);
+  margin-left: auto;
+}
+
+.bar > *,
+.controls > * {
   pointer-events: auto;
+}
+
+/*
+ * A button that waits to be wanted (Fit in `auto`, Expand at rest) shows while the pointer is over
+ * the drawing or the keyboard's focus is inside it, as the video tile's Expand does, so it covers
+ * nothing of a drawing that is only looked at. It fades only: hidden, it still takes a click and
+ * the focus. Close, while expanded, is the way back and always there.
+ */
+.fit[data-control='auto'],
+.expand {
+  opacity: 0;
+  transition: opacity var(--neat-transition-duration);
+}
+
+:host(:hover) :is(.fit, .expand),
+:host(:focus-visible) :is(.fit, .expand),
+:host([data-neat-expanded]) .expand {
+  opacity: 1;
+}
+
+/* A rule of its own: a browser without `:has` drops only this one, not the hover above. */
+:host(:has(:focus-visible)) :is(.fit, .expand) {
+  opacity: 1;
 }
 
 /*

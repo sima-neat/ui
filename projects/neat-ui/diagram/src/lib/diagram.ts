@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -15,10 +16,18 @@ import {
   model,
   NgZone,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatBreadcrumbs, NeatButton, NeatIcon, ɵSTALE_CLASSES } from '@sima/neat-ui';
+import {
+  NeatBreadcrumbs,
+  NeatButton,
+  NeatExpand,
+  NeatIcon,
+  NeatTooltip,
+  ɵSTALE_CLASSES,
+} from '@sima/neat-ui';
 import { NeatBadge } from '@sima/neat-ui/badge';
 import { BRACE_HEIGHT, describeLevel, drawLevel, labelCovers } from './drawing';
 import { levelExtent } from './fit';
@@ -34,6 +43,7 @@ import {
 } from './messages/context';
 import {
   badgesOf,
+  type NeatDiagramFitControl,
   type NeatDiagramHighlight,
   type NeatDiagramNode,
   type NeatDiagramPart,
@@ -99,11 +109,36 @@ import { DiagramZoom } from './zoom';
  * arrow keys, `+`, `-` and `0` do too. It fits its level to the box by itself until the user pans
  * or zooms, and `fit()` fits it again.
  *
+ * Its own buttons sit in its top-right corner, over the drawing and unscaled, after the level bar
+ * in the tab order:
+ *
+ * ```html
+ * <neat-diagram [diagram]="system" label="The demo's system" fitControl="auto" expandControl />
+ * ```
+ *
+ * - `fitControl` gives it a Fit button: `always`, or `auto`, once the user has moved the view and
+ *   while the pointer is over the drawing or the keyboard's focus is inside it.
+ * - `expandControl` gives it an Expand button that shows the drawing over its `region`, the whole
+ *   window by default, and becomes Close (`NeatExpand`, which the diagram carries itself). Escape
+ *   closes it too. Expanding and closing fit the view anew. Do not put `neatExpand` on a diagram as
+ *   well: Angular refuses a directive twice on one element in dev mode.
+ *
+ * A button that waits for the pointer or the keyboard to show lies over the drawing. One that
+ * shows at all times (Fit with `always`, Close) shares the row of the level bar, and a fit leaves
+ * that row's height free above the level.
+ *
  * It takes the wheel and touch over its box (`touch-action: none`). So give it a bounded box, not
  * a long stretch of a scrolling page.
  *
  * A `neat-diagram-messages` projected into it draws the messages moving along its edges, over the
  * drawing. The diagram gives it the level, its edges, and the pan and zoom it draws by.
+ *
+ * @input expanded Whether the diagram is shown over its region (`NeatExpand`), false by default.
+ * Bind it two-way to open the diagram from the app's own control and follow it: the Expand button
+ * and Escape change it too.
+ * @input region What the diagram covers while expanded (`NeatExpandRegion`): `window` (the
+ * default), `content` (the shell's content area), `body` (the page's body), `aside` (the page's
+ * open aside) or an element of the app's, such as the card around the diagram.
  */
 @Component({
   selector: 'neat-diagram',
@@ -114,10 +149,14 @@ import { DiagramZoom } from './zoom';
     NeatBadge,
     NeatButton,
     NeatIcon,
+    NeatTooltip,
     NgTemplateOutlet,
     NoteBox,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [
+    { directive: NeatExpand, inputs: ['expanded', 'region'], outputs: ['expandedChange'] },
+  ],
   providers: [NoteSizes, EdgeLabelSizes, provideDiagramMessagesContext()],
   host: {
     role: 'figure',
@@ -138,6 +177,21 @@ export class NeatDiagramView {
    * the bottom-left corner, over the drawing and unscaled. None while it is empty, the default.
    */
   readonly legend = input<readonly NeatDiagramLegendItem[]>([]);
+  /**
+   * When the diagram shows its own Fit button, in its top-right corner: `none` (the default),
+   * `always`, or `auto`, once the user has panned or zoomed the view and while the pointer is over
+   * the drawing or the keyboard's focus is inside it. The button fits the level to the box, as
+   * `fit()` does, and the view then fits by itself again.
+   */
+  readonly fitControl = input<NeatDiagramFitControl>('none');
+  /**
+   * Whether the diagram has its own Expand button, in its top-right corner, that shows the drawing
+   * over its `region` and puts it back.
+   *
+   * It shows while the pointer is over the drawing or the keyboard's focus is inside it, and always
+   * while the diagram is expanded, where it is "Close". Escape closes the diagram too.
+   */
+  readonly expandControl = input(false, { transform: booleanAttribute });
   /**
    * The path of open levels, ids of `diagram().levels`, each opened by a block of the level before
    * it; `[]` for the overview. Set by the open buttons, the back button and the breadcrumbs.
@@ -173,7 +227,7 @@ export class NeatDiagramView {
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly edges = viewChild.required<ElementRef<SVGElement>>('edges');
   private readonly tooltipBox = viewChild<ElementRef<HTMLElement>>('tooltip');
-  private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+  private readonly topRow = viewChild<ElementRef<HTMLElement>>('topRow');
   private readonly legendBox = viewChild<ElementRef<HTMLElement>>('legendBox');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
@@ -189,11 +243,33 @@ export class NeatDiagramView {
   /** The look of `[neatStale]`, for a node with `stale`. */
   protected readonly staleClasses = ɵSTALE_CLASSES;
   protected readonly badgesOf = badgesOf;
+  /** The diagram's own `NeatExpand`, which the Expand button drives. */
+  protected readonly expand = inject(NeatExpand, { self: true });
+  /** Whether the view fits by itself: the user has not moved it since the last fit (zoom.ts). */
+  private readonly following = signal(true);
 
   private readonly walked = computed(() => walkLevels(this.diagram(), this.level()));
 
   /** The path as far as it leads: the levels shown. */
   private readonly path = computed(() => this.walked().path, { equal: samePath });
+
+  /** Whether the Fit button is drawn now (`fitControl`). */
+  protected readonly fitButton = computed(() => {
+    const control = this.fitControl();
+    return control === 'always' || (control === 'auto' && !this.following());
+  });
+
+  /**
+   * Whether the top row holds something shown at all times: the level bar, Fit with `always`, or
+   * Close. A fit then leaves the row's height free; a button that waits for the pointer or the
+   * keyboard lies over the drawing and keeps no room.
+   */
+  private readonly topRowShown = computed(
+    () =>
+      this.crumbs().length > 0 ||
+      this.fitControl() === 'always' ||
+      (this.expandControl() && this.expand.expanded()),
+  );
 
   /** The level shown: the one at the end of the path. */
   private readonly shown = computed(() => this.walked().shown);
@@ -276,28 +352,38 @@ export class NeatDiagramView {
     afterRenderEffect(() => {
       const extent = this.extent();
       const path = this.path();
-      const bar = this.bar()?.nativeElement ?? null;
+      const topInset = this.topRowShown() ? (this.topRow()?.nativeElement ?? null) : null;
       const legend = this.legendBox()?.nativeElement ?? null;
       untracked(() => {
         this.zoom ??= this.zone.runOutsideAngular(
           () =>
-            new DiagramZoom(
-              this.host,
-              this.content().nativeElement,
-              this.edges().nativeElement,
-              () => this.transformListeners.forEach((listener) => listener()),
-            ),
+            new DiagramZoom(this.host, this.content().nativeElement, this.edges().nativeElement, {
+              onDraw: () => this.transformListeners.forEach((listener) => listener()),
+              // Back inside Angular, where the Fit button follows it.
+              onFollow: (following) => this.zone.run(() => this.following.set(following)),
+            }),
         );
-        // A fit leaves the bar's and the legend's heights free, so the level lies under neither.
-        this.zoom.setTopInset(bar);
+        // A fit leaves the top row's and the legend's heights free, so the level lies under neither.
+        this.zoom.setTopInset(topInset);
         this.zoom.setBottomInset(legend);
         this.zoom.setExtent(extent);
         if (shownPath !== null && path !== shownPath) {
           // A new level has other parts: nothing stays in focus, and it fits afresh.
           this.hover.clear();
-          this.zoom.levelChanged();
+          this.zoom.fitAnew();
         }
         shownPath = path;
+      });
+    });
+
+    // Expanded or put back, the drawing has another size, which a pan and zoom made for the old one
+    // does not suit: the view fits anew.
+    let wasExpanded: boolean | null = null;
+    effect(() => {
+      const expanded = this.expand.expanded();
+      untracked(() => {
+        if (wasExpanded !== null && expanded !== wasExpanded) this.zoom?.fitAnew();
+        wasExpanded = expanded;
       });
     });
 
@@ -317,6 +403,12 @@ export class NeatDiagramView {
   fit(): void {
     // Outside the zone, so its animation frames run no change detection in a zone.js app.
     this.zone.runOutsideAngular(() => this.zoom?.fit());
+  }
+
+  /** Fit's button: a fit, after which an `auto` button goes, the focus staying in the diagram. */
+  protected fitFromButton(): void {
+    this.fit();
+    this.keepFocus();
   }
 
   /**
@@ -383,13 +475,17 @@ export class NeatDiagramView {
     this.go(this.path().slice(0, index + 1));
   }
 
-  /**
-   * The control pressed may leave with its level (an open button, the last level's breadcrumb,
-   * the bar on the way to the overview); the focus then stays in the diagram, on its box, instead
-   * of falling to the page.
-   */
   private go(path: string[]): void {
     this.level.set(path);
+    this.keepFocus();
+  }
+
+  /**
+   * The control pressed may leave with what it did (an open button, the last level's breadcrumb,
+   * the bar on the way to the overview, Fit in `auto`); the focus then stays in the diagram, on its
+   * box, instead of falling to the page.
+   */
+  private keepFocus(): void {
     afterNextRender(
       () => {
         if (!this.host.contains(document.activeElement)) this.host.focus({ preventScroll: true });

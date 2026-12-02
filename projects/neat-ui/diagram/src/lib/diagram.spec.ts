@@ -3,7 +3,7 @@ import type { MockInstance } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { zoomTransform } from 'd3-zoom';
-import { ɵSTALE_CLASSES } from '@sima/neat-ui';
+import { NeatExpand, type NeatExpandRegion, ɵSTALE_CLASSES } from '@sima/neat-ui';
 import { NeatDiagramView } from './diagram';
 import diagramStyles from './diagram.css' with { loader: 'text' };
 import groupStyles from './groups.css' with { loader: 'text' };
@@ -13,6 +13,7 @@ import { TOOLTIP_GAP } from './hover';
 import type { NeatDiagramLegendItem } from './legend';
 import type {
   NeatDiagram,
+  NeatDiagramFitControl,
   NeatDiagramHighlight,
   NeatDiagramNode,
   NeatDiagramPart,
@@ -235,8 +236,8 @@ describe('NeatDiagramView', () => {
       expect(view.one('.content').compareDocumentPosition(list!)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
-      // Placed with the level bar, in a rule of their own, painted over the drawing.
-      const overlays = /\n\.bar,\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
+      // Placed with the top row, in a rule of their own, painted over the drawing.
+      const overlays = /\n\.top-row,\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
       expect(overlays).toMatch(/position: absolute;/);
       expect(overlays).toMatch(/z-index: 1;/);
       expect(overlays).toMatch(/left: 0;/);
@@ -617,6 +618,226 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
     expect(t.k).toBeCloseTo(fitted.k, 6);
     expect(t.x).toBeCloseTo(fitted.x, 6);
     expect(t.y).toBeCloseTo(fitted.y, 6);
+  });
+
+  describe('its buttons', () => {
+    @Component({
+      imports: [NeatDiagramView],
+      template: `
+        <neat-diagram
+          [diagram]="diagram"
+          label="Modalix pipeline"
+          [fitControl]="fitControl()"
+          [expandControl]="expandControl()"
+          [(expanded)]="expanded"
+          [region]="region()"
+        />
+      `,
+    })
+    class ButtonsHost {
+      readonly diagram = PAIR;
+      readonly fitControl = signal<NeatDiagramFitControl>('none');
+      readonly expandControl = signal(false);
+      readonly expanded = signal(false);
+      readonly region = signal<NeatExpandRegion>('window');
+    }
+
+    /** The diagram with its buttons as given, in an 800 × 600 box. */
+    async function renderButtons(
+      fitControl: NeatDiagramFitControl = 'none',
+      expandControl = false,
+    ) {
+      const fixture = TestBed.createComponent(ButtonsHost);
+      fixture.componentInstance.fitControl.set(fitControl);
+      fixture.componentInstance.expandControl.set(expandControl);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const host = root.querySelector<HTMLElement>('neat-diagram')!;
+      for (const [name, value] of [
+        ['clientWidth', 800],
+        ['clientHeight', 600],
+      ] as const) {
+        Object.defineProperty(host, name, { configurable: true, value });
+      }
+      resize(new Map([[host, { w: 800, h: 600 }]]));
+      const stable = () => fixture.whenStable();
+      return {
+        fixture,
+        host,
+        stable,
+        fit: () => host.querySelector<HTMLButtonElement>('button.fit'),
+        expand: () => host.querySelector<HTMLButtonElement>('button.expand'),
+        /** The user pans the view by a key, so it stops fitting by itself. */
+        async pan() {
+          host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          await stable();
+        },
+        async press(button: HTMLButtonElement | null) {
+          button!.focus();
+          button!.click();
+          await stable();
+        },
+        fitted() {
+          const t = zoomTransform(host);
+          expect(t.k).toBeCloseTo(FITTED.k, 6);
+          expect(t.x).toBeCloseTo(FITTED.x, 6);
+          expect(t.y).toBeCloseTo(FITTED.y, 6);
+        },
+      };
+    }
+
+    /** The rules of the diagram's stylesheet whose selector names `part`, as one string. */
+    const rulesFor = (part: string) =>
+      [...diagramStyles.matchAll(/\n([^{}/]*)\{([^}]*)\}/g)]
+        .filter(([, selector]) => selector.includes(part))
+        .map(([, selector, body]) => `${selector.trim()} {${body}}`);
+
+    it('draws no buttons by default', async () => {
+      const view = await renderButtons();
+      await view.pan();
+      expect(view.fit()).toBeNull();
+      expect(view.expand()).toBeNull();
+      expect(view.host.querySelector('.top-row')).toBeNull();
+    });
+
+    it('always shows Fit', async () => {
+      const view = await renderButtons('always');
+      const fit = view.fit();
+      expect(fit?.getAttribute('aria-label')).toBe('Fit');
+      expect(fit?.querySelector('neat-icon')?.getAttribute('data-icon')).toBe('fit-all');
+      // Only the auto mode's button waits for the pointer or the keyboard to show.
+      expect(fit?.dataset['control']).toBe('always');
+      expect(rulesFor('.fit').join('\n')).toMatch(
+        /\.fit\[data-control='auto'\][^{]*\{[^}]*opacity: 0;/,
+      );
+
+      await view.pan();
+      await view.press(view.fit());
+      view.fitted();
+      expect(view.fit()).not.toBeNull();
+    });
+
+    it('auto shows Fit only once the user moves the view, and not after a fit', async () => {
+      const view = await renderButtons('auto');
+      expect(view.fit()).toBeNull();
+
+      await view.pan();
+      expect(view.fit()?.getAttribute('aria-label')).toBe('Fit');
+      expect(view.fit()?.dataset['control']).toBe('auto');
+
+      await view.press(view.fit());
+      view.fitted();
+      expect(view.fit()).toBeNull();
+
+      // Shown while the pointer is over the drawing or the keyboard's focus is inside it.
+      const showing = rulesFor(':is(.fit, .expand)');
+      for (const state of [':hover', ':focus-visible', ':has(:focus-visible)']) {
+        const rule = showing.find((text) => text.includes(`:host(${state}) :is(.fit, .expand)`));
+        expect(rule, state).toMatch(/opacity: 1;/);
+      }
+    });
+
+    it('a fit from Fit’s button leaves the focus on the box', async () => {
+      const view = await renderButtons('auto');
+      await view.pan();
+
+      await view.press(view.fit());
+
+      expect(view.fit()).toBeNull();
+      expect(document.activeElement).toBe(view.host);
+    });
+
+    it('sits top right, after the level bar’s place, Fit first and Expand at the corner', async () => {
+      const view = await renderButtons('always', true);
+      const row = view.host.querySelector<HTMLElement>('.top-row')!;
+      expect(row.firstElementChild).toBe(view.fit()!.parentElement);
+      expect(view.fit()!.nextElementSibling).toBe(view.expand());
+      expect(row.compareDocumentPosition(view.host.querySelector('.content')!)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      const placed = /\*\/\n\.top-row \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
+      expect(placed).toMatch(/top: 0;/);
+      expect(placed).toMatch(/right: 0;/);
+    });
+
+    it('Expand shows the drawing over its region and becomes Close', async () => {
+      const view = await renderButtons('none', true);
+      view.fixture.componentInstance.region.set('body');
+      await view.stable();
+      expect(view.expand()?.getAttribute('aria-label')).toBe('Expand');
+      expect(view.expand()?.querySelector('neat-icon')?.getAttribute('data-icon')).toBe(
+        'expand-window',
+      );
+      const expand = view.fixture.debugElement.children[0].injector.get(NeatExpand);
+      expect(expand.region()).toBe('body');
+
+      await view.press(view.expand());
+      expect(view.fixture.componentInstance.expanded()).toBe(true);
+      expect(view.host.hasAttribute('data-neat-expanded')).toBe(true);
+      expect(view.expand()?.getAttribute('aria-label')).toBe('Close');
+      expect(view.expand()?.querySelector('neat-icon')?.getAttribute('data-icon')).toBe('close');
+
+      await view.press(view.expand());
+      expect(view.fixture.componentInstance.expanded()).toBe(false);
+      expect(view.host.hasAttribute('data-neat-expanded')).toBe(false);
+      expect(view.expand()?.getAttribute('aria-label')).toBe('Expand');
+    });
+
+    it('expanding and closing fit the view', async () => {
+      const view = await renderButtons('auto', true);
+      await view.pan();
+
+      await view.press(view.expand());
+      view.fitted();
+      // The view fits by itself again, so Fit goes, and the new size fits as it comes.
+      expect(view.fit()).toBeNull();
+
+      await view.pan();
+      await view.press(view.expand());
+      view.fitted();
+      expect(view.fit()).toBeNull();
+    });
+
+    it('Escape closes the expanded drawing', async () => {
+      const view = await renderButtons('none', true);
+      view.fixture.componentInstance.expanded.set(true);
+      await view.stable();
+      expect(view.host.hasAttribute('data-neat-expanded')).toBe(true);
+
+      view.host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await view.stable();
+
+      expect(view.fixture.componentInstance.expanded()).toBe(false);
+      expect(view.expand()?.getAttribute('aria-label')).toBe('Expand');
+    });
+
+    it('leaves the top row’s height free above the level only while it holds a button always shown', async () => {
+      const view = await renderButtons('auto', true);
+      const row = view.host.querySelector<HTMLElement>('.top-row')!;
+      Object.defineProperty(row, 'offsetHeight', { configurable: true, value: 48 });
+      resize(new Map([[row, { w: 800, h: 48 }]]));
+      // Expand at rest shows only on hover or focus: it lies over the drawing and keeps no room.
+      view.fitted();
+
+      const below = fitTransform({ x: 0, y: 0, w: 420, h: 140 }, { w: 800, h: 552 })!;
+      const expectBelow = () => {
+        const t = zoomTransform(view.host);
+        expect(t.k).toBeCloseTo(below.k, 6);
+        expect(t.y).toBeCloseTo(below.y + 48, 6);
+      };
+      // Close, while expanded, is always there.
+      view.fixture.componentInstance.expanded.set(true);
+      await view.stable();
+      expectBelow();
+
+      view.fixture.componentInstance.expanded.set(false);
+      await view.stable();
+      view.fitted();
+
+      view.fixture.componentInstance.fitControl.set('always');
+      await view.stable();
+      expectBelow();
+    });
   });
 
   it('gives each edge a hit path along its line, 12 px wide on screen at any zoom', async () => {
@@ -1092,9 +1313,9 @@ describe('NeatDiagramView’s hover, levels and words', () => {
       expect(view.one('.bar').compareDocumentPosition(view.one('.content'))).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
-      const overlays = /\n\.bar,\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
+      const overlays = /\n\.top-row,\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
       expect(overlays).toMatch(/z-index: 1;/);
-      expect(/\*\/\n\.bar \{([^}]*)\}/.exec(diagramStyles)?.[1]).toMatch(/top: 0;/);
+      expect(/\*\/\n\.top-row \{([^}]*)\}/.exec(diagramStyles)?.[1]).toMatch(/top: 0;/);
     });
   });
 

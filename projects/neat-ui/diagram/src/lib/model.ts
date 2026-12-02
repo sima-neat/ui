@@ -64,6 +64,17 @@ export type NeatDiagramTip = NeatDiagramMarker;
  */
 export type NeatDiagramHighlight = 'none' | 'edges' | 'all';
 
+/**
+ * When a diagram shows its own Fit button, in its top-right corner.
+ *
+ * - `none` draws none. An app's own button on `fit()` still works.
+ * - `always` shows it at all times.
+ * - `auto` shows it once the user has panned or zoomed the view, and only while the pointer is over
+ *   the drawing or the keyboard's focus is inside it. After a fit, or on a new level, the view fits
+ *   by itself again and the button goes.
+ */
+export type NeatDiagramFitControl = 'auto' | 'always' | 'none';
+
 /** Where an edge's label sits at its point: on the line, or beside it. */
 export type NeatDiagramLabelSide = 'on' | 'above' | 'below' | 'left' | 'right';
 

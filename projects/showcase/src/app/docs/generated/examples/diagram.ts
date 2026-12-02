@@ -799,6 +799,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "component": FillingItsCard,
     "unpadded": true,
     "gallery": true,
+    "play": [{"action":"hover","target":"neat-diagram"}],
     "caption": [
       {
         "kind": "paragraph",
@@ -823,7 +824,31 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The card clips the drawing to its rounded corners. The top bar's Fit still fits it ("
+            "text": "Its own buttons sit in the top-right corner and show while the pointer is over the drawing. Expand ("
+          },
+          {
+            "kind": "code",
+            "text": "expandControl"
+          },
+          {
+            "kind": "text",
+            "text": ") shows the drawing over the page's body ("
+          },
+          {
+            "kind": "code",
+            "text": "region=\"body\""
+          },
+          {
+            "kind": "text",
+            "text": "), with Close to put it back. Fit ("
+          },
+          {
+            "kind": "code",
+            "text": "fitControl=\"auto\""
+          },
+          {
+            "kind": "text",
+            "text": ") comes once the drawing has been dragged or zoomed. The top bar's Fit still fits it too ("
           },
           {
             "kind": "ref",
@@ -834,6 +859,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           {
             "kind": "text",
             "text": ")."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "The card clips the drawing to its rounded corners."
           }
         ]
       }
@@ -863,7 +897,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "5-filling-its-card.example.html",
         "code": [
-          ["text","<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"pipeline\"\n  label=\"A messaging pipeline, edge to edge\"\n  [legend]=\"legend\"\n/>\n"]
+          ["text","<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"pipeline\"\n  label=\"A messaging pipeline, edge to edge\"\n  [legend]=\"legend\"\n  fitControl=\"auto\"\n  expandControl\n  region=\"body\"\n/>\n"]
         ]
       },
       {

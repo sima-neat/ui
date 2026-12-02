@@ -3331,6 +3331,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatDiagramFitControl",
+    "partKind": "type",
+    "text": "When a diagram shows its own Fit button, in its top-right corner."
+  },
+  {
+    "kind": "part",
     "name": "NeatDiagramHighlight",
     "partKind": "type",
     "text": "What dims the rest of a diagram while the pointer or the keyboard is on a part."
@@ -3799,9 +3805,27 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "fitControl",
+    "part": "NeatDiagramView",
+    "text": "When the diagram shows its own Fit button, in its top-right corner: none (the default), always, or auto, once the user has panned or zoomed…"
+  },
+  {
+    "kind": "member",
+    "name": "expandControl",
+    "part": "NeatDiagramView",
+    "text": "Whether the diagram has its own Expand button, in its top-right corner, that shows the drawing over its region and puts it back."
+  },
+  {
+    "kind": "member",
     "name": "highlight",
     "part": "NeatDiagramView",
     "text": "What dims the rest while something is under the pointer: none, edges or all."
+  },
+  {
+    "kind": "member",
+    "name": "region",
+    "part": "NeatDiagramView",
+    "text": "What the diagram covers while expanded (NeatExpandRegion): window (the default), content (the shell's content area), body (the page's body),…"
   },
   {
     "kind": "member",
@@ -3814,6 +3838,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "hovered",
     "part": "NeatDiagramView",
     "text": "The part in focus."
+  },
+  {
+    "kind": "member",
+    "name": "expanded",
+    "part": "NeatDiagramView",
+    "text": "Whether the diagram is shown over its region (NeatExpand), false by default."
   },
   {
     "kind": "member",
@@ -4774,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "maxLength",
     "part": "NeatSpeakableOptions",
     "text": "The longest sentence, in characters; longer ones are cut at a comma, else a space."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatSpeakableSentence",
@@ -4804,10 +4837,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "complete",
     "part": "NeatSpeakableSentence",
     "text": "Whether nothing written later can change it; a streaming text's last sentence may not be."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatSpeakingMotion",
@@ -7264,7 +7294,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "grid",
     "id": "two-columns",
     "text": "Four cards in two equal columns."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Areas",
@@ -7299,10 +7332,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "grid",
     "id": "rows-share-a-height",
     "text": "Rows that split a height: one share and two shares of the 18rem the grid is given."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Core load",

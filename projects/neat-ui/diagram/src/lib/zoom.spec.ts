@@ -42,12 +42,15 @@ function setup() {
   let h = 0;
   Object.defineProperty(box, 'clientWidth', { configurable: true, get: () => w });
   Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => h });
-  const zoom = new DiagramZoom(box, content, edges);
+  const follow = vi.fn<(following: boolean) => void>();
+  const zoom = new DiagramZoom(box, content, edges, { onFollow: follow });
   return {
     box,
     content,
     edges,
     zoom,
+    /** What the zoom reported each time the view stopped or started fitting by itself. */
+    follow,
     /** Gives the box a size and tells the observers, as a browser does after layout. */
     size(width: number, height: number) {
       w = width;
@@ -249,18 +252,50 @@ describe('DiagramZoom', () => {
       expectAt(view.now(), { k: fitted.k, x: fitted.x + 30, y: fitted.y + 20 });
     });
 
-    it('fits a new level at once and hands the view back, whatever the user did before', () => {
+    it('fits anew at once (a new level, a new size) and hands the view back, whatever the user did', () => {
       view.zoom.setExtent(EXTENT);
       view.size(800, 600);
       view.wheel();
 
       const level: Rect = { x: 0, y: 0, w: 1200, h: 600 };
       view.zoom.setExtent(level);
-      view.zoom.levelChanged();
+      view.zoom.fitAnew();
       expectAt(view.now(), fitIn(800, 600, level));
 
       view.size(400, 300);
       expectAt(view.now(), fitIn(400, 300, level));
+    });
+  });
+
+  describe('following', () => {
+    it('reports when the user takes the view and when a fit gives it back', () => {
+      stubReducedMotion(true);
+      view.teardown();
+      view = setup();
+      view.zoom.setExtent(EXTENT);
+      view.size(800, 600);
+      // Fitting by itself from the start: nothing to report.
+      expect(view.follow).not.toHaveBeenCalled();
+
+      view.wheel();
+      view.drag(30, 20);
+      view.key('ArrowLeft');
+      // Once, when the view stops fitting by itself, not for every move after.
+      expect(view.follow.mock.calls).toEqual([[false]]);
+
+      view.zoom.fit();
+      view.zoom.fit();
+      expect(view.follow.mock.calls).toEqual([[false], [true]]);
+
+      view.key('+');
+      view.zoom.fitAnew();
+      view.key('0');
+      expect(view.follow.mock.calls).toEqual([[false], [true], [false], [true]]);
+
+      // A press that does not move the view, and the view's own fits, are not the user's.
+      view.drag(0, 0);
+      view.size(400, 300);
+      expect(view.follow).toHaveBeenCalledTimes(4);
     });
   });
 
@@ -653,7 +688,7 @@ describe('DiagramZoom', () => {
     expect(view.now().k).toBeCloseTo(start.k / 2, 6);
 
     // ... unless the diagram is destroyed on the way.
-    view.zoom.levelChanged();
+    view.zoom.fitAnew();
     dblclick();
     view.zoom.destroy();
     const drawn = view.content.style.transform;
