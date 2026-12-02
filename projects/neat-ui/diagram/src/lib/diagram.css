@@ -142,7 +142,7 @@
   visibility: hidden;
 }
 
-/* --- focus, the level bar and the edge tooltip, over the drawing --- */
+/* --- focus, and the open blocks' buttons --- */
 
 /*
  * While a block or an edge is in focus (hover.ts), what it is not joined to fades: nodes but
@@ -167,25 +167,44 @@ button.block:focus-visible {
 }
 
 /*
- * Back a level and where you are, top left over the drawing and outside the zoomed content, so it
- * keeps its size. It comes before the drawing, first in the tab order, so it is lifted to paint
- * over it. Only its controls catch the pointer; the drawing under its gaps stays draggable.
+ * --- the level bar and the legend: over the drawing, each in a corner of its own ---
+ *
+ * They lie outside the zoomed content, so they keep their size at any zoom, and are lifted to
+ * paint over the drawing and its messages (the edge tooltip, later in the box, paints over them).
+ * A fit leaves the heights of the bar and the legend free (zoom.ts), so neither covers the level.
+ * The corners: the level bar top left, the legend bottom left.
  */
-.bar {
+.bar,
+.legend {
   position: absolute;
   z-index: 1;
-  top: 0;
   left: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--neat-space-3);
   padding: var(--neat-space-2) var(--neat-space-3);
   pointer-events: none;
 }
 
+/*
+ * Back a level and where you are. It comes before the drawing, first in the tab order. Only its
+ * controls catch the pointer; the drawing under its gaps stays draggable.
+ */
+.bar {
+  top: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--neat-space-3);
+}
+
 .bar > * {
   pointer-events: auto;
+}
+
+/*
+ * What the colors and lines stand for, after the drawing it keys. As wide as its entries, wrapping
+ * them within the box. It holds no control, so a drag or a wheel over it is the drawing's.
+ */
+.legend {
+  bottom: 0;
 }
 
 /* On a veil of the surface, so the path reads over whatever is drawn under it. */

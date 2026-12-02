@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramLegend, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramView } from '@sima/neat-ui/diagram';
 import { EDGE_SIDES, EDGE_SIDES_LEGEND } from './edge-sides-data';
 
 /**
@@ -11,7 +11,7 @@ import { EDGE_SIDES, EDGE_SIDES_LEGEND } from './edge-sides-data';
  */
 @Component({
   selector: 'app-edge-sides',
-  imports: [NeatDiagramLegend, NeatDiagramView],
+  imports: [NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './6-edge-sides.example.html',
   styleUrl: './diagram-box.css',

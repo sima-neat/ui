@@ -1141,8 +1141,8 @@ export const GROUPS: readonly TopicGroup[] = [
           {
             id: 'legend',
             label: 'Legend',
-            parts: ['NeatDiagramLegend', 'NeatDiagramLegendItem'],
-            leads: ['NeatDiagramLegend'],
+            parts: ['NeatDiagramLegendItem', 'NeatDiagramLegend'],
+            leads: ['NeatDiagramLegendItem'],
             load: async () => {
               const [api, examples] = await Promise.all([
                 import('./generated/api/diagram'),

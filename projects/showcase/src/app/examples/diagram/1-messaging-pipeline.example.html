@@ -1,5 +1,4 @@
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="pipeline" label="A messaging pipeline">
+<neat-diagram class="diagram" [diagram]="pipeline" label="A messaging pipeline" [legend]="legend">
   <ng-template neatDiagramBlock let-node>
     @if (node.id === 'decode') {
       <span class="figure">30.0 fps · 1080p</span>

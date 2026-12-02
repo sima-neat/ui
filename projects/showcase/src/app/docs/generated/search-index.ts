@@ -3345,7 +3345,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatDiagramLegend",
     "partKind": "component",
-    "text": "What a diagram's colors and lines stand for, as the Autoware demo's legend chip."
+    "text": "What a diagram's colors and lines stand for, as a list of its own outside the diagram."
   },
   {
     "kind": "member",
@@ -3357,7 +3357,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatDiagramLegendItem",
     "partKind": "interface",
-    "text": "One entry of a diagram's legend: what a series color or a line look stands for."
+    "text": "One entry of a diagram's legend (NeatDiagramView.legend): what a series color or a line look stands for."
   },
   {
     "kind": "member",
@@ -3375,7 +3375,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "label",
     "part": "NeatDiagramLegendItem",
-    "text": ""
+    "text": "What the color or the line stands for, in words."
   },
   {
     "kind": "part",
@@ -3790,6 +3790,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "label",
     "part": "NeatDiagramView",
     "text": "The figure's accessible name: what the diagram shows."
+  },
+  {
+    "kind": "member",
+    "name": "legend",
+    "part": "NeatDiagramView",
+    "text": "What the drawing's colors and lines stand for, in the order shown: a list named \"Legend\" in the bottom-left corner, over the drawing and…"
   },
   {
     "kind": "member",
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "complete",
     "part": "NeatSpeakableSentence",
     "text": "Whether nothing written later can change it; a streaming text's last sentence may not be."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatSpeakingMotion",
     "partKind": "type",
     "text": "How a reply being read aloud shows how far the voice got, on the sentence being said:"
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatSpeech",
@@ -7293,17 +7299,17 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "grid",
     "id": "rows-share-a-height",
     "text": "Rows that split a height: one share and two shares of the 18rem the grid is given."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Core load",
     "topic": "heatmap",
     "id": "core-load",
     "text": "The load of sixteen cores over eight minutes."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Heatmap from the app",
@@ -7393,7 +7399,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Edge colors",
     "topic": "legend",
     "id": "edge-colors",
-    "text": "One item of each kind: two series colors, a dashed and a ghost line, and an item with neither a series nor a line."
+    "text": "A diagram's NeatDiagramView.legend says what its colors and lines stand for."
   },
   {
     "kind": "example",

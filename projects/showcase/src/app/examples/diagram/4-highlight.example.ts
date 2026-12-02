@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
-import {
-  NeatDiagramLegend,
-  NeatDiagramView,
-  type NeatDiagramHighlight,
-} from '@sima/neat-ui/diagram';
+import { NeatDiagramView, type NeatDiagramHighlight } from '@sima/neat-ui/diagram';
 import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
@@ -26,7 +22,7 @@ const MODES: NeatSegmentedOption<NeatDiagramHighlight>[] = [
  */
 @Component({
   selector: 'app-highlight',
-  imports: [NeatDiagramLegend, NeatDiagramView, NeatSegmented],
+  imports: [NeatDiagramView, NeatSegmented],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './4-highlight.example.html',
   styleUrl: './diagram-box.css',

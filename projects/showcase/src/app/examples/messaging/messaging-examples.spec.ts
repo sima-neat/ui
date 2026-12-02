@@ -64,6 +64,11 @@ describe('the live pipeline example', () => {
     }
   });
 
+  it('keys the pipeline’s colors with the diagram’s own legend', () => {
+    const items = pipeline().querySelectorAll('.legend ul[aria-label="Legend"] li');
+    expect(items.length).toBeGreaterThan(0);
+  });
+
   it('gives the pipeline’s Decode a figure from the example’s block template', () => {
     expect(pipeline().querySelector('[data-node="decode"] .body')?.textContent?.trim()).toBe(
       '30.0 fps · 1080p',

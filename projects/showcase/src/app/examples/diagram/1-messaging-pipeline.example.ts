@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import {
   NeatDiagramBlockTemplate,
-  NeatDiagramLegend,
   NeatDiagramNoteTemplate,
   NeatDiagramView,
 } from '@sima/neat-ui/diagram';
@@ -26,7 +25,7 @@ import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
  */
 @Component({
   selector: 'app-messaging-pipeline',
-  imports: [NeatDiagramBlockTemplate, NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView],
+  imports: [NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './1-messaging-pipeline.example.html',
   styleUrls: ['./diagram-box.css', './messaging-pipeline.example.css'],

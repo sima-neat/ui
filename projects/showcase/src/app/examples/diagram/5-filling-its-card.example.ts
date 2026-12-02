@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramLegend, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramView } from '@sima/neat-ui/diagram';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 /**
  * The pipeline filling its card to the edges, as a page like the demo's System page shows it.
  *
- * The box rule is the other examples', so the drawing takes the card's whole width. The app lays
- * `NeatDiagramLegend` over the drawing's bottom left corner instead of above it. There it gives up
- * no height, and stays clear of the bar a level opens in the top left.
+ * The box rule is the other examples', so the drawing takes the card's whole width. The legend is
+ * the diagram's own, in its bottom-left corner, clear of the bar a level opens in the top left.
  *
  * The card clips the drawing to its rounded corners. The top bar's Fit still fits it
  * (`NeatDiagramView.fit`).
@@ -17,10 +16,10 @@ import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
  */
 @Component({
   selector: 'app-filling-its-card',
-  imports: [NeatDiagramLegend, NeatDiagramView],
+  imports: [NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './5-filling-its-card.example.html',
-  styleUrls: ['./diagram-box.css', './filling-its-card.example.css'],
+  styleUrl: './diagram-box.css',
 })
 export class FillingItsCard {
   protected readonly pipeline = PIPELINE;

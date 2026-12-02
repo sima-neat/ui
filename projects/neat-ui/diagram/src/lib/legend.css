@@ -1,7 +1,7 @@
 /*
  * The Autoware demo's legend chip: a pill of entries in small muted type, on a veil of the card so
- * it reads where an app lays it over a drawing. Its lines are lines.css's, its swatches the kit's
- * `neat-series-swatch`.
+ * it reads over the drawing, where the diagram lays it. Its lines are lines.css's, its swatches the
+ * kit's `neat-series-swatch`.
  */
 :host {
   display: flex;
@@ -15,8 +15,12 @@ ul {
   flex-wrap: wrap;
   gap: calc(var(--neat-space-2) / 2) var(--neat-space-4);
   border: 1px solid var(--border);
-  /* Fully round, the value of the kit's `rounded-full` (a rounded neatButton's). */
-  border-radius: calc(infinity * 1px);
+  /*
+   * Half the height of one line of entries (its line, padding and border), so it is fully round
+   * while it is one line, and keeps those corners once it wraps in a narrow box, where a full
+   * round would run into its first and last entries.
+   */
+  border-radius: calc(0.5lh + var(--neat-space-2) / 2 + 1px);
   background: color-mix(in oklab, var(--card) 85%, transparent);
   font-size: var(--neat-text-xs);
   color: var(--muted-foreground);

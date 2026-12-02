@@ -294,11 +294,12 @@ look happens in one place. Every rule here protects that.
     `NeatBevSpoke`, `NeatBevShape`, `NeatBevBounds`, `NeatBevOverflow`, `NeatBevGuides`,
     `NeatBevObjectId`, `NeatBevPick` and `NeatBevPoint`; how it draws is under "How the bird's-eye
     view is drawn" below), `diagram`
-    (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
-    `NeatDiagramLegend` (`neat-diagram-legend`), `NeatDiagramMessages` (`neat-diagram-messages`)
-    with its `NeatDiagramRateCard` (`neat-diagram-rate-card`) and `NeatDiagramAnimationSettings`
-    (`neat-diagram-animation-settings`), `NeatDiagramFigureCard` (`neat-diagram-figure-card`, a
-    note's count or time), `neatDrillDownLevel`, `neatBatchTimes` and
+    (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates and
+    its legend's `NeatDiagramLegendItem`, `NeatDiagramLegend` (`neat-diagram-legend`, the legend
+    on its own, deprecated in 0.49 and kept for one release), `NeatDiagramMessages`
+    (`neat-diagram-messages`) with its `NeatDiagramRateCard` (`neat-diagram-rate-card`) and
+    `NeatDiagramAnimationSettings` (`neat-diagram-animation-settings`), `NeatDiagramFigureCard`
+    (`neat-diagram-figure-card`, a note's count or time), `neatDrillDownLevel`, `neatBatchTimes` and
     `neatParseMessageSettings`; how it draws is under "How the diagram is drawn" below),
     each exporting that component and its types; `lucide`, which has no component: its public API
     is `export * from 'lucide'`, every glyph of Lucide for `neat-icon`'s `name` (the icon rule is
@@ -1031,17 +1032,26 @@ the whole in the kit's look.
 - **Pan, zoom and fit** (`zoom.ts`, d3-zoom on the box): drag, wheel, pinch and double-click; the
   box is a tab stop whose arrow keys pan 48 px, `+`/`=` and `-` zoom 1.25× about its center and `0`
   fits; zoom 0.2 to 3. It fits its level to its box by itself (on its first size, a resize, a new
-  extent or level) until the user pans or zooms, as the demo does (a press that moves 3 px or less
-  is a click, not a pan). Its `fit()`, for an app's Fit button, fits again, over 250 ms or at once
-  under reduced motion, and hands the view back to fitting by itself. An edge's hit path stays 12 px
-  wide on screen at any zoom.
-- **The legend:** `neat-diagram-legend` takes `items` (`NeatDiagramLegendItem`: `series?`,
-  `line?`, `label`) and shows them as the demo's legend chip, a list named "Legend". A series
-  without a `line` shows the kit's `NeatSeriesSwatch` (from the primary, so no d3 comes with it);
-  any other item shows a short sample of its line (solid when unset) drawn by the edges' own rules
-  in the color its edges take, muted for a ghost, without a series or for a series not 1 to 8.
-  The app places the legend: above the diagram, or over it in a corner the level bar (top left)
-  does not take, as the Filling its card example does.
+  extent or level, a new height of the level bar or the legend) until the user pans or zooms, as
+  the demo does (a press that moves 3 px or less is a click, not a pan). Its `fit()`, for an app's
+  Fit button, fits again, over 250 ms or at once under reduced motion, and hands the view back to
+  fitting by itself. An edge's hit path stays 12 px wide on screen at any zoom.
+- **The legend is part of the diagram.** `neat-diagram`'s `legend` (`NeatDiagramLegendItem[]`:
+  `series?`, `line?`, `label`; none while empty, the default) is drawn by the diagram as the demo's
+  legend chip, a list named "Legend", over the drawing in its bottom-left corner, outside the
+  zoomed content so it keeps its size, wrapping its items within the box; it holds no control and
+  takes no pointer, so a drag over it pans. A fit leaves its height free below the level, as it
+  leaves the level bar's above (`setBottomInset` beside `setTopInset` in `zoom.ts`), so it never
+  covers the drawing, and a part the keyboard focuses is panned out from under it. What lies over
+  the drawing is placed together in `diagram.css`, each in its corner: the level bar top left, the
+  legend bottom left. A series without a `line` shows the kit's `NeatSeriesSwatch` (from the
+  primary, so no d3 comes with it); any other item shows a short sample of its line (solid when
+  unset) drawn by the edges' own rules in the color its edges take, muted for a ghost, without a
+  series or for a series not 1 to 8. One internal component draws the list (`legend.ts`), for the diagram and for
+  `neat-diagram-legend`, the legend on its own outside the diagram, which is deprecated in 0.49 and
+  kept for one release, so there stays one way to show a diagram's legend. Why inside: a legend
+  keys the drawing it sits on, and an app that placed it by hand had to keep it clear of the level
+  bar and could not keep the fit clear of it.
 - **The messages** (`messages/`): `neat-diagram-messages`, projected into `neat-diagram`, draws the
   messages an app feeds by id: `push(edgeId, bytes, atMs?)` per message (`atMs` on the
   `performance.now()` clock) and `stageMs(nodeId, stage, ms)` for the stage times. A message on a

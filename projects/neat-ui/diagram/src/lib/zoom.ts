@@ -13,7 +13,7 @@ import type { Rect } from './layout';
 /*
  * Pan, zoom and fit for one diagram, as the Autoware demo's System page does them: the view fits
  * the level by itself (on its first size, a resize, a new extent, a new level, a new height of
- * what covers its top) until the user pans or zooms; Fit fits again and hands the view back.
+ * what covers its top or its bottom) until the user pans or zooms; Fit fits again and hands the view back.
  * d3-zoom handles the pointer (drag, wheel, pinch, double-click) on the box; the keys are this
  * unit's, and so is the wheel's default: every wheel over the box is the diagram's, also at the
  * zoom's limits, where d3-zoom alone lets the page scroll away under the pointer. The transform is written to the
@@ -91,6 +91,8 @@ export class DiagramZoom {
   private extent: Rect | null = null;
   /** What covers the top of the box (`setTopInset`). */
   private topInset: HTMLElement | null = null;
+  /** What covers the bottom of the box (`setBottomInset`). */
+  private bottomInset: HTMLElement | null = null;
   /** Set once the user pans or zooms; the view then fits only when asked or on a new level. */
   private userMoved = false;
   /**
@@ -135,7 +137,7 @@ export class DiagramZoom {
     box.addEventListener('focusin', this.focusIn);
     box.addEventListener('wheel', this.wheel, { passive: false });
     // Its first report is the box's first size: the first fit, or none while it has none. It
-    // watches the top inset too (`setTopInset`).
+    // watches the insets too (`setTopInset`, `setBottomInset`).
     this.observer = new ResizeObserver(() => this.autoFit());
     this.observer.observe(box);
   }
@@ -164,9 +166,19 @@ export class DiagramZoom {
    */
   setTopInset(element: HTMLElement | null): void {
     if (element === this.topInset) return;
-    if (this.topInset) this.observer.unobserve(this.topInset);
+    this.watch(this.topInset, element);
     this.topInset = element;
-    if (element) this.observer.observe(element);
+    this.autoFit();
+  }
+
+  /**
+   * An element over the bottom of the box (the legend), whose height a fit leaves free below the
+   * level; null for none. Watched, so a new height (its items wrapping) fits again.
+   */
+  setBottomInset(element: HTMLElement | null): void {
+    if (element === this.bottomInset) return;
+    this.watch(this.bottomInset, element);
+    this.bottomInset = element;
     this.autoFit();
   }
 
@@ -196,6 +208,12 @@ export class DiagramZoom {
     this.selection.on('.zoom', null);
   }
 
+  /** Watches `next` for a new height in place of `last`. */
+  private watch(last: HTMLElement | null, next: HTMLElement | null): void {
+    if (last) this.observer.unobserve(last);
+    if (next) this.observer.observe(next);
+  }
+
   /** A fit of its own: at once, as it follows a resize or a new level as they happen. */
   private autoFit(): void {
     if (this.userMoved) return;
@@ -206,24 +224,25 @@ export class DiagramZoom {
   }
 
   /**
-   * The transform that fits the level in the box below the top inset; null without a level or a
+   * The transform that fits the level in the box between the insets; null without a level or a
    * box size.
    */
   private fitted(): ZoomTransform | null {
     if (!this.extent) return null;
-    const inset = this.insetHeight();
-    const box = { w: this.box.clientWidth, h: this.box.clientHeight - inset };
+    const { top, bottom } = this.insets();
+    const box = { w: this.box.clientWidth, h: this.box.clientHeight - top - bottom };
     const fit = fitTransform(this.extent, box);
-    return fit && zoomIdentity.translate(fit.x, fit.y + inset).scale(fit.k);
+    return fit && zoomIdentity.translate(fit.x, fit.y + top).scale(fit.k);
   }
 
   /**
-   * How much of the box's top the inset covers, px on screen; none in a box it would fill, where
-   * the level is better drawn under it than not at all.
+   * How much of the box's top and bottom the insets cover, px on screen; none in a box they would
+   * fill together, where the level is better drawn under them than not at all.
    */
-  private insetHeight(): number {
-    const height = this.topInset?.offsetHeight ?? 0;
-    return height < this.box.clientHeight ? height : 0;
+  private insets(): { readonly top: number; readonly bottom: number } {
+    const top = this.topInset?.offsetHeight ?? 0;
+    const bottom = this.bottomInset?.offsetHeight ?? 0;
+    return top + bottom < this.box.clientHeight ? { top, bottom } : { top: 0, bottom: 0 };
   }
 
   /**
@@ -334,8 +353,8 @@ export class DiagramZoom {
 
   /**
    * A part of the drawing the keyboard focuses (an open button, a control in a note) is panned
-   * into view, as a page scrolls to what Tab reaches; the box clips and never scrolls itself. A
-   * press focuses what it presses, which is in view.
+   * into view between the insets, as a page scrolls to what Tab reaches; the box clips and never
+   * scrolls itself. A press focuses what it presses, which is in view.
    */
   private readonly focusIn = (event: FocusEvent): void => {
     const part = event.target;
@@ -346,9 +365,9 @@ export class DiagramZoom {
     const left = box.left + this.box.clientLeft;
     const top = box.top + this.box.clientTop;
     const dx = shiftInto(rect.left - left, rect.right - left, this.box.clientWidth);
-    const inset = this.insetHeight();
-    const height = this.box.clientHeight - inset;
-    const dy = shiftInto(rect.top - top - inset, rect.bottom - top - inset, height);
+    const insets = this.insets();
+    const height = this.box.clientHeight - insets.top - insets.bottom;
+    const dy = shiftInto(rect.top - top - insets.top, rect.bottom - top - insets.top, height);
     if (dx === 0 && dy === 0) return;
     this.moved();
     const { k, x, y } = zoomTransform(this.box);

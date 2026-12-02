@@ -301,6 +301,59 @@ describe('DiagramZoom', () => {
     });
   });
 
+  describe('a legend over the bottom of the box', () => {
+    function inset(height: number) {
+      const element = view.box.appendChild(document.createElement('div'));
+      Object.defineProperty(element, 'offsetHeight', { configurable: true, value: height });
+      return element;
+    }
+
+    it('a fit leaves the bottom inset free', () => {
+      view.zoom.setExtent(EXTENT);
+      view.size(400, 200);
+
+      view.zoom.setBottomInset(inset(40));
+
+      expectAt(view.now(), fitIn(400, 160));
+    });
+
+    it('fits the level between the bar and the legend', () => {
+      view.zoom.setExtent(EXTENT);
+      view.size(400, 200);
+
+      view.zoom.setTopInset(inset(30));
+      view.zoom.setBottomInset(inset(40));
+
+      const fit = fitIn(400, 130)!;
+      expectAt(view.now(), { ...fit, y: fit.y + 30 });
+    });
+
+    it('fits again when the legend changes height (it rewraps) or goes', () => {
+      view.zoom.setExtent(EXTENT);
+      view.size(400, 200);
+      const element = inset(40);
+      view.zoom.setBottomInset(element);
+
+      Object.defineProperty(element, 'offsetHeight', { configurable: true, value: 60 });
+      resize(new Map([[element, { w: 300, h: 60 }]]));
+      expectAt(view.now(), fitIn(400, 140));
+
+      view.zoom.setBottomInset(null);
+      expectAt(view.now(), fitIn(400, 200));
+      expect(watched()).not.toContain(element);
+    });
+
+    it('fits under the bar and the legend where together they would fill the box', () => {
+      view.zoom.setExtent(EXTENT);
+      view.size(400, 200);
+
+      view.zoom.setTopInset(inset(120));
+      view.zoom.setBottomInset(inset(80));
+
+      expectAt(view.now(), fitIn(400, 200));
+    });
+  });
+
   describe('fit()', () => {
     it('fits again over 250 ms after the user moved the view', () => {
       vi.useFakeTimers({
@@ -470,6 +523,18 @@ describe('DiagramZoom', () => {
       // Panned for the user: the view no longer fits by itself.
       view.size(400, 300);
       expectAt(view.now(), { k: start.k, x: start.x - 224, y: start.y + 84 });
+    });
+
+    it('pans a part the keyboard focuses out from under the legend', () => {
+      const legend = view.box.appendChild(document.createElement('div'));
+      Object.defineProperty(legend, 'offsetHeight', { configurable: true, value: 100 });
+      view.zoom.setBottomInset(legend);
+      const start = view.now();
+
+      // In the box, but under the legend: up until its bottom is 24 px above the legend's top.
+      tabTo(part(100, 200, 520, 560));
+
+      expectAt(view.now(), { k: start.k, x: start.x, y: start.y - (560 - (500 - 24)) });
     });
 
     it('leaves the view alone for a part a press focuses, or one in view', () => {

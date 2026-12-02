@@ -49,7 +49,6 @@ The top bar's Fit calls [`NeatDiagramView.fit`](../components/diagram.md#neatdia
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import {
   NeatDiagramBlockTemplate,
-  NeatDiagramLegend,
   NeatDiagramNoteTemplate,
   NeatDiagramView,
 } from '@sima/neat-ui/diagram';
@@ -57,7 +56,7 @@ import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 @Component({
   selector: 'app-messaging-pipeline',
-  imports: [NeatDiagramBlockTemplate, NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView],
+  imports: [NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './1-messaging-pipeline.example.html',
   styleUrls: ['./diagram-box.css', './messaging-pipeline.example.css'],
@@ -77,8 +76,7 @@ export class MessagingPipeline {
 `1-messaging-pipeline.example.html`
 
 ```html
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="pipeline" label="A messaging pipeline">
+<neat-diagram class="diagram" [diagram]="pipeline" label="A messaging pipeline" [legend]="legend">
   <ng-template neatDiagramBlock let-node>
     @if (node.id === 'decode') {
       <span class="figure">30.0 fps · 1080p</span>
@@ -352,12 +350,12 @@ A column of steps, with a muted input beside it and a ghost for the step that is
 
 ```ts
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramNoteTemplate, NeatDiagramView } from '@sima/neat-ui/diagram';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
 @Component({
   selector: 'app-compile-flow',
-  imports: [NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView],
+  imports: [NeatDiagramNoteTemplate, NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './2-compile-flow.example.html',
   styleUrl: './diagram-box.css',
@@ -377,8 +375,7 @@ export class CompileFlow {
 `2-compile-flow.example.html`
 
 ```html
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="flow" label="A compile flow">
+<neat-diagram class="diagram" [diagram]="flow" label="A compile flow" [legend]="legend">
   <ng-template neatDiagramNote let-note>
     @if (note.id === 'compile-result') {
       <b>Compile</b><br />2 m 14 s · 41 MB
@@ -557,19 +554,13 @@ import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from 
 import {
   NeatDiagramBlockTemplate,
   NeatDiagramEdgeTooltipTemplate,
-  NeatDiagramLegend,
   NeatDiagramView,
 } from '@sima/neat-ui/diagram';
 import { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } from './model-graph-data';
 
 @Component({
   selector: 'app-model-graph',
-  imports: [
-    NeatDiagramBlockTemplate,
-    NeatDiagramEdgeTooltipTemplate,
-    NeatDiagramLegend,
-    NeatDiagramView,
-  ],
+  imports: [NeatDiagramBlockTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './3-model-graph.example.html',
   styleUrl: './diagram-box.css',
@@ -592,8 +583,13 @@ export class ModelGraph {
 `3-model-graph.example.html`
 
 ```html
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="graph" label="A detector’s model graph" [(level)]="level">
+<neat-diagram
+  class="diagram"
+  [diagram]="graph"
+  label="A detector’s model graph"
+  [legend]="legend"
+  [(level)]="level"
+>
   <ng-template neatDiagramBlock let-node>
     @if (node.role === 'bracket') {
       <span class="bracket-figure">3 tensors</span>
@@ -878,11 +874,7 @@ An edge's tooltip shows in every mode.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
-import {
-  NeatDiagramLegend,
-  NeatDiagramView,
-  type NeatDiagramHighlight,
-} from '@sima/neat-ui/diagram';
+import { NeatDiagramView, type NeatDiagramHighlight } from '@sima/neat-ui/diagram';
 import { NeatSegmented, type NeatSegmentedOption } from '@sima/neat-ui/segmented';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
@@ -894,7 +886,7 @@ const MODES: NeatSegmentedOption<NeatDiagramHighlight>[] = [
 
 @Component({
   selector: 'app-highlight',
-  imports: [NeatDiagramLegend, NeatDiagramView, NeatSegmented],
+  imports: [NeatDiagramView, NeatSegmented],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './4-highlight.example.html',
   styleUrl: './diagram-box.css',
@@ -917,11 +909,11 @@ export class Highlight {
 
 ```html
 <neat-segmented label="Highlight" [options]="modes" [(value)]="mode" />
-<neat-diagram-legend [items]="legend" />
 <neat-diagram
   class="diagram"
   [diagram]="flow"
   label="A compile flow to hover"
+  [legend]="legend"
   [highlight]="mode()"
 />
 ```
@@ -1077,7 +1069,7 @@ export const A65: NeatDiagramBadge = { label: 'A65', tone: 'neutral' };
 
 The pipeline filling its card to the edges, as a page like the demo's System page shows it.
 
-The box rule is the other examples', so the drawing takes the card's whole width. The app lays [`NeatDiagramLegend`](../components/legend.md#neatdiagramlegend) over the drawing's bottom left corner instead of above it. There it gives up no height, and stays clear of the bar a level opens in the top left.
+The box rule is the other examples', so the drawing takes the card's whole width. The legend is the diagram's own, in its bottom-left corner, clear of the bar a level opens in the top left.
 
 The card clips the drawing to its rounded corners. The top bar's Fit still fits it ([`NeatDiagramView.fit`](../components/diagram.md#neatdiagramview)).
 
@@ -1093,15 +1085,15 @@ The card clips the drawing to its rounded corners. The top bar's Fit still fits 
 
 ```ts
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramLegend, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramView } from '@sima/neat-ui/diagram';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 @Component({
   selector: 'app-filling-its-card',
-  imports: [NeatDiagramLegend, NeatDiagramView],
+  imports: [NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './5-filling-its-card.example.html',
-  styleUrls: ['./diagram-box.css', './filling-its-card.example.css'],
+  styleUrl: './diagram-box.css',
 })
 export class FillingItsCard {
   protected readonly pipeline = PIPELINE;
@@ -1118,8 +1110,12 @@ export class FillingItsCard {
 `5-filling-its-card.example.html`
 
 ```html
-<neat-diagram class="diagram" [diagram]="pipeline" label="A messaging pipeline, edge to edge" />
-<neat-diagram-legend class="legend" [items]="legend" />
+<neat-diagram
+  class="diagram"
+  [diagram]="pipeline"
+  label="A messaging pipeline, edge to edge"
+  [legend]="legend"
+/>
 ```
 
 `pipeline-data.ts`
@@ -1341,25 +1337,6 @@ export const A65: NeatDiagramBadge = { label: 'A65', tone: 'neutral' };
 }
 ```
 
-`filling-its-card.example.css`
-
-```css
-/* The containing block of the legend, which lies over the drawing instead of above it. */
-:host {
-  position: relative;
-}
-
-/*
- * After the drawing, so it paints over it, and under the diagram's own layers above the drawing
- * (the tip of the edge under the pointer). Bottom left: the bar a level opens is top left.
- */
-.legend {
-  position: absolute;
-  bottom: var(--neat-space-3);
-  left: var(--neat-space-3);
-}
-```
-
 </details>
 
 ### Edge sides
@@ -1380,12 +1357,12 @@ Here both edges leave the Source on its right, as its `outSide` says, except the
 
 ```ts
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramLegend, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramView } from '@sima/neat-ui/diagram';
 import { EDGE_SIDES, EDGE_SIDES_LEGEND } from './edge-sides-data';
 
 @Component({
   selector: 'app-edge-sides',
-  imports: [NeatDiagramLegend, NeatDiagramView],
+  imports: [NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './6-edge-sides.example.html',
   styleUrl: './diagram-box.css',
@@ -1405,8 +1382,12 @@ export class EdgeSides {
 `6-edge-sides.example.html`
 
 ```html
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="sides" label="A source with a side chosen by an edge" />
+<neat-diagram
+  class="diagram"
+  [diagram]="sides"
+  label="A source with a side chosen by an edge"
+  [legend]="legend"
+/>
 ```
 
 `edge-sides-data.ts`
@@ -2223,6 +2204,8 @@ With `highlight` set, a part in focus stays as it is with what it is joined to, 
 
 `activated` reports a click on a block or an edge. A block that opens a level is a button that opens it, and the click opens it too.
 
+`legend` says what the colors and lines stand for, in the bottom-left corner over the drawing. The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit leaves its height free below the level, so it never covers the drawing.
+
 `level` is the path of open levels, which an app can bind to its route. The bar over the drawing goes back and shows the path. A path that leads nowhere, such as a stale route, is cut to the part that does, and the model is set to it. So render the diagram once its data is there: a routed path is checked against the diagram given, a placeholder too.
 
 The user pans and zooms it by drag, wheel, pinch and double-click. With the box focused, the arrow keys, `+`, `-` and `0` do too. It fits its level to the box by itself until the user pans or zooms, and `fit()` fits it again.
@@ -2240,6 +2223,10 @@ A `neat-diagram-messages` projected into it draws the messages moving along its 
 - **`label`** `string`, required
 
   The figure's accessible name: what the diagram shows.
+
+- **`legend`** `readonly NeatDiagramLegendItem[]`, default `[]`
+
+  What the drawing's colors and lines stand for, in the order shown: a list named "Legend" in the bottom-left corner, over the drawing and unscaled. None while it is empty, the default.
 
 - **`highlight`** `NeatDiagramHighlight`, default `'none'`
 

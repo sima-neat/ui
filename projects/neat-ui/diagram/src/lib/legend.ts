@@ -3,36 +3,32 @@ import { NeatSeriesSwatch } from '@sima/neat-ui';
 import { lineColor, seriesIndex } from './drawing';
 import type { NeatDiagramLine } from './model';
 
-/** One entry of a diagram's legend: what a series color or a line look stands for. */
+/**
+ * One entry of a diagram's legend (`NeatDiagramView.legend`): what a series color or a line look
+ * stands for.
+ */
 export interface NeatDiagramLegendItem {
   /** The series (1 to 8) whose color it names, as an edge's `series`; unset, muted. */
   readonly series?: number;
   /** The line look it names, as an edge's `line`; unset, the series' swatch instead. */
   readonly line?: NeatDiagramLine;
+  /** What the color or the line stands for, in words. */
   readonly label: string;
 }
 
 /**
- * What a diagram's colors and lines stand for, as the Autoware demo's legend chip.
- *
- * ```html
- * <neat-diagram-legend [items]="[
- *   { series: 1, label: 'image' },
- *   { series: 4, label: 'results' },
- *   { line: 'ghost', label: 'not run here' },
- * ]" />
- * ```
+ * The legend's list: what a diagram's colors and lines stand for, as the Autoware demo's legend
+ * chip. The diagram draws it from its `legend`, and the deprecated `neat-diagram-legend` draws the
+ * same, so there is one legend.
  *
  * A series without a `line` shows the kit's `NeatSeriesSwatch` for it, as the charts' legends do.
  * Any other item shows a short sample of its line, solid when unset. The sample is drawn by the
  * edges' own rules, in the color its edges take. It is muted for a ghost, without a series, or for
- * a series that is not 1 to 8.
- *
- * Samples and swatches are `aria-hidden`: the label names what they stand for, and a color alone
- * is not a name.
+ * a series that is not 1 to 8. Samples and swatches are `aria-hidden`: the label names what they
+ * stand for, and a color alone is not a name.
  */
 @Component({
-  selector: 'neat-diagram-legend',
+  selector: 'neat-diagram-legend-list',
   imports: [NeatSeriesSwatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -59,7 +55,7 @@ export interface NeatDiagramLegendItem {
   `,
   styleUrls: ['./lines.css', './legend.css'],
 })
-export class NeatDiagramLegend {
+export class DiagramLegendList {
   /** The entries, in the order shown. */
   readonly items = input.required<readonly NeatDiagramLegendItem[]>();
 
@@ -78,4 +74,30 @@ export class NeatDiagramLegend {
       };
     }),
   );
+}
+
+/**
+ * What a diagram's colors and lines stand for, as a list of its own outside the diagram.
+ *
+ * ```html
+ * <neat-diagram-legend [items]="legend" />
+ * ```
+ *
+ * The diagram now draws its legend itself, in its bottom-left corner, from its `legend`: the legend
+ * is part of the diagram. This component draws the same list, and is kept for one release so apps
+ * that use it keep working.
+ *
+ * @deprecated Give the diagram its legend: `neat-diagram`'s `legend` input.
+ */
+@Component({
+  selector: 'neat-diagram-legend',
+  imports: [DiagramLegendList],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // A flex box, so the list in it is as wide as its items, not as its container.
+  host: { class: 'flex' },
+  template: `<neat-diagram-legend-list [items]="items()" />`,
+})
+export class NeatDiagramLegend {
+  /** The entries, in the order shown. */
+  readonly items = input.required<readonly NeatDiagramLegendItem[]>();
 }

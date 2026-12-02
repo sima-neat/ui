@@ -22,6 +22,7 @@ import { NeatBreadcrumbs, NeatButton, NeatIcon, ɵSTALE_CLASSES } from '@sima/ne
 import { NeatBadge } from '@sima/neat-ui/badge';
 import { BRACE_HEIGHT, describeLevel, drawLevel, labelCovers } from './drawing';
 import { levelExtent } from './fit';
+import { DiagramLegendList, type NeatDiagramLegendItem } from './legend';
 import { EdgeLabelBox, EdgeLabelSizes, NoteBox, NoteSizes } from './box-sizes';
 import { DiagramHover, focusedParts, highlighted } from './hover';
 import { samePath, walkLevels } from './levels';
@@ -85,6 +86,10 @@ import { DiagramZoom } from './zoom';
  * `activated` reports a click on a block or an edge. A block that opens a level is a button that
  * opens it, and the click opens it too.
  *
+ * `legend` says what the colors and lines stand for, in the bottom-left corner over the drawing.
+ * The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit
+ * leaves its height free below the level, so it never covers the drawing.
+ *
  * `level` is the path of open levels, which an app can bind to its route. The bar over the drawing
  * goes back and shows the path. A path that leads nowhere, such as a stale route, is cut to the
  * part that does, and the model is set to it. So render the diagram once its data is there: a
@@ -103,6 +108,7 @@ import { DiagramZoom } from './zoom';
 @Component({
   selector: 'neat-diagram',
   imports: [
+    DiagramLegendList,
     EdgeLabelBox,
     NeatBreadcrumbs,
     NeatBadge,
@@ -127,6 +133,11 @@ export class NeatDiagramView {
   readonly diagram = input.required<NeatDiagramSet>();
   /** The figure's accessible name: what the diagram shows. */
   readonly label = input.required<string>();
+  /**
+   * What the drawing's colors and lines stand for, in the order shown: a list named "Legend" in
+   * the bottom-left corner, over the drawing and unscaled. None while it is empty, the default.
+   */
+  readonly legend = input<readonly NeatDiagramLegendItem[]>([]);
   /**
    * The path of open levels, ids of `diagram().levels`, each opened by a block of the level before
    * it; `[]` for the overview. Set by the open buttons, the back button and the breadcrumbs.
@@ -163,6 +174,7 @@ export class NeatDiagramView {
   private readonly edges = viewChild.required<ElementRef<SVGElement>>('edges');
   private readonly tooltipBox = viewChild<ElementRef<HTMLElement>>('tooltip');
   private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+  private readonly legendBox = viewChild<ElementRef<HTMLElement>>('legendBox');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly zone = inject(NgZone);
@@ -265,6 +277,7 @@ export class NeatDiagramView {
       const extent = this.extent();
       const path = this.path();
       const bar = this.bar()?.nativeElement ?? null;
+      const legend = this.legendBox()?.nativeElement ?? null;
       untracked(() => {
         this.zoom ??= this.zone.runOutsideAngular(
           () =>
@@ -275,8 +288,9 @@ export class NeatDiagramView {
               () => this.transformListeners.forEach((listener) => listener()),
             ),
         );
-        // A fit leaves the bar's height free, so the level does not start under it.
+        // A fit leaves the bar's and the legend's heights free, so the level lies under neither.
         this.zoom.setTopInset(bar);
+        this.zoom.setBottomInset(legend);
         this.zoom.setExtent(extent);
         if (shownPath !== null && path !== shownPath) {
           // A new level has other parts: nothing stays in focus, and it fits afresh.

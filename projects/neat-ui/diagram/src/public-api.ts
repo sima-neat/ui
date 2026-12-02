@@ -1,11 +1,12 @@
 /*
  * Public API surface of @sima/neat-ui/diagram: hand-placed diagrams in the kit's look, nodes in
- * frames with the edges routed between them, drawn by `neat-diagram`, the legend that names
- * their colors and lines (`neat-diagram-legend`), and the messages moving along the edges
- * (`neat-diagram-messages`), with the rate card for its numbers (`neat-diagram-rate-card`) and the
- * Animation panel for its tuning (`neat-diagram-animation-settings`), and the figure card for a
- * note's count or time (`neat-diagram-figure-card`). A secondary entry point, so
- * an app's main bundle carries it only if a page it loads imports it. It imports the primary, the
+ * frames with the edges routed between them and a legend that names their colors and lines, drawn
+ * by `neat-diagram` (the standalone `neat-diagram-legend` is deprecated), and the messages moving
+ * along the edges (`neat-diagram-messages`), with the rate card for its numbers
+ * (`neat-diagram-rate-card`) and the Animation panel for its tuning
+ * (`neat-diagram-animation-settings`), and the figure card for a note's count or time
+ * (`neat-diagram-figure-card`). A secondary entry point, so an app's main bundle carries it only if
+ * a page it loads imports it. It imports the primary, the
  * badge's, the charts', the popover's, the slider's and the switch's entries only by their
  * package names; the primary never imports it. The routing, the port layout, the notes' placement
  * and measurement, the fit, the pan and zoom, the hover, the level path, and the messaging layer's

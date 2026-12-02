@@ -1468,55 +1468,56 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "What a diagram's colors and lines stand for, as the Autoware demo's legend chip."
+              "text": "What a diagram's colors and lines stand for, as a list of its own outside the diagram."
             }
           ]
         },
         {
           "kind": "code",
           "language": "html",
-          "code": "<neat-diagram-legend [items]=\"[\n  { series: 1, label: 'image' },\n  { series: 4, label: 'results' },\n  { line: 'ghost', label: 'not run here' },\n]\" />"
+          "code": "<neat-diagram-legend [items]=\"legend\" />"
         },
         {
           "kind": "paragraph",
           "spans": [
             {
               "kind": "text",
-              "text": "A series without a "
+              "text": "The diagram now draws its legend itself, in its bottom-left corner, from its "
             },
             {
               "kind": "code",
-              "text": "line"
+              "text": "legend"
             },
             {
               "kind": "text",
-              "text": " shows the kit's "
-            },
-            {
-              "kind": "ref",
-              "text": "NeatSeriesSwatch",
-              "name": "NeatSeriesSwatch"
-            },
-            {
-              "kind": "text",
-              "text": " for it, as the charts' legends do. Any other item shows a short sample of its line, solid when unset. The sample is drawn by the edges' own rules, in the color its edges take. It is muted for a ghost, without a series, or for a series that is not 1 to 8."
+              "text": ": the legend is part of the diagram. This component draws the same list, and is kept for one release so apps that use it keep working."
             }
           ]
-        },
+        }
+      ],
+      "deprecated": [
         {
           "kind": "paragraph",
           "spans": [
             {
               "kind": "text",
-              "text": "Samples and swatches are "
+              "text": "Give the diagram its legend: "
             },
             {
               "kind": "code",
-              "text": "aria-hidden"
+              "text": "neat-diagram"
             },
             {
               "kind": "text",
-              "text": ": the label names what they stand for, and a color alone is not a name."
+              "text": "'s "
+            },
+            {
+              "kind": "code",
+              "text": "legend"
+            },
+            {
+              "kind": "text",
+              "text": " input."
             }
           ]
         }
@@ -1596,7 +1597,17 @@ export const API: DocsEntry = {
         {
           "name": "label",
           "type": "string",
-          "doc": []
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the color or the line stands for, in words."
+                }
+              ]
+            }
+          ]
         }
       ],
       "doc": [
@@ -1605,7 +1616,17 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "One entry of a diagram's legend: what a series color or a line look stands for."
+              "text": "One entry of a diagram's legend ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatDiagramView.legend",
+              "name": "NeatDiagramView",
+              "member": "legend"
+            },
+            {
+              "kind": "text",
+              "text": "): what a series color or a line look stands for."
             }
           ]
         }
@@ -3728,6 +3749,19 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "code",
+              "text": "legend"
+            },
+            {
+              "kind": "text",
+              "text": " says what the colors and lines stand for, in the bottom-left corner over the drawing. The legend is part of the diagram: it keeps its size at any zoom, wraps within the box, and a fit leaves its height free below the level, so it never covers the drawing."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "code",
               "text": "level"
             },
             {
@@ -3840,6 +3874,22 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The figure's accessible name: what the diagram shows."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "legend",
+          "type": "readonly NeatDiagramLegendItem[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the drawing's colors and lines stand for, in the order shown: a list named \"Legend\" in the bottom-left corner, over the drawing and unscaled. None while it is empty, the default."
                 }
               ]
             }

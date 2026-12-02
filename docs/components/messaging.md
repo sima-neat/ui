@@ -65,7 +65,6 @@ import {
   neatBatchTimes,
   NeatDiagramAnimationSettings,
   NeatDiagramBlockTemplate,
-  NeatDiagramLegend,
   type NeatDiagramMessageSettings,
   NeatDiagramMessages,
   NeatDiagramNoteTemplate,
@@ -111,7 +110,6 @@ const CALM_DOTS: NeatDiagramMessageSettings = {
     NeatButton,
     NeatDiagramAnimationSettings,
     NeatDiagramBlockTemplate,
-    NeatDiagramLegend,
     NeatDiagramMessages,
     NeatDiagramNoteTemplate,
     NeatDiagramRateCard,
@@ -186,8 +184,12 @@ export class LivePipeline {
   <button neatButton type="button" variant="outlined" size="small" (click)="burst()">Burst</button>
   <neat-diagram-animation-settings [(settings)]="dots" [defaults]="calmDots" />
 </div>
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="pipeline" label="A live messaging pipeline">
+<neat-diagram
+  class="diagram"
+  [diagram]="pipeline"
+  label="A live messaging pipeline"
+  [legend]="legend"
+>
   <neat-diagram-messages #messages [steps]="steps" [settings]="dots()" />
   <ng-template neatDiagramBlock let-node>
     @if (node.id === 'decode') {

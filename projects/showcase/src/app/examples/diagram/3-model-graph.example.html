@@ -1,5 +1,10 @@
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="graph" label="A detector’s model graph" [(level)]="level">
+<neat-diagram
+  class="diagram"
+  [diagram]="graph"
+  label="A detector’s model graph"
+  [legend]="legend"
+  [(level)]="level"
+>
   <ng-template neatDiagramBlock let-node>
     @if (node.role === 'bracket') {
       <span class="bracket-figure">3 tensors</span>

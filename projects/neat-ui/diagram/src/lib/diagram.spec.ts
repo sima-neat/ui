@@ -10,6 +10,7 @@ import groupStyles from './groups.css' with { loader: 'text' };
 import { fitTransform } from './fit';
 import { layoutEdges } from './layout';
 import { TOOLTIP_GAP } from './hover';
+import type { NeatDiagramLegendItem } from './legend';
 import type {
   NeatDiagram,
   NeatDiagramHighlight,
@@ -25,10 +26,11 @@ import { NeatDiagramEdgeTooltipTemplate, NeatDiagramNoteTemplate } from './templ
 
 @Component({
   imports: [NeatDiagramView],
-  template: `<neat-diagram [diagram]="diagram()" label="Modalix pipeline" />`,
+  template: `<neat-diagram [diagram]="diagram()" label="Modalix pipeline" [legend]="legend()" />`,
 })
 class DiagramHost {
   readonly diagram = signal<NeatDiagramSet>({ overview: { nodes: [], edges: [] } });
+  readonly legend = signal<readonly NeatDiagramLegendItem[]>([]);
 }
 
 /**
@@ -209,6 +211,43 @@ describe('NeatDiagramView', () => {
     expect(node('decode').dataset['look']).toBe('default');
     expect(node('detect').dataset['look']).toBe('ghost');
     expect(node('tracker').dataset['look']).toBe('muted');
+  });
+
+  describe('the legend', () => {
+    const LEGEND: readonly NeatDiagramLegendItem[] = [
+      { series: 3, label: 'image' },
+      { line: 'dashed', label: 'inside the Detector' },
+    ];
+
+    it('draws its legend in the bottom-left corner', async () => {
+      const view = await render();
+      view.fixture.componentInstance.legend.set(LEGEND);
+      await view.fixture.whenStable();
+
+      const list = view.host.querySelector('.legend ul[aria-label="Legend"]');
+      expect(list).not.toBeNull();
+      expect(Array.from(list!.querySelectorAll('li'), (li) => li.textContent?.trim())).toEqual([
+        'image',
+        'inside the Detector',
+      ]);
+      // Outside the zoomed content, so it keeps its size, and after the drawing it keys.
+      expect(view.one('.content').contains(list)).toBe(false);
+      expect(view.one('.content').compareDocumentPosition(list!)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      // Placed with the level bar, in a rule of their own, painted over the drawing.
+      const overlays = /\n\.bar,\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
+      expect(overlays).toMatch(/position: absolute;/);
+      expect(overlays).toMatch(/z-index: 1;/);
+      expect(overlays).toMatch(/left: 0;/);
+      expect(/\*\/\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1]).toMatch(/bottom: 0;/);
+    });
+
+    it('draws no legend without items', async () => {
+      const view = await render();
+      expect(view.host.querySelector('.legend')).toBeNull();
+      expect(view.host.querySelector('ul[aria-label="Legend"]')).toBeNull();
+    });
   });
 
   it('draws a block’s label, detail and badges, each the kit’s badge in its tone', async () => {
@@ -563,6 +602,21 @@ describe('NeatDiagramView’s pan, zoom and fit', () => {
 
     expect(zoomTransform(host).k).toBeCloseTo(FITTED.k, 6);
     expect(zoomTransform(host).x).toBeCloseTo(FITTED.x, 6);
+  });
+
+  it('fits the level above its legend, leaving the legend’s height free', async () => {
+    const { fixture, host } = await renderSized();
+    fixture.componentInstance.legend.set([{ series: 1, label: 'frames' }]);
+    await fixture.whenStable();
+    const legend = host.querySelector<HTMLElement>('.legend')!;
+    Object.defineProperty(legend, 'offsetHeight', { configurable: true, value: 48 });
+    resize(new Map([[legend, { w: 120, h: 48 }]]));
+
+    const fitted = fitTransform({ x: 0, y: 0, w: 420, h: 140 }, { w: 800, h: 552 })!;
+    const t = zoomTransform(host);
+    expect(t.k).toBeCloseTo(fitted.k, 6);
+    expect(t.x).toBeCloseTo(fitted.x, 6);
+    expect(t.y).toBeCloseTo(fitted.y, 6);
   });
 
   it('gives each edge a hit path along its line, 12 px wide on screen at any zoom', async () => {
@@ -1038,8 +1092,9 @@ describe('NeatDiagramView’s hover, levels and words', () => {
       expect(view.one('.bar').compareDocumentPosition(view.one('.content'))).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
-      const bar = /\n\.bar \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
-      expect(bar).toMatch(/z-index: 1;/);
+      const overlays = /\n\.bar,\n\.legend \{([^}]*)\}/.exec(diagramStyles)?.[1] ?? '';
+      expect(overlays).toMatch(/z-index: 1;/);
+      expect(/\*\/\n\.bar \{([^}]*)\}/.exec(diagramStyles)?.[1]).toMatch(/top: 0;/);
     });
   });
 

@@ -13,36 +13,101 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "One item of each kind: two series colors, a dashed and a ghost line, and an item with neither a series nor a line."
+            "text": "A diagram's "
+          },
+          {
+            "kind": "ref",
+            "text": "NeatDiagramView.legend",
+            "name": "NeatDiagramView",
+            "member": "legend"
+          },
+          {
+            "kind": "text",
+            "text": " says what its colors and lines stand for. The diagram draws it in its bottom-left corner, over the drawing, and a fit leaves its height free, so it never covers a part."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "One "
+          },
+          {
+            "kind": "ref",
+            "text": "NeatDiagramLegendItem",
+            "name": "NeatDiagramLegendItem"
+          },
+          {
+            "kind": "text",
+            "text": " of each kind: two series colors, a dashed and a ghost line, and an item with neither a series nor a line. A series shows as its swatch, and a line as a short sample of it, drawn by the edges' own rules."
           }
         ]
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
-      "@sima/neat-ui/diagram#NeatDiagramLegendItem"
+      "@sima/neat-ui/diagram#NeatDiagramLegendItem",
+      "@sima/neat-ui/diagram#NeatDiagramSet",
+      "@sima/neat-ui/diagram#NeatDiagramView"
     ],
     "files": [
       {
         "name": "1-edge-colors.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramLegend, "],["keyword","type"],["text"," NeatDiagramLegendItem } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n@Component({\n  selector: "],
-          ["string","'app-edge-colors'"],["text",",\n  imports: [NeatDiagramLegend],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
-          ["string","'./1-edge-colors.example.html'"],["text",",\n})\n"],
+          ["keyword","import"],["text"," {\n  "],
+          ["keyword","type"],["text"," NeatDiagramLegendItem,\n  "],
+          ["keyword","type"],["text"," NeatDiagramSet,\n  NeatDiagramView,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n\n"],
+          ["comment","/**\n * Two rows of blocks, each edge in one of the legend's colors or lines: the camera's image and the\n * detector's results in series colors, a preview on request dashed, an archive not run here as a\n * ghost, and the settings in the muted line.\n */"],
+          ["text","\n"],
+          ["keyword","const"],["text"," PIPELINE: NeatDiagramSet = {\n  overview: {\n    nodes: [\n      { id: "],
+          ["string","'camera'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Camera'"],["text",", x: 0, y: 0, w: 130, h: 46 },\n      { id: "],
+          ["string","'detector'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Detector'"],["text",", x: 220, y: 0, w: 130, h: 46 },\n      { id: "],
+          ["string","'tracker'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Tracker'"],["text",", x: 440, y: 0, w: 130, h: 46 },\n      {\n        id: "],
+          ["string","'settings'"],["text",",\n        role: "],
+          ["string","'block'"],["text",",\n        look: "],
+          ["string","'muted'"],["text",",\n        label: "],
+          ["string","'Settings'"],["text",",\n        x: 0,\n        y: 110,\n        w: 130,\n        h: 46,\n      },\n      {\n        id: "],
+          ["string","'archive'"],["text",",\n        role: "],
+          ["string","'block'"],["text",",\n        look: "],
+          ["string","'ghost'"],["text",",\n        label: "],
+          ["string","'Archive'"],["text",",\n        x: 220,\n        y: 110,\n        w: 130,\n        h: 46,\n      },\n      { id: "],
+          ["string","'preview'"],["text",", role: "],["string","'block'"],["text",", label: "],["string","'Preview'"],["text",", x: 440, y: 110, w: 130, h: 46 },\n    ],\n    edges: [\n      { id: "],
+          ["string","'camera-detector'"],["text",", from: "],["string","'camera'"],["text",", to: "],["string","'detector'"],["text",", series: 1 },\n      { id: "],
+          ["string","'detector-tracker'"],["text",", from: "],["string","'detector'"],["text",", to: "],["string","'tracker'"],["text",", series: 4 },\n      { id: "],
+          ["string","'tracker-preview'"],["text",", from: "],["string","'tracker'"],["text",", to: "],["string","'preview'"],["text",", line: "],["string","'dashed'"],["text"," },\n      { id: "],
+          ["string","'detector-archive'"],["text",", from: "],["string","'detector'"],["text",", to: "],["string","'archive'"],["text",", line: "],["string","'ghost'"],["text"," },\n      { id: "],
+          ["string","'settings-camera'"],["text",", from: "],["string","'settings'"],["text",", to: "],["string","'camera'"],["text"," },\n    ],\n  },\n};\n\n"],
+          ["comment","/** What each color and line of the pipeline stands for, one item of each kind. */"],["text","\n"],
+          ["keyword","const"],["text"," LEGEND: "],["keyword","readonly"],["text"," NeatDiagramLegendItem[] = [\n  { series: 1, label: "],
+          ["string","'image'"],["text"," },\n  { series: 4, label: "],
+          ["string","'results'"],["text"," },\n  { line: "],
+          ["string","'dashed'"],["text",", label: "],["string","'on request'"],["text"," },\n  { line: "],
+          ["string","'ghost'"],["text",", label: "],["string","'not run here'"],["text"," },\n  { label: "],
+          ["string","'control'"],["text"," },\n];\n\n@Component({\n  selector: "],
+          ["string","'app-edge-colors'"],["text",",\n  imports: [NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./1-edge-colors.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./edge-colors.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," EdgeColors {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," items: "],["keyword","readonly"],["text"," NeatDiagramLegendItem[] = [\n    { series: 1, label: "],
-          ["string","'image'"],["text"," },\n    { series: 4, label: "],
-          ["string","'results'"],["text"," },\n    { line: "],
-          ["string","'dashed'"],["text",", label: "],["string","'inside the Detector'"],["text"," },\n    { line: "],
-          ["string","'ghost'"],["text",", label: "],["string","'not run here'"],["text"," },\n    { label: "],
-          ["string","'unnamed'"],["text"," },\n  ];\n}\n"]
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pipeline = PIPELINE;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," legend = LEGEND;\n}\n"]
         ]
       },
       {
         "name": "1-edge-colors.example.html",
         "code": [
-          ["text","<neat-diagram-legend [items]=\"items\" />\n"]
+          ["text","<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"pipeline\"\n  label=\"A pipeline with its legend\"\n  [legend]=\"legend\"\n/>\n"]
+        ]
+      },
+      {
+        "name": "edge-colors.example.css",
+        "code": [
+          ["text",":host {\n  display: block;\n}\n\n"],
+          ["comment","/*\n * A diagram has no height of its own: the app gives it a bounded box, here 2:1 up to 30rem, wide\n * for the two rows of blocks, so a phone's narrow box does not stand tall and empty around a\n * drawing its width shrinks.\n */"],
+          ["text","\n.diagram {\n  "],
+          ["comment","/* The card's whole width: the ratio would otherwise size the width from the capped height. */"],["text","\n  width: 100%;\n  aspect-ratio: 2 / 1;\n  max-height: 30rem;\n}\n"]
         ]
       }
     ]

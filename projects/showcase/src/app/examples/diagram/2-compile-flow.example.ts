@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView } from '@sima/neat-ui/diagram';
+import { NeatDiagramNoteTemplate, NeatDiagramView } from '@sima/neat-ui/diagram';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
 /**
@@ -8,7 +8,7 @@ import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
  */
 @Component({
   selector: 'app-compile-flow',
-  imports: [NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView],
+  imports: [NeatDiagramNoteTemplate, NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './2-compile-flow.example.html',
   styleUrl: './diagram-box.css',

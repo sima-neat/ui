@@ -47,7 +47,7 @@ describe('the diagram examples on the diagram topic', () => {
     for (const label of examples) {
       const diagram = figure(label);
       expect(diagram, label).not.toBeNull();
-      expect(diagram.parentElement?.querySelector('neat-diagram-legend'), label).not.toBeNull();
+      expect(diagram.querySelector('.legend ul[aria-label="Legend"]'), label).not.toBeNull();
     }
     expect(blocks(figure('A messaging pipeline'))).toEqual(
       expect.arrayContaining(['camera', 'decode', 'detector', 'tracker', 'gateway', 'browser']),
@@ -183,7 +183,7 @@ describe('the diagram examples on the diagram topic', () => {
 
     expect(live.getAttribute('data-unpadded')).toBe('true');
     expect(blocks(diagram)).toEqual(expect.arrayContaining(['camera', 'decode', 'detector']));
-    expect(diagram.parentElement?.querySelector('neat-diagram-legend.legend')).not.toBeNull();
+    expect(diagram.querySelector('.legend ul[aria-label="Legend"]')).not.toBeNull();
     // The other examples keep the inset.
     expect(figure('A compile flow').closest('.live')?.getAttribute('data-unpadded')).toBe('false');
   });

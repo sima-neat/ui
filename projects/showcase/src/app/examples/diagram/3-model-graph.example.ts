@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from 
 import {
   NeatDiagramBlockTemplate,
   NeatDiagramEdgeTooltipTemplate,
-  NeatDiagramLegend,
   NeatDiagramView,
 } from '@sima/neat-ui/diagram';
 import { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } from './model-graph-data';
@@ -19,12 +18,7 @@ import { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } from './model-graph-da
  */
 @Component({
   selector: 'app-model-graph',
-  imports: [
-    NeatDiagramBlockTemplate,
-    NeatDiagramEdgeTooltipTemplate,
-    NeatDiagramLegend,
-    NeatDiagramView,
-  ],
+  imports: [NeatDiagramBlockTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './3-model-graph.example.html',
   styleUrl: './diagram-box.css',

@@ -119,7 +119,6 @@ export const EXAMPLES: readonly DocsExample[] = [
     ],
     "shows": [
       "@sima/neat-ui/diagram#NeatDiagramBlockTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
       "@sima/neat-ui/diagram#NeatDiagramView"
     ],
@@ -128,10 +127,10 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "1-messaging-pipeline.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," {\n  NeatDiagramBlockTemplate,\n  NeatDiagramLegend,\n  NeatDiagramNoteTemplate,\n  NeatDiagramView,\n} "],
+          ["keyword","import"],["text"," {\n  NeatDiagramBlockTemplate,\n  NeatDiagramNoteTemplate,\n  NeatDiagramView,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE, PIPELINE_LEGEND } "],["keyword","from"],["text"," "],["string","'./pipeline-data'"],["text",";\n\n@Component({\n  selector: "],
-          ["string","'app-messaging-pipeline'"],["text",",\n  imports: [NeatDiagramBlockTemplate, NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-messaging-pipeline'"],["text",",\n  imports: [NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-messaging-pipeline.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./diagram-box.css'"],["text",", "],["string","'./messaging-pipeline.example.css'"],["text","],\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," MessagingPipeline {\n  "],
@@ -146,7 +145,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "1-messaging-pipeline.example.html",
         "code": [
-          ["text","<neat-diagram-legend [items]=\"legend\" />\n<neat-diagram class=\"diagram\" [diagram]=\"pipeline\" label=\"A messaging pipeline\">\n  <ng-template neatDiagramBlock let-node>\n    @if (node.id === 'decode') {\n      <span class=\"figure\">30.0 fps · 1080p</span>\n    }\n    @if (node.id === 'browser') {\n      <span class=\"figure\">No data for 5 s</span>\n    }\n  </ng-template>\n  <ng-template neatDiagramNote let-note>\n    @switch (note.id) {\n      @case ('camera-rate') {\n        <b>Camera → Decode</b><br />30 frames/s\n      }\n      @case ('tracker-rate') {\n        <b>Tracker → Gateway</b><br />10 results/s\n      }\n      @case ('yolox-rate') {\n        <b>YOLOX → NMS</b><br />14.8 ms\n      }\n    }\n  </ng-template>\n</neat-diagram>\n"]
+          ["text","<neat-diagram class=\"diagram\" [diagram]=\"pipeline\" label=\"A messaging pipeline\" [legend]=\"legend\">\n  <ng-template neatDiagramBlock let-node>\n    @if (node.id === 'decode') {\n      <span class=\"figure\">30.0 fps · 1080p</span>\n    }\n    @if (node.id === 'browser') {\n      <span class=\"figure\">No data for 5 s</span>\n    }\n  </ng-template>\n  <ng-template neatDiagramNote let-note>\n    @switch (note.id) {\n      @case ('camera-rate') {\n        <b>Camera → Decode</b><br />30 frames/s\n      }\n      @case ('tracker-rate') {\n        <b>Tracker → Gateway</b><br />10 results/s\n      }\n      @case ('yolox-rate') {\n        <b>YOLOX → NMS</b><br />14.8 ms\n      }\n    }\n  </ng-template>\n</neat-diagram>\n"]
         ]
       },
       {
@@ -288,7 +287,6 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
       "@sima/neat-ui/diagram#NeatDiagramView"
     ],
@@ -297,9 +295,9 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "2-compile-flow.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramNoteTemplate, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { COMPILE_FLOW, COMPILE_LEGEND } "],["keyword","from"],["text"," "],["string","'./compile-flow-data'"],["text",";\n\n@Component({\n  selector: "],
-          ["string","'app-compile-flow'"],["text",",\n  imports: [NeatDiagramLegend, NeatDiagramNoteTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-compile-flow'"],["text",",\n  imports: [NeatDiagramNoteTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-compile-flow.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./diagram-box.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," CompileFlow {\n  "],
@@ -314,7 +312,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "2-compile-flow.example.html",
         "code": [
-          ["text","<neat-diagram-legend [items]=\"legend\" />\n<neat-diagram class=\"diagram\" [diagram]=\"flow\" label=\"A compile flow\">\n  <ng-template neatDiagramNote let-note>\n    @if (note.id === 'compile-result') {\n      <b>Compile</b><br />2 m 14 s · 41 MB\n    }\n  </ng-template>\n</neat-diagram>\n"]
+          ["text","<neat-diagram class=\"diagram\" [diagram]=\"flow\" label=\"A compile flow\" [legend]=\"legend\">\n  <ng-template neatDiagramNote let-note>\n    @if (note.id === 'compile-result') {\n      <b>Compile</b><br />2 m 14 s · 41 MB\n    }\n  </ng-template>\n</neat-diagram>\n"]
         ]
       },
       {
@@ -465,7 +463,6 @@ export const EXAMPLES: readonly DocsExample[] = [
     "shows": [
       "@sima/neat-ui/diagram#NeatDiagramBlockTemplate",
       "@sima/neat-ui/diagram#NeatDiagramEdgeTooltipTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramView"
     ],
     "files": [
@@ -473,10 +470,10 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "3-model-graph.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," {\n  NeatDiagramBlockTemplate,\n  NeatDiagramEdgeTooltipTemplate,\n  NeatDiagramLegend,\n  NeatDiagramView,\n} "],
+          ["keyword","import"],["text"," {\n  NeatDiagramBlockTemplate,\n  NeatDiagramEdgeTooltipTemplate,\n  NeatDiagramView,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } "],["keyword","from"],["text"," "],["string","'./model-graph-data'"],["text",";\n\n@Component({\n  selector: "],
-          ["string","'app-model-graph'"],["text",",\n  imports: [\n    NeatDiagramBlockTemplate,\n    NeatDiagramEdgeTooltipTemplate,\n    NeatDiagramLegend,\n    NeatDiagramView,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-model-graph'"],["text",",\n  imports: [NeatDiagramBlockTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-model-graph.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./diagram-box.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," ModelGraph {\n  "],
@@ -494,7 +491,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "3-model-graph.example.html",
         "code": [
-          ["text","<neat-diagram-legend [items]=\"legend\" />\n<neat-diagram class=\"diagram\" [diagram]=\"graph\" label=\"A detector’s model graph\" [(level)]=\"level\">\n  <ng-template neatDiagramBlock let-node>\n    @if (node.role === 'bracket') {\n      <span class=\"bracket-figure\">3 tensors</span>\n    }\n  </ng-template>\n  <ng-template neatDiagramEdgeTooltip let-edge>\n    @if (tooltips[edge.id]; as tooltip) {\n      {{ tooltip }}\n    }\n  </ng-template>\n</neat-diagram>\n<span class=\"showcase-muted\">Open levels: {{ levelText() }}</span>\n"]
+          ["text","<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"graph\"\n  label=\"A detector’s model graph\"\n  [legend]=\"legend\"\n  [(level)]=\"level\"\n>\n  <ng-template neatDiagramBlock let-node>\n    @if (node.role === 'bracket') {\n      <span class=\"bracket-figure\">3 tensors</span>\n    }\n  </ng-template>\n  <ng-template neatDiagramEdgeTooltip let-edge>\n    @if (tooltips[edge.id]; as tooltip) {\n      {{ tooltip }}\n    }\n  </ng-template>\n</neat-diagram>\n<span class=\"showcase-muted\">Open levels: {{ levelText() }}</span>\n"]
         ]
       },
       {
@@ -683,7 +680,6 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramView",
       "@sima/neat-ui/diagram#NeatDiagramHighlight",
       "@sima/neat-ui/segmented#NeatSegmented",
@@ -694,16 +690,14 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "4-highlight.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," {\n  NeatDiagramLegend,\n  NeatDiagramView,\n  "],
-          ["keyword","type"],["text"," NeatDiagramHighlight,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramView, "],["keyword","type"],["text"," NeatDiagramHighlight } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/segmented'"],["text",";\n"],
           ["keyword","import"],["text"," { COMPILE_FLOW, COMPILE_LEGEND } "],["keyword","from"],["text"," "],["string","'./compile-flow-data'"],["text",";\n\n"],
           ["keyword","const"],["text"," MODES: NeatSegmentedOption<NeatDiagramHighlight>[] = [\n  { value: "],
           ["string","'none'"],["text",", label: "],["string","'None'"],["text"," },\n  { value: "],
           ["string","'edges'"],["text",", label: "],["string","'Edges'"],["text"," },\n  { value: "],
           ["string","'all'"],["text",", label: "],["string","'All'"],["text"," },\n];\n\n@Component({\n  selector: "],
-          ["string","'app-highlight'"],["text",",\n  imports: [NeatDiagramLegend, NeatDiagramView, NeatSegmented],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-highlight'"],["text",",\n  imports: [NeatDiagramView, NeatSegmented],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-highlight.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./diagram-box.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Highlight {\n  "],
@@ -720,7 +714,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "4-highlight.example.html",
         "code": [
-          ["text","<neat-segmented label=\"Highlight\" [options]=\"modes\" [(value)]=\"mode\" />\n<neat-diagram-legend [items]=\"legend\" />\n<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"flow\"\n  label=\"A compile flow to hover\"\n  [highlight]=\"mode()\"\n/>\n"]
+          ["text","<neat-segmented label=\"Highlight\" [options]=\"modes\" [(value)]=\"mode\" />\n<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"flow\"\n  label=\"A compile flow to hover\"\n  [legend]=\"legend\"\n  [highlight]=\"mode()\"\n/>\n"]
         ]
       },
       {
@@ -820,16 +814,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The box rule is the other examples', so the drawing takes the card's whole width. The app lays "
-          },
-          {
-            "kind": "ref",
-            "text": "NeatDiagramLegend",
-            "name": "NeatDiagramLegend"
-          },
-          {
-            "kind": "text",
-            "text": " over the drawing's bottom left corner instead of above it. There it gives up no height, and stays clear of the bar a level opens in the top left."
+            "text": "The box rule is the other examples', so the drawing takes the card's whole width. The legend is the diagram's own, in its bottom-left corner, clear of the bar a level opens in the top left."
           }
         ]
       },
@@ -854,7 +839,6 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramView"
     ],
     "files": [
@@ -862,11 +846,11 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "5-filling-its-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramLegend, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE, PIPELINE_LEGEND } "],["keyword","from"],["text"," "],["string","'./pipeline-data'"],["text",";\n\n@Component({\n  selector: "],
-          ["string","'app-filling-its-card'"],["text",",\n  imports: [NeatDiagramLegend, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
-          ["string","'./5-filling-its-card.example.html'"],["text",",\n  styleUrls: ["],
-          ["string","'./diagram-box.css'"],["text",", "],["string","'./filling-its-card.example.css'"],["text","],\n})\n"],
+          ["string","'app-filling-its-card'"],["text",",\n  imports: [NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./5-filling-its-card.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./diagram-box.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," FillingItsCard {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pipeline = PIPELINE;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," legend = PIPELINE_LEGEND;\n  "],
@@ -879,7 +863,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "5-filling-its-card.example.html",
         "code": [
-          ["text","<neat-diagram class=\"diagram\" [diagram]=\"pipeline\" label=\"A messaging pipeline, edge to edge\" />\n<neat-diagram-legend class=\"legend\" [items]=\"legend\" />\n"]
+          ["text","<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"pipeline\"\n  label=\"A messaging pipeline, edge to edge\"\n  [legend]=\"legend\"\n/>\n"]
         ]
       },
       {
@@ -996,14 +980,6 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["text","\n  width: 100%;\n  aspect-ratio: 4 / 3;\n  max-height: 40rem;\n}\n\n"],
           ["comment","/* A figure the app puts after a bracket's label: small, quiet, steady digits. */"],["text","\n.bracket-figure {\n  font-size: var(--neat-text-xs);\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n"]
         ]
-      },
-      {
-        "name": "filling-its-card.example.css",
-        "code": [
-          ["comment","/* The containing block of the legend, which lies over the drawing instead of above it. */"],["text","\n:host {\n  position: relative;\n}\n\n"],
-          ["comment","/*\n * After the drawing, so it paints over it, and under the diagram's own layers above the drawing\n * (the tip of the edge under the pointer). Bottom left: the bar a level opens is top left.\n */"],
-          ["text","\n.legend {\n  position: absolute;\n  bottom: var(--neat-space-3);\n  left: var(--neat-space-3);\n}\n"]
-        ]
       }
     ]
   },
@@ -1080,7 +1056,6 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramView"
     ],
     "files": [
@@ -1088,9 +1063,9 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "6-edge-sides.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDiagramLegend, NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDiagramView } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { EDGE_SIDES, EDGE_SIDES_LEGEND } "],["keyword","from"],["text"," "],["string","'./edge-sides-data'"],["text",";\n\n@Component({\n  selector: "],
-          ["string","'app-edge-sides'"],["text",",\n  imports: [NeatDiagramLegend, NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-edge-sides'"],["text",",\n  imports: [NeatDiagramView],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-edge-sides.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./diagram-box.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," EdgeSides {\n  "],
@@ -1105,7 +1080,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "6-edge-sides.example.html",
         "code": [
-          ["text","<neat-diagram-legend [items]=\"legend\" />\n<neat-diagram class=\"diagram\" [diagram]=\"sides\" label=\"A source with a side chosen by an edge\" />\n"]
+          ["text","<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"sides\"\n  label=\"A source with a side chosen by an edge\"\n  [legend]=\"legend\"\n/>\n"]
         ]
       },
       {

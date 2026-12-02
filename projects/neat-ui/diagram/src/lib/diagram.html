@@ -219,9 +219,16 @@
 
 <!--
   The messaging layer, over the whole drawing in the box's own coordinates (it maps through the
-  transform itself), under the bar and the tooltip.
+  transform itself), under the bar, the legend and the tooltip.
 -->
 <ng-content select="neat-diagram-messages" />
+
+<!-- Bottom left over the drawing, unscaled: what its colors and lines stand for. -->
+@if (legend().length > 0) {
+  <div #legendBox class="legend">
+    <neat-diagram-legend-list [items]="legend()" />
+  </div>
+}
 
 <!--
   A block's card: its label, detail, the app's body and its badges. Spans only, since an open

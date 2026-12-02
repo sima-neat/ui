@@ -133,7 +133,6 @@ export const EXAMPLES: readonly DocsExample[] = [
       "@sima/neat-ui/diagram#neatBatchTimes",
       "@sima/neat-ui/diagram#NeatDiagramAnimationSettings",
       "@sima/neat-ui/diagram#NeatDiagramBlockTemplate",
-      "@sima/neat-ui/diagram#NeatDiagramLegend",
       "@sima/neat-ui/diagram#NeatDiagramMessageSettings",
       "@sima/neat-ui/diagram#NeatDiagramMessages",
       "@sima/neat-ui/diagram#NeatDiagramNoteTemplate",
@@ -148,7 +147,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  inject,\n  signal,\n  viewChild,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatButton, neatStoredSignal } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui'"],["text",";\n"],
-          ["keyword","import"],["text"," {\n  NEAT_DIAGRAM_MESSAGE_DEFAULTS,\n  neatBatchTimes,\n  NeatDiagramAnimationSettings,\n  NeatDiagramBlockTemplate,\n  NeatDiagramLegend,\n  "],
+          ["keyword","import"],["text"," {\n  NEAT_DIAGRAM_MESSAGE_DEFAULTS,\n  neatBatchTimes,\n  NeatDiagramAnimationSettings,\n  NeatDiagramBlockTemplate,\n  "],
           ["keyword","type"],["text"," NeatDiagramMessageSettings,\n  NeatDiagramMessages,\n  NeatDiagramNoteTemplate,\n  NeatDiagramRateCard,\n  NeatDiagramView,\n  neatParseMessageSettings,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima/neat-ui/diagram'"],["text",";\n"],
           ["keyword","import"],["text"," { PIPELINE_MESSAGE_STEPS } "],["keyword","from"],["text"," "],["string","'./message-steps'"],["text",";\n"],
@@ -170,7 +169,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * Where the dots start, and what the Animation panel's reset returns to: calmer than the kit's\n * defaults, slower and a dot for every third message, so the pipeline reads at a glance.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," CALM_DOTS: NeatDiagramMessageSettings = {\n  ...NEAT_DIAGRAM_MESSAGE_DEFAULTS,\n  speed: 140,\n  every: 3,\n};\n\n@Component({\n  selector: "],
-          ["string","'app-live-pipeline'"],["text",",\n  imports: [\n    NeatButton,\n    NeatDiagramAnimationSettings,\n    NeatDiagramBlockTemplate,\n    NeatDiagramLegend,\n    NeatDiagramMessages,\n    NeatDiagramNoteTemplate,\n    NeatDiagramRateCard,\n    NeatDiagramView,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-live-pipeline'"],["text",",\n  imports: [\n    NeatButton,\n    NeatDiagramAnimationSettings,\n    NeatDiagramBlockTemplate,\n    NeatDiagramMessages,\n    NeatDiagramNoteTemplate,\n    NeatDiagramRateCard,\n    NeatDiagramView,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-live-pipeline.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./live-pipeline.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," LivePipeline {\n  "],
@@ -214,7 +213,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "1-live-pipeline.example.html",
         "code": [
-          ["text","<div class=\"controls\">\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"burst()\">Burst</button>\n  <neat-diagram-animation-settings [(settings)]=\"dots\" [defaults]=\"calmDots\" />\n</div>\n<neat-diagram-legend [items]=\"legend\" />\n<neat-diagram class=\"diagram\" [diagram]=\"pipeline\" label=\"A live messaging pipeline\">\n  <neat-diagram-messages #messages [steps]=\"steps\" [settings]=\"dots()\" />\n  <ng-template neatDiagramBlock let-node>\n    @if (node.id === 'decode') {\n      <span class=\"figure\">30.0 fps · 1080p</span>\n    }\n  </ng-template>\n  <ng-template neatDiagramNote let-note>\n    @switch (note.id) {\n      @case ('tracker-rate') {\n        <neat-diagram-rate-card\n          label=\"Into Tracker\"\n          [rate]=\"messages.rate(['detector-tracker', 'nms-tracker'])()\"\n          [showBytes]=\"false\"\n        />\n      }\n      @case ('yolox-rate') {\n        <neat-diagram-rate-card\n          label=\"YOLOX → NMS\"\n          [rate]=\"messages.rate('yolox-nms')()\"\n          [stageMs]=\"yoloxMs()\"\n        />\n      }\n      @case ('camera-rate') {\n        <neat-diagram-rate-card label=\"Camera → Decode\" [rate]=\"messages.rate('camera-decode')()\" />\n      }\n    }\n  </ng-template>\n</neat-diagram>\n"]
+          ["text","<div class=\"controls\">\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"burst()\">Burst</button>\n  <neat-diagram-animation-settings [(settings)]=\"dots\" [defaults]=\"calmDots\" />\n</div>\n<neat-diagram\n  class=\"diagram\"\n  [diagram]=\"pipeline\"\n  label=\"A live messaging pipeline\"\n  [legend]=\"legend\"\n>\n  <neat-diagram-messages #messages [steps]=\"steps\" [settings]=\"dots()\" />\n  <ng-template neatDiagramBlock let-node>\n    @if (node.id === 'decode') {\n      <span class=\"figure\">30.0 fps · 1080p</span>\n    }\n  </ng-template>\n  <ng-template neatDiagramNote let-note>\n    @switch (note.id) {\n      @case ('tracker-rate') {\n        <neat-diagram-rate-card\n          label=\"Into Tracker\"\n          [rate]=\"messages.rate(['detector-tracker', 'nms-tracker'])()\"\n          [showBytes]=\"false\"\n        />\n      }\n      @case ('yolox-rate') {\n        <neat-diagram-rate-card\n          label=\"YOLOX → NMS\"\n          [rate]=\"messages.rate('yolox-nms')()\"\n          [stageMs]=\"yoloxMs()\"\n        />\n      }\n      @case ('camera-rate') {\n        <neat-diagram-rate-card label=\"Camera → Decode\" [rate]=\"messages.rate('camera-decode')()\" />\n      }\n    }\n  </ng-template>\n</neat-diagram>\n"]
         ]
       },
       {

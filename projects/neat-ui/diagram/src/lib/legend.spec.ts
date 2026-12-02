@@ -1,10 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NeatDiagramView } from './diagram';
 import diagramStyles from './diagram.css' with { loader: 'text' };
 import { NeatDiagramLegend, type NeatDiagramLegendItem } from './legend';
 import legendStyles from './legend.css' with { loader: 'text' };
 import lineStyles from './lines.css' with { loader: 'text' };
 import { resetReported } from './report';
+import { stubResizeObserver } from './resize-observer.testing';
 
 @Component({
   imports: [NeatDiagramLegend],
@@ -17,6 +19,22 @@ class LegendHost {
     { line: 'ghost', series: 2, label: 'not run here' },
     { line: 'solid', label: 'control' },
   ]);
+}
+
+@Component({
+  imports: [NeatDiagramLegend, NeatDiagramView],
+  template: `
+    <neat-diagram-legend [items]="items" />
+    <neat-diagram [diagram]="diagram" label="Pipeline" [legend]="items" />
+  `,
+})
+class BothLegendsHost {
+  readonly items: readonly NeatDiagramLegendItem[] = [
+    { series: 1, label: 'image' },
+    { series: 4, line: 'dashed', label: 'results' },
+    { line: 'ghost', label: 'not run here' },
+  ];
+  readonly diagram = { overview: { nodes: [], edges: [] } };
 }
 
 async function render() {
@@ -81,6 +99,24 @@ describe('NeatDiagramLegend', () => {
     } finally {
       error.mockRestore();
     }
+  });
+
+  it('the deprecated legend renders the same list', async () => {
+    stubResizeObserver();
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const fixture = TestBed.createComponent(BothLegendsHost);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    // The same component draws both, so only Angular's style scoping attributes may differ.
+    const markup = (list: Element | null) =>
+      (list?.outerHTML ?? '').replace(/ _ng(host|content)-[\w-]+=""/g, '');
+    const own = root.querySelector('neat-diagram ul[aria-label="Legend"]');
+    const deprecated = root.querySelector('neat-diagram-legend ul[aria-label="Legend"]');
+
+    expect(own).not.toBeNull();
+    expect(markup(deprecated)).toBe(markup(own));
   });
 
   it('takes its line looks from the rules the edges use, stated once', () => {

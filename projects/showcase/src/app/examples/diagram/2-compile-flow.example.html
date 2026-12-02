@@ -1,5 +1,4 @@
-<neat-diagram-legend [items]="legend" />
-<neat-diagram class="diagram" [diagram]="flow" label="A compile flow">
+<neat-diagram class="diagram" [diagram]="flow" label="A compile flow" [legend]="legend">
   <ng-template neatDiagramNote let-note>
     @if (note.id === 'compile-result') {
       <b>Compile</b><br />2 m 14 s · 41 MB
