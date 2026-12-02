@@ -478,6 +478,11 @@ Areas that change with the grid's width, and a cell a narrow arrangement leaves 
 
 Drag the box's corner to make it narrower or wider.
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/grid/areas-by-width.dark.webp">
+<img src="../images/grid/areas-by-width.light.webp" alt="Grid: Areas by width" width="1116">
+</picture>
+
 <details>
 <summary>Code</summary>
 
