@@ -9,8 +9,8 @@ function styles(
   layouts: readonly NeatGridLayout[] = [],
   cells: readonly string[] = [],
 ) {
-  const { css, problems } = gridStyles('g1', own, layouts, cells);
-  return { css: css.replace(/\s+/g, ' ').trim(), problems };
+  const { css, problems, unshown } = gridStyles('g1', own, layouts, cells);
+  return { css: css.replace(/\s+/g, ' ').trim(), problems, unshown };
 }
 
 describe('gridStyles', () => {
@@ -123,6 +123,13 @@ describe('gridStyles', () => {
     const { css } = styles({ columns: 2 }, [], ['a', 'b']);
     expect(css).not.toContain('display');
     expect(css).toContain('[data-neat-grid-cell="a"] { grid-area: auto; }');
+  });
+
+  it('names the cells no arrangement shows', () => {
+    const layouts = [{ minWidth: '36rem', areas: ['a b'] }];
+    expect(styles({ areas: ['a'] }, layouts, ['a', 'b', 'legend']).unshown).toEqual(['legend']);
+    expect(styles({ columns: 1 }, layouts, ['legend']).unshown).toEqual([]);
+    expect(styles({ areas: ['a b', 'c'] }, [], ['legend']).unshown).toEqual([]);
   });
 
   it.each([

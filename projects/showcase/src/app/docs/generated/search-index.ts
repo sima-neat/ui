@@ -4339,6 +4339,138 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatGrid",
+    "partKind": "component",
+    "text": "Lays its children out in columns and rows, and arranges them anew from widths of its own:"
+  },
+  {
+    "kind": "member",
+    "name": "columns",
+    "part": "NeatGrid",
+    "text": "The columns: a number for that many equal columns (columns=\"2\"), or a list of tracks, each a share, a length in rem or px or 'auto'…"
+  },
+  {
+    "kind": "member",
+    "name": "rows",
+    "part": "NeatGrid",
+    "text": "The rows, as columns takes them."
+  },
+  {
+    "kind": "member",
+    "name": "areas",
+    "part": "NeatGrid",
+    "text": "Where the named cells go: a list of rows, each the names of its cells separated by spaces, ."
+  },
+  {
+    "kind": "member",
+    "name": "gap",
+    "part": "NeatGrid",
+    "text": "The space between rows and between columns: a step of the spacing scale, 3 by default."
+  },
+  {
+    "kind": "member",
+    "name": "rowGap",
+    "part": "NeatGrid",
+    "text": "The space between rows, in place of gap."
+  },
+  {
+    "kind": "member",
+    "name": "columnGap",
+    "part": "NeatGrid",
+    "text": "The space between columns, in place of gap."
+  },
+  {
+    "kind": "member",
+    "name": "layouts",
+    "part": "NeatGrid",
+    "text": "Other arrangements, each from a width of the grid on (NeatGridLayout), in any order."
+  },
+  {
+    "kind": "part",
+    "name": "NeatGridArrangement",
+    "partKind": "interface",
+    "text": "How a grid places its cells: the tracks, the named areas and the gaps."
+  },
+  {
+    "kind": "member",
+    "name": "columns",
+    "part": "NeatGridArrangement",
+    "text": "The columns."
+  },
+  {
+    "kind": "member",
+    "name": "rows",
+    "part": "NeatGridArrangement",
+    "text": "The rows."
+  },
+  {
+    "kind": "member",
+    "name": "areas",
+    "part": "NeatGridArrangement",
+    "text": "The cells' places as a list of rows, each the names of its cells separated by spaces and ."
+  },
+  {
+    "kind": "member",
+    "name": "gap",
+    "part": "NeatGridArrangement",
+    "text": "The space between rows and between columns."
+  },
+  {
+    "kind": "member",
+    "name": "rowGap",
+    "part": "NeatGridArrangement",
+    "text": "The space between rows, in place of gap."
+  },
+  {
+    "kind": "member",
+    "name": "columnGap",
+    "part": "NeatGridArrangement",
+    "text": "The space between columns, in place of gap."
+  },
+  {
+    "kind": "part",
+    "name": "NeatGridCell",
+    "partKind": "directive",
+    "text": "Names a child of neat-grid, so the grid can place it in the area of that name:"
+  },
+  {
+    "kind": "member",
+    "name": "neatGridCell",
+    "part": "NeatGridCell",
+    "text": "The name of the area this cell takes: letters, digits, _ and -, starting with a letter or _."
+  },
+  {
+    "kind": "part",
+    "name": "NeatGridGap",
+    "partKind": "type",
+    "text": "A step of the kit's spacing scale for the space between a grid's cells: 0, or 2, 3, 4 and 6 for --neat-space-2 to --neat-space-6."
+  },
+  {
+    "kind": "part",
+    "name": "NeatGridLayout",
+    "partKind": "interface",
+    "text": "A grid layout: an arrangement that takes effect from a width of the grid on."
+  },
+  {
+    "kind": "member",
+    "name": "minWidth",
+    "part": "NeatGridLayout",
+    "text": "The grid's width from which the layout applies, a length in rem or px."
+  },
+  {
+    "kind": "part",
+    "name": "NeatGridTrack",
+    "partKind": "type",
+    "text": "One track of a grid: a number is a share of the room the tracks have, a string is a fixed length ('12rem', '240px') or 'auto', which takes…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatGridTracks",
+    "partKind": "type",
+    "text": "The columns or the rows of a grid: a number is that many equal tracks, a list gives each track."
+  },
+  {
+    "kind": "part",
     "name": "NeatInput",
     "partKind": "directive",
     "text": "A text or number field."
@@ -4672,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "NeatSpeakingMotion",
     "partKind": "type",
     "text": "How a reply being read aloud shows how far the voice got, on the sentence being said:"
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatSpeech",
@@ -4804,10 +4939,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "commit",
     "part": "NeatNumberField",
     "text": "A whole number the user committed, by typing or by a step, that the field and accept took."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "focus",
@@ -7122,11 +7254,56 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Two columns",
+    "topic": "grid",
+    "id": "two-columns",
+    "text": "Four cards in two equal columns."
+  },
+  {
+    "kind": "example",
+    "name": "Areas",
+    "topic": "grid",
+    "id": "areas",
+    "text": "A dashboard laid out by areas."
+  },
+  {
+    "kind": "example",
+    "name": "Shares",
+    "topic": "grid",
+    "id": "shares",
+    "text": "Columns of different widths: two shares, one share and a fixed 12rem."
+  },
+  {
+    "kind": "example",
+    "name": "By width",
+    "topic": "grid",
+    "id": "by-width",
+    "text": "One column, two from a width of 24rem and four from 40rem."
+  },
+  {
+    "kind": "example",
+    "name": "Nested",
+    "topic": "grid",
+    "id": "nested",
+    "text": "A grid in another grid's cell, each arranged by its own width."
+  },
+  {
+    "kind": "example",
+    "name": "Rows share a height",
+    "topic": "grid",
+    "id": "rows-share-a-height",
+    "text": "Rows that split a height: one share and two shares of the 18rem the grid is given."
+  },
+  {
+    "kind": "example",
     "name": "Core load",
     "topic": "heatmap",
     "id": "core-load",
     "text": "The load of sixteen cores over eight minutes."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Heatmap from the app",
@@ -7322,10 +7499,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "messaging",
     "id": "live-pipeline",
     "text": "A timer feeds camera frames at 30 Hz and results at 10 Hz, in batches of three frames that neatBatchTimes spreads."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Late notice",

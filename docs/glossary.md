@@ -251,13 +251,13 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 
 ## Grid
 
-| Name        | What it is                                                                                                                 | In the code                        | Others say                    |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
-| grid        | a layout part that places its cells in columns and rows; not the bird's-eye view's grid of values, nor the video tile grid | `neat-grid`, `NeatGrid`            | layout grid, dashboard, board |
-| cell        | a child the grid places, by the name its `neatGridCell` gives it; not a heatmap's cell                                     | `neatGridCell`                     | item, widget                  |
-| area        | a named rectangle of a grid's places, which the cell of that name fills; one name written in neighboring places spans them | `areas`                            | slot, region                  |
-| track       | one column or one row of a grid                                                                                            | `columns`, `rows`, `NeatGridTrack` | lane                          |
-| grid layout | an arrangement of the grid from a width of the grid on, given as a `minWidth` and the arrangement                          | `NeatGridLayout`, `layouts`        | breakpoint, media query       |
+| Name        | What it is                                                                                                                                                           | In the code                        | Others say                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
+| grid        | a layout part that places its cells in columns and rows; not the bird's-eye view's grid of values, nor the video tile grid                                           | `neat-grid`, `NeatGrid`            | layout grid, dashboard, board |
+| cell        | a child the grid places, by the name its `neatGridCell` gives it; not a heatmap's cell, nor the bird's-eye view grid's `cells`                                       | `neatGridCell`                     | item, widget                  |
+| area        | a named rectangle of a grid's places, which the cell of that name fills; one name written in neighboring places spans them; not the bird's-eye view's filled polygon | `areas`                            | slot, region                  |
+| track       | one column or one row of a grid                                                                                                                                      | `columns`, `rows`, `NeatGridTrack` | lane                          |
+| grid layout | an arrangement of the grid from a width of the grid on, given as a `minWidth` and the arrangement                                                                    | `NeatGridLayout`, `layouts`        | breakpoint, media query       |
 
 ## Words for shapes, not things
 

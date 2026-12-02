@@ -1,0 +1,16 @@
+/*
+ * The host is the container whose width the grid's layouts read (its name is per grid, bound on
+ * the host); the cells' own element is the CSS grid, which the grid's adopted stylesheet arranges.
+ * The container cannot be the grid itself: a container query matches the container's descendants,
+ * never the container.
+ */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+/* As high as the host: rows with shares split a height the app gives the host. */
+.cells {
+  display: grid;
+  height: 100%;
+}

@@ -44,6 +44,10 @@ export interface NeatGridArrangement {
  * the shape as a whole; a gap it leaves out stays the grid's own.
  */
 export interface NeatGridLayout extends NeatGridArrangement {
-  /** The grid's width from which the layout applies, a length in `rem` or `px`. */
+  /**
+   * The grid's width from which the layout applies, a length in `rem` or `px`. Give all of a grid's
+   * layouts the same unit: they are put in order at 16 px a rem, so `px` and `rem` mixed could
+   * come out of order where the root font size is not 16 px.
+   */
   minWidth: string;
 }

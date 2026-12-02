@@ -228,6 +228,27 @@ export const GROUPS: readonly TopicGroup[] = [
         },
       },
       {
+        id: 'grid',
+        label: 'Grid',
+        parts: [
+          'NeatGrid',
+          'NeatGridCell',
+          'NeatGridLayout',
+          'NeatGridArrangement',
+          'NeatGridTracks',
+          'NeatGridTrack',
+          'NeatGridGap',
+        ],
+        leads: ['NeatGrid', 'NeatGridCell'],
+        load: async () => {
+          const [api, examples] = await Promise.all([
+            import('./generated/api/grid'),
+            import('./generated/examples/grid'),
+          ]);
+          return { entries: [api.API], examples: examples.EXAMPLES };
+        },
+      },
+      {
         id: 'prose',
         label: 'Prose',
         parts: ['NeatProse'],

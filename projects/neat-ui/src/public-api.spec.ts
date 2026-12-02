@@ -97,8 +97,7 @@ describe('the public API', () => {
     for (const [name, entry] of Object.entries(ENTRIES)) {
       const exported = Object.keys(entry);
       const moved = REEXPORTED[name as keyof typeof ENTRIES] ?? [];
-      // The grid entry has only types so far, which leave no runtime export.
-      if (name !== 'grid') expect(exported.length, `${name} exports something`).toBeGreaterThan(0);
+      expect(exported.length, `${name} exports something`).toBeGreaterThan(0);
       expect(
         exported.filter((symbol) => symbol in primary && !moved.includes(symbol)),
         `${name} symbols also exported by the primary`,

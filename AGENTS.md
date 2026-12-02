@@ -177,6 +177,9 @@ look happens in one place. Every rule here protects that.
     hidden: an optional `icon`, a required `heading` as a real heading at `headingLevel` (3 by
     default), the content as its description and elements marked `neatEmptyActions` as its actions;
     the video tile's "No signal" is its own `notice`, not an empty state),
+    `grid` (`NeatGrid`, `neat-grid`: lays its children out in columns and rows, by areas, shares
+    and fixed tracks, and arranges them anew from widths of its own (`layouts`); `NeatGridCell`
+    names a child for an area; how it lays out is under "How the grid lays out" below),
     `toast` (`NeatToasts` and `neat-toast-host`), `search-palette` (`NeatSearchPalette`,
     `neat-search-palette`: a search over the whole app, its trigger for the top bar
     (`neatTopbarEnd`) with Ctrl K, ⌘K on a Mac, and the palette it opens, the CDK's own `Dialog`
@@ -709,6 +712,51 @@ Operations live where the code is, not here: the harness headers (`harness/remot
 rules and the trace check; the page's own headers (`src/app/run/`, `synth/`, `hosts/`) for the
 auto mode, the seeded load and the fairness check; `src/app/results/` for the results view and
 the verdict rule; `projects/bench/VALIDATION.md` for the numbers, the rulings and the other checks.
+
+**How the grid lays out.** `grid` places an app's parts side by side (cards on a dashboard,
+gauges in a side panel), and arranges them anew from widths of the grid itself, never the window's.
+
+- **Its inputs are one arrangement** (`NeatGridArrangement`): `columns` and `rows`, `areas` and the
+  gaps. A track (`NeatGridTracks`) is a number of equal tracks, or a list of tracks, each a number
+  (a share, written `minmax(0, <n>fr)`, so a cell shrinks with its track instead of pushing the
+  grid wider than its container), a `rem` or `px` length or `'auto'`; nothing else (no
+  `minmax()`, no `repeat()`), so every app writes a grid the same way. Without `columns` the grid
+  has as many equal columns as its areas are wide, or one; without `rows` each row takes its
+  content's height. Areas are the one way a cell spans tracks: a name written in neighboring
+  places, a rectangle. The gaps are steps of the spacing scale, `0`, `2`, `3`, `4` or `6`
+  (`NeatGridGap`, `var(--neat-space-<n>)`), 3 by default; `rowGap` and `columnGap` replace `gap`
+  for one axis. The grid owns the space between its cells and nothing around itself, so nested
+  grids add nothing up and the page, the panel or the card keeps its inset.
+- **`layouts` are the other arrangements** (`NeatGridLayout`), each from a `minWidth` (`rem` or
+  `px`; one unit for all of a grid's layouts, since they are ordered at 16 px a rem). The one with
+  the largest `minWidth` the grid reaches applies over the grid's own inputs, never several layered.
+  One that sets any of `columns`, `rows` and `areas` sets the shape anew (what it leaves of the
+  three takes the defaults, not the grid's own values, since columns of one shape and areas of
+  another would not fit); a gap it leaves out is the grid's own.
+- **Cells a layout leaves out.** In an arrangement with areas, a named cell (`neatGridCell`) whose
+  name its areas do not use is `display: none`, so a narrow arrangement can drop a part. An
+  arrangement without areas hides nothing. A name no arrangement uses is said once in dev mode.
+- **It is CSS, not measuring** (`grid-styles.ts`, pure; `adopted-sheet.ts`, the browser part). The
+  arrangements become one stylesheet per grid, each arrangement in a width range of its own (the
+  grid's below the smallest `minWidth`, each layout up to the next one's), so no rule undoes
+  another's: a hidden cell needs no rule to show it again, which `revert` could not do for a
+  component's own `display`. The host is a named `inline-size` container (`neat-grid-<id>`, with
+  `data-neat-grid="<id>"`, the id from a count the grid keeps), the CSS grid is its `.cells`
+  element (a container query matches the container's descendants, never the container), and every
+  selector is scoped to `[data-neat-grid="<id>"] > .cells` and its own children, so a grid in
+  another grid's cell follows its own width and the outer grid's rules never reach its cells. The
+  sheet is a constructed `CSSStyleSheet` in `document.adoptedStyleSheets`, written after render
+  only when its text changes and removed when the grid goes. Why container queries: they follow
+  the grid's own room (a side panel, a card, another grid's cell) with no first frame drawn at the
+  wrong width, no `ResizeObserver` and no change detection; a media query reads the window, which
+  says nothing about the room a panel gives. The cost: an `inline-size` container takes its width
+  from where it stands, never from its content, so in a flex row it needs `flex: 1` or a width.
+- **Values are refused, not escaped.** A track, a gap, a `minWidth` or an area name outside the
+  rules above, rows of areas of different lengths, an area that is no rectangle, `columns` that do
+  not match the areas, two layouts at one `minWidth`: each is said once in dev mode, and in
+  production too the grid shows its children in one column, in order, rather than a broken
+  arrangement. Nothing but numbers, `rem`, `px`, `auto` and identifiers reaches the stylesheet, so
+  an app's value cannot inject a rule.
 
 **How the charts are drawn.** Every chart in `charts` but the heatmap is an SVG with
 `viewBox="0 0 600 100"`, `preserveAspectRatio="none"` and `overflow: visible`, so it fills

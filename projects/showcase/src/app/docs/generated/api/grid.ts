@@ -4,5 +4,987 @@ import type { DocsEntry } from '../../model';
 export const API: DocsEntry = {
   "entry": "grid",
   "import": "@sima/neat-ui/grid",
-  "parts": []
+  "parts": [
+    {
+      "name": "NeatGrid",
+      "kind": "component",
+      "selector": "neat-grid",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Lays its children out in columns and rows, and arranges them anew from widths of its own:"
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-grid columns=\"2\">\n  <neat-card title=\"CPU\">…</neat-card>\n  <neat-card title=\"Memory\">…</neat-card>\n</neat-grid>"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "For a page's or a panel's parts side by side: cards on a dashboard, gauges in a side panel. Its own inputs are its arrangement at any width, and "
+            },
+            {
+              "kind": "code",
+              "text": "layouts"
+            },
+            {
+              "kind": "text",
+              "text": " gives other arrangements from given widths of the grid on:"
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-grid [areas]=\"['speed voice', 'ttft ttfa']\" rowGap=\"6\" [layouts]=\"wide\">\n  <neat-gauge neatGridCell=\"speed\" … />\n  <neat-gauge neatGridCell=\"voice\" … />\n  <neat-chart-card neatGridCell=\"ttft\" … />\n  <neat-chart-card neatGridCell=\"ttfa\" … />\n</neat-grid>"
+        },
+        {
+          "kind": "code",
+          "language": "ts",
+          "code": "readonly wide: NeatGridLayout[] = [{ minWidth: '36rem', areas: ['speed voice ttft ttfa'] }];"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Tracks.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "columns"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "rows"
+            },
+            {
+              "kind": "text",
+              "text": " each take a "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatGridTracks",
+              "name": "NeatGridTracks"
+            },
+            {
+              "kind": "text",
+              "text": ": a number is that many equal tracks; a list gives each track, where a number is a share ("
+            },
+            {
+              "kind": "code",
+              "text": "[2, 1]"
+            },
+            {
+              "kind": "text",
+              "text": ": two thirds and one third), a length is fixed ("
+            },
+            {
+              "kind": "code",
+              "text": "'12rem'"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "'240px'"
+            },
+            {
+              "kind": "text",
+              "text": ") and "
+            },
+            {
+              "kind": "code",
+              "text": "'auto'"
+            },
+            {
+              "kind": "text",
+              "text": " takes its content's size. A share may shrink to nothing, so a cell shrinks with its track instead of pushing the grid wider than its container. Without "
+            },
+            {
+              "kind": "code",
+              "text": "columns"
+            },
+            {
+              "kind": "text",
+              "text": ", the grid has as many equal columns as its areas are wide, or one. Without "
+            },
+            {
+              "kind": "code",
+              "text": "rows"
+            },
+            {
+              "kind": "text",
+              "text": ", each row takes its content's height. Rows with shares split the height the grid is given; a grid with no height of its own sizes them to their content."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Areas.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "areas"
+            },
+            {
+              "kind": "text",
+              "text": " names the places of the cells, a row at a time ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatGridCell",
+              "name": "NeatGridCell"
+            },
+            {
+              "kind": "text",
+              "text": "). A name written in neighboring places spans them, which is the one way a cell covers several tracks."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Gaps.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " The grid owns the space between its cells and nothing around itself: the page, the side panel or the card it sits in owns its inset, so grids inside grids add nothing up. "
+            },
+            {
+              "kind": "code",
+              "text": "gap"
+            },
+            {
+              "kind": "text",
+              "text": " is a step of the kit's spacing scale ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatGridGap",
+              "name": "NeatGridGap"
+            },
+            {
+              "kind": "text",
+              "text": "), 3 by default."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Widths.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " The arrangement in effect is the grid's own, or the one layout with the largest "
+            },
+            {
+              "kind": "code",
+              "text": "minWidth"
+            },
+            {
+              "kind": "text",
+              "text": " the grid's width reaches. That width is the grid's own, not the window's: the grid is a container ("
+            },
+            {
+              "kind": "code",
+              "text": "container-type: inline-size"
+            },
+            {
+              "kind": "text",
+              "text": "), so a grid in a side panel or in another grid's cell follows the room it has. Such a container takes its width from where it stands and never from its content: as a block it fills its container's width, while in a flex row it needs "
+            },
+            {
+              "kind": "code",
+              "text": "flex: 1"
+            },
+            {
+              "kind": "text",
+              "text": " (or a width) to have one."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Its cells must be its own children ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatGridCell",
+              "name": "NeatGridCell"
+            },
+            {
+              "kind": "text",
+              "text": "). What is wrong in an arrangement (areas rows of different lengths, an area that is not a rectangle, a track that is no share, length or "
+            },
+            {
+              "kind": "code",
+              "text": "'auto'"
+            },
+            {
+              "kind": "text",
+              "text": ") is said once in dev mode, and the grid shows its children in one column instead."
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "columns",
+          "type": "NeatGridTracks | undefined",
+          "default": "undefined",
+          "transform": "tracksAttribute",
+          "accepts": "NeatGridTracks | `${number}` | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The columns: a number for that many equal columns ("
+                },
+                {
+                  "kind": "code",
+                  "text": "columns=\"2\""
+                },
+                {
+                  "kind": "text",
+                  "text": "), or a list of tracks, each a share, a length in "
+                },
+                {
+                  "kind": "code",
+                  "text": "rem"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "px"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "'auto'"
+                },
+                {
+                  "kind": "text",
+                  "text": " ("
+                },
+                {
+                  "kind": "code",
+                  "text": "[columns]=\"[2, 1, '12rem']\""
+                },
+                {
+                  "kind": "text",
+                  "text": "). By default as many equal columns as the areas are wide, or one."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rows",
+          "type": "NeatGridTracks | undefined",
+          "default": "undefined",
+          "transform": "tracksAttribute",
+          "accepts": "NeatGridTracks | `${number}` | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The rows, as "
+                },
+                {
+                  "kind": "code",
+                  "text": "columns"
+                },
+                {
+                  "kind": "text",
+                  "text": " takes them. By default each row takes its content's height; rows with shares split the height the grid is given."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "areas",
+          "type": "readonly string[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Where the named cells go: a list of rows, each the names of its cells separated by spaces, "
+                },
+                {
+                  "kind": "code",
+                  "text": "."
+                },
+                {
+                  "kind": "text",
+                  "text": " for an empty place ("
+                },
+                {
+                  "kind": "code",
+                  "text": "['chart chart side', 'a b side']"
+                },
+                {
+                  "kind": "text",
+                  "text": "). A name written in neighboring places spans them, and must form a rectangle; every row has the same number of places."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gap",
+          "type": "NeatGridGap | undefined",
+          "default": "undefined",
+          "transform": "gapAttribute",
+          "accepts": "NeatGridGap | `${NeatGridGap}` | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The space between rows and between columns: a step of the spacing scale, 3 by default."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rowGap",
+          "type": "NeatGridGap | undefined",
+          "default": "undefined",
+          "transform": "gapAttribute",
+          "accepts": "NeatGridGap | `${NeatGridGap}` | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The space between rows, in place of "
+                },
+                {
+                  "kind": "code",
+                  "text": "gap"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "columnGap",
+          "type": "NeatGridGap | undefined",
+          "default": "undefined",
+          "transform": "gapAttribute",
+          "accepts": "NeatGridGap | `${NeatGridGap}` | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The space between columns, in place of "
+                },
+                {
+                  "kind": "code",
+                  "text": "gap"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "layouts",
+          "type": "readonly NeatGridLayout[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Other arrangements, each from a width of the grid on ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatGridLayout",
+                  "name": "NeatGridLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "), in any order. The one with the largest "
+                },
+                {
+                  "kind": "code",
+                  "text": "minWidth"
+                },
+                {
+                  "kind": "text",
+                  "text": " the grid reaches replaces the grid's own inputs; one that sets any of "
+                },
+                {
+                  "kind": "code",
+                  "text": "columns"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "rows"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "areas"
+                },
+                {
+                  "kind": "text",
+                  "text": " sets the whole shape anew, and a gap it leaves out stays the grid's own."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid.ts"
+    },
+    {
+      "name": "NeatGridArrangement",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "columns",
+          "type": "NeatGridTracks",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The columns."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rows",
+          "type": "NeatGridTracks",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The rows."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "areas",
+          "type": "readonly string[]",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The cells' places as a list of rows, each the names of its cells separated by spaces and "
+                },
+                {
+                  "kind": "code",
+                  "text": "."
+                },
+                {
+                  "kind": "text",
+                  "text": " for an empty place. A name written in neighboring places spans them, and must form a rectangle."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gap",
+          "type": "NeatGridGap",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The space between rows and between columns."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rowGap",
+          "type": "NeatGridGap",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The space between rows, in place of "
+                },
+                {
+                  "kind": "code",
+                  "text": "gap"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "columnGap",
+          "type": "NeatGridGap",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The space between columns, in place of "
+                },
+                {
+                  "kind": "code",
+                  "text": "gap"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "How a grid places its cells: the tracks, the named areas and the gaps. Anything left out takes its default: as many equal columns as the areas are wide (or one), rows that fit their content and a gap of 3."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid-model.ts"
+    },
+    {
+      "name": "NeatGridCell",
+      "kind": "directive",
+      "selector": "[neatGridCell]",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Names a child of "
+            },
+            {
+              "kind": "code",
+              "text": "neat-grid"
+            },
+            {
+              "kind": "text",
+              "text": ", so the grid can place it in the area of that name:"
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-grid [areas]=\"['chart side']\">\n  <neat-card neatGridCell=\"chart\" title=\"Throughput\">…</neat-card>\n  <neat-card neatGridCell=\"side\" title=\"Status\">…</neat-card>\n</neat-grid>"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A cell must be the grid's own child, written in the grid's element (inside an "
+            },
+            {
+              "kind": "code",
+              "text": "@if"
+            },
+            {
+              "kind": "text",
+              "text": " or a "
+            },
+            {
+              "kind": "code",
+              "text": "@for"
+            },
+            {
+              "kind": "text",
+              "text": " there too): the grid places only those, and an element deeper inside one of its children is that child's content. A child needs no "
+            },
+            {
+              "kind": "code",
+              "text": "neatGridCell"
+            },
+            {
+              "kind": "text",
+              "text": " to be placed: without a name, or in a grid without areas, it takes the next free place, one track wide."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "In an arrangement with areas, a named cell those areas do not use is not shown, so a narrow arrangement can leave out a part (a legend). An arrangement without areas shows every child."
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "neatGridCell",
+          "type": "string",
+          "default": "''",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The name of the area this cell takes: letters, digits, "
+                },
+                {
+                  "kind": "code",
+                  "text": "_"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "-"
+                },
+                {
+                  "kind": "text",
+                  "text": ", starting with a letter or "
+                },
+                {
+                  "kind": "code",
+                  "text": "_"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Empty for a cell that takes the next free place."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid.ts"
+    },
+    {
+      "name": "NeatGridGap",
+      "kind": "type",
+      "definition": "0 | 2 | 3 | 4 | 6",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A step of the kit's spacing scale for the space between a grid's cells: "
+            },
+            {
+              "kind": "code",
+              "text": "0"
+            },
+            {
+              "kind": "text",
+              "text": ", or "
+            },
+            {
+              "kind": "code",
+              "text": "2"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "3"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "4"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "6"
+            },
+            {
+              "kind": "text",
+              "text": " for "
+            },
+            {
+              "kind": "code",
+              "text": "--neat-space-2"
+            },
+            {
+              "kind": "text",
+              "text": " to "
+            },
+            {
+              "kind": "code",
+              "text": "--neat-space-6"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid-model.ts"
+    },
+    {
+      "name": "NeatGridLayout",
+      "kind": "interface",
+      "extends": [
+        "NeatGridArrangement"
+      ],
+      "members": [
+        {
+          "name": "minWidth",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The grid's width from which the layout applies, a length in "
+                },
+                {
+                  "kind": "code",
+                  "text": "rem"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "px"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Give all of a grid's layouts the same unit: they are put in order at 16 px a rem, so "
+                },
+                {
+                  "kind": "code",
+                  "text": "px"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "rem"
+                },
+                {
+                  "kind": "text",
+                  "text": " mixed could come out of order where the root font size is not 16 px."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A grid layout: an arrangement that takes effect from a width of the grid on. It replaces the grid's own arrangement, which a layout that sets any of "
+            },
+            {
+              "kind": "code",
+              "text": "columns"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "rows"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "areas"
+            },
+            {
+              "kind": "text",
+              "text": " does for the shape as a whole; a gap it leaves out stays the grid's own."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid-model.ts"
+    },
+    {
+      "name": "NeatGridTrack",
+      "kind": "type",
+      "definition": "number | string",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "One track of a grid: a number is a share of the room the tracks have, a string is a fixed length ("
+            },
+            {
+              "kind": "code",
+              "text": "'12rem'"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "'240px'"
+            },
+            {
+              "kind": "text",
+              "text": ") or "
+            },
+            {
+              "kind": "code",
+              "text": "'auto'"
+            },
+            {
+              "kind": "text",
+              "text": ", which takes its content's size."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid-model.ts"
+    },
+    {
+      "name": "NeatGridTracks",
+      "kind": "type",
+      "definition": "number | readonly NeatGridTrack[]",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The columns or the rows of a grid: a number is that many equal tracks, a list gives each track."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/grid/src/lib/grid-model.ts"
+    }
+  ]
 };

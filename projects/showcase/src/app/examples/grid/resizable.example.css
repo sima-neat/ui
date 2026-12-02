@@ -1,0 +1,16 @@
+/* A box the reader resizes by its corner, standing in for the room a grid is given. */
+.box {
+  overflow: auto;
+  resize: horizontal;
+  max-width: 100%;
+  min-width: 12rem;
+  padding: var(--neat-space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.width {
+  margin: var(--neat-space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}

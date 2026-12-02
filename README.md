@@ -181,7 +181,19 @@ Also: Tokens, Icon finder.
 
 ### Layout
 
-In this section: [Shell](docs/layout/shell.md), [Page](docs/layout/page.md), [Aside](docs/layout/aside.md), [Prose](docs/layout/prose.md), [Typography](docs/layout/typography.md), [Expand](docs/layout/expand.md).
+<table>
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="docs/layout/grid.md"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/grid/areas.dark.webp">
+<img src="docs/images/grid/areas.light.webp" alt="Grid: Areas">
+</picture></a><br>
+<a href="docs/layout/grid.md"><b>Grid</b></a>
+</td>
+</tr>
+</table>
+
+Also: [Shell](docs/layout/shell.md), [Page](docs/layout/page.md), [Aside](docs/layout/aside.md), [Prose](docs/layout/prose.md), [Typography](docs/layout/typography.md), [Expand](docs/layout/expand.md).
 
 ### Actions
 

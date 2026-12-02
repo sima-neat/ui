@@ -1,0 +1,11 @@
+<div class="box">
+  <neat-grid [layouts]="layouts">
+    <neat-chart-card heading="CPU usage" value="34" unit="%" caption="All cores" />
+    <neat-chart-card heading="Memory" value="2.1" unit="GB" caption="Of 8 GB" />
+    <neat-chart-card heading="MLA temperature" value="78.2" unit="°C" caption="Hottest of 8" />
+    <neat-chart-card heading="Board power" value="11.4" unit="W" caption="Now" />
+  </neat-grid>
+</div>
+@if (width(); as rem) {
+  <p class="width">The grid is {{ rem.toFixed(1) }}rem wide.</p>
+}

@@ -12,6 +12,11 @@ export interface GridStyles {
   readonly css: string;
   /** One message for each thing wrong, for the grid to say once in dev mode. */
   readonly problems: string[];
+  /**
+   * The cells that no arrangement shows: every arrangement has areas and none uses their name.
+   * Empty while there are `problems`, since the fallback shows every cell.
+   */
+  readonly unshown: string[];
 }
 
 const LENGTH = /^\d+(\.\d+)?(rem|px)$/;
@@ -173,7 +178,8 @@ const inContainer = (container: string, condition: string, body: string[]) =>
  * and the host is the container, named `neat-grid-<id>`, whose width the ranges read. Anything
  * wrong in the input gives `problems` and a stylesheet of one column with every cell in order.
  *
- * @param id scopes every selector; letters, digits, `_` and `-`
+ * @param id scopes every selector and names the container; the grid makes it, of letters, digits,
+ *   `_` and `-`, and it is written into the rules unchecked, so it never comes from an app
  * @param own the grid's own arrangement
  * @param layouts the arrangements from given widths, in any order
  * @param cells the names of the cells the grid's children carry
@@ -218,10 +224,15 @@ export function gridStyles(
       columnGap: DEFAULT_GAP,
     };
     const safeCells = cells.filter((name) => NAME.test(name));
-    return { css: rules(scope, fallback, safeCells).join('\n'), problems };
+    return { css: rules(scope, fallback, safeCells).join('\n'), problems, unshown: [] };
   }
 
-  if (ordered.length === 0) return { css: rules(scope, base, cells).join('\n'), problems };
+  const arrangements = [base, ...resolved];
+  const unshown = arrangements.every((arrangement) => arrangement.areas)
+    ? cells.filter((name) => !arrangements.some(({ areas }) => areas!.flat().includes(name)))
+    : [];
+
+  if (ordered.length === 0) return { css: rules(scope, base, cells).join('\n'), problems, unshown };
 
   const parts = [
     inContainer(
@@ -236,7 +247,7 @@ export function gridStyles(
       return inContainer(container, condition, rules(scope, resolved[i], cells));
     }),
   ];
-  return { css: parts.join('\n'), problems };
+  return { css: parts.join('\n'), problems, unshown };
 }
 
 function lengthInPx(value: string): number | null {
