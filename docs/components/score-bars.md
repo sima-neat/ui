@@ -23,7 +23,7 @@ A classifier's live output, one bar per class:
 </picture>
 
 ```ts
-import { NeatScoreBars, neatLabelColor, neatLabelColour } from '@sima/neat-ui/charts';
+import { NeatScoreBars, neatLabelColor } from '@sima/neat-ui/charts';
 ```
 
 ## Examples

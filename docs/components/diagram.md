@@ -18,7 +18,7 @@ A hand-placed diagram in the kit's look:
 </picture>
 
 ```ts
-import { NeatDiagramView, NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramEdgeTipTemplate, NeatDiagramFigureCard } from '@sima/neat-ui/diagram';
+import { NeatDiagramView, NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramFigureCard } from '@sima/neat-ui/diagram';
 ```
 
 ## Examples

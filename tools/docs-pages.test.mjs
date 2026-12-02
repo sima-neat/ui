@@ -192,6 +192,36 @@ describe('topicMarkdown', () => {
     assert.match(markdown, /```ts\nimport \{ NeatSwitch \} from '@sima\/neat-ui\/switch';\n```/);
   });
 
+  it('imports no deprecated part, which the page names only in its API', () => {
+    const old = {
+      ...part,
+      name: 'NeatToggle',
+      selector: 'neat-toggle',
+      deprecated: [paragraph(text('Use NeatSwitch.'))],
+    };
+    const markdown = topicMarkdown({
+      topic: {
+        id: 'switch',
+        label: 'Switch',
+        parts: ['NeatSwitch', 'NeatToggle'],
+        leads: ['NeatSwitch'],
+      },
+      group: { id: 'components', label: 'Components' },
+      category: { id: 'forms', label: 'Forms' },
+      examples: [example],
+      declared: (name) =>
+        ({
+          NeatSwitch: { part, entryImport: '@sima/neat-ui/switch' },
+          NeatToggle: { part: old, entryImport: '@sima/neat-ui/toggle' },
+        })[name] ?? {},
+      link: noLinks,
+      pictureOf: () => null,
+    });
+    assert.match(markdown, /```ts\nimport \{ NeatSwitch \} from '@sima\/neat-ui\/switch';\n```/);
+    assert.doesNotMatch(markdown, /import \{[^}]*NeatToggle/);
+    assert.match(markdown, /NeatToggle/);
+  });
+
   it('shows each example’s caption, picture and folded code, then the API without the opening', () => {
     const markdown = page(true);
     assert.match(markdown, /### On and off\n\nTwo switches\.\n\n<picture>/);

@@ -278,10 +278,11 @@ export function topicMarkdown({ topic, group, category, examples, declared, link
     const taken = pictureOf(topic.id, shown.id);
     lines.push(picture(`${imagesFrom}/${topic.id}/${shown.id}`, alt, taken));
   }
-  // The import of what a template or code uses; types come with them as the code needs them.
+  // The import of what a template or code uses; types come with them as the code needs them. A
+  // deprecated part is not one to start using, so the page names it only in its API.
   const imports = new Map();
   for (const { name, part, entryImport } of parts) {
-    if (['type', 'interface', 'reexport'].includes(part.kind)) continue;
+    if (['type', 'interface', 'reexport'].includes(part.kind) || part.deprecated?.length) continue;
     imports.set(entryImport, [...(imports.get(entryImport) ?? []), name]);
   }
   if (imports.size) {

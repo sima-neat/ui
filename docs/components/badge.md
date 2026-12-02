@@ -17,7 +17,6 @@ A short status or fact in a small pill, such as Live, Idle or HW.
 
 ```ts
 import { NeatBadge, NeatBadgeButton } from '@sima/neat-ui/badge';
-import { NeatStatusChip, NeatStatusChipButton } from '@sima/neat-ui/status-chip';
 ```
 
 ## Examples
