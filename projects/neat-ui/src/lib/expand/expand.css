@@ -9,26 +9,30 @@
  */
 
 /*
- * Where it is: over the whole window. Unlayered and three selectors strong (the attribute twice), so
- * it outweighs the host's own sizing and positioning, from its component's styles (`:host`) or from
- * the app's: a class on the host, which Angular's emulated styles make a class and an attribute
- * (`.diagram[_ngcontent-…]`, two selectors). Every size limit the host may have is lifted (minimum,
- * maximum, aspect ratio), so a box the app capped in its place (`max-height: 40rem`) still fills
- * what it covers. This rule matches over a region too, so the limits are lifted there as well. No
- * focus outline: the focus is on the host itself only after a control outside it opened it, and a
- * ring round the whole window would mark nothing.
+ * Where it is: over the whole window. What places and sizes the host is `!important`, the one place
+ * the kit uses it: an expanded host is not the app's to place or size, as an element in the
+ * browser's own top layer is not, so no rule of the app's or of the host's component (`:host`, a
+ * class that emulated styles make a class and an attribute, a class inside another) contests it,
+ * whatever its specificity or order. A higher specificity would only cover the case it was raised
+ * for. So every size limit the host has in its place is lifted (minimum, maximum, aspect ratio),
+ * and a box the app capped there (`max-height: 40rem`) still fills what it covers. This rule
+ * matches over a region too, so the limits are lifted there as well.
+ *
+ * The rest stays weak, so a host's own wins: the corners (a picture frame rounds its own), and no
+ * focus outline, since the focus is on the host itself only after a control outside it opened it,
+ * and a ring round the whole window would mark nothing.
  */
-[data-neat-expanded][data-neat-expanded]:popover-open {
-  position: fixed;
-  inset: 0;
-  width: auto;
-  height: auto;
-  min-width: 0;
-  min-height: 0;
-  max-width: none;
-  max-height: none;
-  aspect-ratio: auto;
-  margin: 0;
+[data-neat-expanded]:popover-open {
+  position: fixed !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
   border-radius: 0;
   outline: none;
   overscroll-behavior: contain;
@@ -39,16 +43,16 @@
  * region's border box, which the region tracker (`region-tracker.ts`) measures and writes on the
  * host as custom properties, in the window's pixels, as the region moves or resizes. Custom
  * properties, not inline `top` or `width`: those are the app's own on its element. `inset: auto`
- * first, so the window's `inset: 0` does not pull the far edges; four selectors strong, so it
- * outweighs the window's rule wherever either sits, and an app's class on the host. The corners are the region's, so the host fits
- * a card.
+ * first, so the window's `inset: 0` does not pull the far edges. Important as the window's
+ * geometry is, and an attribute stronger and after it, so it wins over the window's rule for what
+ * both set. The corners are the region's, so the host fits a card, and weak as the window's are.
  */
-[data-neat-expanded][data-neat-expanded][data-neat-expand-region]:popover-open {
-  inset: auto;
-  top: var(--neat-expand-top);
-  left: var(--neat-expand-left);
-  width: var(--neat-expand-width);
-  height: var(--neat-expand-height);
+[data-neat-expanded][data-neat-expand-region]:popover-open {
+  inset: auto !important;
+  top: var(--neat-expand-top) !important;
+  left: var(--neat-expand-left) !important;
+  width: var(--neat-expand-width) !important;
+  height: var(--neat-expand-height) !important;
   border-radius: var(--neat-expand-radius);
 }
 

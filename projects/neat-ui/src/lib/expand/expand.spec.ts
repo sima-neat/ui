@@ -774,31 +774,74 @@ describe('the expanded look', () => {
     }
   });
 
-  it('outweighs an app’s class on the host and lifts its size limits, over the window and a region', () => {
-    // Angular's emulated styles make an app's class on the host a class and an attribute
-    // (`.diagram[_ngcontent-…]`, two selectors), which come later than the kit stylesheet: the
-    // geometry needs more to win, with no `!important`.
-    const rules = [...unlayered.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector, body]) => ({
+  /** The rules of a stylesheet's text: each selector with its declarations, in order. */
+  const rulesOf = (text: string) =>
+    [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
       selector: selector.trim(),
-      body,
+      declarations: body
+        .split(';')
+        .map((declaration) => declaration.trim())
+        .filter(Boolean)
+        .map((declaration) => {
+          const [property, ...value] = declaration.split(':');
+          return { property: property.trim(), value: value.join(':').trim() };
+        }),
     }));
-    const strength = (selector: string) =>
-      (selector.match(/\[[^\]]+\]/g) ?? []).length + (selector.match(/:[\w-]+/g) ?? []).length;
-    expect(rules.length).toBeGreaterThan(0);
-    for (const { selector } of rules) expect(strength(selector), selector).toBeGreaterThan(2);
+  const GEOMETRY = new Set([
+    'position',
+    'inset',
+    'top',
+    'left',
+    'width',
+    'height',
+    'min-width',
+    'min-height',
+    'max-width',
+    'max-height',
+    'aspect-ratio',
+    'margin',
+  ]);
 
-    // The window's rule matches over a region too, so its resets hold in both.
-    const window = rules.find(({ selector }) => !selector.includes('data-neat-expand-region'));
-    const region = rules.find(({ selector }) => selector.includes('data-neat-expand-region'));
-    expect(strength(region!.selector)).toBeGreaterThan(strength(window!.selector));
-    for (const declaration of [
-      'min-width: 0',
-      'min-height: 0',
-      'max-width: none',
-      'max-height: none',
-      'aspect-ratio: auto',
-    ]) {
-      expect(window!.body).toContain(declaration);
+  it('places and sizes an expanded host whatever the app’s own rules on it say', () => {
+    // An app's rule on the host can be stronger than any selector of the kit's and come later
+    // (`.cards .diagram`, emulated as `.cards[_ngcontent-x] .diagram[_ngcontent-x]`, or an id).
+    // Only an important declaration of the kit's wins over every normal one of theirs, so each
+    // declaration that places or sizes the host is important, and nothing else is.
+    const rules = rulesOf(unlayered);
+    expect(rules.length).toBe(2);
+    for (const { selector, declarations } of rules) {
+      for (const { property, value } of declarations) {
+        expect(value.endsWith('!important'), `${selector} ${property}`).toBe(
+          GEOMETRY.has(property),
+        );
+      }
+    }
+    // Every size limit the host may have in its place is lifted, over the window and a region (the
+    // window's rule matches both).
+    const [window] = rules;
+    expect(window.selector).toBe('[data-neat-expanded]:popover-open');
+    const lifted = Object.fromEntries(window.declarations.map((d) => [d.property, d.value]));
+    expect(lifted).toMatchObject({
+      'min-width': '0 !important',
+      'min-height': '0 !important',
+      'max-width': 'none !important',
+      'max-height': 'none !important',
+      'aspect-ratio': 'auto !important',
+    });
+  });
+
+  it('lets the region’s placement win over the window’s: an attribute stronger, and after it', () => {
+    const [window, region] = rulesOf(unlayered);
+    expect(region.selector).toBe('[data-neat-expanded][data-neat-expand-region]:popover-open');
+    const both = region.declarations
+      .map(({ property }) => property)
+      .filter((property) => window.declarations.some((d) => d.property === property));
+    expect(both).toEqual(['inset', 'width', 'height', 'border-radius']);
+  });
+
+  it('leaves the look weak, so the host’s own fill, text color and overflow win', () => {
+    for (const { declarations } of rulesOf(layered.slice(layered.indexOf('{') + 1))) {
+      for (const { value } of declarations) expect(value).not.toContain('!important');
     }
   });
 
@@ -811,7 +854,7 @@ describe('the expanded look', () => {
 
   it('places a host over its region from the tracker’s geometry, outweighing the window’s', () => {
     const rule =
-      /\[data-neat-expanded\]\[data-neat-expanded\]\[data-neat-expand-region\]:popover-open\s*\{([^}]*)\}/.exec(
+      /\[data-neat-expanded\]\[data-neat-expand-region\]:popover-open\s*\{([^}]*)\}/.exec(
         unlayered,
       )?.[1];
     for (const declaration of [

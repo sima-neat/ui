@@ -82,12 +82,15 @@ look happens in one place. Every rule here protects that.
     select's list, a dialog), and a host that covers the window leaves nothing outside to click.
     Escape inside it closes it unless a control handled the key first, Tab stays inside it, the
     focus goes in when it opens from outside and goes back when it closes. Its look is
-    `lib/expand/expand.css` in the kit stylesheet, only while `:popover-open`: the geometry
-    unlayered and three selectors strong (the attribute twice), so it outweighs a host's own sizing
-    (a `:host` rule, or an app's class, which emulated styles make a class and an attribute), with
-    every size limit lifted (minimum, maximum, `aspect-ratio`), over the window and a region, so a
-    host the app capped in its place still fills what it covers, and
-    the fill, text color and overflow in the base layer, so a host's own win and a plain element
+    `lib/expand/expand.css` in the kit stylesheet, only while `:popover-open`: what places and
+    sizes the host (position, inset, top, left, width, height, the minimum and maximum sizes,
+    `aspect-ratio`, margin) `!important`, the one place the kit uses it, since an expanded host is
+    not the app's to size, as an element in the browser's own top layer is not, and any rule of the
+    app's or of the host's component (a `:host` rule, a class, a class inside another, an id) would
+    otherwise contest it by specificity and order, and a higher kit specificity would only cover
+    the case it was raised for; so every size limit the host has in its place is lifted, over the
+    window and a region, and a host the app capped there still fills what it covers. The corners and
+    the outline stay weak, and the fill, text color and overflow in the base layer, so a host's own win and a plain element
     still covers the page. It adds no padding: the video tile measures its content box, and a
     padding would shrink it under the tile's layers, which fill the padding box. Without the Popover
     API the state changes and the host stays in place. Its `region` (`NeatExpandRegion`) is what it
@@ -104,8 +107,9 @@ look happens in one place. Every rule here protects that.
     every element around it (an ancestor that resizes moves a region of a fixed size, as the rail
     moves a card), the window's `resize` and one capturing `scroll` listener, coalesced to one
     measurement a frame, write `--neat-expand-top`, `-left`, `-width` and `-height` on the host only
-    when they change, and `expand.css`'s rule for `[data-neat-expand-region]` (four selectors
-    strong, `inset: auto`) places the host from them. Why custom properties and not inline `top` and
+    when they change, and `expand.css`'s rule for `[data-neat-expand-region]` (important as
+    the window's geometry, an attribute stronger and after it, so it wins over the window's rule
+    for what both set; `inset: auto`) places the host from them. Why custom properties and not inline `top` and
     `width`: those are the app's own on its element, and would be lost when the host goes back. The
     host takes the region's corner radius, read once, so it fits a card. Since what is beside a
     region stays usable, the focus can leave the host; a capturing `focusin` listener on the
@@ -1997,6 +2001,8 @@ workaround in the meantime.
 **Style only through theme tokens and component inputs.**
 Why: tokens are what make light/dark and later rebranding work. Overrides (deep selectors,
 `!important`, hard-coded sizes or colors) silently break in one theme or after a Spartan update.
+The kit's own `expand.css` is the one place the kit uses `!important`, for an expanded host's
+geometry, which is not the app's to size (see `NeatExpand` above).
 The tokens are the theme's colors (Spartan's variables such as `--primary`, `--muted-foreground`,
 `--border`), `--radius`, and a short layout set from Tailwind's scale, defined once in the kit
 stylesheet: `--neat-space-2`, `--neat-space-3`, `--neat-space-4`, `--neat-space-6` (0.5, 0.75, 1
