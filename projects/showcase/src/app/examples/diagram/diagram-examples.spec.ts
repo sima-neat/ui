@@ -179,13 +179,15 @@ describe('the diagram examples on the diagram topic', () => {
 
   it('fills its card with the pipeline, edge to edge, the legend over it', () => {
     const diagram = figure('A messaging pipeline, edge to edge');
-    const live = diagram.closest('.live') as HTMLElement;
+    const live = diagram.closest('app-live-area') as HTMLElement;
 
     expect(live.getAttribute('data-unpadded')).toBe('true');
     expect(blocks(diagram)).toEqual(expect.arrayContaining(['camera', 'decode', 'detector']));
     expect(diagram.querySelector('.legend ul[aria-label="Legend"]')).not.toBeNull();
     // The other examples keep the inset.
-    expect(figure('A compile flow').closest('.live')?.getAttribute('data-unpadded')).toBe('false');
+    expect(figure('A compile flow').closest('app-live-area')?.getAttribute('data-unpadded')).toBe(
+      'false',
+    );
   });
 
   it('shows a count with its history and a time with its caption in figure cards', () => {

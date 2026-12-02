@@ -297,7 +297,7 @@ describe('every docs topic in the app', () => {
           ).not.toBeNull();
         } else if (example.component) {
           expect(
-            card?.querySelector('.live')?.childElementCount,
+            card?.querySelector('app-live-area')?.childElementCount,
             `${example.id} did not render`,
           ).toBeGreaterThan(0);
         }

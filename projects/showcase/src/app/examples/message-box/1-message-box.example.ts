@@ -18,6 +18,7 @@ const PHASES: readonly (readonly [NeatMessageBoxActivity, number])[] = [
  * meanwhile. Type a question and press Enter, or drop a picture on the box.
  *
  * @animated
+ * @still 1.4s
  */
 @Component({
   selector: 'app-message-box',

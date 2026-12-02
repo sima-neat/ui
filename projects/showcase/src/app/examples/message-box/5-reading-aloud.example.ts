@@ -14,6 +14,7 @@ const PHASES: readonly (readonly [NeatMessageBoxActivity, boolean, number])[] = 
  * reply. Two buttons with two icons, so silencing the voice never stops the reply by surprise.
  *
  * @animated
+ * @still 1s
  */
 @Component({
   selector: 'app-reading-aloud',

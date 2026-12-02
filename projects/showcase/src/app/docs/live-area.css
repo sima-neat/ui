@@ -1,0 +1,40 @@
+/*
+ * The example on the page's own surface: what the app would draw it on. As a surface, it says its
+ * fill to what it holds (`--neat-surface`), whatever it sits on.
+ */
+:host {
+  --neat-surface: var(--background);
+  --live-area-border-width: 1px;
+
+  display: block;
+  min-width: 0;
+  border: var(--live-area-border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+:host([data-unpadded='false']) {
+  padding: var(--neat-space-4);
+}
+
+/*
+ * An example that fills the area to its edges (`@unpadded`, a drawing): no inset, and what it
+ * draws is clipped to the area's rounded corners.
+ */
+:host([data-unpadded='true']) {
+  overflow: hidden;
+}
+
+/*
+ * The docs' pictures' width. A picture is what lies inside the area's border (the capture leaves
+ * the border out), so the area is 900 CSS px wide inside it, 1800 px at the capture's pixel ratio
+ * of 2: a still that is not trimmed narrower is exactly that wide. Fixed here rather than taken
+ * from what holds the area, so that nothing around an example (the rail, the docs page, the card)
+ * moves its picture: 0.46's narrower rail once widened every picture by 8 px.
+ */
+:host([data-width='picture']) {
+  --live-area-picture-width: 900px;
+
+  box-sizing: border-box;
+  width: calc(var(--live-area-picture-width) + 2 * var(--live-area-border-width));
+}

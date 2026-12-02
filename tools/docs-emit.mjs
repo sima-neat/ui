@@ -1139,7 +1139,8 @@ function exportedComponent(sourceFile, report) {
  * `@unpictured`, an example the Markdown docs show without a picture (one whose point is what a
  * widget reports to the app, which a picture cannot show). Tags that take words: `@capture`
  * (`parseCapture`), `@animated`'s optional length and rate (`parseAnimated`), `@play`, a step of
- * the script the docs' pictures run (`parsePlay`), and `@hide`, the controls they hide.
+ * the script the docs' pictures run (`parsePlay`), `@hide`, the controls they hide, and `@still`,
+ * the moment the still is taken (`parseStill`).
  */
 const EXAMPLE_OPTIONS = ['unpadded', 'page', 'gallery', 'animated', 'unpictured'];
 
@@ -1171,6 +1172,7 @@ export const PLAY_ACTIONS = ['hover', 'click', 'wait'];
 /** The longest a step of `@play` may wait, and an animation's bounds, so a typo cannot stall. */
 const PLAY_WAIT_MAX_MS = 10_000;
 const ANIMATION_SECONDS = [1, 20];
+const STILL_SECONDS_MAX = 20;
 const ANIMATION_FPS = [5, 30];
 
 /**
@@ -1243,11 +1245,31 @@ export function parseAnimated(lines) {
 }
 
 /**
+ * An example's `@still` tag, `@still <seconds>s`: how long the example runs, from its
+ * construction, before its still is taken (`tools/docs-capture.mjs`), for an example that changes
+ * on a timer (a reply that streams in and pauses), so its still shows the moment meant, the same in
+ * every run; timers that start only after a load (a chunk, a grammar) are not pinned to it. With `@capture` or `@play` it is how long the example runs before it is acted on; the still
+ * is then taken once the action has settled, as without it. The seconds, or the reason the tag
+ * cannot be read.
+ */
+export function parseStill(lines) {
+  const line = tagLine(lines);
+  if (line === null) return 'has text after it; the tag is one line';
+  const seconds = line.match(/^(\d+(?:\.\d+)?)s$/);
+  if (!seconds) return `has ${line || 'nothing'}; it takes a time in seconds (4.3s)`;
+  const value = Number(seconds[1]);
+  if (value <= 0 || value > STILL_SECONDS_MAX) {
+    return `is ${value}s; a still is taken after more than 0 and up to ${STILL_SECONDS_MAX}s`;
+  }
+  return value;
+}
+
+/**
  * An example's caption (its class doc, which is prose and nothing else but the tags of
- * `EXAMPLE_OPTIONS`, `@capture`, `@play` and `@hide`), those options, and the file's text less that doc, since the page shows the
- * caption above the example and the snippet is what is left. A caption names only what an app can
- * import: the kit's hidden names are a problem here as in the doc comments of parts (`isHidden`),
- * so prose moved onto a page cannot leak internals.
+ * `EXAMPLE_OPTIONS`, `@capture`, `@play`, `@hide` and `@still`), those options, and the file's text
+ * less that doc, since the page shows the caption above the example and the snippet is what is
+ * left. A caption names only what an app can import: the kit's hidden names are a problem here as
+ * in the doc comments of parts (`isHidden`), so prose moved onto a page cannot leak internals.
  */
 function readCaption({ cls, sourceFile, kit, report }) {
   const className = cls.name.text;
@@ -1267,6 +1289,11 @@ function readCaption({ cls, sourceFile, kit, report }) {
       if (!target) report(cls, `${className}'s @hide needs a selector, on one line`);
       else if (options.hide) report(cls, `${className} has a second @hide; join the selectors`);
       else options.hide = target;
+    } else if (tag.name === 'still') {
+      const still = parseStill(tag.lines);
+      if (typeof still === 'string') report(cls, `${className}'s @still ${still}`);
+      else if (options.still !== undefined) report(cls, `${className} has a second @still`);
+      else options.still = still;
     } else if (tag.name === 'animated') {
       const timing = parseAnimated(tag.lines);
       if (typeof timing === 'string') report(cls, `${className}'s @animated ${timing}`);
@@ -1449,9 +1476,9 @@ function readTopic({ root, topic, kit, found }) {
       delete options.capture;
     }
     if (options.unpictured) {
-      // An example with no picture has none to stand for its topic, animate or act on.
-      for (const tag of ['gallery', 'animated', 'capture', 'play', 'hide']) {
-        if (!options[tag]) continue;
+      // An example with no picture has none to stand for its topic, animate, act on or time.
+      for (const tag of ['gallery', 'animated', 'capture', 'play', 'hide', 'still']) {
+        if (options[tag] === undefined) continue;
         report(cls, `${className} is @unpictured and has @${tag}; it has no picture`);
         delete options[tag];
       }
@@ -1524,6 +1551,7 @@ function renderExamples(topic, examples) {
       ...(example.animation ? [`    "animation": ${JSON.stringify(example.animation)},`] : []),
       ...(example.play ? [`    "play": ${JSON.stringify(example.play)},`] : []),
       ...(example.hide ? [`    "hide": ${JSON.stringify(example.hide)},`] : []),
+      ...(example.still !== undefined ? [`    "still": ${example.still},`] : []),
       `    "caption": ${json(example.caption)},`,
       `    "shows": ${json(example.shows)},`,
       `    "files": [\n${files.join(',\n')}\n    ]`,

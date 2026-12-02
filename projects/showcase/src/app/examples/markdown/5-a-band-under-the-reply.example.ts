@@ -17,6 +17,7 @@ const PIECES = REPLY.match(/\s+|\S+/g) ?? [];
  * `NEAT_CLOUD_BOX` holds. Under reduced motion the reply is plain. It starts again after a pause.
  *
  * @animated
+ * @still 5.6s
  */
 @Component({
   selector: 'app-a-band-under-the-reply',

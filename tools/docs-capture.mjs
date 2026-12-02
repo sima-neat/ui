@@ -11,13 +11,19 @@
  *   node tools/docs-capture.mjs --help           the options, without building first
  *
  * How it works: it serves the built showcase (`dist/showcase/browser`) on a local port and opens
- * each topic's page in Chrome through Playwright, at a fixed viewport and pixel ratio, with reduced
- * motion and the docs page's side panel closed, so every run frames the examples alike. The scheme
- * comes from the kit's stored choice (`neat-ui:color-scheme`), as a user's would. An example is
- * its card's live area; a page example (`@page`) is the showcase's content area on its own route.
- * The topics and their addresses come from the showcase's own `topics.ts` and `docs-routes.ts`, so
- * the list cannot drift from the routes. Hand-made topics (the theme's tokens) have no examples
- * and are left out.
+ * each example in Chrome through Playwright, at a fixed viewport and pixel ratio and with reduced
+ * motion, so every run frames the examples alike. The scheme comes from the kit's stored choice
+ * (`neat-ui:color-scheme`), as a user's would. An example is taken on its capture route
+ * (`/capture/<topic>/<example>`), a page load of its own in the showcase's capture app: its live
+ * area alone, the one its card shows it in, outside the shell and 900 CSS px wide inside its border
+ * (1800 px at the pixel ratio of 2), which the tool checks before each picture. So a picture of the
+ * area alone is exactly 1800 px wide unless trimmed narrower, and nothing around an example on a
+ * docs page (the rail, the page, the card) moves its picture, as 0.46's narrower rail once did,
+ * widening every picture by 8 px. A page example (`@page`) is the showcase's content area on its
+ * own route (`/demo/<topic>/<example>`), in the shell, which is its subject. The topics come from
+ * the showcase's own `topics.ts`, their examples from docs:emit and their addresses from
+ * `docs-routes.ts`, so the list cannot drift from the routes. Hand-made topics (the theme's tokens)
+ * have no examples and are left out.
  *
  * An example whose content opens in an overlay (a popover, a tooltip, a dialog, a toast) says what
  * to do first in its class doc, `@capture click <selector>` or `@capture hover <selector>`, which
@@ -25,21 +31,33 @@
  * the first) and pictures the example with what opened beside it, or what opened alone when it is
  * modal or far from it (`pictureFrame`).
  *
+ * Every example is taken in a browser context of its own, on Playwright's fake clock, held from the
+ * start (`openContext`): the page's timers, frames and CSS animations move only as the tool moves
+ * the clock (`advance`), and what the page loads finishes on the real clock in between. Each starts
+ * alike: its timers' time from 0, the date at `CLOCK_START` in UTC, `Math.random` from a fixed
+ * seed, fresh storage. So an example that changes on a timer (a reply that streams in) is pictured
+ * at the same moment in every run and in both schemes: the settle time after it appears
+ * (`--settle`), or the moment its `@still <seconds>s` names, both counted from the example's
+ * construction; timers that start only after a load (a chunk, a grammar) are not pinned to the
+ * clock. With `@capture` or `@play`, that moment is when it is acted on, and the picture follows
+ * once the action has settled; a `@play wait` waits on the fake clock too. A `<video>` plays on the
+ * browser's own clock, so its frame is the one the browser shows.
+ *
  * Chrome encodes the WebP (a canvas's `toBlob`), so there is no image library to install. The
  * live area's rounded corners are cut out of the picture, transparent, so it sits on GitHub's page
  * in either theme without the showcase's card around it.
  *
  * An animation (`@animated`, for an example whose point is motion: a live chart, the bird's-eye
- * view) is taken in a context of its own, without reduced motion, under Playwright's fake clock:
- * after the example settles, the clock is paused and stepped one frame at a time (`animation`),
- * and the page's CSS animations are stepped with it, so every frame is the same time apart
- * whatever a screenshot costs. Each frame is cut to the still's framing in Chrome, losslessly
- * (PNG), and sharp (libwebp) joins the frames into a lossless animated WebP at its slowest,
- * smallest setting: the kit's flat colors and sharp edges come out smaller lossless than lossy,
- * and with no artifacts. Moving blur is the exception (the message box's glows: 2.7 MB lossless,
- * 400 kB lossy), so an example tagged `@animated lossy` is encoded lossy (`animationEncoding`).
- * The animation is taken at the stills' pixel ratio, so the docs show both at one width. Media
- * that plays on the browser's own clock (a `<video>`) is not stepped.
+ * view) is taken in a context of its own, without reduced motion, on the same fake clock: after the
+ * example settles, the clock is stepped one frame at a time (`animation`), and the page's CSS
+ * animations with it, so every frame is the same time apart whatever a screenshot costs. Each frame
+ * is cut to the still's framing in Chrome, losslessly (PNG), and sharp (libwebp) joins the frames
+ * into a lossless animated WebP at its slowest, smallest setting: the kit's flat colors and sharp
+ * edges come out smaller lossless than lossy, and with no artifacts. Moving blur is the exception
+ * (the message box's glows: 2.7 MB lossless, 400 kB lossy), so an example tagged `@animated lossy`
+ * is encoded lossy (`animationEncoding`). The animation is taken at the stills' pixel ratio, so the
+ * docs show both at one width. Media that plays on the browser's own clock (a `<video>`) is not
+ * stepped.
  *
  * It never fails over sizes: past the budget (per picture, per animation and in all) it warns,
  * since a picture a little over is better than none. Nor does it delete: a picture under
@@ -59,13 +77,19 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const DEFAULTS = {
   dist: 'dist/showcase/browser',
   out: 'docs/images',
-  /** Wide enough that a topic's examples get a desktop card's width, with the panel closed. */
+  /**
+   * Room around an example's fixed width for what it opens; a page example's page at a desktop's
+   * width.
+   */
   viewport: { width: 1280, height: 900 },
   /** Sharp on a high-density screen; GitHub scales the picture down to its column. */
   dpr: 2,
   /** WebP quality, 0 to 1. */
   quality: 0.85,
-  /** How long an example runs before its picture is taken, so live data has arrived. */
+  /**
+   * How long an example runs on the fake clock before its picture is taken, from its
+   * construction, so live data has arrived, unless its `@still` says otherwise.
+   */
   settleMs: 1200,
   /** An animation's length and frames per second; it loops. */
   animation: { ms: 4000, fps: 10 },
@@ -103,15 +127,63 @@ export const SCHEMES = ['light', 'dark'];
 /** How long an action of `@capture` may wait for its target. */
 const ACT_TIMEOUT_MS = 5000;
 
-/** The kit's stored color scheme (ThemeService) and the docs page's side panel (docs-page.ts). */
+/**
+ * The fake clock's time when an example's page opens, the same in every run, so a date or a time
+ * an example shows is too (the contexts are in UTC and US English).
+ */
+const CLOCK_START = Date.UTC(2026, 0, 1, 12);
+/** The seed of every capture page's `Math.random`, so a figure drawn at random is the same. */
+const RANDOM_SEED = 0x5eed;
+/**
+ * How far the fake clock moves at a time while an example's page loads, and while the example
+ * runs. Loading moves it by nothing: `runFor(0)` fires the timers already due, which is all Angular
+ * needs to render, so every example appears at the very moment the clock was set to and a still
+ * shows the same instant in every run (a step of 1 ms let it appear a millisecond or two apart,
+ * enough to tip a figure counted in hundredths).
+ */
+const LOAD_STEP_MS = 0;
+const RUN_STEP_MS = 100;
+/** How long, on the real clock, a page may take to load what it asks for or to show its example. */
+const LOAD_TIMEOUT_MS = 30_000;
+/** Requests that stay open as long as the page does (a video's media, a stream): not waited for. */
+const STREAMS = new Set(['media', 'eventsource', 'websocket']);
+
+/** The kit's stored color scheme (ThemeService). */
 const SCHEME_KEY = 'neat-ui:color-scheme';
-const DOCS_ASIDE_OPEN_KEY = 'neat-ui-showcase:docs-aside-open';
+
+/**
+ * What is pictured: an example's live area on its capture route (trimmed to what the example
+ * draws), or a page example's content area in the shell (whole).
+ */
+const LIVE_AREA = 'app-live-area';
+const PAGE_AREA = 'main.content';
+
+/** The live area's width inside its border on a capture route, in CSS px (`live-area.css`). */
+export const PICTURE_WIDTH = 900;
+
+/**
+ * Why the live area at `path`, `width` by `height` CSS px inside its border, cannot be pictured: it
+ * is not `PICTURE_WIDTH` wide, so its pictures would not be the docs' width, or it has no height,
+ * so there is nothing to picture (what holds it gave it none). Null when it can.
+ */
+export function pictureAreaProblem(path, { width, height }) {
+  if (Math.abs(width - PICTURE_WIDTH) >= 0.01) {
+    return (
+      `${path}: the live area is ${width} CSS px wide inside its border, not ${PICTURE_WIDTH}; ` +
+      "live-area.css states the pictures' width"
+    );
+  }
+  if (height <= 0) return `${path}: the live area has no height inside its border`;
+  return null;
+}
 
 const HELP = `Usage: node tools/docs-capture.mjs [options]
 
 Captures every example of the built showcase in light and dark as WebP under docs/images,
-and animates the examples marked @animated. Build the showcase first (npm run docs:capture
-does both).
+and animates the examples marked @animated. Each example is taken alone on its capture route
+(/capture/<topic>/<example>), 900 CSS px wide inside its border, so a picture of it alone is
+1800 px wide unless trimmed narrower; a page example on its own route in the shell. Build the
+showcase first (npm run docs:capture does both).
 
   --topic <ids>      only these topics, comma-separated (button,bev)
   --gallery          only the examples marked @gallery, the README gallery's pictures
@@ -120,7 +192,8 @@ does both).
   --dist <dir>       the built showcase (${DEFAULTS.dist})
   --channel <name>   Playwright's browser channel (${DEFAULTS.channel}: the installed Google
                      Chrome; chromium after \`npx playwright install chromium\`)
-  --settle <ms>      how long each example runs before its picture (${DEFAULTS.settleMs})
+  --settle <ms>      how long each example runs on the fake clock before its picture,
+                     unless its @still says (${DEFAULTS.settleMs})
   --help             this text`;
 
 /** The options from the command line's arguments; throws with the reason for one it cannot read. */
@@ -152,17 +225,32 @@ export function parseArgs(argv) {
 }
 
 /**
- * The topics to capture, in rail order, each with its address: every topic generated from the
- * kit (`load`), or those `only` names. Throws for a name in `only` that is no such topic.
+ * The ids of the topics to capture, in rail order: every topic generated from the kit (`load`), or
+ * those `only` names. Throws for a name in `only` that is no such topic.
  */
 export function topicsToCapture(groups, placedTopics, only = null) {
-  const all = groups.flatMap(placedTopics).filter(({ topic }) => topic.load);
-  if (!only) return all.map(({ topic, path }) => ({ id: topic.id, path }));
-  const unknown = only.filter((id) => !all.some(({ topic }) => topic.id === id));
+  const all = groups
+    .flatMap(placedTopics)
+    .filter(({ topic }) => topic.load)
+    .map(({ topic }) => topic.id);
+  if (!only) return all;
+  const unknown = only.filter((id) => !all.includes(id));
   if (unknown.length) throw new Error(`no such topic with examples: ${unknown.join(', ')}`);
-  return all
-    .filter(({ topic }) => only.includes(topic.id))
-    .map(({ topic, path }) => ({ id: topic.id, path }));
+  return all.filter((id) => only.includes(id));
+}
+
+/**
+ * A topic's examples as docs:emit reads them, in the topic's order, each with the address it is
+ * pictured at (`path`): its capture route (`capturePath`), or a page example's (`@page`) own route
+ * (`demoPath`). An example with no component (the showcase's shell, code only) has no picture.
+ */
+export function examplesToCapture(topic, examples, { capturePath, demoPath }) {
+  return examples
+    .filter((example) => example.component)
+    .map((example) => ({
+      ...example,
+      path: example.page ? demoPath(topic, example.id) : capturePath(topic, example.id),
+    }));
 }
 
 /**
@@ -244,7 +332,7 @@ export function trimToContent(area, content, { border = 0, padding = 0 } = {}) {
  * popover, a tooltip, a select's list, which touch their trigger); the surfaces alone when they
  * are `modal` (a dialog, over a dimmed page) or open away from it (toasts in the screen's corner);
  * the area alone when nothing opened. So the picture holds the example and what it opened, never
- * the docs page around them.
+ * the page around them.
  */
 export function pictureFrame({ area, surfaces, modal, viewport, reach = 32 }) {
   let shapes = [area];
@@ -266,20 +354,6 @@ export function pictureFrame({ area, surfaces, modal, viewport, reach = 32 }) {
       radius,
     })),
   };
-}
-
-/**
- * Which of the overlay panes already open belong to something else on the page: those whose
- * `surfaces` (each with its `pane`, as `framingInPage` numbers them) all stay clear of the
- * example's `area`. A page keeps what other examples opened (a bubble that is always shown, a
- * popover left open), and framing it with this example would stretch its picture over the page
- * between them. A pane with a surface beside the area is the example's own (a note that is always
- * open); a pane with no surface yet (the toasts' host) and what the example's script opens later
- * are never in this list.
- */
-export function panesOfOthers(area, surfaces, reach = 32) {
-  const own = new Set(surfaces.filter((surface) => near(area, surface, reach)).map((s) => s.pane));
-  return [...new Set(surfaces.map((surface) => surface.pane))].filter((pane) => !own.has(pane));
 }
 
 // --- scripts (`@play`) ---------------------------------------------------------------------------
@@ -476,16 +550,6 @@ async function encodeInPage({ png, crop, shapes, dpr, quality, type = 'image/web
   };
 }
 
-/** In the page: the examples of the open topic, each rendered in its card or a page's link. */
-function examplesInPage() {
-  return [...document.querySelectorAll('app-example-card article')].map((article) => {
-    const id = article.querySelector('h3')?.id.replace(/^example-/, '') ?? '';
-    const live = Boolean(article.querySelector('.live'));
-    const page = article.querySelector('a[href^="/demo/"]')?.getAttribute('href') ?? null;
-    return { id, live, page };
-  });
-}
-
 /**
  * In the page: the box of `selector`'s first match with its corner radius, the surfaces of the
  * open overlay (in the CDK's panes, as every overlay of the kit is: each outermost element with a
@@ -524,19 +588,12 @@ function framingInPage({ selector, trim }) {
     const r = ring(element);
     return { x: x - r, y: y - r, width: width + 2 * r, height: height + 2 * r, radius: radius + r };
   };
-  // Each pane has a number of its own, so what is open before an example acts can be told apart.
   const surfaces = [];
-  const visit = (element, pane) => {
-    if (painted(element)) surfaces.push({ ...surface(element), pane });
-    else for (const child of element.children) visit(child, pane);
+  const visit = (element) => {
+    if (painted(element)) surfaces.push(surface(element));
+    else for (const child of element.children) visit(child);
   };
-  for (const pane of document.querySelectorAll('.cdk-overlay-pane:not([data-capture-other])')) {
-    if (!pane.hasAttribute('data-capture-pane')) {
-      window.captureNextPane = (window.captureNextPane ?? 0) + 1;
-      pane.setAttribute('data-capture-pane', String(window.captureNextPane));
-    }
-    visit(pane, pane.getAttribute('data-capture-pane'));
-  }
+  for (const pane of document.querySelectorAll('.cdk-overlay-pane')) visit(pane);
 
   // What the example draws: its text, its painted boxes and its drawings (a canvas, an SVG, a
   // video), each taken whole, and nothing hidden (a visually hidden live region is 1 px).
@@ -598,25 +655,6 @@ function framingInPage({ selector, trim }) {
   };
 }
 
-/** In the page: marks the panes numbered `ids` as another example's, so the framing leaves them out. */
-function ignorePanesInPage(ids) {
-  for (const id of ids) {
-    document
-      .querySelector(`.cdk-overlay-pane[data-capture-pane="${id}"]`)
-      ?.setAttribute('data-capture-other', '');
-  }
-}
-
-/**
- * Before an example's script or `@capture` acts: leaves out of its framing the overlays that are
- * open already and are not beside it (`panesOfOthers`), so its picture holds its own part and what
- * it opens, not another example's bubble elsewhere on the page.
- */
-async function ignoreOthersOverlays(page, selector, trim) {
-  const { area, surfaces } = await page.evaluate(framingInPage, { selector, trim });
-  await page.evaluate(ignorePanesInPage, panesOfOthers(area, surfaces));
-}
-
 /**
  * Does what the example's `@capture` says inside `scope`: clicks every element the selector
  * matches, in order (each of a toast example's buttons), or hovers the first. Says so when it
@@ -639,9 +677,156 @@ async function act(scope, capture, log) {
   }
 }
 
-async function settle(page, ms) {
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(ms);
+/**
+ * A function that resolves once the page has loaded what it asked for (every request but a
+ * stream's, which stays open) and its fonts, on the real clock, while the fake clock stands still.
+ * It throws, naming them, for requests still open after `LOAD_TIMEOUT_MS`: a request that never
+ * finishes would otherwise hold up every later wait.
+ */
+function loadsSettled(page) {
+  const open = new Set();
+  page.on('request', (request) => {
+    if (!STREAMS.has(request.resourceType())) open.add(request);
+  });
+  const done = (request) => open.delete(request);
+  page.on('requestfinished', done);
+  page.on('requestfailed', done);
+  return async () => {
+    const until = Date.now() + LOAD_TIMEOUT_MS;
+    while (open.size) {
+      if (Date.now() > until) {
+        const urls = [...open].map((request) => request.url()).join(', ');
+        throw new Error(`requests still open after ${LOAD_TIMEOUT_MS / 1000} s: ${urls}`);
+      }
+      await new Promise((wake) => setTimeout(wake, 5));
+    }
+    await page.evaluate(() => document.fonts.ready);
+  };
+}
+
+/** In every document: `Math.random` from a fixed seed (mulberry32), the same numbers every run. */
+function seedRandomInPage(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * A browser context for one example, in one scheme, and its page, on Playwright's fake clock,
+ * which stills and animations share. A context of its own gives every example the same start: its
+ * timers' and frames' time (`performance.now()`) from 0, the date at `CLOCK_START`, `Math.random`
+ * from `RANDOM_SEED`, and storage holding only the scheme. The clock is held from the start: the
+ * page's timers, frames and CSS animations move only as `clock` moves them (`step`, `advance`), so
+ * the example is pictured at the same moment in every run and both schemes. Close the context
+ * after the example.
+ */
+async function openContext(browser, { scheme, reducedMotion, options, log }) {
+  const context = await browser.newContext({
+    viewport: options.viewport,
+    deviceScaleFactor: options.dpr,
+    reducedMotion,
+    colorScheme: scheme,
+    timezoneId: 'UTC',
+    locale: 'en-US',
+  });
+  await context.addInitScript(
+    ([schemeKey, scheme]) => localStorage.setItem(schemeKey, scheme),
+    [SCHEME_KEY, scheme],
+  );
+  await context.addInitScript(seedRandomInPage, RANDOM_SEED);
+  // Playwright's clock fakes performance.now() and requestAnimationFrame's time, not the time a
+  // video frame callback is given, which stays the browser's own. Code that measures one against
+  // the other (the video tile's stall check) would see the two clocks drift apart and call a
+  // playing stream stopped, so the callback is given the fake clock's time too.
+  await context.addInitScript(() => {
+    const request = HTMLVideoElement.prototype.requestVideoFrameCallback;
+    if (!request) return;
+    HTMLVideoElement.prototype.requestVideoFrameCallback = function (callback) {
+      return request.call(this, (_, metadata) => callback(performance.now(), metadata));
+    };
+  });
+  // `pauseAt` alone installs the clock held, before any page: each document starts at
+  // `CLOCK_START` with its ticks at 0. An `install` first would let the clock run on the real
+  // clock until the pause, by however long that took.
+  await context.clock.pauseAt(CLOCK_START);
+  const page = await context.newPage();
+  const pageError = (error) => log(`  page error: ${error.message}`);
+  page.on('pageerror', pageError);
+  const idle = loadsSettled(page);
+
+  /**
+   * Moves the fake clock on by `by` ms (0 fires the timers already due), and the page's CSS
+   * animations with it, which run on the browser's own clock otherwise; first, what the page loads
+   * (a chunk, a grammar, a picture) finishes on the real clock. An error a timer throws is the
+   * page's, said as the page-error listener says it.
+   */
+  const step = async (by) => {
+    await idle();
+    try {
+      await page.clock.runFor(by);
+    } catch (error) {
+      pageError(error);
+    }
+    await page.evaluate(stepAnimationsInPage, by);
+  };
+  /** Moves the fake clock on by `ms`, `by` at a time (`step`). */
+  const advance = async (ms, by = RUN_STEP_MS) => {
+    for (let left = ms; left > 0; left -= by) await step(Math.min(by, left));
+  };
+  return { context, page, clock: { step, advance } };
+}
+
+/** Runs `use` on a page of a context of its own (`openContext`), and closes the context after. */
+async function inContext(browser, settings, use) {
+  const { context, page, clock } = await openContext(browser, settings);
+  try {
+    return await use(page, clock);
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * Opens an example at its address (`examplesToCapture`) and resolves with what to picture once the
+ * example has rendered: its live area, trimmed to what the example draws, or a page example's
+ * content area, whole. The page loads on the real clock while the fake clock fires only the timers
+ * already due (`LOAD_STEP_MS`), since Angular renders on a timer, so the example appears at the
+ * same fake moment in every run. Throws when a live area is not the pictures' width or has no
+ * height (`pictureAreaProblem`), which no picture of it would show.
+ */
+async function openExample(page, clock, url, example) {
+  const selector = example.page ? PAGE_AREA : LIVE_AREA;
+  const area = page.locator(selector).first();
+  // Rendered, not just there: a live area's bindings applied (its `data-width`, which its fixed
+  // width keys on) and the example inside it, or a page example's own component in the shell's
+  // content area. Under the held clock, Angular's first render and the one that binds the host can
+  // be a timer apart.
+  const rendered = page.locator(
+    example.page ? `${PAGE_AREA} > router-outlet + *` : `${LIVE_AREA}[data-width='picture'] > *`,
+  );
+  await page.goto(`${url}${example.path}`);
+  const until = Date.now() + LOAD_TIMEOUT_MS;
+  while (!(await rendered.count())) {
+    if (Date.now() > until) throw new Error(`${example.path}: the example did not appear`);
+    await clock.step(LOAD_STEP_MS);
+  }
+  if (!example.page) {
+    const inside = await area.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      const across = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+      const down = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+      return { width: box.width - across, height: box.height - down };
+    });
+    const problem = pictureAreaProblem(example.path, inside);
+    if (problem) throw new Error(problem);
+  }
+  return { selector, trim: !example.page };
 }
 
 /**
@@ -685,18 +870,21 @@ async function targetPoint(scope, step, log) {
   return { x: box.x + (box.width * x) / 100, y: box.y + (box.height * y) / 100 };
 }
 
-/** Runs a script at once for a still: each step acts, a wait waits. Leaves the end state. */
-async function playThrough(page, scope, steps, log) {
+/**
+ * Runs a script for a still, on the fake clock: each step acts and holds, a wait waits. Leaves the
+ * end state.
+ */
+async function playThrough(page, clock, scope, steps, log) {
   for (const step of steps) {
     if (step.action === 'wait') {
-      await page.waitForTimeout(step.ms);
+      await clock.advance(step.ms);
       continue;
     }
     const point = await targetPoint(scope, step, log);
     if (!point) continue;
     await page.mouse.move(point.x, point.y, { steps: 4 });
     if (step.action === 'click') await page.mouse.click(point.x, point.y);
-    await page.waitForTimeout(PLAY_TIMING.holdMs);
+    await clock.advance(PLAY_TIMING.holdMs);
   }
 }
 
@@ -710,22 +898,8 @@ function stepAnimationsInPage(ms) {
 
 /** Captures one scheme of every topic; resolves with the pictures written. */
 async function captureScheme(browser, run) {
-  const { scheme, url, topics, examplesOf, options, encoder, log } = run;
-  const context = await browser.newContext({
-    viewport: options.viewport,
-    deviceScaleFactor: options.dpr,
-    reducedMotion: 'reduce',
-    colorScheme: scheme,
-  });
-  await context.addInitScript(
-    ([schemeKey, scheme, asideKey]) => {
-      localStorage.setItem(schemeKey, scheme);
-      localStorage.setItem(asideKey, 'false');
-    },
-    [SCHEME_KEY, scheme, DOCS_ASIDE_OPEN_KEY],
-  );
-  const page = await context.newPage();
-  page.on('pageerror', (error) => log(`  page error: ${error.message}`));
+  const { scheme, url, topics, options, encoder, log } = run;
+  const settings = { scheme, reducedMotion: 'reduce', options, log };
   const pictures = [];
   const write = async (topic, example, png, crop, shapes) => {
     const webp = await encoder.evaluate(encodeInPage, {
@@ -745,11 +919,14 @@ async function captureScheme(browser, run) {
 
   // An example's picture: its area, or with `@capture` what it opens, framed by `pictureFrame`.
   // A live area is trimmed to what its example draws; a page example's content area is the page.
-  const take = async (topic, example, selector, trim) => {
+  // The example runs on its own for its `@still` (the settle time without one), then is acted on
+  // and settles again, or is pictured.
+  const take = async (topic, example, page, clock) => {
+    const { selector, trim } = await openExample(page, clock, url, example);
     const area = page.locator(selector).first();
-    const read = examplesOf.get(`${topic.id}/${example.id}`);
-    const capture = read?.capture;
-    const scripted = Boolean(read?.play || read?.hide);
+    const { capture } = example;
+    const scripted = Boolean(example.play || example.hide);
+    const still = example.still === undefined ? options.settleMs : Math.round(example.still * 1000);
     const framing = async () => {
       const framed = await page.evaluate(framingInPage, { selector, trim });
       return { ...framed, area: trimToContent(framed.area, framed.content, framed.inset) };
@@ -757,119 +934,74 @@ async function captureScheme(browser, run) {
     if (scripted) {
       // The state its script leaves, framed with what it opened, as for `@capture`.
       await area.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-      await settle(page, options.settleMs);
-      if (read.hide) await page.evaluate(hideInPage, { selector, hide: read.hide });
-      await ignoreOthersOverlays(page, selector, trim);
-      await playThrough(page, area, read.play ?? [], log);
-      await settle(page, options.settleMs);
+      await clock.advance(still);
+      if (example.hide) await page.evaluate(hideInPage, { selector, hide: example.hide });
+      if (example.play) {
+        await playThrough(page, clock, area, example.play, log);
+        await clock.advance(options.settleMs);
+      }
       const { clip, shapes } = pictureFrame({ ...(await framing()), viewport: options.viewport });
       await write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
-      return true;
+      return;
     }
     if (!capture) {
       // The area alone, whole even when it is taller than the viewport, then cut to its part.
       await area.scrollIntoViewIfNeeded();
-      await settle(page, options.settleMs);
+      await clock.advance(still);
       const { crop, shape } = await areaFrame(page, area, selector, trim);
       await write(topic.id, example.id, await area.screenshot(), crop, [shape]);
-      return false;
+      return;
     }
     // In the middle of the viewport, so what it opens has room on every side.
     await area.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-    await settle(page, options.settleMs);
-    await ignoreOthersOverlays(page, selector, trim);
+    await clock.advance(still);
     await act(area, capture, log);
-    await settle(page, options.settleMs);
+    await clock.advance(options.settleMs);
     const { clip, shapes } = pictureFrame({ ...(await framing()), viewport: options.viewport });
     await write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
-    return true;
-  };
-  const openTopic = async (topic) => {
-    await page.goto(`${url}${topic.path}`);
-    await page.locator('app-example-card article').first().waitFor();
   };
 
   for (const topic of topics) {
-    await openTopic(topic);
-    const examples = (await page.evaluate(examplesInPage)).filter((example) => {
-      const read = examplesOf.get(`${topic.id}/${example.id}`);
-      return !read?.unpictured && (!options.gallery || read?.gallery);
-    });
-    for (const example of examples.filter((e) => e.live)) {
-      const selector = `app-example-card article:has(h3#example-${example.id}) .live`;
-      // What an example opened stays open, so the next one starts on a fresh page.
-      if (await take(topic, example, selector, true)) await openTopic(topic);
+    for (const example of topic.examples) {
+      await inContext(browser, settings, (page, clock) => take(topic, example, page, clock));
     }
-    for (const example of examples.filter((e) => e.page)) {
-      await page.goto(`${url}${example.page}`);
-      await take(topic, example, 'main.content', false);
-    }
-    log(`  ${scheme} ${topic.id}: ${examples.filter((e) => e.live || e.page).length}`);
+    log(`  ${scheme} ${topic.id}: ${topic.examples.length}`);
   }
-  await context.close();
   return pictures;
 }
 
 /**
  * Animates one scheme of every `@animated` example of `topics`; resolves with the animations
- * written. The examples run as they would for a reader, without reduced motion, under the fake
- * clock: real time until each has settled, then paused and stepped a frame at a time.
+ * written. The examples run as they would for a reader, without reduced motion, on the fake clock
+ * (`openContext`): each settles, then is stepped a frame at a time.
  */
 async function animateScheme(browser, run) {
-  const { scheme, url, topics, examplesOf, options, encoder, log } = run;
+  const { scheme, url, topics, options, encoder, log } = run;
   const { default: sharp } = await import('sharp');
-  const context = await browser.newContext({
-    viewport: options.viewport,
-    deviceScaleFactor: options.dpr,
-    reducedMotion: 'no-preference',
-    colorScheme: scheme,
-  });
-  await context.addInitScript(
-    ([schemeKey, scheme, asideKey]) => {
-      localStorage.setItem(schemeKey, scheme);
-      localStorage.setItem(asideKey, 'false');
-    },
-    [SCHEME_KEY, scheme, DOCS_ASIDE_OPEN_KEY],
-  );
-  // Playwright's clock fakes performance.now() and requestAnimationFrame's time, not the time a
-  // video frame callback is given, which stays the browser's own. Code that measures one against
-  // the other (the video tile's stall check) would see the two clocks drift apart and call a
-  // playing stream stopped, so the callback is given the fake clock's time too.
-  await context.addInitScript(() => {
-    const request = HTMLVideoElement.prototype.requestVideoFrameCallback;
-    if (!request) return;
-    HTMLVideoElement.prototype.requestVideoFrameCallback = function (callback) {
-      return request.call(this, (_, metadata) => callback(performance.now(), metadata));
-    };
-  });
-  await context.clock.install();
-  const page = await context.newPage();
-  page.on('pageerror', (error) => log(`  page error: ${error.message}`));
+  const settings = { scheme, reducedMotion: 'no-preference', options, log };
   const animations = [];
 
   // Frames as PNG with the box of what each draws: of the area, cut to its part, or for a script
   // of a clip around the part, drawn only in the part and the overlays open at that frame, with
   // the cursor on top unless the script drives hidden controls.
-  const animate = async (topic, example, selector, trim) => {
-    const read = examplesOf.get(`${topic.id}/${example.id}`);
-    const scripted = Boolean(read.play || read.hide);
-    const fps = read.animation?.fps ?? options.animation.fps;
+  const animate = async (topic, example, page, clock) => {
+    const scripted = Boolean(example.play || example.hide);
+    const fps = example.animation?.fps ?? options.animation.fps;
     const step = Math.round(1000 / fps);
-    const timeline = playTimeline(read.play ?? []);
-    const seconds = read.animation?.seconds;
+    const timeline = playTimeline(example.play ?? []);
+    const seconds = example.animation?.seconds;
     const ms = Math.max(
       seconds ? seconds * 1000 : scripted ? 0 : options.animation.ms,
       scripted ? timeline.total : 0,
     );
     const count = Math.max(1, Math.round(ms / step));
 
+    const { selector, trim } = await openExample(page, clock, url, example);
     const area = page.locator(selector).first();
     if (scripted) await area.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     else await area.scrollIntoViewIfNeeded();
-    await settle(page, options.settleMs);
-    if (read.hide) await page.evaluate(hideInPage, { selector, hide: read.hide });
-    if (scripted) await ignoreOthersOverlays(page, selector, trim);
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + step);
+    await clock.advance(options.settleMs);
+    if (example.hide) await page.evaluate(hideInPage, { selector, hide: example.hide });
     const { crop, shape } = await areaFrame(page, area, selector, trim);
     // A script's frames are the whole viewport, each drawn only in the example's part and the
     // overlays open at that moment, both measured again every frame (a section that opens grows
@@ -893,7 +1025,7 @@ async function animateScheme(browser, run) {
           from ??= points[index] && { x: points[index].x + 40, y: points[index].y + 56 };
         }
         const at = from ? cursorAt(timeline, points, from, t) : null;
-        if (at && !read.hide) await page.mouse.move(at.x, at.y);
+        if (at && !example.hide) await page.mouse.move(at.x, at.y);
         for (const [index, entry] of timeline.steps.entries()) {
           if (entry.action === 'wait' || done.has(index) || t < entry.arrive) continue;
           done.add(index);
@@ -905,7 +1037,7 @@ async function animateScheme(browser, run) {
         const framed = await page.evaluate(framingInPage, { selector, trim });
         shapes = [trimToContent(framed.area, framed.content, framed.inset), ...framed.surfaces];
         cut = null;
-        cursor = at && !read.hide ? at : null;
+        cursor = at && !example.hide ? at : null;
         shot = await page.screenshot({ clip });
       } else {
         shot = await area.screenshot();
@@ -919,10 +1051,8 @@ async function animateScheme(browser, run) {
         cursor,
       });
       frames.push({ png: Buffer.from(frame.png, 'base64'), box: frame.box });
-      await page.clock.runFor(step);
-      await page.evaluate(stepAnimationsInPage, step);
+      await clock.advance(step, step);
     }
-    await page.clock.resume();
     // Every frame cut to the box around what any of them draws.
     const boxes = frames.map((frame) => frame.box).filter(Boolean);
     const whole = boxes.length ? union(boxes) : null;
@@ -937,49 +1067,27 @@ async function animateScheme(browser, run) {
       ),
     );
     const bytes = await sharp(pngs, { join: { animated: true } })
-      .webp(animationEncoding(read.animation, step, pngs.length))
+      .webp(animationEncoding(example.animation, step, pngs.length))
       .toBuffer();
     const path = picturePath(topic.id, example.id, scheme, true);
     await mkdir(join(options.out, topic.id), { recursive: true });
     await writeFile(join(options.out, path), bytes);
     animations.push({ path, bytes: bytes.length, animated: true });
-    return scripted;
   };
 
   for (const topic of topics) {
-    const wanted = (example) => {
-      const read = examplesOf.get(`${topic.id}/${example.id}`);
-      return read?.animated && (!options.gallery || read.gallery);
-    };
-    await page.goto(`${url}${topic.path}`);
-    await page.locator('app-example-card article').first().waitFor();
-    const examples = (await page.evaluate(examplesInPage)).filter(wanted);
-    for (const example of examples.filter((e) => e.live)) {
-      const selector = `app-example-card article:has(h3#example-${example.id}) .live`;
-      // A script leaves its example changed, so the next one starts on a fresh page.
-      if (await animate(topic, example, selector, true)) {
-        await page.goto(`${url}${topic.path}`);
-        await page.locator('app-example-card article').first().waitFor();
-      }
+    for (const example of topic.examples) {
+      await inContext(browser, settings, (page, clock) => animate(topic, example, page, clock));
     }
-    for (const example of examples.filter((e) => e.page)) {
-      await page.goto(`${url}${example.page}`);
-      await animate(topic, example, 'main.content', false);
-    }
-    if (examples.length) log(`  ${scheme} ${topic.id}: ${examples.length} animated`);
+    log(`  ${scheme} ${topic.id}: ${topic.examples.length} animated`);
   }
-  await context.close();
   return animations;
 }
 
-/** Each example as docs:emit reads it (its `capture` and `gallery`), by `<topic>/<example>`. */
+/** Each topic's examples as docs:emit reads them (their tags: `capture`, `gallery`), by topic. */
 async function readExamples() {
   const { extractExamples } = await import('./docs-emit.mjs');
-  const examplesOf = new Map();
-  for (const { topic, examples } of extractExamples(ROOT).topics) {
-    for (const example of examples) examplesOf.set(`${topic}/${example.id}`, example);
-  }
-  return examplesOf;
+  return new Map(extractExamples(ROOT).topics.map(({ topic, examples }) => [topic, examples]));
 }
 
 /**
@@ -993,18 +1101,24 @@ export function browserArgs(voice) {
 
 /** The whole run: serve, capture both schemes, then report the budget and stale pictures. */
 export async function capture(options, log = console.log) {
-  const [{ GROUPS }, { placedTopics }, { chromium }] = await Promise.all([
+  const [{ GROUPS }, { capturePath, demoPath, placedTopics }, { chromium }] = await Promise.all([
     import(pathToFileURL(join(ROOT, 'projects/showcase/src/app/docs/topics.ts')).href),
     import(pathToFileURL(join(ROOT, 'projects/showcase/src/app/docs/docs-routes.ts')).href),
     import('playwright'),
   ]);
   const examplesOf = await readExamples();
-  const topicsWith = (has) =>
-    new Set([...examplesOf].filter(([, e]) => has(e)).map(([key]) => key.split('/')[0]));
-  const picked = topicsWith((e) => e.gallery);
-  const moving = topicsWith((e) => e.animated && (!options.gallery || e.gallery));
-  const topics = topicsToCapture(GROUPS, placedTopics, options.topics).filter(
-    ({ id }) => !options.gallery || picked.has(id),
+  const pictured = (example) => !example.unpictured && (!options.gallery || example.gallery);
+  // Each topic with the examples it pictures, and the same for the animations.
+  const withExamples = (topics, has) =>
+    topics
+      .map((topic) => ({ ...topic, examples: topic.examples.filter(has) }))
+      .filter(({ examples }) => examples.length);
+  const topics = withExamples(
+    topicsToCapture(GROUPS, placedTopics, options.topics).map((id) => ({
+      id,
+      examples: examplesToCapture(id, examplesOf.get(id) ?? [], { capturePath, demoPath }),
+    })),
+    pictured,
   );
   const dist = resolve(ROOT, options.dist);
   if (!(await stat(join(dist, 'index.html')).catch(() => null))) {
@@ -1021,11 +1135,11 @@ export async function capture(options, log = console.log) {
     log(`Capturing ${topics.length} topics from ${server.url}`);
     const pictures = [];
     for (const scheme of SCHEMES) {
-      const run = { scheme, url: server.url, topics, examplesOf, encoder, log };
+      const run = { scheme, url: server.url, topics, encoder, log };
       run.options = { ...options, out };
       if (options.only !== 'animations') pictures.push(...(await captureScheme(browser, run)));
       if (options.only !== 'stills') {
-        run.topics = topics.filter(({ id }) => moving.has(id));
+        run.topics = withExamples(topics, (example) => example.animated);
         pictures.push(...(await animateScheme(browser, run)));
       }
     }

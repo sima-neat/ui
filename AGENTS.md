@@ -533,8 +533,8 @@ CONTRIBUTING.md's release steps say.
   `@play click <selector>` (either with `at <x>%,<y>%` of the target's box before the selector)
   and `@play wait <ms>`, one step a tag, in order. Its still shows the state the script leaves
   (an open section, a crosshair, the last tooltip), framed with what it opened as for `@capture`
-  (overlays already open before the script acts and clear of the example, another example's
-  bubble, are left out; the two do not go together, a doc problem), and with `@animated` the
+  (each example is taken on a page of its own, so only its own overlays are framed; the two do
+  not go together, a doc problem), and with `@animated` the
   animation shows the script run: a drawn cursor glides to each target, then hovers or clicks it.
   `@hide <selector>`
   names the example's controls that only drive it for the reader (the slider under a progress
@@ -545,6 +545,14 @@ CONTRIBUTING.md's release steps say.
   messaging pipeline, whose dots jump at 10 frames a second); a script runs as long as its steps
   take. `@animated lossy` encodes it lossy (below), for motion that lossless encoding makes
   several times too large.
+  `@still <seconds>s` is the moment a still is taken, for an example that changes on a timer (a
+  reply that streams in, then pauses): how long it runs on the pictures' fake clock (below),
+  counted from the example's construction, more than 0 and at most 20 s, and 1.2 s (the settle
+  time) without it (`@still 4.3s`, the streaming reply whole in its pause). Timers that start only
+  after a load (a chunk, a grammar) are not pinned to the clock. With `@capture` or `@play` it is
+  how long the example runs before it is acted on; the still follows once the action has settled.
+  Pick a moment well inside the state meant, read from the example's timers, not on its edge. It
+  takes no `@unpictured` (a doc problem), and the animation keeps its own settle time.
 - `npm run docs:emit -- --check` (which `npm run test:tools` runs, so CI does) fails on a stale,
   missing or extra module and on doc problems: a part or an own input, model or output without a
   doc, an example without a caption or with a tag that is not one of its options, a caption naming
@@ -555,35 +563,48 @@ CONTRIBUTING.md's release steps say.
   render in jsdom with its examples and API panel.
 - **The examples' pictures** for the Markdown docs come from `npm run docs:capture`
   (`tools/docs-capture.mjs`): it builds the showcase, serves it and, in Chrome through Playwright,
-  takes each example's live area (a page example's content area on its route) in light and dark as
-  WebP, `docs/images/<topic>/<example>.<scheme>.webp`. Fixed viewport and pixel ratio, reduced
-  motion, the docs page's side panel closed, the corners transparent; Chrome's canvas encodes, so
-  there is no image library for the stills. An `@animated` example is also taken as an animation,
+  takes each example's live area in light and dark as WebP,
+  `docs/images/<topic>/<example>.<scheme>.webp`. It takes an example on its capture route,
+  `/capture/<topic>/<example>` (`captureRoutes` in `docs/docs-routes.ts`): the example alone in
+  its live area (`docs/live-area.ts`, the same component its card shows it in), 900 CSS px wide
+  inside its border, 1800 px at the pixel ratio of 2, which `live-area.css` states once and the
+  tool checks before each picture. Why: taken on the docs page, a picture's width was what the
+  rail, the page and the card left, and 0.46's narrower rail widened every picture by 8 px; on the
+  capture route the docs page's layout no longer moves a picture. The capture routes are an app of
+  their own with no shell (`capture/capture-root.ts` and `capture.config.ts`), which `main.ts`
+  bootstraps for a `/capture/` address, since only the tool opens one, by a full load. A page
+  example (`@page`) is its content area on its `/demo/` route, in the shell, which is its subject.
+  Every example is taken in a browser context of its own, on Playwright's fake clock, held from
+  the start: the page's timers, frames and CSS animations move only as the tool moves them, what
+  the page loads finishes on the real clock in between, and every example starts alike (its
+  timers' time from 0, the date fixed in UTC, `Math.random` seeded, fresh storage). So an example
+  that changes on a timer is pictured at the same moment in every run and both schemes, its settle
+  time or its `@still` after its construction; a `<video>` alone plays on the browser's clock.
+  Fixed viewport and pixel ratio, reduced motion, the corners transparent; Chrome's canvas encodes,
+  so there is no image library for the stills. An `@animated` example is also taken as an animation,
   `<example>.<scheme>.animated.webp`: 4 s at 10 frames a second, at the stills' pixel ratio and
-  framing, in a context without reduced motion under Playwright's fake clock (paused once the
-  example has settled and stepped a frame at a time, the page's CSS animations with it), each
-  frame cut losslessly in Chrome and the frames joined by sharp (libwebp), lossless at its
-  slowest, smallest setting. Why lossless: the kit's flat colors and sharp edges come out smaller
-  lossless than lossy at that setting (the bird's-eye view: about 260 kB against 1 MB from
-  Chrome's lossy encoder), with no artifacts; Chrome's own lossless encoder is a fast one, larger
-  than its lossy. The exception is moving blur, which lossless encoding stores almost frame by
-  frame: the message box's glows came to 2.7 MB lossless and 400 kB lossy at quality 85, which
-  looks the same at the docs' size, so such an example takes `@animated lossy` (quality 85, its
-  transparent corners kept whole). A `<video>` plays on the browser's clock, not the fake one, so a video's
-  frames come as the page shows them; a video frame callback is given the fake clock's time, as
-  Playwright gives `requestAnimationFrame`, since the tile measures a stall between the two (it
-  blurred for a frame every 1.8 s before). A scripted animation (`@play`, `@hide`) is framed anew
-  each frame over the whole viewport, the example's part and its open overlays, and cut to their
-  union, so a section that opens or a tooltip past the example stays in the picture; the cursor
-  is drawn onto the frame, above every overlay. The trim measures an SVG's shapes as well as its
-  box, since a drawing may run past it (the diagram's loops). It warns past its size budget (150 kB
-  a picture, 400 kB an animation, 40 MB in all) and never fails for it, and it lists the pictures no
-  example makes any
-  more rather than deleting them. `-- --gallery` takes only the `@gallery` examples, and
-  `-- --only stills` or `-- --only animations` only the one kind. Pictures are committed (the docs
-  pages and the README's gallery show them) and retaken at a release, not on every change: a
-  picture is a few dozen kB, an animation a few hundred, that git keeps forever. It is not run in
-  CI.
+  framing, in a context without reduced motion on the same fake clock (stepped a frame at a time
+  once the example has settled, the page's CSS animations with it), each frame cut losslessly in
+  Chrome and the frames joined by sharp (libwebp), lossless at its slowest, smallest setting. Why
+  lossless: the kit's flat colors and sharp edges come out smaller lossless than lossy at that
+  setting (the bird's-eye view: about 260 kB against 1 MB from Chrome's lossy encoder), with no
+  artifacts; Chrome's own lossless encoder is a fast one, larger than its lossy. The exception is
+  moving blur, which lossless encoding stores almost frame by frame: the message box's glows came to
+  2.7 MB lossless and 400 kB lossy at quality 85, which looks the same at the docs' size, so such an
+  example takes `@animated lossy` (quality 85, its transparent corners kept whole). A `<video>`
+  plays on the browser's clock, not the fake one, so a video's frames come as the page shows them; a
+  video frame callback is given the fake clock's time, as Playwright gives `requestAnimationFrame`,
+  since the tile measures a stall between the two (it blurred for a frame every 1.8 s before). A
+  scripted animation (`@play`, `@hide`) is framed anew each frame over the whole viewport, the
+  example's part and its open overlays, and cut to their union, so a section that opens or a tooltip
+  past the example stays in the picture; the cursor is drawn onto the frame, above every overlay.
+  The trim measures an SVG's shapes as well as its box, since a drawing may run past it (the
+  diagram's loops). It warns past its size budget (150 kB a picture, 400 kB an animation, 40 MB in
+  all) and never fails for it, and it lists the pictures no example makes any more rather than
+  deleting them. `-- --gallery` takes only the `@gallery` examples, and `-- --only stills` or
+  `-- --only animations` only the one kind. Pictures are committed (the docs pages and the README's
+  gallery show them) and retaken at a release, not on every change: a picture is a few dozen kB, an
+  animation a few hundred, that git keeps forever. It is not run in CI.
 - **The Markdown docs** are written by `npm run docs:pages` (`tools/docs-pages.mjs`):
   `docs/README.md`, the index, and `docs/<group>/<topic>.md` for each topic generated from the kit
   (a hand-made one, the theme's tokens, has none). A page is the writing guide's page shape: the

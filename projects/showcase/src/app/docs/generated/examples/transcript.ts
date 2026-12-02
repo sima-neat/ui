@@ -14,6 +14,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "component": Conversation,
     "gallery": true,
     "animated": true,
+    "still": 1.42,
     "caption": [
       {
         "kind": "paragraph",
@@ -220,6 +221,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "id": "motion",
     "title": "Motion",
     "component": Motion,
+    "still": 5.8,
     "caption": [
       {
         "kind": "paragraph",
@@ -427,6 +429,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Read aloud",
     "component": ReadAloud,
     "animated": true,
+    "still": 2.5,
     "caption": [
       {
         "kind": "paragraph",

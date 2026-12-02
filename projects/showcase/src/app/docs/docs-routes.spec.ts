@@ -4,7 +4,14 @@ import { provideRouter, type Route, Router, withComponentInputBinding } from '@a
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NeatViewport } from '@sima-palette/ui';
 import { DocsPage } from './docs-page';
-import { docsRoutes, groupNavItems, partTopicPath, placedTopics } from './docs-routes';
+import { CapturePage } from './capture-page';
+import {
+  captureRoutes,
+  docsRoutes,
+  groupNavItems,
+  partTopicPath,
+  placedTopics,
+} from './docs-routes';
 import type { DocsEntry, DocsExample } from './model';
 import type { TopicGroup } from './topics';
 
@@ -37,8 +44,17 @@ const EXAMPLE: DocsExample = {
   shows: ['@sima-palette/ui#NeatThing'],
   files: [{ name: 'whole-page.example.ts', code: [['text', 'export class WholePage {}\n']] }],
 };
-/** An example of the same topic that sits in its card, and one that is code only. */
+/**
+ * Examples of the same topic that sit in their cards, one of them filling its live area to its
+ * edges, and one that is code only.
+ */
 const IN_CARD: DocsExample = { ...EXAMPLE, id: 'in-card', title: 'In card', page: undefined };
+const UNPADDED: DocsExample = {
+  ...IN_CARD,
+  id: 'edge-to-edge',
+  title: 'Edge to edge',
+  unpadded: true,
+};
 const CODE_ONLY: DocsExample = { ...EXAMPLE, id: 'app', component: undefined, page: undefined };
 /** The entry of a listed group's part. */
 const BOLTS: DocsEntry = {
@@ -72,7 +88,7 @@ const THINGS = {
       label: 'Pages',
       parts: [],
       leads: [],
-      load: async () => ({ entries: [], examples: [EXAMPLE, IN_CARD, CODE_ONLY] }),
+      load: async () => ({ entries: [], examples: [EXAMPLE, IN_CARD, UNPADDED, CODE_ONLY] }),
     },
   ],
 } satisfies TopicGroup;
@@ -150,7 +166,10 @@ describe('the docs routes', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(docsRoutes(GROUPS), withComponentInputBinding()),
+        provideRouter(
+          [...captureRoutes(GROUPS), ...docsRoutes(GROUPS)],
+          withComponentInputBinding(),
+        ),
         { provide: NeatViewport, useValue: { narrow: signal(false) } },
       ],
     });
@@ -351,5 +370,54 @@ describe('the docs routes', () => {
       'demo/nut',
       'demo/beam',
     ]);
+  });
+
+  it('shows an example alone on its capture route: its live area at the pictures’ width', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/capture/pages/in-card', CapturePage);
+    await harness.fixture.whenStable();
+    const host = harness.routeNativeElement as HTMLElement;
+    const area = host.querySelector('app-live-area') as HTMLElement;
+
+    expect(page.example()).toBe(IN_CARD);
+    expect(area.getAttribute('data-width')).toBe('picture');
+    expect(area.getAttribute('data-unpadded')).toBe('false');
+    expect(area.querySelector('.whole')?.textContent).toBe('A page of its own');
+    // The example alone, with nothing of a docs page around it.
+    expect(Array.from(host.children, (child) => child.localName)).toEqual(['app-live-area']);
+    expect(host.querySelector('app-example-card, app-docs-page, h3')).toBeNull();
+  });
+
+  it('gives an unpadded example a capture route without the inset', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/capture/pages/edge-to-edge', CapturePage);
+    await harness.fixture.whenStable();
+    const area = harness.routeNativeElement?.querySelector('app-live-area');
+
+    expect(area?.getAttribute('data-unpadded')).toBe('true');
+    expect(area?.getAttribute('data-width')).toBe('picture');
+    expect(area?.querySelector('.whole')).not.toBeNull();
+  });
+
+  it('routes a capture of each example its card renders, not of a page or code-only one', async () => {
+    const children = async (path: string) => {
+      const capture = captureRoutes(GROUPS).find((route) => route.path === path);
+      const routes = await (capture?.loadChildren as () => Promise<Route[]>)();
+      return routes.map((route) => [route.path, route.title]);
+    };
+
+    expect(captureRoutes(GROUPS).map((route) => route.path)).toEqual([
+      'capture/thing',
+      'capture/pages',
+      'capture/one',
+      'capture/bolt',
+      'capture/nut',
+      'capture/beam',
+    ]);
+    expect(await children('capture/pages')).toEqual([
+      ['in-card', 'In card'],
+      ['edge-to-edge', 'Edge to edge'],
+    ]);
+    expect(await children('capture/thing')).toEqual([]);
   });
 });

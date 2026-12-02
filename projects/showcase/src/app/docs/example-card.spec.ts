@@ -33,23 +33,34 @@ describe('ExampleCard', () => {
     expect(card.querySelector('h3')?.textContent?.trim()).toBe('Tones');
     expect(card.getAttribute('aria-labelledby')).toBe(card.querySelector('h3')?.id);
     expect(card.textContent).toContain('The six tones, in words.');
-    expect(card.querySelector('.live .live-tones')?.textContent).toBe('Six tones');
-    expect(card.querySelector('.live')?.getAttribute('data-unpadded')).toBe('false');
+    expect(card.querySelector('app-live-area .live-tones')?.textContent).toBe('Six tones');
+    expect(card.querySelector('app-live-area')?.getAttribute('data-unpadded')).toBe('false');
+    expect(card.querySelector('app-live-area')?.getAttribute('data-width')).toBe('fill');
     expect(card.querySelector('app-snippet')).not.toBeNull();
+  });
+
+  it('hands over the rendered example, for the top bar’s Fit', async () => {
+    TestBed.configureTestingModule({ providers: provideFakeDocs(new FakeDocs()) });
+    const fixture = TestBed.createComponent(ExampleCard);
+    fixture.componentRef.setInput('example', EXAMPLE);
+    fixture.componentRef.setInput('topic', 'badge');
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.instance()).toBeInstanceOf(Tones);
   });
 
   it('gives an unpadded example a live area without the inset', async () => {
     const host = await render(new FakeDocs(), { ...EXAMPLE, unpadded: true });
 
-    expect(host.querySelector('.live')?.getAttribute('data-unpadded')).toBe('true');
-    expect(host.querySelector('.live .live-tones')).not.toBeNull();
+    expect(host.querySelector('app-live-area')?.getAttribute('data-unpadded')).toBe('true');
+    expect(host.querySelector('app-live-area .live-tones')).not.toBeNull();
   });
 
   it('links a page example to its route instead of rendering it, with its code', async () => {
     const host = await render(new FakeDocs(), { ...EXAMPLE, page: true });
 
     expect(host.querySelector('a[neatButton]')?.getAttribute('href')).toBe('/demo/badge/tones');
-    expect(host.querySelector('.live')).toBeNull();
+    expect(host.querySelector('app-live-area')).toBeNull();
     expect(host.querySelector('.live-tones')).toBeNull();
     expect(host.querySelector('app-snippet')).not.toBeNull();
   });
@@ -62,7 +73,7 @@ describe('ExampleCard', () => {
     await fixture.whenStable();
     const card = (fixture.nativeElement as HTMLElement).querySelector('article') as HTMLElement;
 
-    expect(card.querySelector('.live')).toBeNull();
+    expect(card.querySelector('app-live-area')).toBeNull();
     expect(card.textContent).toContain('Not rendered here');
     expect(card.querySelector('app-snippet')).not.toBeNull();
     expect(fixture.componentInstance.instance()).toBeNull();

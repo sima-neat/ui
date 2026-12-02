@@ -32,6 +32,16 @@ export function placedTopics(group: TopicGroup): PlacedTopic[] {
 /** Where a page example is routed: `/demo/<topic>/<example>`, a page of its own. */
 export const demoPath = (topic: string, example: string): string => `/demo/${topic}/${example}`;
 
+/** The first segment of every capture route's address. */
+export const CAPTURE = 'capture';
+
+/**
+ * Where an example is shown alone for the docs' pictures: `/capture/<topic>/<example>`, its
+ * capture route (`captureRoutes`).
+ */
+export const capturePath = (topic: string, example: string): string =>
+  `/${CAPTURE}/${topic}/${example}`;
+
 /**
  * The shell's rail items, one per group, with the group's sub-pages as the item's children: its
  * topics, or its categories, whose topics are then the page nav of each category's pages.
@@ -137,6 +147,45 @@ function topicRoute({ topic, path }: PlacedTopic, pageNav: DocsPageNav | null): 
     data: { pageNav },
     loadComponent: () => import('./docs-page').then((m) => m.DocsPage),
     resolve: { topic: () => resolveTopic(topic) },
+  };
+}
+
+/**
+ * The capture routes: every example that its card renders (not a page example, not one that is
+ * code only), alone in its live area at the pictures' fixed width, at
+ * `/capture/<topic>/<example>` (`capturePath`), where `npm run docs:capture` takes its pictures.
+ * They belong outside the shell, so that nothing around an example moves its picture: they are
+ * the capture app's routes (`captureConfig`), never the showcase's, and nothing links to them.
+ */
+export function captureRoutes(groups: readonly TopicGroup[]): Routes {
+  return groups.flatMap((group) =>
+    placedTopics(group).flatMap(({ topic }) =>
+      topic.load ? [captureRoute(topic.id, topic.load)] : [],
+    ),
+  );
+}
+
+/**
+ * The capture routes of a topic's examples. As for its page examples (`demoRoute`), which examples
+ * a topic has is known only once its examples module is loaded, so this parent is lazy.
+ */
+function captureRoute(id: string, load: LoadTopic): Route {
+  return {
+    path: `${CAPTURE}/${id}`,
+    loadChildren: async () =>
+      (await load()).examples.flatMap((example): Route[] =>
+        example.component && !example.page
+          ? [
+              {
+                path: example.id,
+                title: example.title,
+                // The page's input, which the router binds from the data.
+                data: { example },
+                loadComponent: () => import('./capture-page').then((m) => m.CapturePage),
+              },
+            ]
+          : [],
+      ),
   };
 }
 

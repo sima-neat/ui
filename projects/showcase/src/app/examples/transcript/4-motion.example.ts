@@ -53,6 +53,8 @@ const PICTURE_NAMES: Record<NeatPictureMotion, string> = {
  * counts to its first word; then its text streams in the `textMotion`. Pick any, and the next round
  * shows it. Each round's reply is a new message, so
  * the transcript sees it wait.
+ *
+ * @still 5.8s
  */
 @Component({
   selector: 'app-motion',

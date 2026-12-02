@@ -32,6 +32,7 @@ import {
   KIT_VERSION_OUTPUT,
   OUTPUT_DIR,
   parseAnimated,
+  parseStill,
   parseCapture,
   lucideNames,
   parsePlay,
@@ -1731,6 +1732,39 @@ test('@play, @hide and @animated with words reach the generated example', () => 
     text,
     /^ {4}"play": \[\{"action":"click","target":"\.next"\},\{"action":"wait","ms":500\}\],$/m,
   );
+});
+
+test('parseStill reads a time in seconds after the example appears', () => {
+  assert.equal(parseStill(['4.3s']), 4.3);
+  assert.equal(parseStill([' 2s ']), 2);
+  assert.match(parseStill(['']), /has nothing; it takes a time in seconds/);
+  assert.match(parseStill(['4300ms']), /has 4300ms; it takes a time in seconds/);
+  assert.match(parseStill(['0s']), /is 0s; a still is taken after more than 0 and up to 20s/);
+  assert.match(parseStill(['30s']), /is 30s/);
+  assert.match(parseStill(['2s', 'more']), /the tag is one line/);
+});
+
+test('@still reaches the generated example, once, and not on an example with no picture', () => {
+  const kit = kitWithExamples({
+    'a/1-paused.example.ts': documented('Paused', ['Paused.', '@still 4.3s']),
+    'a/2-twice.example.ts': documented('Twice', ['Twice.', '@still 1s', '@still 2s']),
+    'a/3-unseen.example.ts': documented('Unseen', ['Unseen.', '@unpictured', '@still 1s']),
+    'a/4-bad.example.ts': documented('Bad', ['Bad.', '@still soon']),
+  });
+  const { topics, problems } = extractExamples(kit);
+  const [paused, twice, unseen, bad] = topics[0].examples;
+  assert.equal(paused.still, 4.3);
+  assert.equal(twice.still, 1);
+  assert.equal(unseen.still, undefined);
+  assert.equal(bad.still, undefined);
+  assert.deepEqual(problems, [
+    `${EXAMPLES_DIR}/a/2-twice.example.ts:7: Twice has a second @still`,
+    `${EXAMPLES_DIR}/a/3-unseen.example.ts:7: Unseen is @unpictured and has @still; it has no picture`,
+    `${EXAMPLES_DIR}/a/4-bad.example.ts:6: Bad's @still has soon; it takes a time in seconds (4.3s)`,
+  ]);
+  const text = generate(kit).files.get(`${EXAMPLES_OUTPUT_DIR}/a.ts`);
+  assert.match(text, /^ {4}"still": 4\.3,$/m);
+  assert.equal(text.match(/"still"/g).length, 2);
 });
 
 test('parseCapture reads the action and the rest of the line as the selector', () => {

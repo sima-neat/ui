@@ -21,6 +21,7 @@ const PIECES = REPLY.match(/\s+|\S+/g) ?? [];
  * until the reply is done. It starts again after a pause.
  *
  * @animated
+ * @still 4.3s
  */
 @Component({
   selector: 'app-streaming',

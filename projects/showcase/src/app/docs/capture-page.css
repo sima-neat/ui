@@ -1,0 +1,16 @@
+/*
+ * The document never scrolls, so the page does. Half the viewport's height above and below the
+ * live area lets the capture center it, whatever its height, and the room beside it is what the
+ * viewport leaves of the area's fixed width.
+ */
+:host {
+  display: grid;
+  justify-content: center;
+  align-content: start;
+  /* The area's whole height: the page's padding leaves no free height, and an auto row would give
+     an area that clips (`@unpadded`, whose minimum height is 0) none of it. */
+  grid-auto-rows: max-content;
+  height: 100%;
+  overflow: auto;
+  padding-block: 50vh;
+}
