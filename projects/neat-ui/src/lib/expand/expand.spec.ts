@@ -800,6 +800,10 @@ describe('the expanded look', () => {
     'max-height',
     'aspect-ratio',
     'margin',
+    'transform',
+    'translate',
+    'scale',
+    'rotate',
   ]);
 
   it('places and sizes an expanded host whatever the app’s own rules on it say', () => {
@@ -827,6 +831,14 @@ describe('the expanded look', () => {
       'max-width': 'none !important',
       'max-height': 'none !important',
       'aspect-ratio': 'auto !important',
+    });
+    // A transform the host has in its place (a card that lifts on hover) would move it off what
+    // it covers, and a scale would size it.
+    expect(lifted).toMatchObject({
+      transform: 'none !important',
+      translate: 'none !important',
+      scale: 'none !important',
+      rotate: 'none !important',
     });
   });
 

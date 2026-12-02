@@ -15,8 +15,9 @@
  * class that emulated styles make a class and an attribute, a class inside another) contests it,
  * whatever its specificity or order. A higher specificity would only cover the case it was raised
  * for. So every size limit the host has in its place is lifted (minimum, maximum, aspect ratio),
- * and a box the app capped there (`max-height: 40rem`) still fills what it covers. This rule
- * matches over a region too, so the limits are lifted there as well.
+ * and a box the app capped there (`max-height: 40rem`) still fills what it covers; so is every
+ * transform (`transform`, `translate`, `scale`, `rotate`), which would move it off what it covers
+ * or size it. This rule matches over a region too, so the limits are lifted there as well.
  *
  * The rest stays weak, so a host's own wins: the corners (a picture frame rounds its own), and no
  * focus outline, since the focus is on the host itself only after a control outside it opened it,
@@ -33,6 +34,10 @@
   max-height: none !important;
   aspect-ratio: auto !important;
   margin: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
   border-radius: 0;
   outline: none;
   overscroll-behavior: contain;
