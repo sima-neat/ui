@@ -123,8 +123,9 @@ import { DiagramZoom } from './zoom';
  * - `expandControl` gives it an Expand button that shows the drawing over its `region`, the whole
  *   window by default, and becomes Close (`NeatExpand`, which the diagram carries itself): the
  *   kit's one Expand button, as the video tile's, shown while the pointer is over the drawing,
- *   while it is expanded and while the button has the keyboard's focus. Escape closes it too. Expanding and closing fit the view anew. Do not put `neatExpand` on a diagram as
- *   well: Angular refuses a directive twice on one element in dev mode.
+ *   while it is expanded and while the button has the keyboard's focus. Escape closes it too.
+ *   Expanding and closing fit the view anew. Do not put `neatExpand` on a diagram as well: Angular
+ *   refuses a directive twice on one element in dev mode.
  *
  * A button that waits for the pointer or the keyboard to show lies over the drawing. One that
  * shows at all times (Fit with `always`, Close) shares the row of the level bar, and a fit leaves

@@ -2,7 +2,19 @@
   "name": "@sima-neat/ui",
   "version": "0.48.0",
   "description": "SiMa.ai-branded Angular UI kit for Neat applications",
-  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sima-neat/neat-ui.git",
+    "directory": "projects/neat-ui"
+  },
+  "homepage": "https://github.com/sima-neat/neat-ui#readme",
+  "bugs": {
+    "url": "https://github.com/sima-neat/neat-ui/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     "./styles/neat-ui.css": {
       "style": "./styles/neat-ui.css",
@@ -10,11 +22,11 @@
     }
   },
   "peerDependencies": {
-    "@angular/cdk": "~22.1.0",
-    "@angular/common": "~22.2.0",
-    "@angular/core": "~22.2.0",
-    "@angular/forms": "~22.2.0",
-    "@angular/router": "~22.2.0",
+    "@angular/cdk": "^22.1.0",
+    "@angular/common": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/router": "^22.2.0",
     "rxjs": "~7.8.0"
   },
   "dependencies": {

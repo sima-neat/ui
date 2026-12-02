@@ -4,7 +4,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, test } from 'node:test';
-import { DEV_ONLY, findProblems, SEAM_NAMES, SECONDARY_ENTRIES, seamNames } from './check-dist.mjs';
+import {
+  DEV_ONLY,
+  findProblems,
+  LEGAL_FILES,
+  SEAM_NAMES,
+  SECONDARY_ENTRIES,
+  seamNames,
+} from './check-dist.mjs';
 
 const PRIMARY = 'fesm2022/sima-neat-ui.mjs';
 const SEGMENTED = 'fesm2022/sima-neat-ui-segmented.mjs';
@@ -40,6 +47,7 @@ const SHIPPABLE = {
   ),
   [STYLESHEET]: '.flex{display:flex}\n',
   [FAVICON]: '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n',
+  ...Object.fromEntries(LEGAL_FILES.map((name) => [name, `${name}\n`])),
 };
 
 /** The folders beside the primary's `src` that hold an ng-package.json: the kit's secondary entries. */
@@ -106,6 +114,16 @@ test('check-dist fails when the favicon is missing', () => {
   const problems = findProblems(distWith(withoutFavicon));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /assets\/favicon\.svg is missing/);
+});
+
+test('check-dist fails when the license or the third-party notices are missing', () => {
+  assert.deepEqual(LEGAL_FILES, ['LICENSE', 'THIRD-PARTY-NOTICES.md']);
+  for (const name of LEGAL_FILES) {
+    const { [name]: _file, ...without } = SHIPPABLE;
+    const problems = findProblems(distWith(without));
+    assert.equal(problems.length, 1);
+    assert.ok(problems[0].includes(`${name} is missing`), problems[0]);
+  }
 });
 
 test('check-dist fails when any file references the helm alias', () => {

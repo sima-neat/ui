@@ -57,3 +57,9 @@ without conditions; C++'s grammar embeds GLSL's, which states no license. Add a 
 
 `marked` is MIT licensed and has no dependencies. Only `@sima-neat/ui/markdown` uses it, to read the
 Markdown that `neat-markdown` draws with the kit's own parts.
+
+## License
+
+Apache-2.0, in `LICENSE`. The package also contains Spartan UI's helm code and styles compiled from
+Tailwind CSS, tw-animate-css and the Angular CDK, all MIT licensed: their notices are in
+`THIRD-PARTY-NOTICES.md`.

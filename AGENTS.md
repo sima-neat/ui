@@ -1111,9 +1111,8 @@ the whole in the kit's look.
   without a series or for a series not 1 to 8. One internal component draws the list
   (`legend.ts`), for the diagram and for `neat-diagram-legend`, the legend on its own outside the
   diagram, which is deprecated in 0.49 and kept for one release, so there stays one way to show a
-  diagram's legend. Why inside: a legend
-  keys the drawing it sits on, and an app that placed it by hand had to keep it clear of the level
-  bar and could not keep the fit clear of it.
+  diagram's legend. Why inside: a legend keys the drawing it sits on, and an app that placed it by
+  hand had to keep it clear of the level bar and could not keep the fit clear of it.
 - **The messages** (`messages/`): `neat-diagram-messages`, projected into `neat-diagram`, draws the
   messages an app feeds by id: `push(edgeId, bytes, atMs?)` per message (`atMs` on the
   `performance.now()` clock) and `stageMs(nodeId, stage, ms)` for the stage times. A message on a
@@ -1138,35 +1137,35 @@ the whole in the kit's look.
   dot moves (messages that get no dot, see `every`, run none) and never while the page is hidden.
   Dots go behind the blocks, notes and edge labels (a label's measured border box with its own
   corner, as the edge's line goes under it); at an end on a block a dot runs on a radius into it,
-  so it comes out of and goes into the block whole instead of popping at the port; they fade with the hover (`--diagram-dim`), scale with the zoom
-  and recolor with the scheme (`neatThemeColors`); under reduced motion each message is a brief
-  mark at its edge's end. `neat-diagram-rate-card` (`label`, `rate` the signal's value, `stageMs?`,
-  `showBytes`, a `[neatRateCardThumbnails]` slot the app lays out) is the demo's card for a note's
-  content: the label, whole msg/s, MB/s in hundredths from units of 10 kB, and a `NeatSparkline` of
-  the history, or a step's stage time in ms to a tenth in place of the MB/s and the sparkline;
-  `showBytes` false leaves the MB/s out for an app that pushes no sizes; it draws no box, the note
-  does. `neat-diagram-animation-settings` is the demo's Animation popover (an icon button,
-  `neat-popover` with `neat-slider`s for speed 50 to 1000, dot size 0.5 to 2 and messages per dot 1
-  to 10, a reset to its `defaults`; dots always go on through the steps) over a two-way `settings`
-  model; it keeps nothing. Its `defaults` are `NEAT_DIAGRAM_MESSAGE_DEFAULTS` unless the app gives
-  its own starting settings (the messaging example's calmer dots), so a reset returns to where the
-  app started. An app that remembers the choice per browser makes the model a `neatStoredSignal`
-  with those defaults as its initial value and `neatParseMessageSettings` (clamps, rounds and
-  defaults what an older version stored, to the same defaults when given them) as its parse. The
-  layer reaches the diagram only
-  through an internal context token (the drawn level's edges, the covers, the focus, the transform
-  and a hook for its changes), so a benchmark can provide it over another renderer, with an internal
-  per-frame probe; neither is public. **Feeding it:** call `push` straight from the transport's
-  handler (a timer, a WebSocket message, a poll's reply) per message, with no signal and no batching
-  of your own: it is cheap, safe outside the zone and safe to call from anywhere, and a push for a
-  level not drawn only counts; an unknown id is ignored. To spread a batch that arrived together,
-  pass each message's time from `neatBatchTimes(offsetsMs, arrivalMs)` (the messages' own times from
-  the first, at most 200 ms apart, from the batch's `performance.now()`) as its `atMs`; call
-  `stageMs` whenever a stage's time changes. A burst (10 000 pushes in one tick, or what piles up
-  while a tab is hidden, when pushes only count) costs the cap's worth of dots, not the burst's; do
-  not sample or drop messages in the app to protect the page. The messaging example
-  (`examples/messaging/`) is the reference feed, and its Burst button, 400 messages (about three
-  seconds of its traffic), is the check of the tab-back case.
+  so it comes out of and goes into the block whole instead of popping at the port; they fade with
+  the hover (`--diagram-dim`), scale with the zoom and recolor with the scheme (`neatThemeColors`);
+  under reduced motion each message is a brief mark at its edge's end. `neat-diagram-rate-card`
+  (`label`, `rate` the signal's value, `stageMs?`, `showBytes`, a `[neatRateCardThumbnails]` slot
+  the app lays out) is the demo's card for a note's content: the label, whole msg/s, MB/s in
+  hundredths from units of 10 kB, and a `NeatSparkline` of the history, or a step's stage time in ms
+  to a tenth in place of the MB/s and the sparkline; `showBytes` false leaves the MB/s out for an
+  app that pushes no sizes; it draws no box, the note does. `neat-diagram-animation-settings` is the
+  demo's Animation popover (an icon button, `neat-popover` with `neat-slider`s for speed 50 to 1000,
+  dot size 0.5 to 2 and messages per dot 1 to 10, a reset to its `defaults`; dots always go on
+  through the steps) over a two-way `settings` model; it keeps nothing. Its `defaults` are
+  `NEAT_DIAGRAM_MESSAGE_DEFAULTS` unless the app gives its own starting settings (the messaging
+  example's calmer dots), so a reset returns to where the app started. An app that remembers the
+  choice per browser makes the model a `neatStoredSignal` with those defaults as its initial value
+  and `neatParseMessageSettings` (clamps, rounds and defaults what an older version stored, to the
+  same defaults when given them) as its parse. The layer reaches the diagram only through an
+  internal context token (the drawn level's edges, the covers, the focus, the transform and a hook
+  for its changes), so a benchmark can provide it over another renderer, with an internal per-frame
+  probe; neither is public. **Feeding it:** call `push` straight from the transport's handler (a
+  timer, a WebSocket message, a poll's reply) per message, with no signal and no batching of your
+  own: it is cheap, safe outside the zone and safe to call from anywhere, and a push for a level not
+  drawn only counts; an unknown id is ignored. To spread a batch that arrived together, pass each
+  message's time from `neatBatchTimes(offsetsMs, arrivalMs)` (the messages' own times from the
+  first, at most 200 ms apart, from the batch's `performance.now()`) as its `atMs`; call `stageMs`
+  whenever a stage's time changes. A burst (10 000 pushes in one tick, or what piles up while a tab
+  is hidden, when pushes only count) costs the cap's worth of dots, not the burst's; do not sample
+  or drop messages in the app to protect the page. The messaging example (`examples/messaging/`) is
+  the reference feed, and its Burst button, 400 messages (about three seconds of its traffic), is
+  the check of the tab-back case.
 - **The figure card** (`neat-diagram-figure-card`: `label`, `value`, `digits`, `unit`, `caption`,
   `history`) is the note's card for a figure that is not a rate, such as a count or a time: the
   label, the value in `NeatEasedNumber` (eased, tabular, "–" while there is none) with its unit,
@@ -2447,7 +2446,7 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 | `npm start`              | Showcase dev server (after one `docs:emit`)                                     |
 | `npm test`               | Unit tests for all projects (`npm test -- --watch=false` runs once and exits)   |
 | `npm run lint`           | ESLint (angular-eslint) and Stylelint                                           |
-| `npm run build`          | Build the library and its compiled stylesheet into `dist/neat-ui`               |
+| `npm run build`          | Build the library, its stylesheet, LICENSE and notices into `dist/neat-ui`      |
 | `npm run check:dist`     | Check the built package (entry points, stylesheet, no helm or bench imports)    |
 | `npm run test:tools`     | Tests for the repo tools (`tools/*.test.mjs`)                                   |
 | `npm run theme:emit`     | Regenerate `lib/theme/tokens.generated.css` from the theme sources              |

@@ -2,9 +2,10 @@
 // green even when vendored helm code still imports through the `@neat-ui/helm` alias (it treats
 // the alias as an external package, which no app can resolve), and `ng build neat-ui` alone leaves
 // out the compiled stylesheet that styles/neat-ui.css imports, and nothing would notice a missing
-// favicon (assets/favicon.svg), which every app's build copies. It also cannot tell that the code of
-// a secondary entry point (video, switch, ...) leaked back into the primary, which would put it in
-// every page's bundle again, that something reached for one of the rendering bench's dev
+// favicon (assets/favicon.svg), which every app's build copies, or a missing LICENSE or
+// THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell that the
+// code of a secondary entry point (video, switch, ...) leaked back into the primary, which would
+// put it in every page's bundle again, that something reached for one of the rendering bench's dev
 // dependencies, which no app installs, that the diagram's bench seam was shipped, or that Shiki or
 // one of its grammars reached the static part of a module instead of a dynamic import. Run after
 // `npm run build`.
@@ -14,6 +15,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/neat-ui', import.meta.url));
 const ALIAS = '@neat-ui/helm';
+/** The license and the third-party notices, which every published package carries. */
+export const LEGAL_FILES = ['LICENSE', 'THIRD-PARTY-NOTICES.md'];
 /**
  * The kit's secondary entry points (@sima-neat/ui/<name>) and every selector each declares. A
  * selector appears in the primary FESM only if that entry's code leaked into it, and listing all of
@@ -211,6 +214,13 @@ export function findProblems(dist) {
   // The browser tab's icon, which every app's angular.json copies from the package (Getting started).
   const favicon = join(dist, 'assets', 'favicon.svg');
   if (!existsSync(favicon)) problems.push(`${favicon} is missing`);
+  // The kit's license and the notices of what it bundles under another (Spartan's helm, Tailwind),
+  // which `npm run build` copies from the repository's root: ng-packagr copies no asset from
+  // outside the library's folder.
+  for (const name of LEGAL_FILES) {
+    const file = join(dist, name);
+    if (!existsSync(file)) problems.push(`${file} is missing; build with \`npm run build\``);
+  }
 
   const fesm = (name) => join(dist, 'fesm2022', `sima-neat-ui${name ? `-${name}` : ''}.mjs`);
   const primary = fesm('');
@@ -277,6 +287,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    'dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam or static Shiki, compiled stylesheet and favicon present.',
+    'dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam or static Shiki, compiled stylesheet, favicon, license and notices present.',
   );
 }
