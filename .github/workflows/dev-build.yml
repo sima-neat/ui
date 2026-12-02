@@ -1,0 +1,75 @@
+name: Dev build
+
+# A push to any branch but main packs the kit as it stands and attaches it to a rolling GitHub
+# pre-release of that branch, `dev-<branch>` (a / in its name as -), so an app's branch can try
+# the kit before a release, without npm and without a token (CONTRIBUTING.md has the command):
+#   https://github.com/sima-neat/ui/releases/download/dev-<branch>/sima-palette-ui-dev.tgz
+# Its version is <version>-dev.<commit>, so the app's lockfile says which commit it holds. A new
+# push replaces the pre-release; the app installs it again to take it (its lockfile's integrity
+# no longer matches until then). Deleting the branch deletes its pre-release and its tag.
+# Nothing here touches npm.
+on:
+  push:
+    branches-ignore: [main]
+  delete:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-build-${{ github.event_name == 'delete' && github.event.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the branch's pre-release
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:dist
+      - name: Pack as <version>-dev.<commit>
+        run: |
+          base=$(node -p "require('./projects/neat-ui/package.json').version")
+          version="$base-dev.${GITHUB_SHA::8}"
+          (cd dist/neat-ui && npm pkg set version="$version")
+          npm pack ./dist/neat-ui --pack-destination "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP"/*-"$version".tgz "$RUNNER_TEMP/sima-palette-ui-dev.tgz"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: The branch's pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="dev-${GITHUB_REF_NAME//\//-}"
+          notes="neat-ui $VERSION, the branch \`$GITHUB_REF_NAME\` at ${GITHUB_SHA::8}. Not for"
+          notes="$notes release: an app takes a version from npm before its branch is merged."
+          # Made anew, so its tag moves to this push's commit.
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release delete "$tag" --cleanup-tag --yes
+          fi
+          gh release create "$tag" "$RUNNER_TEMP/sima-palette-ui-dev.tgz" --prerelease \
+            --target "$GITHUB_SHA" --title "Dev build of $GITHUB_REF_NAME" \
+            --notes "$notes"
+
+  remove:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the branch's pre-release
+    steps:
+      - name: Delete the branch's pre-release and its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          tag="dev-${BRANCH//\//-}"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release delete "$tag" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          fi

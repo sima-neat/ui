@@ -96,8 +96,15 @@ const NEXT = GROUPS.map((group) => ({
               manifest:
               <code neatCode
                 >npm install &lt;neat-ui&gt;/dist/neat-ui --no-save --install-links</code
-              >. A pre-release, such as <code neatCode>0.50.0-next.1</code>, goes to npm under the
-              tag <code neatCode>next</code> (<code neatCode
+              >. Each branch of the kit but <code neatCode>main</code> has a build of its own, its
+              latest push, on the kit's GitHub, for an app's branch to try before a release:
+              <code neatCode
+                >npm install
+                https://github.com/sima-neat/ui/releases/download/dev-&lt;branch&gt;/sima-palette-ui-dev.tgz</code
+              >, its version <code neatCode>&lt;version&gt;-dev.&lt;commit&gt;</code>; install it
+              again to take a newer push. A pre-release, such as
+              <code neatCode>0.50.0-next.1</code>, goes to npm under the tag
+              <code neatCode>next</code> (<code neatCode
                 >npm install &#64;sima-palette/ui&#64;next</code
               >), which exists only once a pre-release has been published and may name a version
               older than the latest release.

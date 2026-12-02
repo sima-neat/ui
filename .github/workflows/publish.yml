@@ -1,10 +1,13 @@
 name: Publish
 
-# A pushed tag v<version> publishes the kit to npm as @sima-palette/ui through npm's trusted
+# A pushed tag v<version> stages the kit on npm as @sima-palette/ui through npm's trusted
 # publishing (OIDC, no token; provenance comes with it) and attaches the same tarball to a GitHub
-# release. A version npm already has is not published again (the first, 0.49.0, was published by
-# hand, before npm could name this workflow its trusted publisher): the release then attaches the
-# tarball npm serves. A release that exists is not made again, so a tag's run can be repeated.
+# release. Staged, not published: the version goes live once a maintainer approves it on
+# npmjs.com (or `npm stage approve`) with two-factor authentication, since the trusted publisher
+# may only stage. A version npm already has is not staged again (the first, 0.49.0, was published
+# by hand, before npm could name this workflow its trusted publisher): the release then attaches
+# the tarball npm serves. A release that exists is not made again, so a tag's run can be repeated;
+# a version still waiting for its approval is refused by npm, so a repeat waits for that.
 on:
   push:
     tags: ['v*']
@@ -51,7 +54,7 @@ jobs:
       - run: npm run test:tools
       - run: npm run build:showcase
       - run: npm run pack
-      - name: Publish to npm
+      - name: Stage on npm
         run: |
           # `npm view` fails with E404 for a package or a version npm does not have (older npm
           # printed nothing for a missing version); any other failure fails the step.
@@ -65,13 +68,14 @@ jobs:
           fi
           if [ -n "$found" ]; then
             # The release then attaches the tarball npm serves, in place of the one built here.
-            echo "::notice::$NAME@$VERSION is on npm already; not publishing it again."
+            echo "::notice::$NAME@$VERSION is on npm already; not staging it again."
             npm pack "$NAME@$VERSION" --pack-destination dist/neat-ui
             exit 0
           fi
           # npm refuses a pre-release as `latest`.
           case "$VERSION" in *-*) tag=next ;; *) tag=latest ;; esac
-          npm publish "$TARBALL" --access public --tag "$tag"
+          npm stage publish "$TARBALL" --access public --tag "$tag"
+          echo "::notice::$NAME@$VERSION is staged on npm; a maintainer's approval makes it live."
       - name: GitHub release with the same tarball
         env:
           GH_TOKEN: ${{ github.token }}
