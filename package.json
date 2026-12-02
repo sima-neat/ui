@@ -10,7 +10,7 @@
     "ng": "ng",
     "start": "node tools/docs-emit.mjs && ng serve showcase",
     "build": "ng build neat-ui && npm run build:styles && npm run build:legal",
-    "build:legal": "node -e \"for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.md']) require('node:fs').copyFileSync(f, 'dist/neat-ui/' + f)\"",
+    "build:legal": "node tools/copy-legal.mjs",
     "build:styles": "tailwindcss -i projects/neat-ui/src/styles/neat-ui.tailwind.css -o dist/neat-ui/styles/neat-ui.tailwind.css --minify",
     "build:showcase": "ng build showcase",
     "bench": "ng serve bench",

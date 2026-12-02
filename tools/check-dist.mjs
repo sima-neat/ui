@@ -215,8 +215,7 @@ export function findProblems(dist) {
   const favicon = join(dist, 'assets', 'favicon.svg');
   if (!existsSync(favicon)) problems.push(`${favicon} is missing`);
   // The kit's license and the notices of what it bundles under another (Spartan's helm, Tailwind),
-  // which `npm run build` copies from the repository's root: ng-packagr copies no asset from
-  // outside the library's folder.
+  // which `npm run build` copies from the repository's root (copy-legal.mjs).
   for (const name of LEGAL_FILES) {
     const file = join(dist, name);
     if (!existsSync(file)) problems.push(`${file} is missing; build with \`npm run build\``);

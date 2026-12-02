@@ -2459,7 +2459,7 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 | `npm run bench`          | Rendering bench dev server, on port 4300                                        |
 | `npm run bench:build`    | Build the bench for measuring (production, source maps, named chunks, commit)   |
 | `npm run bench:run`      | The bench's harness (`projects/bench/harness/run.mjs`; `-- --help` for usage)   |
-| `npm run pack`           | Build, then write `dist/neat-ui/sima-neat-ui-<version>.tgz`, which CI publishes |
+| `npm run pack`           | Pack `dist/neat-ui/sima-neat-ui-<version>.tgz` to inspect; CI publishes its own |
 
 Run lint, tests and the three builds (library, showcase, bench) before opening a PR; CI runs the
 same.

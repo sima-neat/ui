@@ -4,6 +4,13 @@ SiMa.ai-branded Angular UI kit for Neat applications. The rules for an app that 
 under "Using the kit in an app" below; the repository README and AGENTS.md cover working on the kit
 itself.
 
+```bash
+npm install @sima-neat/ui
+```
+
+The repository README's [Quick start](https://github.com/sima-neat/neat-ui#quick-start) sets up an
+app on the kit in five steps.
+
 ## Using the kit in an app
 
 For app authors and their coding agents: the rules, each with its why.

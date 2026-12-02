@@ -96,9 +96,11 @@ const NEXT = GROUPS.map((group) => ({
               manifest:
               <code neatCode
                 >npm install &lt;neat-ui&gt;/dist/neat-ui --no-save --install-links</code
-              >. A pre-release, such as <code neatCode>0.50.0-rc.1</code>, is on npm under the tag
-              <code neatCode>next</code>:
-              <code neatCode>npm install &#64;sima-neat/ui&#64;next</code>.
+              >. A pre-release, such as <code neatCode>0.50.0-next.1</code>, goes to npm under the
+              tag <code neatCode>next</code> (<code neatCode
+                >npm install &#64;sima-neat/ui&#64;next</code
+              >), which exists only once a pre-release has been published and may name a version
+              older than the latest release.
             </p>
           </li>
           <li>

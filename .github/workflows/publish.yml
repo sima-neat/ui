@@ -3,8 +3,8 @@ name: Publish
 # A pushed tag v<version> publishes the kit to npm as @sima-neat/ui through npm's trusted
 # publishing (OIDC, no token; provenance comes with it) and attaches the same tarball to a GitHub
 # release. A version npm already has is not published again (the first, 0.49.0, was published by
-# hand, before npm could name this workflow its trusted publisher), and a release that exists is
-# not made again, so a tag's run can be repeated.
+# hand, before npm could name this workflow its trusted publisher): the release then attaches the
+# tarball npm serves. A release that exists is not made again, so a tag's run can be repeated.
 on:
   push:
     tags: ['v*']
@@ -48,9 +48,21 @@ jobs:
       - run: npm run pack
       - name: Publish to npm
         run: |
-          # `npm view` prints nothing for a version the package does not have.
-          if [ -n "$(npm view "@sima-neat/ui@$VERSION" version 2>/dev/null)" ]; then
-            echo "::notice::@sima-neat/ui@$VERSION is on npm already; not publishing it again."
+          name=$(node -p "require('./projects/neat-ui/package.json').name")
+          # `npm view` fails with E404 for a package or a version npm does not have (older npm
+          # printed nothing for a missing version); any other failure fails the step.
+          if found=$(npm view "$name@$VERSION" version 2> "$RUNNER_TEMP/npm-view.err"); then
+            :
+          elif grep -q E404 "$RUNNER_TEMP/npm-view.err"; then
+            found=
+          else
+            cat "$RUNNER_TEMP/npm-view.err" >&2
+            exit 1
+          fi
+          if [ -n "$found" ]; then
+            # The release then attaches the tarball npm serves, in place of the one built here.
+            echo "::notice::$name@$VERSION is on npm already; not publishing it again."
+            npm pack "$name@$VERSION" --pack-destination dist/neat-ui
             exit 0
           fi
           # npm refuses a pre-release as `latest`.
