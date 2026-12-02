@@ -185,8 +185,13 @@ describe('gridStyles', () => {
       [{ minWidth: '36rem', areas: ['a b'] }],
       ['a', 'b', 'c'],
     );
-    const selectors = [...css.matchAll(/(?:^|\s)(\[data-neat-grid[^{]*?) \{/g)].map((m) => m[1]);
-    expect(selectors.length).toBeGreaterThan(0);
+    // Every prelude before a `{`, whatever it starts with: a rule that leaks fails here.
+    const selectors = css
+      .split('}')
+      .flatMap((chunk) => chunk.split('{').slice(0, -1))
+      .map((prelude) => prelude.trim())
+      .filter((prelude) => !prelude.startsWith('@container'));
+    expect(selectors.length).toBeGreaterThan(4);
     for (const selector of selectors) {
       expect(selector.startsWith(SELECTOR), selector).toBe(true);
       if (selector !== SELECTOR)
