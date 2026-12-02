@@ -39,19 +39,19 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/markdown#NeatMarkdown",
-      "@sima-neat/ui/stream#neatStreamPost",
-      "@sima-neat/ui/stream#NeatStreamError"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/markdown#NeatMarkdown",
+      "@sima-palette/ui/stream#neatStreamPost",
+      "@sima-palette/ui/stream#NeatStreamError"
     ],
     "files": [
       {
         "name": "1-stream-post.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMarkdown } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n"],
-          ["keyword","import"],["text"," { neatStreamPost, NeatStreamError } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/stream'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatMarkdown } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/markdown'"],["text",";\n"],
+          ["keyword","import"],["text"," { neatStreamPost, NeatStreamError } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/stream'"],["text",";\n\n"],
           ["comment","/** The chunks an OpenAI-style server streams for this example's reply. */"],["text","\n"],
           ["keyword","const"],["text"," PIECES = "],["string","'The board reads the **shelf**: dried pasta, olive oil, tomatoes and garlic.'"],["text",".match(\n  /\\s+|\\S+/g,\n)!;\n\n"],
           ["comment","/**\n * A stand-in for the server, so the example runs without one: it answers a POST with a streamed\n * reply, one `data:` line per piece, 60 ms apart, then `data: [DONE]`. An app leaves `fetch` out.\n */"],
@@ -153,14 +153,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/stream#NeatEventStream"
+      "@sima-palette/ui/stream#NeatEventStream"
     ],
     "files": [
       {
         "name": "2-event-stream.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatEventStream } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/stream'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatEventStream } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/stream'"],["text",";\n\n"],
           ["comment","/** The app server's events in this example. */"],["text","\n"],
           ["keyword","type"],["text"," BoardEvent =\n  | { "],
           ["keyword","readonly"],["text"," type: "],["string","'status'"],["text","; "],["keyword","readonly"],["text"," state: "],["keyword","string"],["text"," }\n  | { "],

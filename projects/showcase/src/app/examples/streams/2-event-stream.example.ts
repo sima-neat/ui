@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatEventStream } from '@sima-neat/ui/stream';
+import { NeatEventStream } from '@sima-palette/ui/stream';
 
 /** The app server's events in this example. */
 type BoardEvent =

@@ -21,7 +21,7 @@ A conversation with a model, drawn from the app's messages on Spartan's message:
 </picture>
 
 ```ts
-import { NeatChatTranscript, NeatChatMessageFooter, NeatChatErrorActions, NEAT_PICTURE_MOTIONS } from '@sima-neat/ui/chat';
+import { NeatChatTranscript, NeatChatMessageFooter, NeatChatErrorActions, NEAT_PICTURE_MOTIONS } from '@sima-palette/ui/chat';
 ```
 
 ## Examples
@@ -55,7 +55,7 @@ import {
   NeatChatMessageFooter,
   NeatChatTranscript,
   type NeatChatMessage,
-} from '@sima-neat/ui/chat';
+} from '@sima-palette/ui/chat';
 
 /** The reply this example streams. */
 const REPLY =
@@ -156,7 +156,7 @@ Before the first message the transcript says there are none yet: the no-messages
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatChatTranscript } from '@sima-neat/ui/chat';
+import { NeatChatTranscript } from '@sima-palette/ui/chat';
 
 @Component({
   selector: 'app-before-the-first-message',
@@ -203,8 +203,12 @@ The other states of a reply: one the visitor stopped, one that failed, with the 
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatChatErrorActions, NeatChatTranscript, type NeatChatMessage } from '@sima-neat/ui/chat';
+import { NeatButton } from '@sima-palette/ui';
+import {
+  NeatChatErrorActions,
+  NeatChatTranscript,
+  type NeatChatMessage,
+} from '@sima-palette/ui/chat';
 
 /** A conversation that holds every state a reply has. */
 const CONVERSATION: NeatChatMessage[] = [
@@ -292,10 +296,10 @@ import {
   NeatChatTranscript,
   type NeatChatMessage,
   type NeatPictureMotion,
-} from '@sima-neat/ui/chat';
-import { NEAT_TEXT_MOTIONS, type NeatTextMotion } from '@sima-neat/ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+} from '@sima-palette/ui/chat';
+import { NEAT_TEXT_MOTIONS, type NeatTextMotion } from '@sima-palette/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-palette/ui/select';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 
 /** The reply this example streams. */
 const REPLY =
@@ -459,7 +463,7 @@ import {
   NeatChatMessageFooter,
   NeatChatTranscript,
   type NeatChatMessage,
-} from '@sima-neat/ui/chat';
+} from '@sima-palette/ui/chat';
 
 /** The question as speech-to-text heard it. */
 const HEARD = "What's on this shelf, and which of it would you cook with?";
@@ -547,14 +551,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatChatTranscript, type NeatChatMessage } from '@sima-neat/ui/chat';
+import { NeatChatTranscript, type NeatChatMessage } from '@sima-palette/ui/chat';
 import {
   NEAT_SPEAKING_MOTIONS,
   neatSpeakable,
   type NeatSpeakingMotion,
   type NeatSpeech,
-} from '@sima-neat/ui/markdown';
-import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+} from '@sima-palette/ui/markdown';
+import { NeatSelect, type NeatSelectOption } from '@sima-palette/ui/select';
 
 /** The reply read aloud: the moments mockup's two sentences. */
 const REPLY =
@@ -678,7 +682,7 @@ export class ReadAloud {
 
 ### `NeatChatTranscript`
 
-Component from `@sima-neat/ui/chat`, selector `neat-chat-transcript`.
+Component from `@sima-palette/ui/chat`, selector `neat-chat-transcript`.
 
 **The messages are plain data the app owns** ([`NeatChatMessage`](../components/transcript.md#neatchatmessage)). While a reply streams, the app writes its whole text so far, once for each piece that arrives; the transcript shows what is new and keeps what it already drew. A reply is `waiting` (an orb and clock, the seconds since it began to wait, until its first word), `streaming` (its newest text in the `textMotion`), `done`, `stopped` ("Stopped" after its text) or `error` (the message's `error` in a danger callout, with the app's `neatChatErrorActions` buttons). `neatChatMessageFooter` adds the app's own line under each message. Until the first message it shows the no-messages icon, large and muted, over `emptyTitle` and `emptyHint`.
 
@@ -738,7 +742,7 @@ Component from `@sima-neat/ui/chat`, selector `neat-chat-transcript`.
 
 ### `NeatChatMessage`
 
-Interface from `@sima-neat/ui/chat`.
+Interface from `@sima-palette/ui/chat`.
 
 One message of a conversation, plain data the app owns: a question or a reply. While a reply streams, the app writes its whole text so far with each piece that arrives (a new object each time, the same `id`); the transcript shows what is new.
 
@@ -774,7 +778,7 @@ One message of a conversation, plain data the app owns: a question or a reply. W
 
 ### `NeatChatRole`
 
-Type from `@sima-neat/ui/chat`.
+Type from `@sima-palette/ui/chat`.
 
 Who wrote a message: the visitor (`user`) or the model (`assistant`), as OpenAI's API says.
 
@@ -784,7 +788,7 @@ type NeatChatRole = 'user' | 'assistant'
 
 ### `NeatChatState`
 
-Type from `@sima-neat/ui/chat`.
+Type from `@sima-palette/ui/chat`.
 
 Where a reply is:
 
@@ -800,7 +804,7 @@ type NeatChatState = 'waiting' | 'streaming' | 'done' | 'stopped' | 'error'
 
 ### `NeatChatMessageFooter`
 
-Template directive from `@sima-neat/ui/chat`, selector `ng-template[neatChatMessageFooter]`.
+Template directive from `@sima-palette/ui/chat`, selector `ng-template[neatChatMessageFooter]`.
 
 The app's line under a message, given the message: a reply's figures ("first word 0.22 s · 24.6 words/s"), how a spoken question was heard. One template for every message; match the message inside it.
 
@@ -816,7 +820,7 @@ The app's line under a message, given the message: a reply's figures ("first wor
 
 ### `NeatChatErrorActions`
 
-Template directive from `@sima-neat/ui/chat`, selector `ng-template[neatChatErrorActions]`.
+Template directive from `@sima-palette/ui/chat`, selector `ng-template[neatChatErrorActions]`.
 
 The app's buttons in a failed reply's callout, given the message: "New chat" when the conversation outgrew the model, "Try again" for a lost connection.
 
@@ -826,7 +830,7 @@ The app's buttons in a failed reply's callout, given the message: "New chat" whe
 
 ### `NeatPictureMotion`
 
-Type from `@sima-neat/ui/chat`.
+Type from `@sima-palette/ui/chat`.
 
 How the transcript shows that the model reads a question's pictures, from the moment the reply begins to wait until its first word ([`NeatChatTranscript`](../components/transcript.md#neatchattranscript)'s `pictureMotion`):
 
@@ -843,7 +847,7 @@ type NeatPictureMotion = 'coming-into-focus' | 'beam-and-patches' | 'viewfinder'
 
 ### `NEAT_PICTURE_MOTIONS`
 
-Constant from `@sima-neat/ui/chat`.
+Constant from `@sima-palette/ui/chat`.
 
 Every picture motion, in the order a picker lists them.
 

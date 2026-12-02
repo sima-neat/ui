@@ -6,7 +6,7 @@ import {
   type NeatColorScheme,
   type NeatFieldWidth,
   ɵINPUT_CLASSES as INPUT_CLASSES,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 import helmAddon from '../../../src/lib/ui/input-group/src/lib/hlm-input-group-addon.ts?source' with {
   loader: 'text',
 };

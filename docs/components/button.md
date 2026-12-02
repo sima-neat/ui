@@ -16,7 +16,7 @@ A button, or a link that looks like one.
 </picture>
 
 ```ts
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ Each of the seven variants in the four sizes. Then the four sizes again as icon-
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, type NeatButtonSize, NeatIcon } from '@sima-neat/ui';
+import { NeatButton, type NeatButtonSize, NeatIcon } from '@sima-palette/ui';
 import { VARIANTS } from './variants';
 
 const SIZES: NeatButtonSize[] = ['small', 'medium', 'large', 'touch'];
@@ -96,7 +96,7 @@ export class Variants {
 `variants.ts`
 
 ```ts
-import type { NeatButtonVariant } from '@sima-neat/ui';
+import type { NeatButtonVariant } from '@sima-palette/ui';
 
 /** Every variant of the button, in the order its doc lists them. */
 export const VARIANTS: readonly NeatButtonVariant[] = [
@@ -149,7 +149,7 @@ The action that starts something and the one that stops it: `success` with a fil
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatIcon } from '@sima-neat/ui';
+import { NeatButton, NeatIcon } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-start-and-stop',
@@ -193,7 +193,7 @@ A destructive action among text buttons: Delete is `danger-text`, hovering as Re
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-text-actions',
@@ -233,7 +233,7 @@ Per variant: with a `neat-icon` before the label, `disabled`, waiting and as a l
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatButton, NeatIcon } from '@sima-neat/ui';
+import { NeatButton, NeatIcon } from '@sima-palette/ui';
 import { VARIANTS } from './variants';
 
 @Component({
@@ -267,7 +267,7 @@ export class States {
 `variants.ts`
 
 ```ts
-import type { NeatButtonVariant } from '@sima-neat/ui';
+import type { NeatButtonVariant } from '@sima-palette/ui';
 
 /** Every variant of the button, in the order its doc lists them. */
 export const VARIANTS: readonly NeatButtonVariant[] = [
@@ -310,7 +310,7 @@ export const VARIANTS: readonly NeatButtonVariant[] = [
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, type NeatButtonVariant, NeatIcon, NeatTooltip } from '@sima-neat/ui';
+import { NeatButton, type NeatButtonVariant, NeatIcon, NeatTooltip } from '@sima-palette/ui';
 import { VARIANTS } from './variants';
 
 @Component({
@@ -371,7 +371,7 @@ export class Pressed {
 `variants.ts`
 
 ```ts
-import type { NeatButtonVariant } from '@sima-neat/ui';
+import type { NeatButtonVariant } from '@sima-palette/ui';
 
 /** Every variant of the button, in the order its doc lists them. */
 export const VARIANTS: readonly NeatButtonVariant[] = [
@@ -432,7 +432,7 @@ Every variant on the card surface, which differs from the page's background in d
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 import { VARIANTS } from './variants';
 
 @Component({
@@ -460,7 +460,7 @@ export class OnACard {
 `variants.ts`
 
 ```ts
-import type { NeatButtonVariant } from '@sima-neat/ui';
+import type { NeatButtonVariant } from '@sima-palette/ui';
 
 /** Every variant of the button, in the order its doc lists them. */
 export const VARIANTS: readonly NeatButtonVariant[] = [
@@ -498,7 +498,7 @@ export const VARIANTS: readonly NeatButtonVariant[] = [
 
 ### `NeatButton`
 
-Directive from `@sima-neat/ui`, selector `button[neatButton], a[neatButton]`.
+Directive from `@sima-palette/ui`, selector `button[neatButton], a[neatButton]`.
 
 Its content is the label, a `neat-icon`, or both. An icon-only button needs an `aria-label`, and usually a `neatTooltip` with the same text.
 
@@ -538,7 +538,7 @@ A button that waits keeps the focus with `[attr.aria-disabled]="true"`: it is di
 
 ### `NeatButtonVariant`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 The button's look, by what the action does.
 
@@ -558,7 +558,7 @@ type NeatButtonVariant = 'primary' | 'secondary' | 'outlined' | 'text' | 'danger
 
 ### `NeatButtonSize`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 `touch` is a 3rem (48px) target, above the 44px minimum, for kiosk and touch screens.
 

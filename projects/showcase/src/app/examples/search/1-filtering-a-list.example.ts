@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatSearch } from '@sima-neat/ui';
+import { NeatSearch } from '@sima-palette/ui';
 
 /**
  * A search field over a list of streams. The app filters by the field's `value` and says what is

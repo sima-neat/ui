@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "primary",
-  "import": "@sima-neat/ui",
+  "import": "@sima-palette/ui",
   "parts": [
     {
       "name": "ColorScale",
@@ -3252,7 +3252,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima-neat/ui/lucide"
+              "text": "@sima-palette/ui/lucide"
             },
             {
               "kind": "text",
@@ -3343,7 +3343,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "@sima-neat/ui/lucide"
+                  "text": "@sima-palette/ui/lucide"
                 },
                 {
                   "kind": "text",
@@ -3401,7 +3401,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima-neat/ui/lucide"
+              "text": "@sima-palette/ui/lucide"
             },
             {
               "kind": "text",
@@ -3936,7 +3936,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "@sima-neat/ui/lucide"
+                  "text": "@sima-palette/ui/lucide"
                 },
                 {
                   "kind": "text",
@@ -5502,7 +5502,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima-neat/ui/lucide"
+              "text": "@sima-palette/ui/lucide"
             },
             {
               "kind": "text",
@@ -6541,7 +6541,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima-neat/ui/charts"
+              "text": "@sima-palette/ui/charts"
             },
             {
               "kind": "text",
@@ -6613,7 +6613,7 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/src/lib/series-swatch/series-swatch.ts",
       "alsoExportedFrom": [
         {
-          "import": "@sima-neat/ui/charts",
+          "import": "@sima-palette/ui/charts",
           "note": [
             {
               "kind": "paragraph",
@@ -8686,7 +8686,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima-neat/ui/styles/neat-ui.css"
+              "text": "@sima-palette/ui/styles/neat-ui.css"
             },
             {
               "kind": "text",

@@ -2,7 +2,7 @@
  * The one rule for the color an overlay draws an item in, by its type: the strategies draw with
  * it, and the tile's `colorOf` reads it back for an app's list beside the video.
  */
-import { ɵclassStyles as classStyles } from '@sima-neat/ui';
+import { ɵclassStyles as classStyles } from '@sima-palette/ui';
 import type { ColorAllocator, ColorNamespace } from './colors';
 import { heldColor, resolveColor } from './colors';
 import type { NeatOverlayClassStyle, NeatOverlaySettings } from './overlay-settings';

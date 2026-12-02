@@ -1,4 +1,4 @@
-import { ɵREADOUT_CLASSES } from '@sima-neat/ui';
+import { ɵREADOUT_CLASSES } from '@sima-palette/ui';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { chartName, timeAxis } from './frame';
 import { isNumber } from './geometry';

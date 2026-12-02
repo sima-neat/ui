@@ -18,7 +18,7 @@ A live audio level, as a bar of segments.
 </picture>
 
 ```ts
-import { NeatLevelMeter } from '@sima-neat/ui/level-meter';
+import { NeatLevelMeter } from '@sima-palette/ui/level-meter';
 ```
 
 ## Examples
@@ -41,8 +41,8 @@ A meter fed a sine wave, as a microphone test is fed a level. Stop passes `null`
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatLevelMeter } from '@sima-neat/ui/level-meter';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatLevelMeter } from '@sima-palette/ui/level-meter';
 
 @Component({
   selector: 'app-sine-wave',
@@ -86,7 +86,7 @@ export class SineWave {
 
 ### `NeatLevelMeter`
 
-Component from `@sima-neat/ui/level-meter`, selector `neat-level-meter`.
+Component from `@sima-palette/ui/level-meter`, selector `neat-level-meter`.
 
 The bar has 28 segments, from -50 dBFS (dark) to full scale (all lit). They light green to 70 % of the bar, amber to 90 %, and red above. The segments not lit are in the border color.
 

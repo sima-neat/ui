@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCopyButton } from '@sima-neat/ui/code-block';
-import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatCopyButton } from '@sima-palette/ui/code-block';
+import { NeatDetails } from '@sima-palette/ui/details';
 
 /**
  * The facts of a source in a panel's width. The URL's value holds a code span and its Copy

@@ -16,7 +16,7 @@ const set = { overview, levels: { detector: neatDrillDownLevel(pipeline, 'detect
 </picture>
 
 ```ts
-import { neatDrillDownLevel } from '@sima-neat/ui/diagram';
+import { neatDrillDownLevel } from '@sima-palette/ui/diagram';
 ```
 
 ## Examples
@@ -39,7 +39,7 @@ The level holds the Detector's steps inside. The Camera that feeds it is in a co
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { type NeatDiagramSet, neatDrillDownLevel, NeatDiagramView } from '@sima-neat/ui/diagram';
+import { type NeatDiagramSet, neatDrillDownLevel, NeatDiagramView } from '@sima-palette/ui/diagram';
 import { OVERVIEW, WITH_STEPS } from './pipeline-data';
 
 @Component({
@@ -67,7 +67,7 @@ export class DetectorLevel {
 `pipeline-data.ts`
 
 ```ts
-import type { NeatDiagram, NeatDiagramNode } from '@sima-neat/ui/diagram';
+import type { NeatDiagram, NeatDiagramNode } from '@sima-palette/ui/diagram';
 
 /** The overview's blocks: the Detector's card is too small to hold its steps. */
 const OVERVIEW_NODES: readonly NeatDiagramNode[] = [
@@ -157,7 +157,7 @@ export const OVERVIEW: NeatDiagram = {
 
 ### `neatDrillDownLevel`
 
-Function from `@sima-neat/ui/diagram`.
+Function from `@sima-palette/ui/diagram`.
 
 The block becomes the level's group, at the origin, sized to its children with a padding. Everything inside the block, however deep, stays as placed: positions are relative to the parent, so nothing moves.
 

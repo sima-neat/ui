@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "slider",
-  "import": "@sima-neat/ui/slider",
+  "import": "@sima-palette/ui/slider",
   "parts": [
     {
       "name": "NeatSlider",

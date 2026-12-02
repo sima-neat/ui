@@ -14,7 +14,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { neatThemeColors, ɵseriesTokenName } from '@sima-neat/ui';
+import { neatThemeColors, ɵseriesTokenName } from '@sima-palette/ui';
 import { MUTED_TOKEN } from '../drawing';
 import { DIAGRAM_MESSAGES_CONTEXT, DOT_FRAME_PROBE, type MessagesEdge } from './context';
 import { DotCanvas, type DotMark } from './dot-canvas';

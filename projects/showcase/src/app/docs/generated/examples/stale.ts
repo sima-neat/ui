@@ -19,15 +19,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatStale"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatStale"
     ],
     "files": [
       {
         "name": "1-lost-connection.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatStale } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatStale } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-lost-connection'"],["text",",\n  imports: [NeatButton, NeatStale],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-lost-connection.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," LostConnection {\n  "],

@@ -21,7 +21,7 @@ Facts about the selected thing, as an aside shows them, on a native description 
 </picture>
 
 ```ts
-import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatDetails } from '@sima-palette/ui/details';
 ```
 
 ## Examples
@@ -42,8 +42,8 @@ The facts of a source in a panel's width. The URL's value holds a code span and 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCopyButton } from '@sima-neat/ui/code-block';
-import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatCopyButton } from '@sima-palette/ui/code-block';
+import { NeatDetails } from '@sima-palette/ui/details';
 
 @Component({
   selector: 'app-source-facts',
@@ -114,7 +114,7 @@ Two lists on one term column: `--neat-details-term-width` is set on their common
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatDetails } from '@sima-palette/ui/details';
 
 @Component({
   selector: 'app-aligned-lists',
@@ -172,7 +172,7 @@ export class AlignedLists {}
 
 ### `NeatDetails`
 
-Directive from `@sima-neat/ui/details`, selector `dl[neatDetails]`.
+Directive from `@sima-palette/ui/details`, selector `dl[neatDetails]`.
 
 It sets the look only. The pairs, their words and what a value holds are the app's, such as a code span, or an inline button beside a URL. Write each `dt` and `dd` as a direct child of the list, one value per term: the two columns are the list's grid.
 

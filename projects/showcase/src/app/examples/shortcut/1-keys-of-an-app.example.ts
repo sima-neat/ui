@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatShortcut } from '@sima-neat/ui';
-import { NeatDetails } from '@sima-neat/ui/details';
+import { NeatShortcut } from '@sima-palette/ui';
+import { NeatDetails } from '@sima-palette/ui/details';
 
 /** What a page does, and the keys that do it. */
 interface Action {

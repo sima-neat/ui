@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton, NeatElapsed } from '@sima-neat/ui';
-import { NeatChartCard, NeatChartCardValue } from '@sima-neat/ui/charts';
+import { NeatButton, NeatElapsed } from '@sima-palette/ui';
+import { NeatChartCard, NeatChartCardValue } from '@sima-palette/ui/charts';
 
 /**
  * Two times as cards without a chart. A `neat-elapsed` marked `neatChartCardValue` is the first

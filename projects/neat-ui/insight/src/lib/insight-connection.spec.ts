@@ -1,4 +1,4 @@
-import type { NeatEncodedFrame, NeatEncodedFrames } from '@sima-neat/ui/video';
+import type { NeatEncodedFrame, NeatEncodedFrames } from '@sima-palette/ui/video';
 import {
   type InsightConnectionEvents,
   type InsightConnectionOptions,

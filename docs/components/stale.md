@@ -16,7 +16,7 @@ Shows that what the host shows is stale, faded and gray.
 </picture>
 
 ```ts
-import { NeatStale } from '@sima-neat/ui';
+import { NeatStale } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ A readout from before a connection dropped. Press Stale to switch it between sta
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatStale } from '@sima-neat/ui';
+import { NeatButton, NeatStale } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-lost-connection',
@@ -77,7 +77,7 @@ export class LostConnection {
 
 ### `NeatStale`
 
-Directive from `@sima-neat/ui`, selector `[neatStale]`.
+Directive from `@sima-palette/ui`, selector `[neatStale]`.
 
 Use it for a figure from before a connection dropped, or a frame of a stream that stopped. While true, the host is faded and gray. Once fresh, it is shown as it is.
 

@@ -146,8 +146,8 @@ export const NEAT_ICONS = {
 export type NeatIconName = keyof typeof NEAT_ICONS;
 
 /**
- * A Lucide drawing (what `@sima-neat/ui/lucide` exports for each glyph), what `neat-icon`'s `name`
- * takes where no name of the kit's set fits.
+ * A Lucide drawing (what `@sima-palette/ui/lucide` exports for each glyph), what `neat-icon`'s
+ * `name` takes where no name of the kit's set fits.
  */
 export type NeatIconGlyph = IconNode;
 

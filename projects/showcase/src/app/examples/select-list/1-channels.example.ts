@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatInlineButton } from '@sima-neat/ui';
-import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
+import { NeatInlineButton } from '@sima-palette/ui';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import { type Channel, CHANNELS, channelId } from './channels';
 
 /**

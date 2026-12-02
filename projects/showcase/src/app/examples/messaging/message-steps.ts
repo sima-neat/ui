@@ -1,4 +1,4 @@
-import type { NeatDiagramMessageStep } from '@sima-neat/ui/diagram';
+import type { NeatDiagramMessageStep } from '@sima-palette/ui/diagram';
 
 /**
  * The Detector's steps for the messaging layer: a frame that reaches Resize goes on to YOLOX once

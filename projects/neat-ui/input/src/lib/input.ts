@@ -6,7 +6,7 @@ import {
   ɵhlm as hlm,
   ɵINPUT_CLASSES as INPUT_CLASSES,
   ɵINPUT_HELM_CLASSES as HELM_CLASSES,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 /** `medium` matches the kit's medium button (2.25rem), `small` its small one (2rem). */
 export type NeatInputSize = 'small' | 'medium';

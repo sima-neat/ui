@@ -71,16 +71,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/confirm#NeatConfirm"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/confirm#NeatConfirm"
     ],
     "files": [
       {
         "name": "1-asking.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatConfirm } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/confirm'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatConfirm } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/confirm'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-asking'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-asking.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Asking {\n  "],

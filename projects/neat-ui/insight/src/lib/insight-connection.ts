@@ -31,7 +31,7 @@
  * rate and bytes).
  */
 
-import type { NeatEncodedFrame, NeatEncodedFrames } from '@sima-neat/ui/video';
+import type { NeatEncodedFrame, NeatEncodedFrames } from '@sima-palette/ui/video';
 import { JpegAssembler, jpegSize, parseJpegChunk } from './jpeg-chunks';
 
 /** Milliseconds to wait before reconnect attempt 1, 2, 3, ...; the last value repeats. */

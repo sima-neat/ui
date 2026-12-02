@@ -1,4 +1,4 @@
-import { NEAT_EASINGS, ɵFrameLoop } from '@sima-neat/ui';
+import { NEAT_EASINGS, ɵFrameLoop } from '@sima-palette/ui';
 import type { ListeningEngine, ListeningHost } from './listening';
 import { DESIGN_FRAME_MS, Sampler } from './sampler';
 import { SizedCanvas } from './sized-canvas';

@@ -19,7 +19,7 @@ What a large area shows when it has nothing to show, and no part of the app is o
 </picture>
 
 ```ts
-import { NeatEmpty } from '@sima-neat/ui/empty';
+import { NeatEmpty } from '@sima-palette/ui/empty';
 ```
 
 ## Examples
@@ -40,8 +40,8 @@ A tile grid with every tile hidden. Nothing of the app is on the area, so it sho
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatEmpty } from '@sima-neat/ui/empty';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatEmpty } from '@sima-palette/ui/empty';
 
 @Component({
   selector: 'app-hidden-tiles',
@@ -113,7 +113,7 @@ export class HiddenTiles {
 
 ### `NeatEmpty`
 
-Component from `@sima-neat/ui/empty`, selector `neat-empty`.
+Component from `@sima-palette/ui/empty`, selector `neat-empty`.
 
 For an area that would otherwise be blank: a tile grid when every tile is hidden, a page with no results yet. It is Spartan's empty state, taken as it is: a dashed, centered column with an optional icon on a rounded square, a heading, a short description and a row of actions. It fills the area it is in, so give that a size.
 
@@ -125,7 +125,7 @@ The heading is a real heading (`role="heading"`), at `headingLevel`, 3 by defaul
 
 - **`icon`** `NeatIconName | NeatIconGlyph`
 
-  The icon on the square above the heading: a name of the kit's set first, and only where none fits a glyph imported from `@sima-neat/ui/lucide`. None shows no square.
+  The icon on the square above the heading: a name of the kit's set first, and only where none fits a glyph imported from `@sima-palette/ui/lucide`. None shows no square.
 
 - **`heading`** `string`, required
 

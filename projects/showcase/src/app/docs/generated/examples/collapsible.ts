@@ -23,20 +23,20 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/collapsible#NeatCollapsible",
-      "@sima-neat/ui/details#NeatDetails",
-      "@sima-neat/ui/input#NeatInput"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/collapsible#NeatCollapsible",
+      "@sima-palette/ui/details#NeatDetails",
+      "@sima-palette/ui/input#NeatInput"
     ],
     "files": [
       {
         "name": "1-summary-and-save.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCollapsible } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/collapsible'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCollapsible } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/collapsible'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/input'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-summary-and-save'"],["text",",\n  imports: [NeatButton, NeatCollapsible, NeatDetails, NeatInput],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-summary-and-save.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./panel.css'"],["text",",\n})\n"],
@@ -85,17 +85,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatNote",
-      "@sima-neat/ui/collapsible#NeatCollapsible"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatNote",
+      "@sima-palette/ui/collapsible#NeatCollapsible"
     ],
     "files": [
       {
         "name": "2-end-controls.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCollapsible } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/collapsible'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCollapsible } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/collapsible'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-end-controls'"],["text",",\n  imports: [NeatButton, NeatCollapsible, NeatNote],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-end-controls.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./panel.css'"],["text",",\n})\n"],
@@ -153,22 +153,22 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatInlineButton",
-      "@sima-neat/ui/collapsible#NeatCollapsible",
-      "@sima-neat/ui/input#NeatInput",
-      "@sima-neat/ui/line-list#NeatLine",
-      "@sima-neat/ui/line-list#NeatLineEnd",
-      "@sima-neat/ui/line-list#NeatLineList"
+      "@sima-palette/ui#NeatInlineButton",
+      "@sima-palette/ui/collapsible#NeatCollapsible",
+      "@sima-palette/ui/input#NeatInput",
+      "@sima-palette/ui/line-list#NeatLine",
+      "@sima-palette/ui/line-list#NeatLineEnd",
+      "@sima-palette/ui/line-list#NeatLineList"
     ],
     "files": [
       {
         "name": "3-under-a-field.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInlineButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCollapsible } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/collapsible'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLine, NeatLineEnd, NeatLineList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/line-list'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatInlineButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCollapsible } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/collapsible'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/input'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatLine, NeatLineEnd, NeatLineList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/line-list'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-under-a-field'"],["text",",\n  imports: [NeatCollapsible, NeatInlineButton, NeatInput, NeatLine, NeatLineEnd, NeatLineList],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-under-a-field.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./panel.css'"],["text",", "],["string","'./under-a-field.example.css'"],["text","],\n})\n"],

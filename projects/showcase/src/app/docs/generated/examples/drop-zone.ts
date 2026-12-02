@@ -29,14 +29,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/drop-zone#NeatDropZone"
+      "@sima-palette/ui/drop-zone#NeatDropZone"
     ],
     "files": [
       {
         "name": "1-accepted-files.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDropZone } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/drop-zone'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatDropZone } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/drop-zone'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-accepted-files'"],["text",",\n  imports: [NeatDropZone],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-accepted-files.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./accepted-files.example.css'"],["text",",\n})\n"],

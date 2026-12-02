@@ -99,16 +99,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatLabelRun",
-      "@sima-neat/ui/charts#NeatLabelTimeline",
-      "@sima-neat/ui/charts#NeatTimelineMotion"
+      "@sima-palette/ui/charts#NeatLabelRun",
+      "@sima-palette/ui/charts#NeatLabelTimeline",
+      "@sima-palette/ui/charts#NeatTimelineMotion"
     ],
     "files": [
       {
         "name": "1-label-timeline.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLabelRun, NeatLabelTimeline, NeatTimelineMotion } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatLabelRun, NeatLabelTimeline, NeatTimelineMotion } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLASSES, classAt, durationAt, NO_GESTURE } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n"],
           ["keyword","const"],["text"," WINDOW_MS = 30_000;\n"],
           ["keyword","const"],["text"," TICK_MS = 1000;\n"],
@@ -219,15 +219,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatLabelRun",
-      "@sima-neat/ui/charts#NeatLabelTimeline"
+      "@sima-palette/ui/charts#NeatLabelRun",
+      "@sima-palette/ui/charts#NeatLabelTimeline"
     ],
     "files": [
       {
         "name": "2-name-rows.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLabelRun, NeatLabelTimeline } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatLabelRun, NeatLabelTimeline } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLASSES, NO_GESTURE } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n"],
           ["keyword","const"],["text"," WINDOW_MS = 30_000;\n\n@Component({\n  selector: "],
           ["string","'app-name-rows'"],["text",",\n  imports: [NeatLabelTimeline],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -338,18 +338,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/charts#NeatLabelRun",
-      "@sima-neat/ui/charts#NeatLabelTimeline",
-      "@sima-neat/ui/charts#NeatRunPick"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/charts#NeatLabelRun",
+      "@sima-palette/ui/charts#NeatLabelTimeline",
+      "@sima-palette/ui/charts#NeatRunPick"
     ],
     "files": [
       {
         "name": "3-from-the-app.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatLabelRun, NeatLabelTimeline, "],["keyword","type"],["text"," NeatRunPick } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatLabelRun, NeatLabelTimeline, "],["keyword","type"],["text"," NeatRunPick } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLASSES, NO_GESTURE } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n"],
           ["comment","/** A fixed moment the strip ends at, so the example stands still. */"],["text","\n"],
           ["keyword","const"],["text"," NOW = Date.UTC(2026, 9, 24, 12, 0, 30);\n"],

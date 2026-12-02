@@ -13,8 +13,8 @@ import {
   seamNames,
 } from './check-dist.mjs';
 
-const PRIMARY = 'fesm2022/sima-neat-ui.mjs';
-const SEGMENTED = 'fesm2022/sima-neat-ui-segmented.mjs';
+const PRIMARY = 'fesm2022/sima-palette-ui.mjs';
+const SEGMENTED = 'fesm2022/sima-palette-ui-segmented.mjs';
 const STYLESHEET = 'styles/neat-ui.tailwind.css';
 const FAVICON = 'assets/favicon.svg';
 
@@ -35,7 +35,7 @@ function distWith(files) {
 }
 
 /** A secondary entry's FESM, which carries the selectors the primary must not. */
-const entryFesm = (name) => `fesm2022/sima-neat-ui-${name}.mjs`;
+const entryFesm = (name) => `fesm2022/sima-palette-ui-${name}.mjs`;
 
 const SHIPPABLE = {
   [PRIMARY]: 'export class NeatButton {}\n',
@@ -67,8 +67,8 @@ test('check-dist fails when a listed secondary entry FESM is missing', () => {
     const { [entryFesm(name)]: _entry, ...withoutEntry } = SHIPPABLE;
     const problems = findProblems(distWith(withoutEntry));
     assert.equal(problems.length, 1, name);
-    assert.match(problems[0], new RegExp(`sima-neat-ui-${name}\\.mjs is missing`), name);
-    assert.match(problems[0], new RegExp(`@sima-neat/ui/${name} entry point`), name);
+    assert.match(problems[0], new RegExp(`sima-palette-ui-${name}\\.mjs is missing`), name);
+    assert.match(problems[0], new RegExp(`@sima-palette/ui/${name} entry point`), name);
   }
 });
 
@@ -77,14 +77,14 @@ test('check-dist fails when the primary FESM contains a moved selector such as "
     distWith({ ...SHIPPABLE, [PRIMARY]: 'selector: "neat-segmented"\n' }),
   );
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /sima-neat-ui\.mjs contains "neat-segmented"/);
-  assert.match(problems[0], /@sima-neat\/ui\/segmented/);
+  assert.match(problems[0], /sima-palette-ui\.mjs contains "neat-segmented"/);
+  assert.match(problems[0], /@sima-palette\/ui\/segmented/);
 });
 
 test('check-dist fails when the primary FESM contains any selector of an entry, not only its first', () => {
   const problems = findProblems(distWith({ ...SHIPPABLE, [PRIMARY]: 'selector: "neat-tab"\n' }));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /contains "neat-tab"; that code belongs in @sima-neat\/ui\/tabs/);
+  assert.match(problems[0], /contains "neat-tab"; that code belongs in @sima-palette\/ui\/tabs/);
 });
 
 test('check-dist fails when the primary FESM contains the string "neat-video-tile"', () => {
@@ -92,14 +92,14 @@ test('check-dist fails when the primary FESM contains the string "neat-video-til
     distWith({ ...SHIPPABLE, [PRIMARY]: 'selector: "neat-video-tile"\n' }),
   );
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /sima-neat-ui\.mjs contains "neat-video-tile"/);
+  assert.match(problems[0], /sima-palette-ui\.mjs contains "neat-video-tile"/);
 });
 
 test('check-dist fails when the primary FESM is missing', () => {
   const { [PRIMARY]: _primary, ...withoutPrimary } = SHIPPABLE;
   const problems = findProblems(distWith(withoutPrimary));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /sima-neat-ui\.mjs is missing/);
+  assert.match(problems[0], /sima-palette-ui\.mjs is missing/);
 });
 
 test('check-dist fails when the compiled stylesheet is missing', () => {
@@ -131,7 +131,7 @@ test('check-dist fails when any file references the helm alias', () => {
     distWith({ ...SHIPPABLE, [SEGMENTED]: 'import "@neat-ui/helm/button";\n' }),
   );
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /sima-neat-ui-segmented\.mjs references @neat-ui\/helm/);
+  assert.match(problems[0], /sima-palette-ui-segmented\.mjs references @neat-ui\/helm/);
 });
 
 test('check-dist fails when any file imports a dev-only package', () => {
@@ -154,7 +154,7 @@ test('check-dist fails when any file imports a dev-only package', () => {
     for (const source of imports) {
       const problems = findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: source(name) }));
       assert.equal(problems.length, 1, source(name));
-      assert.match(problems[0], new RegExp(`sima-neat-ui-segmented\\.mjs references ${name},`));
+      assert.match(problems[0], new RegExp(`sima-palette-ui-segmented\\.mjs references ${name},`));
       assert.match(problems[0], /a dev dependency no app installs/);
     }
   }
@@ -165,14 +165,14 @@ test('check-dist leaves alone names that only start with a dev-only one', () => 
     "import { x } from 'source-map-js';",
     "import { y } from 'd3-dragging';",
     "import { z } from 'lucide';",
-    '//# sourceMappingURL=sima-neat-ui.mjs.map',
+    '//# sourceMappingURL=sima-palette-ui.mjs.map',
     '// a source-map comment, not an import',
   ].join('\n');
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: source })), []);
 });
 
-const DIAGRAM = 'fesm2022/sima-neat-ui-diagram.mjs';
-const DIAGRAM_TYPES = 'types/sima-neat-ui-diagram.d.ts';
+const DIAGRAM = 'fesm2022/sima-palette-ui-diagram.mjs';
+const DIAGRAM_TYPES = 'types/sima-palette-ui-diagram.d.ts';
 
 test('check-dist reads the names the diagram’s bench seam exports from the seam itself', () => {
   const source = [
@@ -214,8 +214,8 @@ test('check-dist fails when the package exports a name of the bench seam', () =>
 
 test('check-dist leaves another entry alone that exports a name the seam also has', () => {
   // The video entry may well export its own `Rect` one day: not the diagram's seam.
-  const video = 'fesm2022/sima-neat-ui-video.mjs';
-  const videoTypes = 'types/sima-neat-ui-video.d.ts';
+  const video = 'fesm2022/sima-palette-ui-video.mjs';
+  const videoTypes = 'types/sima-palette-ui-video.d.ts';
   assert.ok(SEAM_NAMES.includes('Rect'));
   const exports = {
     [video]: 'class Rect {}\nexport { Rect, DrawnEdge };\n',
@@ -234,13 +234,13 @@ test('check-dist fails when the package names the bench seam’s file', () => {
   const map = '{"sources":["../../projects/neat-ui/diagram/src/bench-seam.ts"]}';
   const problems = findProblems(distWith({ ...SHIPPABLE, [`${DIAGRAM}.map`]: map }));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /sima-neat-ui-diagram\.mjs\.map names bench-seam/);
+  assert.match(problems[0], /sima-palette-ui-diagram\.mjs\.map names bench-seam/);
   // Package-wide: another entry's map is no exception.
   const other = findProblems(
-    distWith({ ...SHIPPABLE, 'fesm2022/sima-neat-ui-video.mjs.map': map }),
+    distWith({ ...SHIPPABLE, 'fesm2022/sima-palette-ui-video.mjs.map': map }),
   );
   assert.equal(other.length, 1);
-  assert.match(other[0], /sima-neat-ui-video\.mjs\.map names bench-seam/);
+  assert.match(other[0], /sima-palette-ui-video\.mjs\.map names bench-seam/);
 });
 
 test('check-dist leaves alone the seam’s names where the package uses them without exporting', () => {
@@ -281,7 +281,7 @@ test('check-dist leaves the code block’s dynamic imports of Shiki and its gram
       distWith({
         ...SHIPPABLE,
         [CODE_BLOCK]: lazy,
-        'types/sima-neat-ui-code-block.d.ts': types,
+        'types/sima-palette-ui-code-block.d.ts': types,
         'package.json': '{ "dependencies": { "@shikijs/langs": "4.6.0" } }',
       }),
     ),
@@ -302,7 +302,7 @@ test('check-dist fails a static import or export of Shiki, in the code block too
   }
   const typed = "import { ThemedToken } from '@shikijs/primitive';\n";
   const problems = findProblems(
-    distWith({ ...SHIPPABLE, 'types/sima-neat-ui-code-block.d.ts': typed }),
+    distWith({ ...SHIPPABLE, 'types/sima-palette-ui-code-block.d.ts': typed }),
   );
   assert.equal(problems.length, 1);
   assert.match(problems[0], /statically/);
@@ -312,7 +312,7 @@ test('check-dist fails another entry that names Shiki, even lazily', () => {
   const lazy = "const python = () => import('@shikijs/langs/python');";
   const problems = findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: lazy }));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /only @sima-neat\/ui\/code-block/);
+  assert.match(problems[0], /only @sima-palette\/ui\/code-block/);
 });
 
 test('check-dist fails a module that holds a TextMate grammar', () => {

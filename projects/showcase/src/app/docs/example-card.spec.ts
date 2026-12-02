@@ -12,7 +12,7 @@ const EXAMPLE: DocsExample = {
   title: 'Tones',
   component: Tones,
   caption: [{ kind: 'paragraph', spans: [{ kind: 'text', text: 'The six tones, in words.' }] }],
-  shows: ['@sima-neat/ui#NeatTone', '@sima-neat/ui/badge#NeatBadge'],
+  shows: ['@sima-palette/ui#NeatTone', '@sima-palette/ui/badge#NeatBadge'],
   files: [{ name: 'tones.example.ts', code: [['text', 'export class Tones {}\n']] }],
 };
 

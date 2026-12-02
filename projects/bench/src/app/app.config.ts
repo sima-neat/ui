@@ -1,7 +1,7 @@
 import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { DOT_FRAME_PROBE } from '@bench/diagram-seam';
-import { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';
+import { provideNeatTitles, provideNeatUi } from '@sima-palette/ui';
 import { routes } from './app.routes';
 import { DotProbeBuffer } from './measure/dot-probe';
 

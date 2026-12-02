@@ -1,6 +1,6 @@
 import { afterEveryRender, Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NeatExpand, type NeatExpandRegion, type NeatTone } from '@sima-neat/ui';
+import { NeatExpand, type NeatExpandRegion, type NeatTone } from '@sima-palette/ui';
 import { OVERLAY_PALETTE } from '../theme/overlay-palette';
 import type { NeatMetadataMessage } from '../sync/metadata-message';
 import type { NeatOverlaySettings } from '../overlays/overlay-settings';

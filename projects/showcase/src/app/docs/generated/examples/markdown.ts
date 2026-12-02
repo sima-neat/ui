@@ -23,14 +23,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/markdown#NeatMarkdown"
+      "@sima-palette/ui/markdown#NeatMarkdown"
     ],
     "files": [
       {
         "name": "1-reply.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMarkdown } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatMarkdown } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/markdown'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-reply'"],["text",",\n  imports: [NeatMarkdown],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-reply.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Reply {\n  "],
@@ -71,14 +71,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/markdown#NeatMarkdown"
+      "@sima-palette/ui/markdown#NeatMarkdown"
     ],
     "files": [
       {
         "name": "2-streaming.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMarkdown } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatMarkdown } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/markdown'"],["text",";\n\n"],
           ["comment","/** The reply this example streams, a piece at a time. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY = "],["string","`Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is\nmost of a *pasta al pomodoro*:\n\n1. Sauté the garlic in the oil.\n2. Add the tomatoes and let them simmer.\n\n\\`\\`\\`python\nminutes = 15\n\\`\\`\\``"],
           ["text",";\n\n"],
@@ -134,21 +134,21 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/markdown#NEAT_TEXT_MOTIONS",
-      "@sima-neat/ui/markdown#NeatMarkdown",
-      "@sima-neat/ui/markdown#NeatTextMotion",
-      "@sima-neat/ui/select#NeatSelect",
-      "@sima-neat/ui/select#NeatSelectOption",
-      "@sima-neat/ui/slider#NeatSlider"
+      "@sima-palette/ui/markdown#NEAT_TEXT_MOTIONS",
+      "@sima-palette/ui/markdown#NeatMarkdown",
+      "@sima-palette/ui/markdown#NeatTextMotion",
+      "@sima-palette/ui/select#NeatSelect",
+      "@sima-palette/ui/select#NeatSelectOption",
+      "@sima-palette/ui/slider#NeatSlider"
     ],
     "files": [
       {
         "name": "3-text-motion.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_TEXT_MOTIONS, NeatMarkdown, "],["keyword","type"],["text"," NeatTextMotion } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NEAT_TEXT_MOTIONS, NeatMarkdown, "],["keyword","type"],["text"," NeatTextMotion } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/markdown'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/slider'"],["text",";\n\n"],
           ["comment","/** The reply this example streams, a piece at a time. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY = "],["string","`Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is\nmost of a *pasta al pomodoro*: sauté the garlic in the oil, add the tomatoes, and let them simmer\nwhile the pasta boils.`"],
           ["text",";\n\n"],
@@ -288,12 +288,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/markdown#NeatMarkdown",
-      "@sima-neat/ui/markdown#neatSpeakable",
-      "@sima-neat/ui/markdown#NeatSpeakingMotion",
-      "@sima-neat/ui/markdown#NeatSpeech",
-      "@sima-neat/ui/select#NeatSelect",
-      "@sima-neat/ui/select#NeatSelectOption"
+      "@sima-palette/ui/markdown#NeatMarkdown",
+      "@sima-palette/ui/markdown#neatSpeakable",
+      "@sima-palette/ui/markdown#NeatSpeakingMotion",
+      "@sima-palette/ui/markdown#NeatSpeech",
+      "@sima-palette/ui/select#NeatSelect",
+      "@sima-palette/ui/select#NeatSelectOption"
     ],
     "files": [
       {
@@ -304,8 +304,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  NeatMarkdown,\n  neatSpeakable,\n  "],
           ["keyword","type"],["text"," NeatSpeakingMotion,\n  "],
           ["keyword","type"],["text"," NeatSpeech,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/markdown'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n\n"],
           ["comment","/** The reply this example streams, a piece at a time. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY = "],["string","`Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is\nmost of a *pasta al pomodoro*:\n\n1. Sauté the garlic in the oil.\n2. Add the tomatoes and let them simmer.\n\n\\`\\`\\`python\nminutes = 15\n\\`\\`\\``"],
           ["text",";\n\n"],
@@ -419,15 +419,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/markdown#NeatMarkdown",
-      "@sima-neat/ui/markdown#NeatCloudBox"
+      "@sima-palette/ui/markdown#NeatMarkdown",
+      "@sima-palette/ui/markdown#NeatCloudBox"
     ],
     "files": [
       {
         "name": "5-a-band-under-the-reply.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMarkdown, "],["keyword","type"],["text"," NeatCloudBox } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/markdown'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatMarkdown, "],["keyword","type"],["text"," NeatCloudBox } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/markdown'"],["text",";\n\n"],
           ["comment","/** The reply this example streams, a piece at a time. */"],["text","\n"],
           ["keyword","const"],["text"," REPLY = "],["string","`Three jars of **dried pasta**, a bottle of olive oil and canned tomatoes. Together that is\nmost of a *pasta al pomodoro*: sauté the garlic in the oil, add the tomatoes, and let them simmer\nwhile the pasta boils.`"],
           ["text",";\n\n"],

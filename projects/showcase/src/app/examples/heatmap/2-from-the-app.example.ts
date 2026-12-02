@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { type NeatHeatmapCell, type NeatHeatmapPick, NeatHeatmap } from '@sima-neat/ui/charts';
+import { NeatButton } from '@sima-palette/ui';
+import { type NeatHeatmapCell, type NeatHeatmapPick, NeatHeatmap } from '@sima-palette/ui/charts';
 import { CORES, percent, TIMES } from './data';
 
 /** A moment as the card says it: the time of day, in UTC like the demo's data. */

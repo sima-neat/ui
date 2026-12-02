@@ -9,7 +9,7 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import type { NeatEncodedFrames, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatEncodedFrames, NeatTileSource } from '@sima-palette/ui/video';
 import { openInsightConnection, type NeatInsightVideoStats } from './insight-connection';
 
 /** Where a `neatInsightChannel` posts its offer, how long the browser holds the video, its log. */

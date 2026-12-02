@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatSlider } from '@sima-palette/ui/slider';
 import {
   fitAllTileWidth,
   NEAT_MIN_TILE_WIDTH,
   NeatTileGrid,
   type NeatTileLayout,
   NeatVideoTile,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 
 const TILE_COUNT = 12;
 const TILES = Array.from({ length: TILE_COUNT }, (_, index) => index + 1);

@@ -26,17 +26,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatInlineButton",
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui#NeatInlineButton",
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "1-channels.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInlineButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInlineButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { "],["keyword","type"],["text"," Channel, CHANNELS, channelId } "],["keyword","from"],["text"," "],["string","'./channels'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-channels'"],["text",",\n  imports: [NeatColumn, NeatInlineButton, NeatSelectList],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-channels.example.html'"],["text",",\n  styleUrls: ["],
@@ -111,15 +111,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "2-on-a-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { "],["keyword","type"],["text"," Channel, CHANNELS, channelId } "],["keyword","from"],["text"," "],["string","'./channels'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-on-a-card'"],["text",",\n  imports: [NeatColumn, NeatSelectList],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-on-a-card.example.html'"],["text",",\n  styleUrls: ["],
@@ -190,17 +190,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList",
-      "@sima-neat/ui/switch#NeatSwitch"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList",
+      "@sima-palette/ui/switch#NeatSwitch"
     ],
     "files": [
       {
         "name": "3-narrowing.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/switch'"],["text",";\n"],
           ["keyword","import"],["text"," { CHANNELS, channelId } "],["keyword","from"],["text"," "],["string","'./channels'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-narrowing'"],["text",",\n  imports: [NeatColumn, NeatSelectList, NeatSwitch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-narrowing.example.html'"],["text",",\n  styleUrls: ["],
@@ -277,15 +277,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "4-no-items.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { "],["keyword","type"],["text"," Channel, channelId } "],["keyword","from"],["text"," "],["string","'./channels'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-no-items'"],["text",",\n  imports: [NeatColumn, NeatSelectList],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-no-items.example.html'"],["text",",\n  styleUrl: "],
@@ -341,15 +341,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "5-checked.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { ASSET_TYPES, hasFiles, typeId } "],["keyword","from"],["text"," "],["string","'./asset-types'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-checked'"],["text",",\n  imports: [NeatColumn, NeatSelectList],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-checked.example.html'"],["text",",\n  styleUrls: ["],
@@ -416,15 +416,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "6-capped.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { "],["keyword","type"],["text"," AssetType, ASSET_TYPES, hasFiles, typeId } "],["keyword","from"],["text"," "],["string","'./asset-types'"],["text",";\n\n"],
           ["comment","/** How many types the list compares at most. */"],["text","\n"],
           ["keyword","const"],["text"," CAP = 2;\n"],
@@ -498,16 +498,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList",
-      "@sima-neat/ui/select-list#NeatSelectListGroup"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList",
+      "@sima-palette/ui/select-list#NeatSelectListGroup"
     ],
     "files": [
       {
         "name": "7-grouped.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList, "],["keyword","type"],["text"," NeatSelectListGroup } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList, "],["keyword","type"],["text"," NeatSelectListGroup } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n\n"],
           ["comment","/** A device, in scan order: the list groups the devices by kind. */"],["text","\n"],
           ["keyword","interface"],["text"," Device {\n  "],
           ["keyword","readonly"],["text"," id: "],["keyword","number"],["text",";\n  "],
@@ -566,19 +566,19 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatTone",
-      "@sima-neat/ui/badge#NeatBadge",
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui#NeatTone",
+      "@sima-palette/ui/badge#NeatBadge",
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "8-toned.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTone } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTone } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/badge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n\n"],
           ["comment","/** A stream: its state's tone tints the row and colors its badge. */"],["text","\n"],
           ["keyword","interface"],["text"," Stream {\n  "],
           ["keyword","readonly"],["text"," id: "],["keyword","number"],["text",";\n  "],

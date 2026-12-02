@@ -5,8 +5,8 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-neat/ui/dialog';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-palette/ui/dialog';
 
 /**
  * A `large` dialog whose content is taller than the screen allows: the body scrolls, and the title

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatChatTranscript } from '@sima-neat/ui/chat';
+import { NeatChatTranscript } from '@sima-palette/ui/chat';
 
 /**
  * Before the first message the transcript says there are none yet: the no-messages icon, large and

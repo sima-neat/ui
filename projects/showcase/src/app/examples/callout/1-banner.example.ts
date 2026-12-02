@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
 
 /** A banner with a heading, a line of text and one action. */
 @Component({

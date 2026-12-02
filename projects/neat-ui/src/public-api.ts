@@ -1,7 +1,7 @@
 /*
- * Public API surface of @sima-neat/ui: the shell and what every page needs. Every other component
- * has its own entry point (@sima-neat/ui/<name>), so an app's main bundle carries only what its
- * shell uses. Every export added here is a promise to consumers.
+ * Public API surface of @sima-palette/ui: the shell and what every page needs. Every other
+ * component has its own entry point (@sima-palette/ui/<name>), so an app's main bundle carries only
+ * what its shell uses. Every export added here is a promise to consumers.
  */
 export type { ColorScale, ColorStep, SurfaceScale } from './lib/theme/color-scale';
 export {

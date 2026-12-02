@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramView } from '@sima-neat/ui/diagram';
+import { NeatDiagramView } from '@sima-palette/ui/diagram';
 import { EDGE_SIDES, EDGE_SIDES_LEGEND } from './edge-sides-data';
 
 /**

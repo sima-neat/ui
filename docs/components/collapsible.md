@@ -18,7 +18,7 @@ A section that a full-width button opens and closes, such as a panel's "Details"
 </picture>
 
 ```ts
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
 ```
 
 ## Examples
@@ -41,10 +41,10 @@ Two sections. Details says what it holds while it is closed. Open Change board a
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
-import { NeatDetails } from '@sima-neat/ui/details';
-import { NeatInput } from '@sima-neat/ui/input';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
+import { NeatDetails } from '@sima-palette/ui/details';
+import { NeatInput } from '@sima-palette/ui/input';
 
 @Component({
   selector: 'app-summary-and-save',
@@ -110,8 +110,8 @@ Try Add line, which works open or closed. Clear is there only while the log is o
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatNote } from '@sima-neat/ui';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
+import { NeatButton, NeatNote } from '@sima-palette/ui';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
 
 @Component({
   selector: 'app-end-controls',
@@ -188,10 +188,10 @@ Open it and choose Use global on a channel. The last one takes the note away, so
 
 ```ts
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
-import { NeatInlineButton } from '@sima-neat/ui';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
-import { NeatInput } from '@sima-neat/ui/input';
-import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-neat/ui/line-list';
+import { NeatInlineButton } from '@sima-palette/ui';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
+import { NeatInput } from '@sima-palette/ui/input';
+import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-palette/ui/line-list';
 
 @Component({
   selector: 'app-under-a-field',
@@ -290,7 +290,7 @@ export class UnderAField {
 
 ### `NeatCollapsible`
 
-Component from `@sima-neat/ui/collapsible`, selector `neat-collapsible`.
+Component from `@sima-palette/ui/collapsible`, selector `neat-collapsible`.
 
 The trigger shows the `next` chevron, turned a quarter while open, and `label`. Only while closed, it also shows `summary` in muted text that truncates, for what the section holds at a glance.
 
@@ -359,7 +359,7 @@ As a note under a field: `variant="note"` draws the same disclosure in the small
 
 ### `NeatCollapsibleVariant`
 
-Type from `@sima-neat/ui/collapsible`.
+Type from `@sima-palette/ui/collapsible`.
 
 How a collapsible looks: `section`, a full-width button in the text size of the page, or `note`, the small muted text of a note, as wide as its words.
 

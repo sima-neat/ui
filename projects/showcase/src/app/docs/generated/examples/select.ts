@@ -32,14 +32,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select#NeatSelect"
+      "@sima-palette/ui/select#NeatSelect"
     ],
     "files": [
       {
         "name": "1-label-positions.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n"],
           ["keyword","import"],["text"," { SOURCES } "],["keyword","from"],["text"," "],["string","'./sources'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-label-positions'"],["text",",\n  imports: [NeatSelect],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-label-positions.example.html'"],["text",",\n  styleUrls: ["],
@@ -58,7 +58,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "sources.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n\n"],
           ["comment","/** The choices of the select examples; one is disabled, so the keys skip it. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," SOURCES: NeatSelectOption<"],["keyword","string"],["text",">[] = [\n  { value: "],
           ["string","'camera'"],["text",", label: "],["string","'Front camera'"],["text"," },\n  { value: "],
@@ -99,11 +99,11 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/dialog#NeatDialog",
-      "@sima-neat/ui/dialog#NeatDialogActions",
-      "@sima-neat/ui/dialog#NeatDialogBody",
-      "@sima-neat/ui/select#NeatSelect"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/dialog#NeatDialog",
+      "@sima-palette/ui/dialog#NeatDialogActions",
+      "@sima-palette/ui/dialog#NeatDialogBody",
+      "@sima-palette/ui/select#NeatSelect"
     ],
     "files": [
       {
@@ -112,9 +112,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  inject,\n  signal,\n  "],
           ["keyword","type"],["text"," TemplateRef,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDialog, NeatDialogActions, NeatDialogBody } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/dialog'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDialog, NeatDialogActions, NeatDialogBody } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dialog'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n"],
           ["keyword","import"],["text"," { SOURCES } "],["keyword","from"],["text"," "],["string","'./sources'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-in-a-dialog'"],["text",",\n  imports: [NeatButton, NeatDialogActions, NeatDialogBody, NeatSelect],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-in-a-dialog.example.html'"],["text",",\n  styleUrl: "],
@@ -139,7 +139,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "sources.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n\n"],
           ["comment","/** The choices of the select examples; one is disabled, so the keys skip it. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," SOURCES: NeatSelectOption<"],["keyword","string"],["text",">[] = [\n  { value: "],
           ["string","'camera'"],["text",", label: "],["string","'Front camera'"],["text"," },\n  { value: "],
@@ -181,14 +181,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/select#NeatSelect"
+      "@sima-palette/ui/select#NeatSelect"
     ],
     "files": [
       {
         "name": "3-with-a-note.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n"],
           ["keyword","import"],["text"," { SOURCES } "],["keyword","from"],["text"," "],["string","'./sources'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-with-a-note'"],["text",",\n  imports: [NeatSelect],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-with-a-note.example.html'"],["text",",\n  styleUrl: "],
@@ -207,7 +207,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "sources.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n\n"],
           ["comment","/** The choices of the select examples; one is disabled, so the keys skip it. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," SOURCES: NeatSelectOption<"],["keyword","string"],["text",">[] = [\n  { value: "],
           ["string","'camera'"],["text",", label: "],["string","'Front camera'"],["text"," },\n  { value: "],

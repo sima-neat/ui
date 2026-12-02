@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatPage } from '@sima-neat/ui';
+import { NeatPage } from '@sima-palette/ui';
 
 /**
  * Content that reaches the page's edges. `padding="none"` drops the page's inset, and

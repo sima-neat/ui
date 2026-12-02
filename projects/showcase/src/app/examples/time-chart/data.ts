@@ -3,7 +3,7 @@ import type {
   NeatReference,
   NeatSeries,
   NeatThreshold,
-} from '@sima-neat/ui/charts';
+} from '@sima-palette/ui/charts';
 
 /** A sine wave of `count` samples, the demo data of every chart: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {

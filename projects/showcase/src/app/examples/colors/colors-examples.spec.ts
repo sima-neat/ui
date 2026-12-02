@@ -5,7 +5,7 @@ import {
   NEAT_PRIMARY_BASE,
   SIMA_PALETTE,
   ThemeService,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 import { ColorScheme } from './1-color-scheme.example';
 import { Palette } from './2-palette.example';
 import { ColorScales } from './3-color-scales.example';

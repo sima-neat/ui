@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
+import { NeatCard } from '@sima-palette/ui/card';
 
 /**
  * Two cards in a row of equal height.

@@ -19,7 +19,7 @@ if (await this.confirm.ask({ title: 'Reset all channels to global?', message: 'â
 </picture>
 
 ```ts
-import { NeatConfirm } from '@sima-neat/ui/confirm';
+import { NeatConfirm } from '@sima-palette/ui/confirm';
 ```
 
 ## Examples
@@ -44,8 +44,8 @@ Try Cancel, Escape and a click on the backdrop. The first two answer `false`, an
 
 ```ts
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatConfirm } from '@sima-neat/ui/confirm';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatConfirm } from '@sima-palette/ui/confirm';
 
 @Component({
   selector: 'app-asking',
@@ -99,7 +99,7 @@ export class Asking {
 
 ### `NeatConfirm`
 
-Service from `@sima-neat/ui/confirm`.
+Service from `@sima-palette/ui/confirm`.
 
 `ask` shows a modal alert dialog, named by the title and described by the message, with a cancel and a confirm button. It resolves `true` when the confirm button is pressed, and `false` on cancel or Escape. It does so once the dialog has closed and focus is back on the element that had it.
 
@@ -117,7 +117,7 @@ It asks one question at a time. An `ask` while a dialog is open resolves that on
 
 ### `NeatConfirmOptions`
 
-Interface from `@sima-neat/ui/confirm`.
+Interface from `@sima-palette/ui/confirm`.
 
 What [`NeatConfirm.ask`](../components/confirm.md#neatconfirm) asks: the copy of the dialog and the weight of its confirm button.
 

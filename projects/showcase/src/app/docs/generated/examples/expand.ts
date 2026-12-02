@@ -29,20 +29,20 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatExpand",
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/charts#NeatTimeChart"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatExpand",
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "1-expanding-a-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatExpand, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatExpand, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { MLA_USAGE, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-expanding-a-card'"],["text",",\n  imports: [NeatButton, NeatCard, NeatExpand, NeatIcon, NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-expanding-a-card.example.html'"],["text",",\n  styleUrl: "],
@@ -62,7 +62,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/**\n * Eight minutes of MLA usage, a sample every four seconds, ending at a fixed instant so the demo\n * stands still.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," SAMPLES = 120;\n\n"],
@@ -106,14 +106,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatExpand",
-      "@sima-neat/ui#NeatExpandRegion",
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/charts#NeatTimeChart",
-      "@sima-neat/ui/segmented#NeatSegmented",
-      "@sima-neat/ui/segmented#NeatSegmentedOption"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatExpand",
+      "@sima-palette/ui#NeatExpandRegion",
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/charts#NeatTimeChart",
+      "@sima-palette/ui/segmented#NeatSegmented",
+      "@sima-palette/ui/segmented#NeatSegmentedOption"
     ],
     "files": [
       {
@@ -121,10 +121,10 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  ElementRef,\n  signal,\n  viewChild,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatExpand, "],["keyword","type"],["text"," NeatExpandRegion, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatExpand, "],["keyword","type"],["text"," NeatExpandRegion, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/segmented'"],["text",";\n"],
           ["keyword","import"],["text"," { MLA_USAGE, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n"],
           ["comment","/** What the choice names: a region of the kit's, or the board card around the chart. */"],["text","\n"],
           ["keyword","type"],["text"," Cover = Exclude<NeatExpandRegion, HTMLElement> | "],["string","'card'"],["text",";\n\n@Component({\n  selector: "],
@@ -157,7 +157,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/**\n * Eight minutes of MLA usage, a sample every four seconds, ending at a fixed instant so the demo\n * stands still.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," SAMPLES = 120;\n\n"],

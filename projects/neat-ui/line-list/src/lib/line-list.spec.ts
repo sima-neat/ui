@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NeatInlineButton } from '@sima-neat/ui';
+import { NeatInlineButton } from '@sima-palette/ui';
 import { NeatLine, NeatLineEnd, NeatLineList } from './line-list';
 
 @Component({

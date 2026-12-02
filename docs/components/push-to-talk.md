@@ -21,7 +21,7 @@ The button a visitor holds to ask by voice, or taps once to start and again to s
 </picture>
 
 ```ts
-import { NeatPushToTalk, NEAT_LISTENING_MOTIONS } from '@sima-neat/ui/chat';
+import { NeatPushToTalk, NEAT_LISTENING_MOTIONS } from '@sima-palette/ui/chat';
 ```
 
 ## Examples
@@ -48,8 +48,8 @@ import {
   NEAT_LISTENING_MOTIONS,
   NeatPushToTalk,
   type NeatListeningMotion,
-} from '@sima-neat/ui/chat';
-import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+} from '@sima-palette/ui/chat';
+import { NeatSelect, type NeatSelectOption } from '@sima-palette/ui/select';
 
 /** What the example says about the last recording, and where it plays from. */
 interface Recording {
@@ -160,7 +160,7 @@ async function lengthOf(recording: Blob): Promise<number | null> {
 
 ### `NeatPushToTalk`
 
-Component from `@sima-neat/ui/chat`, selector `neat-push-to-talk`.
+Component from `@sima-palette/ui/chat`, selector `neat-push-to-talk`.
 
 **Pressing:** a press starts recording. A release more than 300 ms after the press stops it (a hold); a quicker one leaves it recording until the next press (a tap to start, a tap to stop). Space and Enter work the same as the pointer, and Escape while recording cancels. The pointer is captured, so a release outside the button still counts. A hold released while the browser still asks for the microphone records nothing.
 
@@ -204,7 +204,7 @@ Inside `neat-message-box` (its `talk`), the box sets `data-in-box` on the host: 
 
 ### `NeatListeningMotion`
 
-Type from `@sima-neat/ui/chat`.
+Type from `@sima-palette/ui/chat`.
 
 How push-to-talk shows the voice while it records:
 
@@ -219,7 +219,7 @@ type NeatListeningMotion = 'in-message-box' | 'radial'
 
 ### `NEAT_LISTENING_MOTIONS`
 
-Constant from `@sima-neat/ui/chat`.
+Constant from `@sima-palette/ui/chat`.
 
 Every listening motion, the default first, for a picker.
 

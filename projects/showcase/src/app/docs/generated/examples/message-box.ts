@@ -24,9 +24,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/chat#NeatMessageBox",
-      "@sima-neat/ui/chat#NeatChatDraft",
-      "@sima-neat/ui/chat#NeatMessageBoxActivity"
+      "@sima-palette/ui/chat#NeatMessageBox",
+      "@sima-palette/ui/chat#NeatChatDraft",
+      "@sima-palette/ui/chat#NeatMessageBoxActivity"
     ],
     "files": [
       {
@@ -36,7 +36,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  NeatMessageBox,\n  "],
           ["keyword","type"],["text"," NeatChatDraft,\n  "],
           ["keyword","type"],["text"," NeatMessageBoxActivity,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/chat'"],["text",";\n\n"],
           ["comment","/** How long the example's pretend board spends on each activity, in ms. */"],["text","\n"],
           ["keyword","const"],["text"," PHASES: "],["keyword","readonly"],["text"," ("],["keyword","readonly"],["text"," [NeatMessageBoxActivity, "],["keyword","number"],["text","])[] = [\n  ["],
           ["string","'idle'"],["text",", 800],\n  ["],
@@ -96,16 +96,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/chat#NeatMessageBox",
-      "@sima-neat/ui/chat#pictureFromFile",
-      "@sima-neat/ui/chat#NeatChatPicture"
+      "@sima-palette/ui/chat#NeatMessageBox",
+      "@sima-palette/ui/chat#pictureFromFile",
+      "@sima-palette/ui/chat#NeatChatPicture"
     ],
     "files": [
       {
         "name": "2-restoring-a-draft.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMessageBox, pictureFromFile, "],["keyword","type"],["text"," NeatChatPicture } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatMessageBox, pictureFromFile, "],["keyword","type"],["text"," NeatChatPicture } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/chat'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-restoring-a-draft'"],["text",",\n  imports: [NeatMessageBox],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-restoring-a-draft.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./restoring-a-draft.example.css'"],["text",",\n})\n"],
@@ -164,10 +164,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/chat#NEAT_MESSAGE_BOX_GLOWS",
-      "@sima-neat/ui/chat#NeatMessageBox",
-      "@sima-neat/ui/chat#NeatMessageBoxActivity",
-      "@sima-neat/ui/chat#NeatMessageBoxGlow"
+      "@sima-palette/ui/chat#NEAT_MESSAGE_BOX_GLOWS",
+      "@sima-palette/ui/chat#NeatMessageBox",
+      "@sima-palette/ui/chat#NeatMessageBoxActivity",
+      "@sima-palette/ui/chat#NeatMessageBoxGlow"
     ],
     "files": [
       {
@@ -177,7 +177,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  NEAT_MESSAGE_BOX_GLOWS,\n  NeatMessageBox,\n  "],
           ["keyword","type"],["text"," NeatMessageBoxActivity,\n  "],
           ["keyword","type"],["text"," NeatMessageBoxGlow,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/chat'"],["text",";\n\n"],
           ["comment","/** How long the example's pretend board spends on each activity, in ms. */"],["text","\n"],
           ["keyword","const"],["text"," PHASES: "],["keyword","readonly"],["text"," ("],["keyword","readonly"],["text"," [NeatMessageBoxActivity, "],["keyword","number"],["text","])[] = [\n  ["],
           ["string","'idle'"],["text",", 800],\n  ["],
@@ -259,12 +259,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/chat#NEAT_LISTENING_MOTIONS",
-      "@sima-neat/ui/chat#NeatMessageBox",
-      "@sima-neat/ui/chat#NeatChatPicture",
-      "@sima-neat/ui/chat#NeatListeningMotion",
-      "@sima-neat/ui/select#NeatSelect",
-      "@sima-neat/ui/select#NeatSelectOption"
+      "@sima-palette/ui/chat#NEAT_LISTENING_MOTIONS",
+      "@sima-palette/ui/chat#NeatMessageBox",
+      "@sima-palette/ui/chat#NeatChatPicture",
+      "@sima-palette/ui/chat#NeatListeningMotion",
+      "@sima-palette/ui/select#NeatSelect",
+      "@sima-palette/ui/select#NeatSelectOption"
     ],
     "files": [
       {
@@ -274,8 +274,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," {\n  NEAT_LISTENING_MOTIONS,\n  NeatMessageBox,\n  "],
           ["keyword","type"],["text"," NeatChatPicture,\n  "],
           ["keyword","type"],["text"," NeatListeningMotion,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/chat'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n\n"],
           ["keyword","const"],["text"," NAMES: Record<NeatListeningMotion, "],["keyword","string"],["text","> = {\n  radial: "],
           ["string","'Radial'"],["text",",\n  "],
           ["string","'in-message-box'"],["text",": "],["string","'In the message box'"],["text",",\n};\n\n@Component({\n  selector: "],
@@ -346,15 +346,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/chat#NeatMessageBox",
-      "@sima-neat/ui/chat#NeatMessageBoxActivity"
+      "@sima-palette/ui/chat#NeatMessageBox",
+      "@sima-palette/ui/chat#NeatMessageBoxActivity"
     ],
     "files": [
       {
         "name": "5-reading-aloud.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMessageBox, "],["keyword","type"],["text"," NeatMessageBoxActivity } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/chat'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatMessageBox, "],["keyword","type"],["text"," NeatMessageBoxActivity } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/chat'"],["text",";\n\n"],
           ["comment","/** The pretend reply's rounds: what the board does, whether the app reads aloud, and for how long. */"],["text","\n"],
           ["keyword","const"],["text"," PHASES: "],["keyword","readonly"],["text"," ("],["keyword","readonly"],["text"," [NeatMessageBoxActivity, "],["keyword","boolean"],["text",", "],["keyword","number"],["text","])[] = [\n  ["],
           ["string","'streaming'"],["text",", "],["keyword","true"],["text",", 2000],\n  ["],

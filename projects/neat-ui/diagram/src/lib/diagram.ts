@@ -28,8 +28,8 @@ import {
   NeatTooltip,
   ɵNeatExpandButton,
   ɵSTALE_CLASSES,
-} from '@sima-neat/ui';
-import { NeatBadge } from '@sima-neat/ui/badge';
+} from '@sima-palette/ui';
+import { NeatBadge } from '@sima-palette/ui/badge';
 import { BRACE_HEIGHT, describeLevel, drawLevel, labelCovers } from './drawing';
 import { levelExtent } from './fit';
 import { DiagramLegendList, type NeatDiagramLegendItem } from './legend';

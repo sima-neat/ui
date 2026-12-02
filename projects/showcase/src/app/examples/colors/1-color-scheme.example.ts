@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { NeatButton, type NeatColorScheme, ThemeService } from '@sima-neat/ui';
+import { NeatButton, type NeatColorScheme, ThemeService } from '@sima-palette/ui';
 
 /**
  * The scheme the page is in (`scheme`), and two ways to change it. Light is the default, whatever

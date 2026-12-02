@@ -3,8 +3,8 @@ import {
   NEAT_LISTENING_MOTIONS,
   NeatPushToTalk,
   type NeatListeningMotion,
-} from '@sima-neat/ui/chat';
-import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+} from '@sima-palette/ui/chat';
+import { NeatSelect, type NeatSelectOption } from '@sima-palette/ui/select';
 
 /** What the example says about the last recording, and where it plays from. */
 interface Recording {

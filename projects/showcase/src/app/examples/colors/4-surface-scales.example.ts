@@ -5,7 +5,7 @@ import {
   NEAT_NEAR_BLACK,
   SIMA_PALETTE,
   type SurfaceScale,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 interface Ramp {
   readonly name: string;

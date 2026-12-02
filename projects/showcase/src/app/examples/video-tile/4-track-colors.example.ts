@@ -8,10 +8,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatNote, NeatSwatch } from '@sima-neat/ui';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatTable } from '@sima-neat/ui/table';
-import { type NeatTileFrame, NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatNote, NeatSwatch } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatTable } from '@sima-palette/ui/table';
+import { type NeatTileFrame, NeatVideoTile } from '@sima-palette/ui/video';
 import { TrackSource } from './track-source';
 
 /** A row of the list: a track on screen. */

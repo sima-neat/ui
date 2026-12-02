@@ -16,7 +16,7 @@ Spartan's typography, one directive per element, for text an app sets element by
 </picture>
 
 ```ts
-import { NEAT_TYPOGRAPHY, NeatH1, NeatH2, NeatH3, NeatH4, NeatP, NeatLead, NeatLarge, NeatSmall, NeatMuted, NeatBlockquote, NeatUl } from '@sima-neat/ui';
+import { NEAT_TYPOGRAPHY, NeatH1, NeatH2, NeatH3, NeatH4, NeatP, NeatLead, NeatLarge, NeatSmall, NeatMuted, NeatBlockquote, NeatUl } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -52,7 +52,7 @@ import {
   NeatP,
   NeatSmall,
   NeatUl,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 @Component({
   selector: 'app-a-release-note',
@@ -126,7 +126,7 @@ export class AReleaseNote {}
 
 ### `NEAT_TYPOGRAPHY`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 ```html
 <h2 neatH2>What is new</h2>
@@ -145,55 +145,55 @@ const NEAT_TYPOGRAPHY: readonly [typeof NeatH1, typeof NeatH2, typeof NeatH3, ty
 
 ### `NeatH1`
 
-Directive from `@sima-neat/ui`, selector `h1[neatH1]`.
+Directive from `@sima-palette/ui`, selector `h1[neatH1]`.
 
 A page's title in Spartan's type: the largest size, extra bold, larger again on a wide screen.
 
 ### `NeatH2`
 
-Directive from `@sima-neat/ui`, selector `h2[neatH2]`.
+Directive from `@sima-palette/ui`, selector `h2[neatH2]`.
 
 A section heading in Spartan's type: semibold, ruled off below, with no space above it as the first element of its container.
 
 ### `NeatH3`
 
-Directive from `@sima-neat/ui`, selector `h3[neatH3]`.
+Directive from `@sima-palette/ui`, selector `h3[neatH3]`.
 
 A heading below a section's, in Spartan's type: semibold, a size below `neatH2`.
 
 ### `NeatH4`
 
-Directive from `@sima-neat/ui`, selector `h4[neatH4]`.
+Directive from `@sima-palette/ui`, selector `h4[neatH4]`.
 
 The smallest heading of Spartan's type: semibold, a size above the text.
 
 ### `NeatP`
 
-Directive from `@sima-neat/ui`, selector `p[neatP]`.
+Directive from `@sima-palette/ui`, selector `p[neatP]`.
 
 A paragraph in Spartan's type: a roomy line height, and 1.5rem above it unless it is the first element of its container.
 
 ### `NeatLead`
 
-Directive from `@sima-neat/ui`, selector `p[neatLead]`.
+Directive from `@sima-palette/ui`, selector `p[neatLead]`.
 
 The paragraph that opens a page and says what it is for: large and muted.
 
 ### `NeatLarge`
 
-Directive from `@sima-neat/ui`, selector `[neatLarge]`.
+Directive from `@sima-palette/ui`, selector `[neatLarge]`.
 
 Text a step larger than the body and semibold, on any element: a figure or a short statement that stands out without being a heading.
 
 ### `NeatSmall`
 
-Directive from `@sima-neat/ui`, selector `small[neatSmall]`.
+Directive from `@sima-palette/ui`, selector `small[neatSmall]`.
 
 Small print in medium weight, on one tight line: a label or a remark beside a value.
 
 ### `NeatMuted`
 
-Directive from `@sima-neat/ui`, selector `p[neatMuted]`.
+Directive from `@sima-palette/ui`, selector `p[neatMuted]`.
 
 A paragraph in the small size and the muted text color, for a remark under a block of text.
 
@@ -201,13 +201,13 @@ Under a control or a heading, use `neatNote`, the kit's remark beside what it is
 
 ### `NeatBlockquote`
 
-Directive from `@sima-neat/ui`, selector `blockquote[neatBlockquote]`.
+Directive from `@sima-palette/ui`, selector `blockquote[neatBlockquote]`.
 
 A quote in Spartan's type: italic, set off by a border at its start, 1.5rem above it.
 
 ### `NeatUl`
 
-Directive from `@sima-neat/ui`, selector `ul[neatUl]`.
+Directive from `@sima-palette/ui`, selector `ul[neatUl]`.
 
 A bulleted list in Spartan's type: inset by 1.5rem, 1.5rem above and below it, its items 0.5rem apart.
 

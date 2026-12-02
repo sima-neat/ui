@@ -7,9 +7,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatLiveBadge } from '@sima-neat/ui';
-import { NeatSwitch } from '@sima-neat/ui/switch';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatLiveBadge } from '@sima-palette/ui';
+import { NeatSwitch } from '@sima-palette/ui/switch';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 import { ColorBarsSource } from './color-bars-source';
 
 /**

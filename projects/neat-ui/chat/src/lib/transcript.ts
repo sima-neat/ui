@@ -19,15 +19,21 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatExpand, NeatIcon, ɵNeatExpandButton, ɵreducedMotion } from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
+import {
+  NeatButton,
+  NeatExpand,
+  NeatIcon,
+  ɵNeatExpandButton,
+  ɵreducedMotion,
+} from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
 import {
   NEAT_CLOUD_BOX,
   NeatMarkdown,
   type NeatCloudBox,
   type NeatSpeakingMotion,
   type NeatTextMotion,
-} from '@sima-neat/ui/markdown';
+} from '@sima-palette/ui/markdown';
 import { FollowScroll } from './follow-scroll';
 import { NeatChatOrb } from './orb';
 import { HeardArrival } from './heard';

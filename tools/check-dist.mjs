@@ -18,7 +18,7 @@ const ALIAS = '@neat-ui/helm';
 /** The license and the third-party notices, which every published package carries. */
 export const LEGAL_FILES = ['LICENSE', 'THIRD-PARTY-NOTICES.md'];
 /**
- * The kit's secondary entry points (@sima-neat/ui/<name>) and every selector each declares. A
+ * The kit's secondary entry points (@sima-palette/ui/<name>) and every selector each declares. A
  * selector appears in the primary FESM only if that entry's code leaked into it, and listing all of
  * an entry's selectors catches a partial leak too. A new entry point is added here; the test
  * compares this table with the entry folders on disk, so one missing from it fails the test.
@@ -139,7 +139,7 @@ const SEAM_BASENAME = 'bench-seam';
  * ROI editor, say): the seam's file name is checked package-wide, its names only here.
  */
 const DIAGRAM_ENTRY_FILES =
-  /^(?:fesm2022\/sima-neat-ui-diagram\.mjs|types\/sima-neat-ui-diagram\.d\.ts|diagram\/.*\.d\.ts)$/;
+  /^(?:fesm2022\/sima-palette-ui-diagram\.mjs|types\/sima-palette-ui-diagram\.d\.ts|diagram\/.*\.d\.ts)$/;
 
 /** The entries of every `export { … }` and `export type { … }` list, `a as b` as written. */
 function exportListEntries(source) {
@@ -187,7 +187,7 @@ const SHIKI_SPECIFIER = new RegExp(`['"]${SHIKI}['"]`);
 const SHIKI_STATIC = new RegExp(String.raw`\b(?:import|export)\b[^;()'"]*['"](${SHIKI})['"]`, 'g');
 const GRAMMAR_FINGERPRINT = 'scopeName';
 const CODE_BLOCK_FILES =
-  /(^|\/)(fesm2022\/sima-neat-ui-code-block\.mjs|types\/sima-neat-ui-code-block\.d\.ts)$/;
+  /(^|\/)(fesm2022\/sima-palette-ui-code-block\.mjs|types\/sima-palette-ui-code-block\.d\.ts)$/;
 /** Built modules and type declarations: the files an app's build and its compiler read. */
 const CODE_FILES = /\.(mjs|d\.ts)$/;
 
@@ -221,7 +221,7 @@ export function findProblems(dist) {
     if (!existsSync(file)) problems.push(`${file} is missing; build with \`npm run build\``);
   }
 
-  const fesm = (name) => join(dist, 'fesm2022', `sima-neat-ui${name ? `-${name}` : ''}.mjs`);
+  const fesm = (name) => join(dist, 'fesm2022', `sima-palette-ui${name ? `-${name}` : ''}.mjs`);
   const primary = fesm('');
   if (!existsSync(primary)) {
     problems.push(`${primary} is missing`);
@@ -230,7 +230,7 @@ export function findProblems(dist) {
     for (const [name, selectors] of Object.entries(SECONDARY_ENTRIES)) {
       for (const selector of selectors.filter((candidate) => source.includes(candidate))) {
         problems.push(
-          `${primary} contains "${selector}"; that code belongs in @sima-neat/ui/${name} only`,
+          `${primary} contains "${selector}"; that code belongs in @sima-palette/ui/${name} only`,
         );
       }
     }
@@ -238,7 +238,7 @@ export function findProblems(dist) {
   for (const name of Object.keys(SECONDARY_ENTRIES)) {
     if (!existsSync(fesm(name))) {
       problems.push(
-        `${fesm(name)} is missing; the @sima-neat/ui/${name} entry point was not built`,
+        `${fesm(name)} is missing; the @sima-palette/ui/${name} entry point was not built`,
       );
     }
   }
@@ -261,7 +261,7 @@ export function findProblems(dist) {
         );
       }
       if (!CODE_BLOCK_FILES.test(path) && SHIKI_SPECIFIER.test(source)) {
-        problems.push(`${file} names Shiki, which only @sima-neat/ui/code-block loads`);
+        problems.push(`${file} names Shiki, which only @sima-palette/ui/code-block loads`);
       }
       if (path.endsWith('.mjs') && source.includes(GRAMMAR_FINGERPRINT)) {
         problems.push(

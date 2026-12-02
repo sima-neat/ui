@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { type NeatDiagramSet, neatDrillDownLevel, NeatDiagramView } from '@sima-neat/ui/diagram';
+import { type NeatDiagramSet, neatDrillDownLevel, NeatDiagramView } from '@sima-palette/ui/diagram';
 import { OVERVIEW, WITH_STEPS } from './pipeline-data';
 
 /**

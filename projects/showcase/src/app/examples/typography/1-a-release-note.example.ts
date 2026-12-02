@@ -12,7 +12,7 @@ import {
   NeatP,
   NeatSmall,
   NeatUl,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 /**
  * A short page set element by element: each heading, paragraph, list and quote takes its own

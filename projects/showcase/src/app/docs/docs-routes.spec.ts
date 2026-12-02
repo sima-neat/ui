@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, type Route, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NeatViewport } from '@sima-neat/ui';
+import { NeatViewport } from '@sima-palette/ui';
 import { DocsPage } from './docs-page';
 import { docsRoutes, groupNavItems, partTopicPath, placedTopics } from './docs-routes';
 import type { DocsEntry, DocsExample } from './model';
@@ -17,7 +17,7 @@ class MadePage {}
 
 const ENTRY: DocsEntry = {
   entry: 'primary',
-  import: '@sima-neat/ui',
+  import: '@sima-palette/ui',
   parts: [
     {
       name: 'NeatThing',
@@ -34,7 +34,7 @@ const EXAMPLE: DocsExample = {
   component: WholePage,
   page: true,
   caption: [],
-  shows: ['@sima-neat/ui#NeatThing'],
+  shows: ['@sima-palette/ui#NeatThing'],
   files: [{ name: 'whole-page.example.ts', code: [['text', 'export class WholePage {}\n']] }],
 };
 /** An example of the same topic that sits in its card, and one that is code only. */

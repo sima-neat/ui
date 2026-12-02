@@ -8,14 +8,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { SIMA_PALETTE } from '@sima-neat/ui';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { SIMA_PALETTE } from '@sima-palette/ui';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 import {
   NEAT_OVERLAY_DEFAULTS,
   type NeatOverlaySettings,
   type NeatTileFrame,
   NeatVideoTile,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 import { PoseSource } from './pose-source';
 
 /**

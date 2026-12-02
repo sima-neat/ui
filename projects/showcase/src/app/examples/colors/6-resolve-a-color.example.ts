@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { neatResolveColor } from '@sima-neat/ui';
-import { NeatInput } from '@sima-neat/ui/input';
+import { neatResolveColor } from '@sima-palette/ui';
+import { NeatInput } from '@sima-palette/ui/input';
 
 /**
  * Any one CSS color as red, green and blue from 0 to 1, resolved by `neatResolveColor`: hex,

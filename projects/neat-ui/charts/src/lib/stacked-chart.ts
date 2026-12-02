@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { NeatSeriesSwatch, ɵREADOUT_CLASSES } from '@sima-neat/ui';
+import { NeatSeriesSwatch, ɵREADOUT_CLASSES } from '@sima-palette/ui';
 import { chartName, FLIP_BELOW, gridMarks, PLOT_REM, roomyGridMarks, timeAxis } from './frame';
 import { foldSeries, isNumber, stackedPaths, timeFractions } from './geometry';
 import { seriesToken } from './line-token';

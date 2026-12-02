@@ -70,7 +70,7 @@ export function itemColor(
 }
 
 /** A type's class rows by label, and their colors as overrides for `itemColor`; a label's row. */
-export { ɵclassStyles as classStyles, ɵstyleFor as styleFor } from '@sima-neat/ui';
+export { ɵclassStyles as classStyles, ɵstyleFor as styleFor } from '@sima-palette/ui';
 
 export function applyLineStyle(
   ctx: CanvasRenderingContext2D,

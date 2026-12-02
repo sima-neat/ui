@@ -113,7 +113,7 @@ test('the direction rules still fire beside the d3 rule, in the d3 entries too',
     assert.equal(messages.length, 1, filePath);
     assert.match(messages[0].message, /package name/, filePath);
   }
-  const intoEntry = "import { x } from '@sima-neat/ui/charts';\nexport const y = x;\n";
+  const intoEntry = "import { x } from '@sima-palette/ui/charts';\nexport const y = x;\n";
   const messages = await boundaryMessages(KIT_CONFIG, 'projects/neat-ui/src/lib/x.ts', intoEntry);
   assert.equal(messages.length, 1);
   assert.match(messages[0].message, /primary entry point/);

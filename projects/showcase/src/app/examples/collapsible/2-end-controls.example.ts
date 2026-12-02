@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatNote } from '@sima-neat/ui';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
+import { NeatButton, NeatNote } from '@sima-palette/ui';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
 
 /**
  * A log with two controls at the end of its row, outside its button. The summary counts the lines.

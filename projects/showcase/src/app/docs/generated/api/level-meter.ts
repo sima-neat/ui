@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "level-meter",
-  "import": "@sima-neat/ui/level-meter",
+  "import": "@sima-palette/ui/level-meter",
   "parts": [
     {
       "name": "NeatLevelMeter",

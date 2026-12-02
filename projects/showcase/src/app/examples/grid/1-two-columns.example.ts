@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatChartCard } from '@sima-neat/ui/charts';
-import { NeatGrid } from '@sima-neat/ui/grid';
+import { NeatChartCard } from '@sima-palette/ui/charts';
+import { NeatGrid } from '@sima-palette/ui/grid';
 
 /**
  * Four cards in two equal columns. `columns="2"` is the whole arrangement: the cards fill the

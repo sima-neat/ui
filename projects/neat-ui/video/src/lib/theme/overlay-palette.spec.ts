@@ -1,4 +1,4 @@
-import { NEAT_DANGER_BASE, SIMA_PALETTE } from '@sima-neat/ui';
+import { NEAT_DANGER_BASE, SIMA_PALETTE } from '@sima-palette/ui';
 import { OVERLAY_ROI_COLORS } from './overlay-palette';
 
 describe('overlay palette', () => {

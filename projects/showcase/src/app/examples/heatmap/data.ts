@@ -1,4 +1,4 @@
-import type { NeatChartFormat, NeatHeatmapRow } from '@sima-neat/ui/charts';
+import type { NeatChartFormat, NeatHeatmapRow } from '@sima-palette/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 function sine(count: number, cycles: number, low: number, high: number): number[] {

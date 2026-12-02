@@ -53,14 +53,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatProse"
+      "@sima-palette/ui#NeatProse"
     ],
     "files": [
       {
         "name": "1-help-page.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProse } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatProse } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-help-page'"],["text",",\n  imports: [NeatProse],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-help-page.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./prose.example.css'"],["text",",\n})\n"],
@@ -105,14 +105,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatProse"
+      "@sima-palette/ui#NeatProse"
     ],
     "files": [
       {
         "name": "2-converted-readme.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProse } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatProse } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n"],
           ["comment","/** A README as a server might send it, converted from Markdown to HTML. */"],["text","\n"],
           ["keyword","const"],["text"," README = "],["string","`\n<h2>Stream monitor</h2>\n<p>Shows each camera's stream with its detections. Start it with <code>npm start</code> and open\n<a href=\"http://localhost:4200\">localhost:4200</a>.</p>\n<h3>Settings</h3>\n<ul>\n  <li><code>STREAMS</code>: the cameras' addresses, one per line.</li>\n  <li><code>THRESHOLD</code>: the lowest score a detection needs to show.</li>\n</ul>\n<pre><code>STREAMS=rtsp://192.168.1.20/stream1\nTHRESHOLD=0.5</code></pre>\n<p>Prose leaves the code in a <code>pre</code> as it is.</p>\n`"],
           ["text",";\n\n@Component({\n  selector: "],

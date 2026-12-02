@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "popover",
-  "import": "@sima-neat/ui/popover",
+  "import": "@sima-palette/ui/popover",
   "parts": [
     {
       "name": "NeatPopover",

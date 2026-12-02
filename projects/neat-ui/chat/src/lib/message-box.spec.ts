@@ -6,7 +6,7 @@ import {
   type NeatMessageBoxActivity,
   type NeatMessageBoxGlow,
 } from './message-box';
-import { NeatDialog } from '@sima-neat/ui/dialog';
+import { NeatDialog } from '@sima-palette/ui/dialog';
 import messageBoxStyles from './message-box.css' with { loader: 'text' };
 import { CameraDialog } from './camera/camera-dialog';
 import { CHAT_CLOCK } from './chat-clock';

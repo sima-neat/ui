@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatStackedChart } from '@sima-neat/ui/charts';
+import { NeatStackedChart } from '@sima-palette/ui/charts';
 import { RAILS, TIMES, watts } from './data';
 
 /**

@@ -1,7 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatButton, NeatCode, NeatNote } from '@sima-neat/ui';
+import { NeatButton, NeatCode, NeatNote } from '@sima-palette/ui';
 import { shownName } from './display';
 import { DocText } from './doc-text';
 import { demoPath } from './docs-routes';

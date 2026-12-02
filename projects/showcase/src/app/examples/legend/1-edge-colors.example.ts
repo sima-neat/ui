@@ -3,7 +3,7 @@ import {
   type NeatDiagramLegendItem,
   type NeatDiagramSet,
   NeatDiagramView,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 
 /**
  * Two rows of blocks, each edge in one of the legend's colors or lines: the camera's image and the

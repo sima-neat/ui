@@ -57,9 +57,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatScore",
-      "@sima-neat/ui/charts#NeatScoreBars",
-      "@sima-neat/ui/charts#neatLabelColor"
+      "@sima-palette/ui/charts#NeatScore",
+      "@sima-palette/ui/charts#NeatScoreBars",
+      "@sima-palette/ui/charts#neatLabelColor"
     ],
     "files": [
       {
@@ -67,7 +67,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  inject,\n  signal,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatScore, NeatScoreBars, neatLabelColor } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatScore, NeatScoreBars, neatLabelColor } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLASSES, NO_GESTURE, scoresAt } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-gesture-scores'"],["text",",\n  imports: [NeatScoreBars],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-score-bars.example.html'"],["text",",\n  styleUrl: "],
@@ -94,7 +94,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatScore } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatScore } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/** IPN Hand's 14 classes; the first is the quiet one. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," CLASSES: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
           ["string","'No gesture'"],["text",",\n  "],
@@ -162,16 +162,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/charts#NeatScoreBars"
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/charts#NeatScoreBars"
     ],
     "files": [
       {
         "name": "2-filling-a-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatScoreBars } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatScoreBars } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { CLASSES, NO_GESTURE, scoresAt } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-filling-a-card'"],["text",",\n  imports: [NeatCard, NeatScoreBars],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-filling-a-card.example.html'"],["text",",\n  styleUrl: "],
@@ -191,7 +191,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatScore } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatScore } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/** IPN Hand's 14 classes; the first is the quiet one. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," CLASSES: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
           ["string","'No gesture'"],["text",",\n  "],

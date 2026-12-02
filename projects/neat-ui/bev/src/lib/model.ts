@@ -1,4 +1,4 @@
-import type { NeatOverlayLineStyle } from '@sima-neat/ui/video';
+import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 
 /*
  * What `neat-bev` draws, in the vehicle's own frame: meters, x forward and y to the left (nuScenes,

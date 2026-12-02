@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { type NeatBreadcrumb, NeatBreadcrumbs, NeatInlineButton, NeatNote } from '@sima-neat/ui';
+import { type NeatBreadcrumb, NeatBreadcrumbs, NeatInlineButton, NeatNote } from '@sima-palette/ui';
 
 const PLACES: readonly NeatBreadcrumb[] = [
   { label: 'Overview' },

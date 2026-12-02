@@ -10,7 +10,7 @@ function d3Pattern(allowed) {
   return {
     regex: `^${except}d3(-|/|$)`,
     message:
-      'Only the charts entry (d3-scale, d3-shape) and the diagram entry (d3-zoom, d3-selection) import d3; draw through the components of @sima-neat/ui/charts and @sima-neat/ui/diagram.',
+      'Only the charts entry (d3-scale, d3-shape) and the diagram entry (d3-zoom, d3-selection) import d3; draw through the components of @sima-palette/ui/charts and @sima-palette/ui/diagram.',
   };
 }
 
@@ -70,7 +70,7 @@ const SHIKI_PATTERN = '^(shiki|@shikijs/[^/]+)(/|$)';
 const SHIKI = {
   regex: SHIKI_PATTERN,
   message:
-    "Shiki is loaded by @sima-neat/ui/code-block alone, through dynamic import(); color code with neat-code-block's language, and add a grammar as () => import('@shikijs/langs/<id>').",
+    "Shiki is loaded by @sima-palette/ui/code-block alone, through dynamic import(); color code with neat-code-block's language, and add a grammar as () => import('@shikijs/langs/<id>').",
 };
 const SHIKI_TYPES_ONLY = {
   regex: SHIKI_PATTERN,
@@ -82,7 +82,8 @@ const SHIKI_TYPES_ONLY = {
 /** marked, the Markdown lexer: the markdown entry's own, so a page carries it only with that entry. */
 const MARKED = {
   regex: '^marked(/|$)',
-  message: 'marked is imported by @sima-neat/ui/markdown alone; show Markdown with neat-markdown.',
+  message:
+    'marked is imported by @sima-palette/ui/markdown alone; show Markdown with neat-markdown.',
 };
 
 /**

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatChartCard, NeatSparkline, NeatTimeChart } from '@sima-neat/ui/charts';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatChartCard, NeatSparkline, NeatTimeChart } from '@sima-palette/ui/charts';
+import { NeatBadge } from '@sima-palette/ui/badge';
 import { celsius, CPU, CPU_THRESHOLDS, percent, TEMPERATURE, TIMES } from './data';
 
 /**

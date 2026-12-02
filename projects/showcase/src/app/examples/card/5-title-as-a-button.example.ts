@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
+import { NeatCard } from '@sima-palette/ui/card';
 
 /**
  * A card whose title is a button, projected with `neatCardTitle` in place of the title's text: a

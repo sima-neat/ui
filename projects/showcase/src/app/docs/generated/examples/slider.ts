@@ -20,14 +20,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/slider#NeatSlider"
+      "@sima-palette/ui/slider#NeatSlider"
     ],
     "files": [
       {
         "name": "1-live-value.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-live-value'"],["text",",\n  imports: [NeatSlider],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-live-value.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./slider-field.css'"],["text",",\n})\n"],
@@ -66,14 +66,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/slider#NeatSlider"
+      "@sima-palette/ui/slider#NeatSlider"
     ],
     "files": [
       {
         "name": "2-described-and-disabled.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-described-and-disabled'"],["text",",\n  imports: [NeatSlider],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-described-and-disabled.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./slider-field.css'"],["text",", "],["string","'./described-and-disabled.example.css'"],["text","],\n})\n"],

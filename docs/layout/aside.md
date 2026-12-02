@@ -19,7 +19,7 @@ The column of an aside's content: its parts stacked one gap apart.
 </picture>
 
 ```ts
-import { NeatAsidePanel, NeatAsideHeading, NeatAsideTitle, NeatAsideActions, NeatAsideToggle, neatAsideOpen, NeatCode } from '@sima-neat/ui';
+import { NeatAsidePanel, NeatAsideHeading, NeatAsideTitle, NeatAsideActions, NeatAsideToggle, neatAsideOpen, NeatCode } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -57,8 +57,8 @@ import {
   NeatNote,
   NeatPage,
   NeatPageToolbar,
-} from '@sima-neat/ui';
-import { NeatDetails } from '@sima-neat/ui/details';
+} from '@sima-palette/ui';
+import { NeatDetails } from '@sima-palette/ui/details';
 
 @Component({
   selector: 'app-source-panel',
@@ -167,7 +167,7 @@ import {
   NeatAsideToggle,
   NeatPage,
   neatStoredSignal,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 @Component({
   selector: 'app-remembered-panel',
@@ -211,13 +211,13 @@ export class RememberedPanel {
 
 ### `NeatAsidePanel`
 
-Directive from `@sima-neat/ui`, selector `[neatAsidePanel]`.
+Directive from `@sima-palette/ui`, selector `[neatAsidePanel]`.
 
 Put it on the element marked `neatPageAside`, or on that element's root inside. The gap is `--neat-space-3`. The aside gives the column its width, inset and scrolling.
 
 ### `NeatAsideHeading`
 
-Directive from `@sima-neat/ui`, selector `[neatAsideHeading]`.
+Directive from `@sima-palette/ui`, selector `[neatAsideHeading]`.
 
 The heading of a section of the panel.
 
@@ -229,19 +229,19 @@ It sits nearer to the section it names than to the one before, with a gap above 
 
 ### `NeatAsideTitle`
 
-Directive from `@sima-neat/ui`, selector `[neatAsideTitle]`.
+Directive from `@sima-palette/ui`, selector `[neatAsideTitle]`.
 
 What the panel is about, as its first line: `<h2 neatAsideTitle>src3</h2>`.
 
 ### `NeatAsideActions`
 
-Directive from `@sima-neat/ui`, selector `[neatAsideActions]`.
+Directive from `@sima-palette/ui`, selector `[neatAsideActions]`.
 
 A row of the panel's buttons, which wraps when the panel is narrow.
 
 ### `NeatAsideToggle`
 
-Component from `@sima-neat/ui`, selector `neat-aside-toggle`.
+Component from `@sima-palette/ui`, selector `neat-aside-toggle`.
 
 The button that opens and closes the page's aside, at the right edge of the top bar.
 
@@ -285,7 +285,7 @@ It has one look on every page: the top bar's edge control, as the kiosk button b
 
 ### `NeatAsideOpen`
 
-Interface from `@sima-neat/ui`.
+Interface from `@sima-palette/ui`.
 
 The state of a page's aside, as [`neatAsideOpen`](../layout/aside.md#neatasideopen) keeps it.
 
@@ -307,7 +307,7 @@ The state of a page's aside, as [`neatAsideOpen`](../layout/aside.md#neatasideop
 
 ### `neatAsideOpen`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 The open state of a page's aside, for a page that remembers the choice.
 
@@ -327,7 +327,7 @@ neatAsideOpen(remembered: Signal<boolean>, remember: (open: boolean) => void): N
 
 ### `NeatCode`
 
-Directive from `@sima-neat/ui`, selector `code[neatCode]`.
+Directive from `@sima-palette/ui`, selector `code[neatCode]`.
 
 A URL, a path or a name in running text: `<code neatCode>rtsp://…/src3</code>`. It is Spartan's inline code: the small size in semibold monospace, on a muted chip. Monospace has no spaces to break at, so it wraps anywhere.
 

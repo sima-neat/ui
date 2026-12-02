@@ -16,7 +16,7 @@ const notice = lateNoticeDetails(snapshot, bufferMs, bufferSupported, followedBu
 </picture>
 
 ```ts
-import { lateNoticeDetails, nextWarningActive, bufferSettleMs } from '@sima-neat/ui/video';
+import { lateNoticeDetails, nextWarningActive, bufferSettleMs } from '@sima-palette/ui/video';
 ```
 
 ## Examples
@@ -45,17 +45,17 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { NeatSlider } from '@sima-neat/ui/slider';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { NeatSlider } from '@sima-palette/ui/slider';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 import {
   bufferSettleMs,
   lateNoticeDetails,
   type NeatGlobalBufferAction,
   type NeatLateNoticeBlocker,
   nextWarningActive,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 
 /** Why a notice has no suggestion to offer, in words. */
 const BLOCKED: Record<NeatLateNoticeBlocker, string> = {
@@ -226,7 +226,7 @@ export class LateNotice {
 
 ### `lateNoticeDetails`
 
-Function from `@sima-neat/ui/video`.
+Function from `@sima-palette/ui/video`.
 
 `snapshot` is the lateness window, [`NeatMetadataSnapshot`](../components/metadata-sync.md#neatmetadatasnapshot)'s `recent` figures. `currentBufferMs` is the video sync buffer. `bufferSupported` is whether the browser can set a buffer at all.
 
@@ -240,7 +240,7 @@ lateNoticeDetails(snapshot: NeatLatenessSnapshot, currentBufferMs: number, buffe
 
 ### `nextWarningActive`
 
-Function from `@sima-neat/ui/video`.
+Function from `@sima-palette/ui/video`.
 
 Whether the late-metadata warning is on after this sample.
 
@@ -254,7 +254,7 @@ nextWarningActive(active: boolean, recentLateShare: number | null): boolean
 
 ### `bufferSettleMs`
 
-Function from `@sima-neat/ui/video`.
+Function from `@sima-palette/ui/video`.
 
 How long, in ms, to keep the late warning off after the video sync buffer changes.
 
@@ -268,7 +268,7 @@ bufferSettleMs(previousBufferMs: number, nextBufferMs: number): number
 
 ### `NeatMetadataMessage`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 One metadata message from the stream's data channel. `_insight.rtp_timestamp` identifies the video frame the message describes; messages without it can only be matched by arrival order.
 
@@ -286,7 +286,7 @@ One metadata message from the stream's data channel. `_insight.rtp_timestamp` id
 
 ### `NeatMetadataSnapshot`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 What a tile's metadata queue holds and how late it has been, from [`NeatVideoTile.snapshot`](../components/video-tile.md#neatvideotile).
 
@@ -312,7 +312,7 @@ It holds the cumulative counters and the messages still waiting for a frame. The
 
 ### `NeatMetadataQueueStats`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 Cumulative counters; they survive `resetLatenessWindow`.
 
@@ -334,7 +334,7 @@ Cumulative counters; they survive `resetLatenessWindow`.
 
 ### `NeatLatenessSnapshot`
 
-Type from `@sima-neat/ui/video`.
+Type from `@sima-palette/ui/video`.
 
 The part of a queue snapshot that the late notice reads.
 
@@ -347,7 +347,7 @@ type NeatLatenessSnapshot = Pick<
 
 ### `NeatLateNoticeDetails`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 What an app's "metadata late" notice shows and offers, from [`lateNoticeDetails`](../components/metadata-sync.md#latenoticedetails).
 
@@ -374,7 +374,7 @@ It holds:
 
 ### `NeatLateNoticeBlocker`
 
-Type from `@sima-neat/ui/video`.
+Type from `@sima-palette/ui/video`.
 
 Why no buffer is suggested: the browser cannot set one, the window has no lateness sample, or the suggestion would pass the maximum.
 
@@ -384,7 +384,7 @@ type NeatLateNoticeBlocker = 'unsupported' | 'unmeasured' | 'maximum'
 
 ### `NeatGlobalBufferAction`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 The notice's second button: `raise` or `follow`.
 

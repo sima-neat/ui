@@ -25,15 +25,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatEasedNumber"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatEasedNumber"
     ],
     "files": [
       {
         "name": "1-eased-number.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatEasedNumber } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatEasedNumber } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n"],
           ["comment","/** The values the number moves through, in turn: steps up and down, small and large. */"],["text","\n"],
           ["keyword","const"],["text"," FPS_VALUES = [24, 29.9, 12.4, 18.2];\n\n@Component({\n  selector: "],
           ["string","'app-eased-number'"],["text",",\n  imports: [NeatButton, NeatEasedNumber],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -82,17 +82,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#neatEased",
-      "@sima-neat/ui/progress#NeatProgress"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#neatEased",
+      "@sima-palette/ui/progress#NeatProgress"
     ],
     "files": [
       {
         "name": "2-eased-signal.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, neatEased } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/progress'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton, neatEased } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/progress'"],["text",";\n\n"],
           ["comment","/** The shares the bar moves through, in turn, in percent. */"],["text","\n"],
           ["keyword","const"],["text"," SHARES = [20, 85, 40, 100];\n\n@Component({\n  selector: "],
           ["string","'app-eased-signal'"],["text",",\n  imports: [NeatButton, NeatProgress],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -158,19 +158,19 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NEAT_EASINGS",
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatEasingName",
-      "@sima-neat/ui#neatEased",
-      "@sima-neat/ui/progress#NeatProgress"
+      "@sima-palette/ui#NEAT_EASINGS",
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatEasingName",
+      "@sima-palette/ui#neatEased",
+      "@sima-palette/ui/progress#NeatProgress"
     ],
     "files": [
       {
         "name": "3-curves.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_EASINGS, NeatButton, "],["keyword","type"],["text"," NeatEasingName, neatEased } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/progress'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NEAT_EASINGS, NeatButton, "],["keyword","type"],["text"," NeatEasingName, neatEased } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/progress'"],["text",";\n\n"],
           ["comment","/** The shares the bars move through, in turn, in percent. */"],["text","\n"],
           ["keyword","const"],["text"," SHARES = [0, 100];\n\n"],
           ["comment","/** The catalog's names, in the order the bars stand. */"],["text","\n"],
@@ -222,15 +222,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatElapsed"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatElapsed"
     ],
     "files": [
       {
         "name": "4-time-to-first.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatElapsed } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatElapsed } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-time-to-first'"],["text",",\n  imports: [NeatButton, NeatElapsed],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-time-to-first.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," TimeToFirst {\n  "],

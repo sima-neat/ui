@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatEmpty } from '@sima-neat/ui/empty';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatEmpty } from '@sima-palette/ui/empty';
 
 /**
  * A tile grid with every tile hidden. Nothing of the app is on the area, so it shows an empty

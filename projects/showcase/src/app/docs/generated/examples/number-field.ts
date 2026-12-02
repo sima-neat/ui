@@ -31,16 +31,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/number-field#NeatNumberField"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/number-field#NeatNumberField"
     ],
     "files": [
       {
         "name": "1-page-with-a-limit.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/number-field'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/number-field'"],["text",";\n\n"],
           ["keyword","const"],["text"," PAGE_COUNT = 9;\n\n@Component({\n  selector: "],
           ["string","'app-page-with-a-limit'"],["text",",\n  imports: [NeatButton, NeatNumberField],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-page-with-a-limit.example.html'"],["text",",\n  styleUrl: "],
@@ -93,14 +93,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/number-field#NeatNumberField"
+      "@sima-palette/ui/number-field#NeatNumberField"
     ],
     "files": [
       {
         "name": "2-any-whole-number.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/number-field'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/number-field'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-any-whole-number'"],["text",",\n  imports: [NeatNumberField],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-any-whole-number.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./stack.css'"],["text",",\n})\n"],
@@ -138,14 +138,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/number-field#NeatNumberField"
+      "@sima-palette/ui/number-field#NeatNumberField"
     ],
     "files": [
       {
         "name": "3-steps-and-a-unit.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/number-field'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/number-field'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-steps-and-a-unit'"],["text",",\n  imports: [NeatNumberField],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-steps-and-a-unit.example.html'"],["text",",\n  styleUrls: ["],
           ["string","'./stack.css'"],["text",", "],["string","'./heading.css'"],["text","],\n})\n"],
@@ -197,14 +197,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/number-field#NeatNumberField"
+      "@sima-palette/ui/number-field#NeatNumberField"
     ],
     "files": [
       {
         "name": "4-widths.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/number-field'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/number-field'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-widths'"],["text",",\n  imports: [NeatNumberField],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-widths.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./stack.css'"],["text",",\n})\n"],

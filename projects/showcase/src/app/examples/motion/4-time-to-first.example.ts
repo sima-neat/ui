@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatElapsed } from '@sima-neat/ui';
+import { NeatButton, NeatElapsed } from '@sima-palette/ui';
 
 /**
  * Time to a first word. Send starts the count, in seconds since the start, muted while it runs;

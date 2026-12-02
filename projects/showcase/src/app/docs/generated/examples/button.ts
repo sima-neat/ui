@@ -41,16 +41,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatButtonSize",
-      "@sima-neat/ui#NeatIcon"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatButtonSize",
+      "@sima-palette/ui#NeatIcon"
     ],
     "files": [
       {
         "name": "1-variants.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, "],["keyword","type"],["text"," NeatButtonSize, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, "],["keyword","type"],["text"," NeatButtonSize, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { VARIANTS } "],["keyword","from"],["text"," "],["string","'./variants'"],["text",";\n\n"],
           ["keyword","const"],["text"," SIZES: NeatButtonSize[] = ["],["string","'small'"],["text",", "],["string","'medium'"],["text",", "],["string","'large'"],["text",", "],["string","'touch'"],["text","];\n\n@Component({\n  selector: "],
           ["string","'app-variants'"],["text",",\n  imports: [NeatButton, NeatIcon],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -70,7 +70,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "variants.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n"],
           ["comment","/** Every variant of the button, in the order its doc lists them. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," VARIANTS: "],["keyword","readonly"],["text"," NeatButtonVariant[] = [\n  "],
           ["string","'primary'"],["text",",\n  "],
@@ -144,15 +144,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatIcon"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatIcon"
     ],
     "files": [
       {
         "name": "2-start-and-stop.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-start-and-stop'"],["text",",\n  imports: [NeatButton, NeatIcon],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-start-and-stop.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," StartAndStop {}\n"]
@@ -190,14 +190,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton"
+      "@sima-palette/ui#NeatButton"
     ],
     "files": [
       {
         "name": "3-text-actions.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-text-actions'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-text-actions.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," TextActions {}\n"]
@@ -243,8 +243,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatIcon"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatIcon"
     ],
     "files": [
       {
@@ -252,7 +252,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { RouterLink } "],["keyword","from"],["text"," "],["string","'@angular/router'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { VARIANTS } "],["keyword","from"],["text"," "],["string","'./variants'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-states'"],["text",",\n  imports: [NeatButton, NeatIcon, RouterLink],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-states.example.html'"],["text",",\n  styleUrl: "],
@@ -270,7 +270,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "variants.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n"],
           ["comment","/** Every variant of the button, in the order its doc lists them. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," VARIANTS: "],["keyword","readonly"],["text"," NeatButtonVariant[] = [\n  "],
           ["string","'primary'"],["text",",\n  "],
@@ -326,17 +326,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatButtonVariant",
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui#NeatTooltip"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatButtonVariant",
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui#NeatTooltip"
     ],
     "files": [
       {
         "name": "5-pressed.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, "],["keyword","type"],["text"," NeatButtonVariant, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, "],["keyword","type"],["text"," NeatButtonVariant, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { VARIANTS } "],["keyword","from"],["text"," "],["string","'./variants'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-pressed'"],["text",",\n  imports: [NeatButton, NeatIcon, NeatTooltip],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-pressed.example.html'"],["text",",\n  styleUrls: ["],
@@ -363,7 +363,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "variants.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n"],
           ["comment","/** Every variant of the button, in the order its doc lists them. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," VARIANTS: "],["keyword","readonly"],["text"," NeatButtonVariant[] = [\n  "],
           ["string","'primary'"],["text",",\n  "],
@@ -406,14 +406,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton"
+      "@sima-palette/ui#NeatButton"
     ],
     "files": [
       {
         "name": "6-on-a-card.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { VARIANTS } "],["keyword","from"],["text"," "],["string","'./variants'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-on-a-card'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-on-a-card.example.html'"],["text",",\n  styleUrl: "],
@@ -431,7 +431,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "variants.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatButtonVariant } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n"],
           ["comment","/** Every variant of the button, in the order its doc lists them. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," VARIANTS: "],["keyword","readonly"],["text"," NeatButtonVariant[] = [\n  "],
           ["string","'primary'"],["text",",\n  "],

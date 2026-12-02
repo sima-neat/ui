@@ -50,15 +50,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/badge#NeatBadge",
-      "@sima-neat/ui/badge#NeatBadgeButton"
+      "@sima-palette/ui/badge#NeatBadge",
+      "@sima-palette/ui/badge#NeatBadgeButton"
     ],
     "files": [
       {
         "name": "1-tones.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge, NeatBadgeButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBadge, NeatBadgeButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/badge'"],["text",";\n"],
           ["keyword","import"],["text"," { BADGES, SURFACES } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-tones'"],["text",",\n  imports: [NeatBadge, NeatBadgeButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-tones.example.html'"],["text",",\n  styleUrl: "],
@@ -129,15 +129,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/badge#NeatBadge",
-      "@sima-neat/ui/badge#NeatBadgeButton"
+      "@sima-palette/ui/badge#NeatBadge",
+      "@sima-palette/ui/badge#NeatBadgeButton"
     ],
     "files": [
       {
         "name": "2-solid.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge, NeatBadgeButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBadge, NeatBadgeButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/badge'"],["text",";\n"],
           ["keyword","import"],["text"," { BADGES, SURFACES } "],["keyword","from"],["text"," "],["string","'./badges'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-solid'"],["text",",\n  imports: [NeatBadge, NeatBadgeButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-solid.example.html'"],["text",",\n  styleUrl: "],
@@ -195,14 +195,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/badge#NeatBadge"
+      "@sima-palette/ui/badge#NeatBadge"
     ],
     "files": [
       {
         "name": "3-narrow-column.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-narrow-column'"],["text",",\n  imports: [NeatBadge],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-narrow-column.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./narrow-column.example.css'"],["text",",\n})\n"],
@@ -239,14 +239,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/badge#NeatBadge"
+      "@sima-palette/ui/badge#NeatBadge"
     ],
     "files": [
       {
         "name": "4-crowded-row.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-crowded-row'"],["text",",\n  imports: [NeatBadge],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-crowded-row.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./crowded-row.example.css'"],["text",",\n})\n"],
@@ -300,16 +300,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui/badge#NeatBadge"
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui/badge#NeatBadge"
     ],
     "files": [
       {
         "name": "5-with-an-icon.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatIcon } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBadge } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/badge'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-with-an-icon'"],["text",",\n  imports: [NeatBadge, NeatIcon],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-with-an-icon.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," WithAnIcon {}\n"]

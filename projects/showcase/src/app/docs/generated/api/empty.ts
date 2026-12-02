@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "empty",
-  "import": "@sima-neat/ui/empty",
+  "import": "@sima-palette/ui/empty",
   "parts": [
     {
       "name": "NeatEmpty",
@@ -98,7 +98,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "@sima-neat/ui/lucide"
+                  "text": "@sima-palette/ui/lucide"
                 },
                 {
                   "kind": "text",

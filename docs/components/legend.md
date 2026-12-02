@@ -35,7 +35,7 @@ import {
   type NeatDiagramLegendItem,
   type NeatDiagramSet,
   NeatDiagramView,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 
 /**
  * Two rows of blocks, each edge in one of the legend's colors or lines: the camera's image and the
@@ -139,7 +139,7 @@ export class EdgeColors {
 
 ### `NeatDiagramLegendItem`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 **Members**
 
@@ -157,7 +157,7 @@ Interface from `@sima-neat/ui/diagram`.
 
 ### `NeatDiagramLegend`
 
-Component from `@sima-neat/ui/diagram`, selector `neat-diagram-legend`.
+Component from `@sima-palette/ui/diagram`, selector `neat-diagram-legend`.
 
 **Deprecated.** Give the diagram its legend: `neat-diagram`'s `legend` input.
 

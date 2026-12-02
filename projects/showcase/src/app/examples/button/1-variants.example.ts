@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, type NeatButtonSize, NeatIcon } from '@sima-neat/ui';
+import { NeatButton, type NeatButtonSize, NeatIcon } from '@sima-palette/ui';
 import { VARIANTS } from './variants';
 
 const SIZES: NeatButtonSize[] = ['small', 'medium', 'large', 'touch'];

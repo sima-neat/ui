@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatProgress } from '@sima-neat/ui/progress';
-import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatProgress } from '@sima-palette/ui/progress';
+import { NeatSlider } from '@sima-palette/ui/slider';
 
 /**
  * Three bars: the first follows the slider under it, the second is complete, and the third has no

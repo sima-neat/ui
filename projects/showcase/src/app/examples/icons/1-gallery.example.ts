@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NEAT_ICON_NAMES, NeatIcon } from '@sima-neat/ui';
+import { NEAT_ICON_NAMES, NeatIcon } from '@sima-palette/ui';
 
 /**
  * Every name `neat-icon` accepts, in the order of `NEAT_ICON_NAMES`, drawn at 24 px. An icon takes

@@ -22,16 +22,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatTooltip",
-      "@sima-neat/ui#NeatTooltipPosition"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatTooltip",
+      "@sima-palette/ui#NeatTooltipPosition"
     ],
     "files": [
       {
         "name": "1-positions.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatTooltip, "],["keyword","type"],["text"," NeatTooltipPosition } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatTooltip, "],["keyword","type"],["text"," NeatTooltipPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-positions'"],["text",",\n  imports: [NeatButton, NeatTooltip],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-positions.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./positions.example.css'"],["text",",\n})\n"],

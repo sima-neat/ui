@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatMarkdown } from '@sima-neat/ui/markdown';
-import { neatStreamPost, NeatStreamError } from '@sima-neat/ui/stream';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatMarkdown } from '@sima-palette/ui/markdown';
+import { neatStreamPost, NeatStreamError } from '@sima-palette/ui/stream';
 
 /** The chunks an OpenAI-style server streams for this example's reply. */
 const PIECES = 'The board reads the **shelf**: dried pasta, olive oil, tomatoes and garlic.'.match(

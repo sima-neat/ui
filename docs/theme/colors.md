@@ -12,7 +12,7 @@ Light/dark switch for the kit. Light is the default regardless of the OS prefere
 </picture>
 
 ```ts
-import { ThemeService, provideNeatUi, neatThemeColors, neatResolveColor, buildColorScale, buildSurfaceScale, buildNeutralSurfaceScale, contrastRatio, SIMA_PALETTE, NEAT_PRIMARY_BASE, NEAT_DANGER_BASE, NEAT_HIGHLIGHT_BASE, NEAT_WARN_BASE, NEAT_SERIES_TEAL_BASE, NEAT_NEAR_BLACK } from '@sima-neat/ui';
+import { ThemeService, provideNeatUi, neatThemeColors, neatResolveColor, buildColorScale, buildSurfaceScale, buildNeutralSurfaceScale, contrastRatio, SIMA_PALETTE, NEAT_PRIMARY_BASE, NEAT_DANGER_BASE, NEAT_HIGHLIGHT_BASE, NEAT_WARN_BASE, NEAT_SERIES_TEAL_BASE, NEAT_NEAR_BLACK } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -30,7 +30,7 @@ The scheme the page is in (`scheme`), and two ways to change it. Light is the de
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { NeatButton, type NeatColorScheme, ThemeService } from '@sima-neat/ui';
+import { NeatButton, type NeatColorScheme, ThemeService } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-color-scheme',
@@ -85,7 +85,7 @@ Every color of [`SIMA_PALETTE`](../theme/colors.md#sima_palette), the brand's fi
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-palette',
@@ -187,7 +187,7 @@ import {
   NEAT_PRIMARY_BASE,
   NEAT_SERIES_TEAL_BASE,
   NEAT_WARN_BASE,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 interface Ramp {
   readonly name: string;
@@ -328,7 +328,7 @@ import {
   NEAT_NEAR_BLACK,
   SIMA_PALETTE,
   type SurfaceScale,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 interface Ramp {
   readonly name: string;
@@ -463,7 +463,7 @@ Six tokens as the numbers [`neatThemeColors`](../theme/colors.md#neatthemecolors
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { type NeatRgb, neatThemeColors } from '@sima-neat/ui';
+import { type NeatRgb, neatThemeColors } from '@sima-palette/ui';
 
 /** The tokens a WebGL or canvas drawing might take, named as the drawing names them. */
 const TOKENS = {
@@ -568,8 +568,8 @@ Any one CSS color as red, green and blue from 0 to 1, resolved by [`neatResolveC
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { neatResolveColor } from '@sima-neat/ui';
-import { NeatInput } from '@sima-neat/ui/input';
+import { neatResolveColor } from '@sima-palette/ui';
+import { NeatInput } from '@sima-palette/ui/input';
 
 @Component({
   selector: 'app-resolve-a-color',
@@ -647,8 +647,8 @@ The WCAG 2.x contrast ratio of two colors, from [`contrastRatio`](../theme/color
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { contrastRatio, SIMA_PALETTE } from '@sima-neat/ui';
-import { NeatInput } from '@sima-neat/ui/input';
+import { contrastRatio, SIMA_PALETTE } from '@sima-palette/ui';
+import { NeatInput } from '@sima-palette/ui/input';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 /** WCAG 2.x AA for normal text. */
@@ -728,7 +728,7 @@ export class Contrast {
 
 ### `ThemeService`
 
-Service from `@sima-neat/ui`.
+Service from `@sima-palette/ui`.
 
 **Properties**
 
@@ -756,9 +756,9 @@ Service from `@sima-neat/ui`.
 
 ### `provideNeatUi`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
-The kit's start-up in one call: it applies the stored color scheme before the first render. The colors themselves come from the kit stylesheet (`@sima-neat/ui/styles/neat-ui.css`).
+The kit's start-up in one call: it applies the stored color scheme before the first render. The colors themselves come from the kit stylesheet (`@sima-palette/ui/styles/neat-ui.css`).
 
 ```ts
 provideNeatUi(): EnvironmentProviders
@@ -766,7 +766,7 @@ provideNeatUi(): EnvironmentProviders
 
 ### `NeatColorScheme`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 The two color schemes the kit has, which [`ThemeService`](../theme/colors.md#themeservice) switches between.
 
@@ -776,7 +776,7 @@ type NeatColorScheme = 'light' | 'dark'
 
 ### `neatThemeColors`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 The theme's colors, as numbers, for code that draws outside CSS.
 
@@ -794,7 +794,7 @@ neatThemeColors<K extends string>(tokens: Record<K, string>, element?: () => Ele
 
 ### `neatResolveColor`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 A CSS color as sRGB channels from 0 to 1, for code that draws outside CSS.
 
@@ -812,7 +812,7 @@ neatResolveColor(css: string): NeatRgb | null
 
 ### `buildColorScale`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 Builds a 50-950 ramp in OKLCH around `base`, which becomes step 500 unchanged.
 
@@ -822,7 +822,7 @@ buildColorScale(base: string): ColorScale
 
 ### `buildSurfaceScale`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 Builds the brand surface ramp, the light scheme's surfaces.
 
@@ -834,7 +834,7 @@ buildSurfaceScale(): SurfaceScale
 
 ### `buildNeutralSurfaceScale`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 Builds the neutral surface ramp, the dark scheme's surfaces, which carry no hue of their own.
 
@@ -846,7 +846,7 @@ buildNeutralSurfaceScale(): SurfaceScale
 
 ### `contrastRatio`
 
-Function from `@sima-neat/ui`.
+Function from `@sima-palette/ui`.
 
 WCAG 2.x contrast ratio (1 to 21) between two `#RRGGBB` colors, in either order; AA for normal text asks for 4.5:1.
 
@@ -856,7 +856,7 @@ contrastRatio(a: string, b: string): number
 
 ### `ColorScale`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 A color ramp: a hex color for each step from 50 to 950, as [`buildColorScale`](../theme/colors.md#buildcolorscale) makes it.
 
@@ -866,7 +866,7 @@ type ColorScale = Record<Exclude<ColorStep, 0>, string>
 
 ### `ColorStep`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 A step of a ramp, named as Tailwind names its shades: 50 the lightest through 950 the darkest. Step 0 exists only in a surface ramp, where it is white.
 
@@ -876,7 +876,7 @@ type ColorStep = 0 | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 
 
 ### `SurfaceScale`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 A ramp of surface colors, white at step 0 to the darkest at 950, from the surface builders.
 
@@ -886,7 +886,7 @@ type SurfaceScale = Record<ColorStep, string>
 
 ### `NeatRgb`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 A color as sRGB red, green and blue, each from 0 to 1, as WebGL and canvas code take it.
 
@@ -896,7 +896,7 @@ type NeatRgb = readonly [red: number, green: number, blue: number]
 
 ### `NeatTone`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 What a status color says.
 
@@ -910,7 +910,7 @@ type NeatTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'highlig
 
 ### `SIMA_PALETTE`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 The fixed SiMa.ai brand palette (identical to the Slides/PowerPoint theme).
 
@@ -920,7 +920,7 @@ const SIMA_PALETTE: { readonly text: "#010F0E"; readonly background: "#F3F4F5"; 
 
 ### `NEAT_PRIMARY_BASE`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 Base of the primary scale. Swapping it (for example to the palette blue) re-derives the whole primary ramp.
 
@@ -930,7 +930,7 @@ const NEAT_PRIMARY_BASE: string
 
 ### `NEAT_DANGER_BASE`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 Functional colors outside the palette, which has no red or amber but errors and warnings need them.
 
@@ -940,7 +940,7 @@ const NEAT_DANGER_BASE: "#C8372D"
 
 ### `NEAT_HIGHLIGHT_BASE`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 The hue of the highlight tone, which marks a distinct state that is none of the statuses.
 
@@ -952,7 +952,7 @@ const NEAT_HIGHLIGHT_BASE: "#9D93D6"
 
 ### `NEAT_WARN_BASE`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 Used unchanged as the warning fill (step 500 of its scale), with palette text color on it.
 
@@ -962,7 +962,7 @@ const NEAT_WARN_BASE: "#E9A23B"
 
 ### `NEAT_SERIES_TEAL_BASE`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 Base of the series teal, taken from the colors mockup: a hue the palette lacks.
 
@@ -974,7 +974,7 @@ const NEAT_SERIES_TEAL_BASE: "#2A8C9A"
 
 ### `NEAT_NEAR_BLACK`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 The dark scheme's darkest surface, its page: a neutral near-black. The dark surfaces are grays from here up ([`buildNeutralSurfaceScale`](../theme/colors.md#buildneutralsurfacescale)) rather than steps towards the palette text, whose teal made a whole dark page read green.
 

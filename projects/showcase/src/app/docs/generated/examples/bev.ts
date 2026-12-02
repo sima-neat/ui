@@ -47,14 +47,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev"
+      "@sima-palette/ui/bev#NeatBev"
     ],
     "files": [
       {
         "name": "1-round.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-round'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-round.example.html'"],["text",",\n  styleUrl: "],
@@ -74,7 +74,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -290,15 +290,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev",
-      "@sima-neat/ui/bev#NeatBevBounds"
+      "@sima-palette/ui/bev#NeatBev",
+      "@sima-palette/ui/bev#NeatBevBounds"
     ],
     "files": [
       {
         "name": "2-rect.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev, "],["keyword","type"],["text"," NeatBevBounds } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev, "],["keyword","type"],["text"," NeatBevBounds } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-rect'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-rect.example.html'"],["text",",\n  styleUrl: "],
@@ -319,7 +319,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -527,14 +527,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev"
+      "@sima-palette/ui/bev#NeatBev"
     ],
     "files": [
       {
         "name": "3-overflow.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-overflow'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-overflow.example.html'"],["text",",\n  styleUrl: "],
@@ -554,7 +554,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -774,15 +774,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev",
-      "@sima-neat/ui/bev#NeatBevBounds"
+      "@sima-palette/ui/bev#NeatBev",
+      "@sima-palette/ui/bev#NeatBevBounds"
     ],
     "files": [
       {
         "name": "4-overflow-zoom.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev, "],["keyword","type"],["text"," NeatBevBounds } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev, "],["keyword","type"],["text"," NeatBevBounds } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-overflow-zoom'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-overflow-zoom.example.html'"],["text",",\n  styleUrl: "],
@@ -803,7 +803,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -1019,14 +1019,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev"
+      "@sima-palette/ui/bev#NeatBev"
     ],
     "files": [
       {
         "name": "5-layers.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { BUILDINGS, SAFETY_ZONE, streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-layers'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-layers.example.html'"],["text",",\n  styleUrl: "],
@@ -1048,7 +1048,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -1288,14 +1288,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev"
+      "@sima-palette/ui/bev#NeatBev"
     ],
     "files": [
       {
         "name": "6-zoom.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-zoom'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-zoom.example.html'"],["text",",\n  styleUrl: "],
@@ -1315,7 +1315,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -1514,19 +1514,19 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NEAT_HIGHLIGHT_BASE",
-      "@sima-neat/ui#SIMA_PALETTE",
-      "@sima-neat/ui/bev#NeatBev",
-      "@sima-neat/ui/video#NeatOverlayClassStyle"
+      "@sima-palette/ui#NEAT_HIGHLIGHT_BASE",
+      "@sima-palette/ui#SIMA_PALETTE",
+      "@sima-palette/ui/bev#NeatBev",
+      "@sima-palette/ui/video#NeatOverlayClassStyle"
     ],
     "files": [
       {
         "name": "7-shared-styles.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_HIGHLIGHT_BASE, SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatOverlayClassStyle } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/video'"],["text",";\n"],
+          ["keyword","import"],["text"," { NEAT_HIGHLIGHT_BASE, SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatOverlayClassStyle } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-shared-styles'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./7-shared-styles.example.html'"],["text",",\n  styleUrl: "],
@@ -1551,7 +1551,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],
@@ -1788,14 +1788,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/bev#NeatBev"
+      "@sima-palette/ui/bev#NeatBev"
     ],
     "files": [
       {
         "name": "8-polygons.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatBev } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
           ["keyword","import"],["text"," { roadFrames } "],["keyword","from"],["text"," "],["string","'./roads'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-polygons'"],["text",",\n  imports: [NeatBev],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./8-polygons.example.html'"],["text",",\n  styleUrl: "],
@@ -1814,7 +1814,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "roads.ts",
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatBevFrame, NeatBevLine, NeatBevObject } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatBevFrame, NeatBevLine, NeatBevObject } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up road network for the polygon example, laid out in a world frame of its own (meters,\n * X east, Y north) and given as pieces of drivable area the way a map gives them: polygons that\n * overlap where roads meet and fill as one area. A wide four-lane ring road with rounded corners;\n * a narrow road straight through it, crossing it twice with square corners; a narrow side road\n * joining it from the east with rounded corners; and a ramp branching off it in a curve to the\n * south. The vehicle drives round the ring counterclockwise, and every frame the world is turned\n * into the vehicle's frame (x forward, y left), so the roads and the traffic move and turn\n * around it. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** Lanes, and the roads' half widths: the ring's four lanes, the narrow roads' two of 3 m. */"],["text","\n"],
@@ -2112,30 +2112,30 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatSwatch",
-      "@sima-neat/ui/bev#NeatBev",
-      "@sima-neat/ui/bev#NeatBevObject",
-      "@sima-neat/ui/bev#NeatBevObjectId",
-      "@sima-neat/ui/bev#NeatBevPick",
-      "@sima-neat/ui/bev#NeatBevPoint",
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/select-list#NeatColumn",
-      "@sima-neat/ui/select-list#NeatSelectList"
+      "@sima-palette/ui#NeatSwatch",
+      "@sima-palette/ui/bev#NeatBev",
+      "@sima-palette/ui/bev#NeatBevObject",
+      "@sima-palette/ui/bev#NeatBevObjectId",
+      "@sima-palette/ui/bev#NeatBevPick",
+      "@sima-palette/ui/bev#NeatBevPoint",
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
         "name": "9-interaction.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwatch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwatch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatBev,\n  "],
           ["keyword","type"],["text"," NeatBevObject,\n  "],
           ["keyword","type"],["text"," NeatBevObjectId,\n  "],
           ["keyword","type"],["text"," NeatBevPick,\n  "],
           ["keyword","type"],["text"," NeatBevPoint,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select-list'"],["text",";\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { streetFrames } "],["keyword","from"],["text"," "],["string","'./scene'"],["text",";\n\n"],
           ["comment","/** A vehicle in the card's list: its track, as the view names it. */"],["text","\n"],
           ["keyword","interface"],["text"," Track {\n  "],
@@ -2194,7 +2194,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatBevFrame,\n  NeatBevGrid,\n  NeatBevLine,\n  NeatBevObject,\n  NeatBevLayer,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/bev'"],["text",";\n\n"],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/bev'"],["text",";\n\n"],
           ["comment","/*\n * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):\n * the vehicle waits in the right lane of a road that crosses another 22 m ahead, with traffic,\n * people and a cyclist moving around it, a lidar's returns from the buildings, the lane markings,\n * a planned left turn and a six-camera rig. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
           ["comment","/** The road the vehicle is on: its center line and half its width. */"],["text","\n"],

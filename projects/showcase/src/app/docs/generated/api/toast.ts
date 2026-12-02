@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "toast",
-  "import": "@sima-neat/ui/toast",
+  "import": "@sima-palette/ui/toast",
   "parts": [
     {
       "name": "NeatProgressToast",

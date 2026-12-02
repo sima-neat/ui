@@ -18,7 +18,7 @@ A horizontal progress bar.
 </picture>
 
 ```ts
-import { NeatProgress } from '@sima-neat/ui/progress';
+import { NeatProgress } from '@sima-palette/ui/progress';
 ```
 
 ## Examples
@@ -39,8 +39,8 @@ Three bars: the first follows the slider under it, the second is complete, and t
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatProgress } from '@sima-neat/ui/progress';
-import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatProgress } from '@sima-palette/ui/progress';
+import { NeatSlider } from '@sima-palette/ui/slider';
 
 @Component({
   selector: 'app-known-and-unknown',
@@ -111,8 +111,8 @@ Two titled readouts. The first follows the slider. Its detail is longer than the
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatProgress } from '@sima-neat/ui/progress';
-import { NeatSlider } from '@sima-neat/ui/slider';
+import { NeatProgress } from '@sima-palette/ui/progress';
+import { NeatSlider } from '@sima-palette/ui/slider';
 
 @Component({
   selector: 'app-titled-readout',
@@ -169,7 +169,7 @@ export class TitledReadout {
 
 ### `NeatProgress`
 
-Component from `@sima-neat/ui/progress`, selector `neat-progress`.
+Component from `@sima-palette/ui/progress`, selector `neat-progress`.
 
 `value` is 0 to 100, or `null` while the work cannot say how far along it is. The bar then moves on its own. Under a reduced-motion setting it is a still bar of stripes.
 

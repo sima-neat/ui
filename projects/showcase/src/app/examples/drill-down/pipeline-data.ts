@@ -1,4 +1,4 @@
-import type { NeatDiagram, NeatDiagramNode } from '@sima-neat/ui/diagram';
+import type { NeatDiagram, NeatDiagramNode } from '@sima-palette/ui/diagram';
 
 /** The overview's blocks: the Detector's card is too small to hold its steps. */
 const OVERVIEW_NODES: readonly NeatDiagramNode[] = [

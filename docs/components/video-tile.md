@@ -18,7 +18,7 @@ Plays a source's video, with its metadata drawn over it as overlays.
 </picture>
 
 ```ts
-import { NeatVideoTile, NEAT_OVERLAY_DEFAULTS, NEAT_OVERLAY_STYLE_FALLBACK_COLOR } from '@sima-neat/ui/video';
+import { NeatVideoTile, NEAT_OVERLAY_DEFAULTS, NEAT_OVERLAY_STYLE_FALLBACK_COLOR } from '@sima-palette/ui/video';
 ```
 
 ## Examples
@@ -48,8 +48,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatSwitch } from '@sima-neat/ui/switch';
-import { type NeatTileState, NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatSwitch } from '@sima-palette/ui/switch';
+import { type NeatTileState, NeatVideoTile } from '@sima-palette/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 @Component({
@@ -105,7 +105,7 @@ export class TestPatternTiles {
 `test-pattern-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 const BAR_COLORS = [
@@ -182,7 +182,7 @@ export class TestPatternSource extends CanvasSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -305,14 +305,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { SIMA_PALETTE } from '@sima-neat/ui';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { SIMA_PALETTE } from '@sima-palette/ui';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 import {
   NEAT_OVERLAY_DEFAULTS,
   type NeatOverlaySettings,
   type NeatTileFrame,
   NeatVideoTile,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 import { PoseSource } from './pose-source';
 
 @Component({
@@ -377,8 +377,8 @@ export class Poses {
 `pose-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
-import type { NeatMetadataMessage } from '@sima-neat/ui/video';
+import { SIMA_PALETTE } from '@sima-palette/ui';
+import type { NeatMetadataMessage } from '@sima-palette/ui/video';
 import { CanvasSource, FRAMES_PER_SECOND, HEIGHT, WIDTH } from './canvas-source';
 
 /** MediaPipe's hand landmarks in snake case, wrist first, then the thumb and the four fingers. */
@@ -489,7 +489,7 @@ export class PoseSource extends CanvasSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -604,8 +604,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatSwitch } from '@sima-neat/ui/switch';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatSwitch } from '@sima-palette/ui/switch';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 @Component({
@@ -651,7 +651,7 @@ export class Notice {
 `test-pattern-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 const BAR_COLORS = [
@@ -728,7 +728,7 @@ export class TestPatternSource extends CanvasSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -849,10 +849,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatNote, NeatSwatch } from '@sima-neat/ui';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatTable } from '@sima-neat/ui/table';
-import { type NeatTileFrame, NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatNote, NeatSwatch } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatTable } from '@sima-palette/ui/table';
+import { type NeatTileFrame, NeatVideoTile } from '@sima-palette/ui/video';
 import { TrackSource } from './track-source';
 
 /** A row of the list: a track on screen. */
@@ -948,7 +948,7 @@ export class TrackColors {
 `track-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 /** The vehicles on the road, each in its lane, pixels per frame, and size. */
@@ -1009,7 +1009,7 @@ export class TrackSource extends CanvasSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -1138,8 +1138,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 @Component({
@@ -1185,7 +1185,7 @@ export class ExpandingATile {
 `test-pattern-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 const BAR_COLORS = [
@@ -1262,7 +1262,7 @@ export class TestPatternSource extends CanvasSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -1380,8 +1380,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatSwitch } from '@sima-neat/ui/switch';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatSwitch } from '@sima-palette/ui/switch';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 import { RotatedBoxSource } from './rotated-box-source';
 
 @Component({
@@ -1425,7 +1425,7 @@ export class RotatedBoxes {
 `rotated-box-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 /** The turning box: its center, its size and how far it turns each frame, in radians. */
@@ -1483,7 +1483,7 @@ export class RotatedBoxSource extends CanvasSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -1589,13 +1589,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { SIMA_PALETTE } from '@sima-neat/ui';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { SIMA_PALETTE } from '@sima-palette/ui';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 import {
   NEAT_OVERLAY_DEFAULTS,
   type NeatOverlaySettings,
   NeatVideoTile,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 import { JpegFrameSource } from './jpeg-frame-source';
 
 @Component({
@@ -1654,7 +1654,7 @@ import type {
   NeatEncodedFrames,
   NeatMetadataMessage,
   NeatTileSource,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 import { FRAMES_PER_SECOND, HEIGHT, WIDTH } from './canvas-source';
 import { BOX, paintTestPattern } from './test-pattern-source';
 
@@ -1767,7 +1767,7 @@ export class JpegFrameSource implements NeatTileSource {
 
 ```ts
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -1830,7 +1830,7 @@ export abstract class CanvasSource implements NeatTileSource {
 `test-pattern-source.ts`
 
 ```ts
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 const BAR_COLORS = [
@@ -1925,7 +1925,7 @@ export class TestPatternSource extends CanvasSource {
 
 ### `NeatVideoTile`
 
-Component from `@sima-neat/ui/video`, selector `neat-video-tile`.
+Component from `@sima-palette/ui/video`, selector `neat-video-tile`.
 
 Each frame is drawn with the metadata that describes it. The tile fills the box it is given.
 
@@ -2105,7 +2105,7 @@ The frame loop, and for encoded frames their decoding, runs outside Angular and 
 
 ### `NeatVideoBox`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 Where the shown image sits inside the tile, in CSS pixels from the tile's top-left corner.
 
@@ -2123,7 +2123,7 @@ It is the picture without the letterbox bars that `object-fit: contain` leaves a
 
 ### `NeatTileFrame`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 What the overlay drew for one presented frame.
 
@@ -2141,7 +2141,7 @@ It holds the messages matched to the frame. It also holds the ones held over fro
 
 ### `NeatTileFrameListener`
 
-Type from `@sima-neat/ui/video`.
+Type from `@sima-palette/ui/video`.
 
 Called once for each frame the tile presents, after the overlay is drawn, outside Angular.
 
@@ -2153,7 +2153,7 @@ type NeatTileFrameListener = (frame: NeatTileFrame) => void
 
 ### `NeatTileSource`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 Where a `neat-video-tile` gets its video and metadata: a stream or encoded frames. The tile knows nothing about how they arrive (WebRTC, a file, a canvas); the app implements this for its transport.
 
@@ -2179,7 +2179,7 @@ Where a `neat-video-tile` gets its video and metadata: a stream or encoded frame
 
 ### `NeatEncodedFrames`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 One run of encoded frames. `onFrame` registers a listener for each frame that arrives from now on and returns the unsubscribe function. Several tiles may listen to one run; each decodes the frames itself.
 
@@ -2193,7 +2193,7 @@ One run of encoded frames. `onFrame` registers a listener for each frame that ar
 
 ### `NeatEncodedFrame`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 One picture of a run of encoded frames, with the time the tile may show it.
 
@@ -2213,7 +2213,7 @@ One picture of a run of encoded frames, with the time the tile may show it.
 
 ### `NeatTileState`
 
-Type from `@sima-neat/ui/video`.
+Type from `@sima-palette/ui/video`.
 
 Where the tile's stream is: `empty`, `playing` or `stopped`.
 
@@ -2225,7 +2225,7 @@ type NeatTileState = 'empty' | 'playing' | 'stopped'
 
 ### `NeatFrameStats`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 The tile's frame-sync counters and video state, as the app reports them (the `synchronization` and `video` groups of vf's browser egress report). Counters are cumulative for the current stream. Every count and pixel size is a whole number: vf parses them as integers and drops a report with a fraction in one.
 
@@ -2249,7 +2249,7 @@ The tile's frame-sync counters and video state, as the app reports them (the `sy
 
 ### `NeatOverlaySettings`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 The resolved overlay settings for one channel. The app resolves them once per change (defaults, global values, the channel's own values); drawing reads them every frame and never parses or validates them.
 
@@ -2263,7 +2263,7 @@ The resolved overlay settings for one channel. The app resolves them once per ch
 
 ### `NeatOverlayType`
 
-Type from `@sima-neat/ui/video`.
+Type from `@sima-palette/ui/video`.
 
 An overlay type the tile draws, as a metadata message's `type` names it.
 
@@ -2273,7 +2273,7 @@ type NeatOverlayType = keyof NeatOverlaySettings['types']
 
 ### `NeatOverlayIdentity`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 An item of an overlay's message, by what its color goes by: its `id` and its `label`.
 
@@ -2291,7 +2291,7 @@ A track, a detection or a pose from the message fits as it is. So does an app's 
 
 ### `NeatOverlayClassStyle`
 
-Interface from `@sima-neat/ui/video`.
+Interface from `@sima-palette/ui/video`.
 
 A class style row: overlays whose label equals `label` draw in `color` with this line. The row labeled `default` applies to every label without a row of its own.
 
@@ -2309,7 +2309,7 @@ A class style row: overlays whose label equals `label` draw in `color` with this
 
 ### `NeatOverlayLineStyle`
 
-Type from `@sima-neat/ui/video`.
+Type from `@sima-palette/ui/video`.
 
 How a class's boxes and outlines are stroked.
 
@@ -2319,7 +2319,7 @@ type NeatOverlayLineStyle = 'solid' | 'dashed' | 'dotted'
 
 ### `NEAT_OVERLAY_DEFAULTS`
 
-Constant from `@sima-neat/ui/video`.
+Constant from `@sima-palette/ui/video`.
 
 The settings a channel draws with when nothing is stored.
 
@@ -2329,7 +2329,7 @@ const NEAT_OVERLAY_DEFAULTS: NeatOverlaySettings
 
 ### `NEAT_OVERLAY_STYLE_FALLBACK_COLOR`
 
-Constant from `@sima-neat/ui/video`.
+Constant from `@sima-palette/ui/video`.
 
 The color a class style row resolves to when its stored color is missing or not a string.
 

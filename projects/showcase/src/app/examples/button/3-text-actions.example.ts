@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 
 /**
  * A destructive action among text buttons: Delete is `danger-text`, hovering as Rename and

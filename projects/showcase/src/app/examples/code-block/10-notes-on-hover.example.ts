@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, type NeatCodeMark, NeatCodeNote } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, type NeatCodeMark, NeatCodeNote } from '@sima-palette/ui/code-block';
 import { SESSION } from './session';
 
 /** A mark with the note its bubble shows. */

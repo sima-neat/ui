@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatGauge } from '@sima-neat/ui/gauge';
+import { NeatGauge } from '@sima-palette/ui/gauge';
 import { SENSORS, TEMPERATURE_ZONES } from './data';
 
 /**

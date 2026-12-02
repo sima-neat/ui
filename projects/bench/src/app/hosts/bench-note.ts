@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { type NeatDiagramEdgeRate, NeatDiagramRateCard } from '@sima-neat/ui/diagram';
+import { type NeatDiagramEdgeRate, NeatDiagramRateCard } from '@sima-palette/ui/diagram';
 
 /**
  * The box a note takes in every host, in diagram units: the rate card's 11.5 rem by this

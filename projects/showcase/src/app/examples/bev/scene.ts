@@ -5,7 +5,7 @@ import type {
   NeatBevLine,
   NeatBevObject,
   NeatBevLayer,
-} from '@sima-neat/ui/bev';
+} from '@sima-palette/ui/bev';
 
 /*
  * A made-up street scene for the BEV examples, in the vehicle's frame (meters, x forward, y left):

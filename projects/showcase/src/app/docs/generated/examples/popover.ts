@@ -39,22 +39,22 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui#NeatTooltip",
-      "@sima-neat/ui/popover#NeatPopover",
-      "@sima-neat/ui/popover#NeatPopoverContent",
-      "@sima-neat/ui/popover#NeatPopoverTrigger",
-      "@sima-neat/ui/switch#NeatSwitch"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui#NeatTooltip",
+      "@sima-palette/ui/popover#NeatPopover",
+      "@sima-palette/ui/popover#NeatPopoverContent",
+      "@sima-palette/ui/popover#NeatPopoverTrigger",
+      "@sima-palette/ui/switch#NeatSwitch"
     ],
     "files": [
       {
         "name": "1-switches-in-a-panel.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/popover'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/switch'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/popover'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/switch'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-switches-in-a-panel'"],["text",",\n  imports: [\n    NeatButton,\n    NeatIcon,\n    NeatPopover,\n    NeatPopoverContent,\n    NeatPopoverTrigger,\n    NeatSwitch,\n    NeatTooltip,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-switches-in-a-panel.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./popover-fields.css'"],["text",",\n})\n"],
@@ -103,22 +103,22 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui#NeatTooltip",
-      "@sima-neat/ui/input#NeatInput",
-      "@sima-neat/ui/popover#NeatPopover",
-      "@sima-neat/ui/popover#NeatPopoverContent",
-      "@sima-neat/ui/popover#NeatPopoverTrigger"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui#NeatTooltip",
+      "@sima-palette/ui/input#NeatInput",
+      "@sima-palette/ui/popover#NeatPopover",
+      "@sima-palette/ui/popover#NeatPopoverContent",
+      "@sima-palette/ui/popover#NeatPopoverTrigger"
     ],
     "files": [
       {
         "name": "2-aligned-to-the-end.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/popover'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/input'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/popover'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-aligned-to-the-end'"],["text",",\n  imports: [\n    NeatButton,\n    NeatIcon,\n    NeatInput,\n    NeatPopover,\n    NeatPopoverContent,\n    NeatPopoverTrigger,\n    NeatTooltip,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-aligned-to-the-end.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./popover-fields.css'"],["text",",\n})\n"],
@@ -175,23 +175,23 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui#NeatIcon",
-      "@sima-neat/ui#NeatTooltip",
-      "@sima-neat/ui/popover#NeatPopover",
-      "@sima-neat/ui/popover#NeatPopoverContent",
-      "@sima-neat/ui/popover#NeatPopoverDivider",
-      "@sima-neat/ui/popover#NeatPopoverItem",
-      "@sima-neat/ui/popover#NeatPopoverTrigger"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatIcon",
+      "@sima-palette/ui#NeatTooltip",
+      "@sima-palette/ui/popover#NeatPopover",
+      "@sima-palette/ui/popover#NeatPopoverContent",
+      "@sima-palette/ui/popover#NeatPopoverDivider",
+      "@sima-palette/ui/popover#NeatPopoverItem",
+      "@sima-palette/ui/popover#NeatPopoverTrigger"
     ],
     "files": [
       {
         "name": "3-menu.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatIcon, NeatTooltip } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatPopover,\n  NeatPopoverContent,\n  NeatPopoverDivider,\n  NeatPopoverItem,\n  NeatPopoverTrigger,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui/popover'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/popover'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-menu'"],["text",",\n  imports: [\n    NeatButton,\n    NeatIcon,\n    NeatPopover,\n    NeatPopoverContent,\n    NeatPopoverDivider,\n    NeatPopoverItem,\n    NeatPopoverTrigger,\n    NeatTooltip,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-menu.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Menu {}\n"]

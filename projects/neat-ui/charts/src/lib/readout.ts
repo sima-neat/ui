@@ -1,5 +1,5 @@
 import { computed, effect, type ModelSignal, signal, untracked } from '@angular/core';
-import { neatSecondsAgo } from '@sima-neat/ui';
+import { neatSecondsAgo } from '@sima-palette/ui';
 import { elapsedText, indexAt, isNumber } from './geometry';
 import type { NeatChartAxis, NeatChartFormat, NeatSamplePick } from './types';
 

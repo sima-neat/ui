@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { NeatViewport } from '@sima-neat/ui';
+import { NeatViewport } from '@sima-palette/ui';
 import { App } from '../../app';
 import { appConfig } from '../../app.config';
 

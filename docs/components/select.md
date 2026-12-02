@@ -16,7 +16,7 @@ A choice of one value from a list, with no free text:
 </picture>
 
 ```ts
-import { NeatSelect } from '@sima-neat/ui/select';
+import { NeatSelect } from '@sima-palette/ui/select';
 ```
 
 ## Examples
@@ -39,7 +39,7 @@ The first three share one value. So a pick in any of them shows in the others an
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSelect } from '@sima-neat/ui/select';
+import { NeatSelect } from '@sima-palette/ui/select';
 import { SOURCES } from './sources';
 
 @Component({
@@ -87,7 +87,7 @@ export class LabelPositions {
 `sources.ts`
 
 ```ts
-import type { NeatSelectOption } from '@sima-neat/ui/select';
+import type { NeatSelectOption } from '@sima-palette/ui/select';
 
 /** The choices of the select examples; one is disabled, so the keys skip it. */
 export const SOURCES: NeatSelectOption<string>[] = [
@@ -150,9 +150,9 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-neat/ui/dialog';
-import { NeatSelect } from '@sima-neat/ui/select';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-palette/ui/dialog';
+import { NeatSelect } from '@sima-palette/ui/select';
 import { SOURCES } from './sources';
 
 @Component({
@@ -208,7 +208,7 @@ export class InADialog {
 `sources.ts`
 
 ```ts
-import type { NeatSelectOption } from '@sima-neat/ui/select';
+import type { NeatSelectOption } from '@sima-palette/ui/select';
 
 /** The choices of the select examples; one is disabled, so the keys skip it. */
 export const SOURCES: NeatSelectOption<string>[] = [
@@ -249,7 +249,7 @@ A select with a note under it, linked by `describedBy`. A screen reader reads th
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSelect } from '@sima-neat/ui/select';
+import { NeatSelect } from '@sima-palette/ui/select';
 import { SOURCES } from './sources';
 
 @Component({
@@ -282,7 +282,7 @@ export class WithANote {
 `sources.ts`
 
 ```ts
-import type { NeatSelectOption } from '@sima-neat/ui/select';
+import type { NeatSelectOption } from '@sima-palette/ui/select';
 
 /** The choices of the select examples; one is disabled, so the keys skip it. */
 export const SOURCES: NeatSelectOption<string>[] = [
@@ -311,7 +311,7 @@ export const SOURCES: NeatSelectOption<string>[] = [
 
 ### `NeatSelect`
 
-Component from `@sima-neat/ui/select`, selector `neat-select`.
+Component from `@sima-palette/ui/select`, selector `neat-select`.
 
 `label` is the accessible name of the select and of its list. `showLabel` also shows it above the select. `labelPosition="inline"` shows it before the select on the same row instead, for a select in a toolbar or a heading. A click on the shown label opens the list.
 
@@ -381,7 +381,7 @@ The list is a popup on the overlay layer, above a dialog that holds the select.
 
 ### `NeatSelectOption`
 
-Interface from `@sima-neat/ui/select`.
+Interface from `@sima-palette/ui/select`.
 
 One choice of a `neat-select`.
 
@@ -399,7 +399,7 @@ One choice of a `neat-select`.
 
 ### `NeatSelectSize`
 
-Type from `@sima-neat/ui/select`.
+Type from `@sima-palette/ui/select`.
 
 `medium` matches the kit's medium input and button (2.25rem), `small` the small ones (2rem).
 
@@ -409,7 +409,7 @@ type NeatSelectSize = 'small' | 'medium'
 
 ### `NeatSelectLabelPosition`
 
-Type from `@sima-neat/ui/select`.
+Type from `@sima-palette/ui/select`.
 
 Where a shown label sits: over the select, as a field's does, or before it on its row.
 

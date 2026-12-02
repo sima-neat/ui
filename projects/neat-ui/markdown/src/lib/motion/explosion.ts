@@ -1,4 +1,4 @@
-import { ɵFrameLoop as FrameLoop } from '@sima-neat/ui';
+import { ɵFrameLoop as FrameLoop } from '@sima-palette/ui';
 import type { MotionEngine, MotionHost } from './engine';
 
 /** How many particles live at once; the oldest is overwritten. */

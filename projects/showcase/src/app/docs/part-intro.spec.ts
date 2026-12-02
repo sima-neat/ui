@@ -24,7 +24,7 @@ describe('PartIntro', () => {
     TestBed.configureTestingModule({ providers: provideFakeDocs(new FakeDocs()) });
     const fixture = TestBed.createComponent(PartIntro);
     fixture.componentRef.setInput('part', part);
-    fixture.componentRef.setInput('import', '@sima-neat/ui/diagram');
+    fixture.componentRef.setInput('import', '@sima-palette/ui/diagram');
     await fixture.whenStable();
     return { fixture, host: fixture.nativeElement as HTMLElement };
   }
@@ -37,7 +37,7 @@ describe('PartIntro', () => {
     expect(host.querySelector('[data-slot="usage"]')?.textContent).toBe('<neat-diagram>');
     const importLine = host.querySelector('section > neat-code-block') as HTMLElement;
     expect(importLine.querySelector('pre')?.textContent).toBe(
-      "import { NeatDiagramView } from '@sima-neat/ui/diagram';",
+      "import { NeatDiagramView } from '@sima-palette/ui/diagram';",
     );
     expect(importLine.querySelector('neat-copy-button button')?.getAttribute('aria-label')).toBe(
       'Copy import line',

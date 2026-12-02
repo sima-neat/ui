@@ -8,7 +8,7 @@ import {
   type Signal,
   signal,
 } from '@angular/core';
-import { ɵreducedMotion, type ɵFrameClock } from '@sima-neat/ui';
+import { ɵreducedMotion, type ɵFrameClock } from '@sima-palette/ui';
 import { CloudEngine } from './cloud';
 import { sanitizedCloudBox, type NeatCloudBox } from './cloud-box';
 import { DecryptEngine } from './decrypt';

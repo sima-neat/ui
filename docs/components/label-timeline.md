@@ -24,7 +24,7 @@ A classifier's recent results as a strip of colored runs, newest at the right:
 </picture>
 
 ```ts
-import { NeatLabelTimeline } from '@sima-neat/ui/charts';
+import { NeatLabelTimeline } from '@sima-palette/ui/charts';
 ```
 
 ## Examples
@@ -55,7 +55,7 @@ Runs that have left the window are dropped here. The timeline clips what it is g
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatLabelRun, NeatLabelTimeline, NeatTimelineMotion } from '@sima-neat/ui/charts';
+import { NeatLabelRun, NeatLabelTimeline, NeatTimelineMotion } from '@sima-palette/ui/charts';
 import { CLASSES, classAt, durationAt, NO_GESTURE } from './data';
 
 const WINDOW_MS = 30_000;
@@ -194,7 +194,7 @@ The names stand above the strip, each from its run's start. From the newest run 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatLabelRun, NeatLabelTimeline } from '@sima-neat/ui/charts';
+import { NeatLabelRun, NeatLabelTimeline } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE } from './data';
 
 const WINDOW_MS = 30_000;
@@ -304,8 +304,8 @@ The card shows both. Its buttons set the moment from outside, as a time chart bo
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { type NeatLabelRun, NeatLabelTimeline, type NeatRunPick } from '@sima-neat/ui/charts';
+import { NeatButton } from '@sima-palette/ui';
+import { type NeatLabelRun, NeatLabelTimeline, type NeatRunPick } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE } from './data';
 
 /** A fixed moment the strip ends at, so the example stands still. */
@@ -478,7 +478,7 @@ export function classAt(step: number): string {
 
 ### `NeatLabelTimeline`
 
-Component from `@sima-neat/ui/charts`, selector `neat-label-timeline`.
+Component from `@sima-palette/ui/charts`, selector `neat-label-timeline`.
 
 It draws the window from `nowMs - windowMs` to `nowMs`, left to right. The axis under it has four ticks: −30 s, −20 s, −10 s and now for the default window. The app moves the window by passing a later `nowMs`, so a test or a replay sets the time.
 
@@ -568,7 +568,7 @@ Each key press, and only a key press, is repeated in a polite live region.
 
 ### `NeatLabelRun`
 
-Interface from `@sima-neat/ui/charts`.
+Interface from `@sima-palette/ui/charts`.
 
 A stretch of time in which a classifier kept giving one label.
 
@@ -586,7 +586,7 @@ A stretch of time in which a classifier kept giving one label.
 
 ### `NeatTimelineMotion`
 
-Type from `@sima-neat/ui/charts`.
+Type from `@sima-palette/ui/charts`.
 
 How the strip moves: `step` jumps when the app passes a later `nowMs`; `smooth` also scrolls between two updates, at real time.
 
@@ -596,7 +596,7 @@ type NeatTimelineMotion = 'step' | 'smooth'
 
 ### `NeatRunPick`
 
-Interface from `@sima-neat/ui/charts`.
+Interface from `@sima-palette/ui/charts`.
 
 A click (or Enter) on a label timeline: the run under it, if any, and the moment (ms).
 

@@ -3,7 +3,7 @@ import {
   NeatChatMessageFooter,
   NeatChatTranscript,
   type NeatChatMessage,
-} from '@sima-neat/ui/chat';
+} from '@sima-palette/ui/chat';
 
 /** The question as speech-to-text heard it. */
 const HEARD = "What's on this shelf, and which of it would you cook with?";

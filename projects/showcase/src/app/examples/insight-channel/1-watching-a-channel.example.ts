@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { neatInsightChannel } from '@sima-neat/ui/insight';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { neatInsightChannel } from '@sima-palette/ui/insight';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 
 /**
  * A tile that plays Insight's channel 0 and draws its metadata. Its notice says what keeps the

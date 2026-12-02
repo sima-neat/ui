@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatSwatch } from '@sima-neat/ui';
+import { NeatSwatch } from '@sima-palette/ui';
 import {
   NeatBev,
   type NeatBevObject,
   type NeatBevObjectId,
   type NeatBevPick,
   type NeatBevPoint,
-} from '@sima-neat/ui/bev';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
+} from '@sima-palette/ui/bev';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import { streetFrames } from './scene';
 
 /** A vehicle in the card's list: its track, as the view names it. */

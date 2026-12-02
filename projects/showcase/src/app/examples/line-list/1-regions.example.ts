@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatInlineButton, NeatNote } from '@sima-neat/ui';
-import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-neat/ui/line-list';
+import { NeatButton, NeatInlineButton, NeatNote } from '@sima-palette/ui';
+import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-palette/ui/line-list';
 
 const REGIONS = ['Inclusion 1', 'Exclusion 1', 'Exclusion 2'];
 

@@ -28,17 +28,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatInlineButton",
-      "@sima-neat/ui#NeatNote",
-      "@sima-neat/ui/input#NeatInput"
+      "@sima-palette/ui#NeatInlineButton",
+      "@sima-palette/ui#NeatNote",
+      "@sima-palette/ui/input#NeatInput"
     ],
     "files": [
       {
         "name": "1-under-a-control.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInlineButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatInlineButton, NeatNote } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/input'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-under-a-control'"],["text",",\n  imports: [NeatInlineButton, NeatInput, NeatNote],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-under-a-control.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./under-a-control.example.css'"],["text",",\n})\n"],

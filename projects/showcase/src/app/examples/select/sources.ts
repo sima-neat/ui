@@ -1,4 +1,4 @@
-import type { NeatSelectOption } from '@sima-neat/ui/select';
+import type { NeatSelectOption } from '@sima-palette/ui/select';
 
 /** The choices of the select examples; one is disabled, so the keys skip it. */
 export const SOURCES: NeatSelectOption<string>[] = [

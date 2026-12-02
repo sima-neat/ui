@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { NeatCode, NeatInlineButton } from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatCode, NeatInlineButton } from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
+import { NeatBadge } from '@sima-palette/ui/badge';
 import { introCut, KIND_LABEL, moreLabel, usageLine } from './display';
 import { DocText } from './doc-text';
 import type { DocsDeclaredPart } from './model';

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatDiagramView, type NeatDiagramSet } from '@sima-neat/ui/diagram';
+import { NeatDiagramView, type NeatDiagramSet } from '@sima-palette/ui/diagram';
 
 /** A camera feeding an encoder, and a copy routed by hand round the encoder to the archive. */
 const PLACED: NeatDiagramSet = {

@@ -16,7 +16,7 @@ A metric's recent samples as a small line, for a card:
 </picture>
 
 ```ts
-import { NeatSparkline } from '@sima-neat/ui/charts';
+import { NeatSparkline } from '@sima-palette/ui/charts';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ A card for each tone, then a series with a gap, which splits the line, and a sin
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { type NeatChartTone, NeatSparkline } from '@sima-neat/ui/charts';
+import { type NeatChartTone, NeatSparkline } from '@sima-palette/ui/charts';
 import { celsius, sine, withGap } from './data';
 
 @Component({
@@ -82,7 +82,7 @@ export class Tones {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat } from '@sima-neat/ui/charts';
+import type { NeatChartFormat } from '@sima-palette/ui/charts';
 
 /** A sine wave of `count` samples: a plausible, smooth metric. */
 export function sine(count: number, cycles: number, low: number, high: number): number[] {
@@ -133,7 +133,7 @@ export const celsius: NeatChartFormat = (value) => `${value.toFixed(1)} °C`;
 
 ### `NeatSparkline`
 
-Component from `@sima-neat/ui/charts`, selector `neat-sparkline`.
+Component from `@sima-palette/ui/charts`, selector `neat-sparkline`.
 
 The samples are spread evenly, the lowest at the bottom of the box and the highest at the top. So the line shows the shape of the last minutes, not a level: the card says the value. A `null` is a sample that was not taken, and splits the line. Fewer than two numbers draw nothing but the box keeps its size, so a card does not jump when its first samples arrive.
 

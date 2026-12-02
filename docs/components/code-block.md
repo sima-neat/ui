@@ -16,7 +16,7 @@ Code set apart on the muted fill, as written, with an optional Copy button at it
 </picture>
 
 ```ts
-import { NeatCodeBlock, NeatCodeNote, NeatCopyButton, provideNeatCodeLanguages } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, NeatCodeNote, NeatCopyButton, provideNeatCodeLanguages } from '@sima-palette/ui/code-block';
 ```
 
 ## Examples
@@ -39,7 +39,7 @@ Press Copy, then paste the command somewhere.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 @Component({
   selector: 'app-install-command',
@@ -78,11 +78,11 @@ Make the window narrow and scroll the code.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 const APP_CONFIG = `import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';
+import { provideNeatTitles, provideNeatUi } from '@sima-palette/ui';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -127,7 +127,7 @@ Switch the theme to see the colors in both schemes, then press Copy: it copies t
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 const RUN_MODEL = `"""Run a ResNet-50 model on one image with pyneat."""
 from pathlib import Path
@@ -191,7 +191,7 @@ Select a few lines and paste them somewhere: the numbers stay behind.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 const RUN_MODEL = `// Run a ResNet-50 model on one image with Neat.
 #include "neat.h"
@@ -264,7 +264,7 @@ Here the example's own `providers` add it for the blocks in its template. An app
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, provideNeatCodeLanguages } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, provideNeatCodeLanguages } from '@sima-palette/ui/code-block';
 
 const CHANGE = `--- a/run_model.py
 +++ b/run_model.py
@@ -315,7 +315,7 @@ Select the code and paste it somewhere, or press Copy: the marks change nothing 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, type NeatCodeMark } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, type NeatCodeMark } from '@sima-palette/ui/code-block';
 
 const DETECT_STREAM = `// Run a detector on an RTSP stream with Neat: decode, infer, pull the results.
 #include "neat.h"
@@ -395,7 +395,7 @@ Press Next, or focus the block and press the left and right arrow keys.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 import { BUILD_GRAPH, STEPS } from './build-graph';
 
 @Component({
@@ -436,7 +436,7 @@ export class StepByStep {
 `build-graph.ts`
 
 ```ts
-import type { NeatCodeStep } from '@sima-neat/ui/code-block';
+import type { NeatCodeStep } from '@sima-palette/ui/code-block';
 
 /** A short Python Neat example: describe a frame, compose a graph, build it and run a frame. */
 export const BUILD_GRAPH = `import numpy as np
@@ -545,7 +545,7 @@ Press Next, or focus the block and press the left and right arrow keys.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, NeatCodeNote } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, NeatCodeNote } from '@sima-palette/ui/code-block';
 import { BUILD_GRAPH, STEPS } from './build-graph';
 
 @Component({
@@ -582,7 +582,7 @@ export class StepsInABubble {
 `build-graph.ts`
 
 ```ts
-import type { NeatCodeStep } from '@sima-neat/ui/code-block';
+import type { NeatCodeStep } from '@sima-palette/ui/code-block';
 
 /** A short Python Neat example: describe a frame, compose a graph, build it and run a frame. */
 export const BUILD_GRAPH = `import numpy as np
@@ -662,7 +662,7 @@ Text that comes more than once on its line takes columns, counted from 1: "rtsp"
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, type NeatCodeMark } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, type NeatCodeMark } from '@sima-palette/ui/code-block';
 import { SESSION } from './session';
 
 @Component({
@@ -719,7 +719,7 @@ Hover a mark, or press Tab to reach one. A marked line shows its note over the w
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, type NeatCodeMark, NeatCodeNote } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, type NeatCodeMark, NeatCodeNote } from '@sima-palette/ui/code-block';
 import { SESSION } from './session';
 
 /** A mark with the note its bubble shows. */
@@ -782,7 +782,7 @@ Code the app colored itself, as spans inside the block: runs from a highlighter 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 /** A stretch of code and the kind of text it is, as a highlighter gives them. */
 interface Run {
@@ -853,8 +853,8 @@ Press Copy, then paste the URL into a player.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCode } from '@sima-neat/ui';
-import { NeatCopyButton } from '@sima-neat/ui/code-block';
+import { NeatCode } from '@sima-palette/ui';
+import { NeatCopyButton } from '@sima-palette/ui/code-block';
 
 @Component({
   selector: 'app-stream-url',
@@ -896,7 +896,7 @@ export class StreamURL {
 
 ### `NeatCodeBlock`
 
-Component from `@sima-neat/ui/code-block`, selector `neat-code-block`.
+Component from `@sima-palette/ui/code-block`, selector `neat-code-block`.
 
 For a command to run, a file to paste or a URL to copy. For a name or a path in running text, use `code[neatCode]` instead.
 
@@ -1007,7 +1007,7 @@ Angular leaves out the line breaks between a template's elements, so only the sp
 
 ### `NeatCodeOverflow`
 
-Type from `@sima-neat/ui/code-block`.
+Type from `@sima-palette/ui/code-block`.
 
 What a code block does with a line wider than itself: `wrap` breaks it, `scroll` keeps it whole and scrolls the block sideways.
 
@@ -1017,7 +1017,7 @@ type NeatCodeOverflow = 'wrap' | 'scroll'
 
 ### `NeatCodeMark`
 
-Type from `@sima-neat/ui/code-block`.
+Type from `@sima-palette/ui/code-block`.
 
 A mark: lines, or a part of a line, that a code block sets apart while it dims the rest.
 
@@ -1035,7 +1035,7 @@ type NeatCodeMark = | { readonly lines: readonly [from: number, to: number] }
 
 ### `NeatCodeStep`
 
-Interface from `@sima-neat/ui/code-block`.
+Interface from `@sima-palette/ui/code-block`.
 
 One step of a code block's steps: the marks it shows, and a short label that a screen reader hears when the block moves to it.
 
@@ -1059,7 +1059,7 @@ interface Step extends NeatCodeStep {
 
 ### `NeatCodeNote`
 
-Template directive from `@sima-neat/ui/code-block`, selector `ng-template[neatCodeNote]`.
+Template directive from `@sima-palette/ui/code-block`, selector `ng-template[neatCodeNote]`.
 
 The note a code block shows in a bubble ([`NeatBubble`](../components/bubble.md#neatbubble)) beside its marks: the template is given the step or the mark, as the app gave it, so it shows the app's own words for it.
 
@@ -1095,7 +1095,7 @@ With `steps`, the bubble shows the step's note beside the step's marks (the whol
 
 ### `NeatCodeNoteContext`
 
-Interface from `@sima-neat/ui/code-block`.
+Interface from `@sima-palette/ui/code-block`.
 
 What a code block gives its note template: the step or the mark, and its index from 0.
 
@@ -1111,7 +1111,7 @@ What a code block gives its note template: the step or the mark, and its index f
 
 ### `NeatCopyButton`
 
-Component from `@sima-neat/ui/code-block`, selector `neat-copy-button`.
+Component from `@sima-palette/ui/code-block`, selector `neat-copy-button`.
 
 A small Copy button that puts `text` on the clipboard and says whether it did.
 
@@ -1146,7 +1146,7 @@ It needs a secure context. A browser gives the clipboard to pages served over ht
 
 ### `provideNeatCodeLanguages`
 
-Function from `@sima-neat/ui/code-block`.
+Function from `@sima-palette/ui/code-block`.
 
 Adds languages to the ones a code block colors by itself, or gives one another grammar.
 
@@ -1169,7 +1169,7 @@ provideNeatCodeLanguages(languages: NeatCodeLanguages): Provider
 
 ### `NeatCodeLanguages`
 
-Type from `@sima-neat/ui/code-block`.
+Type from `@sima-palette/ui/code-block`.
 
 The languages a code block can color, by the name its `language` takes: for each, a function that imports the language's grammar.
 

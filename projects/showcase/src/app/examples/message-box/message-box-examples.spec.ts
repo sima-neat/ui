@@ -5,7 +5,7 @@ import { Glows } from './3-glows.example';
 import { VoiceAndCamera } from './4-voice-and-camera.example';
 import { ReadingAloud } from './5-reading-aloud.example';
 import { By } from '@angular/platform-browser';
-import { NeatMessageBox } from '@sima-neat/ui/chat';
+import { NeatMessageBox } from '@sima-palette/ui/chat';
 
 describe('the message box examples', () => {
   afterEach(() => vi.useRealTimers());

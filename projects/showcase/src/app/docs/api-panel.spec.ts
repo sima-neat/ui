@@ -9,7 +9,7 @@ const words = (text: string): DocBlock[] => [
 ];
 const SOURCE = 'projects/neat-ui/diagram/src/lib/model.ts';
 
-const part = (name: string, entry = '@sima-neat/ui/diagram'): DocsTopicPart => ({
+const part = (name: string, entry = '@sima-palette/ui/diagram'): DocsTopicPart => ({
   part: { name, kind: 'type', definition: "'a'", doc: words(`About ${name}.`), source: SOURCE },
   import: entry,
 });
@@ -29,7 +29,7 @@ describe('ApiPanel', () => {
     const { host } = await render([part('NeatDiagramView'), part('NeatDiagramRole')]);
 
     expect(host.querySelector('h2')?.textContent).toBe('API');
-    expect(host.querySelector('.title code')?.textContent).toBe('@sima-neat/ui/diagram');
+    expect(host.querySelector('.title code')?.textContent).toBe('@sima-palette/ui/diagram');
     expect(Array.from(host.querySelectorAll('app-api-part'), (section) => section.id)).toEqual([
       'api-NeatDiagramView',
       'api-NeatDiagramRole',
@@ -37,7 +37,7 @@ describe('ApiPanel', () => {
   });
 
   it('names no entry for a topic that spans entries', async () => {
-    const { host } = await render([part('NeatTone', '@sima-neat/ui'), part('NeatBadge')]);
+    const { host } = await render([part('NeatTone', '@sima-palette/ui'), part('NeatBadge')]);
 
     expect(host.querySelector('.title code')).toBeNull();
   });

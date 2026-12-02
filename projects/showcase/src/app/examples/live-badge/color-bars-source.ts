@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
-import { SIMA_PALETTE } from '@sima-neat/ui';
-import type { NeatTileSource } from '@sima-neat/ui/video';
+import { SIMA_PALETTE } from '@sima-palette/ui';
+import type { NeatTileSource } from '@sima-palette/ui/video';
 
 const WIDTH = 640;
 const HEIGHT = 360;

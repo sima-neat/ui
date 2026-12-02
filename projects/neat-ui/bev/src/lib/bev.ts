@@ -27,9 +27,9 @@ import {
   ThemeService,
   ɵNeatOverlayColors as NeatOverlayColors,
   ɵREADOUT_CLASSES as READOUT_CLASSES,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
-import type { NeatOverlayClassStyle } from '@sima-neat/ui/video';
+import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import { BevCanvas, type BevInputs, type BevTheme } from './bev-canvas';
 import { GUIDE_ALPHA, LabelColors, OUTLINE_ALPHA } from './colors';
 import {

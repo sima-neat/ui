@@ -1,4 +1,4 @@
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,

@@ -14,7 +14,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip, neatDuration, ɵreducedMotion } from '@sima-neat/ui';
+import { NeatButton, NeatIcon, NeatTooltip, neatDuration, ɵreducedMotion } from '@sima-palette/ui';
 import { type ListeningDrawing, runListeningEngine } from './voice/listening';
 import { MIC_WORDS } from './voice/media-problem';
 import { MIC_DEPS } from './voice/mic-deps';

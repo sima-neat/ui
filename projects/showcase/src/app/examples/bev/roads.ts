@@ -1,5 +1,5 @@
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
-import type { NeatBevFrame, NeatBevLine, NeatBevObject } from '@sima-neat/ui/bev';
+import type { NeatBevFrame, NeatBevLine, NeatBevObject } from '@sima-palette/ui/bev';
 
 /*
  * A made-up road network for the polygon example, laid out in a world frame of its own (meters,

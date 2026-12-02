@@ -1,4 +1,4 @@
-import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-neat/ui/diagram';
+import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-palette/ui/diagram';
 
 /*
  * A source that sends to a display and to an archive. Both edges leave the source on its `outSide`

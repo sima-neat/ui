@@ -9,7 +9,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
+import { NeatCard } from '@sima-palette/ui/card';
 
 /**
  * Marks the content that a chart card shows as its value, in place of `value`'s text: a figure

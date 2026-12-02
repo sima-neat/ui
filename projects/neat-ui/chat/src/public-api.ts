@@ -1,5 +1,5 @@
 /*
- * Public API surface of @sima-neat/ui/chat: a conversation with a model, its transcript, its
+ * Public API surface of @sima-palette/ui/chat: a conversation with a model, its transcript, its
  * message box and push-to-talk. A secondary entry point, so an app's main bundle carries it only
  * if a page it loads imports it. It imports the primary and other entries by package name; the
  * primary never imports it. Every export added here is a promise to consumers.

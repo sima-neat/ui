@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NeatDialog } from '@sima-neat/ui/dialog';
+import { NeatDialog } from '@sima-palette/ui/dialog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NeatChatPicture } from '../types';
 import { fakeMediaDevices } from '../voice/media.testing';

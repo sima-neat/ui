@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
+import { NeatTab, NeatTabs } from '@sima-palette/ui/tabs';
 
 /**
  * Three tabs, the third disabled: the arrow keys wrap between the first two and skip it.

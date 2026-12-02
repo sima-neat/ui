@@ -10,14 +10,14 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NeatButton, NeatNote, type NeatTone } from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { NeatSparkline } from '@sima-neat/ui/charts';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
-import { NeatDetails } from '@sima-neat/ui/details';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
-import { NeatBadge } from '@sima-neat/ui/badge';
-import { NeatNumeric, NeatTable } from '@sima-neat/ui/table';
+import { NeatButton, NeatNote, type NeatTone } from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { NeatSparkline } from '@sima-palette/ui/charts';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
+import { NeatDetails } from '@sima-palette/ui/details';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
+import { NeatBadge } from '@sima-palette/ui/badge';
+import { NeatNumeric, NeatTable } from '@sima-palette/ui/table';
 import type { Tier } from '../measure/stats';
 import {
   type Capacity,

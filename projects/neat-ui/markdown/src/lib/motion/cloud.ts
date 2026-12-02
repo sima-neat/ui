@@ -1,4 +1,4 @@
-import { ɵFrameLoop as FrameLoop } from '@sima-neat/ui';
+import { ɵFrameLoop as FrameLoop } from '@sima-palette/ui';
 import { CLOUD_WORDS } from './common-words';
 import { NEAT_CLOUD_BOX, sanitizedCloudBox, type NeatCloudBox } from './cloud-box';
 import type { MotionEngine, MotionHost } from './engine';

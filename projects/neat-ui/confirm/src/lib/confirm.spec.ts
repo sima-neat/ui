@@ -18,7 +18,7 @@ import helmOverlay from '../../../src/lib/ui/alert-dialog/src/lib/hlm-alert-dial
 import helmTitle from '../../../src/lib/ui/alert-dialog/src/lib/hlm-alert-dialog-title.ts?source' with {
   loader: 'text',
 };
-import { NeatButton, contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
+import { NeatButton, contrastRatio, type NeatColorScheme } from '@sima-palette/ui';
 import { MIN_FILL_CONTRAST, MIN_NON_TEXT_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor, stateValue } from '../../../src/lib/theme/state-colors';

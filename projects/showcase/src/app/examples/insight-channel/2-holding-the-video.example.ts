@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { neatInsightChannel } from '@sima-neat/ui/insight';
-import { NeatSlider } from '@sima-neat/ui/slider';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { neatInsightChannel } from '@sima-palette/ui/insight';
+import { NeatSlider } from '@sima-palette/ui/slider';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 
 /**
  * A setting for how long the video is held, so that each frame's metadata has arrived when the

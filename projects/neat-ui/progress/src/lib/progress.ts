@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BrnProgress, BrnProgressIndicator } from '@spartan-ng/brain/progress';
-import { ɵhlm as hlm } from '@sima-neat/ui';
+import { ɵhlm as hlm } from '@sima-palette/ui';
 
 /**
  * Helm's progress classes (`lib/ui/progress/src/lib/hlm-progress.ts` and

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatCard } from '@sima-neat/ui/card';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
 
 /**
  * A card with actions and no title: they still sit at the header's end, and the card is no

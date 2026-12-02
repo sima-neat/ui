@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatPage, NeatPageNav, type NeatPageNavGroup } from '@sima-neat/ui';
+import { NeatPage, NeatPageNav, type NeatPageNavGroup } from '@sima-palette/ui';
 
 const PAGE_NAV: readonly NeatPageNavGroup[] = [
   {

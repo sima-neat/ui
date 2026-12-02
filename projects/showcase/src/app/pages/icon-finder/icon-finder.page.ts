@@ -13,10 +13,10 @@ import {
   NeatSearch,
   neatAsideOpen,
   neatStoredSignal,
-} from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
-import { NeatBadgeButton } from '@sima-neat/ui/badge';
+} from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
+import { NeatBadgeButton } from '@sima-palette/ui/badge';
 import { map } from 'rxjs';
 import { type FinderIcon, ICON_INDEX, search, usageOf } from './icon-index';
 
@@ -58,7 +58,7 @@ const count = (n: number, one: string, many: string) =>
         <p class="showcase-muted intro">
           Every icon an app can use. Take a name of the kit's set where one fits: it says what the
           icon means, and the kit can redraw it in one place. Lucide's glyphs, imported from
-          <code neatCode>&#64;sima-neat/ui/lucide</code>, are for the rest.
+          <code neatCode>&#64;sima-palette/ui/lucide</code>, are for the rest.
         </p>
         <neat-search
           label="Search icons"

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatProse } from '@sima-neat/ui';
+import { NeatProse } from '@sima-palette/ui';
 
 /**
  * A page of help as prose: headings, paragraphs, lists, a link, code, keys, a quote and a rule.

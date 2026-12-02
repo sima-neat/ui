@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { NeatCode, NeatProse } from '@sima-neat/ui';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCode, NeatProse } from '@sima-palette/ui';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 import type { DocBlock, DocSpan } from './model';
 import { PartRef } from './part-ref';
 

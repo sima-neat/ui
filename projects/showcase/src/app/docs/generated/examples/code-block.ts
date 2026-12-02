@@ -39,14 +39,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock"
+      "@sima-palette/ui/code-block#NeatCodeBlock"
     ],
     "files": [
       {
         "name": "1-install-command.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-install-command'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-install-command.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," InstallCommand {\n  "],
@@ -94,15 +94,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock"
+      "@sima-palette/ui/code-block#NeatCodeBlock"
     ],
     "files": [
       {
         "name": "2-whole-file.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
-          ["keyword","const"],["text"," APP_CONFIG = "],["string","`import { ApplicationConfig } from '@angular/core';\nimport { provideRouter } from '@angular/router';\nimport { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';\nimport { routes } from './app.routes';\n\nexport const appConfig: ApplicationConfig = {\n  providers: [provideRouter(routes), provideNeatUi(), provideNeatTitles('Streams')],\n};\n`"],
+          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
+          ["keyword","const"],["text"," APP_CONFIG = "],["string","`import { ApplicationConfig } from '@angular/core';\nimport { provideRouter } from '@angular/router';\nimport { provideNeatTitles, provideNeatUi } from '@sima-palette/ui';\nimport { routes } from './app.routes';\n\nexport const appConfig: ApplicationConfig = {\n  providers: [provideRouter(routes), provideNeatUi(), provideNeatTitles('Streams')],\n};\n`"],
           ["text",";\n\n@Component({\n  selector: "],
           ["string","'app-whole-file'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-whole-file.example.html'"],["text",",\n})\n"],
@@ -151,14 +151,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock"
+      "@sima-palette/ui/code-block#NeatCodeBlock"
     ],
     "files": [
       {
         "name": "3-python-file.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["keyword","const"],["text"," RUN_MODEL = "],["string","`\"\"\"Run a ResNet-50 model on one image with pyneat.\"\"\"\nfrom pathlib import Path\n\nimport numpy as np\nimport pyneat\n\nMODEL = Path(\"/data/models/resnet_50.tar.gz\")\n\n\ndef build_options(size: int) -> pyneat.ModelOptions:\n    options = pyneat.ModelOptions()\n    options.preprocess.kind = pyneat.InputKind.Image\n    options.preprocess.input_max_width = size\n    options.preprocess.input_max_height = size\n    options.preprocess.preset = pyneat.NormalizePreset.ImageNet\n    return options\n\n\nmodel = pyneat.Model(MODEL, build_options(224))\nimage = np.full((224, 224, 3), 99, dtype=np.uint8)  # a gray test frame\ntensor = pyneat.Tensor.from_numpy(image, copy=True, image_format=pyneat.PixelFormat.RGB)\noutputs = model.run([tensor], timeout_ms=2000)\nprint(f\"top1={int(np.argmax(outputs[0].to_numpy()))}\")\n`"],
           ["text",";\n\n@Component({\n  selector: "],
           ["string","'app-python-file'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -208,14 +208,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock"
+      "@sima-palette/ui/code-block#NeatCodeBlock"
     ],
     "files": [
       {
         "name": "4-line-numbers.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["keyword","const"],["text"," RUN_MODEL = "],["string","`// Run a ResNet-50 model on one image with Neat.\n#include \"neat.h\"\n\n#include <opencv2/core.hpp>\n\n#include <iostream>\n#include <vector>\n\nint main(int argc, char** argv) {\n  if (argc < 2) {\n    std::cerr << \"Usage: run_model <model.tar.gz>\\\\n\";\n    return 1;\n  }\n  simaai::neat::Model::Options options;\n  options.preprocess.kind = simaai::neat::InputKind::Image;\n  options.preprocess.input_max_width = 224;\n  options.preprocess.input_max_height = 224;\n  options.preprocess.preset = simaai::neat::NormalizePreset::ImageNet;\n\n  simaai::neat::Model model(argv[1], options);\n  cv::Mat input(224, 224, CV_8UC3, cv::Scalar(99, 99, 99));  // a gray test frame\n  simaai::neat::TensorList outputs = model.run(std::vector<cv::Mat>{input}, /*timeout_ms=*/2000);\n\n  std::cout << \"outputs: \" << outputs.size() << \"\\\\n\";\n  return 0;\n}\n`"],
           ["text",";\n\n@Component({\n  selector: "],
           ["string","'app-line-numbers'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -290,15 +290,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock",
-      "@sima-neat/ui/code-block#provideNeatCodeLanguages"
+      "@sima-palette/ui/code-block#NeatCodeBlock",
+      "@sima-palette/ui/code-block#provideNeatCodeLanguages"
     ],
     "files": [
       {
         "name": "5-another-language.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock, provideNeatCodeLanguages } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock, provideNeatCodeLanguages } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["keyword","const"],["text"," CHANGE = "],["string","`--- a/run_model.py\n+++ b/run_model.py\n@@ -21,5 +21,5 @@\n model = pyneat.Model(MODEL, build_options(224))\n image = np.full((224, 224, 3), 99, dtype=np.uint8)  # a gray test frame\n tensor = pyneat.Tensor.from_numpy(image, copy=True, image_format=pyneat.PixelFormat.RGB)\n-outputs = model.run([tensor], timeout_ms=2000)\n+outputs = model.run([tensor], timeout_ms=500)\n print(f\"top1={int(np.argmax(outputs[0].to_numpy()))}\")\n`"],
           ["text",";\n\n@Component({\n  selector: "],
           ["string","'app-another-language'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  providers: [provideNeatCodeLanguages({ diff: () => "],
@@ -349,15 +349,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock",
-      "@sima-neat/ui/code-block#NeatCodeMark"
+      "@sima-palette/ui/code-block#NeatCodeBlock",
+      "@sima-palette/ui/code-block#NeatCodeMark"
     ],
     "files": [
       {
         "name": "6-marks-on-a-pipeline.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock, "],["keyword","type"],["text"," NeatCodeMark } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock, "],["keyword","type"],["text"," NeatCodeMark } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["keyword","const"],["text"," DETECT_STREAM = "],["string","`// Run a detector on an RTSP stream with Neat: decode, infer, pull the results.\n#include \"neat.h\"\n\n#include <iostream>\n\nint main() {\n  simaai::neat::Model model(\"/data/models/yolo_v8n.tar.gz\");\n\n  simaai::neat::nodes::groups::RtspDecodedInputOptions rtsp;\n  rtsp.url = \"rtsp://neat.local:8554/src3\";\n  rtsp.codec = simaai::neat::nodes::groups::RtspCodec::H264;\n  rtsp.tcp = true;\n\n  simaai::neat::Graph graph;\n  graph.add(simaai::neat::nodes::groups::RtspDecodedInput(rtsp));\n  graph.add(model);\n  graph.add(simaai::neat::nodes::Output());\n  auto run = graph.build(simaai::neat::RunOptions{});\n\n  for (int i = 0; i < 100; ++i) {\n    auto sample = run.pull(/*timeout_ms=*/5000);\n    if (!sample.has_value()) break;\n    const auto tensors = simaai::neat::tensors_from_sample(*sample, true);\n    std::cout << \"frame \" << i << \": \" << tensors.size() << \" outputs\\\\n\";\n  }\n  return 0;\n}\n`"],
           ["text",";\n\n@Component({\n  selector: "],
           ["string","'app-marks-on-a-pipeline'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
@@ -426,14 +426,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock"
+      "@sima-palette/ui/code-block#NeatCodeBlock"
     ],
     "files": [
       {
         "name": "7-step-by-step.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n"],
           ["keyword","import"],["text"," { BUILD_GRAPH, STEPS } "],["keyword","from"],["text"," "],["string","'./build-graph'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-step-by-step'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./7-step-by-step.example.html'"],["text",",\n  styleUrl: "],
@@ -453,7 +453,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "build-graph.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatCodeStep } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatCodeStep } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["comment","/** A short Python Neat example: describe a frame, compose a graph, build it and run a frame. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," BUILD_GRAPH = "],["string","`import numpy as np\nimport pyneat\n\ninp = pyneat.InputOptions()\ninp.format = pyneat.Format.RGB\ninp.width = 320\ninp.height = 240\ninp.depth = 3\n\ngraph = pyneat.Graph()\ngraph.add(pyneat.nodes.input(inp))\ngraph.add(pyneat.nodes.output())\n\nrgb = np.full((240, 320, 3), 33, dtype=np.uint8)\ntensor = pyneat.Tensor.from_numpy(rgb, copy=True, image_format=pyneat.PixelFormat.RGB)\nrun = graph.build([tensor])\n\noutputs = run.run([tensor], timeout_ms=1000)\nprint(f\"output_rank={len(outputs[0].shape)}\")\n`"],
           ["text",";\n\n"],
@@ -543,15 +543,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock",
-      "@sima-neat/ui/code-block#NeatCodeNote"
+      "@sima-palette/ui/code-block#NeatCodeBlock",
+      "@sima-palette/ui/code-block#NeatCodeNote"
     ],
     "files": [
       {
         "name": "8-steps-in-a-bubble.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock, NeatCodeNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock, NeatCodeNote } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n"],
           ["keyword","import"],["text"," { BUILD_GRAPH, STEPS } "],["keyword","from"],["text"," "],["string","'./build-graph'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-steps-in-a-bubble'"],["text",",\n  imports: [NeatCodeBlock, NeatCodeNote],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./8-steps-in-a-bubble.example.html'"],["text",",\n})\n"],
@@ -569,7 +569,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "build-graph.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatCodeStep } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatCodeStep } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["comment","/** A short Python Neat example: describe a frame, compose a graph, build it and run a frame. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," BUILD_GRAPH = "],["string","`import numpy as np\nimport pyneat\n\ninp = pyneat.InputOptions()\ninp.format = pyneat.Format.RGB\ninp.width = 320\ninp.height = 240\ninp.depth = 3\n\ngraph = pyneat.Graph()\ngraph.add(pyneat.nodes.input(inp))\ngraph.add(pyneat.nodes.output())\n\nrgb = np.full((240, 320, 3), 33, dtype=np.uint8)\ntensor = pyneat.Tensor.from_numpy(rgb, copy=True, image_format=pyneat.PixelFormat.RGB)\nrun = graph.build([tensor])\n\noutputs = run.run([tensor], timeout_ms=1000)\nprint(f\"output_rank={len(outputs[0].shape)}\")\n`"],
           ["text",";\n\n"],
@@ -627,15 +627,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock",
-      "@sima-neat/ui/code-block#NeatCodeMark"
+      "@sima-palette/ui/code-block#NeatCodeBlock",
+      "@sima-palette/ui/code-block#NeatCodeMark"
     ],
     "files": [
       {
         "name": "9-marks-on-plain-code.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock, "],["keyword","type"],["text"," NeatCodeMark } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock, "],["keyword","type"],["text"," NeatCodeMark } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n"],
           ["keyword","import"],["text"," { SESSION } "],["keyword","from"],["text"," "],["string","'./session'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-marks-on-plain-code'"],["text",",\n  imports: [NeatCodeBlock],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./9-marks-on-plain-code.example.html'"],["text",",\n})\n"],
@@ -695,16 +695,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock",
-      "@sima-neat/ui/code-block#NeatCodeMark",
-      "@sima-neat/ui/code-block#NeatCodeNote"
+      "@sima-palette/ui/code-block#NeatCodeBlock",
+      "@sima-palette/ui/code-block#NeatCodeMark",
+      "@sima-palette/ui/code-block#NeatCodeNote"
     ],
     "files": [
       {
         "name": "10-notes-on-hover.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock, "],["keyword","type"],["text"," NeatCodeMark, NeatCodeNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock, "],["keyword","type"],["text"," NeatCodeMark, NeatCodeNote } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n"],
           ["keyword","import"],["text"," { SESSION } "],["keyword","from"],["text"," "],["string","'./session'"],["text",";\n\n"],
           ["comment","/** A mark with the note its bubble shows. */"],["text","\n"],
           ["keyword","type"],["text"," Noted = NeatCodeMark & { "],["keyword","readonly"],["text"," note: "],["keyword","string"],["text"," };\n\n@Component({\n  selector: "],
@@ -774,14 +774,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/code-block#NeatCodeBlock"
+      "@sima-palette/ui/code-block#NeatCodeBlock"
     ],
     "files": [
       {
         "name": "11-colored-by-the-app.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatCodeBlock } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n"],
           ["comment","/** A stretch of code and the kind of text it is, as a highlighter gives them. */"],["text","\n"],
           ["keyword","interface"],["text"," Run {\n  "],
           ["keyword","readonly"],["text"," kind: "],["string","'keyword'"],["text"," | "],["string","'string'"],["text"," | "],["string","'text'"],["text",";\n  "],
@@ -838,16 +838,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatCode",
-      "@sima-neat/ui/code-block#NeatCopyButton"
+      "@sima-palette/ui#NeatCode",
+      "@sima-palette/ui/code-block#NeatCopyButton"
     ],
     "files": [
       {
         "name": "12-stream-url.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCode } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCopyButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/code-block'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCode } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCopyButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/code-block'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-stream-url'"],["text",",\n  imports: [NeatCode, NeatCopyButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./12-stream-url.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./stream-url.example.css'"],["text",",\n})\n"],

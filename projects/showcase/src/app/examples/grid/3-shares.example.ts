@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatGrid } from '@sima-neat/ui/grid';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatGrid } from '@sima-palette/ui/grid';
 
 /**
  * Columns of different widths: two shares, one share and a fixed 12rem. The fixed column keeps

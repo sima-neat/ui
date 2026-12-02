@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
-import { NeatInlineButton } from '@sima-neat/ui';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
-import { NeatInput } from '@sima-neat/ui/input';
-import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-neat/ui/line-list';
+import { NeatInlineButton } from '@sima-palette/ui';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
+import { NeatInput } from '@sima-palette/ui/input';
+import { NeatLine, NeatLineEnd, NeatLineList } from '@sima-palette/ui/line-list';
 
 /**
  * A note under a field that opens into what it says: the note variant, with a warning dot. The

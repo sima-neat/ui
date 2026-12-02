@@ -20,7 +20,7 @@ for await (const chunk of neatStreamPost('/v1/chat/completions', request, { sign
 </picture>
 
 ```ts
-import { neatStreamPost, NeatStreamError, NeatEventStream } from '@sima-neat/ui/stream';
+import { neatStreamPost, NeatStreamError, NeatEventStream } from '@sima-palette/ui/stream';
 ```
 
 ## Examples
@@ -43,9 +43,9 @@ A streamed reply to a POST, read piece by piece into a `neat-markdown`. Stop abo
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatMarkdown } from '@sima-neat/ui/markdown';
-import { neatStreamPost, NeatStreamError } from '@sima-neat/ui/stream';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatMarkdown } from '@sima-palette/ui/markdown';
+import { neatStreamPost, NeatStreamError } from '@sima-palette/ui/stream';
 
 /** The chunks an OpenAI-style server streams for this example's reply. */
 const PIECES = 'The board reads the **shelf**: dried pasta, olive oil, tomatoes and garlic.'.match(
@@ -163,7 +163,7 @@ An app server's events, each a JSON object with a `type`: `on` calls a listener 
 
 ```ts
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatEventStream } from '@sima-neat/ui/stream';
+import { NeatEventStream } from '@sima-palette/ui/stream';
 
 /** The app server's events in this example. */
 type BoardEvent =
@@ -222,7 +222,7 @@ export class EventStream {
 
 ### `neatStreamPost`
 
-Function from `@sima-neat/ui/stream`.
+Function from `@sima-palette/ui/stream`.
 
 Aborting `signal` ends the loop quietly, which is how Stop works. A failure, before the first line or during the reply, throws a [`NeatStreamError`](../components/streams.md#neatstreamerror): an error answer, a `data:` line that carries an error (`{"error": {"code", "message"}}`, how a reply that fails after it started says so), and an answer that ends before `data: [DONE]`, since a complete reply always ends with it. Comment lines (`: keep-alive`) and blank lines are skipped.
 
@@ -232,7 +232,7 @@ neatStreamPost(url: string, body: unknown, options: NeatStreamPostOptions = {}):
 
 ### `NeatEventStream`
 
-Class from `@sima-neat/ui/stream`.
+Class from `@sima-palette/ui/stream`.
 
 An app's server-sent events, each event's data one JSON object with a `type` (an app server's `/api/events`):
 
@@ -273,7 +273,7 @@ events.on<TokensEvent>('chat.tokens', (event) => feed.push(event));
 
 ### `NeatStreamPostOptions`
 
-Interface from `@sima-neat/ui/stream`.
+Interface from `@sima-palette/ui/stream`.
 
 Options of [`neatStreamPost`](../components/streams.md#neatstreampost).
 
@@ -293,7 +293,7 @@ Options of [`neatStreamPost`](../components/streams.md#neatstreampost).
 
 ### `NeatStreamError`
 
-Class from `@sima-neat/ui/stream`.
+Class from `@sima-palette/ui/stream`.
 
 Why a streamed reply failed. `code` is the server's own (`error.code` of an `{error: {code, message}}` answer, such as `models_restarting`), else `http_<status>` for an error answer without one, `connection_lost` when no answer came or the connection broke during the reply, and `invalid_reply` for a `data:` line that is not JSON. The `message` is the server's where it gave one, so it can be shown as it is.
 

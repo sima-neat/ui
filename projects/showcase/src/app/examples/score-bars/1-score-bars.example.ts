@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatScore, NeatScoreBars, neatLabelColor } from '@sima-neat/ui/charts';
+import { NeatScore, NeatScoreBars, neatLabelColor } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE, scoresAt } from './data';
 
 /**

@@ -6,9 +6,9 @@ import {
   NeatRailDivider,
   NeatRailItem,
   NeatShell,
-} from '@sima-neat/ui';
-import { LayoutDashboard } from '@sima-neat/ui/lucide';
-import { NeatToasts } from '@sima-neat/ui/toast';
+} from '@sima-palette/ui';
+import { LayoutDashboard } from '@sima-palette/ui/lucide';
+import { NeatToasts } from '@sima-palette/ui/toast';
 
 /**
  * The app's own items in the rail's footer, in a shell of their own.

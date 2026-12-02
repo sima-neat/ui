@@ -5,15 +5,15 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 import {
   NeatDialog,
   NeatDialogActions,
   NeatDialogBody,
   type NeatDialogRef,
-} from '@sima-neat/ui/dialog';
-import { NeatInput } from '@sima-neat/ui/input';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+} from '@sima-palette/ui/dialog';
+import { NeatInput } from '@sima-palette/ui/input';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 
 /**
  * A dialog around a template, named by `title`.

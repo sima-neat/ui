@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, Directive, input } from '@angular/core';
-import { type NeatTone, ɵbadgeButtonClasses, ɵbadgeClasses } from '@sima-neat/ui';
+import { type NeatTone, ɵbadgeButtonClasses, ɵbadgeClasses } from '@sima-palette/ui';
 
 /**
  * How a badge carries its tone: `soft` (the default) or `solid`.

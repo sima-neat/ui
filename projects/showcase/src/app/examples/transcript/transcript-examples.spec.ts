@@ -6,8 +6,8 @@ import { Motion } from './4-motion.example';
 import { HeardQuestion } from './5-heard-question.example';
 import { ReadAloud } from './6-read-aloud.example';
 import { By } from '@angular/platform-browser';
-import { NeatChatTranscript } from '@sima-neat/ui/chat';
-import { neatSpeakable } from '@sima-neat/ui/markdown';
+import { NeatChatTranscript } from '@sima-palette/ui/chat';
+import { neatSpeakable } from '@sima-palette/ui/markdown';
 
 describe('the transcript examples', () => {
   afterEach(() => vi.useRealTimers());

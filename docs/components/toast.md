@@ -21,7 +21,7 @@ upload.done('Uploaded 3 files.');
 </picture>
 
 ```ts
-import { NeatToasts, NeatToastHost } from '@sima-neat/ui/toast';
+import { NeatToasts, NeatToastHost } from '@sima-palette/ui/toast';
 ```
 
 ## Examples
@@ -42,8 +42,8 @@ One toast of each short kind. They show in the host the showcase renders once, b
 
 ```ts
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatToasts } from '@sima-neat/ui/toast';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatToasts } from '@sima-palette/ui/toast';
 
 @Component({
   selector: 'app-kinds',
@@ -102,8 +102,8 @@ The work is simulated, and runs on its own, as an upload does. So leaving the pa
 
 ```ts
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatToasts } from '@sima-neat/ui/toast';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatToasts } from '@sima-palette/ui/toast';
 
 /** How a progress toast ends, as the outcome the button names. */
 type Outcome = 'done' | 'fail' | 'unknown' | 'dismiss';
@@ -168,7 +168,7 @@ export class Progress {
 
 ### `NeatToasts`
 
-Service from `@sima-neat/ui/toast`.
+Service from `@sima-palette/ui/toast`.
 
 An error or warning toast, each led by the icon of its kind, clears after 4.6 seconds, and a status toast after 3.2. A progress toast stays until `done` or `fail` turns it into an error or a status, or until `dismiss` removes it. So work that outlives the page or dialog that started it keeps reporting.
 
@@ -214,7 +214,7 @@ Toasts do not hold the kiosk toolbar: they are not part of the floating chrome, 
 
 ### `NeatToastHost`
 
-Component from `@sima-neat/ui/toast`, selector `neat-toast-host`.
+Component from `@sima-palette/ui/toast`, selector `neat-toast-host`.
 
 Shows the app's toasts ([`NeatToasts`](../components/toast.md#neattoasts)). Render it once, beside the shell, and nowhere else.
 
@@ -235,7 +235,7 @@ The stack takes no pointer events. It has nothing to click, and a progress toast
 
 ### `NeatProgressToast`
 
-Interface from `@sima-neat/ui/toast`.
+Interface from `@sima-palette/ui/toast`.
 
 A toast for work that takes a while, as [`NeatToasts.progress`](../components/toast.md#neattoasts) returns it.
 

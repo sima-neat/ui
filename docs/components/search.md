@@ -16,7 +16,7 @@ A search field, for filtering what a page shows.
 </picture>
 
 ```ts
-import { NeatSearch } from '@sima-neat/ui';
+import { NeatSearch } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ A search field over a list of streams. The app filters by the field's `value` an
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatSearch } from '@sima-neat/ui';
+import { NeatSearch } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-filtering-a-list',
@@ -136,7 +136,7 @@ The small field, 2rem high like the small buttons beside it, at the start of a r
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatIcon, NeatSearch } from '@sima-neat/ui';
+import { NeatButton, NeatIcon, NeatSearch } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-small-in-a-toolbar',
@@ -199,7 +199,7 @@ The four looks at the medium size, then the raised look at the large size, as a 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSearch, type NeatSearchVariant } from '@sima-neat/ui';
+import { NeatSearch, type NeatSearchVariant } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-looks-and-sizes',
@@ -274,7 +274,7 @@ export class LooksAndSizes {
 
 ### `NeatSearch`
 
-Component from `@sima-neat/ui`, selector `neat-search`.
+Component from `@sima-palette/ui`, selector `neat-search`.
 
 The search glyph sits at its start. While the field holds text, a clear button sits at its end, and Escape clears it too. Escape in an empty field is left alone, so a dialog or a page's own handling still gets it. Clearing puts the focus back in the field.
 
@@ -334,7 +334,7 @@ It filters as the user types: the app reads `value` and decides what matches. It
 
 ### `NeatSearchVariant`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 The field's look:
 
@@ -349,7 +349,7 @@ type NeatSearchVariant = 'filled' | 'outlined' | 'underlined' | 'raised'
 
 ### `NeatSearchSize`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 The field's height: `small` (2rem) and `medium` (2.25rem), the heights of `neatInput`, and `large` (3rem, with 1rem text), for a page whose main job is searching.
 

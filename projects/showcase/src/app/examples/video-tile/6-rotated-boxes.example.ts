@@ -7,8 +7,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatSwitch } from '@sima-neat/ui/switch';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatSwitch } from '@sima-palette/ui/switch';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 import { RotatedBoxSource } from './rotated-box-source';
 
 /**

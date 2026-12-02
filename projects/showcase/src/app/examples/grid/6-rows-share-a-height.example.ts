@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatGrid } from '@sima-neat/ui/grid';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatGrid } from '@sima-palette/ui/grid';
 
 /**
  * Rows that split a height: one share and two shares of the 18rem the grid is given. Without a

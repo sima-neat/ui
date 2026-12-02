@@ -16,7 +16,7 @@ A short status or fact in a small pill, such as Live, Idle or HW.
 </picture>
 
 ```ts
-import { NeatBadge, NeatBadgeButton } from '@sima-neat/ui/badge';
+import { NeatBadge, NeatBadgeButton } from '@sima-palette/ui/badge';
 ```
 
 ## Examples
@@ -39,7 +39,7 @@ The last badge is a [`NeatBadgeButton`](../components/badge.md#neatbadgebutton).
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatBadge, NeatBadgeButton } from '@sima-neat/ui/badge';
+import { NeatBadge, NeatBadgeButton } from '@sima-palette/ui/badge';
 import { BADGES, SURFACES } from './badges';
 
 @Component({
@@ -131,7 +131,7 @@ export const BADGES = [
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge, NeatBadgeButton } from '@sima-neat/ui/badge';
+import { NeatBadge, NeatBadgeButton } from '@sima-palette/ui/badge';
 import { BADGES, SURFACES } from './badges';
 
 @Component({
@@ -219,7 +219,7 @@ A badge in a column narrower than its text. It cuts its text and keeps the colum
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatBadge } from '@sima-palette/ui/badge';
 
 @Component({
   selector: 'app-narrow-column',
@@ -265,7 +265,7 @@ Badges in a row narrower than they are, as in a video tile's bar beside the stre
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatBadge } from '@sima-palette/ui/badge';
 
 @Component({
   selector: 'app-crowded-row',
@@ -316,8 +316,8 @@ A [`NeatIcon`](../theme/icons.md#neaticon) before the words, at Spartan's badge 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatIcon } from '@sima-neat/ui';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatIcon } from '@sima-palette/ui';
+import { NeatBadge } from '@sima-palette/ui/badge';
 
 @Component({
   selector: 'app-with-an-icon',
@@ -345,7 +345,7 @@ export class WithAnIcon {}
 
 ### `NeatBadge`
 
-Component from `@sima-neat/ui/badge`, selector `neat-badge`.
+Component from `@sima-palette/ui/badge`, selector `neat-badge`.
 
 Use it for a state in a list's cell or over a panel: Live, Idle, External. Or use it for a fact beside a value, such as a codec that cannot be decoded, or where a part runs. The words are the app's. The color repeats them and is never the only way a state is told.
 
@@ -373,7 +373,7 @@ The badge then lays the icon and the words out in a row with a small gap.
 
 ### `NeatBadgeButton`
 
-Directive from `@sima-neat/ui/badge`, selector `button[neatBadge]`.
+Directive from `@sima-palette/ui/badge`, selector `button[neatBadge]`.
 
 The badge as a button, for a status that opens more about itself.
 
@@ -395,7 +395,7 @@ A video tile's "Metadata late", which shows why when pressed, is one. It looks l
 
 ### `NeatBadgeVariant`
 
-Type from `@sima-neat/ui/badge`.
+Type from `@sima-palette/ui/badge`.
 
 How a badge carries its tone: `soft` (the default) or `solid`.
 
@@ -407,9 +407,9 @@ type NeatBadgeVariant = 'soft' | 'solid'
 
 ### `NeatStatusChip`
 
-Component from `@sima-neat/ui/status-chip`, selector `neat-status-chip`.
+Component from `@sima-palette/ui/status-chip`, selector `neat-status-chip`.
 
-**Deprecated.** Use [`NeatBadge`](../components/badge.md#neatbadge) (`neat-badge`) from `@sima-neat/ui/badge`; this name goes in a later release.
+**Deprecated.** Use [`NeatBadge`](../components/badge.md#neatbadge) (`neat-badge`) from `@sima-palette/ui/badge`; this name goes in a later release.
 
 The old name of `neat-badge`, kept so apps that use it keep working. It keeps 0.43's colors and its default, `solid`, where the badge defaults to `soft`; its shape is the badge's, a 20 px pill.
 
@@ -425,9 +425,9 @@ The old name of `neat-badge`, kept so apps that use it keep working. It keeps 0.
 
 ### `NeatStatusChipButton`
 
-Directive from `@sima-neat/ui/status-chip`, selector `button[neatStatusChip]`.
+Directive from `@sima-palette/ui/status-chip`, selector `button[neatStatusChip]`.
 
-**Deprecated.** Use [`NeatBadgeButton`](../components/badge.md#neatbadgebutton) (`button[neatBadge]`) from `@sima-neat/ui/badge`; this name goes in a later release.
+**Deprecated.** Use [`NeatBadgeButton`](../components/badge.md#neatbadgebutton) (`button[neatBadge]`) from `@sima-palette/ui/badge`; this name goes in a later release.
 
 The old name of `button[neatBadge]`, kept so apps that use it keep working. It keeps 0.43's colors and its default, `solid`, where the badge defaults to `soft`; its shape is the badge's, a 20 px pill with helm's focus ring at full `--ring`.
 
@@ -443,9 +443,9 @@ The old name of `button[neatBadge]`, kept so apps that use it keep working. It k
 
 ### `NeatStatusChipVariant`
 
-Type from `@sima-neat/ui/status-chip`.
+Type from `@sima-palette/ui/status-chip`.
 
-**Deprecated.** Use [`NeatBadgeVariant`](../components/badge.md#neatbadgevariant) from `@sima-neat/ui/badge`, where `tinted` is `soft`; this name goes in a later release.
+**Deprecated.** Use [`NeatBadgeVariant`](../components/badge.md#neatbadgevariant) from `@sima-palette/ui/badge`, where `tinted` is `soft`; this name goes in a later release.
 
 How a chip carries its tone: `solid` (the default) or `tinted`.
 

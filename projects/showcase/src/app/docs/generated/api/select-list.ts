@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "select-list",
-  "import": "@sima-neat/ui/select-list",
+  "import": "@sima-palette/ui/select-list",
   "parts": [
     {
       "name": "NeatActivateOn",

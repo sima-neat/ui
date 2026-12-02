@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatCode, NeatPage, NeatProse } from '@sima-neat/ui';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCode, NeatPage, NeatProse } from '@sima-palette/ui';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 import { GROUPS } from '../docs/topics';
 
 /*
@@ -12,12 +12,12 @@ import { GROUPS } from '../docs/topics';
  */
 
 /** Step 1: the package from npm, as the kit's README has apps install it. */
-export const INSTALL = 'npm install @sima-neat/ui';
+export const INSTALL = 'npm install @sima-palette/ui';
 
 /** Step 2: the kit's providers, configured once in the app's config. */
 export const APP_CONFIG = `import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';
+import { provideNeatTitles, provideNeatUi } from '@sima-palette/ui';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -25,12 +25,12 @@ export const appConfig: ApplicationConfig = {
 };`;
 
 /** Step 3: the kit's stylesheet in the build's styles, before the app's own. */
-export const STYLES = `"styles": ["@sima-neat/ui/styles/neat-ui.css", "src/styles.css"]`;
+export const STYLES = `"styles": ["@sima-palette/ui/styles/neat-ui.css", "src/styles.css"]`;
 
 /** Step 4, in `angular.json`: the build's assets, the app's own and the kit's favicon. */
 export const ICON_ASSETS = `"assets": [
   { "glob": "**/*", "input": "public" },
-  { "glob": "favicon.svg", "input": "node_modules/@sima-neat/ui/assets" }
+  { "glob": "favicon.svg", "input": "node_modules/@sima-palette/ui/assets" }
 ]`;
 
 /** Step 4, in `index.html`: the link to the kit's favicon, in place of Angular's. */
@@ -39,8 +39,8 @@ export const ICON_LINK = `<link rel="icon" type="image/svg+xml" href="favicon.sv
 /** Step 5: the root component, the app in the shell and the toast host beside it. */
 export const APP_COMPONENT = `import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NeatNavItem, NeatShell } from '@sima-neat/ui';
-import { NeatToastHost } from '@sima-neat/ui/toast';
+import { NeatNavItem, NeatShell } from '@sima-palette/ui';
+import { NeatToastHost } from '@sima-palette/ui/toast';
 
 @Component({
   selector: 'app-root',
@@ -79,7 +79,7 @@ const NEXT = GROUPS.map((group) => ({
     <neat-page>
       <div class="guide" neatProse>
         <p class="lead">
-          An Angular app on <code neatCode>&#64;sima-neat/ui</code> in five steps. The kit is a
+          An Angular app on <code neatCode>&#64;sima-palette/ui</code> in five steps. The kit is a
           package on npm, so a build never needs the kit's checkout. New to Angular or Node.js? The
           <a routerLink="/getting-started/tutorial">Tutorial</a>
           builds a first app step by step.
@@ -98,7 +98,7 @@ const NEXT = GROUPS.map((group) => ({
                 >npm install &lt;neat-ui&gt;/dist/neat-ui --no-save --install-links</code
               >. A pre-release, such as <code neatCode>0.50.0-next.1</code>, goes to npm under the
               tag <code neatCode>next</code> (<code neatCode
-                >npm install &#64;sima-neat/ui&#64;next</code
+                >npm install &#64;sima-palette/ui&#64;next</code
               >), which exists only once a pre-release has been published and may name a version
               older than the latest release.
             </p>
@@ -148,7 +148,7 @@ const NEXT = GROUPS.map((group) => ({
         </ol>
         <neat-callout heading="For coding agents" [headingLevel]="2">
           The kit's rules for an app, each with its reason, are in the section "Using the kit in an
-          app" of <code neatCode>node_modules/@sima-neat/ui/README.md</code>: import UI only from
+          app" of <code neatCode>node_modules/@sima-palette/ui/README.md</code>: import UI only from
           the kit, one entry per part, pages in the rail, a page's sub-pages as its rail item's
           children, more in the page nav, never tabs that change the address, the kit's icon names
           and curve names first, the computer beside the board called the host, and propose a kit

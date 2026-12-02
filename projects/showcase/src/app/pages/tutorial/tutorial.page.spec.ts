@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { NeatViewport } from '@sima-neat/ui';
+import { NeatViewport } from '@sima-palette/ui';
 import { TUTORIAL_FILES } from '../../docs/generated/tutorial';
 import { App as ShellApp } from './steps/05-shell/src/app/app';
 import { routes as pageRoutes } from './steps/06-pages/src/app/app.routes';

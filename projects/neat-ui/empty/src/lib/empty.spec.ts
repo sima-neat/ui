@@ -19,7 +19,7 @@ import helmEmptyTitle from '../../../src/lib/ui/empty/src/lib/hlm-empty-title.ts
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NeatIcon, type NeatIconName } from '@sima-neat/ui';
+import { NeatIcon, type NeatIconName } from '@sima-palette/ui';
 import {
   classSet,
   helmCvaBase,

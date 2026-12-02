@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { NeatPage } from '@sima-neat/ui';
+import { NeatPage } from '@sima-palette/ui';
 import { describeContrast } from './contrast';
 import { Swatch } from './swatch';
 import { injectThemeVariables } from './theme-variables';

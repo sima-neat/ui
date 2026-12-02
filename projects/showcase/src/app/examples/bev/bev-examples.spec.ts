@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NeatBev } from '@sima-neat/ui/bev';
+import { NeatBev } from '@sima-palette/ui/bev';
 import { By } from '@angular/platform-browser';
 import { Round } from './1-round.example';
 import { Rect } from './2-rect.example';

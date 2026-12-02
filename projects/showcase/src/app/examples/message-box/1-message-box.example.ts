@@ -3,7 +3,7 @@ import {
   NeatMessageBox,
   type NeatChatDraft,
   type NeatMessageBoxActivity,
-} from '@sima-neat/ui/chat';
+} from '@sima-palette/ui/chat';
 
 /** How long the example's pretend board spends on each activity, in ms. */
 const PHASES: readonly (readonly [NeatMessageBoxActivity, number])[] = [

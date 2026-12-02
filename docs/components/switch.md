@@ -16,7 +16,7 @@ An on/off switch, for a setting that applies at once, as it is toggled.
 </picture>
 
 ```ts
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ Two switches with a label, and a third without content, which takes an `aria-lab
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 
 @Component({
   selector: 'app-on-and-off',
@@ -84,7 +84,7 @@ export class OnAndOff {
 
 ### `NeatSwitch`
 
-Component from `@sima-neat/ui/switch`, selector `button[neatSwitch]`.
+Component from `@sima-palette/ui/switch`, selector `button[neatSwitch]`.
 
 It is a native button. The content is the visible label and the accessible name. Without content, give it an `aria-label`. Space and Enter toggle it, as they click any button.
 

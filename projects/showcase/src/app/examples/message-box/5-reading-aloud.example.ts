@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatMessageBox, type NeatMessageBoxActivity } from '@sima-neat/ui/chat';
+import { NeatMessageBox, type NeatMessageBoxActivity } from '@sima-palette/ui/chat';
 
 /** The pretend reply's rounds: what the board does, whether the app reads aloud, and for how long. */
 const PHASES: readonly (readonly [NeatMessageBoxActivity, boolean, number])[] = [

@@ -1,4 +1,4 @@
-import type { NeatTone } from '@sima-neat/ui';
+import type { NeatTone } from '@sima-palette/ui';
 
 /*
  * A hand-placed diagram as data: the app places every node and the kit routes the edges between

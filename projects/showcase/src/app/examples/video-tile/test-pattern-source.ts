@@ -1,4 +1,4 @@
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 const BAR_COLORS = [

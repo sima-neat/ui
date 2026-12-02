@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatChartCard, NeatTimeChart } from '@sima-neat/ui/charts';
-import { NeatDetails } from '@sima-neat/ui/details';
-import { NeatGrid, NeatGridCell } from '@sima-neat/ui/grid';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatChartCard, NeatTimeChart } from '@sima-palette/ui/charts';
+import { NeatDetails } from '@sima-palette/ui/details';
+import { NeatGrid, NeatGridCell } from '@sima-palette/ui/grid';
 import { CPU, percent, TIMES } from './data';
 
 /**

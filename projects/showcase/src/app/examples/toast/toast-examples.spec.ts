@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NeatToasts, type NeatProgressToast } from '@sima-neat/ui/toast';
+import { NeatToasts, type NeatProgressToast } from '@sima-palette/ui/toast';
 import { Kinds } from './1-kinds.example';
 import { Progress } from './2-progress.example';
 

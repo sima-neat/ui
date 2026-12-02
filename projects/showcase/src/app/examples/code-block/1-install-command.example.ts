@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 /**
  * A command to run, with a Copy button named "Copy install command". A long command wraps.

@@ -33,16 +33,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/grid#NeatGrid"
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/grid#NeatGrid"
     ],
     "files": [
       {
         "name": "1-two-columns.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-two-columns'"],["text",",\n  imports: [NeatChartCard, NeatGrid],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-two-columns.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," TwoColumns {}\n"]
@@ -81,22 +81,22 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/charts#NeatTimeChart",
-      "@sima-neat/ui/details#NeatDetails",
-      "@sima-neat/ui/grid#NeatGrid",
-      "@sima-neat/ui/grid#NeatGridCell"
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/charts#NeatTimeChart",
+      "@sima-palette/ui/details#NeatDetails",
+      "@sima-palette/ui/grid#NeatGrid",
+      "@sima-palette/ui/grid#NeatGridCell"
     ],
     "files": [
       {
         "name": "2-areas.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid, NeatGridCell } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid, NeatGridCell } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n"],
           ["keyword","import"],["text"," { CPU, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-areas'"],["text",",\n  imports: [NeatCard, NeatChartCard, NeatDetails, NeatGrid, NeatGridCell, NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-areas.example.html'"],["text",",\n})\n"],
@@ -116,7 +116,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/**\n * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," SAMPLES = 120;\n"],
@@ -148,16 +148,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/grid#NeatGrid"
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/grid#NeatGrid"
     ],
     "files": [
       {
         "name": "3-shares.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-shares'"],["text",",\n  imports: [NeatCard, NeatGrid],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-shares.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./shares.example.css'"],["text",",\n})\n"],
@@ -203,9 +203,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/grid#NeatGrid",
-      "@sima-neat/ui/grid#NeatGridLayout"
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/grid#NeatGrid",
+      "@sima-palette/ui/grid#NeatGridLayout"
     ],
     "files": [
       {
@@ -213,8 +213,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  DestroyRef,\n  ElementRef,\n  inject,\n  signal,\n  viewChild,\n} "],
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-by-width'"],["text",",\n  imports: [NeatChartCard, NeatGrid],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-by-width.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./resizable.example.css'"],["text",",\n})\n"],
@@ -272,21 +272,21 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/details#NeatDetails",
-      "@sima-neat/ui/grid#NeatGrid",
-      "@sima-neat/ui/grid#NeatGridLayout"
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/details#NeatDetails",
+      "@sima-palette/ui/grid#NeatGrid",
+      "@sima-palette/ui/grid#NeatGridLayout"
     ],
     "files": [
       {
         "name": "5-nested.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-nested'"],["text",",\n  imports: [NeatCard, NeatChartCard, NeatDetails, NeatGrid],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-nested.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./resizable.example.css'"],["text",",\n})\n"],
@@ -325,16 +325,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/grid#NeatGrid"
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/grid#NeatGrid"
     ],
     "files": [
       {
         "name": "6-rows-share-a-height.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-rows-share-a-height'"],["text",",\n  imports: [NeatCard, NeatGrid],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-rows-share-a-height.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./rows-share-a-height.example.css'"],["text",",\n})\n"],
@@ -380,23 +380,23 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/card#NeatCard",
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/charts#NeatTimeChart",
-      "@sima-neat/ui/details#NeatDetails",
-      "@sima-neat/ui/grid#NeatGrid",
-      "@sima-neat/ui/grid#NeatGridCell",
-      "@sima-neat/ui/grid#NeatGridLayout"
+      "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/charts#NeatTimeChart",
+      "@sima-palette/ui/details#NeatDetails",
+      "@sima-palette/ui/grid#NeatGrid",
+      "@sima-palette/ui/grid#NeatGridCell",
+      "@sima-palette/ui/grid#NeatGridLayout"
     ],
     "files": [
       {
         "name": "7-areas-by-width.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/card'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGrid, NeatGridCell, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/grid'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid, NeatGridCell, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/grid'"],["text",";\n"],
           ["keyword","import"],["text"," { CPU, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-areas-by-width'"],["text",",\n  imports: [NeatCard, NeatChartCard, NeatDetails, NeatGrid, NeatGridCell, NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./7-areas-by-width.example.html'"],["text",",\n  styleUrl: "],
@@ -418,7 +418,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/**\n * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," SAMPLES = 120;\n"],

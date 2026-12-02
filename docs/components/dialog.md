@@ -17,7 +17,7 @@ const name = await dialog.closed; // undefined if it was dismissed
 </picture>
 
 ```ts
-import { NeatDialog, NeatDialogBody, NeatDialogActions, NeatDialogRef } from '@sima-neat/ui/dialog';
+import { NeatDialog, NeatDialogBody, NeatDialogActions, NeatDialogRef } from '@sima-palette/ui/dialog';
 ```
 
 ## Examples
@@ -50,15 +50,15 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 import {
   NeatDialog,
   NeatDialogActions,
   NeatDialogBody,
   type NeatDialogRef,
-} from '@sima-neat/ui/dialog';
-import { NeatInput } from '@sima-neat/ui/input';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+} from '@sima-palette/ui/dialog';
+import { NeatInput } from '@sima-palette/ui/input';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 
 @Component({
   selector: 'app-rename-a-source',
@@ -182,8 +182,8 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-neat/ui/dialog';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatDialog, NeatDialogActions, NeatDialogBody } from '@sima-palette/ui/dialog';
 
 @Component({
   selector: 'app-long-content',
@@ -261,8 +261,8 @@ A component as the dialog's content, which takes values for its inputs from the 
 
 ```ts
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatDialog } from '@sima-neat/ui/dialog';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatDialog } from '@sima-palette/ui/dialog';
 import { SourceDialog, type SourceKind } from './source-dialog';
 
 @Component({
@@ -300,9 +300,9 @@ export class ComponentWithInputs {
 
 ```ts
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatDialogActions, NeatDialogBody, NeatDialogRef } from '@sima-neat/ui/dialog';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatDialogActions, NeatDialogBody, NeatDialogRef } from '@sima-palette/ui/dialog';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 
 /** Where a slot's video comes from, as the dialog offers it. */
 export type SourceKind = 'file' | 'camera' | 'stream';
@@ -349,7 +349,7 @@ export class SourceDialog {
 
 ### `NeatDialog`
 
-Service from `@sima-neat/ui/dialog`.
+Service from `@sima-palette/ui/dialog`.
 
 The content is a template or a component. It is rendered under the title the options name the dialog by. It is built from `<neat-dialog-body>`, the part that scrolls, and `<neat-dialog-actions>`, the buttons.
 
@@ -387,19 +387,19 @@ In kiosk mode a dialog does not hold the floating toolbar, as `neat-popover` doe
 
 ### `NeatDialogBody`
 
-Component from `@sima-neat/ui/dialog`, selector `neat-dialog-body`.
+Component from `@sima-palette/ui/dialog`, selector `neat-dialog-body`.
 
 The dialog's content between the title and the actions: `<neat-dialog-body>`. It is the part that scrolls when the content is taller than the screen allows, so the title and the actions stay in view. The negative margin and equal padding keep the focus ring of a control at its edge from being clipped by that scrolling.
 
 ### `NeatDialogActions`
 
-Component from `@sima-neat/ui/dialog`, selector `neat-dialog-actions`.
+Component from `@sima-palette/ui/dialog`, selector `neat-dialog-actions`.
 
 The dialog's buttons: `<neat-dialog-actions>` under the body, the canceling button first and the confirming one last. Helm's footer: a row at the end on wide screens; stacked on narrow ones, with the confirming button on top.
 
 ### `NeatDialogRef`
 
-Class from `@sima-neat/ui/dialog`.
+Class from `@sima-palette/ui/dialog`.
 
 An open dialog, as the code that opened it and the dialog's own content see it. [`NeatDialog.open`](../components/dialog.md#neatdialog) returns it, and a component used as dialog content gets the same ref by injection: `inject<NeatDialogRef<Result>>(NeatDialogRef)`. A template used as content gets it as the template's implicit context: `<ng-template let-dialog>`.
 
@@ -441,7 +441,7 @@ Only [`NeatDialog`](../components/dialog.md#neatdialog) creates one.
 
 ### `NeatDialogOptions`
 
-Interface from `@sima-neat/ui/dialog`.
+Interface from `@sima-palette/ui/dialog`.
 
 What [`NeatDialog.open`](../components/dialog.md#neatdialog) takes besides the content.
 
@@ -461,7 +461,7 @@ What [`NeatDialog.open`](../components/dialog.md#neatdialog) takes besides the c
 
 ### `NeatDialogComponentOptions`
 
-Interface from `@sima-neat/ui/dialog`.
+Interface from `@sima-palette/ui/dialog`.
 
 What [`NeatDialog.open`](../components/dialog.md#neatdialog) takes for a component whose inputs the opener sets.
 
@@ -475,7 +475,7 @@ What [`NeatDialog.open`](../components/dialog.md#neatdialog) takes for a compone
 
 ### `NeatDialogInputs`
 
-Type from `@sima-neat/ui/dialog`.
+Type from `@sima-palette/ui/dialog`.
 
 The inputs of a component `C` that [`NeatDialog.open`](../components/dialog.md#neatdialog) can set, by property name.
 
@@ -491,7 +491,7 @@ type NeatDialogInputs<C> = {
 
 ### `NeatDialogSize`
 
-Type from `@sima-neat/ui/dialog`.
+Type from `@sima-palette/ui/dialog`.
 
 How wide the dialog is on screens wider than a phone: 24, 32 and 48 rem.
 

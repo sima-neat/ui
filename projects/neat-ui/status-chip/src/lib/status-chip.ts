@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, Directive, input } from '@angular/core';
-import { type NeatTone, ɵbadgeButtonClasses, ɵbadgeClasses } from '@sima-neat/ui';
+import { type NeatTone, ɵbadgeButtonClasses, ɵbadgeClasses } from '@sima-palette/ui';
 
 /*
- * The status chip became the badge (`@sima-neat/ui/badge`) in 0.44. These are its old names,
+ * The status chip became the badge (`@sima-palette/ui/badge`) in 0.44. These are its old names,
  * kept for one release. They keep 0.43's colors and default: `solid` stays their default, and
  * `tinted` is the badge's `soft`, the colors `tinted` had. Their shape is the badge's: a 20 px
  * pill, and on the button helm's focus ring at full `--ring`.
@@ -16,7 +16,7 @@ const AS_BADGE = { solid: 'solid', tinted: 'soft' } as const;
  *
  * The colors are 0.43's; the shape is the badge's.
  *
- * @deprecated Use `NeatBadgeVariant` from `@sima-neat/ui/badge`, where `tinted` is `soft`; this
+ * @deprecated Use `NeatBadgeVariant` from `@sima-palette/ui/badge`, where `tinted` is `soft`; this
  * name goes in a later release.
  */
 export type NeatStatusChipVariant = 'solid' | 'tinted';
@@ -25,8 +25,8 @@ export type NeatStatusChipVariant = 'solid' | 'tinted';
  * The old name of `neat-badge`, kept so apps that use it keep working. It keeps 0.43's colors and
  * its default, `solid`, where the badge defaults to `soft`; its shape is the badge's, a 20 px pill.
  *
- * @deprecated Use `NeatBadge` (`neat-badge`) from `@sima-neat/ui/badge`; this name goes in a later
- * release.
+ * @deprecated Use `NeatBadge` (`neat-badge`) from `@sima-palette/ui/badge`; this name goes in a
+ * later release.
  */
 @Component({
   selector: 'neat-status-chip',
@@ -48,7 +48,7 @@ export class NeatStatusChip {
  * colors and its default, `solid`, where the badge defaults to `soft`; its shape is the badge's, a
  * 20 px pill with helm's focus ring at full `--ring`.
  *
- * @deprecated Use `NeatBadgeButton` (`button[neatBadge]`) from `@sima-neat/ui/badge`; this name
+ * @deprecated Use `NeatBadgeButton` (`button[neatBadge]`) from `@sima-palette/ui/badge`; this name
  * goes in a later release.
  */
 @Directive({

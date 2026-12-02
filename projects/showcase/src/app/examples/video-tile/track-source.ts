@@ -1,4 +1,4 @@
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 /** The vehicles on the road, each in its lane, pixels per frame, and size. */

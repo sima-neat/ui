@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NeatGauge } from '@sima-neat/ui/gauge';
-import { NeatTab, NeatTabs } from '@sima-neat/ui/tabs';
+import { NeatGauge } from '@sima-palette/ui/gauge';
+import { NeatTab, NeatTabs } from '@sima-palette/ui/tabs';
 
 /** The readings the gauge takes in turn, in tokens per second. */
 export const READINGS = [22, 41, 35, 52, 28] as const;

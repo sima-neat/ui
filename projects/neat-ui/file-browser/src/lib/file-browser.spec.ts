@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
-import { NeatColumn } from '@sima-neat/ui/select-list';
+import { contrastRatio, type NeatColorScheme } from '@sima-palette/ui';
+import { NeatColumn } from '@sima-palette/ui/select-list';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor } from '../../../src/lib/theme/state-colors';
 import { NeatFileBrowser, type NeatFileBrowserLabels } from './file-browser';

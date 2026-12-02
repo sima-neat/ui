@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 
 /** The labels of Insight's source switch, too wide together for a narrow aside. */
 const SOURCES: NeatSegmentedOption<string>[] = [

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { NeatMetadataMessage, NeatTileSource } from '@sima-neat/ui/video';
+import type { NeatMetadataMessage, NeatTileSource } from '@sima-palette/ui/video';
 
 export const WIDTH = 640;
 export const HEIGHT = 360;

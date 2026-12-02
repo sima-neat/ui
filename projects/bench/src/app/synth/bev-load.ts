@@ -1,4 +1,4 @@
-import type { NeatBevFrame, NeatBevLine, NeatBevObject } from '@sima-neat/ui/bev';
+import type { NeatBevFrame, NeatBevLine, NeatBevObject } from '@sima-palette/ui/bev';
 import { mulberry32, type Prng } from './prng';
 
 /*

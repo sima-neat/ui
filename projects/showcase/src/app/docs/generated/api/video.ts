@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "video",
-  "import": "@sima-neat/ui/video",
+  "import": "@sima-palette/ui/video",
   "parts": [
     {
       "name": "NEAT_MIN_TILE_WIDTH",

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { KIOSK_POINTER_IDLE_MS, KioskService, NeatButton } from '@sima-neat/ui';
+import { KIOSK_POINTER_IDLE_MS, KioskService, NeatButton } from '@sima-palette/ui';
 
 /**
  * Kiosk mode for an expo, from `KioskService`.

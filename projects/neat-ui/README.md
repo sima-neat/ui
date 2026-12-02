@@ -1,14 +1,14 @@
-# @sima-neat/ui
+# @sima-palette/ui
 
 SiMa.ai-branded Angular UI kit for Neat applications. The rules for an app that uses the kit are
 under "Using the kit in an app" below; the repository README and AGENTS.md cover working on the kit
 itself.
 
 ```bash
-npm install @sima-neat/ui
+npm install @sima-palette/ui
 ```
 
-The repository README's [Quick start](https://github.com/sima-neat/neat-ui#quick-start) sets up an
+The repository README's [Quick start](https://github.com/sima-neat/ui#quick-start) sets up an
 app on the kit in five steps.
 
 ## Using the kit in an app
@@ -18,9 +18,10 @@ For app authors and their coding agents: the rules, each with its why.
 - **Import UI only from the kit.** Use its components instead of writing your own or reaching for
   another library. Why: each one carries the theme, accessibility and behavior decisions already
   made; a re-implementation drifts from them and from every other app.
-- **Import each part from its own entry.** `@sima-neat/ui/video`, `@sima-neat/ui/charts` and so
-  on, not everything from `@sima-neat/ui`. Why: the main bundle then carries only the entries the
-  shell imports, and a lazy route can keep a heavy part (the video canvas most of all) out of it.
+- **Import each part from its own entry.** `@sima-palette/ui/video`, `@sima-palette/ui/charts` and
+  so on, not everything from `@sima-palette/ui`. Why: the main bundle then carries only the entries
+  the shell imports, and a lazy route can keep a heavy part (the video canvas most of all) out of
+  it.
 - **Navigate with the rail and the page nav, never with tabs.** Pages are the shell's
   rail items (`navItems`); a page's sub-pages are its item's `children`, which unfold under it;
   more than a few sub-pages (about six), groups of them or a level below a sub-page go in the
@@ -34,8 +35,8 @@ For app authors and their coding agents: the rules, each with its why.
   `NEAT_EASINGS` (`ease-in-out`, the default, `ease-out`, `ease-in`, `linear`). A custom function
   only where no name fits. Why: one motion language across apps.
 - **Name an icon from the kit's set first.** `neat-icon`'s `name` takes a name from
-  `NEAT_ICON_NAMES`; only where none fits, pass a glyph imported from `@sima-neat/ui/lucide`
-  (`import { Rocket } from '@sima-neat/ui/lucide'`). Never import `lucide` or `@lucide/angular`
+  `NEAT_ICON_NAMES`; only where none fits, pass a glyph imported from `@sima-palette/ui/lucide`
+  (`import { Rocket } from '@sima-palette/ui/lucide'`). Never import `lucide` or `@lucide/angular`
   yourself. Why: the kit's icon library stays swappable, and only the glyphs you import are
   bundled.
 - **Call the computer the board works with the host.** In a diagram, a label or any of the app's
@@ -53,17 +54,18 @@ For app authors and their coding agents: the rules, each with its why.
 ## Dependencies
 
 `d3-scale` and `d3-shape` (and the d3 packages they depend on) are ISC licensed. Only the
-`@sima-neat/ui/charts` entry point uses them, so an app that never imports it does not bundle them.
+`@sima-palette/ui/charts` entry point uses them, so an app that never imports it does not bundle
+them.
 
 Shiki (`@shikijs/primitive`, `@shikijs/engine-javascript`, `@shikijs/langs`, and what they depend
-on) is MIT licensed. Only `@sima-neat/ui/code-block` uses it, through dynamic imports: a page loads
-the highlighter and a language's grammar the first time a block shows code in that language. The
-default languages' grammars are MIT licensed but YAML's, whose TextMate bundle grants every use
+on) is MIT licensed. Only `@sima-palette/ui/code-block` uses it, through dynamic imports: a page
+loads the highlighter and a language's grammar the first time a block shows code in that language.
+The default languages' grammars are MIT licensed but YAML's, whose TextMate bundle grants every use
 without conditions; C++'s grammar embeds GLSL's, which states no license. Add a language with
 `provideNeatCodeLanguages(...)` and a dynamic `import('@shikijs/langs/<id>')`, never a static one.
 
-`marked` is MIT licensed and has no dependencies. Only `@sima-neat/ui/markdown` uses it, to read the
-Markdown that `neat-markdown` draws with the kit's own parts.
+`marked` is MIT licensed and has no dependencies. Only `@sima-palette/ui/markdown` uses it, to read
+the Markdown that `neat-markdown` draws with the kit's own parts.
 
 ## License
 

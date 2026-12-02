@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import { type Channel, channelId } from './channels';
 
 /** A list with no items: `emptyLabel` says why there are no rows. */

@@ -72,7 +72,7 @@
             "production": {
               "budgets": [
                 {
-                  // The primary @sima-neat/ui entry (the shell and what every page needs) is in the
+                  // The primary @sima-palette/ui entry (the shell and what every page needs) is in the
                   // showcase's main bundle; the other entries load with the lazy pages that use them.
                   "type": "initial",
                   "maximumWarning": "700kB",

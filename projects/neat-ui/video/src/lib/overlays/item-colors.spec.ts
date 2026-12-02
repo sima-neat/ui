@@ -1,5 +1,5 @@
 import { computed } from '@angular/core';
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import type { NeatMetadataMessage } from '../sync/metadata-message';
 import { OVERLAY_NEUTRAL_COLOR } from '../theme/overlay-palette';
 import { NeatOverlayColors } from './colors';

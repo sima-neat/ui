@@ -8,9 +8,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 import {
   NEAT_OVERLAY_DEFAULTS,
   NeatRoiEditor,
@@ -20,7 +20,7 @@ import {
   neatRoiNames,
   NeatRoiSwatch,
   NeatVideoTile,
-} from '@sima-neat/ui/video';
+} from '@sima-palette/ui/video';
 import { TestPatternSource } from './test-pattern-source';
 
 const MODES: NeatSegmentedOption<NeatRoiDrawMode>[] = [

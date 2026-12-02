@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatDiagramView, type NeatDiagramSet } from '@sima-neat/ui/diagram';
+import { NeatDiagramView, type NeatDiagramSet } from '@sima-palette/ui/diagram';
 
 /** Two blocks on a row, joined twice over their tops, and twice back behind the first. */
 const LOOPS: NeatDiagramSet = {

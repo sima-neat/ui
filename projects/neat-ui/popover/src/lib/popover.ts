@@ -28,7 +28,7 @@ import {
   ɵPANEL_SURFACE_CLASSES as PANEL_SURFACE_CLASSES,
   ɵPOPOVER_HELM_CLASSES as HELM_CLASSES,
   ɵSEPARATOR_HELM_CLASSES as SEPARATOR_HELM_CLASSES,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 /** Which edge of the trigger the panel lines up with: its `start`, its `center` or its `end`. */
 export type NeatPopoverAlign = 'start' | 'center' | 'end';

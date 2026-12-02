@@ -1,4 +1,4 @@
-import { NEAT_ICON_NAMES, type NeatIconGlyph, type NeatIconName } from '@sima-neat/ui';
+import { NEAT_ICON_NAMES, type NeatIconGlyph, type NeatIconName } from '@sima-palette/ui';
 import {
   buildIconIndex,
   ICON_INDEX,
@@ -80,7 +80,7 @@ describe('the icon finder index', () => {
   it('shows a kit name in a template, and a glyph imported from the lucide entry', () => {
     expect(usageOf(kit('close'))).toBe('<neat-icon name="close" />');
     const usage = usageOf(glyph('Trash'));
-    expect(usage).toContain("import { Trash } from '@sima-neat/ui/lucide';");
+    expect(usage).toContain("import { Trash } from '@sima-palette/ui/lucide';");
     expect(usage).toContain('protected readonly Trash = Trash;');
     expect(usage).toContain('<neat-icon [name]="Trash" />');
   });

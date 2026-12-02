@@ -23,7 +23,7 @@ A classifier's live output, one bar per class:
 </picture>
 
 ```ts
-import { NeatScoreBars, neatLabelColor } from '@sima-neat/ui/charts';
+import { NeatScoreBars, neatLabelColor } from '@sima-palette/ui/charts';
 ```
 
 ## Examples
@@ -57,7 +57,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NeatScore, NeatScoreBars, neatLabelColor } from '@sima-neat/ui/charts';
+import { NeatScore, NeatScoreBars, neatLabelColor } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE, scoresAt } from './data';
 
 @Component({
@@ -104,7 +104,7 @@ export class GestureScores {
 `data.ts`
 
 ```ts
-import type { NeatScore } from '@sima-neat/ui/charts';
+import type { NeatScore } from '@sima-palette/ui/charts';
 
 /** IPN Hand's 14 classes; the first is the quiet one. */
 export const CLASSES: readonly string[] = [
@@ -178,8 +178,8 @@ With `size="fill"`, the bars share the height the card leaves its content. Each 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatScoreBars } from '@sima-neat/ui/charts';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatScoreBars } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE, scoresAt } from './data';
 
 @Component({
@@ -213,7 +213,7 @@ export class FillingACard {
 `data.ts`
 
 ```ts
-import type { NeatScore } from '@sima-neat/ui/charts';
+import type { NeatScore } from '@sima-palette/ui/charts';
 
 /** IPN Hand's 14 classes; the first is the quiet one. */
 export const CLASSES: readonly string[] = [
@@ -265,7 +265,7 @@ export function scoresAt(step: number): readonly NeatScore[] {
 
 ### `NeatScoreBars`
 
-Component from `@sima-neat/ui/charts`, selector `neat-score-bars`.
+Component from `@sima-palette/ui/charts`, selector `neat-score-bars`.
 
 Rows keep the order of `scores`, so a bar does not jump about as the scores change. Each row is the label, a bar filled to its score, and the score with two decimals. The score is clamped to 0..1. A value that is not a number draws an empty bar and "–".
 
@@ -303,7 +303,7 @@ The host is a group named by `label`. Each bar is a `role="meter"` from 0 to 1, 
 
 ### `NeatScore`
 
-Interface from `@sima-neat/ui/charts`.
+Interface from `@sima-palette/ui/charts`.
 
 One class and the score a classifier gave it, 0 to 1.
 
@@ -317,7 +317,7 @@ One class and the score a classifier gave it, 0 to 1.
 
 ### `neatLabelColor`
 
-Function from `@sima-neat/ui/charts`.
+Function from `@sima-palette/ui/charts`.
 
 The color of a label that stands for a class, a state or a gesture, as CSS.
 
@@ -339,7 +339,7 @@ neatLabelColor(label: string, labels: readonly string[], quiet: readonly string[
 
 ### `neatLabelColour`
 
-Constant from `@sima-neat/ui/charts`.
+Constant from `@sima-palette/ui/charts`.
 
 **Deprecated.** Use [`neatLabelColor`](../components/score-bars.md#neatlabelcolor); this name goes in a later release.
 

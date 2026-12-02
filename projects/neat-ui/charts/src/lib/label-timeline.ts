@@ -20,7 +20,7 @@ import {
   ɵBROWSER_CLOCK as clock,
   ɵreducedMotion as reducedMotion,
   ɵREADOUT_CLASSES,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 import { isNumber } from './geometry';
 import { neatLabelColor } from './label-color';
 import { type NameBox, placeNames } from './name-rows';

@@ -1,11 +1,12 @@
 # AGENTS.md
 
-Guidance for anyone (human or agent) working in this repository or building an app on `@sima-neat/ui`.
-The rules below come with their reasons; if a reason does not apply to your situation, the escape
-hatch says what to do instead of working around the rule. Everything you write for people to read
-(docs, doc comments, examples, this file) follows [docs/writing.md](docs/writing.md) and calls
-things by their names in [docs/glossary.md](docs/glossary.md). [CONTRIBUTING.md](CONTRIBUTING.md)
-is the way in for people; it links here for the details, so a rule lives here once.
+Guidance for anyone (human or agent) working in this repository or building an app on
+`@sima-palette/ui`. The rules below come with their reasons; if a reason does not apply to your
+situation, the escape hatch says what to do instead of working around the rule. Everything you write
+for people to read (docs, doc comments, examples, this file) follows
+[docs/writing.md](docs/writing.md) and calls things by their names in
+[docs/glossary.md](docs/glossary.md). [CONTRIBUTING.md](CONTRIBUTING.md) is the way in for people;
+it links here for the details, so a rule lives here once.
 
 ## What this repo is
 
@@ -15,7 +16,7 @@ look happens in one place. Every rule here protects that.
 
 - `projects/neat-ui`: the library, with one primary and several secondary entry points, each with
   its own public API file:
-  - `@sima-neat/ui` (the primary): what the shell and every page need: theme, `NeatIcon`,
+  - `@sima-palette/ui` (the primary): what the shell and every page need: theme, `NeatIcon`,
     `NeatShell` with `NeatRailItem` and `NeatRailDivider` (an item of its rail and the line between
     groups of items, for the app's items at its bottom), `NeatBoardItem` (`neat-board-item`, the
     kit's one rail block for the board an app works with, below), `NeatPageToolbar`, `NeatPage` with
@@ -166,7 +167,7 @@ look happens in one place. Every rule here protects that.
     `parse` judging what it reads back; storage that refuses never throws.
     Public API is
     `projects/neat-ui/src/public-api.ts`.
-  - one secondary entry point per other component, `@sima-neat/ui/<name>`: `switch`, `slider`,
+  - one secondary entry point per other component, `@sima-palette/ui/<name>`: `switch`, `slider`,
     `segmented`, `tabs`, `popover`, `bubble` (`NeatBubble`, `neat-bubble`: a speech bubble with a
     tail that points at its `anchor` (`NeatBubbleAnchor`, an element or several), on the popover's
     panel surface, shown while it has one; it prefers its `side` and takes another where that has
@@ -620,13 +621,13 @@ visible stack (`aria-hidden`, takes no pointer events) and a never-re-shown, vis
 `aria-live` region that announces each toast once.
 
 **The entry points depend one way.** A secondary entry may import the primary and other secondary
-entries only through the package name (`from '@sima-neat/ui'`, `from '@sima-neat/ui/input'`),
+entries only through the package name (`from '@sima-palette/ui'`, `from '@sima-palette/ui/input'`),
 never by a relative path across the boundary; the primary never imports from a secondary entry.
 Why: ng-packagr builds the primary first and gives each secondary the built package, so a relative
 path would copy the primary into the entry's bundle, and an import the other way is a cycle. Two
 tools guard the two halves: ESLint (`no-restricted-imports` in `projects/neat-ui/eslint.config.js`,
 run by `npm run lint`) fails a relative import from entry code out to a `src` folder or another
-entry, and any import of an entry (relative or `@sima-neat/ui/<name>`) in the primary; `npm run
+entry, and any import of an entry (relative or `@sima-palette/ui/<name>`) in the primary; `npm run
 check:dist` fails a build that lacks an entry's FESM, or whose primary bundle contains a
 selector of a secondary entry (`neat-video-tile`, `neat-segmented`, ...), which catches entry code
 that reached the primary some other way. Specs are not packaged but stay under the rule, except for
@@ -1394,7 +1395,7 @@ default) the code is plain.
   first mark, smoothly unless reduced motion is on. The block's grid row takes what a height or
   `max-height` on the host leaves, so the code box scrolls inside a bounded block.
 - **Notes** (`note.ts`): an `ng-template[neatCodeNote]` inside the block is shown in a
-  `NeatBubble` (`@sima-neat/ui/bubble`, imported by package name), given the step or the mark as
+  `NeatBubble` (`@sima-palette/ui/bubble`, imported by package name), given the step or the mark as
   the app wrote it and its index. It is projected into a slot of its own after the code
   (`select="[neatCodeNote]"`), so it never counts as the app's own spans. Its `neatCodeNote` input
   takes the steps or marks only to type the template's variable (`ngTemplateContextGuard`). With
@@ -1980,12 +1981,12 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   moves: `icon.css` turns it once a second, and only for a user who has not asked for reduced
   motion (otherwise it is a still glyph), so an app's busy control never animates it itself and
   says that it waits in text or state (`aria-busy`), since the icon is decorative.
-- **An icon takes a name of the kit's set first; a glyph from `@sima-neat/ui/lucide` only where no
-  name fits; Lucide is never imported from its own package, nor `@lucide/angular`.** Why: the
+- **An icon takes a name of the kit's set first; a glyph from `@sima-palette/ui/lucide` only where
+  no name fits; Lucide is never imported from its own package, nor `@lucide/angular`.** Why: the
   names say what an icon means and are swapped in one place (`icon-registry.ts`), and every app
   importing the library itself would make the kit's choice of it a promise to every app. A glyph
   from the `lucide` entry is the escape hatch (`<neat-icon [name]="Rocket" />` with
-  `import { Rocket } from '@sima-neat/ui/lucide'`): `NeatIconGlyph`, a drawing, which has no
+  `import { Rocket } from '@sima-palette/ui/lucide'`): `NeatIconGlyph`, a drawing, which has no
   `data-icon` and so no spinner turn, and which only the glyphs an app imports bundle (the
   entry is side-effect free). The rail takes the same: a page's `icon` (`NeatNavItem.icon`) is a
   name or a glyph, and an app's rail item holds a `neat-icon` of either; `home` is the name for an
@@ -2459,7 +2460,7 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 | `npm run bench`          | Rendering bench dev server, on port 4300                                        |
 | `npm run bench:build`    | Build the bench for measuring (production, source maps, named chunks, commit)   |
 | `npm run bench:run`      | The bench's harness (`projects/bench/harness/run.mjs`; `-- --help` for usage)   |
-| `npm run pack`           | Pack `dist/neat-ui/sima-neat-ui-<version>.tgz` to inspect; CI publishes its own |
+| `npm run pack`           | Pack `dist/neat-ui/sima-palette-ui-<version>.tgz` to inspect; CI packs its own  |
 
 Run lint, tests and the three builds (library, showcase, bench) before opening a PR; CI runs the
 same.

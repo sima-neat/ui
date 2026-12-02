@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "segmented",
-  "import": "@sima-neat/ui/segmented",
+  "import": "@sima-palette/ui/segmented",
   "parts": [
     {
       "name": "NeatSegmented",

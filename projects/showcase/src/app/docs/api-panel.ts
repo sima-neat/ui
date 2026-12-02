@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { NeatAsideTitle, NeatCode, NeatInlineButton, NeatNote } from '@sima-neat/ui';
+import { NeatAsideTitle, NeatCode, NeatInlineButton, NeatNote } from '@sima-palette/ui';
 import { ApiPart } from './api-part';
 import type { DocsTopicPart } from './docs-context';
 import { PartRef } from './part-ref';

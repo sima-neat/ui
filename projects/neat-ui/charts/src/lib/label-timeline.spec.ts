@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ɵBROWSER_CLOCK } from '@sima-neat/ui';
+import { ɵBROWSER_CLOCK } from '@sima-palette/ui';
 import { stylesheet } from './css.testing';
 import { neatLabelColor } from './label-color';
 import { type NeatLabelRun, NeatLabelTimeline, type NeatTimelineMotion } from './label-timeline';

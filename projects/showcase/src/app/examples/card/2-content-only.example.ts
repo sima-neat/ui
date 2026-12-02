@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
+import { NeatCard } from '@sima-palette/ui/card';
 
 /** A card with content only: no header, no landmark, and no space kept for either. */
 @Component({

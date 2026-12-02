@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 const APP_CONFIG = `import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideNeatTitles, provideNeatUi } from '@sima-neat/ui';
+import { provideNeatTitles, provideNeatUi } from '@sima-palette/ui';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

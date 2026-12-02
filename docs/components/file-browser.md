@@ -19,7 +19,7 @@ A browser for a tree of folders and files:
 </picture>
 
 ```ts
-import { NeatFileBrowser } from '@sima-neat/ui/file-browser';
+import { NeatFileBrowser } from '@sima-palette/ui/file-browser';
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ Try clicking a folder: it is only highlighted. Open it with a double click, its 
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatFileBrowser } from '@sima-neat/ui/file-browser';
+import { NeatFileBrowser } from '@sima-palette/ui/file-browser';
 import { DEMO_TREE } from './demo-tree';
 
 @Component({
@@ -81,7 +81,7 @@ export class Picking {
 `demo-tree.ts`
 
 ```ts
-import type { NeatFileNode } from '@sima-neat/ui/file-browser';
+import type { NeatFileNode } from '@sima-palette/ui/file-browser';
 
 const file = (path: string, extra: Partial<NeatFileNode> = {}): NeatFileNode => ({
   name: path.split('/').pop()!,
@@ -170,8 +170,8 @@ A double click or the chevron opens a folder. Try checking files in several fold
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn } from '@sima-neat/ui/select-list';
-import { NeatFileBrowser } from '@sima-neat/ui/file-browser';
+import { NeatColumn } from '@sima-palette/ui/select-list';
+import { NeatFileBrowser } from '@sima-palette/ui/file-browser';
 import { DEMO_TREE, demoSize } from './demo-tree';
 
 @Component({
@@ -226,7 +226,7 @@ export class Managing {
 `demo-tree.ts`
 
 ```ts
-import type { NeatFileNode } from '@sima-neat/ui/file-browser';
+import type { NeatFileNode } from '@sima-palette/ui/file-browser';
 
 const file = (path: string, extra: Partial<NeatFileNode> = {}): NeatFileNode => ({
   name: path.split('/').pop()!,
@@ -317,7 +317,7 @@ export function demoSize(path: string): string {
 
 ### `NeatFileBrowser`
 
-Component from `@sima-neat/ui/file-browser`, selector `neat-file-browser`.
+Component from `@sima-palette/ui/file-browser`, selector `neat-file-browser`.
 
 It shows the breadcrumb of the current `folder`, a count, a filter field and the folder's rows. `folder` is a path, and '' is the root, named `rootLabel`. The rows are a `neat-select-list`: folders first, then files, each by name ignoring case. A folder row shows the number of available files in it and below.
 
@@ -346,7 +346,7 @@ The listbox is multi-selectable, and a file is `aria-selected` while checked, wh
 
 **Unavailable and tagged nodes.** An `unavailable` node is grayed, and a `tag` shows after the name as a neutral `neat-badge`. Such nodes can still be selected, opened and checked.
 
-**Columns.** `neatColumn` templates, from `@sima-neat/ui/select-list`, add columns after the name, filled for files only. The template gets the [`NeatFileNode`](../components/file-browser.md#neatfilenode), and `align` and `hideBelow` work as on the list. Setting any adds a header row, with `labels.name` as the name's heading. It also moves a folder's count from the end of the name cell to just after the name. So the count reads as the folder's, rather than as a value in the next column.
+**Columns.** `neatColumn` templates, from `@sima-palette/ui/select-list`, add columns after the name, filled for files only. The template gets the [`NeatFileNode`](../components/file-browser.md#neatfilenode), and `align` and `hideBelow` work as on the list. Setting any adds a header row, with `labels.name` as the name's heading. It also moves a folder's count from the end of the name cell to just after the name. So the count reads as the folder's, rather than as a value in the next column.
 
 **Words.** Everything the browser says is a default in `labels`, a partial merged over them. Only `rootLabel`, which is required, and `filterPlaceholder` are not. `countLabel` words the count under the breadcrumb, from the name of the current folder (`rootLabel` at the root) and the number of available files in it and below.
 
@@ -402,7 +402,7 @@ It fills its container, whose height it needs, and scrolls its rows inside. A fo
 
 ### `NeatFileNode`
 
-Interface from `@sima-neat/ui/file-browser`.
+Interface from `@sima-palette/ui/file-browser`.
 
 One entry of the tree a `neat-file-browser` shows: a folder with its children, or a file.
 
@@ -434,7 +434,7 @@ One entry of the tree a `neat-file-browser` shows: a folder with its children, o
 
 ### `NeatFileBrowserMode`
 
-Type from `@sima-neat/ui/file-browser`.
+Type from `@sima-palette/ui/file-browser`.
 
 `pick` chooses one file; `manage` also has a checkbox on each file, for acting on several.
 
@@ -444,7 +444,7 @@ type NeatFileBrowserMode = 'pick' | 'manage'
 
 ### `NeatFileBrowserLabels`
 
-Interface from `@sima-neat/ui/file-browser`.
+Interface from `@sima-palette/ui/file-browser`.
 
 The words the browser says itself; `labels` replaces any of them.
 

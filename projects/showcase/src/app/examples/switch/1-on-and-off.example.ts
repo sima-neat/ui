@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 
 /**
  * Two switches with a label, and a third without content, which takes an `aria-label`. The third

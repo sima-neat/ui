@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatHeatmap } from '@sima-neat/ui/charts';
+import { NeatHeatmap } from '@sima-palette/ui/charts';
 import { CORES, percent, TIMES } from './data';
 
 /**

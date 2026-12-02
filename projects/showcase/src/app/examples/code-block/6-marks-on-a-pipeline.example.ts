@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock, type NeatCodeMark } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock, type NeatCodeMark } from '@sima-palette/ui/code-block';
 
 const DETECT_STREAM = `// Run a detector on an RTSP stream with Neat: decode, infer, pull the results.
 #include "neat.h"

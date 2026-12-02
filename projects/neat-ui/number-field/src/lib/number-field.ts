@@ -17,7 +17,7 @@ import {
   ɵhlm as hlm,
   ɵINPUT_CLASSES as INPUT_CLASSES,
   ɵINPUT_HELM_CLASSES as INPUT_HELM_CLASSES,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 /**
  * Helm's input-group classes (`lib/ui/input-group/src/lib/hlm-input-group*.ts`), copied because

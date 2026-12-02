@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "file-browser",
-  "import": "@sima-neat/ui/file-browser",
+  "import": "@sima-palette/ui/file-browser",
   "parts": [
     {
       "name": "NeatFileBrowser",
@@ -360,7 +360,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "@sima-neat/ui/select-list"
+              "text": "@sima-palette/ui/select-list"
             },
             {
               "kind": "text",

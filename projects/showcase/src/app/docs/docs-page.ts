@@ -24,7 +24,7 @@ import {
   NeatPageNav,
   NeatPageToolbar,
   neatStoredSignal,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 import { ApiPanel } from './api-panel';
 import { isReexportStub } from './display';
 import {

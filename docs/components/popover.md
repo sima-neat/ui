@@ -19,7 +19,7 @@ A panel of controls that opens below a button and stays open while they are used
 </picture>
 
 ```ts
-import { NeatPopover, NeatPopoverTrigger, NeatPopoverContent, NeatPopoverItem, NeatPopoverDivider } from '@sima-neat/ui/popover';
+import { NeatPopover, NeatPopoverTrigger, NeatPopoverContent, NeatPopoverItem, NeatPopoverDivider } from '@sima-palette/ui/popover';
 ```
 
 ## Examples
@@ -42,9 +42,9 @@ The switches' values live in the page, since the content is created on opening a
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
-import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-neat/ui/popover';
-import { NeatSwitch } from '@sima-neat/ui/switch';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-palette/ui';
+import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-palette/ui/popover';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 
 @Component({
   selector: 'app-switches-in-a-panel',
@@ -126,9 +126,9 @@ A number field in a panel with `align="end"`, for a trigger at the right edge of
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
-import { NeatInput } from '@sima-neat/ui/input';
-import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-neat/ui/popover';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-palette/ui';
+import { NeatInput } from '@sima-palette/ui/input';
+import { NeatPopover, NeatPopoverContent, NeatPopoverTrigger } from '@sima-palette/ui/popover';
 
 @Component({
   selector: 'app-aligned-to-the-end',
@@ -223,14 +223,14 @@ A ⋯ menu: the rows are `neatPopoverItem` buttons, a `neatPopoverDivider` sets 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-palette/ui';
 import {
   NeatPopover,
   NeatPopoverContent,
   NeatPopoverDivider,
   NeatPopoverItem,
   NeatPopoverTrigger,
-} from '@sima-neat/ui/popover';
+} from '@sima-palette/ui/popover';
 
 @Component({
   selector: 'app-menu',
@@ -281,7 +281,7 @@ export class Menu {}
 
 ### `NeatPopover`
 
-Component from `@sima-neat/ui/popover`, selector `neat-popover`.
+Component from `@sima-palette/ui/popover`, selector `neat-popover`.
 
 The panel is a non-modal dialog named by `label`, on the popover surface. `align` lines it up with the trigger's start, center or end. It flips above the trigger when there is no room below.
 
@@ -326,7 +326,7 @@ In the page toolbar, an open popover keeps the kiosk bar shown ([`KioskService.h
 
 ### `NeatPopoverTrigger`
 
-Directive from `@sima-neat/ui/popover`, selector `button[neatPopoverTrigger]`.
+Directive from `@sima-palette/ui/popover`, selector `button[neatPopoverTrigger]`.
 
 The button that opens and closes a `neat-popover`.
 
@@ -341,25 +341,25 @@ Put it inside the `neat-popover`. It can be a `neatButton` with a tooltip as wel
 
 ### `NeatPopoverContent`
 
-Template directive from `@sima-neat/ui/popover`, selector `ng-template[neatPopoverContent]`.
+Template directive from `@sima-palette/ui/popover`, selector `ng-template[neatPopoverContent]`.
 
 The panel's content: `<ng-template neatPopoverContent>…</ng-template>` inside `neat-popover`.
 
 ### `NeatPopoverItem`
 
-Directive from `@sima-neat/ui/popover`, selector `button[neatPopoverItem]`.
+Directive from `@sima-palette/ui/popover`, selector `button[neatPopoverItem]`.
 
 A menu row of a `neat-popover`'s panel (the ⋯ menu): `<button neatPopoverItem>` inside the content. It fills the panel's width, text at the start, and touches the next row. Rows are plain buttons in the order they are written, which is their Tab order.
 
 ### `NeatPopoverDivider`
 
-Directive from `@sima-neat/ui/popover`, selector `hr[neatPopoverDivider]`.
+Directive from `@sima-palette/ui/popover`, selector `hr[neatPopoverDivider]`.
 
 A line between two groups of menu rows: `<hr neatPopoverDivider />` among the items. It is a horizontal `hr` with Spartan's separator classes and a `separator` role, so it sets groups of rows apart for assistive technology too.
 
 ### `NeatPopoverAlign`
 
-Type from `@sima-neat/ui/popover`.
+Type from `@sima-palette/ui/popover`.
 
 Which edge of the trigger the panel lines up with: its `start`, its `center` or its `end`.
 

@@ -8,10 +8,10 @@ import {
   NeatIcon,
   NeatPage,
   NeatSearch,
-} from '@sima-neat/ui';
-import { NeatDetails } from '@sima-neat/ui/details';
-import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
-import { NeatBadge } from '@sima-neat/ui/badge';
+} from '@sima-palette/ui';
+import { NeatDetails } from '@sima-palette/ui/details';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
+import { NeatBadge } from '@sima-palette/ui/badge';
 
 export interface Stream {
   id: string;

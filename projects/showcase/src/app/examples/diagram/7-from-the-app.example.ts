@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { type NeatDiagramPart, type NeatDiagramPick, NeatDiagramView } from '@sima-neat/ui/diagram';
+import {
+  type NeatDiagramPart,
+  type NeatDiagramPick,
+  NeatDiagramView,
+} from '@sima-palette/ui/diagram';
 import { COMPILE_FLOW } from './compile-flow-data';
 
 /** The overview's blocks, for the list beside the drawing. */

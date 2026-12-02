@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "insight",
-  "import": "@sima-neat/ui/insight",
+  "import": "@sima-palette/ui/insight",
   "parts": [
     {
       "name": "NeatInsightChannel",

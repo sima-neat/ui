@@ -1,4 +1,4 @@
-import type { NeatDiagramNode } from '@sima-neat/ui/diagram';
+import type { NeatDiagramNode } from '@sima-palette/ui/diagram';
 import type { Curve, CurveFactory, CurveFactoryParams, Edge, Node } from 'ngx-vflow';
 import { D1, synthDiagram } from '../synth/synth-diagram';
 import { NOTE_BOX } from './bench-note';

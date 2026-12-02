@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatMessageBox, pictureFromFile, type NeatChatPicture } from '@sima-neat/ui/chat';
+import { NeatMessageBox, pictureFromFile, type NeatChatPicture } from '@sima-palette/ui/chat';
 
 /**
  * A draft the app hands the box: its text and a picture made with `pictureFromFile` from an image

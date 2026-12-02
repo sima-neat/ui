@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatBadge } from '@sima-palette/ui/badge';
 
 /**
  * Badges in a row narrower than they are, as in a video tile's bar beside the stream's name. Each

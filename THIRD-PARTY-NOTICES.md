@@ -1,6 +1,6 @@
 # Third-party notices
 
-`@sima-neat/ui` is licensed under the Apache License 2.0 ([LICENSE](LICENSE)). The package also
+`@sima-palette/ui` is licensed under the Apache License 2.0 ([LICENSE](LICENSE)). The package also
 contains code and styles from the projects below, copied or compiled into it, each under its own
 license, whose notice follows.
 

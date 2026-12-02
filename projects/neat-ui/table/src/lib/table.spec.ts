@@ -3,7 +3,7 @@ import helmTable from '../../../src/lib/ui/table/src/lib/hlm-table.ts?source' wi
 };
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
+import { contrastRatio, type NeatColorScheme } from '@sima-palette/ui';
 import { MIN_FILL_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { resolveColor, splitVariants, stateColor } from '../../../src/lib/theme/state-colors';

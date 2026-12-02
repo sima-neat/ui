@@ -19,8 +19,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatExpand, NeatIcon, type NeatTone, ɵNeatExpandButton } from '@sima-neat/ui';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatExpand, NeatIcon, type NeatTone, ɵNeatExpandButton } from '@sima-palette/ui';
+import { NeatBadge } from '@sima-palette/ui/badge';
 import { NeatOverlayColors } from '../overlays/colors';
 import type { NeatOverlayState, NeatOverlayView } from '../overlays/draw-frame';
 import {

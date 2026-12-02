@@ -11,7 +11,7 @@ import {
   NeatDiagramNoteTemplate,
   type NeatDiagramSet,
   NeatDiagramView,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { A65, MLA } from './badges';
 
 /** A camera feeding a detector and a tracker, with a note under each of the two. */

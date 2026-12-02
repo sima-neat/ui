@@ -19,8 +19,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatIcon, ɵreducedMotion as reducedMotion } from '@sima-neat/ui';
-import { NeatBubble } from '@sima-neat/ui/bubble';
+import { NeatButton, NeatIcon, ɵreducedMotion as reducedMotion } from '@sima-palette/ui';
+import { NeatBubble } from '@sima-palette/ui/bubble';
 import { NeatCopyButton } from './copy-button';
 import { highlighterFor, type CodeHighlighter } from './highlighter';
 import { NEAT_CODE_LANGUAGES } from './languages';

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { type NeatLabelRun, NeatLabelTimeline, type NeatRunPick } from '@sima-neat/ui/charts';
+import { NeatButton } from '@sima-palette/ui';
+import { type NeatLabelRun, NeatLabelTimeline, type NeatRunPick } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE } from './data';
 
 /** A fixed moment the strip ends at, so the example stands still. */

@@ -1,4 +1,4 @@
-import type { NeatRgb } from '@sima-neat/ui';
+import type { NeatRgb } from '@sima-palette/ui';
 import {
   type BevPlot,
   type BevView,

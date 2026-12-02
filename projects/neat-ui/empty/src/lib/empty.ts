@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { NeatIcon, type NeatIconGlyph, type NeatIconName } from '@sima-neat/ui';
+import { NeatIcon, type NeatIconGlyph, type NeatIconName } from '@sima-palette/ui';
 
 /*
  * Class strings stay literals: Tailwind finds the classes the kit stylesheet needs by reading
@@ -83,7 +83,7 @@ const CONTENT_HELM_CLASSES =
 export class NeatEmpty {
   /**
    * The icon on the square above the heading: a name of the kit's set first, and only where none
-   * fits a glyph imported from `@sima-neat/ui/lucide`. None shows no square.
+   * fits a glyph imported from `@sima-palette/ui/lucide`. None shows no square.
    */
   readonly icon = input<NeatIconName | NeatIconGlyph>();
   /** What the area is missing, in a few words. */

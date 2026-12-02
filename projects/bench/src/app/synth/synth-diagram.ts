@@ -4,7 +4,7 @@ import type {
   NeatDiagramNode,
   NeatDiagramNote,
   NeatDiagramSet,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { mulberry32, type Prng, randomInt, shuffled } from './prng';
 
 /*

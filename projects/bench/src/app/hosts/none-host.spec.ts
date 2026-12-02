@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DIAGRAM_MESSAGES_CONTEXT } from '@bench/diagram-seam';
-import { NeatDiagramMessages } from '@sima-neat/ui/diagram';
+import { NeatDiagramMessages } from '@sima-palette/ui/diagram';
 import { BenchLoad } from './bench-load';
 import { stubBoxSize, stubLayout } from './browser.testing';
 import { NoneHost } from './none-host';

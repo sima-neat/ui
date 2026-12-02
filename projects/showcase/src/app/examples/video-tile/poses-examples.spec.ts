@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { type NeatTileFrame, type NeatTileFrameListener, NeatVideoTile } from '@sima-neat/ui/video';
+import {
+  type NeatTileFrame,
+  type NeatTileFrameListener,
+  NeatVideoTile,
+} from '@sima-palette/ui/video';
 import { Poses } from './2-poses.example';
 import { HAND_LANDMARKS, poseMessage } from './pose-source';
 

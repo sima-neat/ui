@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima-neat/ui';
+import { NeatButton, NeatIcon, NeatTooltip } from '@sima-palette/ui';
 import {
   NeatPopover,
   NeatPopoverContent,
   NeatPopoverDivider,
   NeatPopoverItem,
   NeatPopoverTrigger,
-} from '@sima-neat/ui/popover';
+} from '@sima-palette/ui/popover';
 
 /**
  * A ⋯ menu: the rows are `neatPopoverItem` buttons, a `neatPopoverDivider` sets the destructive

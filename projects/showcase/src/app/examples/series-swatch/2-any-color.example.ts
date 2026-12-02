@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSwatch, SIMA_PALETTE } from '@sima-neat/ui';
+import { NeatSwatch, SIMA_PALETTE } from '@sima-palette/ui';
 
 /**
  * `neat-swatch` shows any color, with the series swatch's look.

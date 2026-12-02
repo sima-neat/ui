@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { NeatCode, NeatNote } from '@sima-neat/ui';
-import { NeatCollapsible } from '@sima-neat/ui/collapsible';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatCode, NeatNote } from '@sima-palette/ui';
+import { NeatCollapsible } from '@sima-palette/ui/collapsible';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
+import { NeatBadge } from '@sima-palette/ui/badge';
 import {
   KIND_LABEL,
   memberLabel,

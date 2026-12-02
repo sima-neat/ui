@@ -16,7 +16,7 @@ const SECONDARY_SPEC_GLOBS = ENTRIES.map((name) => `projects/neat-ui/${name}/**/
 /** An import climbing out of an entry to the primary's `src` or another entry's `<name>/src`. */
 const leavesEntry = (except = '') => `^(\\.\\./)+${except}(src/|(${ENTRIES.join('|')})/src/)`;
 const BY_PACKAGE_NAME =
-  "Import the primary and other entry points by package name ('@sima-neat/ui', '@sima-neat/ui/<name>'), not by a relative path across the boundary.";
+  "Import the primary and other entry points by package name ('@sima-palette/ui', '@sima-palette/ui/<name>'), not by a relative path across the boundary.";
 
 module.exports = defineConfig([
   ...rootConfig,
@@ -99,8 +99,9 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              regex: `^(\\.\\./)+(${ENTRIES.join('|')})/src/|^@sima-neat/ui/`,
-              message: 'The primary entry point must not import from a @sima-neat/ui/<name> entry.',
+              regex: `^(\\.\\./)+(${ENTRIES.join('|')})/src/|^@sima-palette/ui/`,
+              message:
+                'The primary entry point must not import from a @sima-palette/ui/<name> entry.',
             },
           ],
         },

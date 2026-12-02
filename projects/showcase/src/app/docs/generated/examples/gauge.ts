@@ -22,16 +22,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/gauge#NeatGauge"
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/gauge#NeatGauge"
     ],
     "files": [
       {
         "name": "1-reply-speed.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGauge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/gauge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGauge } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/gauge'"],["text",";\n"],
           ["keyword","import"],["text"," { REPLY_SPEEDS } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-reply-speed'"],["text",",\n  imports: [NeatChartCard, NeatGauge],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-reply-speed.example.html'"],["text",",\n  styleUrl: "],
@@ -90,14 +90,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/gauge#NeatGauge"
+      "@sima-palette/ui/gauge#NeatGauge"
     ],
     "files": [
       {
         "name": "2-with-zones.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatGauge } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/gauge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGauge } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/gauge'"],["text",";\n"],
           ["keyword","import"],["text"," { SENSORS, TEMPERATURE_ZONES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-with-zones'"],["text",",\n  imports: [NeatGauge],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-with-zones.example.html'"],["text",",\n  styleUrl: "],
@@ -182,23 +182,23 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/charts#NeatChartCard",
-      "@sima-neat/ui/gauge#NEAT_GAUGE_FINISHES",
-      "@sima-neat/ui/gauge#NeatGauge",
-      "@sima-neat/ui/gauge#NeatGaugeFinish",
-      "@sima-neat/ui/segmented#NeatSegmented",
-      "@sima-neat/ui/segmented#NeatSegmentedOption"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/charts#NeatChartCard",
+      "@sima-palette/ui/gauge#NEAT_GAUGE_FINISHES",
+      "@sima-palette/ui/gauge#NeatGauge",
+      "@sima-palette/ui/gauge#NeatGaugeFinish",
+      "@sima-palette/ui/segmented#NeatSegmented",
+      "@sima-palette/ui/segmented#NeatSegmentedOption"
     ],
     "files": [
       {
         "name": "3-measurement.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_GAUGE_FINISHES, NeatGauge, "],["keyword","type"],["text"," NeatGaugeFinish } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/gauge'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NEAT_GAUGE_FINISHES, NeatGauge, "],["keyword","type"],["text"," NeatGaugeFinish } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/gauge'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/segmented'"],["text",";\n"],
           ["keyword","import"],["text"," { MEASURED_AVERAGE, MEASURED_SPEEDS, READING_MS } "],["keyword","from"],["text"," "],["string","'./measurement-data'"],["text",";\n\n"],
           ["keyword","const"],["text"," NAMES: Record<NeatGaugeFinish, "],["keyword","string"],["text","> = {\n  settle: "],
           ["string","'Settle'"],["text",",\n  thin: "],

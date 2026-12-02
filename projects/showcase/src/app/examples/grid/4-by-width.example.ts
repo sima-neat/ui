@@ -8,8 +8,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatChartCard } from '@sima-neat/ui/charts';
-import { NeatGrid, type NeatGridLayout } from '@sima-neat/ui/grid';
+import { NeatChartCard } from '@sima-palette/ui/charts';
+import { NeatGrid, type NeatGridLayout } from '@sima-palette/ui/grid';
 
 /**
  * One column, two from a width of 24rem and four from 40rem. The widths are the grid's own, not

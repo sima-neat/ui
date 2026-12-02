@@ -29,16 +29,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatSeriesSwatch",
-      "@sima-neat/ui/charts#NeatTimeChart"
+      "@sima-palette/ui#NeatSeriesSwatch",
+      "@sima-palette/ui/charts#NeatTimeChart"
     ],
     "files": [
       {
         "name": "1-run-chips.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSeriesSwatch } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSeriesSwatch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { percent, RUNS, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-run-chips'"],["text",",\n  imports: [NeatSeriesSwatch, NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-run-chips.example.html'"],["text",",\n  styleUrl: "],
@@ -58,7 +58,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -123,15 +123,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatSwatch",
-      "@sima-neat/ui#SIMA_PALETTE"
+      "@sima-palette/ui#NeatSwatch",
+      "@sima-palette/ui#SIMA_PALETTE"
     ],
     "files": [
       {
         "name": "2-any-color.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSwatch, SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatSwatch, SIMA_PALETTE } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-any-color'"],["text",",\n  imports: [NeatSwatch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-any-color.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./run-chips.example.css'"],["text",",\n})\n"],

@@ -23,7 +23,7 @@ import {
   type NeatEasing,
   ɵBROWSER_CLOCK,
   ɵreducedMotion,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 import {
   ARC_RADIUS,
   arcPath,

@@ -1,5 +1,5 @@
 import { Directive, inject, input, TemplateRef } from '@angular/core';
-import type { NeatBubbleSide } from '@sima-neat/ui/bubble';
+import type { NeatBubbleSide } from '@sima-palette/ui/bubble';
 import type { NeatCodeMark, NeatCodeStep } from './marks';
 
 /** What a code block gives its note template: the step or the mark, and its index from 0. */

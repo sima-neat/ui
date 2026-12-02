@@ -30,17 +30,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/segmented#NeatSegmented",
-      "@sima-neat/ui/segmented#NeatSegmentedOption"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/segmented#NeatSegmented",
+      "@sima-palette/ui/segmented#NeatSegmentedOption"
     ],
     "files": [
       {
         "name": "1-choices.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/segmented'"],["text",";\n\n"],
           ["comment","/** A choice for the tile's shape; the kit's tiles are always 16:9, so this is the app's own. */"],["text","\n"],
           ["keyword","type"],["text"," Shape = "],["string","'16:9'"],["text"," | "],["string","'1:1'"],["text",";\n\n"],
           ["keyword","const"],["text"," SHAPES: NeatSegmentedOption<Shape>[] = [\n  { value: "],
@@ -90,15 +90,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/segmented#NeatSegmented",
-      "@sima-neat/ui/segmented#NeatSegmentedOption"
+      "@sima-palette/ui/segmented#NeatSegmented",
+      "@sima-palette/ui/segmented#NeatSegmentedOption"
     ],
     "files": [
       {
         "name": "2-in-a-crowded-row.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/segmented'"],["text",";\n\n"],
           ["keyword","const"],["text"," VIEWS: NeatSegmentedOption<"],["keyword","string"],["text",">[] = [\n  { value: "],
           ["string","'live'"],["text",", label: "],["string","'Live'"],["text"," },\n  { value: "],
           ["string","'runs'"],["text",", label: "],["string","'Runs'"],["text"," },\n];\n\n@Component({\n  selector: "],
@@ -139,15 +139,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/segmented#NeatSegmented",
-      "@sima-neat/ui/segmented#NeatSegmentedOption"
+      "@sima-palette/ui/segmented#NeatSegmented",
+      "@sima-palette/ui/segmented#NeatSegmentedOption"
     ],
     "files": [
       {
         "name": "3-in-a-narrow-panel.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/segmented'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatSegmented, "],["keyword","type"],["text"," NeatSegmentedOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/segmented'"],["text",";\n\n"],
           ["comment","/** The labels of Insight's source switch, too wide together for a narrow aside. */"],["text","\n"],
           ["keyword","const"],["text"," SOURCES: NeatSegmentedOption<"],["keyword","string"],["text",">[] = [\n  { value: "],
           ["string","'file'"],["text",", label: "],["string","'File'"],["text"," },\n  { value: "],

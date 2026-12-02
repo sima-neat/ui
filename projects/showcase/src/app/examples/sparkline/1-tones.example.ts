@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { type NeatChartTone, NeatSparkline } from '@sima-neat/ui/charts';
+import { type NeatChartTone, NeatSparkline } from '@sima-palette/ui/charts';
 import { celsius, sine, withGap } from './data';
 
 /**

@@ -11,7 +11,7 @@ protected readonly camera = neatInsightChannel(0);
 ```
 
 ```ts
-import { neatInsightChannel } from '@sima-neat/ui/insight';
+import { neatInsightChannel } from '@sima-palette/ui/insight';
 ```
 
 ## Examples
@@ -31,9 +31,9 @@ It needs a running Insight. A page Insight serves reaches it at its own route. A
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { NeatCallout } from '@sima-neat/ui/callout';
-import { neatInsightChannel } from '@sima-neat/ui/insight';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { NeatCallout } from '@sima-palette/ui/callout';
+import { neatInsightChannel } from '@sima-palette/ui/insight';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 
 @Component({
   selector: 'app-watching-a-channel',
@@ -108,9 +108,9 @@ A setting for how long the video is held, so that each frame's metadata has arri
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { neatInsightChannel } from '@sima-neat/ui/insight';
-import { NeatSlider } from '@sima-neat/ui/slider';
-import { NeatVideoTile } from '@sima-neat/ui/video';
+import { neatInsightChannel } from '@sima-palette/ui/insight';
+import { NeatSlider } from '@sima-palette/ui/slider';
+import { NeatVideoTile } from '@sima-palette/ui/video';
 
 @Component({
   selector: 'app-holding-the-video',
@@ -162,7 +162,7 @@ export class HoldingTheVideo {
 
 ### `neatInsightChannel`
 
-Function from `@sima-neat/ui/insight`.
+Function from `@sima-palette/ui/insight`.
 
 ```html
 <neat-video-tile [source]="camera" [notice]="camera.notice()" />
@@ -180,7 +180,7 @@ neatInsightChannel(channel: number, options: NeatInsightChannelOptions = {}): Ne
 
 ### `NeatInsightChannel`
 
-Interface from `@sima-neat/ui/insight`.
+Interface from `@sima-palette/ui/insight`.
 
 One Insight channel's video and metadata over WebRTC, as [`neatInsightChannel`](../components/insight-channel.md#neatinsightchannel) gives it: a [`NeatTileSource`](../components/video-tile.md#neattilesource) with what an app shows about the connection.
 
@@ -232,7 +232,7 @@ One Insight channel's video and metadata over WebRTC, as [`neatInsightChannel`](
 
 ### `NeatInsightChannelOptions`
 
-Interface from `@sima-neat/ui/insight`.
+Interface from `@sima-palette/ui/insight`.
 
 Where a [`neatInsightChannel`](../components/insight-channel.md#neatinsightchannel) posts its offer, how long the browser holds the video, its log.
 
@@ -264,7 +264,7 @@ Where a [`neatInsightChannel`](../components/insight-channel.md#neatinsightchann
 
 ### `NeatInsightVideoStats`
 
-Interface from `@sima-neat/ui/insight`.
+Interface from `@sima-palette/ui/insight`.
 
 What arrives on a connected channel, sampled once a second.
 

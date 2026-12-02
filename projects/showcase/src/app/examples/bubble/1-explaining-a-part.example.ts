@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatBubble } from '@sima-neat/ui/bubble';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatBubble } from '@sima-palette/ui/bubble';
 
 /** A stage of the pipeline, with what its bubble says. */
 interface Stage {

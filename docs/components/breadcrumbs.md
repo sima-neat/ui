@@ -16,7 +16,7 @@ Where the user is and the way back, as the kit's one breadcrumb.
 </picture>
 
 ```ts
-import { NeatBreadcrumbs } from '@sima-neat/ui';
+import { NeatBreadcrumbs } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ A model's levels as a path. `go` emits the index of the crumb pressed, and the a
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { type NeatBreadcrumb, NeatBreadcrumbs, NeatInlineButton, NeatNote } from '@sima-neat/ui';
+import { type NeatBreadcrumb, NeatBreadcrumbs, NeatInlineButton, NeatNote } from '@sima-palette/ui';
 
 const PLACES: readonly NeatBreadcrumb[] = [
   { label: 'Overview' },
@@ -105,7 +105,7 @@ export class WalkingAPath {
 
 ### `NeatBreadcrumbs`
 
-Component from `@sima-neat/ui`, selector `neat-breadcrumbs`.
+Component from `@sima-palette/ui`, selector `neat-breadcrumbs`.
 
 The file browser's folders and the diagram's levels use it.
 
@@ -133,7 +133,7 @@ A pressed crumb is usually gone once the app goes there, since it becomes the la
 
 ### `NeatBreadcrumb`
 
-Interface from `@sima-neat/ui`.
+Interface from `@sima-palette/ui`.
 
 A place on the way to where the user is: its name and, for the last, an optional detail.
 

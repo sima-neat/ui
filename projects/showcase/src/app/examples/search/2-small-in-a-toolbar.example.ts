@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatIcon, NeatSearch } from '@sima-neat/ui';
+import { NeatButton, NeatIcon, NeatSearch } from '@sima-palette/ui';
 
 /**
  * The small field, 2rem high like the small buttons beside it, at the start of a row of tools. It

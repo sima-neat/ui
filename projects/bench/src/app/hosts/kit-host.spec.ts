@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NeatDiagramMessages } from '@sima-neat/ui/diagram';
+import { NeatDiagramMessages } from '@sima-palette/ui/diagram';
 import { D1 } from '../synth/synth-diagram';
 import { BenchLoad } from './bench-load';
 import { stubLayout } from './browser.testing';

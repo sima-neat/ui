@@ -1,6 +1,6 @@
 import { inject, Injectable, InjectionToken, signal } from '@angular/core';
-import type { NeatIconName } from '@sima-neat/ui';
-import type { NeatSearchGroup, NeatSearchItem } from '@sima-neat/ui/search-palette';
+import type { NeatIconName } from '@sima-palette/ui';
+import type { NeatSearchGroup, NeatSearchItem } from '@sima-palette/ui/search-palette';
 import type { DocsSearchEntry } from '../docs/model';
 import { partTopicPath, placedTopics } from '../docs/docs-routes';
 import { GROUPS, type TopicGroup } from '../docs/topics';

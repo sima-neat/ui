@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NeatIcon, type NeatTone, ɵbadgeButtonClasses, ɵbadgeClasses } from '@sima-neat/ui';
+import { NeatIcon, type NeatTone, ɵbadgeButtonClasses, ɵbadgeClasses } from '@sima-palette/ui';
 import { NeatBadge, NeatBadgeButton, type NeatBadgeVariant } from './badge';
 
 const TONES: NeatTone[] = ['neutral', 'success', 'warning', 'danger', 'info', 'highlight'];

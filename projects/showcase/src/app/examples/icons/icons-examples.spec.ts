@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NEAT_ICON_NAMES } from '@sima-neat/ui';
+import { NEAT_ICON_NAMES } from '@sima-palette/ui';
 import { Gallery } from './1-gallery.example';
 import { SizesAndLabels } from './2-sizes-and-labels.example';
 import { AnyLucideGlyph } from './3-any-lucide-glyph.example';

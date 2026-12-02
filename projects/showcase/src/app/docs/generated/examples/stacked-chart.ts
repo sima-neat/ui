@@ -29,14 +29,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatStackedChart"
+      "@sima-palette/ui/charts#NeatStackedChart"
     ],
     "files": [
       {
         "name": "1-power-rails.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatStackedChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatStackedChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { RAILS, TIMES, watts } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-power-rails'"],["text",",\n  imports: [NeatStackedChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-power-rails.example.html'"],["text",",\n  styleUrl: "],
@@ -56,7 +56,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],
@@ -145,17 +145,17 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/charts#NeatSamplePick",
-      "@sima-neat/ui/charts#NeatStackedChart"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/charts#NeatSamplePick",
+      "@sima-palette/ui/charts#NeatStackedChart"
     ],
     "files": [
       {
         "name": "2-from-the-app.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatSamplePick, NeatStackedChart } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatSamplePick, NeatStackedChart } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { RAILS, TIMES, watts } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n"],
           ["comment","/** A moment as the card says it: the time of day, in UTC like the demo's data. */"],["text","\n"],
           ["keyword","const"],["text"," clock = (time: "],["keyword","number"],["text",") => "],["keyword","new"],["text"," Date(time).toISOString().slice(11, 19);\n\n@Component({\n  selector: "],
@@ -187,7 +187,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],

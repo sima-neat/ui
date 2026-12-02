@@ -16,7 +16,7 @@ A row of mutually exclusive choices, such as a tile shape.
 </picture>
 
 ```ts
-import { NeatSegmented } from '@sima-neat/ui/segmented';
+import { NeatSegmented } from '@sima-palette/ui/segmented';
 ```
 
 ## Examples
@@ -37,8 +37,8 @@ A choice with icons, one with labels only, and a disabled one. The button calls 
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 
 /** A choice for the tile's shape; the kit's tiles are always 16:9, so this is the app's own. */
 type Shape = '16:9' | '1:1';
@@ -111,7 +111,7 @@ A 13rem row, as a crowded toolbar is, with a long title beside the control.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 
 const VIEWS: NeatSegmentedOption<string>[] = [
   { value: 'live', label: 'Live' },
@@ -177,7 +177,7 @@ A container 16rem wide, the content width of an aside at its narrowest: look at 
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 
 /** The labels of Insight's source switch, too wide together for a narrow aside. */
 const SOURCES: NeatSegmentedOption<string>[] = [
@@ -222,7 +222,7 @@ export class InANarrowPanel {
 
 ### `NeatSegmented`
 
-Component from `@sima-neat/ui/segmented`, selector `neat-segmented`.
+Component from `@sima-palette/ui/segmented`, selector `neat-segmented`.
 
 It is a radio group named by `label`, with one tab stop: the checked option, else the first. The arrow keys move the choice and wrap, and Home and End jump to the ends. A click on the checked option keeps it checked.
 
@@ -264,7 +264,7 @@ It is never wider than its container, though. In one narrower than its labels, s
 
 ### `NeatSegmentedOption`
 
-Interface from `@sima-neat/ui/segmented`.
+Interface from `@sima-palette/ui/segmented`.
 
 One choice of a `neat-segmented`: its value, its label and an optional icon before the label.
 

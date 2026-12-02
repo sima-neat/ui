@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
+import { NeatButton } from '@sima-palette/ui';
 import { VARIANTS } from './variants';
 
 /**

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import type { DrawnEdge, NotePlacement } from '@bench/diagram-seam';
-import type { NeatDiagram, NeatDiagramNode, NeatDiagramNote } from '@sima-neat/ui/diagram';
+import type { NeatDiagram, NeatDiagramNode, NeatDiagramNote } from '@sima-palette/ui/diagram';
 import type { Curve, CurveLayout, Edge, Node } from 'ngx-vflow';
 import { NOTE_BOX } from './bench-note';
 import type { Scene } from './scene';

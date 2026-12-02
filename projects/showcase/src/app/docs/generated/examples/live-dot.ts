@@ -30,15 +30,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatLiveBadge",
-      "@sima-neat/ui#NeatLiveDot"
+      "@sima-palette/ui#NeatLiveBadge",
+      "@sima-palette/ui#NeatLiveDot"
     ],
     "files": [
       {
         "name": "1-badges.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatLiveBadge, NeatLiveDot } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatLiveBadge, NeatLiveDot } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-badges'"],["text",",\n  imports: [NeatLiveBadge, NeatLiveDot],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-badges.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Badges {}\n"]

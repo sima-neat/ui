@@ -251,11 +251,13 @@ describe('ApiPart', () => {
       doc: [],
       source: SOURCE,
       alsoExportedFrom: [
-        { import: '@sima-neat/ui/charts', note: words('Apps imported it there.') },
+        { import: '@sima-palette/ui/charts', note: words('Apps imported it there.') },
       ],
     });
 
-    expect(text(host.querySelector('p[neatNote]'))).toBe('Also exported from @sima-neat/ui/charts');
+    expect(text(host.querySelector('p[neatNote]'))).toBe(
+      'Also exported from @sima-palette/ui/charts',
+    );
     expect(text(host.querySelector('p[neatNote] + app-doc-text'))).toBe('Apps imported it there.');
   });
 
@@ -264,14 +266,14 @@ describe('ApiPart', () => {
       name: 'lucide',
       kind: 'reexport',
       package: true,
-      import: '@sima-neat/ui/lucide',
+      import: '@sima-palette/ui/lucide',
       doc: words('Glyphs for the icon.'),
       source: SOURCE,
     });
 
     expect(text(host.querySelector('h3'))).toBe('lucide');
     expect(text(host.querySelector('[data-slot="usage"]'))).toBe(
-      "import { Rocket } from '@sima-neat/ui/lucide'",
+      "import { Rocket } from '@sima-palette/ui/lucide'",
     );
     expect(text(host.querySelector('p[neatNote]'))).toBe('Re-exports every glyph of lucide');
     expect(text(host.querySelector('app-doc-text'))).toBe('Glyphs for the icon.');

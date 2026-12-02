@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatSearch, type NeatSearchVariant } from '@sima-neat/ui';
+import { NeatSearch, type NeatSearchVariant } from '@sima-palette/ui';
 
 /**
  * The four looks at the medium size, then the raised look at the large size, as a page whose main

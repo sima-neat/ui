@@ -3,7 +3,7 @@ import type { DocsEntry } from '../../model';
 
 export const API: DocsEntry = {
   "entry": "diagram",
-  "import": "@sima-neat/ui/diagram",
+  "import": "@sima-palette/ui/diagram",
   "parts": [
     {
       "name": "NEAT_DIAGRAM_MESSAGE_DEFAULTS",

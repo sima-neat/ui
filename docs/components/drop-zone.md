@@ -17,7 +17,7 @@ A place to drop files, or to click for the system's file chooser:
 </picture>
 
 ```ts
-import { NeatDropZone } from '@sima-neat/ui/drop-zone';
+import { NeatDropZone } from '@sima-palette/ui/drop-zone';
 ```
 
 ## Examples
@@ -40,7 +40,7 @@ Try dropping a text file on the first: the log says it was not accepted.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatDropZone } from '@sima-neat/ui/drop-zone';
+import { NeatDropZone } from '@sima-palette/ui/drop-zone';
 
 @Component({
   selector: 'app-accepted-files',
@@ -109,7 +109,7 @@ export class AcceptedFiles {
 
 ### `NeatDropZone`
 
-Component from `@sima-neat/ui/drop-zone`, selector `neat-drop-zone`.
+Component from `@sima-palette/ui/drop-zone`, selector `neat-drop-zone`.
 
 `label` is the visible text and the accessible name. The zone is a native button: Tab focuses it, and Enter and Space open the chooser, as a click does.
 

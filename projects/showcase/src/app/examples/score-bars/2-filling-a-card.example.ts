@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatScoreBars } from '@sima-neat/ui/charts';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatScoreBars } from '@sima-palette/ui/charts';
 import { CLASSES, NO_GESTURE, scoresAt } from './data';
 
 /**

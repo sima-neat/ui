@@ -13,8 +13,8 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { NeatIcon, type NeatIconName } from '@sima-neat/ui';
-import { NeatProgress } from '@sima-neat/ui/progress';
+import { NeatIcon, type NeatIconName } from '@sima-palette/ui';
+import { NeatProgress } from '@sima-palette/ui/progress';
 import { type MessageKind, ToastStore, visibleToasts, type ToastEntry } from './toast-store';
 
 /** The gap between the stack and the screen's corner. */

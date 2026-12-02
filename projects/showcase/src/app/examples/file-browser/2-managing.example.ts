@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatColumn } from '@sima-neat/ui/select-list';
-import { NeatFileBrowser } from '@sima-neat/ui/file-browser';
+import { NeatColumn } from '@sima-palette/ui/select-list';
+import { NeatFileBrowser } from '@sima-palette/ui/file-browser';
 import { DEMO_TREE, demoSize } from './demo-tree';
 
 /**

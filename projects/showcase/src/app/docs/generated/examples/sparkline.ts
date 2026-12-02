@@ -20,15 +20,15 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/charts#NeatChartTone",
-      "@sima-neat/ui/charts#NeatSparkline"
+      "@sima-palette/ui/charts#NeatChartTone",
+      "@sima-palette/ui/charts#NeatSparkline"
     ],
     "files": [
       {
         "name": "1-tones.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatChartTone, NeatSparkline } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatChartTone, NeatSparkline } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n"],
           ["keyword","import"],["text"," { celsius, sine, withGap } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-tones'"],["text",",\n  imports: [NeatSparkline],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-tones.example.html'"],["text",",\n  styleUrl: "],
@@ -55,7 +55,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "data.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/charts'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/charts'"],["text",";\n\n"],
           ["comment","/** A sine wave of `count` samples: a plausible, smooth metric. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," sine(count: "],["keyword","number"],["text",", cycles: "],["keyword","number"],["text",", low: "],["keyword","number"],["text",", high: "],["keyword","number"],["text","): "],["keyword","number"],["text","[] {\n  "],
           ["keyword","return"],["text"," Array.from({ length: count }, (_, index) => {\n    "],

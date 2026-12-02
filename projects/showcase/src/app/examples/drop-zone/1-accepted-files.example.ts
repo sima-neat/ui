@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatDropZone } from '@sima-neat/ui/drop-zone';
+import { NeatDropZone } from '@sima-palette/ui/drop-zone';
 
 /**
  * Three zones: the first takes one video, the second takes any files, and the third is disabled.

@@ -14,7 +14,7 @@ import {
   BrnSliderThumb,
   BrnSliderTrack,
 } from '@spartan-ng/brain/slider';
-import { ɵhlm as hlm } from '@sima-neat/ui';
+import { ɵhlm as hlm } from '@sima-palette/ui';
 
 /**
  * Helm's slider classes (`lib/ui/slider/src/lib/hlm-slider.ts`), copied because helm keeps them

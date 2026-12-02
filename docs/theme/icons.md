@@ -16,7 +16,7 @@ An icon from the kit's set, named for what it means.
 </picture>
 
 ```ts
-import { NeatIcon, NEAT_ICON_NAMES } from '@sima-neat/ui';
+import { NeatIcon, NEAT_ICON_NAMES } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ Every name `neat-icon` accepts, in the order of [`NEAT_ICON_NAMES`](../theme/ico
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NEAT_ICON_NAMES, NeatIcon } from '@sima-neat/ui';
+import { NEAT_ICON_NAMES, NeatIcon } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-gallery',
@@ -96,7 +96,7 @@ An icon at 16, 20 (the default) and 24 px. Without a `label` it is decorative an
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatIcon } from '@sima-neat/ui';
+import { NeatIcon } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-sizes-and-labels',
@@ -152,7 +152,7 @@ export class SizesAndLabels {
 
 ### Any lucide glyph
 
-A glyph the kit's set has no name for, imported from `@sima-neat/ui/lucide` and given to the icon as its `name`, at the kit's sizes.
+A glyph the kit's set has no name for, imported from `@sima-palette/ui/lucide` and given to the icon as its `name`, at the kit's sizes.
 
 Reach for it only where no name of the set fits. Never import Lucide from its own package: the kit keeps the icon library swappable.
 
@@ -168,8 +168,8 @@ Reach for it only where no name of the set fits. Never import Lucide from its ow
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatIcon } from '@sima-neat/ui';
-import { Anchor, Bell, Rocket } from '@sima-neat/ui/lucide';
+import { NeatIcon } from '@sima-palette/ui';
+import { Anchor, Bell, Rocket } from '@sima-palette/ui/lucide';
 
 @Component({
   selector: 'app-any-lucide-glyph',
@@ -226,9 +226,9 @@ export class AnyLucideGlyph {
 
 ### `NeatIcon`
 
-Component from `@sima-neat/ui`, selector `neat-icon`.
+Component from `@sima-palette/ui`, selector `neat-icon`.
 
-Where no name of the set fits, give it a glyph from `@sima-neat/ui/lucide` instead: `<neat-icon [name]="Rocket" />`, with `Rocket` imported from that entry point.
+Where no name of the set fits, give it a glyph from `@sima-palette/ui/lucide` instead: `<neat-icon [name]="Rocket" />`, with `Rocket` imported from that entry point.
 
 An icon is decorative by default, hidden from assistive technology. Give it a `label` when it carries meaning on its own. It takes its color from the surrounding text.
 
@@ -238,7 +238,7 @@ The `spinner` turns, and stays still for a user who asked for reduced motion. It
 
 - **`name`** `NeatIconName | NeatIconGlyph`, required
 
-  Which glyph to draw: a name of the kit's set ([`NEAT_ICON_NAMES`](../theme/icons.md#neat_icon_names) lists them all) first, and only where none fits a glyph imported from `@sima-neat/ui/lucide`.
+  Which glyph to draw: a name of the kit's set ([`NEAT_ICON_NAMES`](../theme/icons.md#neat_icon_names) lists them all) first, and only where none fits a glyph imported from `@sima-palette/ui/lucide`.
 
 - **`size`** `number`, default `20`
 
@@ -250,7 +250,7 @@ The `spinner` turns, and stays still for a user who asked for reduced motion. It
 
 ### `NeatIconName`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 The name of a glyph in the kit's curated icon set, what `neat-icon`'s `name` takes.
 
@@ -260,9 +260,9 @@ type NeatIconName = keyof typeof NEAT_ICONS
 
 ### `NeatIconGlyph`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
-A Lucide drawing (what `@sima-neat/ui/lucide` exports for each glyph), what `neat-icon`'s `name` takes where no name of the kit's set fits.
+A Lucide drawing (what `@sima-palette/ui/lucide` exports for each glyph), what `neat-icon`'s `name` takes where no name of the kit's set fits.
 
 ```ts
 type NeatIconGlyph = IconNode
@@ -270,7 +270,7 @@ type NeatIconGlyph = IconNode
 
 ### `NEAT_ICON_NAMES`
 
-Constant from `@sima-neat/ui`.
+Constant from `@sima-palette/ui`.
 
 Every name in the registry, in registry order, for galleries and pickers. Play, pause and stop are the only filled glyphs, since media controls are solid by convention; every other name is an outline.
 
@@ -280,8 +280,8 @@ const NEAT_ICON_NAMES: readonly NeatIconName[]
 
 ### `lucide`
 
-Package from `@sima-neat/ui/lucide`.
+Package from `@sima-palette/ui/lucide`.
 
-Every glyph of Lucide, for `neat-icon` to draw: `<neat-icon [name]="Rocket" />` with `import { Rocket } from '@sima-neat/ui/lucide'`. Use a name of the kit's own set first ([`NEAT_ICON_NAMES`](../theme/icons.md#neat_icon_names)) and a glyph from here only where no name fits.
+Every glyph of Lucide, for `neat-icon` to draw: `<neat-icon [name]="Rocket" />` with `import { Rocket } from '@sima-palette/ui/lucide'`. Use a name of the kit's own set first ([`NEAT_ICON_NAMES`](../theme/icons.md#neat_icon_names)) and a glyph from here only where no name fits.
 
 A secondary entry point, so a glyph reaches an app's bundle only where it is imported (Lucide marks its package side-effect free). Apps import Lucide through this entry and never directly, so the icon library stays swappable in the kit.

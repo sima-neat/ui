@@ -1,5 +1,5 @@
-import { SIMA_PALETTE } from '@sima-neat/ui';
-import type { NeatMetadataMessage } from '@sima-neat/ui/video';
+import { SIMA_PALETTE } from '@sima-palette/ui';
+import type { NeatMetadataMessage } from '@sima-palette/ui/video';
 import { CanvasSource, FRAMES_PER_SECOND, HEIGHT, WIDTH } from './canvas-source';
 
 /** MediaPipe's hand landmarks in snake case, wrist first, then the thumb and the four fingers. */

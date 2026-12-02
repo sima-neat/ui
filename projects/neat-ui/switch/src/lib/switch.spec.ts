@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { contrastRatio, type NeatColorScheme } from '@sima-neat/ui';
+import { contrastRatio, type NeatColorScheme } from '@sima-palette/ui';
 import helmSwitch from '../../../src/lib/ui/switch/src/lib/hlm-switch.ts?source' with {
   loader: 'text',
 };

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 import { BUILD_GRAPH, STEPS } from './build-graph';
 
 /**

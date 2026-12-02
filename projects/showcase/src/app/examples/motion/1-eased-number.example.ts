@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NeatButton, NeatEasedNumber } from '@sima-neat/ui';
+import { NeatButton, NeatEasedNumber } from '@sima-palette/ui';
 
 /** The values the number moves through, in turn: steps up and down, small and large. */
 const FPS_VALUES = [24, 29.9, 12.4, 18.2];

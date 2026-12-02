@@ -9,8 +9,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { type DiagramTransform, ZOOM_LIMITS } from '@bench/diagram-seam';
-import { NeatDiagramMessages } from '@sima-neat/ui/diagram';
-import { NeatBadge } from '@sima-neat/ui/badge';
+import { NeatDiagramMessages } from '@sima-palette/ui/diagram';
+import { NeatBadge } from '@sima-palette/ui/badge';
 import {
   EdgeLabelHtmlTemplateDirective,
   EdgeTemplateDirective,

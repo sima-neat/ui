@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NeatCode, NeatPage, NeatProse } from '@sima-neat/ui';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCode, NeatPage, NeatProse } from '@sima-palette/ui';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 import type { DocsTutorialFile } from '../../docs/model';
 import { TUTORIAL_FILES } from '../../docs/generated/tutorial';
 import { ICON_ASSETS, ICON_LINK, INSTALL, STYLES } from '../getting-started.page';
@@ -123,8 +123,8 @@ export const filesOf = (step: string): readonly DocsTutorialFile[] => TUTORIAL_F
           <li>
             <h2>Add the kit</h2>
             <p>
-              The kit is a package on npm, <code neatCode>&#64;sima-neat/ui</code>. Stop the app in
-              its terminal with Ctrl+C, and install the kit:
+              The kit is a package on npm, <code neatCode>&#64;sima-palette/ui</code>. Stop the app
+              in its terminal with Ctrl+C, and install the kit:
             </p>
             <neat-code-block [code]="installKit" overflow="scroll" copy="command" />
             <p>

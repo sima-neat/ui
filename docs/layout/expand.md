@@ -21,7 +21,7 @@ Shows its host over the whole browser window, or over a part of the page, and pu
 </picture>
 
 ```ts
-import { NeatExpand } from '@sima-neat/ui';
+import { NeatExpand } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -44,9 +44,9 @@ Press Expand, then Close or Escape. The button sits inside the card, which cover
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton, NeatExpand, NeatIcon } from '@sima-neat/ui';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatTimeChart } from '@sima-neat/ui/charts';
+import { NeatButton, NeatExpand, NeatIcon } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatTimeChart } from '@sima-palette/ui/charts';
 import { MLA_USAGE, percent, TIMES } from './data';
 
 @Component({
@@ -93,7 +93,7 @@ export class ExpandingACard {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-palette/ui/charts';
 
 /**
  * Eight minutes of MLA usage, a sample every four seconds, ending at a fixed instant so the demo
@@ -155,10 +155,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatExpand, type NeatExpandRegion, NeatIcon } from '@sima-neat/ui';
-import { NeatCard } from '@sima-neat/ui/card';
-import { NeatTimeChart } from '@sima-neat/ui/charts';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatButton, NeatExpand, type NeatExpandRegion, NeatIcon } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatTimeChart } from '@sima-palette/ui/charts';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 import { MLA_USAGE, percent, TIMES } from './data';
 
 /** What the choice names: a region of the kit's, or the board card around the chart. */
@@ -224,7 +224,7 @@ export class CoveringARegion {
 `data.ts`
 
 ```ts
-import type { NeatChartFormat, NeatSeries } from '@sima-neat/ui/charts';
+import type { NeatChartFormat, NeatSeries } from '@sima-palette/ui/charts';
 
 /**
  * Eight minutes of MLA usage, a sample every four seconds, ending at a fixed instant so the demo
@@ -280,7 +280,7 @@ neat-time-chart {
 
 ### `NeatExpand`
 
-Directive from `@sima-neat/ui`, selector `[neatExpand]`, exported as `neatExpand`.
+Directive from `@sima-palette/ui`, selector `[neatExpand]`, exported as `neatExpand`.
 
 It is the same element, not a copy, so what it shows keeps running: a video plays on, and a chart or a canvas takes the new size as it would any other. It covers the window, not the screen: the browser's own full screen is not used.
 
@@ -362,7 +362,7 @@ Overlays opened from inside it, such as a tooltip, a popover, a select's list or
 
 ### `NeatExpandRegion`
 
-Type from `@sima-neat/ui`.
+Type from `@sima-palette/ui`.
 
 What an expanded element covers ([`NeatExpand`](../layout/expand.md#neatexpand)'s `region`):
 

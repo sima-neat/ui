@@ -52,18 +52,18 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatBlockquote",
-      "@sima-neat/ui#NeatCode",
-      "@sima-neat/ui#NeatH1",
-      "@sima-neat/ui#NeatH2",
-      "@sima-neat/ui#NeatH3",
-      "@sima-neat/ui#NeatH4",
-      "@sima-neat/ui#NeatLarge",
-      "@sima-neat/ui#NeatLead",
-      "@sima-neat/ui#NeatMuted",
-      "@sima-neat/ui#NeatP",
-      "@sima-neat/ui#NeatSmall",
-      "@sima-neat/ui#NeatUl"
+      "@sima-palette/ui#NeatBlockquote",
+      "@sima-palette/ui#NeatCode",
+      "@sima-palette/ui#NeatH1",
+      "@sima-palette/ui#NeatH2",
+      "@sima-palette/ui#NeatH3",
+      "@sima-palette/ui#NeatH4",
+      "@sima-palette/ui#NeatLarge",
+      "@sima-palette/ui#NeatLead",
+      "@sima-palette/ui#NeatMuted",
+      "@sima-palette/ui#NeatP",
+      "@sima-palette/ui#NeatSmall",
+      "@sima-palette/ui#NeatUl"
     ],
     "files": [
       {
@@ -71,7 +71,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," {\n  NeatBlockquote,\n  NeatCode,\n  NeatH1,\n  NeatH2,\n  NeatH3,\n  NeatH4,\n  NeatLarge,\n  NeatLead,\n  NeatMuted,\n  NeatP,\n  NeatSmall,\n  NeatUl,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-a-release-note'"],["text",",\n  imports: [\n    NeatBlockquote,\n    NeatCode,\n    NeatH1,\n    NeatH2,\n    NeatH3,\n    NeatH4,\n    NeatLarge,\n    NeatLead,\n    NeatMuted,\n    NeatP,\n    NeatSmall,\n    NeatUl,\n  ],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-a-release-note.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./typography.example.css'"],["text",",\n})\n"],

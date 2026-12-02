@@ -1,7 +1,7 @@
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DIAGRAM_MESSAGES_CONTEXT, type DiagramTransform, ZOOM_LIMITS } from '@bench/diagram-seam';
-import { NeatDiagramMessages } from '@sima-neat/ui/diagram';
+import { NeatDiagramMessages } from '@sima-palette/ui/diagram';
 import { By } from '@angular/platform-browser';
 import { type BenchHost, BenchHosts, readTransform, startMatches } from './bench-host';
 import { BenchLoad } from './bench-load';

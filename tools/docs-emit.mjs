@@ -53,7 +53,8 @@ const HOOKS = new Set([
 const TYPE_TEXT =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
 
-const importPath = (entry) => (entry === 'primary' ? '@sima-neat/ui' : `@sima-neat/ui/${entry}`);
+const importPath = (entry) =>
+  entry === 'primary' ? '@sima-palette/ui' : `@sima-palette/ui/${entry}`;
 /** Source text on one line: a parameter or type that wraps reads the same unwrapped. */
 const oneLine = (text) => text.replace(/\s*\n\s*/g, ' ');
 /** A code-point order, so the output does not depend on the machine's locale. */
@@ -1063,7 +1064,7 @@ function showsOf(sourceFile) {
   for (const statement of sourceFile.statements) {
     if (!ts.isImportDeclaration(statement)) continue;
     const from = statement.moduleSpecifier.text;
-    if (from !== '@sima-neat/ui' && !from.startsWith('@sima-neat/ui/')) continue;
+    if (from !== '@sima-palette/ui' && !from.startsWith('@sima-palette/ui/')) continue;
     for (const element of statement.importClause?.namedBindings?.elements ?? []) {
       if (ts.isImportSpecifier(element))
         shown.add(`${from}#${(element.propertyName ?? element.name).text}`);
@@ -1633,7 +1634,7 @@ function renderIconGlyphs(glyphs, aliases) {
   const aliasRows = [...aliases]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([file, names]) => `  ${objectKey(file)}: [${names.map((n) => `'${n}'`).join(', ')}],`);
-  return `${HEADER}import type { NeatIconName } from '@sima-neat/ui';
+  return `${HEADER}import type { NeatIconName } from '@sima-palette/ui';
 
 /**
  * The Lucide glyph each of the kit's icon names draws, in registry order, by the file name
@@ -1643,7 +1644,7 @@ export const ICON_GLYPHS: Readonly<Record<NeatIconName, string>> = {
 ${glyphRows.join('\n')}
 };
 
-/** The other names \`@sima-neat/ui/lucide\` exports a glyph by, by its file name. */
+/** The other names \`@sima-palette/ui/lucide\` exports a glyph by, by its file name. */
 export const LUCIDE_ALIASES: Readonly<Record<string, readonly string[]>> = {
 ${aliasRows.join('\n')}
 };

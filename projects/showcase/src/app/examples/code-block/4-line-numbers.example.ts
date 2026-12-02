@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatCodeBlock } from '@sima-neat/ui/code-block';
+import { NeatCodeBlock } from '@sima-palette/ui/code-block';
 
 const RUN_MODEL = `// Run a ResNet-50 model on one image with Neat.
 #include "neat.h"

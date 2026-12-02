@@ -16,7 +16,7 @@ A short note under a control or a heading, in small muted text.
 </picture>
 
 ```ts
-import { NeatNote } from '@sima-neat/ui';
+import { NeatNote } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -37,8 +37,8 @@ A note under the input it describes (`aria-describedby`), with an inline button 
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatInlineButton, NeatNote } from '@sima-neat/ui';
-import { NeatInput } from '@sima-neat/ui/input';
+import { NeatInlineButton, NeatNote } from '@sima-palette/ui';
+import { NeatInput } from '@sima-palette/ui/input';
 
 @Component({
   selector: 'app-under-a-control',
@@ -81,7 +81,7 @@ export class UnderAControl {}
 
 ### `NeatNote`
 
-Directive from `@sima-neat/ui`, selector `[neatNote]`.
+Directive from `@sima-palette/ui`, selector `[neatNote]`.
 
 It has no margin. It sets the look only: the words, and any role, are the app's.
 

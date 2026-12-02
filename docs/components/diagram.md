@@ -18,7 +18,7 @@ A hand-placed diagram in the kit's look:
 </picture>
 
 ```ts
-import { NeatDiagramView, NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramFigureCard } from '@sima-neat/ui/diagram';
+import { NeatDiagramView, NeatDiagramBlockTemplate, NeatDiagramNoteTemplate, NeatDiagramEdgeTooltipTemplate, NeatDiagramFigureCard } from '@sima-palette/ui/diagram';
 ```
 
 ## Examples
@@ -51,7 +51,7 @@ import {
   NeatDiagramBlockTemplate,
   NeatDiagramNoteTemplate,
   NeatDiagramView,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 @Component({
@@ -112,7 +112,7 @@ import {
   type NeatDiagramNode,
   type NeatDiagramSet,
   neatDrillDownLevel,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { A65, EV74, HW, MLA } from './badges';
 
 /*
@@ -279,7 +279,7 @@ export const PIPELINE_LEGEND: readonly NeatDiagramLegendItem[] = [
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -350,7 +350,7 @@ A column of steps, with a muted input beside it and a ghost for the step that is
 
 ```ts
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramNoteTemplate, NeatDiagramView } from '@sima-neat/ui/diagram';
+import { NeatDiagramNoteTemplate, NeatDiagramView } from '@sima-palette/ui/diagram';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
 @Component({
@@ -387,7 +387,7 @@ export class CompileFlow {
 `compile-flow-data.ts`
 
 ```ts
-import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-neat/ui/diagram';
+import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-palette/ui/diagram';
 import { MLA } from './badges';
 
 /*
@@ -488,7 +488,7 @@ export const COMPILE_LEGEND: readonly NeatDiagramLegendItem[] = [
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -555,7 +555,7 @@ import {
   NeatDiagramBlockTemplate,
   NeatDiagramEdgeTooltipTemplate,
   NeatDiagramView,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { MODEL_EDGE_TOOLTIPS, MODEL_GRAPH, MODEL_LEGEND } from './model-graph-data';
 
 @Component({
@@ -607,7 +607,11 @@ export class ModelGraph {
 `model-graph-data.ts`
 
 ```ts
-import type { NeatDiagramLegendItem, NeatDiagramNode, NeatDiagramSet } from '@sima-neat/ui/diagram';
+import type {
+  NeatDiagramLegendItem,
+  NeatDiagramNode,
+  NeatDiagramSet,
+} from '@sima-palette/ui/diagram';
 import { EV74, MLA } from './badges';
 
 /*
@@ -809,7 +813,7 @@ export const MODEL_EDGE_TOOLTIPS: Readonly<Record<string, string>> = {
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -874,8 +878,8 @@ An edge's tooltip shows in every mode.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
-import { NeatDiagramView, type NeatDiagramHighlight } from '@sima-neat/ui/diagram';
-import { NeatSegmented, type NeatSegmentedOption } from '@sima-neat/ui/segmented';
+import { NeatDiagramView, type NeatDiagramHighlight } from '@sima-palette/ui/diagram';
+import { NeatSegmented, type NeatSegmentedOption } from '@sima-palette/ui/segmented';
 import { COMPILE_FLOW, COMPILE_LEGEND } from './compile-flow-data';
 
 const MODES: NeatSegmentedOption<NeatDiagramHighlight>[] = [
@@ -921,7 +925,7 @@ export class Highlight {
 `compile-flow-data.ts`
 
 ```ts
-import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-neat/ui/diagram';
+import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-palette/ui/diagram';
 import { MLA } from './badges';
 
 /*
@@ -1022,7 +1026,7 @@ export const COMPILE_LEGEND: readonly NeatDiagramLegendItem[] = [
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -1087,7 +1091,7 @@ The card clips the drawing to its rounded corners.
 
 ```ts
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramView } from '@sima-neat/ui/diagram';
+import { NeatDiagramView } from '@sima-palette/ui/diagram';
 import { PIPELINE, PIPELINE_LEGEND } from './pipeline-data';
 
 @Component({
@@ -1134,7 +1138,7 @@ import {
   type NeatDiagramNode,
   type NeatDiagramSet,
   neatDrillDownLevel,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { A65, EV74, HW, MLA } from './badges';
 
 /*
@@ -1301,7 +1305,7 @@ export const PIPELINE_LEGEND: readonly NeatDiagramLegendItem[] = [
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -1362,7 +1366,7 @@ Here both edges leave the Source on its right, as its `outSide` says, except the
 
 ```ts
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { NeatDiagramView } from '@sima-neat/ui/diagram';
+import { NeatDiagramView } from '@sima-palette/ui/diagram';
 import { EDGE_SIDES, EDGE_SIDES_LEGEND } from './edge-sides-data';
 
 @Component({
@@ -1398,7 +1402,7 @@ export class EdgeSides {
 `edge-sides-data.ts`
 
 ```ts
-import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-neat/ui/diagram';
+import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-palette/ui/diagram';
 
 /*
  * A source that sends to a display and to an archive. Both edges leave the source on its `outSide`
@@ -1490,7 +1494,11 @@ The list beside the drawing is bound to `hovered` both ways. Try pointing at a r
 
 ```ts
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { type NeatDiagramPart, type NeatDiagramPick, NeatDiagramView } from '@sima-neat/ui/diagram';
+import {
+  type NeatDiagramPart,
+  type NeatDiagramPick,
+  NeatDiagramView,
+} from '@sima-palette/ui/diagram';
 import { COMPILE_FLOW } from './compile-flow-data';
 
 /** The overview's blocks, for the list beside the drawing. */
@@ -1575,7 +1583,7 @@ export class DiagramFromTheApp {
 `compile-flow-data.ts`
 
 ```ts
-import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-neat/ui/diagram';
+import type { NeatDiagramLegendItem, NeatDiagramSet } from '@sima-palette/ui/diagram';
 import { MLA } from './badges';
 
 /*
@@ -1676,7 +1684,7 @@ export const COMPILE_LEGEND: readonly NeatDiagramLegendItem[] = [
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -1809,7 +1817,7 @@ Below, two edges leave the Encoder's right side for the Recorder's left, which l
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatDiagramView, type NeatDiagramSet } from '@sima-neat/ui/diagram';
+import { NeatDiagramView, type NeatDiagramSet } from '@sima-palette/ui/diagram';
 
 /** Two blocks on a row, joined twice over their tops, and twice back behind the first. */
 const LOOPS: NeatDiagramSet = {
@@ -1909,7 +1917,7 @@ Labels, the end markers, hover and the messages follow the route, as they do the
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatDiagramView, type NeatDiagramSet } from '@sima-neat/ui/diagram';
+import { NeatDiagramView, type NeatDiagramSet } from '@sima-palette/ui/diagram';
 
 /** A camera feeding an encoder, and a copy routed by hand round the encoder to the archive. */
 const PLACED: NeatDiagramSet = {
@@ -2035,7 +2043,7 @@ import {
   NeatDiagramNoteTemplate,
   type NeatDiagramSet,
   NeatDiagramView,
-} from '@sima-neat/ui/diagram';
+} from '@sima-palette/ui/diagram';
 import { A65, MLA } from './badges';
 
 /** A camera feeding a detector and a tracker, with a note under each of the two. */
@@ -2152,7 +2160,7 @@ export class CountsAndTimes {
 `badges.ts`
 
 ```ts
-import type { NeatDiagramBadge } from '@sima-neat/ui/diagram';
+import type { NeatDiagramBadge } from '@sima-palette/ui/diagram';
 
 /*
  * The badges follow the kit's convention for where a part runs: HW (the hardware decoder) success,
@@ -2191,7 +2199,7 @@ export const A65: NeatDiagramBadge = { label: 'A65', tone: 'neutral' };
 
 ### `NeatDiagramView`
 
-Component from `@sima-neat/ui/diagram`, selector `neat-diagram`.
+Component from `@sima-palette/ui/diagram`, selector `neat-diagram`.
 
 The app places every node. The kit routes the edges between them, and draws the whole.
 
@@ -2302,7 +2310,7 @@ A `neat-diagram-messages` projected into it draws the messages moving along its 
 
 ### `NeatDiagramBlockTemplate`
 
-Template directive from `@sima-neat/ui/diagram`, selector `ng-template[neatDiagramBlock]`.
+Template directive from `@sima-palette/ui/diagram`, selector `ng-template[neatDiagramBlock]`.
 
 The body of the diagram's blocks, below each block's label (the demo's live figures):
 
@@ -2322,7 +2330,7 @@ A bracket renders it too, after its label and detail, for the stage's live time 
 
 ### `NeatDiagramNoteTemplate`
 
-Template directive from `@sima-neat/ui/diagram`, selector `ng-template[neatDiagramNote]`.
+Template directive from `@sima-palette/ui/diagram`, selector `ng-template[neatDiagramNote]`.
 
 The content of the diagram's notes, in a box joined to its anchor by a dotted leader:
 
@@ -2340,7 +2348,7 @@ A note it renders nothing for is not drawn, nor its leader; without the template
 
 ### `NeatDiagramEdgeTooltipTemplate`
 
-Template directive from `@sima-neat/ui/diagram`, selector `ng-template[neatDiagramEdgeTooltip], ng-template[neatDiagramEdgeTip]`.
+Template directive from `@sima-palette/ui/diagram`, selector `ng-template[neatDiagramEdgeTooltip], ng-template[neatDiagramEdgeTip]`.
 
 The tooltip of the edge under the pointer, shown by the pointer.
 
@@ -2360,7 +2368,7 @@ It is hidden from assistive technology: the diagram's hidden list says each edge
 
 ### `NeatDiagramEdgeTipTemplate`
 
-Constant from `@sima-neat/ui/diagram`.
+Constant from `@sima-palette/ui/diagram`.
 
 **Deprecated.** Use [`NeatDiagramEdgeTooltipTemplate`](../components/diagram.md#neatdiagramedgetooltiptemplate); this name goes in a later release.
 
@@ -2372,7 +2380,7 @@ const NeatDiagramEdgeTipTemplate: typeof NeatDiagramEdgeTooltipTemplate
 
 ### `NeatDiagramFigureCard`
 
-Component from `@sima-neat/ui/diagram`, selector `neat-diagram-figure-card`.
+Component from `@sima-palette/ui/diagram`, selector `neat-diagram-figure-card`.
 
 A labeled figure for a note of the diagram, such as a count or a time:
 
@@ -2425,7 +2433,7 @@ The note supplies the card's box, with its border, fill and padding, so the card
 
 ### `NeatDiagramSet`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 A diagram with its drill-down levels, each placed by hand.
 
@@ -2439,7 +2447,7 @@ A block whose `opens` names a level opens it, and a level may open further level
 
 ### `NeatDiagram`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 One level: nodes, the edges between them and the notes on them.
 
@@ -2453,7 +2461,7 @@ One level: nodes, the edges between them and the notes on them.
 
 ### `NeatDiagramNode`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 One node of a diagram level: a group, block, band or bracket, as its `role` says.
 
@@ -2519,7 +2527,7 @@ It is placed by hand at `x`, `y`, with the size `w` by `h`, in diagram units. A 
 
 ### `NeatDiagramEdge`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 A line between two nodes of a level, which the kit routes.
 
@@ -2605,7 +2613,7 @@ The app does not place it, and only names the nodes it joins. Its color is a cha
 
 ### `NeatDiagramNote`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 A box of the app's content, joined by a dotted leader to its anchor.
 
@@ -2653,7 +2661,7 @@ A note anchored by `anchor` alone belongs to no edge, so it is never in focus wi
 
 ### `NeatDiagramBadge`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 A short fact on a block, drawn as the kit's badge (`neat-badge`) in its tone, soft.
 
@@ -2672,7 +2680,7 @@ Where a part runs is said in one convention, so every diagram reads alike:
 
 ### `NeatDiagramChip`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 **Deprecated.** Use [`NeatDiagramBadge`](../components/diagram.md#neatdiagrambadge); this name goes in a later release.
 
@@ -2684,7 +2692,7 @@ type NeatDiagramChip = NeatDiagramBadge
 
 ### `NeatDiagramRole`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 What a node is in the drawing: `group`, `block`, `band` or `bracket`.
 
@@ -2701,7 +2709,7 @@ type NeatDiagramRole = 'group' | 'block' | 'band' | 'bracket' | 'frame'
 
 ### `NeatDiagramSide`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 A side of a node, where edges meet it.
 
@@ -2711,7 +2719,7 @@ type NeatDiagramSide = 'left' | 'right' | 'top' | 'bottom'
 
 ### `NeatDiagramLine`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 How an edge's line is drawn.
 
@@ -2721,7 +2729,7 @@ type NeatDiagramLine = 'solid' | 'dashed' | 'ghost'
 
 ### `NeatDiagramLook`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 How a node is drawn within its role: `default`, `accent`, `dashed`, `ghost` or `muted`.
 
@@ -2736,7 +2744,7 @@ type NeatDiagramLook = 'default' | 'accent' | 'dashed' | 'ghost' | 'muted'
 
 ### `NeatDiagramMarker`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 How an edge ends: plain, with an arrowhead, or with a dot.
 
@@ -2746,7 +2754,7 @@ type NeatDiagramMarker = 'none' | 'arrow' | 'dot'
 
 ### `NeatDiagramTip`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 **Deprecated.** Use [`NeatDiagramMarker`](../components/diagram.md#neatdiagrammarker); this name goes in a later release.
 
@@ -2758,7 +2766,7 @@ type NeatDiagramTip = NeatDiagramMarker
 
 ### `NeatDiagramFitControl`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 When a diagram shows its own Fit button, in its top-right corner.
 
@@ -2772,7 +2780,7 @@ type NeatDiagramFitControl = 'auto' | 'always' | 'none'
 
 ### `NeatDiagramHighlight`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 What dims the rest of a diagram while the pointer or the keyboard is on a part.
 
@@ -2786,7 +2794,7 @@ type NeatDiagramHighlight = 'none' | 'edges' | 'all'
 
 ### `NeatDiagramLabelSide`
 
-Type from `@sima-neat/ui/diagram`.
+Type from `@sima-palette/ui/diagram`.
 
 Where an edge's label sits at its point: on the line, or beside it.
 
@@ -2796,7 +2804,7 @@ type NeatDiagramLabelSide = 'on' | 'above' | 'below' | 'left' | 'right'
 
 ### `NeatDiagramPart`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 A part of a diagram as `hovered` and `activated` name it: a block or an edge, by its id.
 
@@ -2808,7 +2816,7 @@ A part of a diagram as `hovered` and `activated` name it: a block or an edge, by
 
 ### `NeatDiagramPick`
 
-Interface from `@sima-neat/ui/diagram`.
+Interface from `@sima-palette/ui/diagram`.
 
 A click on a part of a diagram: which part, and the click itself, for its modifier keys.
 

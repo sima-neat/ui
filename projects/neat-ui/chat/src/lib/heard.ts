@@ -12,7 +12,7 @@ import {
   NgZone,
   output,
 } from '@angular/core';
-import { ɵFrameLoop, type ɵFrameClock } from '@sima-neat/ui';
+import { ɵFrameLoop, type ɵFrameClock } from '@sima-palette/ui';
 import { CHAT_CLOCK } from './chat-clock';
 
 /** The glyphs a letter still being deciphered shows: the moments mockup's. */

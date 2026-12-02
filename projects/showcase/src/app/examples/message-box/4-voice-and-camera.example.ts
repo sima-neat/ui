@@ -4,8 +4,8 @@ import {
   NeatMessageBox,
   type NeatChatPicture,
   type NeatListeningMotion,
-} from '@sima-neat/ui/chat';
-import { NeatSelect, type NeatSelectOption } from '@sima-neat/ui/select';
+} from '@sima-palette/ui/chat';
+import { NeatSelect, type NeatSelectOption } from '@sima-palette/ui/select';
 
 const NAMES: Record<NeatListeningMotion, string> = {
   radial: 'Radial',

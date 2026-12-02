@@ -22,16 +22,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/field#NeatField",
-      "@sima-neat/ui/input#NeatInput"
+      "@sima-palette/ui/field#NeatField",
+      "@sima-palette/ui/input#NeatInput"
     ],
     "files": [
       {
         "name": "1-hint-and-error.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/field'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/field'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/input'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-hint-and-error'"],["text",",\n  imports: [NeatField, NeatInput],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-hint-and-error.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./hint-and-error.example.css'"],["text",",\n})\n"],
@@ -77,23 +77,23 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/field#NeatField",
-      "@sima-neat/ui/input#NeatInput",
-      "@sima-neat/ui/number-field#NeatNumberField",
-      "@sima-neat/ui/select#NeatSelect",
-      "@sima-neat/ui/select#NeatSelectOption"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/field#NeatField",
+      "@sima-palette/ui/input#NeatInput",
+      "@sima-palette/ui/number-field#NeatNumberField",
+      "@sima-palette/ui/select#NeatSelect",
+      "@sima-palette/ui/select#NeatSelectOption"
     ],
     "files": [
       {
         "name": "2-a-row-of-controls.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/field'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/input'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/number-field'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/select'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/field'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatInput } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/input'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatNumberField } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/number-field'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSelect, "],["keyword","type"],["text"," NeatSelectOption } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select'"],["text",";\n\n"],
           ["keyword","const"],["text"," SIZES = ["],["string","'small'"],["text",", "],["string","'medium'"],["text","] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n\n"],
           ["keyword","const"],["text"," RESOLUTIONS: NeatSelectOption<"],["keyword","string"],["text",">[] = [\n  { value: "],
           ["string","'1080p30'"],["text",", label: "],["string","'1920×1080 at 30 fps'"],["text"," },\n  { value: "],
@@ -146,14 +146,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/field#NeatErrorNote"
+      "@sima-palette/ui/field#NeatErrorNote"
     ],
     "files": [
       {
         "name": "3-error-note.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatErrorNote } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/field'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatErrorNote } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/field'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-error-note'"],["text",",\n  imports: [NeatErrorNote],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-error-note.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," ErrorNote {\n  "],

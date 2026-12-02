@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatButton } from '@sima-neat/ui';
-import { NeatCard } from '@sima-neat/ui/card';
+import { NeatButton } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
 
 /**
  * A card with a title, a subtitle, an action at the header's end and a footer. It is a landmark

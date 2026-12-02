@@ -18,7 +18,7 @@ A small red dot that says something is live or recording.
 </picture>
 
 ```ts
-import { NeatLiveDot } from '@sima-neat/ui';
+import { NeatLiveDot } from '@sima-palette/ui';
 ```
 
 ## Examples
@@ -41,7 +41,7 @@ A still dot, a pulsing one before "Recording 0:34", and one in a live badge ([`N
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatLiveBadge, NeatLiveDot } from '@sima-neat/ui';
+import { NeatLiveBadge, NeatLiveDot } from '@sima-palette/ui';
 
 @Component({
   selector: 'app-badges',
@@ -68,7 +68,7 @@ export class Badges {}
 
 ### `NeatLiveDot`
 
-Component from `@sima-neat/ui`, selector `neat-live-dot`.
+Component from `@sima-palette/ui`, selector `neat-live-dot`.
 
 It is hidden from assistive technology. The text beside it carries the meaning, so give it text.
 

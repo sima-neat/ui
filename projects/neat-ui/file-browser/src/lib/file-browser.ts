@@ -13,9 +13,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatBreadcrumbs, NeatIcon, NeatSearch } from '@sima-neat/ui';
-import { NeatBadge } from '@sima-neat/ui/badge';
-import { NeatColumn, NeatSelectList } from '@sima-neat/ui/select-list';
+import { NeatBreadcrumbs, NeatIcon, NeatSearch } from '@sima-palette/ui';
+import { NeatBadge } from '@sima-palette/ui/badge';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import {
   allFilePaths,
   breadcrumbs,
@@ -167,7 +167,7 @@ const isFile = (row: BrowserRow): boolean => row.node.type === 'file';
  * **Unavailable and tagged nodes.** An `unavailable` node is grayed, and a `tag` shows after the
  * name as a neutral `neat-badge`. Such nodes can still be selected, opened and checked.
  *
- * **Columns.** `neatColumn` templates, from `@sima-neat/ui/select-list`, add columns after the
+ * **Columns.** `neatColumn` templates, from `@sima-palette/ui/select-list`, add columns after the
  * name, filled for files only. The template gets the `NeatFileNode`, and `align` and `hideBelow`
  * work as on the list. Setting any adds a header row, with `labels.name` as the name's heading. It
  * also moves a folder's count from the end of the name cell to just after the name. So the count

@@ -86,11 +86,11 @@ describe('partMarkdown', () => {
   };
 
   it('says its kind, entry and selector, its doc, then its members with type and default', () => {
-    const markdown = partMarkdown(part, '@sima-neat/ui/switch', noLinks);
+    const markdown = partMarkdown(part, '@sima-palette/ui/switch', noLinks);
     assert.match(markdown, /^### `NeatSwitch`$/m);
     assert.match(
       markdown,
-      /^Component from `@sima-neat\/ui\/switch`, selector `button\[neatSwitch\]`\.$/m,
+      /^Component from `@sima-palette\/ui\/switch`, selector `button\[neatSwitch\]`\.$/m,
     );
     assert.match(markdown, /^First\.$/m);
     assert.match(
@@ -104,7 +104,7 @@ describe('partMarkdown', () => {
   });
 
   it('leaves out the first paragraph when the page has already said it', () => {
-    const markdown = partMarkdown(part, '@sima-neat/ui/switch', noLinks, {
+    const markdown = partMarkdown(part, '@sima-palette/ui/switch', noLinks, {
       skip: 1,
     });
     assert.doesNotMatch(markdown, /First\./);
@@ -125,7 +125,7 @@ describe('partMarkdown', () => {
       ],
     };
     assert.match(
-      partMarkdown(service, '@sima-neat/ui/dialog', noLinks),
+      partMarkdown(service, '@sima-palette/ui/dialog', noLinks),
       /\*\*Methods\*\*\n\n- \*\*`open`\*\*\n\n {2}```ts\n {2}open\(a: A\): R\n {2}open\(b: B\): R\n {2}```\n\n {2}Opens it\.$/m,
     );
   });
@@ -138,12 +138,12 @@ describe('partMarkdown', () => {
       doc: [],
     };
     assert.match(
-      partMarkdown(fn, '@sima-neat/ui', noLinks),
+      partMarkdown(fn, '@sima-palette/ui', noLinks),
       /```ts\nneatSecondsAgo\(ms: number\): string\n```/,
     );
     const type = { name: 'NeatTone', kind: 'type', definition: "'neutral' | 'danger'", doc: [] };
     assert.match(
-      partMarkdown(type, '@sima-neat/ui', noLinks),
+      partMarkdown(type, '@sima-palette/ui', noLinks),
       /```ts\ntype NeatTone = 'neutral' \| 'danger'\n```/,
     );
   });
@@ -178,7 +178,7 @@ describe('topicMarkdown', () => {
       category: { id: 'forms', label: 'Forms' },
       examples: [example],
       declared: (name) =>
-        name === 'NeatSwitch' ? { part, entryImport: '@sima-neat/ui/switch' } : {},
+        name === 'NeatSwitch' ? { part, entryImport: '@sima-palette/ui/switch' } : {},
       link: noLinks,
       pictureOf: () => (hasPicture ? { width: 300, animated } : null),
     });
@@ -189,7 +189,7 @@ describe('topicMarkdown', () => {
       markdown,
       /^# Switch\n\n_Components › Forms_ · \[All topics\]\(\.\.\/README\.md\)\n\nAn on\/off switch\.\n\n<picture>/m,
     );
-    assert.match(markdown, /```ts\nimport \{ NeatSwitch \} from '@sima-neat\/ui\/switch';\n```/);
+    assert.match(markdown, /```ts\nimport \{ NeatSwitch \} from '@sima-palette\/ui\/switch';\n```/);
   });
 
   it('imports no deprecated part, which the page names only in its API', () => {
@@ -211,13 +211,13 @@ describe('topicMarkdown', () => {
       examples: [example],
       declared: (name) =>
         ({
-          NeatSwitch: { part, entryImport: '@sima-neat/ui/switch' },
-          NeatToggle: { part: old, entryImport: '@sima-neat/ui/toggle' },
+          NeatSwitch: { part, entryImport: '@sima-palette/ui/switch' },
+          NeatToggle: { part: old, entryImport: '@sima-palette/ui/toggle' },
         })[name] ?? {},
       link: noLinks,
       pictureOf: () => null,
     });
-    assert.match(markdown, /```ts\nimport \{ NeatSwitch \} from '@sima-neat\/ui\/switch';\n```/);
+    assert.match(markdown, /```ts\nimport \{ NeatSwitch \} from '@sima-palette\/ui\/switch';\n```/);
     assert.doesNotMatch(markdown, /import \{[^}]*NeatToggle/);
     assert.match(markdown, /NeatToggle/);
   });
@@ -247,7 +247,7 @@ describe('topicMarkdown', () => {
       category: { id: 'forms', label: 'Forms' },
       examples: [{ ...example, files }],
       declared: (name) =>
-        name === 'NeatSwitch' ? { part, entryImport: '@sima-neat/ui/switch' } : {},
+        name === 'NeatSwitch' ? { part, entryImport: '@sima-palette/ui/switch' } : {},
       link: noLinks,
       pictureOf: () => null,
     });
@@ -268,7 +268,7 @@ describe('topicMarkdown', () => {
       category: { id: 'forms', label: 'Forms' },
       examples: [{ ...example, unpictured: true }],
       declared: (name) =>
-        name === 'NeatSwitch' ? { part, entryImport: '@sima-neat/ui/switch' } : {},
+        name === 'NeatSwitch' ? { part, entryImport: '@sima-palette/ui/switch' } : {},
       link: noLinks,
       pictureOf: () => ({ width: 300, animated: false }),
     });

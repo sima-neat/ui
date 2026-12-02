@@ -20,16 +20,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/progress#NeatProgress",
-      "@sima-neat/ui/slider#NeatSlider"
+      "@sima-palette/ui/progress#NeatProgress",
+      "@sima-palette/ui/slider#NeatSlider"
     ],
     "files": [
       {
         "name": "1-known-and-unknown.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/progress'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/progress'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-known-and-unknown'"],["text",",\n  imports: [NeatProgress, NeatSlider],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-known-and-unknown.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./stack.css'"],["text",",\n})\n"],
@@ -71,16 +71,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui/progress#NeatProgress",
-      "@sima-neat/ui/slider#NeatSlider"
+      "@sima-palette/ui/progress#NeatProgress",
+      "@sima-palette/ui/slider#NeatSlider"
     ],
     "files": [
       {
         "name": "2-titled-readout.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/progress'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatProgress } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/progress'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/slider'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-titled-readout'"],["text",",\n  imports: [NeatProgress, NeatSlider],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-titled-readout.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./stack.css'"],["text",",\n})\n"],

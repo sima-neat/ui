@@ -22,16 +22,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/toast#NeatToasts"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/toast#NeatToasts"
     ],
     "files": [
       {
         "name": "1-kinds.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, inject } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatToasts } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/toast'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatToasts } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/toast'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-kinds'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-kinds.example.html'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Kinds {\n  "],
@@ -80,16 +80,16 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
-      "@sima-neat/ui#NeatButton",
-      "@sima-neat/ui/toast#NeatToasts"
+      "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui/toast#NeatToasts"
     ],
     "files": [
       {
         "name": "2-progress.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, inject } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatToasts } "],["keyword","from"],["text"," "],["string","'@sima-neat/ui/toast'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatToasts } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/toast'"],["text",";\n\n"],
           ["comment","/** How a progress toast ends, as the outcome the button names. */"],["text","\n"],
           ["keyword","type"],["text"," Outcome = "],["string","'done'"],["text"," | "],["string","'fail'"],["text"," | "],["string","'unknown'"],["text"," | "],["string","'dismiss'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-progress'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],

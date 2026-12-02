@@ -540,7 +540,7 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatIconGlyph",
     "partKind": "type",
-    "text": "A Lucide drawing (what @sima-neat/ui/lucide exports for each glyph), what neat-icon's name takes where no name of the kit's set fits."
+    "text": "A Lucide drawing (what @sima-palette/ui/lucide exports for each glyph), what neat-icon's name takes where no name of the kit's set fits."
   },
   {
     "kind": "part",
@@ -642,7 +642,7 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "icon",
     "part": "NeatNavItem",
-    "text": "The page's icon, as neat-icon's name takes it: a name of the kit's set ('home') first, and a glyph from @sima-neat/ui/lucide only where no…"
+    "text": "The page's icon, as neat-icon's name takes it: a name of the kit's set ('home') first, and a glyph from @sima-palette/ui/lucide only where…"
   },
   {
     "kind": "member",
@@ -4683,7 +4683,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "lucide",
     "partKind": "reexport",
-    "text": "Every glyph of Lucide, for neat-icon to draw: <neat-icon [name]=\"Rocket\" /> with import { Rocket } from '@sima-neat/ui/lucide'."
+    "text": "Every glyph of Lucide, for neat-icon to draw: <neat-icon [name]=\"Rocket\" /> with import { Rocket } from '@sima-palette/ui/lucide'."
   },
   {
     "kind": "part",
@@ -7373,7 +7373,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Any lucide glyph",
     "topic": "icons",
     "id": "any-lucide-glyph",
-    "text": "A glyph the kit's set has no name for, imported from @sima-neat/ui/lucide and given to the icon as its name, at the kit's sizes."
+    "text": "A glyph the kit's set has no name for, imported from @sima-palette/ui/lucide and given to the icon as its name, at the kit's sizes."
   },
   {
     "kind": "example",

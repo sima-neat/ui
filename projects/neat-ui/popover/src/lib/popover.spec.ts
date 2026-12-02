@@ -14,8 +14,8 @@ import {
   NeatShell,
   contrastRatio,
   type NeatColorScheme,
-} from '@sima-neat/ui';
-import { NeatConfirm } from '@sima-neat/ui/confirm';
+} from '@sima-palette/ui';
+import { NeatConfirm } from '@sima-palette/ui/confirm';
 import { MIN_FILL_CONTRAST, MIN_NON_TEXT_CONTRAST } from '../../../src/lib/theme/contrast-rules';
 import { spartanThemeTokens } from '../../../src/lib/theme/spartan-theme';
 import { stateColor, stateValue } from '../../../src/lib/theme/state-colors';

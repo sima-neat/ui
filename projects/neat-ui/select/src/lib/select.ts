@@ -26,7 +26,7 @@ import {
   ɵFIELD_LABEL_CLASSES as FIELD_LABEL_CLASSES,
   ɵFIELD_WIDTH_CLASSES as FIELD_WIDTH_CLASSES,
   ɵhlm as hlm,
-} from '@sima-neat/ui';
+} from '@sima-palette/ui';
 
 /** `medium` matches the kit's medium input and button (2.25rem), `small` the small ones (2rem). */
 export type NeatSelectSize = 'small' | 'medium';

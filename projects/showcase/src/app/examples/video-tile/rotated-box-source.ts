@@ -1,4 +1,4 @@
-import { SIMA_PALETTE } from '@sima-neat/ui';
+import { SIMA_PALETTE } from '@sima-palette/ui';
 import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 /** The turning box: its center, its size and how far it turns each frame, in radians. */
