@@ -235,6 +235,31 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "A grid inside another grid's cell follows its own width. Give the track it sits in a share or a length, not "
+            },
+            {
+              "kind": "code",
+              "text": "'auto'"
+            },
+            {
+              "kind": "text",
+              "text": ": the inner grid takes no width from its content (it is a container), so beside shares an "
+            },
+            {
+              "kind": "code",
+              "text": "'auto'"
+            },
+            {
+              "kind": "text",
+              "text": " track holding it comes to nothing."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "Its cells must be its own children ("
             },
             {
@@ -363,11 +388,27 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "['chart chart side', 'a b side']"
+                  "text": "['chart chart side', 'power temperature side']"
                 },
                 {
                   "kind": "text",
-                  "text": "). A name written in neighboring places spans them, and must form a rectangle; every row has the same number of places."
+                  "text": "). A name written in neighboring places spans them, and must form a rectangle; every row has the same number of places. A name is letters, digits, "
+                },
+                {
+                  "kind": "code",
+                  "text": "_"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "-"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and no word CSS reserves there, such as auto or span."
                 }
               ]
             }
@@ -673,7 +714,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A cell must be the grid's own child, written in the grid's element (inside an "
+              "text": "A cell must be the grid's own child on the page: written in the grid's element (inside an "
             },
             {
               "kind": "code",
@@ -681,7 +722,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " or a "
+              "text": ", a "
             },
             {
               "kind": "code",
@@ -689,7 +730,31 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " there too): the grid places only those, and an element deeper inside one of its children is that child's content. A child needs no "
+              "text": " or an "
+            },
+            {
+              "kind": "code",
+              "text": "ng-container"
+            },
+            {
+              "kind": "text",
+              "text": " there too), or projected into it through a part of the app's own whose template puts its "
+            },
+            {
+              "kind": "code",
+              "text": "ng-content"
+            },
+            {
+              "kind": "text",
+              "text": " in a "
+            },
+            {
+              "kind": "code",
+              "text": "neat-grid"
+            },
+            {
+              "kind": "text",
+              "text": ". An element deeper inside one of the grid's children is that child's content. A child needs no "
             },
             {
               "kind": "code",
@@ -706,7 +771,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "In an arrangement with areas, a named cell those areas do not use is not shown, so a narrow arrangement can leave out a part (a legend). An arrangement without areas shows every child."
+              "text": "In an arrangement with areas, a named cell those areas do not use is not shown, so a narrow arrangement can leave out a part (a legend). An arrangement without areas shows every child. Two cells of one name both take its area, one over the other, so give each cell a name of its own."
             }
           ]
         }

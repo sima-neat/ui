@@ -7335,6 +7335,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Areas by width",
+    "topic": "grid",
+    "id": "areas-by-width",
+    "text": "Areas that change with the grid's width, and a cell a narrow arrangement leaves out."
+  },
+  {
+    "kind": "example",
     "name": "Core load",
     "topic": "heatmap",
     "id": "core-load",

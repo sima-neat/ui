@@ -745,7 +745,10 @@ gauges in a side panel), and arranges them anew from widths of the grid itself, 
   another would not fit); a gap it leaves out is the grid's own.
 - **Cells a layout leaves out.** In an arrangement with areas, a named cell (`neatGridCell`) whose
   name its areas do not use is `display: none`, so a narrow arrangement can drop a part. An
-  arrangement without areas hides nothing. A name no arrangement uses is said once in dev mode.
+  arrangement without areas hides nothing. A name no arrangement uses is said once in dev mode,
+  read from the grid's children on the page after a render (dev mode only), not from a content
+  query, which misses a cell an app's own part re-projects into the grid or one in an
+  `ng-container`. Two cells of one name both take its area.
 - **It is CSS, not measuring** (`grid-styles.ts`, pure; `adopted-sheet.ts`, the browser part). The
   arrangements become one stylesheet per grid, each arrangement in a width range of its own (the
   grid's below the smallest `minWidth`, each layout up to the next one's), so no rule undoes
@@ -759,16 +762,22 @@ gauges in a side panel), and arranges them anew from widths of the grid itself, 
   only when its text changes and removed when the grid goes. Why container queries: they follow
   the grid's own room (a side panel, a card, another grid's cell) with no first frame drawn at the
   wrong width, no `ResizeObserver` and no change detection; a media query reads the window, which
-  says nothing about the room a panel gives. The cost: an `inline-size` container takes no width
-  from its content, so the host fills its container's width as a block does (`width: 100%`,
-  `min-width: 0`), also as a flex item, where it would otherwise be 0 wide; an app that wants it
-  narrower gives it a width.
+  says nothing about the room a panel gives. The rules name the areas, never the cells (a cell
+  takes the area of its name; with areas, a named cell of any other name is hidden), so they hold
+  for every cell on the page and the sheet does not change as cells come and go. The cost: an
+  `inline-size` container takes no width from its content, so the host fills its container's
+  width as a block does (`width: 100%`, `min-width: 0`), also as a flex item, where it would
+  otherwise be 0 wide; an app that wants it narrower gives it a width. For the same reason a grid
+  inside another grid's cell needs a track with a share or a length: in an `'auto'` track beside
+  shares it comes to nothing.
 - **Values are refused, not escaped.** A track, a gap, a `minWidth` or an area name outside the
-  rules above, rows of areas of different lengths, an area that is no rectangle, `columns` that do
-  not match the areas, two layouts at one `minWidth`: each is said once in dev mode, and in
-  production too the grid shows its children in one column, in order, rather than a broken
-  arrangement. Nothing but numbers, `rem`, `px`, `auto` and identifiers reaches the stylesheet, so
-  an app's value cannot inject a rule.
+  rules above (an area name is an identifier and no word CSS reserves there: `auto`, `span`,
+  `default` and the CSS-wide keywords, in any case; each problem names its arrangement, `grid` or
+  `layout <minWidth>`), rows of areas of different lengths, an area that is no rectangle,
+  `columns` that do not match the areas, two layouts at one `minWidth`: each is said once in dev
+  mode, and in production too the grid shows its children in one column, in order, rather than a
+  broken arrangement. Nothing but numbers, `rem`, `px`, `auto` and identifiers reaches the
+  stylesheet, so an app's value cannot inject a rule.
 
 **How the charts are drawn.** Every chart in `charts` but the heatmap is an SVG with
 `viewBox="0 0 600 100"`, `preserveAspectRatio="none"` and `overflow: visible`, so it fills

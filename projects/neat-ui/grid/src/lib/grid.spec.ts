@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import type { AdoptedSheet } from './adopted-sheet';
 import { ADOPT_SHEET, NeatGrid, NeatGridCell } from './grid';
@@ -98,14 +99,10 @@ describe('NeatGrid', () => {
     const [first, second] = grids().map((grid) => grid.getAttribute('data-neat-grid')!);
     expect(sheets.made).toHaveLength(2);
     expect(sheets.of(grids()[0]).texts.at(-1)).toBe(
-      gridStyles(first, { gap: 4, columnGap: 2, areas: ['speed voice', 'ttft ttft'] }, WIDE, [
-        'speed',
-        'voice',
-        'ttft',
-      ]).css,
+      gridStyles(first, { gap: 4, columnGap: 2, areas: ['speed voice', 'ttft ttft'] }, WIDE).css,
     );
     expect(sheets.of(grids()[1]).texts.at(-1)).toBe(
-      gridStyles(second, { columns: 2, rows: [1, '12rem'] }, [], []).css,
+      gridStyles(second, { columns: 2, rows: [1, '12rem'] }, []).css,
     );
   });
 
@@ -123,17 +120,15 @@ describe('NeatGrid', () => {
     expect(sheet.texts.at(-1)).not.toContain('@container');
   });
 
-  it('follows its cells as they come and go', async () => {
+  it('keeps its sheet as cells come and go', async () => {
     const { fixture, host, grids, sheets } = await render();
-    const id = grids()[0].getAttribute('data-neat-grid')!;
+    const sheet = sheets.of(grids()[0]);
+    const writes = sheet.texts.length;
     host.withTtft.set(false);
     await fixture.whenStable();
-    expect(sheets.of(grids()[0]).texts.at(-1)).toBe(
-      gridStyles(id, { gap: 4, columnGap: 2, areas: ['speed voice', 'ttft ttft'] }, WIDE, [
-        'speed',
-        'voice',
-      ]).css,
-    );
+    host.withTtft.set(true);
+    await fixture.whenStable();
+    expect(sheet.texts).toHaveLength(writes);
   });
 
   it('says each problem once in dev mode', async () => {
@@ -144,7 +139,7 @@ describe('NeatGrid', () => {
     host.withTtft.set(false);
     await fixture.whenStable();
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toBe('neat-grid: areas: the rows differ in length');
+    expect(warn.mock.calls[0][0]).toBe('neat-grid: grid areas: the rows differ in length');
     host.layouts.set([{ minWidth: 'wide', columns: 1 }]);
     await fixture.whenStable();
     expect(warn).toHaveBeenCalledTimes(2);
@@ -153,10 +148,14 @@ describe('NeatGrid', () => {
 
   it('says a cell no arrangement shows once in dev mode', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await render((h) => {
+    const { fixture, host } = await render((h) => {
       h.areas.set(['speed voice']);
       h.layouts.set([]);
     });
+    host.withTtft.set(false);
+    await fixture.whenStable();
+    host.withTtft.set(true);
+    await fixture.whenStable();
     expect(warn.mock.calls.map(([message]) => message)).toEqual([
       'neat-grid: cell "ttft" is in no arrangement\'s areas, so it never shows',
     ]);
@@ -171,5 +170,84 @@ describe('NeatGrid', () => {
     expect([first.removed, second.removed]).toEqual([false, true]);
     fixture.destroy();
     expect(first.removed).toBe(true);
+  });
+});
+
+/** The rules of a grid's sheet that reach `element`, outside the width ranges they sit in. */
+function bodiesFor(text: string, element: Element): string[] {
+  return text
+    .replace(/@container[^{]*\{/g, '')
+    .split('}')
+    .map((chunk) => chunk.split('{'))
+    .filter((parts) => parts.length === 2 && parts[0].trim() !== '')
+    .filter(([selector]) => element.matches(selector.trim()))
+    .map(([, body]) => body.trim());
+}
+
+/** An app's own part with a grid inside, which its cells reach through its `ng-content`. */
+@Component({
+  selector: 'neat-test-panel',
+  imports: [NeatGrid],
+  template: '<neat-grid [areas]="areas()"><ng-content /></neat-grid>',
+})
+class Panel {
+  readonly areas = input.required<readonly string[]>();
+}
+
+@Component({
+  imports: [Panel, NeatGridCell, NgTemplateOutlet],
+  template: `
+    <neat-test-panel [areas]="['a b', 'a c']">
+      <div neatGridCell="a">Through the panel</div>
+      <ng-container>
+        <div neatGridCell="b">In a container</div>
+      </ng-container>
+      <ng-container *ngTemplateOutlet="cell" />
+      <div neatGridCell="b">The same name again</div>
+      <div neatGridCell="legend">Left out</div>
+    </neat-test-panel>
+    <ng-template #cell><div neatGridCell="c">From a template</div></ng-template>
+  `,
+})
+class WrappedHost {}
+
+describe('NeatGrid with cells it cannot see in its template', () => {
+  async function renderWrapped() {
+    const sheets = new Sheets();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ADOPT_SHEET, useValue: sheets.adopt }],
+    });
+    const fixture = TestBed.createComponent(WrappedHost);
+    await fixture.whenStable();
+    const grid: HTMLElement = fixture.nativeElement.querySelector('neat-grid');
+    const cells = Array.from(grid.querySelectorAll(':scope > .cells > [data-neat-grid-cell]'));
+    return { sheet: sheets.of(grid).texts.at(-1)!, cells };
+  }
+
+  it("places a cell re-projected by an app's part, or in a container, in its area", async () => {
+    const { sheet, cells } = await renderWrapped();
+    expect(cells.map((cell) => cell.getAttribute('data-neat-grid-cell'))).toEqual([
+      'a',
+      'b',
+      'c',
+      'b',
+      'legend',
+    ]);
+    expect(cells.map((cell) => bodiesFor(sheet, cell))).toEqual([
+      ['grid-area: a;'],
+      ['grid-area: b;'],
+      ['grid-area: c;'],
+      ['grid-area: b;'],
+      ['display: none;'],
+    ]);
+  });
+
+  it('says a cell no arrangement shows, read from the page', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderWrapped();
+    expect(warn.mock.calls.map(([message]) => message)).toEqual([
+      'neat-grid: cell "legend" is in no arrangement\'s areas, so it never shows',
+    ]);
+    warn.mockRestore();
   });
 });

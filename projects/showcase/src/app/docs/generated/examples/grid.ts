@@ -6,6 +6,7 @@ import { Shares } from '../../../examples/grid/3-shares.example';
 import { ByWidth } from '../../../examples/grid/4-by-width.example';
 import { Nested } from '../../../examples/grid/5-nested.example';
 import { RowsShareAHeight } from '../../../examples/grid/6-rows-share-a-height.example';
+import { AreasByWidth } from '../../../examples/grid/7-areas-by-width.example';
 
 export const EXAMPLES: readonly DocsExample[] = [
   {
@@ -116,7 +117,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "data.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
-          ["comment","/** Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still. */"],["text","\n"],
+          ["comment","/**\n * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.\n */"],
+          ["text","\n"],
           ["keyword","const"],["text"," SAMPLES = 120;\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," TIMES: "],["keyword","readonly"],["text"," "],["keyword","number"],["text","[] = Array.from(\n  { length: SAMPLES },\n  (_, index) => Date.UTC(2026, 9, 24, 12, 0, 0) + index * 4000,\n);\n\n"],
           ["comment","/** A smooth CPU load between 20 and 62 %. */"],["text","\n"],
@@ -349,6 +351,91 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "rows-share-a-height.example.css",
         "code": [
           ["text","neat-grid {\n  height: 18rem;\n}\n\np {\n  margin: 0;\n}\n"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "areas-by-width",
+    "title": "Areas by width",
+    "component": AreasByWidth,
+    "caption": [
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Areas that change with the grid's width, and a cell a narrow arrangement leaves out. Below 32rem the areas name the chart and the power card only, so the board's card is not shown; from 32rem a layout's areas put it beside them, two rows high."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Drag the box's corner to make it narrower or wider."
+          }
+        ]
+      }
+    ],
+    "shows": [
+      "@sima/neat-ui/card#NeatCard",
+      "@sima/neat-ui/charts#NeatChartCard",
+      "@sima/neat-ui/charts#NeatTimeChart",
+      "@sima/neat-ui/details#NeatDetails",
+      "@sima/neat-ui/grid#NeatGrid",
+      "@sima/neat-ui/grid#NeatGridCell",
+      "@sima/neat-ui/grid#NeatGridLayout"
+    ],
+    "files": [
+      {
+        "name": "7-areas-by-width.example.ts",
+        "code": [
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatChartCard, NeatTimeChart } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/details'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatGrid, NeatGridCell, "],["keyword","type"],["text"," NeatGridLayout } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/grid'"],["text",";\n"],
+          ["keyword","import"],["text"," { CPU, percent, TIMES } "],["keyword","from"],["text"," "],["string","'./data'"],["text",";\n\n@Component({\n  selector: "],
+          ["string","'app-areas-by-width'"],["text",",\n  imports: [NeatCard, NeatChartCard, NeatDetails, NeatGrid, NeatGridCell, NeatTimeChart],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./7-areas-by-width.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./resizable.example.css'"],["text",",\n})\n"],
+          ["keyword","export"],["text"," "],["keyword","class"],["text"," AreasByWidth {\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," layouts: NeatGridLayout[] = [\n    { minWidth: "],
+          ["string","'32rem'"],["text",", areas: ["],["string","'chart board'"],["text",", "],["string","'power board'"],["text","], columns: [2, 1] },\n  ];\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," cpu = CPU;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," times = TIMES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," percent = percent;\n}\n"]
+        ]
+      },
+      {
+        "name": "7-areas-by-width.example.html",
+        "code": [
+          ["text","<div class=\"box\">\n  <neat-grid [areas]=\"['chart', 'power']\" [layouts]=\"layouts\">\n    <neat-chart-card\n      neatGridCell=\"chart\"\n      heading=\"CPU usage\"\n      value=\"34\"\n      unit=\"%\"\n      caption=\"All cores\"\n    >\n      <neat-time-chart\n        label=\"CPU usage\"\n        headless\n        [valueLabels]=\"false\"\n        [series]=\"cpu\"\n        [times]=\"times\"\n        [domain]=\"[0, 100]\"\n        [format]=\"percent\"\n      />\n    </neat-chart-card>\n    <neat-chart-card\n      neatGridCell=\"power\"\n      heading=\"Board power\"\n      value=\"11.4\"\n      unit=\"W\"\n      caption=\"Now\"\n    />\n    <neat-card neatGridCell=\"board\" title=\"Board\">\n      <dl neatDetails>\n        <dt>Model</dt>\n        <dd>Modalix DevKit</dd>\n        <dt>Address</dt>\n        <dd>192.168.1.20</dd>\n        <dt>Up for</dt>\n        <dd>3 d 04 h</dd>\n      </dl>\n    </neat-card>\n  </neat-grid>\n</div>\n"]
+        ]
+      },
+      {
+        "name": "data.ts",
+        "code": [
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatChartFormat, NeatSeries } "],["keyword","from"],["text"," "],["string","'@sima/neat-ui/charts'"],["text",";\n\n"],
+          ["comment","/**\n * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.\n */"],
+          ["text","\n"],
+          ["keyword","const"],["text"," SAMPLES = 120;\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," TIMES: "],["keyword","readonly"],["text"," "],["keyword","number"],["text","[] = Array.from(\n  { length: SAMPLES },\n  (_, index) => Date.UTC(2026, 9, 24, 12, 0, 0) + index * 4000,\n);\n\n"],
+          ["comment","/** A smooth CPU load between 20 and 62 %. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," CPU: "],["keyword","readonly"],["text"," NeatSeries[] = [\n  {\n    key: "],
+          ["string","'cpu'"],["text",",\n    label: "],
+          ["string","'CPU'"],["text",",\n    values: TIMES.map((_, index) => {\n      "],
+          ["keyword","const"],["text"," wave = (Math.sin((index / SAMPLES) * 3 * 2 * Math.PI) + 1) / 2;\n      "],
+          ["keyword","return"],["text"," Number((20 + wave * 42).toFixed(2));\n    }),\n  },\n];\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," percent: NeatChartFormat = (value) => "],["string","`${value.toFixed(0)}%`"],["text",";\n"]
+        ]
+      },
+      {
+        "name": "resizable.example.css",
+        "code": [
+          ["comment","/* A box the reader resizes by its corner, standing in for the room a grid is given. */"],["text","\n.box {\n  overflow: auto;\n  resize: horizontal;\n  max-width: 100%;\n  min-width: 12rem;\n  padding: var(--neat-space-3);\n  border: 1px dashed var(--border);\n  border-radius: var(--radius);\n}\n\n.width {\n  margin: var(--neat-space-2) 0 0;\n  color: var(--muted-foreground);\n  font-size: var(--neat-text-sm);\n}\n"]
         ]
       }
     ]

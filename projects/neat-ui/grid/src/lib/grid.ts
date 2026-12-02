@@ -1,13 +1,14 @@
 import {
+  afterEveryRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
-  contentChildren,
   DestroyRef,
   Directive,
   DOCUMENT,
   effect,
+  ElementRef,
   inject,
   InjectionToken,
   input,
@@ -50,13 +51,16 @@ function gapAttribute(value: NeatGridGap | `${NeatGridGap}` | undefined): NeatGr
  * </neat-grid>
  * ```
  *
- * A cell must be the grid's own child, written in the grid's element (inside an `@if` or a `@for`
- * there too): the grid places only those, and an element deeper inside one of its children is
- * that child's content. A child needs no `neatGridCell` to be placed: without a name, or in a grid
- * without areas, it takes the next free place, one track wide.
+ * A cell must be the grid's own child on the page: written in the grid's element (inside an
+ * `@if`, a `@for` or an `ng-container` there too), or projected into it through a part of the
+ * app's own whose template puts its `ng-content` in a `neat-grid`. An element deeper inside one of
+ * the grid's children is that child's content. A child needs no `neatGridCell` to be placed:
+ * without a name, or in a grid without areas, it takes the next free place, one track wide.
  *
  * In an arrangement with areas, a named cell those areas do not use is not shown, so a narrow
  * arrangement can leave out a part (a legend). An arrangement without areas shows every child.
+ * Two cells of one name both take its area, one over the other, so give each cell a name of its
+ * own.
  */
 @Directive({
   selector: '[neatGridCell]',
@@ -118,6 +122,10 @@ export class NeatGridCell {
  * follows the room it has. It fills its container's width as a block does, also in a flex row or
  * column, and shrinks beside its siblings there; give it a width to make it narrower.
  *
+ * A grid inside another grid's cell follows its own width. Give the track it sits in a share or a
+ * length, not `'auto'`: the inner grid takes no width from its content (it is a container), so
+ * beside shares an `'auto'` track holding it comes to nothing.
+ *
  * Its cells must be its own children (`NeatGridCell`). What is wrong in an arrangement (areas rows
  * of different lengths, an area that is not a rectangle, a track that is no share, length or
  * `'auto'`) is said once in dev mode, and the grid shows its children in one column instead.
@@ -135,8 +143,8 @@ export class NeatGridCell {
 export class NeatGrid {
   /**
    * The columns: a number for that many equal columns (`columns="2"`), or a list of tracks, each a
-   * share, a length in `rem` or `px` or `'auto'` (`[columns]="[2, 1, '12rem']"`). By default as many
-   * equal columns as the areas are wide, or one.
+   * share, a length in `rem` or `px` or `'auto'` (`[columns]="[2, 1, '12rem']"`). By default as
+   * many equal columns as the areas are wide, or one.
    */
   readonly columns = input<NeatGridTracks | undefined, NeatGridTracks | `${number}` | undefined>(
     undefined,
@@ -152,8 +160,10 @@ export class NeatGrid {
   );
   /**
    * Where the named cells go: a list of rows, each the names of its cells separated by spaces, `.`
-   * for an empty place (`['chart chart side', 'a b side']`). A name written in neighboring places
-   * spans them, and must form a rectangle; every row has the same number of places.
+   * for an empty place (`['chart chart side', 'power temperature side']`). A name written in
+   * neighboring places spans them, and must form a rectangle; every row has the same number of
+   * places. A name is letters, digits, `_` and `-`, and no word CSS reserves there, such as auto or
+   * span.
    */
   readonly areas = input<readonly string[]>();
   /** The space between rows and between columns: a step of the spacing scale, 3 by default. */
@@ -182,12 +192,6 @@ export class NeatGrid {
   /** Scopes the grid's rules and names its container; never an app's text. */
   protected readonly id = String(++count);
 
-  private readonly cells = contentChildren(NeatGridCell, { descendants: false });
-  private readonly names = computed(
-    () =>
-      [...new Set(this.cells().map((cell) => cell.neatGridCell()))].filter((name) => name !== ''),
-    { equal: (a, b) => a.length === b.length && a.every((name, i) => name === b[i]) },
-  );
   private readonly styles = computed(() =>
     gridStyles(
       this.id,
@@ -200,7 +204,6 @@ export class NeatGrid {
         columnGap: this.columnGap(),
       },
       this.layouts(),
-      this.names(),
     ),
   );
   private readonly css = computed(() => this.styles().css);
@@ -220,18 +223,26 @@ export class NeatGrid {
 
     if (isDevMode()) {
       const said = new Set<string>();
-      effect(() => {
-        const { problems, unshown } = this.styles();
-        const messages = [
-          ...problems,
-          ...unshown.map(
-            (name) => `cell "${name}" is in no arrangement's areas, so it never shows`,
-          ),
-        ];
-        for (const message of messages.filter((m) => !said.has(m))) {
-          said.add(message);
-          console.warn(`neat-grid: ${message}`);
-        }
+      const say = (message: string) => {
+        if (said.has(message)) return;
+        said.add(message);
+        console.warn(`neat-grid: ${message}`);
+      };
+      effect(() => this.styles().problems.forEach(say));
+      // The cells are read from the page, not from a content query, which misses a cell that an
+      // app's own part re-projects or that sits in an `ng-container`; dev mode only, after every
+      // render, since a cell may come with any part's render.
+      const host: HTMLElement = inject(ElementRef).nativeElement;
+      afterEveryRender({
+        read: () => {
+          const { shown } = this.styles();
+          if (shown === null) return;
+          for (const cell of host.querySelectorAll(':scope > .cells > [data-neat-grid-cell]')) {
+            const name = cell.getAttribute('data-neat-grid-cell')!;
+            if (!shown.includes(name))
+              say(`cell "${name}" is in no arrangement's areas, so it never shows`);
+          }
+        },
       });
     }
   }

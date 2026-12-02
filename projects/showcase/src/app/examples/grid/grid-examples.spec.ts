@@ -6,6 +6,7 @@ import { Shares } from './3-shares.example';
 import { ByWidth } from './4-by-width.example';
 import { Nested } from './5-nested.example';
 import { RowsShareAHeight } from './6-rows-share-a-height.example';
+import { AreasByWidth } from './7-areas-by-width.example';
 
 /** jsdom has no ResizeObserver; these specs check what the examples declare, not sizes. */
 class NoopResizeObserver {
@@ -97,5 +98,25 @@ describe('the grid examples', () => {
   it('rows share a height: one share and two shares', async () => {
     const { grids, rulesOf } = await render(RowsShareAHeight);
     expect(rulesOf(grids[0])).toContain('grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);');
+  });
+
+  it('areas by width: the board is left out below 32rem, beside the others from it', async () => {
+    const { grids, rulesOf, cells } = await render(AreasByWidth);
+    expect(cells(grids[0])).toEqual(['chart', 'power', 'board']);
+    const rules = rulesOf(grids[0]);
+    const split = rules.lastIndexOf('@container');
+    const narrow = rules.slice(0, split);
+    const wide = rules.slice(split);
+    expect(narrow).toContain('grid-template-areas: "chart" "power";');
+    expect(narrow).toContain(
+      '> [data-neat-grid-cell]:not([data-neat-grid-cell="chart"], ' +
+        '[data-neat-grid-cell="power"]) { display: none; }',
+    );
+    expect(wide).toContain('grid-template-areas: "chart board" "power board";');
+    expect(wide).toContain('[data-neat-grid-cell="board"] { grid-area: board; }');
+    expect(wide).toContain(
+      ':not([data-neat-grid-cell="chart"], [data-neat-grid-cell="board"], ' +
+        '[data-neat-grid-cell="power"]) { display: none; }',
+    );
   });
 });

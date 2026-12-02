@@ -1,6 +1,8 @@
 import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
 
-/** Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still. */
+/**
+ * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.
+ */
 const SAMPLES = 120;
 export const TIMES: readonly number[] = Array.from(
   { length: SAMPLES },

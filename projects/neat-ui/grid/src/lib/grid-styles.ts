@@ -13,14 +13,26 @@ export interface GridStyles {
   /** One message for each thing wrong, for the grid to say once in dev mode. */
   readonly problems: string[];
   /**
-   * The cells that no arrangement shows: every arrangement has areas and none uses their name.
-   * Empty while there are `problems`, since the fallback shows every cell.
+   * The area names some arrangement uses, when every arrangement has areas: a cell by any other
+   * name never shows. Null when some arrangement shows every cell (one without areas, or the
+   * fallback while there are `problems`).
    */
-  readonly unshown: string[];
+  readonly shown: readonly string[] | null;
 }
 
 const LENGTH = /^\d+(\.\d+)?(rem|px)$/;
 const NAME = /^[A-Za-z_][\w-]*$/;
+/** Words CSS reads as keywords where an area's name goes (`grid-area`), whatever their case. */
+const KEYWORDS = new Set([
+  'auto',
+  'span',
+  'inherit',
+  'initial',
+  'unset',
+  'revert',
+  'revert-layer',
+  'default',
+]);
 const GAPS: readonly unknown[] = [0, 2, 3, 4, 6];
 const DEFAULT_GAP: NeatGridGap = 3;
 const PX_PER_REM = 16;
@@ -71,22 +83,32 @@ function tracksValue(
 }
 
 /** The areas as rows of names, or null with a problem said. */
-function parseAreas(areas: readonly string[], problems: string[]): string[][] | null {
+function parseAreas(
+  areas: readonly string[],
+  problems: string[],
+  where: string,
+): string[][] | null {
   if (areas.length === 0) {
-    problems.push('areas: the list is empty');
+    problems.push(`${where}: the list is empty`);
     return null;
   }
   const rows = areas.map((row) => (typeof row === 'string' ? row.trim().split(/\s+/) : ['']));
   let ok = true;
-  const bad = rows.flat().find((name) => name !== '.' && !NAME.test(name));
+  const names = rows.flat().filter((name) => name !== '.');
+  const bad = names.find((name) => !NAME.test(name));
   if (bad !== undefined) {
     problems.push(
-      `areas: "${bad}" is no area name; use letters, digits, "_" and "-", or "." for none`,
+      `${where}: "${bad}" is no area name; use letters, digits, "_" and "-", or "." for none`,
     );
     ok = false;
   }
+  const keyword = names.find((name) => KEYWORDS.has(name.toLowerCase()));
+  if (keyword !== undefined) {
+    problems.push(`${where}: "${keyword}" is a CSS keyword, no area name`);
+    ok = false;
+  }
   if (rows.some((row) => row.length !== rows[0].length)) {
-    problems.push('areas: the rows differ in length');
+    problems.push(`${where}: the rows differ in length`);
     ok = false;
   }
   if (!ok) return null;
@@ -98,7 +120,7 @@ function parseAreas(areas: readonly string[], problems: string[]): string[][] | 
     const height = Math.max(...rs) - Math.min(...rs) + 1;
     const width = Math.max(...cs) - Math.min(...cs) + 1;
     if (height * width !== places.length) {
-      problems.push(`areas: "${name}" is not one rectangle`);
+      problems.push(`${where}: "${name}" is not one rectangle`);
       ok = false;
     }
   }
@@ -125,7 +147,7 @@ function resolve(
   const sets = (key: 'columns' | 'rows' | 'areas') => arrangement[key] !== undefined;
   const shapeOwn = inherited === null || sets('columns') || sets('rows') || sets('areas');
   const source = shapeOwn ? arrangement : null;
-  const areas = source?.areas ? parseAreas(source.areas, problems) : null;
+  const areas = source?.areas ? parseAreas(source.areas, problems, `${where} areas`) : null;
   const width = areas?.[0].length ?? 1;
   const columns = tracksValue(source?.columns, problems, `${where} columns`);
   if (areas && columns && columns.length !== width)
@@ -143,8 +165,19 @@ function resolve(
   };
 }
 
-/** The rules of one arrangement, each selector scoped to the grid's own cells. */
-function rules(scope: string, arrangement: Resolved, cells: readonly string[]): string[] {
+/** The area names an arrangement uses, each once, in the order they are first written. */
+function areaNames(arrangement: Resolved): string[] {
+  return [...new Set(arrangement.areas?.flat())].filter((name) => name !== '.');
+}
+
+/**
+ * The rules of one arrangement, each selector scoped to the grid's own cells. They name the areas,
+ * never the cells: a cell takes the area of its name, and with areas, a named cell of any other
+ * name is hidden. So the rules hold for every cell in the page, also one the grid's template does
+ * not see (re-projected through an app's part, or inside an `ng-container`), and do not change as
+ * cells come and go.
+ */
+function rules(scope: string, arrangement: Resolved): string[] {
   const grid = [
     `grid-template-columns: ${arrangement.columns.join(' ')};`,
     arrangement.rows.length ? `grid-template-rows: ${arrangement.rows.join(' ')};` : '',
@@ -154,17 +187,14 @@ function rules(scope: string, arrangement: Resolved, cells: readonly string[]): 
     `row-gap: ${gapValue(arrangement.rowGap)};`,
     `column-gap: ${gapValue(arrangement.columnGap)};`,
   ].filter(Boolean);
-  const used = new Set(arrangement.areas?.flat());
+  const names = areaNames(arrangement);
+  const cell = (name: string) => `[data-neat-grid-cell="${name}"]`;
+  // Areas of empty places alone name nothing, and `:not()` of nothing is no selector.
+  const others = names.length ? `:not(${names.map(cell).join(', ')})` : '';
   return [
     `${scope} { ${grid.join(' ')} }`,
-    ...cells.map((name) => {
-      const body = !arrangement.areas
-        ? 'grid-area: auto;'
-        : used.has(name)
-          ? `grid-area: ${name};`
-          : 'display: none;';
-      return `${scope} > [data-neat-grid-cell="${name}"] { ${body} }`;
-    }),
+    ...names.map((name) => `${scope} > ${cell(name)} { grid-area: ${name}; }`),
+    ...(arrangement.areas ? [`${scope} > [data-neat-grid-cell]${others} { display: none; }`] : []),
   ];
 }
 
@@ -182,20 +212,15 @@ const inContainer = (container: string, condition: string, body: string[]) =>
  *   `_` and `-`, and it is written into the rules unchecked, so it never comes from an app
  * @param own the grid's own arrangement
  * @param layouts the arrangements from given widths, in any order
- * @param cells the names of the cells the grid's children carry
  */
 export function gridStyles(
   id: string,
   own: NeatGridArrangement,
   layouts: readonly NeatGridLayout[],
-  cells: readonly string[],
 ): GridStyles {
   const scope = `[data-neat-grid="${id}"] > .cells`;
   const container = `neat-grid-${id}`;
   const problems: string[] = [];
-
-  const bad = cells.find((name) => !NAME.test(name));
-  if (bad !== undefined) problems.push(`neatGridCell: "${bad}" is no area name`);
 
   const ordered = layouts
     .map((layout, index) => ({ layout, index, px: lengthInPx(layout.minWidth) }))
@@ -223,31 +248,26 @@ export function gridStyles(
       rowGap: DEFAULT_GAP,
       columnGap: DEFAULT_GAP,
     };
-    const safeCells = cells.filter((name) => NAME.test(name));
-    return { css: rules(scope, fallback, safeCells).join('\n'), problems, unshown: [] };
+    return { css: rules(scope, fallback).join('\n'), problems, shown: null };
   }
 
   const arrangements = [base, ...resolved];
-  const unshown = arrangements.every((arrangement) => arrangement.areas)
-    ? cells.filter((name) => !arrangements.some(({ areas }) => areas!.flat().includes(name)))
-    : [];
+  const shown = arrangements.every((arrangement) => arrangement.areas)
+    ? [...new Set(arrangements.flatMap(areaNames))]
+    : null;
 
-  if (ordered.length === 0) return { css: rules(scope, base, cells).join('\n'), problems, unshown };
+  if (ordered.length === 0) return { css: rules(scope, base).join('\n'), problems, shown };
 
   const parts = [
-    inContainer(
-      container,
-      `not (min-width: ${ordered[0].layout.minWidth})`,
-      rules(scope, base, cells),
-    ),
+    inContainer(container, `not (min-width: ${ordered[0].layout.minWidth})`, rules(scope, base)),
     ...ordered.map(({ layout }, i) => {
       const next = ordered[i + 1];
       const from = `(min-width: ${layout.minWidth})`;
       const condition = next ? `${from} and (not (min-width: ${next.layout.minWidth}))` : from;
-      return inContainer(container, condition, rules(scope, resolved[i], cells));
+      return inContainer(container, condition, rules(scope, resolved[i]));
     }),
   ];
-  return { css: parts.join('\n'), problems, unshown };
+  return { css: parts.join('\n'), problems, shown };
 }
 
 function lengthInPx(value: string): number | null {

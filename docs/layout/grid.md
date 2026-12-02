@@ -149,7 +149,9 @@ export class Areas {
 ```ts
 import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
 
-/** Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still. */
+/**
+ * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.
+ */
 const SAMPLES = 120;
 export const TIMES: readonly number[] = Array.from(
   { length: SAMPLES },
@@ -470,6 +472,137 @@ p {
 
 </details>
 
+### Areas by width
+
+Areas that change with the grid's width, and a cell a narrow arrangement leaves out. Below 32rem the areas name the chart and the power card only, so the board's card is not shown; from 32rem a layout's areas put it beside them, two rows high.
+
+Drag the box's corner to make it narrower or wider.
+
+<details>
+<summary>Code</summary>
+
+`7-areas-by-width.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NeatCard } from '@sima/neat-ui/card';
+import { NeatChartCard, NeatTimeChart } from '@sima/neat-ui/charts';
+import { NeatDetails } from '@sima/neat-ui/details';
+import { NeatGrid, NeatGridCell, type NeatGridLayout } from '@sima/neat-ui/grid';
+import { CPU, percent, TIMES } from './data';
+
+@Component({
+  selector: 'app-areas-by-width',
+  imports: [NeatCard, NeatChartCard, NeatDetails, NeatGrid, NeatGridCell, NeatTimeChart],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './7-areas-by-width.example.html',
+  styleUrl: './resizable.example.css',
+})
+export class AreasByWidth {
+  protected readonly layouts: NeatGridLayout[] = [
+    { minWidth: '32rem', areas: ['chart board', 'power board'], columns: [2, 1] },
+  ];
+  protected readonly cpu = CPU;
+  protected readonly times = TIMES;
+  protected readonly percent = percent;
+}
+```
+
+`7-areas-by-width.example.html`
+
+```html
+<div class="box">
+  <neat-grid [areas]="['chart', 'power']" [layouts]="layouts">
+    <neat-chart-card
+      neatGridCell="chart"
+      heading="CPU usage"
+      value="34"
+      unit="%"
+      caption="All cores"
+    >
+      <neat-time-chart
+        label="CPU usage"
+        headless
+        [valueLabels]="false"
+        [series]="cpu"
+        [times]="times"
+        [domain]="[0, 100]"
+        [format]="percent"
+      />
+    </neat-chart-card>
+    <neat-chart-card
+      neatGridCell="power"
+      heading="Board power"
+      value="11.4"
+      unit="W"
+      caption="Now"
+    />
+    <neat-card neatGridCell="board" title="Board">
+      <dl neatDetails>
+        <dt>Model</dt>
+        <dd>Modalix DevKit</dd>
+        <dt>Address</dt>
+        <dd>192.168.1.20</dd>
+        <dt>Up for</dt>
+        <dd>3 d 04 h</dd>
+      </dl>
+    </neat-card>
+  </neat-grid>
+</div>
+```
+
+`data.ts`
+
+```ts
+import type { NeatChartFormat, NeatSeries } from '@sima/neat-ui/charts';
+
+/**
+ * Eight minutes of samples four seconds apart, ending at a fixed instant so the demo stands still.
+ */
+const SAMPLES = 120;
+export const TIMES: readonly number[] = Array.from(
+  { length: SAMPLES },
+  (_, index) => Date.UTC(2026, 9, 24, 12, 0, 0) + index * 4000,
+);
+
+/** A smooth CPU load between 20 and 62 %. */
+export const CPU: readonly NeatSeries[] = [
+  {
+    key: 'cpu',
+    label: 'CPU',
+    values: TIMES.map((_, index) => {
+      const wave = (Math.sin((index / SAMPLES) * 3 * 2 * Math.PI) + 1) / 2;
+      return Number((20 + wave * 42).toFixed(2));
+    }),
+  },
+];
+
+export const percent: NeatChartFormat = (value) => `${value.toFixed(0)}%`;
+```
+
+`resizable.example.css`
+
+```css
+/* A box the reader resizes by its corner, standing in for the room a grid is given. */
+.box {
+  overflow: auto;
+  resize: horizontal;
+  max-width: 100%;
+  min-width: 12rem;
+  padding: var(--neat-space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.width {
+  margin: var(--neat-space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatGrid`
@@ -499,6 +632,8 @@ readonly wide: NeatGridLayout[] = [{ minWidth: '36rem', areas: ['speed voice ttf
 
 **Widths.** The arrangement in effect is the grid's own, or the one layout with the largest `minWidth` the grid's width reaches. That width is the grid's own, not the window's: the grid is a container (`container-type: inline-size`), so a grid in a side panel or in another grid's cell follows the room it has. It fills its container's width as a block does, also in a flex row or column, and shrinks beside its siblings there; give it a width to make it narrower.
 
+A grid inside another grid's cell follows its own width. Give the track it sits in a share or a length, not `'auto'`: the inner grid takes no width from its content (it is a container), so beside shares an `'auto'` track holding it comes to nothing.
+
 Its cells must be its own children ([`NeatGridCell`](../layout/grid.md#neatgridcell)). What is wrong in an arrangement (areas rows of different lengths, an area that is not a rectangle, a track that is no share, length or `'auto'`) is said once in dev mode, and the grid shows its children in one column instead.
 
 **Inputs**
@@ -513,7 +648,7 @@ Its cells must be its own children ([`NeatGridCell`](../layout/grid.md#neatgridc
 
 - **`areas`** `readonly string[]`
 
-  Where the named cells go: a list of rows, each the names of its cells separated by spaces, `.` for an empty place (`['chart chart side', 'a b side']`). A name written in neighboring places spans them, and must form a rectangle; every row has the same number of places.
+  Where the named cells go: a list of rows, each the names of its cells separated by spaces, `.` for an empty place (`['chart chart side', 'power temperature side']`). A name written in neighboring places spans them, and must form a rectangle; every row has the same number of places. A name is letters, digits, `_` and `-`, and no word CSS reserves there, such as auto or span.
 
 - **`gap`** `NeatGridGap | undefined`, default `undefined`, transform `gapAttribute`
 
@@ -544,9 +679,9 @@ Names a child of `neat-grid`, so the grid can place it in the area of that name:
 </neat-grid>
 ```
 
-A cell must be the grid's own child, written in the grid's element (inside an `@if` or a `@for` there too): the grid places only those, and an element deeper inside one of its children is that child's content. A child needs no `neatGridCell` to be placed: without a name, or in a grid without areas, it takes the next free place, one track wide.
+A cell must be the grid's own child on the page: written in the grid's element (inside an `@if`, a `@for` or an `ng-container` there too), or projected into it through a part of the app's own whose template puts its `ng-content` in a `neat-grid`. An element deeper inside one of the grid's children is that child's content. A child needs no `neatGridCell` to be placed: without a name, or in a grid without areas, it takes the next free place, one track wide.
 
-In an arrangement with areas, a named cell those areas do not use is not shown, so a narrow arrangement can leave out a part (a legend). An arrangement without areas shows every child.
+In an arrangement with areas, a named cell those areas do not use is not shown, so a narrow arrangement can leave out a part (a legend). An arrangement without areas shows every child. Two cells of one name both take its area, one over the other, so give each cell a name of its own.
 
 **Inputs**
 
