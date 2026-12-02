@@ -6,7 +6,10 @@ import { NeatPage } from '../page/page';
 import type { NeatNavItem } from '../shell/nav-item';
 import { NeatShell } from '../shell/shell';
 import expandStyles from './expand.css' with { loader: 'text' };
-import { NeatExpand, type NeatExpandRegion } from './expand';
+import { forgetWindowInstead, NeatExpand, type NeatExpandRegion } from './expand';
+
+// What a region that covers the window says once in the app, as if this spec ran first.
+beforeEach(() => forgetWindowInstead());
 
 @Component({
   imports: [NeatExpand],

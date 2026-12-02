@@ -40,6 +40,15 @@ const WINDOW_INSTEAD = {
 const warned = new Set<keyof typeof WINDOW_INSTEAD>();
 
 /**
+ * Forgets which of those were said. For specs only: the specs of every part share this module, so
+ * one that expands a part over `body` outside a page would otherwise have said it before the spec
+ * that checks it is said once.
+ */
+export function forgetWindowInstead(): void {
+  warned.clear();
+}
+
+/**
  * Shows its host over the whole browser window, or over a part of the page, and puts it back: a
  * video tile, a card or a 3D view, made large for a closer look.
  *
