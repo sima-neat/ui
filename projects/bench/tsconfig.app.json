@@ -27,6 +27,7 @@
       "@sima/neat-ui/field": ["../neat-ui/field/src/public-api.ts"],
       "@sima/neat-ui/file-browser": ["../neat-ui/file-browser/src/public-api.ts"],
       "@sima/neat-ui/gauge": ["../neat-ui/gauge/src/public-api.ts"],
+      "@sima/neat-ui/grid": ["../neat-ui/grid/src/public-api.ts"],
       "@sima/neat-ui/input": ["../neat-ui/input/src/public-api.ts"],
       "@sima/neat-ui/insight": ["../neat-ui/insight/src/public-api.ts"],
       "@sima/neat-ui/level-meter": ["../neat-ui/level-meter/src/public-api.ts"],

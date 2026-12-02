@@ -187,7 +187,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | points          | a cloud of points                                                        | `NeatBevPoints`            | point cloud                                  |
 | line            | a polyline; with `fill`, a polygon                                       | `NeatBevLine`              | path                                         |
 | polygon         | a closed, filled line                                                    | `NeatBevLine` with `fill`  | area, region                                 |
-| grid            | cells of values over the ground                                          | `NeatBevGrid`              | occupancy map, raster                        |
+| grid            | cells of values over the ground (not the layout part `neat-grid`)        | `NeatBevGrid`              | occupancy map, raster                        |
 | layer           | what the app draws under (`background`) or over (`foreground`) the frame | `NeatBevLayer`             | overlay, sensor                              |
 | shape           | the round or rectangular area the view shows                             | `shape`, `range`, `bounds` | plot area, canvas                            |
 | guides          | the rings or grid lines and the spokes that help read distances          | `guides`, `spokes`         | grid (for rings)                             |
@@ -248,6 +248,16 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | speakable sentence | a sentence of a reply as read aloud speaks it, its words without Markdown and its range in the text                          | `neatSpeakable`, `NeatSpeakableSentence` | utterance, TTS chunk                        |
 | speech             | the sentence of a reply being said now, with its audio and when it began                                                     | `NeatSpeech`, `speech`                   | playback state                              |
 | speaking motion    | how a reply being read aloud shows how far the voice got: sentence, equalizer, waveform                                      | `speakingMotion`, `NeatSpeakingMotion`   | read-along highlight                        |
+
+## Grid
+
+| Name        | What it is                                                                                                                 | In the code                        | Others say                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
+| grid        | a layout part that places its cells in columns and rows; not the bird's-eye view's grid of values, nor the video tile grid | `neat-grid`, `NeatGrid`            | layout grid, dashboard, board |
+| cell        | a child the grid places, by the name its `neatGridCell` gives it; not a heatmap's cell                                     | `neatGridCell`                     | item, widget                  |
+| area        | a named rectangle of a grid's places, which the cell of that name fills; one name written in neighboring places spans them | `areas`                            | slot, region                  |
+| track       | one column or one row of a grid                                                                                            | `columns`, `rows`, `NeatGridTrack` | lane                          |
+| grid layout | an arrangement of the grid from a width of the grid on, given as a `minWidth` and the arrangement                          | `NeatGridLayout`, `layouts`        | breakpoint, media query       |
 
 ## Words for shapes, not things
 

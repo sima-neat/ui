@@ -62,6 +62,9 @@ export const SECONDARY_ENTRIES = {
   field: ['neat-field', 'neat-error-note'],
   'file-browser': ['neat-file-browser'],
   gauge: ['neat-gauge'],
+  // Types only until the grid component lands: no selector for the primary to leak, so it is listed
+  // for the FESM check alone.
+  grid: [],
   input: ['input[neatInput]'],
   // A function only: no selector for the primary to leak, so it is listed for the FESM check alone.
   insight: [],
