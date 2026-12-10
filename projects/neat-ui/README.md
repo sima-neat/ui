@@ -9,7 +9,8 @@ npm install @sima-palette/ui
 ```
 
 The repository README's [Quick start](https://github.com/sima-neat/ui#quick-start) sets up an
-app on the kit in five steps.
+app on the kit in five steps, and the [showcase](https://sima-neat.github.io/ui/) shows every
+component live, with its code and API.
 
 ## Using the kit in an app
 

@@ -138,7 +138,12 @@ merge commit. Tags are not protected.
    version with a `-`, such as `0.50.0-next.1`) goes to the dist-tag `next`, so a plain
    `npm install @sima-palette/ui` never picks it. The workflow fails if the tag does not name
    the package's version. A version npm has already is not staged again: the run attaches the
-   tarball npm serves to the release instead.
+   tarball npm serves to the release instead. Once the run has passed, the Pages workflow
+   (`.github/workflows/pages.yml`) deploys the release's showcase to
+   <https://sima-neat.github.io/ui/>, before the approval on npm; a pre-release deploys nothing.
+   It runs as `main` has it and deploys the highest release tag without a `-` that `main`
+   contains, so a tag on code that never went through a pull request is not deployed; "Run
+   workflow" on `main` deploys it again.
 8. Once it is approved, in each app, `npm install @sima-palette/ui@<version>` and commit the
    manifest and the lockfile.
 
