@@ -1,0 +1,67 @@
+name: Pages
+
+# The showcase of the newest release on GitHub Pages (https://sima-neat.github.io/ui/), deployed
+# once a release's publish run has finished, or by hand ("Run workflow" on main) to deploy it again.
+#
+# Always from main: a run started by a tag would need the github-pages environment to accept tags,
+# and anyone who can push to the repo can push a tag. So this workflow runs as main has it, and
+# deploys the highest v* tag without a pre-release part that main contains: what main holds came
+# through a reviewed pull request, so a tag pushed on other code is never deployed. The site
+# follows the release as soon as it is staged on npm, before a maintainer approves it there.
+on:
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write # actions/deploy-pages
+      id-token: write # the OIDC token Pages checks the deployment by
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the tags and the history that says which of them main contains
+      - name: The newest release in main
+        run: |
+          tag=$(git tag --merged HEAD --list 'v*' --sort=-v:refname | grep -v -- - | head -n 1)
+          if [ -z "$tag" ]; then
+            echo "::error::main contains no release tag"
+            exit 1
+          fi
+          git checkout --detach "$tag"
+          echo "::notice::Deploying the showcase of $tag."
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: npm ci
+      - name: Build the showcase under the site's path
+        run: npx ng build showcase --base-href "${{ steps.pages.outputs.base_path }}/"
+      - name: Deep links
+        # Pages has no fallback to index.html, so an address the showcase routes (a topic's page,
+        # loaded or reloaded) is a 404 that serves the app all the same.
+        run: cp dist/showcase/browser/index.html dist/showcase/browser/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/showcase/browser
+      - id: deploy
+        uses: actions/deploy-pages@v5
