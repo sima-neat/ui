@@ -559,10 +559,11 @@ Your app needs no Tailwind: the stylesheet holds every style the kit uses.
 
 - **Read the docs.** [docs/README.md](docs/README.md) has a page for each component: what it is,
   its examples with their code, and its API.
-- **See every component live.** The showcase of the latest release is at
+- **See every component live.** The showcase of the newest release is at
   <https://sima-neat.github.io/ui/>: each topic shows its examples, their code and the API, in
-  both themes. To run it from this repository, `npm ci && npm start`, then open
-  <http://localhost:4200>.
+  both themes. It shows a release once it is tagged, which can be before npm serves it, so for a
+  while it may show parts that `npm install @sima-palette/ui` does not install yet. To run it from
+  this repository, `npm ci && npm start`, then open <http://localhost:4200>.
 - **Follow the rules for an app.** They ship with the package, in
   [projects/neat-ui/README.md](projects/neat-ui/README.md). Point your coding agent at
   `node_modules/@sima-palette/ui/README.md`.

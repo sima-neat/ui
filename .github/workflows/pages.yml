@@ -7,7 +7,11 @@ name: Pages
 # and anyone who can push to the repo can push a tag. So this workflow runs as main has it, and
 # deploys the highest v* tag without a pre-release part that main contains: what main holds came
 # through a reviewed pull request, so a tag pushed on other code is never deployed. The site
-# follows the release as soon as it is staged on npm, before a maintainer approves it there.
+# follows the release as soon as it is staged on npm, before a maintainer approves it there. A
+# pre-release's publish run deploys nothing: the site shows stable releases only.
+#
+# The release is built in a worktree of its own (`release/`), and main's tools/pages-routes.mjs
+# gives each of its addresses a page, so the tools that deploy are main's, whatever the release.
 on:
   workflow_run:
     workflows: [Publish]
@@ -23,9 +27,12 @@ concurrency:
 
 jobs:
   deploy:
+    # For a tag's publish run, head_branch is the tag: a pre-release's has a `-`.
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        !contains(github.event.workflow_run.head_branch, '-')))
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -40,28 +47,31 @@ jobs:
           fetch-depth: 0 # the tags and the history that says which of them main contains
       - name: The newest release in main
         run: |
-          tag=$(git tag --merged HEAD --list 'v*' --sort=-v:refname | grep -v -- - | head -n 1)
+          tag=$(git tag --merged HEAD --list 'v*' --sort=-v:refname | awk '!/-/ { print; exit }')
           if [ -z "$tag" ]; then
             echo "::error::main contains no release tag"
             exit 1
           fi
-          git checkout --detach "$tag"
+          git worktree add --detach release "$tag"
           echo "::notice::Deploying the showcase of $tag."
       - uses: actions/setup-node@v6
         with:
-          node-version-file: .node-version
+          node-version-file: release/.node-version
           cache: npm
+          cache-dependency-path: release/package-lock.json
       - id: pages
         uses: actions/configure-pages@v6
       - run: npm ci
+        working-directory: release
       - name: Build the showcase under the site's path
+        working-directory: release
         run: npx ng build showcase --base-href "${{ steps.pages.outputs.base_path }}/"
-      - name: Deep links
-        # Pages has no fallback to index.html, so an address the showcase routes (a topic's page,
-        # loaded or reloaded) is a 404 that serves the app all the same.
-        run: cp dist/showcase/browser/index.html dist/showcase/browser/404.html
+      - name: A page for every address
+        # Pages has no fallback to index.html: each address the showcase routes gets a copy of it
+        # as <address>.html, served with the status 200, and 404.html takes the rest.
+        run: node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON tools/pages-routes.mjs release
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist/showcase/browser
+          path: release/dist/showcase/browser
       - id: deploy
         uses: actions/deploy-pages@v5
