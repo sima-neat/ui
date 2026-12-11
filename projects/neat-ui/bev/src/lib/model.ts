@@ -175,6 +175,6 @@ export type NeatBevOverflow = 'clip' | 'visible';
 
 /**
  * Where the guides (rings or grid lines, spokes, sensors' edges, the outline) are drawn: `'over'`
- * the data or `'under'` it. Their labels and the vehicle's marker are always on top.
+ * the data or `'under'` it. Their labels and the vehicle are always on top.
  */
 export type NeatBevGuides = 'over' | 'under';

@@ -4689,7 +4689,7 @@ type NeatBevOverflow = 'clip' | 'visible'
 
 Type from `@sima-palette/ui/bev`.
 
-Where the guides (rings or grid lines, spokes, sensors' edges, the outline) are drawn: `'over'` the data or `'under'` it. Their labels and the vehicle's marker are always on top.
+Where the guides (rings or grid lines, spokes, sensors' edges, the outline) are drawn: `'over'` the data or `'under'` it. Their labels and the vehicle are always on top.
 
 ```ts
 type NeatBevGuides = 'over' | 'under'

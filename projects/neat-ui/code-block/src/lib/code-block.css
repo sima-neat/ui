@@ -5,7 +5,7 @@
  * and the code scrolls inside it. Positioned, as the containing block of the hidden live region.
  */
 :host {
-  /* How far a line's band and a part's marker reach past the code on each side. */
+  /* How far a line's band and a part's patch reach past the code on each side. */
   --mark-inset: var(--neat-space-2);
 
   position: relative;
@@ -143,7 +143,7 @@ mark {
   background: var(--neat-code-mark);
 }
 
-/* A marked part: a rounded marker that reaches a little past its text, which stays in place. */
+/* A marked part: a rounded patch that reaches a little past its text, which stays in place. */
 mark:not([data-line]) {
   margin-inline: -0.2em;
   padding: 0.1em 0.2em;
@@ -155,7 +155,7 @@ mark:not([data-line])[data-on] {
   background: var(--neat-code-mark);
 }
 
-/* Where two shown marks touch, their markers join square. */
+/* Where two shown marks touch, their patches join square. */
 mark[data-join='start'],
 mark[data-join='both'] {
   border-start-start-radius: 0;

@@ -1075,7 +1075,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " it. Their labels and the vehicle's marker are always on top."
+              "text": " it. Their labels and the vehicle are always on top."
             }
           ]
         }

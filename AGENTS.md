@@ -1358,7 +1358,7 @@ for driving demos such as the FastBEV one.
   over the surface, and overlapping areas still blend; a label's filled lines are one path, each
   polygon wound the same way, filled once by the nonzero rule, so pieces of one area (a road
   network from a map) join without darker seams. Filled lines have no outline. Then the lines, points and objects without allocating per item, clipped to the shape as the
-  view shows it (zoom included) unless overflow is visible; the vehicle's marker goes on top.
+  view shows it (zoom included) unless overflow is visible; the vehicle goes on top.
   Points are squares of whole device pixels written into a buffer that covers only the shape's
   rectangle within the box (the box with `visible`), kept in memory (`willReadFrequently`) and
   put over the plot once per frame: one canvas call per point, or one path of them all, cost
@@ -1529,7 +1529,7 @@ default) the code is plain.
   part of a line (`{ line, text }`, the first occurrence, or `{ line, from, to }`, columns for text
   that repeats), counted from 1 as people read them and as `lineNumbers` numbers them, both ends
   included. A marked line is `.line[data-marked]`, a band in `--neat-code-mark` reaching into the
-  code box's padding; a marked part is a `mark` element with a rounded marker in the same tint.
+  code box's padding; a marked part is a `mark` element with a rounded patch in the same tint.
   `dim` (on by default while there are marks) turns the rest to `--muted-foreground` without its
   code colors, while marked code keeps them. The theme picks the tint (the highlight hue over
   `--muted`, `CODE_MARK_SHARE`) and then each code color as the first step that reads at 4.5:1 on

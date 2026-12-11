@@ -123,7 +123,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | line numbers  | the numbers at the start of a code block's lines, which a selection leaves out                         | `lineNumbers`                   |                             |
 | mark          | lines, or a part of a line, that a code block sets apart, counted from 1 as people read them           | `NeatCodeMark`, `marks`         | highlight, emphasis, focus  |
 | band          | how a marked line shows: the mark tint across the block behind it                                      | `.line[data-marked]`            | line highlight              |
-| marker        | how a marked part shows: a rounded patch of the mark tint behind its text                              | `mark`                          | highlight                   |
+| patch         | how a marked part shows: a rounded patch of the mark tint behind its text                              | `mark`                          | marker, highlight           |
 | mark tint     | the theme's tint behind a mark, which marked code reads on at 4.5:1                                    | `--neat-code-mark`              | highlight color             |
 | dim           | what a code block does to the code outside its marks: the muted text color, without code colors        | `dim`                           | fade, gray out              |
 | step          | one stage of a walk through a code block's code: a set of marks and a label                            | `NeatCodeStep`, `steps`, `step` | slide, stop, frame          |
@@ -187,7 +187,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | Name            | What it is                                                               | In the code                | Others say                                   |
 | --------------- | ------------------------------------------------------------------------ | -------------------------- | -------------------------------------------- |
 | bird's-eye view | what the vehicle sees around it, from above                              | `neat-bev`, `NeatBev`      | BEV (in prose: say it once), radar, top view |
-| vehicle         | the car the view is centered on; the field calls it the ego vehicle      | the marker at the origin   | ego, ego vehicle                             |
+| vehicle         | the car the view is centered on; the field calls it the ego vehicle      | drawn at the origin        | ego, ego vehicle                             |
 | frame           | what the vehicle sees at one moment: objects, points, lines, grids       | `NeatBevFrame`             | scene, snapshot                              |
 | object          | a detected thing, drawn as a rotated box with a heading line             | `NeatBevObject`            | detection, box, track                        |
 | points          | a cloud of points                                                        | `NeatBevPoints`            | point cloud                                  |

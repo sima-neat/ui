@@ -97,7 +97,7 @@ describe('the code block marks', () => {
     ]);
   });
 
-  it('join the markers of shown marks that touch or overlap, square where they meet', () => {
+  it('join the patches of shown marks that touch or overlap, square where they meet', () => {
     const code = focus([
       [
         { line: 2, text: 'model' },

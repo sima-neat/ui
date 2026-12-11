@@ -37,7 +37,7 @@ import type {
  * layers: under the data, the app's `background` (and the guides when they go under); over it, the
  * guides (rings or grid lines, spokes, the outline) when they go over, the app's `foreground`, and their
  * labels. What a frame brings (grids, lines, points, objects) is drawn between the two each time,
- * without allocating per item, and the vehicle's marker on top. With `'clip'` the data and the
+ * without allocating per item, and the vehicle on top. With `'clip'` the data and the
  * guides are cut at the plot (the circle or the rectangle, zoomed as the view is); with
  * `'visible'` only at the box. Its owner (`NeatBev`) decides when to draw.
  */
@@ -50,9 +50,9 @@ export interface BevTheme {
   readonly strong: string;
   /** The labels. */
   readonly text: string;
-  /** The vehicle's marker. */
+  /** The vehicle. */
   readonly vehicle: string;
-  /** The surface the plot sits on: the halo around labels and the marker. */
+  /** The surface the plot sits on: the halo around labels and the vehicle. */
   readonly halo: string;
   /** The surface as numbers, for the grids' backing; null where it does not parse. */
   readonly surface: NeatRgb | null;
@@ -75,9 +75,9 @@ export interface BevInputs {
 
 /** Half the side of a point's square, CSS px. */
 const POINT_HALF = 1;
-/** The vehicle's marker: from its center to its tip and to its base's corners, CSS px. */
-const MARKER_TIP = 9;
-const MARKER_BASE = 6;
+/** The vehicle's triangle: from its center to its tip and to its base's corners, CSS px. */
+const VEHICLE_TIP = 9;
+const VEHICLE_BASE = 6;
 /** Where the grid's labels sit from the plot's (or the box's) left and top: CSS px. */
 const GRID_LABEL_LEFT = 4;
 const GRID_LABEL_TOP = 10;
@@ -964,9 +964,9 @@ export class BevCanvas {
   private drawEgo(context: CanvasRenderingContext2D, view: BevView, theme: BevTheme): void {
     const at = toScreen(view, 0, 0, this.point);
     context.beginPath();
-    context.moveTo(at.x, at.y - MARKER_TIP);
-    context.lineTo(at.x - MARKER_BASE, at.y + MARKER_BASE);
-    context.lineTo(at.x + MARKER_BASE, at.y + MARKER_BASE);
+    context.moveTo(at.x, at.y - VEHICLE_TIP);
+    context.lineTo(at.x - VEHICLE_BASE, at.y + VEHICLE_BASE);
+    context.lineTo(at.x + VEHICLE_BASE, at.y + VEHICLE_BASE);
     context.closePath();
     context.fillStyle = theme.vehicle;
     context.strokeStyle = theme.halo;
