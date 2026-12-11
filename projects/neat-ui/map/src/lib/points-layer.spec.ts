@@ -2,7 +2,14 @@ import type { CustomRenderMethodInput } from 'maplibre-gl';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { mercatorX, mercatorY } from './mercator';
-import { matrixAt, POINT_SIZE, pointRuns, PointsLayer, type PointsMap } from './points-layer';
+import {
+  matrixAt,
+  POINT_SIZE,
+  pointRuns,
+  PointsLayer,
+  type PointsMap,
+  PositionStore,
+} from './points-layer';
 import { asWebGL, FakeGL } from './webgl.testing';
 
 const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
@@ -93,6 +100,26 @@ describe('the points’ conversion', () => {
     expect(
       pointRuns([{ lonLat: new Float64Array([NaN, NaN]), rgb: RADAR }]).positions,
     ).toHaveLength(0);
+  });
+
+  it('writes into the store it is given, which grows only where it holds too few', () => {
+    const store = new PositionStore();
+    const of = (n: number) => [
+      {
+        lonLat: Float64Array.from({ length: 2 * n }, (_, i) => (i % 2 ? 49 : 8 + i * 1e-4)),
+        rgb: RADAR,
+      },
+    ];
+    const first = pointRuns(of(3), store).positions;
+    const same = pointRuns(of(3), store).positions;
+    expect(same.buffer).toBe(first.buffer);
+    expect(same).toHaveLength(6);
+    // Grown to twice the first's 6 floats, it holds 12: 7 points need 14.
+    const more = pointRuns(of(7), store).positions;
+    expect(more.buffer).not.toBe(first.buffer);
+    const fewer = pointRuns(of(2), store).positions;
+    expect(fewer.buffer).toBe(more.buffer);
+    expect(fewer).toHaveLength(4);
   });
 
   it('keeps a set across the antimeridian together, on the origin’s side', () => {
@@ -193,6 +220,22 @@ describe('PointsLayer', () => {
     expect(uploads()).toBe(2);
     expect(gl.errors).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  it('uploads an update of as many points from the memory of the last, allocating none', () => {
+    layer.onAdd(map, asWebGL(gl));
+    layer.setPoints(sets());
+    render();
+    layer.setPoints(sets());
+    render();
+    const [first, second] = gl.uploadedFrom;
+    expect(second).toBe(first);
+    // Only the update's own vertices: 3 points of 2 floats.
+    expect(gl.argsOf('bufferData').map(([, data]) => (data as Float32Array).length)).toEqual([
+      6, 6,
+    ]);
+    expect(gl.draws).toHaveLength(4);
+    expect(gl.errors).toEqual([]);
   });
 
   it('asks the map to draw again for new points, once it is on one', () => {

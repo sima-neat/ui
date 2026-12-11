@@ -2,11 +2,12 @@
  * The frame's points, drawn by a MapLibre custom layer straight from their arrays: no GeoJSON, no
  * worker, no tiles, which cost a live frame of many points its round trip to MapLibre's worker on
  * every update. Each update converts the positions once to Web Mercator relative to an origin near
- * the data, as 32-bit floats; the next frame uploads them in one buffer and draws each set of
- * points with one call, in its label's color. The camera's matrix is moved to the origin in 64-bit
- * floats on the CPU, so a dot keeps its place at zoom 18, where a whole Mercator coordinate in 32
- * bits lands pixels off. The dots look as MapLibre's circle layer drew them: round, 2.5 CSS px in
- * radius, the edge fading over the outer device pixel, and scaled with the map under a tilt.
+ * the data, as 32-bit floats in an array kept across updates; the next frame uploads them in one
+ * buffer and draws each set of points with one call, in its label's color. The camera's matrix is
+ * moved to the origin in 64-bit floats on the CPU, so a dot keeps its place at zoom 18, where a
+ * whole Mercator coordinate in 32 bits lands pixels off. The dots look as MapLibre's circle layer
+ * drew them: round, 2.5 CSS px in radius at the pixel ratio it draws at, the edge fading over the
+ * outer device pixel, and scaled with the map under a tilt.
  *
  * All of its WebGL is here, called only where MapLibre lets a custom layer call it: `onAdd` builds
  * the program (and changes no state MapLibre tracks), `render` binds, uploads and draws, `onRemove`
@@ -56,15 +57,33 @@ export interface PointRuns {
   readonly runs: readonly PointRun[];
 }
 
+/**
+ * The positions' memory, kept across updates: a live frame of as many points as the last is written
+ * into the same array, so an update allocates none. It grows to twice what an update needs where it
+ * holds too few, and never shrinks.
+ */
+export class PositionStore {
+  private array = new Float32Array(0);
+
+  /** Its first `length` floats, as a view; what they held before is overwritten by the caller. */
+  take(length: number): Float32Array {
+    if (this.array.length < length) this.array = new Float32Array(2 * length);
+    return this.array.subarray(0, length);
+  }
+}
+
 const finitePair = (lon: number, lat: number): boolean =>
   Number.isFinite(lon) && Number.isFinite(lat);
 
 /**
- * `sets` relative to their first finite position: a position that is no finite number is left
- * out, and a set left with none is no run. Each longitude is taken on the origin's side of the
- * antimeridian, so a set across it stays together.
+ * `sets` relative to their first finite position, written into `store`: a position that is no
+ * finite number is left out, and a set left with none is no run. Each longitude is taken on the
+ * origin's side of the antimeridian, so a set across it stays together.
  */
-export function pointRuns(sets: readonly MapPointSet[]): PointRuns {
+export function pointRuns(
+  sets: readonly MapPointSet[],
+  store: PositionStore = new PositionStore(),
+): PointRuns {
   let count = 0;
   let origin: [number, number] | null = null;
   for (const { lonLat } of sets) {
@@ -74,7 +93,7 @@ export function pointRuns(sets: readonly MapPointSet[]): PointRuns {
       count++;
     }
   }
-  const positions = new Float32Array(2 * count);
+  const positions = store.take(2 * count);
   const runs: PointRun[] = [];
   if (!origin) return { origin: [0, 0], positions, runs };
   const [originLon, originLat] = origin;
@@ -173,6 +192,8 @@ export class PointsLayer implements CustomLayerInterface {
   private program: Program | null = null;
   private buffer: WebGLBuffer | null = null;
   private points = NO_POINTS;
+  /** The memory `points` are written into, kept across updates. */
+  private readonly store = new PositionStore();
   /** Whether the buffer holds `points`. */
   private uploaded = false;
   private readonly matrix = new Float32Array(16);
@@ -182,7 +203,7 @@ export class PointsLayer implements CustomLayerInterface {
 
   /** Takes the sets to draw, converted now and uploaded with the next frame, which it asks for. */
   setPoints(sets: readonly MapPointSet[]): void {
-    this.points = pointRuns(sets);
+    this.points = pointRuns(sets, this.store);
     this.uploaded = false;
     this.map?.triggerRepaint();
   }

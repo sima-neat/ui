@@ -54,6 +54,8 @@ export class FakeGL {
   readonly errors: string[] = [];
   /** Every draw, with the uniforms it read. */
   readonly draws: FakeDraw[] = [];
+  /** The memory each `bufferData` read from, so a spec sees an array reused. */
+  readonly uploadedFrom: ArrayBufferLike[] = [];
   /** A compile log to fail every compile with; null compiles every shader. */
   compileFails: string | null = null;
   /** The drawing buffer's width, device px: WebGL's default canvas's until a spec sizes it. */
@@ -153,6 +155,7 @@ export class FakeGL {
   }
   bufferData(target: number, data: Float32Array, usage: number): void {
     if (!this.use('bufferData', [target, data.slice(), usage])) return;
+    this.uploadedFrom.push(data.buffer);
     if (!this.arrayBuffer) {
       this.errors.push('bufferData: no buffer is bound');
       return;
