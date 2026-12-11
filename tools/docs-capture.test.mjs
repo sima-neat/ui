@@ -8,6 +8,7 @@ import {
   animationEncoding,
   browserArgs,
   budgetWarnings,
+  byteRange,
   cursorAt,
   examplesToCapture,
   playTimeline,
@@ -319,6 +320,31 @@ describe('fileFor', () => {
   });
 });
 
+describe('byteRange', () => {
+  it('reads a range from its first byte to its last, both included', () => {
+    assert.deepEqual(byteRange('bytes=0-99', 1000), { start: 0, end: 99 });
+    assert.deepEqual(byteRange('bytes=900-', 1000), { start: 900, end: 999 });
+    assert.deepEqual(byteRange('bytes=-100', 1000), { start: 900, end: 999 });
+  });
+
+  it('holds a range that runs past the end to the file', () => {
+    assert.deepEqual(byteRange('bytes=900-5000', 1000), { start: 900, end: 999 });
+    assert.deepEqual(byteRange('bytes=-5000', 1000), { start: 0, end: 999 });
+  });
+
+  it('takes the whole file without a range, or for one it does not read', () => {
+    assert.equal(byteRange(undefined, 1000), null);
+    assert.equal(byteRange('bytes=0-9,20-29', 1000), null, 'several ranges');
+    assert.equal(byteRange('items=0-9', 1000), null);
+    assert.equal(byteRange('bytes=9-0', 1000), null, 'backwards');
+  });
+
+  it('refuses a range that starts past the end', () => {
+    assert.equal(byteRange('bytes=1000-', 1000), 'unsatisfiable');
+    assert.equal(byteRange('bytes=-0', 1000), 'unsatisfiable');
+  });
+});
+
 describe('serve', () => {
   it('serves the app’s files and its index for a route, and nothing else', async () => {
     const root = await mkdtemp(join(tmpdir(), 'docs-capture-'));
@@ -326,6 +352,7 @@ describe('serve', () => {
       await mkdir(join(root, 'media'));
       await writeFile(join(root, 'index.html'), '<app-root></app-root>');
       await writeFile(join(root, 'media', 'main.js'), 'run()');
+      await writeFile(join(root, 'media', 'worker.mjs'), 'work()');
       const server = await serve(root);
       try {
         const get = (path) => fetch(`${server.url}${path}`);
@@ -335,8 +362,24 @@ describe('serve', () => {
         const script = await get('/media/main.js');
         assert.equal(script.headers.get('content-type'), 'text/javascript; charset=utf-8');
         assert.equal(await script.text(), 'run()');
+        const worker = await get('/media/worker.mjs?v=1');
+        assert.equal(
+          worker.headers.get('content-type'),
+          'text/javascript; charset=utf-8',
+          'a module worker, as the map starts, refuses any other type',
+        );
         assert.equal((await get('/missing.js')).status, 404);
         assert.equal((await get('/media')).status, 200, 'a folder name is a route');
+        assert.equal(script.headers.get('accept-ranges'), 'bytes');
+        const part = await fetch(`${server.url}/media/main.js`, {
+          headers: { range: 'bytes=1-3' },
+        });
+        assert.equal(part.status, 206, 'a range, as a .pmtiles reader asks');
+        assert.equal(part.headers.get('content-range'), 'bytes 1-3/5');
+        assert.equal(await part.text(), 'un(');
+        const past = await fetch(`${server.url}/media/main.js`, { headers: { range: 'bytes=9-' } });
+        assert.equal(past.status, 416);
+        assert.equal(past.headers.get('content-range'), 'bytes */5');
       } finally {
         await server.close();
       }

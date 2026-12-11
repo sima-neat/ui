@@ -41,7 +41,9 @@
  * construction; timers that start only after a load (a chunk, a grammar) are not pinned to the
  * clock. With `@capture` or `@play`, that moment is when it is acted on, and the picture follows
  * once the action has settled; a `@play wait` waits on the fake clock too. A `<video>` plays on the
- * browser's own clock, so its frame is the one the browser shows.
+ * browser's own clock, so its frame is the one the browser shows. A map's tiles are parsed in
+ * MapLibre's worker on the real clock, so a map is pictured once it is no longer `aria-busy`, the
+ * fake clock stepping a frame at a time until then (`LOADING`).
  *
  * Chrome encodes the WebP (a canvas's `toBlob`), so there is no image library to install. The
  * live area's rounded corners are cut out of the picture, transparent, so it sits on GitHub's page
@@ -145,6 +147,13 @@ const LOAD_STEP_MS = 0;
 const RUN_STEP_MS = 100;
 /** How long, on the real clock, a page may take to load what it asks for or to show its example. */
 const LOAD_TIMEOUT_MS = 30_000;
+/**
+ * Parts that finish drawing off the fake clock and say so until they have: a map, whose worker
+ * parses its tiles in real time, is `aria-busy` until MapLibre has drawn them. A still waits for
+ * them, the clock stepping a frame at a time (`FRAME_MS`) so they can draw what arrived.
+ */
+const LOADING = 'neat-map[aria-busy="true"]';
+const FRAME_MS = 16;
 /** Requests that stay open as long as the page does (a video's media, a stream): not waited for. */
 const STREAMS = new Set(['media', 'eventsource', 'websocket']);
 
@@ -422,6 +431,7 @@ export function stalePictures(existing, made) {
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
@@ -448,17 +458,53 @@ export function fileFor(root, urlPath) {
   return file.startsWith(root + sep) ? file : null;
 }
 
+/**
+ * The bytes a `Range` header asks of a file of `size` bytes, first and last included: null for the
+ * whole file (no header, or one this server does not read, as several ranges), or `unsatisfiable`
+ * for a range that starts past the end. A map's `.pmtiles` file is read by ranges.
+ */
+export function byteRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header ?? '');
+  if (!match || (!match[1] && !match[2])) return null;
+  const last = size - 1;
+  if (!match[1]) {
+    const length = Number(match[2]);
+    return length > 0 && size > 0
+      ? { start: Math.max(0, size - length), end: last }
+      : 'unsatisfiable';
+  }
+  const start = Number(match[1]);
+  if (start > last) return 'unsatisfiable';
+  const end = match[2] ? Number(match[2]) : last;
+  return end < start ? null : { start, end: Math.min(end, last) };
+}
+
 /** Serves the built app in `root` on a free local port; resolves with its URL and `close()`. */
 export function serve(root) {
   const base = resolve(root);
   const server = createServer(async (request, response) => {
     const file = fileFor(base, request.url ?? '/');
-    const found = file && (await stat(file).catch(() => null))?.isFile();
-    if (!found) {
+    const stats = file && (await stat(file).catch(() => null));
+    if (!stats?.isFile()) {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    const type = TYPES[extname(file)] ?? 'application/octet-stream';
+    const range = byteRange(request.headers.range, stats.size);
+    if (range === 'unsatisfiable') {
+      response.writeHead(416, { 'content-range': `bytes */${stats.size}` }).end();
+      return;
+    }
+    if (range) {
+      response.writeHead(206, {
+        'content-type': type,
+        'content-range': `bytes ${range.start}-${range.end}/${stats.size}`,
+        'content-length': range.end - range.start + 1,
+      });
+      createReadStream(file, range).pipe(response);
+      return;
+    }
+    response.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes' });
     createReadStream(file).pipe(response);
   });
   return new Promise((done, fail) => {
@@ -778,7 +824,17 @@ async function openContext(browser, { scheme, reducedMotion, options, log }) {
   const advance = async (ms, by = RUN_STEP_MS) => {
     for (let left = ms; left > 0; left -= by) await step(Math.min(by, left));
   };
-  return { context, page, clock: { step, advance } };
+  /** Steps the clock a frame at a time while a part is still loading (`LOADING`). */
+  const drawn = async () => {
+    const until = Date.now() + LOAD_TIMEOUT_MS;
+    while (await page.locator(LOADING).count()) {
+      if (Date.now() > until) {
+        throw new Error(`still loading after ${LOAD_TIMEOUT_MS / 1000} s: ${LOADING}`);
+      }
+      await step(FRAME_MS);
+    }
+  };
+  return { context, page, clock: { step, advance, drawn } };
 }
 
 /** Runs `use` on a page of a context of its own (`openContext`), and closes the context after. */
@@ -940,6 +996,7 @@ async function captureScheme(browser, run) {
         await playThrough(page, clock, area, example.play, log);
         await clock.advance(options.settleMs);
       }
+      await clock.drawn();
       const { clip, shapes } = pictureFrame({ ...(await framing()), viewport: options.viewport });
       await write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
       return;
@@ -948,6 +1005,7 @@ async function captureScheme(browser, run) {
       // The area alone, whole even when it is taller than the viewport, then cut to its part.
       await area.scrollIntoViewIfNeeded();
       await clock.advance(still);
+      await clock.drawn();
       const { crop, shape } = await areaFrame(page, area, selector, trim);
       await write(topic.id, example.id, await area.screenshot(), crop, [shape]);
       return;
@@ -957,6 +1015,7 @@ async function captureScheme(browser, run) {
     await clock.advance(still);
     await act(area, capture, log);
     await clock.advance(options.settleMs);
+    await clock.drawn();
     const { clip, shapes } = pictureFrame({ ...(await framing()), viewport: options.viewport });
     await write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
   };
@@ -1001,6 +1060,7 @@ async function animateScheme(browser, run) {
     if (scripted) await area.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     else await area.scrollIntoViewIfNeeded();
     await clock.advance(options.settleMs);
+    await clock.drawn();
     if (example.hide) await page.evaluate(hideInPage, { selector, hide: example.hide });
     const { crop, shape } = await areaFrame(page, area, selector, trim);
     // A script's frames are the whole viewport, each drawn only in the example's part and the
