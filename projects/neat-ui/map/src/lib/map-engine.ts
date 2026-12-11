@@ -257,7 +257,10 @@ export class MapEngine {
   private grids: readonly MapGrid[] = [];
   /** The ids of the grids whose source and layer the map may hold. */
   private readonly gridIds = new Set<string>();
-  private highlight: NeatMapObjectId | null = null;
+  /** The grids' ids in the order the map stacks their layers, bottom up. */
+  private stacked: readonly string[] = [];
+  /** The index of the outlined object, or null. */
+  private highlight: number | null = null;
   /**
    * What each source of the map was last given (its data, or its grid), by the source itself: a
    * source MapLibre made anew (a style built from scratch) is not in it, and is given it again.
@@ -334,11 +337,11 @@ export class MapEngine {
     if (this.ready()) this.syncGrids();
   }
 
-  /** Outlines the object of `id` (its id, or its index without one); null outlines none. */
-  setHighlight(id: NeatMapObjectId | null): void {
-    if (id === this.highlight) return;
-    this.highlight = id;
-    if (this.ready()) this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(id));
+  /** Outlines the object at `index` in the frame's objects; null outlines none. */
+  setHighlight(index: number | null): void {
+    if (index === this.highlight) return;
+    this.highlight = index;
+    if (this.ready()) this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(index));
   }
 
   /**
@@ -450,6 +453,7 @@ export class MapEngine {
         this.gridIds.add(grid.id);
       }
       layers.splice(at, 0, ...this.grids.map((grid) => gridLayer(grid.id)));
+      this.stacked = this.grids.map((grid) => grid.id);
     }
     return { ...style, sources, layers };
   }
@@ -471,8 +475,8 @@ export class MapEngine {
 
   /**
    * Makes the map's grids the held ones: removes those gone, adds the new ones under
-   * `GRID_BEFORE` (and puts them all back in order, a later one over an earlier one), and updates
-   * an image whose image or corners changed.
+   * `GRID_BEFORE`, stacks them all anew in their order (a later one over an earlier one) when one
+   * was added or the order changed, and updates an image whose image or corners changed.
    */
   private syncGrids(): void {
     const held = new Set(this.grids.map((grid) => grid.id));
@@ -499,7 +503,11 @@ export class MapEngine {
       source.updateImage({ image: grid.image, coordinates: gridCoordinates(grid.bounds) });
       this.fed.set(source, grid);
     }
-    if (added) for (const grid of this.grids) this.map.moveLayer(gridId(grid.id), GRID_BEFORE);
+    const order = this.grids.map((grid) => grid.id);
+    if (added || order.some((id, i) => id !== this.stacked[i])) {
+      for (const id of order) this.map.moveLayer(gridId(id), GRID_BEFORE);
+    }
+    this.stacked = order;
   }
 
   /**

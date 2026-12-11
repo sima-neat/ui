@@ -2,8 +2,8 @@
  * A grid's cells as the image the map lays over its bounds, by the bird's-eye view's rule: a pixel
  * per cell in the label's color, as opaque as the cell's value (0 to 255) times the grids' alpha,
  * a cell of 0 clear. A grid the map cannot place (cells that do not fill it, bounds outside the
- * world) is drawn as nothing and said once in dev mode, never thrown for: a half-built frame still
- * draws what it can.
+ * world) is drawn as nothing and said in dev mode, once per map, label and kind of problem, never
+ * thrown for: a half-built frame still draws what it can.
  */
 import { isDevMode } from '@angular/core';
 import { ɵGRID_ALPHA as GRID_ALPHA, type ɵLabelLook as LabelLook } from '@sima-palette/ui';
@@ -11,16 +11,19 @@ import { ɵGRID_ALPHA as GRID_ALPHA, type ɵLabelLook as LabelLook } from '@sima
 import { MAX_LATITUDE } from './mercator';
 import type { NeatMapGrid } from './model';
 
-/** The problems already said, so each is said once however often the frame comes. */
-const said = new Set<string>();
+/** What keeps a grid from being drawn; a label's problem of one kind is said once per map. */
+type ProblemKind = 'sizes' | 'cells' | 'bounds';
 
-/** Why `grid` cannot be drawn, or null where it can. */
-function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): string | null {
+/** Why `grid` cannot be drawn, as its kind and the words with its values; null where it can. */
+function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): [ProblemKind, string] | null {
   if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns <= 0 || rows <= 0) {
-    return `its columns and rows (${columns} × ${rows}) are not whole numbers above 0`;
+    return ['sizes', `its columns and rows (${columns} × ${rows}) are not whole numbers above 0`];
   }
   if (cells.length !== columns * rows) {
-    return `its cells hold ${cells.length} values, not columns × rows = ${columns * rows}`;
+    return [
+      'cells',
+      `its cells hold ${cells.length} values, not columns × rows = ${columns * rows}`,
+    ];
   }
   const { west, south, east, north } = bounds;
   const onMap = (lat: number) => Math.abs(lat) <= MAX_LATITUDE;
@@ -28,25 +31,29 @@ function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): string | null
     ![west, south, east, north].every(Number.isFinite) ||
     !(west < east && south < north && onMap(south) && onMap(north))
   ) {
-    return (
+    return [
+      'bounds',
       `its bounds (west ${west}, south ${south}, east ${east}, north ${north}) are outside the ` +
-      `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}`
-    );
+        `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}`,
+    ];
   }
   return null;
 }
 
 /**
  * `grid`'s image, row 0 at the top (north), in `look`'s color; null where the color does not parse
- * or the grid cannot be drawn (said once in dev mode).
+ * or the grid cannot be drawn. That is said in dev mode once per label and kind of problem, its
+ * first values in the words, so a grid that moves with bad bounds is not said every frame: `said`
+ * is the record of one map, which it keeps for its life.
  */
-export function gridImage(grid: NeatMapGrid, look: LabelLook): ImageData | null {
+export function gridImage(grid: NeatMapGrid, look: LabelLook, said: Set<string>): ImageData | null {
   const problem = problemOf(grid);
   if (problem) {
-    const message = `neat-map: a grid of "${grid.label}" is drawn as nothing: ${problem}`;
-    if (isDevMode() && !said.has(message)) {
-      said.add(message);
-      console.warn(message);
+    const [kind, words] = problem;
+    const key = `${kind} ${grid.label}`;
+    if (isDevMode() && !said.has(key)) {
+      said.add(key);
+      console.warn(`neat-map: a grid of "${grid.label}" is drawn as nothing: ${words}`);
     }
     return null;
   }

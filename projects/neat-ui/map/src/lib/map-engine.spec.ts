@@ -426,7 +426,7 @@ describe('MapEngine', () => {
       const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
       engine.setData('neat-frame-objects', data);
       engine.setGrids([grid]);
-      engine.setHighlight('car-1');
+      engine.setHighlight(1);
       const source = geojson('neat-frame-objects');
       const gridSource = image('a');
       const order = shown();
@@ -442,7 +442,7 @@ describe('MapEngine', () => {
       expect(gridSource.image).toBe(grid.image);
       expect(gridSource.updates).toHaveLength(1);
       expect(shown()).toEqual(order);
-      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter('car-1') });
+      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter(1) });
       expect(errors).not.toHaveBeenCalled();
     });
 
@@ -526,6 +526,25 @@ describe('MapEngine', () => {
       ]);
     });
 
+    it('stacks the grids anew when only their order changes, and not when it stays', () => {
+      const engine = loaded();
+      const a = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      const b = { id: 'b', image: picture('b'), bounds: BOUNDS };
+      engine.setGrids([a, b]);
+      const moves = map().argsOf('moveLayer').length;
+      engine.setGrids([a, b]);
+      expect(map().argsOf('moveLayer')).toHaveLength(moves);
+      engine.setGrids([b, a]);
+      const areas = shown().indexOf('neat-frame-areas');
+      expect(shown().slice(areas, areas + 3)).toEqual([
+        'neat-frame-areas',
+        'neat-grid-b',
+        'neat-grid-a',
+      ]);
+      expect(map().argsOf('addSource')).toHaveLength(2);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
     it('holds grids given before the style loads until it has', () => {
       const engine = make();
       engine.setGrids([{ id: 'a', image: picture('a'), bounds: BOUNDS }]);
@@ -535,13 +554,13 @@ describe('MapEngine', () => {
       expect(image('a').image).toEqual(picture('a'));
     });
 
-    it('highlights an object by its id, its text or number, and none with null', () => {
+    it('highlights the object at an index, and none with null', () => {
       const engine = make();
-      engine.setHighlight('x');
+      engine.setHighlight(5);
       expect(map().argsOf('setFilter')).toEqual([]);
       engine.setStyle(dataStyle());
       expect(given().layers.find((layer) => layer.id === HIGHLIGHT_LAYER)).toMatchObject({
-        filter: highlightFilter('x'),
+        filter: highlightFilter(5),
       });
       map().loadStyle();
       engine.setHighlight(3);
@@ -549,7 +568,7 @@ describe('MapEngine', () => {
       engine.setHighlight(null);
       // Set again on each style load (a no-op for MapLibre when equal), then once per change.
       expect(map().argsOf('setFilter')).toEqual([
-        [HIGHLIGHT_LAYER, highlightFilter('x')],
+        [HIGHLIGHT_LAYER, highlightFilter(5)],
         [HIGHLIGHT_LAYER, highlightFilter(3)],
         [HIGHLIGHT_LAYER, false],
       ]);

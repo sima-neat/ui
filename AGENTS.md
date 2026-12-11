@@ -703,19 +703,21 @@ its dependencies, and the Markdown specs, which pin how blocks and half-finished
 imports either, and no MapLibre type is part of the entry's public API. ESLint (`MAPLIBRE` in the
 root `eslint.config.js`) fails an import of either outside `projects/neat-ui/map/`,
 `tools/lint-boundaries.test.mjs` proves the rule fires, and `npm run check:dist` fails a built
-module or type declaration of any other entry that names one. Why: MapLibre is about 1.1 MB
-minified, and it reaches an app's bundle only on a page that shows a map; and since no app touches
-MapLibre, the kit can update or replace it alone. Licenses: `maplibre-gl` and `pmtiles` are
-BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. What `maplibre-gl` brings with it is
-MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
-package carries a copy of MapLibre's worker (below, under "How the map is drawn"), and with it the
-code of the packages MapLibre bundles into the worker, so THIRD-PARTY-NOTICES.md holds MapLibre's
-license and each of theirs. `npm run notices` (`tools/maplibre-notices.mjs`) writes theirs from
-the installed packages; `npm run test:tools` fails when they are stale, and when MapLibre's worker
-imports a package the tool's list lacks (it walks the worker's imports in MapLibre's source). A
-change of either version is reviewed like a dependency added: its licenses, its dependencies', the
-map's specs, and for MapLibre `npm run notices` and the tool's list checked again, since a version
-can bundle other packages.
+module or type declaration of any other entry that names one, and the map's own type declarations
+when they import `maplibre-gl` or GeoJSON's types: the engine and its token (`map-engine-token.ts`)
+stay out of `map.ts`, whose declarations the published types hold, so an app compiles without either
+package. Why: MapLibre is about 1.1 MB minified, and it reaches an app's bundle only on a page that
+shows a map; and since no app touches MapLibre, the kit can update or replace it alone. Licenses:
+`maplibre-gl` and `pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. What
+`maplibre-gl` brings with it is MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`,
+which is MIT OR Apache-2.0. The package carries a copy of MapLibre's worker (below, under "How the
+map is drawn"), and with it the code of the packages MapLibre bundles into the worker, so
+THIRD-PARTY-NOTICES.md holds MapLibre's license and each of theirs. `npm run notices`
+(`tools/maplibre-notices.mjs`) writes theirs from the installed packages; `npm run test:tools` fails
+when they are stale, and when MapLibre's worker imports a package the tool's list lacks (it walks
+the worker's imports in MapLibre's source). A change of either version is reviewed like a dependency
+added: its licenses, its dependencies', the map's specs, and for MapLibre `npm run notices` and the
+tool's list checked again, since a version can bundle other packages.
 
 **The rendering bench (`projects/bench`) is measured, never published.** It finds how much diagram
 (blocks, edges, notes, moving dots) a machine draws smoothly, with the kit's renderer and with

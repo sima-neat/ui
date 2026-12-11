@@ -4,7 +4,8 @@ import { ThemeService } from '@sima-palette/ui';
 import type { StyleSpecification } from 'maplibre-gl';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import domSheet from './maplibre-dom.css' with { loader: 'text' };
-import { NeatMap, MAP_ENGINE } from './map';
+import { NeatMap } from './map';
+import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions } from './map-engine';
 import { MAP_TOKENS, type MapColorToken } from './map-style';
 import {

@@ -82,7 +82,8 @@ export interface NeatMapPoints {
  * A polyline in one label's color, such as a planned path, a lane or a boundary.
  *
  * With `fill` it is a polygon, such as a road, a zone or free space from a model: an area, filled
- * as a grid is, a light tint without an outline. A label's polygons fill as one area.
+ * as a grid is, a light tint without an outline. Each polygon is tinted on its own, so where two
+ * polygons overlap the tint shows darker; the bird's-eye view fills a label's polygons as one area.
  */
 export interface NeatMapLine {
   /** What picks its color. */
@@ -93,7 +94,10 @@ export interface NeatMapLine {
   readonly closed?: boolean;
   /** Whether it is a polygon filled as an area, without an outline; it is closed. */
   readonly fill?: boolean;
-  /** Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default. */
+  /**
+   * Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default. The
+   * dash is measured in widths of the line, so a style row's wider line dashes in longer steps.
+   */
   readonly style?: NeatOverlayLineStyle;
 }
 

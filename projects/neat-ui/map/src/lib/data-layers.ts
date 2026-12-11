@@ -23,7 +23,7 @@ import type {
   RasterLayerSpecification,
 } from 'maplibre-gl';
 
-import type { NeatMapBounds, NeatMapObjectId } from './model';
+import type { NeatMapBounds } from './model';
 
 /** Where a part draws: `background` under the base map's labels, the others over everything. */
 export type DataPart = 'background' | 'frame' | 'foreground';
@@ -62,8 +62,8 @@ export function dataSources(): Record<string, GeoJSONSourceSpecification> {
 const OBJECTS = 'neat-frame-objects';
 /** The layer that outlines the hovered object; the engine sets its filter. */
 export const HIGHLIGHT_LAYER = 'neat-frame-highlight';
-/** How much wider the highlight is than the object's outline, CSS px. */
-const HIGHLIGHT_EXTRA = 1;
+/** How much wider the highlight is than the object's outline, CSS px: the bird's-eye view's. */
+const HIGHLIGHT_EXTRA = 2;
 /** A point's radius, CSS px. */
 const POINT_RADIUS = 2.5;
 
@@ -102,9 +102,12 @@ function dashLayer(id: string, source: string, dash: NeatOverlayLineStyle): Line
   };
 }
 
-/** Matches the object of `id`, or nothing for null. */
-export function highlightFilter(id: NeatMapObjectId | null): FilterSpecification {
-  return id === null ? false : ['==', ['get', 'id'], id];
+/**
+ * Matches the object at `index` in the frame's objects, or nothing for null: by index, not id, so
+ * that of objects sharing an id only the one the map chose is outlined.
+ */
+export function highlightFilter(index: number | null): FilterSpecification {
+  return index === null ? false : ['==', ['get', 'index'], index];
 }
 
 /** The frame's objects over its other kinds: fills, outlines, headings, then the highlight. */

@@ -210,6 +210,15 @@ const SHIKI_STATIC = new RegExp(String.raw`\b(?:import|export)\b[^;()'"]*['"](${
  */
 const MAPLIBRE_SPECIFIER = /['"](?:maplibre-gl|pmtiles)(?:\/[^'"]*)?['"]/;
 const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette-ui-map\.d\.ts)$/;
+/**
+ * The map's published types import neither MapLibre's types nor GeoJSON's: the kit declares the
+ * types an app passes (`NeatMapFeatureCollection`), so an app's compiler needs neither package,
+ * and `@types/geojson` is only MapLibre's dependency, which an app's package manager may not put
+ * where the app resolves it.
+ */
+const MAP_TYPES = /(^|\/)types\/sima-palette-ui-map\.d\.ts$/;
+const MAP_TYPES_FORBIDDEN =
+  /\bfrom\s*['"]((?:maplibre-gl|geojson|@types\/geojson)(?:\/[^'"]*)?)['"]/g;
 const GRAMMAR_FINGERPRINT = 'scopeName';
 const CODE_BLOCK_FILES =
   /(^|\/)(fesm2022\/sima-palette-ui-code-block\.mjs|types\/sima-palette-ui-code-block\.d\.ts)$/;
@@ -306,6 +315,13 @@ export function findProblems(dist) {
       if (!MAP_FILES.test(path) && MAPLIBRE_SPECIFIER.test(source)) {
         problems.push(`${file} names MapLibre or pmtiles, which only @sima-palette/ui/map imports`);
       }
+      if (MAP_TYPES.test(path)) {
+        for (const [, specifier] of source.matchAll(MAP_TYPES_FORBIDDEN)) {
+          problems.push(
+            `${file} imports ${specifier}, types an app's compiler would need; the map's types are the kit's own`,
+          );
+        }
+      }
       if (path.endsWith('.mjs') && source.includes(GRAMMAR_FINGERPRINT)) {
         problems.push(
           `${file} contains a TextMate grammar (${GRAMMAR_FINGERPRINT}); grammars load through import() on first use`,
@@ -329,6 +345,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki or MapLibre outside the map, compiled stylesheet, favicon, the map's fonts and worker, license and notices present.",
+    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki or MapLibre outside the map, no MapLibre or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts and worker, license and notices present.",
   );
 }

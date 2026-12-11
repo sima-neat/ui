@@ -369,13 +369,30 @@ test('check-dist leaves alone names that only start with shiki', () => {
 
 const MAP = entryFesm('map');
 
-test('check-dist leaves the map entry’s imports of MapLibre and pmtiles alone', () => {
+const MAP_TYPES = 'types/sima-palette-ui-map.d.ts';
+
+test('check-dist leaves the map entry’s module importing MapLibre and pmtiles alone', () => {
   const code = 'import maplibregl from "maplibre-gl";\nimport { Protocol } from "pmtiles";';
-  const types = "import type { Map } from 'maplibre-gl';\n";
-  assert.deepEqual(
-    findProblems(distWith({ ...SHIPPABLE, [MAP]: code, 'types/sima-palette-ui-map.d.ts': types })),
-    [],
-  );
+  const types = 'export declare class NeatMap {}\n';
+  assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [MAP]: code, [MAP_TYPES]: types })), []);
+});
+
+test('check-dist fails the map’s types that import MapLibre or GeoJSON’s types', () => {
+  for (const types of [
+    "import type { Map } from 'maplibre-gl';",
+    'import * as maplibre from "maplibre-gl";',
+    'import { FeatureCollection } from "geojson";',
+    "import type { Feature } from '@types/geojson';",
+  ]) {
+    const problems = findProblems(distWith({ ...SHIPPABLE, [MAP_TYPES]: types }));
+    assert.equal(problems.length, 1, types);
+    assert.match(problems[0], /an app's compiler would need/, types);
+  }
+});
+
+test('check-dist leaves the map’s types naming GeoJSON in words alone', () => {
+  const types = '/** A GeoJSON feature collection; a `GeoJSON.FeatureCollection` fits it. */\n';
+  assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [MAP_TYPES]: types })), []);
 });
 
 test('check-dist fails another entry or the primary that names MapLibre or pmtiles', () => {

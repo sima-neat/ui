@@ -1,4 +1,5 @@
 import { footprint } from './footprint';
+import { MAX_LATITUDE } from './mercator';
 import type { NeatMapObject } from './model';
 
 const car = (over: Partial<NeatMapObject> = {}): NeatMapObject => ({
@@ -62,7 +63,7 @@ describe('footprint', () => {
       const { ring, heading } = footprint(car({ lat, bearing: 30, length: 10 }));
       for (const [lon, la] of [...ring, ...heading]) {
         expect(Number.isFinite(lon)).toBe(true);
-        expect(Math.abs(la)).toBeLessThanOrEqual(85.0511);
+        expect(Math.abs(la)).toBeLessThanOrEqual(MAX_LATITUDE);
       }
     }
   });

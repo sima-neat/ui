@@ -151,12 +151,12 @@ describe('dataLayers', () => {
     expect(headings.paint['line-dasharray']).toBeUndefined();
   });
 
-  it('outlines the highlighted object a pixel wider than its outline, and none at first', () => {
+  it('outlines the highlighted object 2 px wider than its outline, as the bird’s-eye view, and none at first', () => {
     const highlight = byId('frame', HIGHLIGHT_LAYER);
     expect(highlight.type).toBe('line');
     expect(highlight.filter).toBe(false);
     expect(highlight.paint['line-color']).toEqual(['get', 'color']);
-    expect(highlight.paint['line-width']).toEqual(['+', ['get', 'width'], 1]);
+    expect(highlight.paint['line-width']).toEqual(['+', ['get', 'width'], 2]);
     expect(highlight.paint['line-dasharray']).toBeUndefined();
   });
 
@@ -171,9 +171,9 @@ describe('dataLayers', () => {
 });
 
 describe('highlightFilter', () => {
-  it('matches the object of an id, text or number, and nothing without one', () => {
-    expect(highlightFilter('a')).toEqual(['==', ['get', 'id'], 'a']);
-    expect(highlightFilter(0)).toEqual(['==', ['get', 'id'], 0]);
+  it('matches the object at an index, so a repeated id outlines one, and nothing without one', () => {
+    expect(highlightFilter(3)).toEqual(['==', ['get', 'index'], 3]);
+    expect(highlightFilter(0)).toEqual(['==', ['get', 'index'], 0]);
     expect(highlightFilter(null)).toBe(false);
   });
 });

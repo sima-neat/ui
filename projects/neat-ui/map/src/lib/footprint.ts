@@ -1,3 +1,4 @@
+import { MAX_LATITUDE } from './mercator';
 import type { NeatMapObject } from './model';
 
 /** One position as `[lon, lat]`, in degrees: a GeoJSON position. */
@@ -13,10 +14,7 @@ export interface Footprint {
 
 /** Meters in a degree of latitude (and of longitude on the equator), by the local approximation. */
 const METERS_PER_DEGREE = 111320;
-/** The Web Mercator limit, which the map's latitudes never pass. */
-const MAX_LAT = 85.0511;
-
-const clampLat = (lat: number) => Math.min(MAX_LAT, Math.max(-MAX_LAT, lat));
+const clampLat = (lat: number) => Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, lat));
 
 /**
  * The object's rectangle and heading line in longitude and latitude, by a local east-north

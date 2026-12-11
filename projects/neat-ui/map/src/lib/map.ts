@@ -9,7 +9,6 @@ import {
   effect,
   ElementRef,
   inject,
-  InjectionToken,
   input,
   isDevMode,
   model,
@@ -19,14 +18,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { neatThemeColors, type NeatRgb, ɵrgbCss as rgbCss } from '@sima-palette/ui';
-import {
-  constrainView,
-  MapEngine,
-  type MapEngineOptions,
-  type MapView,
-  sameView,
-  tileSource,
-} from './map-engine';
+import { constrainView, MapEngine, type MapView, sameView, tileSource } from './map-engine';
+import { MAP_ENGINE } from './map-engine-token';
 import {
   MAP_TOKENS,
   type MapColors,
@@ -37,12 +30,6 @@ import {
 } from './map-style';
 import type { NeatMapBasemap, NeatMapBounds, NeatMapPosition, NeatMapWheel } from './model';
 import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
-
-/** Makes the map's engine. Internal: specs give one over a fake MapLibre. */
-export const MAP_ENGINE = new InjectionToken<(options: MapEngineOptions) => MapEngine>(
-  'MAP_ENGINE',
-  { providedIn: 'root', factory: () => (options) => new MapEngine(options) },
-);
 
 /*
  * Each "©" is joined to its name by a no-break space (\u00a0), so that a narrow map, whose
@@ -143,7 +130,7 @@ function assetsFolder(assets: string, base: string): string {
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
  * cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app
- * wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.0511, a pitch above 85. A value that
+ * wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that
  * is no number leaves that part of the view as it is.
  *
  * The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it,

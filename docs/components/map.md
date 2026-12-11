@@ -656,7 +656,7 @@ The app serves the map's assets: the label fonts and MapLibre's worker, the part
 
 An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent as anything else, `application/octet-stream` included.
 
-The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.0511, a pitch above 85. A value that is no number leaves that part of the view as it is.
+The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 
 The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it, and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view, as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models. `wheel` says whether a plain wheel zooms the map (`capture`) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the map.
 
@@ -866,7 +866,7 @@ Interface from `@sima-palette/ui/map`.
 
 A polyline in one label's color, such as a planned path, a lane or a boundary.
 
-With `fill` it is a polygon, such as a road, a zone or free space from a model: an area, filled as a grid is, a light tint without an outline. A label's polygons fill as one area.
+With `fill` it is a polygon, such as a road, a zone or free space from a model: an area, filled as a grid is, a light tint without an outline. Each polygon is tinted on its own, so where two polygons overlap the tint shows darker; the bird's-eye view fills a label's polygons as one area.
 
 **Members**
 
@@ -888,7 +888,7 @@ With `fill` it is a polygon, such as a road, a zone or free space from a model: 
 
 - **`style`** `NeatOverlayLineStyle`, optional
 
-  Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default.
+  Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default. The dash is measured in widths of the line, so a style row's wider line dashes in longer steps.
 
 ### `NeatMapGrid`
 

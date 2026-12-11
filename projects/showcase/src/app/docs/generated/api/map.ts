@@ -256,7 +256,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", a latitude beyond ±85.0511, a pitch above 85. A value that is no number leaves that part of the view as it is."
+              "text": ", a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is."
             }
           ]
         },
@@ -1294,7 +1294,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default."
+                  "text": "Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default. The dash is measured in widths of the line, so a style row's wider line dashes in longer steps."
                 }
               ]
             }
@@ -1324,7 +1324,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " it is a polygon, such as a road, a zone or free space from a model: an area, filled as a grid is, a light tint without an outline. A label's polygons fill as one area."
+              "text": " it is a polygon, such as a road, a zone or free space from a model: an area, filled as a grid is, a light tint without an outline. Each polygon is tinted on its own, so where two polygons overlap the tint shows darker; the bird's-eye view fills a label's polygons as one area."
             }
           ]
         }

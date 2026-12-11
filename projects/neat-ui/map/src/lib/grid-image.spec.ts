@@ -34,10 +34,15 @@ const grid = (over: Partial<NeatMapGrid> = {}): NeatMapGrid => ({
 
 describe('gridImage', () => {
   let warn: MockInstance<typeof console.warn>;
+  /** The problems one map has said. */
+  let said: Set<string>;
+  const image = (g: NeatMapGrid, look = LOOK) => gridImage(g, look, said);
+  const messages = () => warn.mock.calls.map(([message]) => message as string);
 
   beforeEach(() => {
     vi.stubGlobal('ImageData', FakeImageData);
     warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    said = new Set();
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -45,13 +50,13 @@ describe('gridImage', () => {
   });
 
   it('is a pixel per cell, row 0 at the top, in the label’s color', () => {
-    const image = gridImage(grid(), LOOK)!;
-    expect([image.width, image.height]).toEqual([3, 2]);
-    expect(image.data.length).toBe(24);
+    const drawn = image(grid())!;
+    expect([drawn.width, drawn.height]).toEqual([3, 2]);
+    expect(drawn.data.length).toBe(24);
   });
 
   it('tints a cell as opaque as its value times the grids’ alpha, and leaves 0 clear', () => {
-    const data = gridImage(grid(), LOOK)!.data;
+    const data = image(grid())!.data;
     const pixel = (i: number) => [...data.slice(4 * i, 4 * i + 4)];
     expect(pixel(0)).toEqual([0, 0, 0, 0]);
     expect(pixel(1)).toEqual([255, 128, 0, Math.round(128 * GRID_ALPHA)]);
@@ -60,19 +65,17 @@ describe('gridImage', () => {
   });
 
   it('is none where the color does not parse, without a word', () => {
-    expect(gridImage(grid(), { ...LOOK, rgb: null })).toBeNull();
+    expect(image(grid(), { ...LOOK, rgb: null })).toBeNull();
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('draws a grid whose cells do not fill it as nothing, said once in dev mode', () => {
+  it('draws a grid whose cells do not fill it as nothing, said once per label in dev mode', () => {
     expect(isDevMode()).toBe(true);
-    const short = grid({ label: 'short', cells: new Uint8Array(5) });
-    expect(gridImage(short, LOOK)).toBeNull();
-    expect(gridImage(short, LOOK)).toBeNull();
-    expect(gridImage(grid({ label: 'short', cells: new Uint8Array(7) }), LOOK)).toBeNull();
-    expect(warn.mock.calls.map(([message]) => message)).toEqual([
+    expect(image(grid({ label: 'short', cells: new Uint8Array(5) }))).toBeNull();
+    expect(image(grid({ label: 'short', cells: new Uint8Array(5) }))).toBeNull();
+    expect(image(grid({ label: 'short', cells: new Uint8Array(7) }))).toBeNull();
+    expect(messages()).toEqual([
       'neat-map: a grid of "short" is drawn as nothing: its cells hold 5 values, not columns × rows = 6',
-      'neat-map: a grid of "short" is drawn as nothing: its cells hold 7 values, not columns × rows = 6',
     ]);
   });
 
@@ -83,15 +86,14 @@ describe('gridImage', () => {
       [1.5, 4],
       [Number.NaN, 2],
     ]) {
-      expect(gridImage(grid({ label: 'sizes', columns, rows }), LOOK)).toBeNull();
+      expect(image(grid({ label: 'sizes', columns, rows }))).toBeNull();
     }
-    expect(warn).toHaveBeenCalledTimes(4);
-    expect(warn.mock.calls[0][0]).toContain(
-      'its columns and rows (0 × 2) are not whole numbers above 0',
-    );
+    expect(messages()).toEqual([
+      'neat-map: a grid of "sizes" is drawn as nothing: its columns and rows (0 × 2) are not whole numbers above 0',
+    ]);
   });
 
-  it('draws a grid whose bounds are outside the world as nothing', () => {
+  it('draws a grid whose bounds are outside the world as nothing, said once as it moves', () => {
     const outside = [
       { ...BOUNDS, west: Number.NaN },
       { ...BOUNDS, north: Number.POSITIVE_INFINITY },
@@ -101,15 +103,37 @@ describe('gridImage', () => {
       { ...BOUNDS, south: -90 },
     ];
     for (const bounds of outside) {
-      expect(gridImage(grid({ label: 'outside', bounds }), LOOK)).toBeNull();
+      expect(image(grid({ label: 'outside', bounds }))).toBeNull();
     }
-    expect(warn).toHaveBeenCalledTimes(outside.length);
-    expect(warn.mock.calls[0][0]).toContain('is drawn as nothing: its bounds');
+    expect(messages()).toHaveLength(1);
+    expect(messages()[0]).toContain(
+      'a grid of "outside" is drawn as nothing: its bounds (west NaN',
+    );
+  });
+
+  it('says each label’s kind of problem once: another label or another kind is said too', () => {
+    image(grid({ label: 'a', cells: new Uint8Array(1) }));
+    image(grid({ label: 'b', cells: new Uint8Array(1) }));
+    image(grid({ label: 'a', bounds: { ...BOUNDS, north: 89 } }));
+    image(grid({ label: 'a', cells: new Uint8Array(2) }));
+    expect(messages().map((m) => m.slice(0, 48))).toEqual([
+      'neat-map: a grid of "a" is drawn as nothing: its',
+      'neat-map: a grid of "b" is drawn as nothing: its',
+      'neat-map: a grid of "a" is drawn as nothing: its',
+    ]);
+    expect(messages()[2]).toContain('its bounds');
+  });
+
+  it('keeps each map’s record apart: another map says the same problem again', () => {
+    const short = grid({ label: 'short', cells: new Uint8Array(5) });
+    gridImage(short, LOOK, said);
+    gridImage(short, LOOK, new Set());
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it('draws a grid across the antimeridian, its east past 180', () => {
     const across = grid({ bounds: { west: 179.9, south: 49, east: 180.1, north: 49.1 } });
-    expect(gridImage(across, LOOK)).not.toBeNull();
+    expect(image(across)).not.toBeNull();
     expect(warn).not.toHaveBeenCalled();
   });
 });
