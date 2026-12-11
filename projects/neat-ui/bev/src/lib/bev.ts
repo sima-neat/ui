@@ -25,6 +25,7 @@ import {
   NeatSwatch,
   NeatTooltip,
   ThemeService,
+  ɵLabelColors as LabelColors,
   ɵNeatOverlayColors as NeatOverlayColors,
   ɵREADOUT_CLASSES as READOUT_CLASSES,
   ɵrgbCss as rgbCss,
@@ -32,7 +33,7 @@ import {
 import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import { BevCanvas, type BevInputs, type BevTheme } from './bev-canvas';
-import { GUIDE_ALPHA, LabelColors, OUTLINE_ALPHA } from './colors';
+import { GUIDE_ALPHA, OUTLINE_ALPHA } from './colors';
 import {
   type BevPlot,
   bevPlot,

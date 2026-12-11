@@ -1,12 +1,15 @@
 import { Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ThemeService } from '@sima-palette/ui';
+import {
+  ThemeService,
+  type ɵLabelColors as LabelColors,
+  type ɵLabelRow as LabelRow,
+} from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import { NeatBev } from './bev';
 import { BevCanvas, type BevInputs, type BevTheme } from './bev-canvas';
 import { FakeAnimationFrames, resize, stubCanvases, stubResizeObserver } from './canvas.testing';
-import type { LabelColors } from './colors';
 import type { BevView } from './geometry';
 import type {
   NeatBevBounds,
@@ -571,5 +574,11 @@ describe('NeatBev', () => {
     resize(element, 500, 500);
     frames.run();
     expect(draws).toHaveLength(1);
+  });
+});
+
+describe('the style rows the view shares with the label colors', () => {
+  it('are the video overlays’ class rows, so `styles` keeps their type', () => {
+    expectTypeOf<NeatOverlayClassStyle>().toExtend<LabelRow>();
   });
 });

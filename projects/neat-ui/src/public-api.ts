@@ -125,6 +125,9 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   `ɵresolveColor`, `ɵheldColor`, `ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, `ɵclassStyles`,
  *   `ɵstyleFor`: the page's class colors with their identity palette and style rows, which
  *   `video`'s overlays share with `bev`.
+ * - `ɵLabelColors`, `ɵLabelLook`, `ɵLabelRow`, `ɵdashOf`, `ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA`,
+ *   `ɵLINE_WIDTH`: a label's color, line and width over the page's class colors, which `bev` and
+ *   `map` share.
  * - `ɵREADOUT_CLASSES`: the readout's look, which `charts` and `bev` share.
  * - `ɵbadgeClasses`, `ɵbadgeButtonClasses`: the badge's look, which `badge` and the status chip's
  *   deprecated aliases share with the live badge.
@@ -160,6 +163,15 @@ export { IN_PAGE_TOOLBAR as ɵIN_PAGE_TOOLBAR } from './lib/shell/page-toolbar';
 export { hlmSeparatorClass as ɵSEPARATOR_HELM_CLASSES } from './lib/ui/separator/src';
 export { READOUT_CLASSES as ɵREADOUT_CLASSES } from './lib/readout/readout-classes';
 export { OverlayFocus as ɵOverlayFocus } from './lib/overlay/overlay-focus';
+export {
+  dashOf as ɵdashOf,
+  GRID_ALPHA as ɵGRID_ALPHA,
+  LabelColors as ɵLabelColors,
+  type LabelLook as ɵLabelLook,
+  type LabelRow as ɵLabelRow,
+  LINE_WIDTH as ɵLINE_WIDTH,
+  OBJECT_FILL_ALPHA as ɵOBJECT_FILL_ALPHA,
+} from './lib/overlay-colors/label-colors';
 export {
   classStyles as ɵclassStyles,
   styleFor as ɵstyleFor,

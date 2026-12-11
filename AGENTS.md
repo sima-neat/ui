@@ -1289,8 +1289,10 @@ with `NeatExpand`, which the video tile, the diagram and the chat's pictures sha
 `NeatExpand` above), and the page's class colors, which `video`'s overlays share with `bev`:
 `ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵresolveColor`, `ɵheldColor` (a color read back for
 `colorOf`), the identity palette (`ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, in
-`lib/theme/identity-palette.ts`) and the style-row lookup (`ɵclassStyles`, `ɵstyleFor`); `video`
-re-exports them to its own code under their old names. They moved to the primary because `bev`
+`lib/theme/identity-palette.ts`) the style-row lookup (`ɵclassStyles`, `ɵstyleFor`) and a label's color, line and width over them
+(`ɵLabelColors`, with `ɵLabelLook`, `ɵLabelRow`, `ɵdashOf` and the fill and line constants
+`ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA`, `ɵLINE_WIDTH`, which `bev` and `map` share); `video`
+re-exports the first of them to its own code under their old names. They moved to the primary because `bev`
 imported from `video` pulled the tile's component into a page with a view and no tile. Angular's
 convention for private API. They are not for apps, may change in any release, and no app file may
 import a `ɵ` name. A shared internal that a second entry needs is exported the same way, never by a

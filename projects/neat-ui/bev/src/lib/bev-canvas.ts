@@ -1,4 +1,11 @@
-import type { NeatRgb } from '@sima-palette/ui';
+import {
+  type NeatRgb,
+  ɵdashOf as dashOf,
+  ɵGRID_ALPHA as GRID_ALPHA,
+  type ɵLabelColors as LabelColors,
+  type ɵLabelLook as LabelLook,
+  ɵOBJECT_FILL_ALPHA as OBJECT_FILL_ALPHA,
+} from '@sima-palette/ui';
 import {
   type BevPlot,
   type BevView,
@@ -13,7 +20,6 @@ import {
   spokeLength,
   toScreen,
 } from './geometry';
-import { dashOf, GRID_ALPHA, type LabelColors, type LabelLook, OBJECT_FILL_ALPHA } from './colors';
 import type {
   NeatBevFrame,
   NeatBevGrid,
