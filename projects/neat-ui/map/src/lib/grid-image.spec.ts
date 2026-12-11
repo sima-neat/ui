@@ -50,9 +50,14 @@ describe('gridImage', () => {
     expect(pixel(3)).toEqual([0, 0, 0, 0]);
   });
 
-  it('is none where the color does not parse, without a word', () => {
-    expect(image(grid(), { ...LOOK, rgb: null })).toBeNull();
-    expect(warn).not.toHaveBeenCalled();
+  it('is none where the color does not resolve to numbers, said once per label in dev mode', () => {
+    expect(isDevMode()).toBe(true);
+    const unresolved = { ...LOOK, color: 'var(--nowhere)', rgb: null };
+    expect(image(grid(), unresolved)).toBeNull();
+    expect(image(grid(), unresolved)).toBeNull();
+    expect(messages()).toEqual([
+      'neat-map: a grid of "drivable" is drawn as nothing: its label’s color (var(--nowhere)) does not resolve to numbers',
+    ]);
   });
 
   it('draws a grid whose cells do not fill it as nothing, said once per label in dev mode', () => {

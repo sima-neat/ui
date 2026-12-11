@@ -1521,8 +1521,8 @@ and a style language are where a renderer's years go.
   worker, a new tiling there and the tiles' way back on every update (on the bench's map page,
   30,000 points at 20 Hz kept MapLibre's worker 81 % busy and, with the CPU slowed 4×, the main
   thread full). `MapData` hands the engine each set
-  with its label's color as numbers (`setPoints`; a set whose color does not resolve is left out, as
-  a grid of it is), and the layer converts the positions once per update to Web Mercator relative
+  with its label's color as numbers (`setPoints`; a set whose color does not resolve to numbers is
+  left out and said in dev mode, as a grid of it is), and the layer converts the positions once per update to Web Mercator relative
   to the first finite one, as 32-bit floats, a longitude taken on that one's side of the
   antimeridian; the next frame uploads them in one buffer and draws each set with one call. The
   camera's matrix is moved to that origin in 64-bit floats on the CPU, so a dot keeps its place at
@@ -1542,9 +1542,9 @@ and a style language are where a renderer's years go.
   antimeridian, never a jump across the world. A position that is no finite number is left out (an
   object with it, a line or a polygon left too short drawn as nothing), as the markers, the extent
   and the summary leave it out, since MapLibre would take it as NaN. A grid is an image, a pixel per
-  cell (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not fill it, or
-  whose bounds leave the world, draws nothing and is said in dev mode once per map, label and kind
-  of problem, never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
+  cell (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not fill it,
+  whose bounds leave the world or whose label's color does not resolve to numbers draws nothing and
+  is said in dev mode once per map, label and kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
   frame, and only for a part whose input changed: a new object, new style rows, or a label whose
   class color changed under it, as the view draws again. A source that was empty and stays empty is
   not set again, and a grid keeps its image (no new texture) while its `cells` are the same array,

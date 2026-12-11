@@ -17,6 +17,7 @@ import { gridImage, type GridPicture } from './grid-image';
 import type { MapEngine, MapGrid } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer } from './model';
 import type { MapPointSet } from './points-layer';
+import { sayOnce, unresolvedColor } from './say-once';
 
 /** Where the data goes: the engine. */
 export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints'>;
@@ -45,7 +46,7 @@ const FRAME_KINDS = ['areas', 'lines', 'objects'] as const;
 const part = (name: DataPart): Part => ({ name, given: null, labels: new Map() });
 
 export class MapData {
-  /** The grid problems this map has said, so each is said once. */
+  /** The problems of its data this map has said, so each is said once. */
   private readonly said = new Set<string>();
   /** The style rows the looks were last given; null before the first update. */
   private styles: readonly NeatOverlayClassStyle[] | null = null;
@@ -130,13 +131,18 @@ export class MapData {
   /**
    * Gives the engine the frame's sets of points, each with its label's color as numbers, which the
    * points' layer draws with; a set whose color does not resolve to numbers is left out, as a grid
-   * of it is. Nothing while frames hold none.
+   * of it is, and said once in dev mode. Nothing while frames hold none.
    */
   private setPoints(frame: NeatMapFrame, look: LookOf): void {
     const sets: MapPointSet[] = [];
     for (const { label, lonLat } of frame.points ?? []) {
-      const { rgb } = look(label);
-      if (rgb) sets.push({ lonLat, rgb });
+      const { rgb, color } = look(label);
+      if (rgb) {
+        sets.push({ lonLat, rgb });
+      } else {
+        const words = `a set of points of "${label}" is drawn as nothing: ${unresolvedColor(color)}`;
+        sayOnce(this.said, `points color ${label}`, words);
+      }
     }
     if (sets.length === 0 && this.pointSets === 0) return;
     this.pointSets = sets.length;

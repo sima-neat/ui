@@ -260,9 +260,23 @@ describe('MapData', () => {
       expect(sink.points).toHaveLength(2);
     });
 
-    it('leaves out a set whose label’s color the page could not resolve to numbers', () => {
-      update({ frame: { points: [...radar(), { label: 'unresolved', lonLat }] } });
-      expect(sink.points).toEqual([[{ lonLat, rgb: BLUE }]]);
+    it('leaves out a set whose label’s color does not resolve to numbers, said once per map', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const frame = () => ({ points: [...radar(), { label: 'unresolved', lonLat }] });
+      update({ frame: frame() });
+      update({ frame: frame() });
+      expect(sink.points.at(-1)).toEqual([{ lonLat, rgb: BLUE }]);
+      expect(warn.mock.calls).toEqual(
+        isDevMode()
+          ? [
+              [
+                'neat-map: a set of points of "unresolved" is drawn as nothing: its label’s color (color-unresolved) does not resolve to numbers',
+              ],
+            ]
+          : [],
+      );
+      new MapData(sink, looks).update({ ...input, frame: frame() }, 1);
+      expect(warn).toHaveBeenCalledTimes(isDevMode() ? 2 : 0);
     });
 
     it('hands none while frames hold none, and none once after they held some', () => {
