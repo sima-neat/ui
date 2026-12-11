@@ -132,20 +132,83 @@ describe('MapMarkers', () => {
     expect(engine.shown()).toEqual([]);
   });
 
-  it('keeps keys and double-clicks in a marker from the map, its content hearing them', () => {
-    place([stop('a', 48.78, 'Depot')]);
-    const heard: string[] = [];
-    for (const type of ['keydown', 'dblclick', 'click']) {
-      engine.container.addEventListener(type, () => heard.push(`map ${type}`));
-    }
-    const button = engine.container.querySelector('button')!;
-    button.addEventListener('keydown', () => heard.push('button keydown'));
-    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    button.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
-    button.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    // A click still reaches the map's element, where `onMarker` leaves it to the app.
-    button.click();
-    expect(heard).toEqual(['button keydown', 'button keydown', 'map click']);
+  describe('the keys', () => {
+    /** What reached the map's element and the document, and what the button heard. */
+    let heard: string[];
+    let button: HTMLButtonElement;
+    const docHeard = (event: Event) => heard.push(`document ${(event as KeyboardEvent).key}`);
+    const press = (key: string, keyCode: number, held: KeyboardEventInit = {}) =>
+      button.dispatchEvent(
+        new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true, ...held }),
+      );
+
+    beforeEach(() => {
+      document.body.append(engine.container);
+      place([stop('a', 48.78, 'Depot')]);
+      heard = [];
+      engine.container.addEventListener('keydown', (event) =>
+        heard.push(`map ${(event as KeyboardEvent).key}`),
+      );
+      document.addEventListener('keydown', docHeard);
+      button = engine.container.querySelector('button')!;
+    });
+
+    afterEach(() => {
+      document.removeEventListener('keydown', docHeard);
+      engine.container.remove();
+    });
+
+    it('keeps the keys the map moves by from it: the arrows, with Shift too, and + and -', () => {
+      button.addEventListener('keydown', (event) => heard.push(`button ${event.key}`));
+      press('ArrowRight', 39);
+      press('ArrowUp', 38, { shiftKey: true });
+      press('+', 187, { shiftKey: true });
+      press('=', 61);
+      press('-', 189);
+      press('+', 107);
+      press('-', 173);
+      expect(heard).toEqual([
+        'button ArrowRight',
+        'button ArrowUp',
+        'button +',
+        'button =',
+        'button -',
+        'button +',
+        'button -',
+      ]);
+    });
+
+    it('lets every other key through to the map and the page, and any with Ctrl, ⌘ or Alt held', () => {
+      press('k', 75, { ctrlKey: true });
+      press('k', 75, { metaKey: true });
+      press('k', 75);
+      press('ArrowLeft', 37, { altKey: true });
+      press('Enter', 13);
+      expect(heard).toEqual([
+        'map k',
+        'document k',
+        'map k',
+        'document k',
+        'map k',
+        'document k',
+        'map ArrowLeft',
+        'document ArrowLeft',
+        'map Enter',
+        'document Enter',
+      ]);
+    });
+
+    it('keeps a double-click from the map, which would zoom it', () => {
+      const zoomed = vi.fn();
+      engine.container.addEventListener('dblclick', zoomed);
+      button.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      expect(zoomed).not.toHaveBeenCalled();
+      // A click still reaches the map's element, where `onMarker` leaves it to the app.
+      const clicked = vi.fn();
+      engine.container.addEventListener('click', clicked);
+      button.click();
+      expect(clicked).toHaveBeenCalledOnce();
+    });
   });
 
   it('tells an event on a marker’s content from one on the map', () => {

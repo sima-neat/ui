@@ -1089,7 +1089,7 @@ describe('NeatMap', () => {
         const heard = vi.fn();
         map().getCanvasContainer().addEventListener('keydown', heard);
         buttons()[0].dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+          new KeyboardEvent('keydown', { key: 'ArrowRight', keyCode: 39, bubbles: true }),
         );
         expect(heard).not.toHaveBeenCalled();
       });

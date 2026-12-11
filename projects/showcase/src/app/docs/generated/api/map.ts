@@ -2001,7 +2001,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "Text, buttons and links work in it: a button is clicked and takes the keys as any other, and keys and double-clicks in a marker stay there, so an arrow key or "
+              "text": "Text, buttons and links work in it: a button is clicked and takes the keys as any other. The keys the map moves by (the arrows, "
             },
             {
               "kind": "code",
@@ -2009,7 +2009,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " on its button moves no map. A form field does not take the focus by a click, since the map keeps a press from focusing, and a drag that starts on a marker still pans the map."
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "-"
+            },
+            {
+              "kind": "text",
+              "text": ") and double-clicks stay in the marker, so they move no map; every other key, and any with Ctrl, ⌘ or Alt held, goes on to the page and its shortcuts. A form field does not take the focus by a click, since the map keeps a press from focusing, and a drag that starts on a marker still pans the map."
             }
           ]
         }

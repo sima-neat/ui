@@ -29,8 +29,9 @@ export interface NeatMapMarkerContext {
  * anew with the same id moves, and its template sees the new marker. The content is the app's to
  * style, and its own: the map takes no click, hover or readout from what lies under it.
  *
- * Text, buttons and links work in it: a button is clicked and takes the keys as any other, and
- * keys and double-clicks in a marker stay there, so an arrow key or `+` on its button moves no map.
+ * Text, buttons and links work in it: a button is clicked and takes the keys as any other. The keys
+ * the map moves by (the arrows, `+` and `-`) and double-clicks stay in the marker, so they move no
+ * map; every other key, and any with Ctrl, ⌘ or Alt held, goes on to the page and its shortcuts.
  * A form field does not take the focus by a click, since the map keeps a press from focusing, and a
  * drag that starts on a marker still pans the map.
  */

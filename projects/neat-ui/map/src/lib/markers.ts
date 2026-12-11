@@ -13,12 +13,28 @@ import type { NeatMapMarker } from './model';
 /** The class of the element around each marker's content. */
 const MARKER_CLASS = 'neat-map-marker';
 
-/**
- * What a marker's content keeps from the map: MapLibre's canvas container takes these as they
- * bubble, so an arrow key or `+` on a button in a marker would pan or zoom the map, and a
- * double-click would zoom it.
+/*
+ * MapLibre's canvas container takes keys and double-clicks as they bubble, so an arrow key or `+`
+ * on a button in a marker would pan or zoom the map, and a double-click would zoom it. A marker
+ * keeps those from the map, and only those: every other key goes on to the page, whose shortcuts
+ * (Ctrl K for the search palette) must still hear it.
  */
-const KEPT_EVENTS = ['keydown', 'dblclick'] as const;
+
+/**
+ * The keys MapLibre's keyboard handler (`KeyboardHandler.keydown`, MapLibre 6.22) acts on, by the
+ * `keyCode` it reads: the arrows, which pan (with Shift, turn and tilt), and its zoom keys, `=` and
+ * `+` in each layout and on the number pad, `-` likewise. It acts on none with Alt, Ctrl or Meta held.
+ */
+const MAP_KEY_CODES: ReadonlySet<number> = new Set([
+  37, 38, 39, 40, 61, 107, 171, 187, 109, 173, 189,
+]);
+
+/** Keeps a key the map would move by from the map. */
+function keepMapKey(event: KeyboardEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  // `keyCode` is deprecated, but it is what MapLibre's handler reads, so the two match exactly.
+  if (MAP_KEY_CODES.has(event.keyCode)) event.stopPropagation();
+}
 
 const stop = (event: Event): void => event.stopPropagation();
 
@@ -94,15 +110,16 @@ export class MapMarkers {
 
   /**
    * Renders `template` for `marker` and puts its content on the map, in an element of its own, so
-   * that content of any shape (several elements, an `@if`) is placed as one, and keys and
-   * double-clicks in it stay with it.
+   * that content of any shape (several elements, an `@if`) is placed as one, and the keys the map
+   * moves by and double-clicks in it stay with it.
    */
   private placeNew(template: TemplateRef<NeatMapMarkerContext>, marker: NeatMapMarker): Placed {
     const context = { $implicit: marker };
     const view = this.views.createEmbeddedView(template, context);
     const element = this.document.createElement('div');
     element.className = MARKER_CLASS;
-    for (const type of KEPT_EVENTS) element.addEventListener(type, stop);
+    element.addEventListener('keydown', keepMapKey);
+    element.addEventListener('dblclick', stop);
     element.append(...view.rootNodes);
     const handle = this.zone.runOutsideAngular(() =>
       this.engine.addMarker(element, marker.lon, marker.lat),
