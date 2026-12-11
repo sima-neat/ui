@@ -32,7 +32,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const BASEMAPS = ['full', 'quiet'];
 const THROTTLES = [1, 4];
-/** The longest a run may take: the map's first load, the warm-up and ten seconds, slowed. */
+/** The longest a run may take: the page's wait for the map (30 s), the warm-up and the 20 s flight, with room. */
 const RUN_TIMEOUT_MS = 120_000;
 
 /** Every run of the budget: a name, the page's query and the CPU throttle (only 1 on a board). */
@@ -46,9 +46,9 @@ export function runUrl(base, query) {
   return `${base}#/map?${new URLSearchParams(query)}`;
 }
 
-/** Whether a run held the budget: its frames smooth. */
+/** Whether a run held the budget: its frames smooth. A failed run has no result and fails. */
 export function passes(result) {
-  return result.tier === 'smooth';
+  return result?.tier === 'smooth';
 }
 
 /** The results as a Markdown table, a row a run. */
@@ -72,23 +72,39 @@ export function mapTable(rows) {
   return [
     line(head),
     line(head.map(() => '---')),
-    ...rows.map(({ name, throttle, result }) =>
-      line([
-        name,
-        `${throttle}×`,
-        String(result.hz),
-        ms(result.frames.fps),
-        ms(result.frames.p50),
-        ms(result.frames.p95),
-        ms(result.frames.p99),
-        ms(result.frames.worst),
-        ms(result.frames.droppedPct),
-        ms(result.script.p95),
-        ms(result.script.worst),
-        `${result.tier}, ${passes(result) ? 'pass' : 'fail'}`,
-      ]),
+    ...rows.map(({ name, throttle, result, error }) =>
+      error
+        ? line([name, `${throttle}×`, ...head.slice(2, -1).map(() => '–'), `failed: ${error}`])
+        : line([
+            name,
+            `${throttle}×`,
+            String(result.hz),
+            ms(result.frames.fps),
+            ms(result.frames.p50),
+            ms(result.frames.p95),
+            ms(result.frames.p99),
+            ms(result.frames.worst),
+            ms(result.frames.droppedPct),
+            ms(result.script.p95),
+            ms(result.script.worst),
+            `${result.tier}, ${passes(result) ? 'pass' : 'fail'}`,
+          ]),
     ),
   ].join('\n');
+}
+
+/**
+ * A run's row: its result, or why it has none. `read` resolves with what the page published
+ * (`benchMap`: a result, or `{ error }` where the page could not measure) and rejects where the
+ * page did not publish in time; either way the campaign goes on with the next run.
+ */
+export async function collectRow(run, read) {
+  try {
+    const result = await read();
+    return result.error ? { ...run, error: result.error } : { ...run, result };
+  } catch (error) {
+    return { ...run, error: `the page published nothing: ${error.message.split('\n')[0]}` };
+  }
 }
 
 /** What `argv` leaves for the harness's own options once the budget's `--out` and `--only` are taken. */
@@ -162,45 +178,61 @@ async function main(argv, cleanups) {
   });
   cleanups.push(() => browser.close());
 
+  /** The results as far as they are, JSON and Markdown: written however the runs ended. */
+  const write = async (rows) => {
+    const facts = await browser.facts();
+    const out = resolve(own.out);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(
+      out,
+      `${JSON.stringify(
+        {
+          browser: facts.version,
+          gpu: facts.gpu.featureStatus,
+          mode: browser.mode,
+          target: options.target.kind,
+          ssh: options.ssh,
+          runs: rows,
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    writeFileSync(out.replace(/\.json$/, '') + '.md', `${mapTable(rows)}\n`);
+    log(`wrote ${out}`);
+  };
+
   const rows = [];
-  for (const run of matrix) {
-    const session = await browser.session();
-    try {
-      if (!board) {
-        const cdp = await session.context.newCDPSession(session.page);
-        await cdp.send('Emulation.setCPUThrottlingRate', { rate: run.throttle });
+  try {
+    for (const run of matrix) {
+      const session = await browser.session();
+      try {
+        const row = await collectRow(run, async () => {
+          if (!board) {
+            const cdp = await session.context.newCDPSession(session.page);
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: run.throttle });
+          }
+          await session.page.goto(runUrl(base, run.query));
+          const handle = await session.page.waitForFunction(() => window.benchMap, null, {
+            timeout: RUN_TIMEOUT_MS,
+          });
+          return handle.jsonValue();
+        });
+        rows.push(row);
+        log(
+          `${run.name} at ${run.throttle}×: ` +
+            (row.error
+              ? `failed: ${row.error}`
+              : `${row.result.tier}, ${passes(row.result) ? 'pass' : 'fail'}`),
+        );
+      } finally {
+        await session.release();
       }
-      await session.page.goto(runUrl(base, run.query));
-      const handle = await session.page.waitForFunction(() => window.benchMap, null, {
-        timeout: RUN_TIMEOUT_MS,
-      });
-      const result = await handle.jsonValue();
-      rows.push({ ...run, result });
-      log(`${run.name} at ${run.throttle}×: ${result.tier}, ${passes(result) ? 'pass' : 'fail'}`);
-    } finally {
-      await session.release();
     }
+  } finally {
+    await write(rows);
   }
-  const facts = await browser.facts();
-  const out = resolve(own.out);
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(
-    out,
-    `${JSON.stringify(
-      {
-        browser: facts.version,
-        gpu: facts.gpu.featureStatus,
-        mode: browser.mode,
-        target: options.target.kind,
-        ssh: options.ssh,
-        runs: rows,
-      },
-      null,
-      2,
-    )}\n`,
-  );
-  writeFileSync(out.replace(/\.json$/, '') + '.md', `${mapTable(rows)}\n`);
-  log(`wrote ${out}`);
+  return rows.filter((row) => row.error).length;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -215,7 +247,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => onSignal(signal));
   let code = 0;
   try {
-    await main(process.argv.slice(2), cleanups);
+    if ((await main(process.argv.slice(2), cleanups)) > 0) code = 1;
   } catch (error) {
     console.error(error instanceof UsageError ? error.message : error);
     code = error instanceof UsageError ? 2 : 1;

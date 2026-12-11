@@ -14,6 +14,7 @@ import {
   type FrameResult,
   FrameMeasurement,
   NO_FRAMES,
+  WARMUP_MS,
 } from '../measure/frame-measurement';
 import { tierOf, type Tier } from '../measure/stats';
 import { MAP_FLIGHT, MAP_TILES, OSTRING } from '../synth/map-flight';
@@ -26,16 +27,24 @@ export const MAP_NOT_IDLE =
 export const MAP_IDLE_TIMEOUT_MS = 30_000;
 const IDLE_POLL_MS = 100;
 
+/** How long the page records frames: the whole flight, once. */
+export const MAP_MEASURE_MS = MAP_FLIGHT.durationMs;
+
 /** What the map's measurement found, as the page shows it and `benchMap` holds it. */
 export interface MapBenchResult extends FrameResult {
   /** The bench's verdict on the frames shown: p95 within 1.25 refresh intervals, at most 5 % dropped. */
   readonly tier: Tier;
 }
 
+/** What `benchMap` holds when the page could not measure: why, as the page says it. */
+export interface MapBenchFailure {
+  readonly error: string;
+}
+
 declare global {
   interface Window {
     /** The map's measurement once it is done (`page.waitForFunction` waits for it). */
-    benchMap?: MapBenchResult;
+    benchMap?: MapBenchResult | MapBenchFailure;
   }
 }
 
@@ -51,8 +60,9 @@ export function basemapOf(query: { get(name: string): string | null }): NeatMapB
  * The map's measured page: `neat-map` filling the window over the bench's tiles, its four view
  * models written once a frame along `MAP_FLIGHT`. It first waits until the map is idle (loaded
  * and drawn), so the tiles' first load is not measured as frames, then, as the bird's-eye view's
- * page does, warms up and records ten seconds of frames and each frame's script in its
- * animation-frame callbacks; the flight starts with the warm-up. The result shows on the page and
+ * page does, warms up and records the whole flight's frames (`MAP_MEASURE_MS`) and each frame's script in its
+ * animation-frame callbacks; the warm-up holds the flight's first pose, and the flight starts
+ * with the measurement. The result shows on the page and
  * as `window.benchMap` for the harness (`harness/map-budget.mjs`). `?basemap=` picks the look.
  */
 @Component({
@@ -85,16 +95,22 @@ export class MapHost {
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const measurement = new FrameMeasurement();
+    const measurement = new FrameMeasurement(WARMUP_MS, MAP_MEASURE_MS);
     let look: ReturnType<typeof setInterval> | undefined;
     let giveUp: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
     let flying = false;
-    let from = 0;
+    // The flight's start on the frames' clock: set by the first frame, one warm-up later.
+    let from: number | undefined;
+    const fail = (error: string) => {
+      this.result.set(error);
+      window.benchMap = { error };
+    };
 
     const fly: FrameRequestCallback = (now) => {
       if (!flying) return;
-      const view = MAP_FLIGHT.viewAt(now - from);
+      from ??= now + WARMUP_MS;
+      const view = MAP_FLIGHT.viewAt(Math.max(0, now - from));
       this.center.set(view.center);
       this.zoom.set(view.zoom);
       this.bearing.set(view.bearing);
@@ -119,7 +135,7 @@ export class MapHost {
         measurement.start({
           onNoFrames: () => {
             stop();
-            this.result.set(NO_FRAMES);
+            fail(NO_FRAMES);
           },
           onResult: (result, intervalMs) => {
             stop();
@@ -129,12 +145,11 @@ export class MapHost {
           },
         });
         flying = true;
-        from = performance.now();
         frame = requestAnimationFrame(fly);
       }, IDLE_POLL_MS);
       giveUp = setTimeout(() => {
         clearInterval(look);
-        this.result.set(MAP_NOT_IDLE);
+        fail(MAP_NOT_IDLE);
       }, MAP_IDLE_TIMEOUT_MS);
     });
     inject(DestroyRef).onDestroy(() => {

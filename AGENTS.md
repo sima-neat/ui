@@ -781,8 +781,12 @@ its four view models written once per frame, over the showcase's tiles (`karlsru
 and the `neat-map` folder come from the showcase's and the kit's own files through the bench's
 `angular.json` assets, no second copy). It first waits until the map is idle (a canvas, no
 `aria-busy`), so the tiles' first load is not measured, then, like the BEV page, warms up for 2 s
-and records 10 s of frames and each frame's script (`measure/frame-measurement.ts`, which the BEV
-page shares), shown on the page and as `window.benchMap` with its tier. `?basemap=` picks the look.
+on the flight's first pose, and from the end of the warm-up flies the flight once while it records
+those 20 s of frames (`MAP_MEASURE_MS`, the flight's length) and each frame's script
+(`measure/frame-measurement.ts`, which the BEV page shares), shown on the page and as
+`window.benchMap` with its tier. A page that cannot measure (the map never idle, too few frames)
+publishes `{ error }` there instead, and the harness records that run as failed with the reason,
+goes on, and writes its files in any case. `?basemap=` picks the look.
 `npm run bench:build`, then `node projects/bench/harness/map-budget.mjs --out <file.json>` runs
 `full` and `quiet` at full CPU and slowed 4× in the installed Google Chrome, headed; with
 `--target remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a

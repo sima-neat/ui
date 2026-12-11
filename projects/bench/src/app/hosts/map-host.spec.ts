@@ -2,8 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NeatMap } from '@sima-palette/ui/map';
-import { MEASURE_MS, WARMUP_MS } from '../measure/frame-measurement';
-import { MAP_NOT_IDLE, MAP_IDLE_TIMEOUT_MS, MapHost, basemapOf } from './map-host';
+import { NO_FRAMES, WARMUP_MS } from '../measure/frame-measurement';
+import {
+  MAP_MEASURE_MS,
+  MAP_NOT_IDLE,
+  MAP_IDLE_TIMEOUT_MS,
+  MapHost,
+  type MapBenchResult,
+  basemapOf,
+} from './map-host';
 
 const FAKES = [
   'setInterval',
@@ -67,16 +74,28 @@ describe('MapHost', () => {
     expect(basemapOf({ get: () => 'none' })).toBe('none');
   });
 
-  it('moves the view along the flight once a frame, from the moment the map is idle', async () => {
+  it('holds the first pose while it warms up, then flies the whole flight', async () => {
     const { fixture, map, goIdle } = setup();
     const first = map.zoom();
     await vi.advanceTimersByTimeAsync(1000);
     expect(map.zoom()).toBe(first);
     goIdle();
-    await vi.advanceTimersByTimeAsync(500);
-    fixture.detectChanges();
-    expect(map.zoom()).not.toBe(first);
-    expect(map.bearing()).toBeGreaterThan(0);
+    await vi.advanceTimersByTimeAsync(WARMUP_MS - 500);
+    expect(map.zoom()).toBe(first);
+    expect(map.bearing()).toBe(0);
+    const zooms: number[] = [];
+    const bearings: number[] = [];
+    const pitches: number[] = [];
+    for (let ms = 0; ms < MAP_MEASURE_MS + 1000; ms += 100) {
+      await vi.advanceTimersByTimeAsync(100);
+      zooms.push(map.zoom());
+      bearings.push(map.bearing());
+      pitches.push(map.pitch());
+    }
+    expect(Math.min(...zooms)).toBeLessThan(14.2);
+    expect(Math.max(...zooms)).toBeGreaterThan(17.8);
+    expect(Math.max(...bearings)).toBeGreaterThan(340);
+    expect(Math.max(...pitches)).toBeGreaterThan(55);
     fixture.destroy();
   });
 
@@ -89,7 +108,7 @@ describe('MapHost', () => {
       get: () => undefined,
     });
     goIdle();
-    await vi.advanceTimersByTimeAsync(WARMUP_MS + MEASURE_MS + 1000);
+    await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
     fixture.detectChanges();
     expect(published).toBe(1);
     expect(host.querySelector('.map-result')?.textContent).toMatch(/fps at \d+ Hz/);
@@ -101,18 +120,34 @@ describe('MapHost', () => {
   it('holds the result with its tier', async () => {
     const { fixture, goIdle } = setup();
     goIdle();
-    await vi.advanceTimersByTimeAsync(WARMUP_MS + MEASURE_MS + 1000);
-    expect(window.benchMap?.tier).toMatch(/smooth|usable|failing/);
-    expect(window.benchMap?.frames.frames).toBeGreaterThan(100);
+    await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
+    const result = window.benchMap as MapBenchResult;
+    expect(result.tier).toMatch(/smooth|usable|failing/);
+    expect(result.frames.frames).toBeGreaterThan(100);
     fixture.destroy();
   });
 
-  it('says so when the map never gets idle', async () => {
+  it('publishes why when the map never gets idle', async () => {
     const { fixture, host } = setup();
     await vi.advanceTimersByTimeAsync(MAP_IDLE_TIMEOUT_MS + 500);
     fixture.detectChanges();
     expect(host.querySelector('.map-result')?.textContent).toBe(MAP_NOT_IDLE);
-    expect(window.benchMap).toBeUndefined();
+    expect(window.benchMap).toEqual({ error: MAP_NOT_IDLE });
+    fixture.destroy();
+  });
+
+  it('publishes why when too few frames come to measure by', async () => {
+    const { fixture, host, goIdle } = setup();
+    // Frames that never come, as in a browser without a display: stubbed after the page is up.
+    goIdle();
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn(() => 1),
+    );
+    await vi.advanceTimersByTimeAsync(WARMUP_MS + 500);
+    fixture.detectChanges();
+    expect(window.benchMap).toEqual({ error: NO_FRAMES });
+    expect(host.querySelector('.map-result')?.textContent).toBe(NO_FRAMES);
     fixture.destroy();
   });
 });

@@ -12,7 +12,7 @@ neat-map {
   top: var(--neat-space-2);
   left: var(--neat-space-2);
   z-index: 1;
-  padding: var(--neat-space-1, 0.25rem) var(--neat-space-2);
+  padding: var(--neat-space-2);
   font-size: var(--neat-text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--foreground);

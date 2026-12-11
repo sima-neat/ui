@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mapMatrix, mapTable, passes, runUrl, splitArgs } from './map-budget.mjs';
+import { collectRow, mapMatrix, mapTable, passes, runUrl, splitArgs } from './map-budget.mjs';
 
 test('the matrix holds both looks at throttle 1 and 4, and at 1 only on a board', () => {
   const matrix = mapMatrix();
@@ -60,4 +60,37 @@ test("the budget's own options are taken out of what the harness's parser reads"
     splitArgs(['--out', 'a.json', '--target', 'remote', '--only', 'full', '--ssh', 'u@b']),
     { own: { out: 'a.json', only: 'full' }, rest: ['--target', 'remote', '--ssh', 'u@b'] },
   );
+});
+
+const run = { name: 'basemap full', throttle: 1, query: { basemap: 'full' } };
+
+test("a run the page could not measure is a failed row with the page's reason", async () => {
+  const row = await collectRow(run, async () => ({ error: 'The map did not become idle' }));
+  assert.deepEqual(row, { ...run, error: 'The map did not become idle' });
+});
+
+test('a run whose page published nothing is a failed row, and the campaign goes on', async () => {
+  const row = await collectRow(run, async () => {
+    throw new Error('Timeout 120000ms exceeded.\n  - waiting for function');
+  });
+  assert.equal(row.error, 'the page published nothing: Timeout 120000ms exceeded.');
+  assert.equal(row.result, undefined);
+});
+
+test('a measured run is a row with its result', async () => {
+  const row = await collectRow(run, async () => result('smooth'));
+  assert.equal(row.error, undefined);
+  assert.equal(row.result.tier, 'smooth');
+});
+
+test('the table shows a failed run with its reason beside the runs that measured', () => {
+  const table = mapTable([
+    { ...run, result: result('smooth') },
+    { ...run, name: 'basemap quiet', error: 'no WebGL' },
+  ]);
+  const lines = table.split('\n');
+  assert.equal(lines.length, 4);
+  assert.match(lines[3], /^\| basemap quiet \| 1× \|( – \|)+ failed: no WebGL \|$/);
+  assert.equal(lines[3].split('|').length, lines[0].split('|').length);
+  assert.equal(passes(undefined), false);
 });
