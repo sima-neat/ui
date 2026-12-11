@@ -105,10 +105,10 @@ const TOKENS = {
  * Hovering an object, or tapping it, reads it out beside it: its label, its distance from the
  * vehicle and its `text`.
  *
- * With `interactive`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The zoom
- * stays within `zoomExtent`, up to four times the default view unless it says otherwise. Panning
- * stays within what the default view shows and `panBounds`. With focus, the arrow keys pan, `+` and
- * `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
+ * With `interactive`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The
+ * zoom stays within `zoomExtent`, up to four times the default view unless it says otherwise.
+ * Panning stays within what the default view shows and `panBounds`. With focus, the arrow keys pan,
+ * `+` and `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
  *
  * A screen reader hears the view as a figure named by `label`, with a summary of what it shows:
  * "18 car, 51 pedestrian within 60 m". The summary changes at most once a second.

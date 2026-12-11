@@ -1320,14 +1320,14 @@ for driving demos such as the FastBEV one.
   change rarely: `background` and `foreground` (`NeatBevLayer`: lines, polygons and points the app
   draws under or over the data, such as a map's lanes, a camera's field of view or a zone; there is
   no sensor type of the view's own), `spokes` (a number spaced from straight ahead, or a list of
-  angles each with an optional origin), `range`, `shape` (`round`,
-  the circle of `range` with rings, as a radar; `rect`, the rectangle `bounds` with a grid, ±`range`
-  without), `outline` (the shape's edge), `overflow` (`clip` cuts the data and the guides at the
-  shape; `visible` lets them run on over the box), `guides` (`over` or `under` the data), `interactive` (`zoom` is its deprecated old name, kept for one
-  release) and `styles`. The shape is fitted into the box with a 12 px inset and sets the scale; the host takes
-  its proportions (`aspect-ratio`) unless the app gives it a height. Give a new `frame` object for
-  each moment and a new grid `cells` array for new cells: the view redraws on a new frame and
-  repaints a grid only for a new array.
+  angles each with an optional origin), `range`, `shape` (`round`, the circle of `range` with rings,
+  as a radar; `rect`, the rectangle `bounds` with a grid, ±`range` without), `outline` (the shape's
+  edge), `overflow` (`clip` cuts the data and the guides at the shape; `visible` lets them run on
+  over the box), `guides` (`over` or `under` the data), `interactive` (`zoom` is its deprecated old
+  name, kept for one release) and `styles`. The shape is fitted into the box with a 12 px inset and
+  sets the scale; the host takes its proportions (`aspect-ratio`) unless the app gives it a height.
+  Give a new `frame` object for each moment and a new grid `cells` array for new cells: the view
+  redraws on a new frame and repaints a grid only for a new array.
 - Labels take their colors from the page's class colors (`ɵNeatOverlayColors`), the allocator
   the video tiles use, so a class has one color in every tile and in the view; `styles` takes the
   overlays' class rows (`NeatOverlayClassStyle`), so the same rows give the same look in both. The
@@ -1359,16 +1359,16 @@ for driving demos such as the FastBEV one.
   their labels sit at least 44 px apart; labels are drawn unclipped, ring labels halfway between
   forward and left (towards the box's middle once the vehicle is panned out of it), grid labels
   along the shape's left and top edges or the box's.
-- Pan and zoom (`zoom.ts`, d3-zoom on the host, as the diagram's), only while `interactive` is on (off by
-  default; `BevZoom` is made when it turns on and destroyed, listeners and all, when it turns off):
-  wheel, pinch, drag and double-click zoom the whole view, the shape with it, within `zoomExtent`
-  (relative to the default view, `[1, 4]` by default, always taking in 1; a min below 1 zooms out
-  beyond the default), and pan only within what the default view shows (the shape's rectangle with
-  `clip`, the box with `visible`) and `panBounds` (meters) when given: a smaller `range` with wider
-  `panBounds` starts zoomed in and still reaches further out. Every wheel over the host is prevented, at the zoom's limits too, where
-  d3-zoom alone lets the page scroll. The host is then a tab stop whose arrows pan, `+`/`=` and `-`
-  zoom about the box's center and `0` resets; a "Reset view" button shows while the view is zoomed
-  or panned. The kit stores nothing.
+- Pan and zoom (`zoom.ts`, d3-zoom on the host, as the diagram's), only while `interactive` is on
+  (off by default; `BevZoom` is made when it turns on and destroyed, listeners and all, when it
+  turns off): wheel, pinch, drag and double-click zoom the whole view, the shape with it, within
+  `zoomExtent` (relative to the default view, `[1, 4]` by default, always taking in 1; a min below 1
+  zooms out beyond the default), and pan only within what the default view shows (the shape's
+  rectangle with `clip`, the box with `visible`) and `panBounds` (meters) when given: a smaller
+  `range` with wider `panBounds` starts zoomed in and still reaches further out. Every wheel over
+  the host is prevented, at the zoom's limits too, where d3-zoom alone lets the page scroll. The
+  host is then a tab stop whose arrows pan, `+`/`=` and `-` zoom about the box's center and `0`
+  resets; a "Reset view" button shows while the view is zoomed or panned. The kit stores nothing.
 - Interaction (the rule "A widget tells the app what happens on it"): `hovered`, a model of the
   outlined object's id (an object's `id`, or its index without one), set by the pointer while it
   is over the view (null when it leaves) and by the app otherwise, changing only when another
