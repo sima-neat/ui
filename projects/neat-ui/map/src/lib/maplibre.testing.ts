@@ -326,6 +326,12 @@ export class FakeMap {
     this.canvas.setAttribute('tabindex', '0');
     this.canvas.setAttribute('role', 'region');
     this.canvas.setAttribute('aria-label', 'Map');
+    // Sized as MapLibre sizes it for a container of no size, as jsdom's: 400 × 300 CSS px.
+    this.canvas.width = 400 * this.pixelRatio;
+    this.canvas.height = 300 * this.pixelRatio;
+    this.canvas.style.width = '400px';
+    this.canvas.style.height = '300px';
+    this.gl.drawingBufferWidth = this.canvas.width;
     this.canvasContainer.append(this.canvas);
     (options['container'] as HTMLElement | undefined)?.append(this.canvasContainer);
     module.maps.push(this);

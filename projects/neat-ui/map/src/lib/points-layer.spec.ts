@@ -34,16 +34,26 @@ function cameraMatrix(center: { x: number; y: number }, zoom: number, width = 10
 const renderArgs = (mainMatrix: Float64Array): CustomRenderMethodInput =>
   ({ defaultProjectionData: { mainMatrix } }) as unknown as CustomRenderMethodInput;
 
-/** A stand-in map: its center and pixel ratio, and the repaints asked of it. */
+/**
+ * A stand-in map: its center, its canvas 1000 CSS px wide as MapLibre sizes it, the device's pixel
+ * ratio, and the repaints asked of it.
+ */
 class StubMap implements PointsMap {
   center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat };
+  readonly canvas = document.createElement('canvas');
   pixelRatio = 2;
   repaints = 0;
+  constructor() {
+    this.canvas.style.width = '1000px';
+  }
   triggerRepaint(): void {
     this.repaints++;
   }
   getCenter() {
     return this.center;
+  }
+  getCanvas(): HTMLCanvasElement {
+    return this.canvas;
   }
   getPixelRatio(): number {
     return this.pixelRatio;
@@ -177,6 +187,8 @@ describe('PointsLayer', () => {
   beforeEach(() => {
     gl = new FakeGL();
     map = new StubMap();
+    // The drawing buffer at the device's pixel ratio, as MapLibre sizes it on a small canvas.
+    gl.drawingBufferWidth = 1000 * map.pixelRatio;
     errors = [];
     layer = new PointsLayer((message) => errors.push(message));
   });
@@ -238,6 +250,16 @@ describe('PointsLayer', () => {
     );
     // No tilt: every dot is as far from the camera as the center, so none is scaled.
     expect(draw.uniforms['u_center_w']).toEqual([1]);
+  });
+
+  it('sizes the dots by the pixel ratio drawn at, lower than the device’s on a large canvas', () => {
+    // 2560 CSS px at the device's 2 would pass MapLibre's largest canvas, 4096 px: it draws at 1.6.
+    map.canvas.style.width = '2560px';
+    gl.drawingBufferWidth = 4096;
+    layer.onAdd(map, asWebGL(gl));
+    layer.setPoints(sets());
+    render();
+    expect(gl.draws[0].uniforms['u_size']).toEqual([5 * 1.6]);
   });
 
   it('draws on the copy of the world nearest the camera', () => {

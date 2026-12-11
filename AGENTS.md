@@ -1527,7 +1527,8 @@ and a style language are where a renderer's years go.
   antimeridian; the next frame uploads them in one buffer and draws each set with one call. The
   camera's matrix is moved to that origin in 64-bit floats on the CPU, so a dot keeps its place at
   zoom 18, and onto the copy of the world nearest the camera. The dots look as MapLibre's circle
-  layer drew them: 2.5 CSS px in radius at the device's pixel ratio, round, the edge fading over the
+  layer drew them: 2.5 CSS px in radius at the pixel ratio the map draws at (the device's, unless
+  MapLibre lowers it to keep a large canvas within `maxCanvasSize`), round, the edge fading over the
   outer device pixel, scaled with the map under a tilt. The engine adds the layer after every style
   load or diff where it is not in the style (no style MapLibre builds holds a custom layer, and a
   lost context removes it) just under the frame's objects (`POINTS_BEFORE`), moves it back there

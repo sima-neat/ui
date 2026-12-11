@@ -56,6 +56,8 @@ export class FakeGL {
   readonly draws: FakeDraw[] = [];
   /** A compile log to fail every compile with; null compiles every shader. */
   compileFails: string | null = null;
+  /** The drawing buffer's width, device px: WebGL's default canvas's until a spec sizes it. */
+  drawingBufferWidth = 300;
 
   private lost = false;
   private generation = 0;

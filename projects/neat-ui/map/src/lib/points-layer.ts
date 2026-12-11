@@ -36,7 +36,7 @@ export interface MapPointSet {
 export interface PointsMap {
   triggerRepaint(): void;
   getCenter(): { readonly lng: number; readonly lat: number };
-  getPixelRatio(): number;
+  getCanvas(): HTMLCanvasElement;
 }
 
 /** A set's run of vertices in the buffer. */
@@ -122,6 +122,15 @@ export function matrixAt(
   }
   return out;
 }
+
+/**
+ * The device px per CSS px the map draws at: the device's pixel ratio, unless MapLibre lowered it
+ * to keep a large canvas within its largest size (`maxCanvasSize`), as its own layers then draw.
+ * Read from the drawing buffer and the canvas's CSS width, which MapLibre sets on the canvas, so
+ * reading it lays nothing out.
+ */
+const drawnPixelRatio = (gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): number =>
+  gl.drawingBufferWidth / parseFloat(canvas.style.width);
 
 /** The position's place in the vertex: attribute 0. */
 const POSITION = 0;
@@ -239,7 +248,7 @@ export class PointsLayer implements CustomLayerInterface {
     // The copy of the world nearest the camera's center.
     const wrap = Math.round(cx - ox);
     gl.uniformMatrix4fv(program.matrix, false, matrixAt(main, ox + wrap, oy, this.matrix));
-    gl.uniform1f(program.size, POINT_SIZE * map.getPixelRatio());
+    gl.uniform1f(program.size, POINT_SIZE * drawnPixelRatio(gl, map.getCanvas()));
     gl.uniform1f(program.centerW, main[3] * cx + main[7] * cy + main[15]);
     for (const { first, count, rgb } of points.runs) {
       gl.uniform3f(program.color, rgb[0], rgb[1], rgb[2]);
