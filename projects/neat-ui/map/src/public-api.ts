@@ -6,6 +6,7 @@
  * promise to consumers.
  */
 export { NeatMap } from './lib/map';
+export { NeatMapMarkerTemplate } from './lib/marker-template';
 export type {
   NeatMapBasemap,
   NeatMapBounds,

@@ -1,0 +1,11 @@
+<neat-map
+  [tiles]="tiles"
+  label="Two places on the Ostring"
+  [center]="center"
+  [zoom]="17"
+  [markers]="stops"
+>
+  <ng-template neatMapMarker let-stop>
+    <span class="place">{{ stop.data }}</span>
+  </ng-template>
+</neat-map>

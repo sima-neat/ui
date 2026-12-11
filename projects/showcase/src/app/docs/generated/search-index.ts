@@ -4783,6 +4783,18 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "markers",
+    "part": "NeatMap",
+    "text": "Places the app marks, each with an id and a position, drawn by the ng-template[neatMapMarker] inside the map, over the data."
+  },
+  {
+    "kind": "member",
+    "name": "followBearing",
+    "part": "NeatMap",
+    "text": "Whether the camera following an object turns with it, the object's bearing up."
+  },
+  {
+    "kind": "member",
     "name": "center",
     "part": "NeatMap",
     "text": "The point in the middle of the map, in degrees; it follows the user."
@@ -4792,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "zoom",
     "part": "NeatMap",
     "text": "The zoom level: 0 shows the world, each step doubles the scale; it follows the user."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "bearing",
@@ -4804,15 +4819,18 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "pitch",
     "part": "NeatMap",
     "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "hovered",
     "part": "NeatMap",
     "text": "The object outlined, by its id, or by its index in the frame's objects without one."
+  },
+  {
+    "kind": "member",
+    "name": "follow",
+    "part": "NeatMap",
+    "text": "The object the camera follows, by its id, or by its index in the frame's objects without one; of an id that repeats, the first object."
   },
   {
     "kind": "member",
@@ -4831,6 +4849,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "colorOf",
     "part": "NeatMap",
     "text": "The color the map draws label in, for a swatch in a list beside it; null while it has none."
+  },
+  {
+    "kind": "member",
+    "name": "fit",
+    "part": "NeatMap",
+    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show…"
   },
   {
     "kind": "part",
@@ -5064,7 +5088,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatMapMarker",
     "partKind": "interface",
-    "text": "A place the app marks on the map, such as a stop or a charger, with data of its own."
+    "text": "A place the app marks on the map, such as a stop or a charger, with data of its own: shown by the map's ng-template[neatMapMarker], with its…"
   },
   {
     "kind": "member",
@@ -5077,6 +5101,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "data",
     "part": "NeatMapMarker",
     "text": "The app's own; the map never reads it."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapMarkerTemplate",
+    "partKind": "template",
+    "text": "The content of the map's markers, placed with its middle at each marker's position and kept there as the view moves:"
   },
   {
     "kind": "part",
@@ -7177,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "bufferSettleMs",
     "partKind": "function",
     "text": "How long, in ms, to keep the late warning off after the video sync buffer changes."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "fitAllTileWidth",
@@ -7208,10 +7241,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "aside",
     "id": "source-panel",
     "text": "A page's aside as an inspector, which the toggle in the top bar opens and closes."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Remembered panel",
@@ -8009,6 +8039,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "openfreemap",
     "text": "The world from OpenFreeMap's tiles, for an app with no tiles of its own: pass NEAT_MAP_OPENFREEMAP as tiles."
+  },
+  {
+    "kind": "example",
+    "name": "Markers",
+    "topic": "map",
+    "id": "markers",
+    "text": "Markers: places the app marks with content of its own."
   },
   {
     "kind": "example",

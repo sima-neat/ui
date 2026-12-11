@@ -6,6 +6,8 @@ import type { StyleSpecification } from 'maplibre-gl';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import domSheet from './maplibre-dom.css' with { loader: 'text' };
 import { NeatMap } from './map';
+import { NeatMapMarkerTemplate } from './marker-template';
+import { dataExtent } from './extent';
 import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions } from './map-engine';
 import { HIGHLIGHT_LAYER, highlightFilter, sourceId } from './data-layers';
@@ -24,6 +26,7 @@ import type {
   NeatMapBounds,
   NeatMapFrame,
   NeatMapLayer,
+  NeatMapMarker,
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
@@ -39,7 +42,7 @@ interface Center {
 type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
 
 @Component({
-  imports: [NeatMap],
+  imports: [NeatMap, NeatMapMarkerTemplate],
   template: `<neat-map
     [tiles]="tiles()"
     [basemap]="basemap()"
@@ -65,7 +68,16 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [(hovered)]="hovered"
     (activated)="picks.push($event)"
     (pointerMove)="points.push($event)"
-  />`,
+    [markers]="markers()"
+    [(follow)]="follow"
+    [followBearing]="followBearing()"
+  >
+    <ng-template neatMapMarker let-marker>
+      <button type="button" class="stop" (click)="pressed.push(marker.id)">
+        {{ marker.data }} at {{ marker.lat }}
+      </button>
+    </ng-template>
+  </neat-map>`,
 })
 class Host {
   readonly tiles = signal('map/area.pmtiles');
@@ -86,6 +98,11 @@ class Host {
   readonly bearing = signal(0);
   readonly pitch = signal(0);
   readonly hovered = signal<NeatMapObjectId | null>(null);
+  readonly markers = signal<readonly NeatMapMarker[]>([]);
+  readonly follow = signal<NeatMapObjectId | null>(null);
+  readonly followBearing = signal(false);
+  /** The ids of the markers whose button was clicked. */
+  readonly pressed: (string | number)[] = [];
   readonly picks: NeatMapPick[] = [];
   readonly points: (NeatMapPosition | null)[] = [];
   /** Each model's writes, in order. */
@@ -95,6 +112,30 @@ class Host {
     this.writes.push([name, value]);
     (this[name] as WritableSignal<unknown>).set(value);
   }
+}
+
+/** A map whose marker template the app picks: none, or one of two. */
+@Component({
+  imports: [NeatMap, NeatMapMarkerTemplate],
+  template: `<neat-map tiles="map/area.pmtiles" label="Stops" [center]="center" [markers]="markers">
+    @switch (look()) {
+      @case ('plain') {
+        <ng-template neatMapMarker let-stop
+          ><i class="stop">{{ stop.data }}</i></ng-template
+        >
+      }
+      @case ('bold') {
+        <ng-template neatMapMarker let-stop
+          ><b class="stop">{{ stop.data }}</b></ng-template
+        >
+      }
+    }
+  </neat-map>`,
+})
+class TemplateHost {
+  readonly look = signal<'none' | 'plain' | 'bold'>('none');
+  readonly center = { lat: 48.78, lon: 9.18 };
+  readonly markers: readonly NeatMapMarker[] = [{ id: 'a', lat: 48.78, lon: 9.18, data: 'A' }];
 }
 
 /** A 2D context that resolves `#rrggbb` to its pixel, as a browser's does; jsdom has no canvas. */
@@ -251,6 +292,14 @@ describe('NeatMap', () => {
         expect(selector).toMatch(/^neat-map\[data-interactive\]/);
         expect(selector).not.toContain('maplibregl-interactive');
       }
+    });
+
+    it('places MapLibre’s markers from the map’s top left and gives them no look of the kit’s', () => {
+      const rules = domSheet.replace(/\/\*[\s\S]*?\*\//g, '');
+      const marker = /neat-map \.maplibregl-marker\s*\{([^}]*)\}/.exec(rules)![1];
+      const properties = [...marker.matchAll(/([\w-]+)\s*:/g)].map((match) => match[1]);
+      expect(properties.sort()).toEqual(['left', 'position', 'top', 'will-change']);
+      expect(rules.match(/maplibregl-marker/g)).toHaveLength(1);
     });
 
     it('creates the map in its own element, with the view, the limits and the wheel', () => {
@@ -970,6 +1019,36 @@ describe('NeatMap', () => {
         expect(host.picks.at(-1)).toMatchObject({ object: b, id: 'b' });
       });
 
+      it('takes no hover, readout or pick from a marker, whose button the app hears', async () => {
+        host.markers.set([{ id: 'stop', lat: 48.78, lon: 9.18, data: 'Depot' }]);
+        await flush();
+        const button = element.querySelector<HTMLButtonElement>('button.stop')!;
+        expect(surface().contains(button), 'MapLibre puts markers inside its element').toBe(true);
+        // The object "a" lies under the marker.
+        under(0, 'a');
+        button.dispatchEvent(
+          new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }),
+        );
+        await flush();
+        expect(host.hovered()).toBeNull();
+        expect(readout().hidden).toBe(true);
+        expect(host.points).toEqual([]);
+        button.click();
+        expect(host.pressed).toEqual(['stop']);
+        expect(host.picks).toEqual([]);
+        // From the map onto the marker: the hover lets go, as when the pointer leaves the map.
+        pointer('pointermove', x, y);
+        await flush();
+        expect(host.hovered()).toBe('a');
+        button.dispatchEvent(
+          new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }),
+        );
+        await flush();
+        expect(host.hovered()).toBeNull();
+        expect(readout().hidden).toBe(true);
+        expect(host.points.at(-1)).toBeNull();
+      });
+
       it('listens no more once destroyed', () => {
         const removed = vi.spyOn(surface(), 'removeEventListener');
         fixture.destroy();
@@ -984,10 +1063,272 @@ describe('NeatMap', () => {
       });
     });
 
+    describe('the markers', () => {
+      const stop = (id: string | number, lat: number, data: string): NeatMapMarker => ({
+        id,
+        lat,
+        lon: 9.18,
+        data,
+      });
+      const buttons = () => [...element.querySelectorAll<HTMLButtonElement>('button.stop')];
+      const placed = () =>
+        [...map().markers].map((marker) => ({
+          at: marker.lngLat,
+          text: marker.element.textContent?.trim(),
+        }));
+
+      it('renders the template at each marker’s position, inside the map, the marker as its context', async () => {
+        host.markers.set([stop('a', 48.78, 'Depot'), stop('b', 48.79, 'Gate')]);
+        await settle();
+        expect(placed()).toEqual([
+          { at: [9.18, 48.78], text: 'Depot at 48.78' },
+          { at: [9.18, 48.79], text: 'Gate at 48.79' },
+        ]);
+        expect(buttons().every((button) => map().getCanvasContainer().contains(button))).toBe(true);
+      });
+
+      it('keeps a marker’s content while its id stays, moving it and showing the new marker', async () => {
+        host.markers.set([stop('a', 48.78, 'Depot'), stop('b', 48.79, 'Gate')]);
+        await settle();
+        const [depot] = buttons();
+        host.markers.set([stop('a', 48.781, 'Depot 2'), stop('c', 48.8, 'Yard')]);
+        await settle();
+        expect(module.markers).toHaveLength(3);
+        expect(buttons()[0]).toBe(depot);
+        expect(placed()).toEqual([
+          { at: [9.18, 48.781], text: 'Depot 2 at 48.781' },
+          { at: [9.18, 48.8], text: 'Yard at 48.8' },
+        ]);
+        expect(element.textContent).not.toContain('Gate');
+        // The same markers again move nothing.
+        const moves = module.markers[0].positions.length;
+        host.markers.set([stop('a', 48.781, 'Depot 2'), stop('c', 48.8, 'Yard')]);
+        await settle();
+        expect(module.markers[0].positions).toHaveLength(moves);
+      });
+
+      it('shows the first of an id that repeats, and none for a position that is no number', async () => {
+        host.markers.set([
+          stop('a', 48.78, 'First'),
+          stop('a', 48.79, 'Second'),
+          stop('n', Number.NaN, 'Nowhere'),
+        ]);
+        await settle();
+        expect(placed()).toEqual([{ at: [9.18, 48.78], text: 'First at 48.78' }]);
+        host.markers.set([stop('n', 48.8, 'Found')]);
+        await settle();
+        expect(placed()).toEqual([{ at: [9.18, 48.8], text: 'Found at 48.8' }]);
+      });
+
+      it('takes its markers off when it is destroyed', async () => {
+        host.markers.set([stop('a', 48.78, 'Depot')]);
+        await settle();
+        const [button] = buttons();
+        fixture.destroy();
+        expect(button.isConnected).toBe(false);
+      });
+    });
+
+    describe('follow', () => {
+      const a: NeatMapObject = { ...car, id: 'a' };
+      const b: NeatMapObject = { ...car, id: 'b', lat: 48.79, lon: 9.2, bearing: 40 };
+      const lastJump = () => jumps().at(-1)?.[0];
+      const flush = async () => {
+        runFrames();
+        await settle();
+        runFrames();
+      };
+
+      beforeEach(async () => {
+        host.frame.set({ objects: [a, b] });
+        await flush();
+      });
+
+      it('keeps the followed object in the middle frame by frame, at the zoom and turn it has', async () => {
+        host.zoom.set(16);
+        host.bearing.set(10);
+        host.follow.set('b');
+        await flush();
+        expect(lastJump()).toEqual({ center: [9.2, 48.79], zoom: 16, bearing: 10, pitch: 0 });
+        expect(host.center()).toEqual({ lat: 48.79, lon: 9.2 });
+        host.frame.set({ objects: [a, { ...b, lat: 48.791 }] });
+        await flush();
+        expect(lastJump()).toEqual({ center: [9.2, 48.791], zoom: 16, bearing: 10, pitch: 0 });
+        expect(host.center()).toEqual({ lat: 48.791, lon: 9.2 });
+        // Its own moves are no user's: it goes on following.
+        expect(host.follow()).toBe('b');
+        // The same frame again moves nothing.
+        const count = jumps().length;
+        host.frame.set({ ...host.frame()! });
+        await flush();
+        expect(jumps()).toHaveLength(count);
+      });
+
+      it('turns with the object to its bearing with followBearing', async () => {
+        host.followBearing.set(true);
+        host.follow.set('b');
+        await flush();
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.79], bearing: 40 });
+        expect(host.bearing()).toBe(40);
+      });
+
+      it('follows the first of an id that repeats, and an object without an id by its index', async () => {
+        host.frame.set({ objects: [{ ...car }, b, { ...b, lat: 48.8 }] });
+        host.follow.set('b');
+        await flush();
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.79] });
+        host.follow.set(0);
+        await flush();
+        expect(lastJump()).toMatchObject({ center: [9.18, 48.78] });
+      });
+
+      it('stays where it is while the followed object is gone, follow kept, and follows it back', async () => {
+        host.follow.set('b');
+        await flush();
+        const count = jumps().length;
+        host.frame.set({ objects: [a] });
+        await flush();
+        expect(jumps()).toHaveLength(count);
+        expect(host.follow()).toBe('b');
+        host.frame.set(null);
+        await flush();
+        expect(host.follow()).toBe('b');
+        host.frame.set({ objects: [a, { ...b, lon: 9.21 }] });
+        await flush();
+        expect(lastJump()).toMatchObject({ center: [9.21, 48.79] });
+      });
+
+      it('lets go when the user moves the map', async () => {
+        host.follow.set('b');
+        await flush();
+        map().userMove({ lng: 9.1 });
+        await flush();
+        expect(host.follow()).toBeNull();
+        const count = jumps().length;
+        host.frame.set({ objects: [a, { ...b, lat: 48.792 }] });
+        await flush();
+        expect(jumps()).toHaveLength(count);
+        expect(host.center()).toEqual({ lat: 48.79, lon: 9.1 });
+      });
+    });
+
+    describe('fit()', () => {
+      const reduce = (on: boolean) =>
+        vi.stubGlobal('matchMedia', (query: string) => ({
+          matches: on && query.includes('reduce'),
+        }));
+      const surface = () => element.querySelector<HTMLElement>('.map')!;
+      const fits = () => map().argsOf('fitBounds');
+      const eases = () => map().argsOf('easeTo');
+
+      beforeEach(() => {
+        // jsdom lays nothing out: the map is 400 × 300 here.
+        Object.defineProperty(surface(), 'clientWidth', { value: 400, configurable: true });
+        Object.defineProperty(surface(), 'clientHeight', { value: 300, configurable: true });
+        reduce(false);
+      });
+
+      it('frames all the data, a tenth of the smaller side around it, over 250 ms', () => {
+        const markers = [{ id: 'm', lat: 48.7, lon: 9.0 }];
+        host.frame.set({ objects: [car] });
+        host.background.set(route);
+        host.markers.set(markers);
+        fixture.detectChanges();
+        neatMap().fit();
+        const extent = dataExtent({ frame: host.frame(), background: route, markers })!;
+        expect(fits()).toHaveLength(1);
+        const [[bounds, options]] = fits() as [[unknown, Record<string, unknown>]];
+        expect(bounds).toEqual([
+          [extent.west, extent.south],
+          [extent.east, extent.north],
+        ]);
+        expect(options).toMatchObject({ padding: 30, duration: 250 });
+        // The kit's ease-in-out, as the diagram's fit moves.
+        const easing = options['easing'] as (t: number) => number;
+        expect(easing(0.25)).toBeCloseTo(4 * 0.25 ** 3);
+      });
+
+      it('jumps under reduced motion', () => {
+        reduce(true);
+        host.frame.set({ objects: [car] });
+        fixture.detectChanges();
+        neatMap().fit();
+        expect(fits()[0][1]).toMatchObject({ duration: 0 });
+      });
+
+      it('writes the view models as the camera fits, and lets go of follow', async () => {
+        host.frame.set({ objects: [{ ...car, id: 'a' }] });
+        host.follow.set('a');
+        await settle();
+        neatMap().fit();
+        expect(host.follow()).toBeNull();
+        runFrames();
+        await settle();
+        expect(host.center().lat).toBeCloseTo(48.78);
+        expect(host.zoom()).toBe(map().camera.zoom);
+      });
+
+      it('moves nothing with nothing to frame, nor on a map of no size', () => {
+        neatMap().fit();
+        expect(fits()).toEqual([]);
+        expect(eases()).toEqual([]);
+        host.frame.set({ objects: [car] });
+        fixture.detectChanges();
+        Object.defineProperty(surface(), 'clientHeight', { value: 0 });
+        neatMap().fit();
+        expect(fits()).toEqual([]);
+        expect(eases()).toEqual([]);
+      });
+
+      it('centers a single point at the zoom the map has', () => {
+        host.frame.set({ points: [{ label: 'radar', lonLat: new Float64Array([9.2, 48.8]) }] });
+        fixture.detectChanges();
+        neatMap().fit();
+        expect(fits()).toEqual([]);
+        expect(map().camera).toMatchObject({ lng: 9.2, lat: 48.8, zoom: 14 });
+      });
+
+      it('stays within the zoom extent for a small object', async () => {
+        host.zoomExtent.set([0, 17]);
+        host.frame.set({ objects: [car] });
+        await settle();
+        neatMap().fit();
+        expect(map().camera.zoom).toBe(17);
+      });
+    });
+
     it('removes the map when it is destroyed', () => {
       fixture.destroy();
       expect(map().removed).toBe(true);
     });
+  });
+
+  it('shows no marker without a template, and makes the markers anew for another one', async () => {
+    TestBed.overrideProvider(MAP_ENGINE, {
+      useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+    });
+    const shown = TestBed.createComponent(TemplateHost);
+    const look = shown.componentInstance.look;
+    await shown.whenStable();
+    const stops = () =>
+      [...(shown.nativeElement as HTMLElement).querySelectorAll('.stop')].map(
+        (stop) => `${stop.tagName.toLowerCase()} ${stop.textContent?.trim()}`,
+      );
+    expect(stops()).toEqual([]);
+    expect(module.markers).toEqual([]);
+    look.set('plain');
+    await shown.whenStable();
+    expect(stops()).toEqual(['i A']);
+    look.set('bold');
+    await shown.whenStable();
+    expect(stops()).toEqual(['b A']);
+    expect(module.markers).toHaveLength(2);
+    expect(map().markers.size).toBe(1);
+    look.set('none');
+    await shown.whenStable();
+    expect(stops()).toEqual([]);
+    expect(map().markers.size).toBe(0);
+    shown.destroy();
   });
 
   it('reads an empty assets address as the document’s own folder, sub-path included', async () => {
@@ -1089,8 +1430,11 @@ describe('NeatMap', () => {
       host.background.set(route);
       host.foreground.set(route);
       host.styles.set([{ label: 'bus', color: '#123456', style: 'solid', width: 3 }]);
+      host.markers.set([{ id: 'stop', lat: 48.78, lon: 9.18, data: 'Depot' }]);
+      host.follow.set(0);
       await settle();
       expect(runFrames).not.toThrow();
+      expect(element.querySelector('button.stop'), 'no marker is rendered').toBeNull();
       expect(neatMap().colorOf('car')).toBeNull();
       expect(neatMap().colorOf('bus')).toBe('#123456');
       expect(note()).toBe('This browser cannot draw the map.');
@@ -1105,6 +1449,7 @@ describe('NeatMap', () => {
       const surface = element.querySelector<HTMLElement>('.map')!;
       surface.dispatchEvent(new MouseEvent('pointermove', { bubbles: true }));
       surface.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(() => neatMap().fit()).not.toThrow();
       expect(runFrames).not.toThrow();
       expect(host.picks).toEqual([]);
       expect(host.points).toEqual([]);

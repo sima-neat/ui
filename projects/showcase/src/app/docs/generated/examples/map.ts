@@ -4,6 +4,7 @@ import { Basic } from '../../../examples/map/1-basic.example';
 import { Looks } from '../../../examples/map/2-looks.example';
 import { Interactive } from '../../../examples/map/3-interactive.example';
 import { OnlineTiles } from '../../../examples/map/4-openfreemap.example';
+import { Markers } from '../../../examples/map/8-markers.example';
 
 export const EXAMPLES: readonly DocsExample[] = [
   {
@@ -107,7 +108,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
-          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n"]
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
     ]
@@ -224,7 +226,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
-          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n"]
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
     ]
@@ -409,7 +412,8 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
-          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n"]
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
     ]
@@ -503,7 +507,101 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
-          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n"]
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "markers",
+    "title": "Markers",
+    "component": Markers,
+    "caption": [
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Markers: places the app marks with content of its own. Each marker is an id, a position and the app's "
+          },
+          {
+            "kind": "code",
+            "text": "data"
+          },
+          {
+            "kind": "text",
+            "text": "; the "
+          },
+          {
+            "kind": "code",
+            "text": "ng-template[neatMapMarker]"
+          },
+          {
+            "kind": "text",
+            "text": " inside the map renders each one, with its middle at the position, and the map keeps it there as the view moves."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "The content is the app's, styled by its own stylesheet, here a small card with the place's name. A marker given anew with the same id keeps its content and moves."
+          }
+        ]
+      }
+    ],
+    "shows": [
+      "@sima-palette/ui/map#NeatMapMarker",
+      "@sima-palette/ui/map#NeatMap",
+      "@sima-palette/ui/map#NeatMapMarkerTemplate"
+    ],
+    "files": [
+      {
+        "name": "8-markers.example.ts",
+        "code": [
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatMapMarker, NeatMap, NeatMapMarkerTemplate } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["string","'app-markers'"],["text",",\n  imports: [NeatMap, NeatMapMarkerTemplate],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./8-markers.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./map.example.css'"],["text",",\n})\n"],
+          ["keyword","export"],["text"," "],["keyword","class"],["text"," Markers {\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," stops: "],["keyword","readonly"],["text"," NeatMapMarker[] = [\n    { id: "],
+          ["string","'depot'"],["text",", lat: OSTRING.lat + 0.0006, lon: OSTRING.lon - 0.0012, data: "],["string","'Depot'"],["text"," },\n    { id: "],
+          ["string","'charger'"],["text",", lat: OSTRING.lat - 0.0005, lon: OSTRING.lon + 0.0011, data: "],["string","'Charger'"],["text"," },\n  ];\n}\n"]
+        ]
+      },
+      {
+        "name": "8-markers.example.html",
+        "code": [
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  label=\"Two places on the Ostring\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [markers]=\"stops\"\n>\n  <ng-template neatMapMarker let-stop>\n    <span class=\"place\">{{ stop.data }}</span>\n  </ng-template>\n</neat-map>\n"]
+        ]
+      },
+      {
+        "name": "ostring.ts",
+        "code": [
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n"]
+        ]
+      },
+      {
+        "name": "map.example.css",
+        "code": [
+          ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
+          ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.interactive {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
     ]

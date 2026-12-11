@@ -22,7 +22,7 @@ A map in the kit's look: a base map drawn from vector tiles in the theme's color
 </picture>
 
 ```ts
-import { NeatMap, NEAT_MAP_OPENFREEMAP } from '@sima-palette/ui/map';
+import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP } from '@sima-palette/ui/map';
 ```
 
 ## Examples
@@ -153,6 +153,19 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: var(--neat-space-2);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 ```
 
@@ -296,6 +309,19 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: var(--neat-space-2);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 ```
 
@@ -521,6 +547,19 @@ figcaption {
   flex-wrap: wrap;
   gap: var(--neat-space-2);
 }
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
 ```
 
 </details>
@@ -630,6 +669,170 @@ figcaption {
   flex-wrap: wrap;
   gap: var(--neat-space-2);
 }
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+```
+
+</details>
+
+### Markers
+
+Markers: places the app marks with content of its own. Each marker is an id, a position and the app's `data`; the `ng-template[neatMapMarker]` inside the map renders each one, with its middle at the position, and the map keeps it there as the view moves.
+
+The content is the app's, styled by its own stylesheet, here a small card with the place's name. A marker given anew with the same id keeps its content and moves.
+
+<details>
+<summary>Code</summary>
+
+`8-markers.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type NeatMapMarker, NeatMap, NeatMapMarkerTemplate } from '@sima-palette/ui/map';
+import { OSTRING, OSTRING_TILES } from './ostring';
+
+@Component({
+  selector: 'app-markers',
+  imports: [NeatMap, NeatMapMarkerTemplate],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './8-markers.example.html',
+  styleUrl: './map.example.css',
+})
+export class Markers {
+  protected readonly tiles = OSTRING_TILES;
+  protected readonly center = OSTRING;
+  protected readonly stops: readonly NeatMapMarker[] = [
+    { id: 'depot', lat: OSTRING.lat + 0.0006, lon: OSTRING.lon - 0.0012, data: 'Depot' },
+    { id: 'charger', lat: OSTRING.lat - 0.0005, lon: OSTRING.lon + 0.0011, data: 'Charger' },
+  ];
+}
+```
+
+`8-markers.example.html`
+
+```html
+<neat-map
+  [tiles]="tiles"
+  label="Two places on the Ostring"
+  [center]="center"
+  [zoom]="17"
+  [markers]="stops"
+>
+  <ng-template neatMapMarker let-stop>
+    <span class="place">{{ stop.data }}</span>
+  </ng-template>
+</neat-map>
+```
+
+`ostring.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
+ * address is relative, so it holds wherever the app is served from.
+ */
+export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/** The Ostring's roundabout, in the middle of the tiles. */
+export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const OSTRING_AREA: NeatMapBounds = {
+  west: 8.4106,
+  south: 48.9943,
+  east: 8.438,
+  north: 49.0123,
+};
+```
+
+`map.example.css`
+
+```css
+/* The maps' sizes are the app's to set: a map has no height of its own. */
+neat-map {
+  height: 26rem;
+}
+
+/* The looks side by side, one above the other where there is no room. */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--neat-space-4);
+}
+
+.looks figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+.looks neat-map {
+  height: 18rem;
+}
+
+figcaption {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The map beside the card that reports on it; one above the other where there is no room. */
+.interactive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-4);
+  font-size: var(--neat-text-sm);
+}
+
+.report dt {
+  color: var(--muted-foreground);
+}
+
+.report dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
 ```
 
 </details>
@@ -652,6 +855,18 @@ Over the base map it draws the app's data, in every look:
 Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs, as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays' classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
 
 Hovering an object with a mouse or pen, or tapping it, outlines it and reads it out beside it: its label and its `text`. `hovered` names that object, and the app may set it to outline one (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+
+`markers` are places the app marks with content of its own: the `ng-template[neatMapMarker]` inside the map, rendered once for each marker, with its middle at the marker's position, and kept there as the view moves.
+
+```html
+<neat-map [tiles]="tiles" label="The depot" [(center)]="center" [markers]="stops">
+  <ng-template neatMapMarker let-stop>
+    <span class="stop">{{ stop.data }}</span>
+  </ng-template>
+</neat-map>
+```
+
+`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. The user moving the map lets go of it. `fit()` frames all the data.
 
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
@@ -735,6 +950,14 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin neither is needed.
 
+- **`markers`** `readonly NeatMapMarker[]`, default `[]`
+
+  Places the app marks, each with an id and a position, drawn by the `ng-template[neatMapMarker]` inside the map, over the data. A marker whose position is no finite number is not shown, and of an id that repeats, the first marker is. A marker given anew with the same id keeps its content, moved to its new position.
+
+- **`followBearing`** `boolean`, default `false`, transform `booleanAttribute`
+
+  Whether the camera following an object turns with it, the object's `bearing` up.
+
 **Models (two-way)**
 
 - **`center`** `NeatMapPosition`, required
@@ -758,6 +981,12 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   The object outlined, by its `id`, or by its index in the frame's `objects` without one.
 
   While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. The pointer acts on the object under it; an id the app sets that repeats names the first object that has it.
+
+- **`follow`** `NeatMapObjectId | null`, default `null`
+
+  The object the camera follows, by its `id`, or by its index in the frame's `objects` without one; of an id that repeats, the first object. Null for none.
+
+  With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`) its turn, and the view models follow. While the frame holds no such object the camera stays where it is and `follow` keeps the id, as the object may come back. The user moving the map lets go of it, setting `follow` to null, and so does `fit()`.
 
 **Outputs**
 
@@ -794,6 +1023,14 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   It is null for a label the page has not drawn yet, or no longer holds a color for: a class gone for about 5 s may give its color to another. A style row's color it gives at once.
 
   It reads signals, so a template or a `computed` that calls it updates when a class color is given or taken back, and when `styles` change. Asking records no draw, so it keeps no color alive.
+
+- **`fit`**
+
+  ```ts
+  fit(): void
+  ```
+
+  Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It lets go of `follow`. With nothing to frame, or before the map draws, it does nothing.
 
 ### `NeatMapTiles`
 
@@ -1067,7 +1304,7 @@ It holds lines, polygons and points in their labels' colors, and GeoJSON. It is 
 
 Interface from `@sima-palette/ui/map`.
 
-A place the app marks on the map, such as a stop or a charger, with data of its own.
+A place the app marks on the map, such as a stop or a charger, with data of its own: shown by the map's `ng-template[neatMapMarker]`, with its middle at the position.
 
 **Members**
 
@@ -1078,6 +1315,26 @@ A place the app marks on the map, such as a stop or a charger, with data of its 
 - **`data`** `unknown`, optional
 
   The app's own; the map never reads it.
+
+### `NeatMapMarkerTemplate`
+
+Template directive from `@sima-palette/ui/map`, selector `ng-template[neatMapMarker]`.
+
+The content of the map's markers, placed with its middle at each marker's position and kept there as the view moves:
+
+```html
+<neat-map [tiles]="tiles" label="The depot" [(center)]="center" [markers]="stops">
+  <ng-template neatMapMarker let-stop>
+    <span class="stop">{{ stop.data }}</span>
+  </ng-template>
+</neat-map>
+```
+
+The map renders it once for each marker's id and keeps it while the id stays: a marker given anew with the same id moves, and its template sees the new marker. The content is the app's to style, and its own: a button in it is clicked as any other, and the map takes no click, hover or readout from what lies under it.
+
+**Template context**
+
+- **`$implicit`** `NeatMapMarker`
 
 ### `NeatMapPick`
 

@@ -6,6 +6,7 @@ import { Basic } from './1-basic.example';
 import { Looks } from './2-looks.example';
 import { Interactive } from './3-interactive.example';
 import { OnlineTiles } from './4-openfreemap.example';
+import { Markers } from './8-markers.example';
 import { OSTRING, OSTRING_TILES } from './ostring';
 
 /** The example rendered, its first paint and the map's attempt to draw done. */
@@ -34,7 +35,7 @@ describe('the map examples', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  const examples: readonly Type<unknown>[] = [Basic, Looks, Interactive, OnlineTiles];
+  const examples: readonly Type<unknown>[] = [Basic, Looks, Interactive, OnlineTiles, Markers];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
       const fixture = await render(example);
@@ -66,6 +67,16 @@ describe('the map examples', () => {
       'The Ostring, quiet',
       'The Ostring, none',
     ]);
+  });
+
+  it('marks two places, each with an id and a position within the tiles', async () => {
+    const fixture = await render(Markers);
+    const markers = maps(fixture)[0].markers();
+    expect(markers.map((marker) => marker.id)).toEqual(['depot', 'charger']);
+    for (const marker of markers) {
+      expect(Math.abs(marker.lat - OSTRING.lat)).toBeLessThan(0.002);
+      expect(Math.abs(marker.lon - OSTRING.lon)).toBeLessThan(0.002);
+    }
   });
 
   it('takes its tiles from OpenFreeMap and says so in the attribution', async () => {

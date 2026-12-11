@@ -419,6 +419,120 @@ describe('MapEngine', () => {
     expect(engine.bounds()).toEqual({ west: 179.5, south: -17, east: 180.5, north: -16 });
   });
 
+  describe('markers', () => {
+    it('puts an element on the map at a position, moves it and removes it', () => {
+      const engine = make();
+      const element = document.createElement('div');
+      const marker = engine.addMarker(element, 9.18, 48.78);
+      const [made] = module.markers;
+      expect(made.element).toBe(element);
+      expect(made.lngLat).toEqual([9.18, 48.78]);
+      expect(map().getCanvasContainer().contains(element)).toBe(true);
+      marker.move(9.19, 48.79);
+      expect(made.lngLat).toEqual([9.19, 48.79]);
+      marker.remove();
+      expect(element.isConnected).toBe(false);
+      expect(map().markers.size).toBe(0);
+    });
+
+    it('holds a marker’s latitude to what the projection reaches', () => {
+      const engine = make();
+      const marker = engine.addMarker(document.createElement('div'), 9, 95);
+      expect(module.markers[0].lngLat![1]).toBeCloseTo(85.051129, 6);
+      marker.move(9, -91);
+      expect(module.markers[0].lngLat![1]).toBeCloseTo(-85.051129, 6);
+    });
+
+    it('removes the markers left when it is destroyed', () => {
+      const engine = make();
+      const container = map().getCanvasContainer();
+      const element = document.createElement('div');
+      engine.addMarker(element, 9.18, 48.78);
+      engine.destroy();
+      expect(container.contains(element)).toBe(false);
+      expect(map().markers.size).toBe(0);
+    });
+  });
+
+  describe('fitBounds', () => {
+    const DEPOT = { west: 9.17, south: 48.77, east: 9.19, north: 48.79 };
+    const linear = (t: number) => t;
+
+    it('frames the bounds with the padding, over the duration by the easing, keeping the turn', () => {
+      const engine = make({ view: { ...VIEW, bearing: 30, pitch: 20 } });
+      const easing = (t: number) => t * t;
+      engine.fitBounds(DEPOT, { padding: 30, duration: 250, easing });
+      const [[bounds, options]] = map().argsOf('fitBounds') as [[unknown, Record<string, unknown>]];
+      expect(bounds).toEqual([
+        [9.17, 48.77],
+        [9.19, 48.79],
+      ]);
+      expect(options).toMatchObject({ padding: 30, duration: 250, linear: true, bearing: 30 });
+      expect(options['easing']).toBe(easing);
+      expect(map().camera).toMatchObject({ lng: 9.18, lat: 48.78, bearing: 30, pitch: 20 });
+    });
+
+    it('tells the fit’s moves as it tells the user’s, once a frame', () => {
+      const engine = make();
+      engine.fitBounds(DEPOT, { padding: 0, duration: 0, easing: linear });
+      runFrames();
+      expect(views).toHaveBeenCalledTimes(1);
+      expect(views.mock.calls[0][0].center.lon).toBeCloseTo(9.18);
+      // A setView after it is still not told.
+      engine.setView(VIEW);
+      runFrames();
+      expect(views).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps to the zoom extent: a small box zooms no further than its maximum', () => {
+      const engine = make();
+      engine.setZoomExtent([2, 12]);
+      engine.fitBounds(
+        { west: 9.18, south: 48.78, east: 9.1801, north: 48.7801 },
+        { padding: 0, duration: 0, easing: linear },
+      );
+      expect(map().camera.zoom).toBe(12);
+    });
+
+    it('centers a box of no size, a single position, at the current zoom', () => {
+      const engine = make();
+      engine.fitBounds(
+        { west: 9.2, south: 48.8, east: 9.2, north: 48.8 },
+        { padding: 30, duration: 250, easing: linear },
+      );
+      expect(map().argsOf('fitBounds')).toEqual([]);
+      expect(map().argsOf('easeTo')[0][0]).toMatchObject({ duration: 250, easing: linear });
+      expect(map().camera).toMatchObject({ lng: 9.2, lat: 48.8, zoom: VIEW.zoom });
+      runFrames();
+      expect(views).toHaveBeenCalledTimes(1);
+    });
+
+    it('frames bounds across the antimeridian, east past 180, on the antimeridian', () => {
+      const engine = make();
+      engine.fitBounds(
+        { west: 179.9, south: -17, east: 180.1, north: -16 },
+        { padding: 0, duration: 0, easing: linear },
+      );
+      expect(map().argsOf('fitBounds')[0][0]).toEqual([
+        [179.9, -17],
+        [180.1, -16],
+      ]);
+      expect(map().camera.lng).toBeCloseTo(180);
+    });
+
+    it('holds the latitudes to the projection’s, and frames nothing for a side that is no number', () => {
+      const engine = make();
+      engine.fitBounds(
+        { west: 9, south: 80, east: 10, north: 95 },
+        { padding: 0, duration: 0, easing: linear },
+      );
+      expect((map().argsOf('fitBounds')[0][0] as number[][])[1][1]).toBeCloseTo(85.051129, 6);
+      engine.fitBounds({ ...DEPOT, east: Number.NaN }, { padding: 0, duration: 0, easing: linear });
+      expect(map().argsOf('fitBounds')).toHaveLength(1);
+      expect(map().argsOf('easeTo')).toHaveLength(0);
+    });
+  });
+
   it('lets a failing map constructor fail the engine, with nothing left behind', () => {
     const failing = fakeMaplibre(new Error('WebGL is not supported'));
     expect(() => make({}, failing)).toThrow(/WebGL is not supported/);

@@ -244,6 +244,61 @@ export const API: DocsEntry = {
           "kind": "paragraph",
           "spans": [
             {
+              "kind": "code",
+              "text": "markers"
+            },
+            {
+              "kind": "text",
+              "text": " are places the app marks with content of its own: the "
+            },
+            {
+              "kind": "code",
+              "text": "ng-template[neatMapMarker]"
+            },
+            {
+              "kind": "text",
+              "text": " inside the map, rendered once for each marker, with its middle at the marker's position, and kept there as the view moves."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-map [tiles]=\"tiles\" label=\"The depot\" [(center)]=\"center\" [markers]=\"stops\">\n  <ng-template neatMapMarker let-stop>\n    <span class=\"stop\">{{ stop.data }}</span>\n  </ng-template>\n</neat-map>"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "code",
+              "text": "follow"
+            },
+            {
+              "kind": "text",
+              "text": " keeps an object in the middle of the map, frame by frame, and with "
+            },
+            {
+              "kind": "code",
+              "text": "followBearing"
+            },
+            {
+              "kind": "text",
+              "text": " turns the map with it, its heading up. The user moving the map lets go of it. "
+            },
+            {
+              "kind": "code",
+              "text": "fit()"
+            },
+            {
+              "kind": "text",
+              "text": " frames all the data."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
               "kind": "text",
               "text": "The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's "
             },
@@ -842,6 +897,55 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "markers",
+          "type": "readonly NeatMapMarker[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Places the app marks, each with an id and a position, drawn by the "
+                },
+                {
+                  "kind": "code",
+                  "text": "ng-template[neatMapMarker]"
+                },
+                {
+                  "kind": "text",
+                  "text": " inside the map, over the data. A marker whose position is no finite number is not shown, and of an id that repeats, the first marker is. A marker given anew with the same id keeps its content, moved to its new position."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "followBearing",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the camera following an object turns with it, the object's "
+                },
+                {
+                  "kind": "code",
+                  "text": "bearing"
+                },
+                {
+                  "kind": "text",
+                  "text": " up."
+                }
+              ]
+            }
+          ]
         }
       ],
       "models": [
@@ -945,6 +1049,79 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. The pointer acts on the object under it; an id the app sets that repeats names the first object that has it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "follow",
+          "type": "NeatMapObjectId | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The object the camera follows, by its "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or by its index in the frame's "
+                },
+                {
+                  "kind": "code",
+                  "text": "objects"
+                },
+                {
+                  "kind": "text",
+                  "text": " without one; of an id that repeats, the first object. Null for none."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "With each frame the camera centers on it, keeping its zoom, tilt and (without "
+                },
+                {
+                  "kind": "code",
+                  "text": "followBearing"
+                },
+                {
+                  "kind": "text",
+                  "text": ") its turn, and the view models follow. While the frame holds no such object the camera stays where it is and "
+                },
+                {
+                  "kind": "code",
+                  "text": "follow"
+                },
+                {
+                  "kind": "text",
+                  "text": " keeps the id, as the object may come back. The user moving the map lets go of it, setting "
+                },
+                {
+                  "kind": "code",
+                  "text": "follow"
+                },
+                {
+                  "kind": "text",
+                  "text": " to null, and so does "
+                },
+                {
+                  "kind": "code",
+                  "text": "fit()"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }
@@ -1075,6 +1252,29 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": " change. Asking records no draw, so it keeps no color alive."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fit",
+          "signature": "fit(): void",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It lets go of "
+                },
+                {
+                  "kind": "code",
+                  "text": "follow"
+                },
+                {
+                  "kind": "text",
+                  "text": ". With nothing to frame, or before the map draws, it does nothing."
                 }
               ]
             }
@@ -1753,12 +1953,58 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A place the app marks on the map, such as a stop or a charger, with data of its own."
+              "text": "A place the app marks on the map, such as a stop or a charger, with data of its own: shown by the map's "
+            },
+            {
+              "kind": "code",
+              "text": "ng-template[neatMapMarker]"
+            },
+            {
+              "kind": "text",
+              "text": ", with its middle at the position."
             }
           ]
         }
       ],
       "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapMarkerTemplate",
+      "kind": "template",
+      "selector": "ng-template[neatMapMarker]",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The content of the map's markers, placed with its middle at each marker's position and kept there as the view moves:"
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-map [tiles]=\"tiles\" label=\"The depot\" [(center)]=\"center\" [markers]=\"stops\">\n  <ng-template neatMapMarker let-stop>\n    <span class=\"stop\">{{ stop.data }}</span>\n  </ng-template>\n</neat-map>"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The map renders it once for each marker's id and keeps it while the id stays: a marker given anew with the same id moves, and its template sees the new marker. The content is the app's to style, and its own: a button in it is clicked as any other, and the map takes no click, hover or readout from what lies under it."
+            }
+          ]
+        }
+      ],
+      "context": [
+        {
+          "name": "$implicit",
+          "type": "NeatMapMarker",
+          "doc": []
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/marker-template.ts"
     },
     {
       "name": "NeatMapObject",

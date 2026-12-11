@@ -202,15 +202,16 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 
 ## Map
 
-| Name        | What it is                                                                                                                                                             | In the code                 | Others say                    |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------- |
-| map         | the part that draws a map of the world: a base map in the kit's look                                                                                                   | `neat-map`, `NeatMap`       | map view, geo view            |
-| tile source | where the map gets its tiles: a vector tile service address, or a `.pmtiles` file; the app always names it                                                             | `tiles`, `NeatMapTiles`     | tileset, provider, backend    |
-| base map    | the roads, water, buildings and labels the map draws from its tile source                                                                                              | `basemap`, `NeatMapBasemap` | basemap style, background map |
-| look        | how much of the base map shows: `full`, `quiet` (paler, major labels only, no points of interest) or `none` (the land's color alone, no tiles)                         | `basemap`                   | style, theme, layer set       |
-| attribution | the credit for the map's data and its schema, "© OpenStreetMap contributors" and "© OpenMapTiles", linked, in a corner in every look                                   | `attribution`               | credits, copyright notice     |
-| map assets  | the folder of files the map needs that an app serves: the package's `assets/neat-map`, the label fonts and MapLibre's worker, copied to `neat-map/` in the app's build | `assets`                    | static files, map resources   |
-| worker      | MapLibre's script that reads and lays out the tiles in a background thread, `maplibre-gl-worker.mjs`, shipped in the map assets                                        | `maplibre-gl-worker.mjs`    | web worker, tile worker       |
+| Name        | What it is                                                                                                                                                             | In the code                                 | Others say                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------- |
+| map         | the part that draws a map of the world: a base map in the kit's look                                                                                                   | `neat-map`, `NeatMap`                       | map view, geo view            |
+| tile source | where the map gets its tiles: a vector tile service address, or a `.pmtiles` file; the app always names it                                                             | `tiles`, `NeatMapTiles`                     | tileset, provider, backend    |
+| base map    | the roads, water, buildings and labels the map draws from its tile source                                                                                              | `basemap`, `NeatMapBasemap`                 | basemap style, background map |
+| look        | how much of the base map shows: `full`, `quiet` (paler, major labels only, no points of interest) or `none` (the land's color alone, no tiles)                         | `basemap`                                   | style, theme, layer set       |
+| attribution | the credit for the map's data and its schema, "© OpenStreetMap contributors" and "© OpenMapTiles", linked, in a corner in every look                                   | `attribution`                               | credits, copyright notice     |
+| map assets  | the folder of files the map needs that an app serves: the package's `assets/neat-map`, the label fonts and MapLibre's worker, copied to `neat-map/` in the app's build | `assets`                                    | static files, map resources   |
+| worker      | MapLibre's script that reads and lays out the tiles in a background thread, `maplibre-gl-worker.mjs`, shipped in the map assets                                        | `maplibre-gl-worker.mjs`                    | web worker, tile worker       |
+| marker      | a place the app marks on the map with content of its own, rendered from the app's template at the place and kept there as the view moves                               | `markers`, `NeatMapMarker`, `neatMapMarker` | pin, annotation, POI marker   |
 
 ## Video
 

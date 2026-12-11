@@ -166,7 +166,10 @@ export interface NeatMapLayer {
   readonly geojson?: NeatMapFeatureCollection;
 }
 
-/** A place the app marks on the map, such as a stop or a charger, with data of its own. */
+/**
+ * A place the app marks on the map, such as a stop or a charger, with data of its own: shown by the
+ * map's `ng-template[neatMapMarker]`, with its middle at the position.
+ */
 export interface NeatMapMarker extends NeatMapPosition {
   /** What identifies it, stable across updates. */
   readonly id: string | number;

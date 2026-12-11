@@ -33,7 +33,7 @@ import { isPmtiles, type NeatMapTiles } from './tiles';
 /** The parts of the MapLibre module the engine uses. */
 export type MapLibreModule = Pick<
   typeof maplibre,
-  'Map' | 'addProtocol' | 'setWorkerUrl' | 'getVersion'
+  'Map' | 'Marker' | 'addProtocol' | 'setWorkerUrl' | 'getVersion'
 >;
 
 /** A grid as the engine draws it: an image over its bounds, known by an id across frames. */
@@ -47,6 +47,24 @@ export interface MapGrid {
 export interface MapHit {
   readonly index: number;
   readonly id: NeatMapObjectId;
+}
+
+/** An element of the app's placed on the map, which follows its position as the view moves. */
+export interface MapMarker {
+  /** Moves it to `lon`, `lat`, finite degrees, the latitude held to what the projection reaches. */
+  move(lon: number, lat: number): void;
+  /** Takes it off the map, its element out of the page. */
+  remove(): void;
+}
+
+/**
+ * How `fitBounds` frames: the room left around the bounds (CSS px), how long it moves (ms) and its
+ * easing, from 0 to 1 over the move.
+ */
+export interface MapFitOptions {
+  readonly padding: number;
+  readonly duration: number;
+  readonly easing: (t: number) => number;
 }
 
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
@@ -73,7 +91,10 @@ export interface MapEngineOptions {
   readonly wheel: NeatMapWheel;
   readonly zoomExtent: readonly [number, number];
   readonly panBounds: NeatMapBounds | null;
-  /** After a move the user made: once per animation frame, outside Angular. */
+  /**
+   * After a move the app did not make with `setView`: the user's (a drag, the wheel, a key,
+   * inertia) or a fit's. Once per animation frame, outside Angular.
+   */
   readonly onView: (view: MapView) => void;
   /**
    * After any change of what the camera shows, the user's, the app's or a new size of the map:
@@ -91,6 +112,12 @@ export interface MapEngineOptions {
 
 /** How far around an object the pointer still hits it, CSS px: the bird's-eye view's room. */
 const HIT_TOLERANCE = 4;
+
+/**
+ * What a fit's moves carry, as MapLibre adds an animation's event data to its events: the mark by
+ * which the engine tells them as it tells the user's.
+ */
+const FIT_EVENT = { neatFit: true } as const;
 
 /** The highest pitch the camera takes, in degrees. */
 const MAX_PITCH = 85;
@@ -256,8 +283,10 @@ export class MapEngine {
   private readonly map: maplibre.Map;
   private readonly reported = new Set<string>();
   private frame: number | null = null;
-  /** Whether a move of the user's waits for the frame coming, which tells it. */
-  private userMoved = false;
+  /** Whether a move to tell (the user's or a fit's) waits for the frame coming, which tells it. */
+  private moveToTell = false;
+  /** The markers on the map, which a destroy takes off. */
+  private readonly markers = new Set<maplibre.Marker>();
   private destroyed = false;
   private interactive = false;
   private busy = false;
@@ -281,7 +310,7 @@ export class MapEngine {
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
     private readonly options: MapEngineOptions,
-    module: MapLibreModule = maplibre,
+    private readonly module: MapLibreModule = maplibre,
   ) {
     registerPmtiles(module);
     const refused = setWorker(module, options.worker);
@@ -416,6 +445,52 @@ export class MapEngine {
     return { lat, lon: lng };
   }
 
+  /**
+   * Puts `element` on the map with its center at `lon`, `lat` (finite degrees, the latitude held to
+   * what the projection reaches), where it follows the position as the view moves. MapLibre places
+   * it inside the map's own element, over the canvas.
+   */
+  addMarker(element: HTMLElement, lon: number, lat: number): MapMarker {
+    const marker = new this.module.Marker({ element });
+    marker.setLngLat([lon, clamp(lat, -MAX_LATITUDE, MAX_LATITUDE)]).addTo(this.map);
+    this.markers.add(marker);
+    return {
+      move: (to, at) => {
+        marker.setLngLat([to, clamp(at, -MAX_LATITUDE, MAX_LATITUDE)]);
+      },
+      remove: () => {
+        marker.remove();
+        this.markers.delete(marker);
+      },
+    };
+  }
+
+  /**
+   * Frames `bounds` (degrees; across the antimeridian a side past ±180, as `bounds()` gives them),
+   * at the highest zoom the zoom extent allows, with `padding` px left around them, the map's turn
+   * and tilt kept, moving by `easing` over `duration` ms (at once for 0). A rectangle of no
+   * size, a single position, is centered at the current zoom: fitting it would zoom to the
+   * extent's maximum. The latitudes are held to what the projection reaches; bounds with a side
+   * that is no finite number frame nothing. Its moves are told through `onView`, as the user's are.
+   */
+  fitBounds(bounds: NeatMapBounds, { padding, duration, easing }: MapFitOptions): void {
+    const held = constrainBounds(bounds);
+    if (!held) return;
+    const { west, south, east, north } = held;
+    if (west === east && south === north) {
+      this.map.easeTo({ center: [west, south], duration, easing }, FIT_EVENT);
+      return;
+    }
+    this.map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      { padding, duration, easing, linear: true, bearing: this.map.getBearing() },
+      FIT_EVENT,
+    );
+  }
+
   /** Moves the camera at once; the app is not told, since it wrote this view. */
   setView(view: MapView): void {
     this.map.jumpTo({
@@ -479,6 +554,8 @@ export class MapEngine {
     this.map.off('dataloading', this.onLoading);
     this.map.off('idle', this.onIdle);
     this.map.off('style.load', this.onStyleLoad);
+    for (const marker of this.markers) marker.remove();
+    this.markers.clear();
     this.map.remove();
   }
 
@@ -591,11 +668,11 @@ export class MapEngine {
 
   /**
    * A move of the camera, told at the next frame; one with a browser event is the user's (a drag,
-   * a wheel, a key, inertia).
+   * a wheel, a key, inertia), and one marked as a fit's is told as the user's too.
    */
   private readonly onMove = (event: MapEventType['move']): void => {
     if (this.destroyed) return;
-    if (event.originalEvent) this.userMoved = true;
+    if (event.originalEvent || 'neatFit' in event) this.moveToTell = true;
     this.request();
   };
 
@@ -608,12 +685,12 @@ export class MapEngine {
     if (this.frame === null) this.frame = requestAnimationFrame(this.onFrame);
   }
 
-  /** Tells the user's move, if one came, then that the camera changed. */
+  /** Tells the move of the user's or a fit's, if one came, then that the camera changed. */
   private readonly onFrame = (): void => {
     this.frame = null;
     if (this.destroyed) return;
-    if (this.userMoved) {
-      this.userMoved = false;
+    if (this.moveToTell) {
+      this.moveToTell = false;
       const center = this.map.getCenter();
       this.options.onView({
         center: { lat: center.lat, lon: center.lng },

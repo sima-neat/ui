@@ -4,10 +4,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   DestroyRef,
   DOCUMENT,
   effect,
   ElementRef,
+  type EmbeddedViewRef,
   inject,
   input,
   isDevMode,
@@ -17,24 +19,29 @@ import {
   signal,
   untracked,
   viewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import {
   NeatSwatch,
   neatThemeColors,
   type NeatRgb,
+  NEAT_EASINGS,
   ɵLabelColors as LabelColors,
   ɵNeatOverlayColors as NeatOverlayColors,
   ɵobjectIndex as objectIndex,
   ɵREADOUT_CLASSES as READOUT_CLASSES,
   ɵReadoutBox as ReadoutBox,
+  ɵreducedMotion as reducedMotion,
   ɵrgbCss as rgbCss,
 } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
+import { dataExtent } from './extent';
 import { MapData } from './map-data';
 import {
   constrainView,
   MapEngine,
   type MapHit,
+  type MapMarker,
   type MapView,
   sameBounds,
   sameView,
@@ -49,11 +56,13 @@ import {
   QUIET_MIXED,
   QUIET_SHARE,
 } from './map-style';
+import { type NeatMapMarkerContext, NeatMapMarkerTemplate } from './marker-template';
 import type {
   NeatMapBasemap,
   NeatMapBounds,
   NeatMapFrame,
   NeatMapLayer,
+  NeatMapMarker,
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
@@ -83,6 +92,29 @@ const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
  * clicks, which its drags keep to.
  */
 const CLICK_TOLERANCE = 3;
+
+/** How long `fit()` moves the camera, ms, unless reduced motion, and how: as the diagram's fit. */
+const FIT_MS = 250;
+const FIT_EASING = NEAT_EASINGS['ease-in-out'];
+/** The room `fit()` leaves around the data on each side: this share of the map's smaller side. */
+const FIT_PADDING = 0.1;
+
+/**
+ * The class of the element around each marker's content, by which the map's own pointer handling
+ * knows an event on a marker, which MapLibre places inside the element the map listens on.
+ */
+const MARKER_CLASS = 'neat-map-marker';
+
+/** A marker on the map: its template's view, the element around it, and where it is. */
+interface PlacedMarker {
+  readonly template: NeatMapMarkerTemplate;
+  readonly view: EmbeddedViewRef<NeatMapMarkerContext>;
+  /** The view's context, which takes the marker given anew under the same id. */
+  readonly context: { $implicit: NeatMapMarker };
+  readonly handle: MapMarker;
+  lat: number;
+  lon: number;
+}
 
 /**
  * The index in `objects` of the object `hit` found: its own while the data MapLibre drew still
@@ -173,6 +205,22 @@ function assetsFolder(assets: string, base: string): string {
  * (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and
  * where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
  *
+ * `markers` are places the app marks with content of its own: the `ng-template[neatMapMarker]`
+ * inside the map, rendered once for each marker, with its middle at the marker's position, and kept
+ * there as the view moves.
+ *
+ * ```html
+ * <neat-map [tiles]="tiles" label="The depot" [(center)]="center" [markers]="stops">
+ *   <ng-template neatMapMarker let-stop>
+ *     <span class="stop">{{ stop.data }}</span>
+ *   </ng-template>
+ * </neat-map>
+ * ```
+ *
+ * `follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns
+ * the map with it, its heading up. The user moving the map lets go of it. `fit()` frames all the
+ * data.
+ *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
  * looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map
@@ -232,8 +280,10 @@ function assetsFolder(assets: string, base: string): string {
     '[attr.aria-busy]': 'busy() ? "true" : null',
   },
   template: `
-    <!-- MapLibre's own: it puts its canvas here. -->
+    <!-- MapLibre's own: it puts its canvas here, and the markers over it. -->
     <div #map class="map"></div>
+    <!-- Where the markers' views are made; their content goes into the map at once. -->
+    <ng-container #markers />
     <!-- What the map shows, for a screen reader: written by the frames, at most once a second. -->
     <p #summary class="sr-only"></p>
     <!-- The object under the pointer; filled and placed by the frames, not by change detection. -->
@@ -356,6 +406,25 @@ export class NeatMap {
    * pointer that stays moves it too.
    */
   readonly pointerMove = output<NeatMapPosition | null>();
+  /**
+   * Places the app marks, each with an id and a position, drawn by the `ng-template[neatMapMarker]`
+   * inside the map, over the data. A marker whose position is no finite number is not shown, and of
+   * an id that repeats, the first marker is. A marker given anew with the same id keeps its content,
+   * moved to its new position.
+   */
+  readonly markers = input<readonly NeatMapMarker[]>([]);
+  /**
+   * The object the camera follows, by its `id`, or by its index in the frame's `objects` without
+   * one; of an id that repeats, the first object. Null for none.
+   *
+   * With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`)
+   * its turn, and the view models follow. While the frame holds no such object the camera stays
+   * where it is and `follow` keeps the id, as the object may come back. The user moving the map
+   * lets go of it, setting `follow` to null, and so does `fit()`.
+   */
+  readonly follow = model<NeatMapObjectId | null>(null);
+  /** Whether the camera following an object turns with it, the object's `bearing` up. */
+  readonly followBearing = input(false, { transform: booleanAttribute });
 
   protected readonly osmAttribution = OSM_ATTRIBUTION;
   protected readonly osmCopyright = OSM_COPYRIGHT;
@@ -379,6 +448,8 @@ export class NeatMap {
   private readonly readoutBox = viewChild.required<ElementRef<HTMLElement>>('readout');
   private readonly readoutName = viewChild.required<ElementRef<HTMLElement>>('name');
   private readonly readoutText = viewChild.required<ElementRef<HTMLElement>>('text');
+  private readonly markerTemplate = contentChild(NeatMapMarkerTemplate);
+  private readonly markerViews = viewChild.required('markers', { read: ViewContainerRef });
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
   private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
@@ -410,6 +481,8 @@ export class NeatMap {
   private reported: NeatMapPosition | null = null;
   /** The last press: its kind (a finger reads out by a tap) and where, for the click after it. */
   private pressed: { by: string; x: number; y: number } | null = null;
+  /** The markers on the map, by id. */
+  private readonly placed = new Map<NeatMapMarker['id'], PlacedMarker>();
   private destroyed = false;
 
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
@@ -467,10 +540,19 @@ export class NeatMap {
       this.styles();
       untracked(() => this.schedule());
     });
-    // An object the app hovers is outlined at the next frame.
+    // An object the app hovers is outlined, and one it follows centered, at the next frame.
     effect(() => {
       this.hovered();
+      this.follow();
+      this.followBearing();
       untracked(() => this.schedule());
+    });
+    // The markers, once the engine is made to place them.
+    effect(() => {
+      if (!this.made()) return;
+      const markers = this.markers();
+      const template = this.markerTemplate();
+      untracked(() => this.place(markers, template));
     });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
@@ -551,7 +633,7 @@ export class NeatMap {
         wheel: untracked(this.wheel),
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),
-        onView: (moved) => this.zone.run(() => this.follow(moved)),
+        onView: (moved) => this.zone.run(() => this.userMoved(moved)),
         onCamera: this.tickNow,
         onBusy: (busy) => this.zone.run(() => this.busy.set(busy)),
         onError: (message) => {
@@ -591,17 +673,134 @@ export class NeatMap {
     this.schedule();
   }
 
-  /** A move of the user's: each model that it changed is written, once. */
-  private follow(moved: MapView): void {
-    this.shown = moved;
-    const center = this.center();
-    if (center.lat !== moved.center.lat || center.lon !== moved.center.lon) {
-      this.center.set({ lat: moved.center.lat, lon: moved.center.lon });
-    }
-    if (this.zoom() !== moved.zoom) this.zoom.set(moved.zoom);
-    if (this.bearing() !== moved.bearing) this.bearing.set(moved.bearing);
-    if (this.pitch() !== moved.pitch) this.pitch.set(moved.pitch);
+  /**
+   * Frames all the data: the frame's objects, points, lines and grids, the layers and the markers,
+   * as large as the zoom extent lets the map show them, with a tenth of its smaller side left
+   * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
+   * and the view models follow. A single position is centered at the zoom the map has. It lets go
+   * of `follow`. With nothing to frame, or before the map draws, it does nothing.
+   */
+  fit(): void {
+    const { engine, surface } = this;
+    if (!engine || !surface) return;
+    const extent = untracked(() =>
+      dataExtent({
+        frame: this.frame(),
+        background: this.background(),
+        foreground: this.foreground(),
+        markers: this.markers(),
+      }),
+    );
+    const side = Math.min(surface.clientWidth, surface.clientHeight);
+    if (!extent || !(side > 0)) return;
+    this.follow.set(null);
+    const options = {
+      padding: side * FIT_PADDING,
+      duration: reducedMotion() ? 0 : FIT_MS,
+      easing: FIT_EASING,
+    };
+    this.call((engine) => engine.fitBounds(extent, options));
+  }
+
+  /** A move of the user's, or a fit's: the view models follow it, and the map follows no object. */
+  private userMoved(moved: MapView): void {
+    if (this.follow() !== null) this.follow.set(null);
+    this.adopt(moved);
     this.schedule();
+  }
+
+  /** The camera shows `view`: each view model that it changed is written, once. */
+  private adopt(view: MapView): void {
+    this.shown = view;
+    const center = this.center();
+    if (center.lat !== view.center.lat || center.lon !== view.center.lon) {
+      this.center.set({ lat: view.center.lat, lon: view.center.lon });
+    }
+    if (this.zoom() !== view.zoom) this.zoom.set(view.zoom);
+    if (this.bearing() !== view.bearing) this.bearing.set(view.bearing);
+    if (this.pitch() !== view.pitch) this.pitch.set(view.pitch);
+  }
+
+  /**
+   * Centers the camera on the object `follow` names, turned to its bearing with `followBearing`,
+   * and writes the view models; nothing while the frame holds no such object.
+   */
+  private keepFollowing(engine: MapEngine, objects: readonly NeatMapObject[]): void {
+    const id = untracked(this.follow);
+    const object = id === null ? undefined : objects[objectIndex(objects, id)];
+    if (!object) return;
+    const shown = this.shown;
+    const view = constrainView(
+      {
+        center: { lat: object.lat, lon: object.lon },
+        zoom: shown.zoom,
+        bearing: untracked(this.followBearing) ? object.bearing : shown.bearing,
+        pitch: shown.pitch,
+      },
+      shown,
+      untracked(this.zoomExtent),
+    );
+    if (sameView(view, shown)) return;
+    engine.setView(view);
+    this.zone.run(() => this.adopt(view));
+  }
+
+  /**
+   * Makes the markers on the map those of `markers`: a new id's content rendered and placed, a
+   * kept id's moved and given its new marker, a gone id's taken off; none without a template, and
+   * all made anew for another one.
+   */
+  private place(
+    markers: readonly NeatMapMarker[],
+    template: NeatMapMarkerTemplate | undefined,
+  ): void {
+    const engine = this.engine;
+    if (!engine) return;
+    const wanted = new Map<NeatMapMarker['id'], NeatMapMarker>();
+    for (const marker of template ? markers : []) {
+      const shown = Number.isFinite(marker.lat) && Number.isFinite(marker.lon);
+      if (shown && !wanted.has(marker.id)) wanted.set(marker.id, marker);
+    }
+    for (const [id, placed] of this.placed) {
+      if (wanted.has(id) && placed.template === template) continue;
+      placed.handle.remove();
+      placed.view.destroy();
+      this.placed.delete(id);
+    }
+    if (!template) return;
+    for (const [id, marker] of wanted) {
+      const placed = this.placed.get(id);
+      if (!placed) {
+        this.placed.set(id, this.placeNew(engine, template, marker));
+        continue;
+      }
+      // Read when the map's view refreshes, which a new `markers` brings.
+      placed.context.$implicit = marker;
+      if (placed.lat === marker.lat && placed.lon === marker.lon) continue;
+      placed.lat = marker.lat;
+      placed.lon = marker.lon;
+      this.zone.runOutsideAngular(() => placed.handle.move(marker.lon, marker.lat));
+    }
+  }
+
+  /**
+   * Renders `template` for `marker` and puts its content on the map, in an element of its own, so
+   * that content of any shape (several elements, an `@if`) is placed as one.
+   */
+  private placeNew(
+    engine: MapEngine,
+    template: NeatMapMarkerTemplate,
+    marker: NeatMapMarker,
+  ): PlacedMarker {
+    const context = { $implicit: marker };
+    const view = this.markerViews().createEmbeddedView(template.template, context);
+    const element = this.document.createElement('div');
+    element.className = MARKER_CLASS;
+    element.append(...view.rootNodes);
+    const handle = this.zone.runOutsideAngular(() =>
+      engine.addMarker(element, marker.lon, marker.lat),
+    );
+    return { template, view, context, handle, lat: marker.lat, lon: marker.lon };
   }
 
   /** A frame, unless one is coming, the page is hidden, or there is no engine (any more). */
@@ -629,9 +828,24 @@ export class NeatMap {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
-  /** A mouse or pen over the map reads out what it hovers; a finger does by tapping. */
+  /**
+   * Whether `event` is on one of the app's markers, which MapLibre places inside the element the
+   * map listens on: the app's content, not the map under it.
+   */
+  private onMarker(event: Event): boolean {
+    return event.target instanceof Element && event.target.closest(`.${MARKER_CLASS}`) !== null;
+  }
+
+  /**
+   * A mouse or pen over the map reads out what it hovers; a finger does by tapping. Over a marker
+   * the pointer is over the app's content, as if it had left the map.
+   */
   private readonly moved = (event: PointerEvent): void => {
     if (event.pointerType === 'touch') return;
+    if (this.onMarker(event)) {
+      if (this.pointer !== null) this.release();
+      return;
+    }
     this.pointer = this.pointOf(event);
     this.hovering = true;
     this.schedule();
@@ -656,12 +870,12 @@ export class NeatMap {
 
   /**
    * A click or tap that is no drag: the app hears what it hit and where; a tap also reads out what
-   * it lands on, or puts the readout away.
+   * it lands on, or puts the readout away. One on a marker is the app's alone.
    */
   private readonly click = (event: MouseEvent): void => {
     const { engine, pressed } = this;
     this.pressed = null;
-    if (!engine) return;
+    if (!engine || this.onMarker(event)) return;
     const at = this.pointOf(event);
     if (pressed && Math.hypot(at.x - pressed.x, at.y - pressed.y) >= CLICK_TOLERANCE) return;
     if (pressed?.by === 'touch') {
@@ -683,7 +897,10 @@ export class NeatMap {
     this.release();
   };
 
-  /** Gives the engine the data that changed, and says what the view shows; outside Angular. */
+  /**
+   * Gives the engine the data that changed, centers the object followed, and says what the view
+   * shows; outside Angular.
+   */
   private readonly tick = (): void => {
     this.request = 0;
     const { engine, data } = this;
@@ -698,8 +915,10 @@ export class NeatMap {
       },
       performance.now(),
     );
+    const objects = frame?.objects ?? [];
+    this.keepFollowing(engine, objects);
     this.summarize(frame, engine.bounds());
-    this.interact(engine, frame?.objects ?? []);
+    this.interact(engine, objects);
   };
 
   /**

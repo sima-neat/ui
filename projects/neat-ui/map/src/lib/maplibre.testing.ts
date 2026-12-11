@@ -167,6 +167,48 @@ export class FakeLngLat {
   }
 }
 
+/**
+ * As MapLibre's `Marker`, made with the app's element: `setLngLat` takes a position as `LngLat` does
+ * (it throws for one it refuses), `addTo` puts the element in the map's canvas container and reads
+ * the position at once (MapLibre's throws without one), `remove` takes the element out.
+ */
+export class FakeMarker {
+  readonly element: HTMLElement;
+  lngLat: [number, number] | null = null;
+  map: FakeMap | null = null;
+  /** Every position set, in order. */
+  readonly positions: [number, number][] = [];
+
+  constructor(readonly options: { element?: HTMLElement } = {}) {
+    if (!options.element) throw new Error('The fake marker needs an element');
+    this.element = options.element;
+    this.element.classList.add('maplibregl-marker');
+  }
+
+  setLngLat(lngLat: [number, number]): this {
+    checkLngLat(lngLat);
+    this.lngLat = lngLat;
+    this.positions.push(lngLat);
+    return this;
+  }
+
+  addTo(map: FakeMap): this {
+    this.remove();
+    if (!this.lngLat) throw new Error("Cannot read properties of undefined (reading 'lng')");
+    this.map = map;
+    map.markers.add(this);
+    map.getCanvasContainer().append(this.element);
+    return this;
+  }
+
+  remove(): this {
+    this.map?.markers.delete(this);
+    this.map = null;
+    this.element.remove();
+    return this;
+  }
+}
+
 /** A map that records every call and holds a camera. */
 export class FakeMap {
   readonly calls: { name: string; args: unknown[] }[] = [];
@@ -202,6 +244,8 @@ export class FakeMap {
    * shows, as jsdom's are: the camera's center alone.
    */
   shownBounds: { west: number; south: number; east: number; north: number } | null = null;
+  /** The markers on the map. */
+  readonly markers = new Set<FakeMarker>();
   /** MapLibre's canvas, in its canvas container in the map's container: a tab stop, as it makes it. */
   private readonly canvasContainer = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
@@ -232,6 +276,11 @@ export class FakeMap {
 
   getCanvas(): HTMLCanvasElement {
     return this.canvas;
+  }
+
+  /** As MapLibre's: the element around the canvas, where its markers go. */
+  getCanvasContainer(): HTMLElement {
+    return this.canvasContainer;
   }
 
   private record(name: string, args: unknown[]): void {
@@ -450,6 +499,49 @@ export class FakeMap {
     this.fire('moveend', {});
     return this;
   }
+  /**
+   * As MapLibre's, at once whatever the duration: the camera centers on the bounds, a west east of
+   * the east taken as crossing the antimeridian (its `adjustAntiMeridian`), turned to `bearing` (to
+   * north without one), at the highest zoom up to `maxZoom` (the map's without one) at which a
+   * 512 px square map holds the bounds, padding left out: a rough stand-in for its fit. Its moves
+   * carry `eventData`.
+   */
+  fitBounds(
+    bounds: [[number, number], [number, number]],
+    options: { bearing?: number; maxZoom?: number } & Record<string, unknown> = {},
+    eventData: Record<string, unknown> = {},
+  ): this {
+    this.record('fitBounds', [bounds, options, eventData]);
+    bounds.forEach(checkLngLat);
+    const [[west, south], [east0, north]] = bounds;
+    const east = west > east0 ? east0 + 360 : east0;
+    const span = Math.max(east - west, north - south);
+    const fits = span > 0 ? Math.log2(360 / span) : Infinity;
+    const zoom = Math.min(Math.max(fits, this.minZoom), options.maxZoom ?? this.maxZoom);
+    this.camera = {
+      ...this.camera,
+      lng: (west + east) / 2,
+      lat: (south + north) / 2,
+      zoom,
+      bearing: options.bearing ?? 0,
+    };
+    this.fire('move', { ...eventData });
+    this.fire('moveend', { ...eventData });
+    return this;
+  }
+  /** As MapLibre's, at once whatever the duration: what it names changes, its moves carry `eventData`. */
+  easeTo(
+    options: { center?: [number, number]; zoom?: number } & Record<string, unknown>,
+    eventData: Record<string, unknown> = {},
+  ): this {
+    this.record('easeTo', [options, eventData]);
+    if (options.center) checkLngLat(options.center);
+    const [lng, lat] = options.center ?? [this.camera.lng, this.camera.lat];
+    this.camera = { ...this.camera, lng, lat, zoom: options.zoom ?? this.camera.zoom };
+    this.fire('move', { ...eventData });
+    this.fire('moveend', { ...eventData });
+    return this;
+  }
   /** As MapLibre's: throws for a minimum above the current maximum. */
   setMinZoom(zoom: number): this {
     if (zoom > this.maxZoom)
@@ -546,6 +638,8 @@ export const FAKE_MAPLIBRE_VERSION = '9.8.7';
 /** The module the engine takes, with what it was asked. */
 export type FakeModule = MapLibreModule & {
   readonly maps: FakeMap[];
+  /** Every marker made, in order. */
+  readonly markers: FakeMarker[];
   /** How many `on` calls any of its maps received. */
   listenerCount: number;
   readonly protocols: { name: string; load: unknown }[];
@@ -567,6 +661,14 @@ export function fakeMaplibre(failOnCreate?: Error): FakeModule {
       module.workerUrls.push(url);
     },
     getVersion: () => FAKE_MAPLIBRE_VERSION,
+    markers: [] as FakeMarker[],
+    Marker: class {
+      constructor(options: { element?: HTMLElement }) {
+        const marker = new FakeMarker(options);
+        module.markers.push(marker);
+        return marker;
+      }
+    },
     Map: class {
       constructor(options: Record<string, unknown>) {
         if (failOnCreate) throw failOnCreate;

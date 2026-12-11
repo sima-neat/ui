@@ -116,3 +116,14 @@ neat-map .maplibregl-boxzoom {
   height: 0;
   border: 2px dashed var(--ring);
 }
+
+/*
+ * The app's markers: MapLibre places each with a transform from the map's top left. Their look,
+ * cursor and pointer events are the app's content's.
+ */
+neat-map .maplibregl-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
