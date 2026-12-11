@@ -40,7 +40,7 @@ interface Part {
 }
 
 const LAYER_KINDS = ['areas', 'lines', 'points'] as const;
-const FRAME_KINDS = ['areas', 'lines', 'objects', 'headings'] as const;
+const FRAME_KINDS = ['areas', 'lines', 'objects'] as const;
 
 const part = (name: DataPart): Part => ({ name, given: null, labels: new Map() });
 

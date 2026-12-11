@@ -17,6 +17,7 @@ import {
 } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 import type {
+  ExpressionSpecification,
   FilterSpecification,
   GeoJSONSourceSpecification,
   ImageSourceSpecification,
@@ -31,10 +32,10 @@ import type { NeatMapBounds } from './model';
 export type DataPart = 'background' | 'frame' | 'foreground';
 
 /**
- * The kinds of feature a part holds: only the frame has objects and headings, and its points are
- * the points' layer's, not a source's.
+ * The kinds of feature a part holds: only the frame has objects (their footprints and their
+ * headings in one source), and its points are the points' layer's, not a source's.
  */
-type DataKind = 'areas' | 'lines' | 'points' | 'objects' | 'headings';
+type DataKind = 'areas' | 'lines' | 'points' | 'objects';
 
 const PARTS: readonly DataPart[] = ['background', 'frame', 'foreground'];
 const DASHES: readonly NeatOverlayLineStyle[] = ['solid', 'dashed', 'dotted'];
@@ -44,7 +45,7 @@ export const sourceId = (part: DataPart, kind: DataKind): string => `neat-${part
 
 /** The kinds each part holds, in the order their sources are listed. */
 const kindsOf = (part: DataPart): readonly DataKind[] =>
-  part === 'frame' ? ['areas', 'lines', 'objects', 'headings'] : ['areas', 'lines', 'points'];
+  part === 'frame' ? ['areas', 'lines', 'objects'] : ['areas', 'lines', 'points'];
 
 /** Every data source, a part at a time. */
 export const DATA_SOURCES: readonly string[] = PARTS.flatMap((part) =>
@@ -94,13 +95,18 @@ const dashArray = (dash: NeatOverlayLineStyle): number[] =>
  * draws it; a dashed one has butt caps, as the video overlays dash theirs, since a round cap
  * reaches half the width into each gap and would close a dotted line's.
  */
-function dashLayer(id: string, source: string, dash: NeatOverlayLineStyle): LineLayerSpecification {
+function dashLayer(
+  id: string,
+  source: string,
+  dash: NeatOverlayLineStyle,
+  only?: ExpressionSpecification,
+): LineLayerSpecification {
   const solid = dash === 'solid';
   return {
     id,
     type: 'line',
     source,
-    filter: ['==', ['get', 'dash'], dash],
+    filter: only ? ['all', only, ['==', ['get', 'dash'], dash]] : ['==', ['get', 'dash'], dash],
     layout: { 'line-join': 'round', 'line-cap': solid ? 'round' : 'butt' },
     paint: {
       'line-color': ['get', 'color'],
@@ -110,28 +116,37 @@ function dashLayer(id: string, source: string, dash: NeatOverlayLineStyle): Line
   };
 }
 
+/** The footprints in the objects' source, which holds their headings too. */
+const POLYGONS: ExpressionSpecification = ['==', ['geometry-type'], 'Polygon'];
+
 /**
- * Matches the object at `index` in the frame's objects, or nothing for null: by index, not id, so
- * that of objects sharing an id only the one the map chose is outlined.
+ * Matches the footprint of the object at `index` in the frame's objects, or nothing for null: by
+ * index, not id, so that of objects sharing an id only the one the map chose is outlined. Its
+ * heading, which has the index too, is no match.
  */
 export function highlightFilter(index: number | null): FilterSpecification {
-  return index === null ? false : ['==', ['get', 'index'], index];
+  return index === null ? false : ['all', POLYGONS, ['==', ['get', 'index'], index]];
 }
 
-/** The frame's objects over its other kinds: fills, outlines, headings, then the highlight. */
+/**
+ * The frame's objects over its other kinds: fills, outlines, headings, then the highlight, all
+ * from the one source, each taking its geometry (the headings are its lines, the rest its polygons).
+ */
 function objectLayers(): LayerSpecification[] {
   return [
     {
       id: OBJECTS,
       type: 'fill',
       source: OBJECTS,
+      filter: POLYGONS,
       paint: { 'fill-color': ['get', 'color'], 'fill-opacity': OBJECT_FILL_ALPHA },
     },
-    ...DASHES.map((dash) => dashLayer(outlineId(dash), OBJECTS, dash)),
+    ...DASHES.map((dash) => dashLayer(outlineId(dash), OBJECTS, dash, POLYGONS)),
     {
       id: 'neat-frame-headings',
       type: 'line',
-      source: sourceId('frame', 'headings'),
+      source: OBJECTS,
+      filter: ['==', ['geometry-type'], 'LineString'],
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] },
     },

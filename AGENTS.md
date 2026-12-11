@@ -1510,7 +1510,11 @@ and a style language are where a renderer's years go.
   label's color, width and dash as properties, which the map's own layers (`data-layers.ts`: areas,
   lines and points for the background and the foreground, areas and lines for the frame, and the
   frame's objects, their headings and the outline) read with `get` expressions; how opaque a fill is
-  belongs to the layer, never to the color. `mapStyle` places the parts in the base map's style.
+  belongs to the layer, never to the color. The frame's objects and their headings are one source
+  (`neat-frame-objects`, a polygon and a line per object), each layer taking its geometry
+  (`['geometry-type']`; the highlight's filter and the hit test's layers are the footprints'), so an
+  update costs MapLibre's worker one round trip, not two. The frame's sources keep MapLibre's
+  default `maxzoom`: at 14 geojson-vt rounds to 0.2 m, up to 0.7 px off at zoom 18. `mapStyle` places the parts in the base map's style.
   **The frame's points are no GeoJSON:** a MapLibre custom layer (`points-layer.ts`, the map's one
   raw WebGL, with its specs on a fake context, `webgl.testing.ts`) draws them straight from their
   arrays, since a live frame of many points through a GeoJSON source cost a copy to MapLibre's

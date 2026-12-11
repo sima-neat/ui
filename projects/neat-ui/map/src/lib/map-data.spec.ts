@@ -30,9 +30,17 @@ class FakeSink {
     return this.data.map(([source]) => source);
   }
   /** The colors of the features last set on `source`. */
+  /** The colors of `source`'s last features; of the objects' source, its footprints', not headings'. */
   colorsOf(source: string): unknown[] {
     const last = this.data.filter(([id]) => id === source).at(-1)?.[1];
-    return last?.features.map((feature) => feature.properties?.['color']) ?? [];
+    return (
+      last?.features
+        .filter(
+          (feature) =>
+            source !== sourceId('frame', 'objects') || feature.geometry.type === 'Polygon',
+        )
+        .map((feature) => feature.properties?.['color']) ?? []
+    );
   }
   clear(): void {
     this.data.length = 0;
@@ -90,7 +98,7 @@ const grid = (over: Partial<NeatMapGrid> = {}): NeatMapGrid => ({
 });
 
 /** The sources a frame of objects alone fills: the others stay empty and are left alone. */
-const OBJECT_SOURCES = [sourceId('frame', 'objects'), sourceId('frame', 'headings')];
+const OBJECT_SOURCES = [sourceId('frame', 'objects')];
 const BACKGROUND_LINES = sourceId('background', 'lines');
 const NO_STYLES: readonly NeatOverlayClassStyle[] = [];
 
@@ -151,7 +159,7 @@ describe('MapData', () => {
     sink.clear();
     update({ frame: { lines: route().lines } });
     expect(sink.sources()).toEqual([sourceId('frame', 'lines'), ...OBJECT_SOURCES]);
-    expect(sink.data.slice(1).map(([, data]) => data.features)).toEqual([[], []]);
+    expect(sink.data.slice(1).map(([, data]) => data.features)).toEqual([[]]);
     sink.clear();
     update({ frame: { lines: route().lines } });
     expect(sink.sources()).toEqual([sourceId('frame', 'lines')]);

@@ -42,6 +42,7 @@ const AREAS_AND_LINES = (part: string) => [
   `neat-${part}-lines-dashed`,
   `neat-${part}-lines-dotted`,
 ];
+const POLYGONS = ['==', ['geometry-type'], 'Polygon'];
 const STATIC_LAYERS = (part: string) => [...AREAS_AND_LINES(part), `neat-${part}-points`];
 
 describe('the data sources', () => {
@@ -53,7 +54,6 @@ describe('the data sources', () => {
       'neat-frame-areas',
       'neat-frame-lines',
       'neat-frame-objects',
-      'neat-frame-headings',
       'neat-foreground-areas',
       'neat-foreground-lines',
       'neat-foreground-points',
@@ -96,7 +96,9 @@ describe('dataLayers', () => {
       for (const layer of layersOf(part)) {
         const kind = layer.id.split('-')[2];
         expect(layer.source).toBe(
-          kind === 'highlight' ? 'neat-frame-objects' : `neat-${part}-${kind}`,
+          kind === 'highlight' || kind === 'headings'
+            ? 'neat-frame-objects'
+            : `neat-${part}-${kind}`,
         );
         const color = layer.paint[`${layer.type}-color`];
         expect(color, layer.id).toEqual(['get', 'color']);
@@ -149,11 +151,30 @@ describe('dataLayers', () => {
     for (const dash of ['solid', 'dashed', 'dotted']) {
       const outline = byId('frame', `neat-frame-objects-outline-${dash}`);
       expect(outline.type).toBe('line');
-      expect(outline.filter).toEqual(['==', ['get', 'dash'], dash]);
+      expect(outline.filter).toEqual(['all', POLYGONS, ['==', ['get', 'dash'], dash]]);
     }
     const headings = byId('frame', 'neat-frame-headings');
     expect(headings.type).toBe('line');
     expect(headings.paint['line-dasharray']).toBeUndefined();
+  });
+
+  it('draws the objects and their headings from one source, each layer taking its geometry', () => {
+    const layers = layersOf('frame').filter((layer) => layer.source === 'neat-frame-objects');
+    expect(layers.map((layer) => layer.id)).toEqual([
+      'neat-frame-objects',
+      'neat-frame-objects-outline-solid',
+      'neat-frame-objects-outline-dashed',
+      'neat-frame-objects-outline-dotted',
+      'neat-frame-headings',
+      HIGHLIGHT_LAYER,
+    ]);
+    expect(byId('frame', 'neat-frame-objects').filter).toEqual(POLYGONS);
+    expect(byId('frame', 'neat-frame-headings').filter).toEqual([
+      '==',
+      ['geometry-type'],
+      'LineString',
+    ]);
+    expect(byId('frame', HIGHLIGHT_LAYER).filter).toBe(false);
   });
 
   it('outlines the highlighted object 2 px wider than its outline, as the bird’s-eye view, and none at first', () => {
@@ -172,13 +193,17 @@ describe('dataLayers', () => {
       'neat-frame-objects-outline-dashed',
       'neat-frame-objects-outline-dotted',
     ]);
+    // The source holds the headings too, so a hit's layers take footprints only.
+    for (const id of OBJECT_LAYERS) {
+      expect(JSON.stringify(byId('frame', id).filter), id).toContain(JSON.stringify(POLYGONS));
+    }
   });
 });
 
 describe('highlightFilter', () => {
   it('matches the object at an index, so a repeated id outlines one, and nothing without one', () => {
-    expect(highlightFilter(3)).toEqual(['==', ['get', 'index'], 3]);
-    expect(highlightFilter(0)).toEqual(['==', ['get', 'index'], 0]);
+    expect(highlightFilter(3)).toEqual(['all', POLYGONS, ['==', ['get', 'index'], 3]]);
+    expect(highlightFilter(0)).toEqual(['all', POLYGONS, ['==', ['get', 'index'], 0]]);
     expect(highlightFilter(null)).toBe(false);
   });
 });

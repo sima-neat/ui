@@ -30,27 +30,33 @@ describe('frameFeatures', () => {
     const objects = [car({ id: 'a' }), car({ label: 'bus', lon: 8.001 }), car({ id: 7 })];
     const { objects: drawn } = frameFeatures({ objects }, look);
     expect(drawn.type).toBe('FeatureCollection');
-    expect(drawn.features).toHaveLength(3);
+    // Each object's heading follows its footprint in the collection.
+    expect(drawn.features).toHaveLength(6);
+    expect(drawn.features.map((f) => f.geometry.type)).toEqual(
+      Array(3).fill(['Polygon', 'LineString']).flat(),
+    );
     expect(drawn.features[0]).toEqual({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [footprint(objects[0]).ring] },
       properties: { color: 'color-car', width: 2, dash: 'solid', id: 'a', index: 0 },
     });
     // An object without an id is known by its index; a style row's line dashes its outline.
-    expect(drawn.features[1].properties).toEqual({
+    expect(drawn.features[2].properties).toEqual({
       color: 'color-bus',
       width: 4,
       dash: 'dotted',
       id: 1,
       index: 1,
     });
-    expect(drawn.features[2].properties).toMatchObject({ id: 7, index: 2 });
+    expect(drawn.features[4].properties).toMatchObject({ id: 7, index: 2 });
   });
 
-  it('draws each object’s heading solid, from its center to its front edge', () => {
+  it('draws each object’s heading solid, from its center to its front edge, in the objects’ collection', () => {
     const objects = [car({ id: 'a', label: 'bus' })];
-    const { headings } = frameFeatures({ objects }, look);
-    expect(headings.features).toEqual([
+    const frame = frameFeatures({ objects }, look);
+    expect(frame).not.toHaveProperty('headings');
+    expect(frame.objects.features.map((f) => f.geometry.type)).toEqual(['Polygon', 'LineString']);
+    expect(frame.objects.features.slice(1)).toEqual([
       {
         type: 'Feature',
         geometry: { type: 'LineString', coordinates: footprint(objects[0]).heading },
@@ -138,9 +144,9 @@ describe('frameFeatures', () => {
       car({ bearing: NaN }),
       car({ length: NaN }),
     ];
-    const { objects: drawn, headings } = frameFeatures({ objects }, look);
-    expect(drawn.features.map((f) => f.properties.index)).toEqual([1]);
-    expect(headings.features.map((f) => f.properties.id)).toEqual(['b']);
+    const { objects: drawn } = frameFeatures({ objects }, look);
+    expect(drawn.features.map((f) => f.properties.index)).toEqual([1, 1]);
+    expect(drawn.features.map((f) => f.properties.id)).toEqual(['b', 'b']);
   });
 
   it('leaves out the positions that are no finite numbers, and a line too short without them', () => {
@@ -196,7 +202,7 @@ describe('frameFeatures', () => {
       look,
     );
     for (const collection of Object.values(empty)) expect(collection.features).toEqual([]);
-    expect(Object.keys(empty).sort()).toEqual(['areas', 'headings', 'lines', 'objects']);
+    expect(Object.keys(empty).sort()).toEqual(['areas', 'lines', 'objects']);
   });
 });
 
@@ -242,14 +248,16 @@ describe('the colors the features carry', () => {
   });
 
   it('give MapLibre the CSS text as it is where the page could not resolve it', () => {
-    const { objects, headings } = frameFeatures({ objects: [car()] }, () => ({
+    const { objects } = frameFeatures({ objects: [car()] }, () => ({
       color: 'oklch(0.6 0.2 250)',
       rgb: null,
       style: null,
       width: 2,
     }));
-    expect(objects.features[0].properties.color).toBe('oklch(0.6 0.2 250)');
-    expect(headings.features[0].properties.color).toBe('oklch(0.6 0.2 250)');
+    expect(objects.features.map((f) => f.properties.color)).toEqual([
+      'oklch(0.6 0.2 250)',
+      'oklch(0.6 0.2 250)',
+    ]);
   });
 });
 

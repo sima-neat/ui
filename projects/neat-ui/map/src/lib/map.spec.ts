@@ -153,7 +153,7 @@ const rgbOfHex = (hex: string): string =>
 const route: NeatMapLayer = {
   lines: [{ label: 'route', lonLat: new Float64Array([9.18, 48.78, 9.19, 48.79]) }],
 };
-const FRAME_SOURCES = (['areas', 'lines', 'objects', 'headings'] as const).map((kind) =>
+const FRAME_SOURCES = (['areas', 'lines', 'objects'] as const).map((kind) =>
   sourceId('frame', kind),
 );
 
@@ -186,7 +186,7 @@ describe('NeatMap', () => {
   const neatMap = (): NeatMap => fixture.debugElement.children[0].componentInstance as NeatMap;
   const source = (id: string) => map().getSource(id) as FakeGeoJSONSource;
   /**
-   * How often each of the frame's sources was set: areas, lines, objects, headings. A frame of
+   * How often each of the frame's sources was set: areas, lines, objects. A frame of
    * objects alone leaves the first two empty, which are then not set.
    */
   const frameSets = () => FRAME_SOURCES.map((id) => source(id).setDataCalls.length);
@@ -195,6 +195,15 @@ describe('NeatMap', () => {
     (source(id).data as { features: { properties: { color: string } }[] }).features.map(
       (feature) => feature.properties.color,
     );
+  /** The colors of the frame's footprints; its headings, in the same source, are not counted. */
+  const objectColors = () =>
+    (
+      source(sourceId('frame', 'objects')).data as {
+        features: { geometry: { type: string }; properties: { color: string } }[];
+      }
+    ).features
+      .filter((feature) => feature.geometry.type === 'Polygon')
+      .map((feature) => feature.properties.color);
   const summary = () => element.querySelector('p.sr-only')?.textContent;
   const background = (style: StyleSpecification) =>
     (style.layers[0].paint as Record<string, string>)['background-color'];
@@ -570,18 +579,18 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 1, 1]);
-        expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
+        expect(frameSets()).toEqual([0, 0, 1]);
+        expect(objectColors()).toHaveLength(1);
         host.frame.set(host.frame());
         host.zoom.set(12);
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1]);
         host.frame.set({ objects: [car, { ...car, lat: 48.79 }] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 2, 2]);
-        expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(2);
+        expect(frameSets()).toEqual([0, 0, 2]);
+        expect(objectColors()).toHaveLength(2);
       });
 
       it('sets the background’s and the foreground’s sources when their objects change', async () => {
@@ -603,9 +612,9 @@ describe('NeatMap', () => {
         host.background.set(route);
         host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
         await settle();
-        expect(frameSets(), 'not before the frame').toEqual([0, 0, 0, 0]);
+        expect(frameSets(), 'not before the frame').toEqual([0, 0, 0]);
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1]);
         expect(frames).toHaveLength(0);
       });
 
@@ -614,12 +623,12 @@ describe('NeatMap', () => {
         host.background.set(route);
         await settle();
         runFrames();
-        const [before] = colorsIn(sourceId('frame', 'objects'));
+        const [before] = objectColors();
         host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
         await settle();
         runFrames();
         // As the page resolved it: MapLibre parses `rgb()`, not every notation a browser knows.
-        expect(colorsIn(sourceId('frame', 'objects'))).toEqual(['rgb(18 52 86)']);
+        expect(objectColors()).toEqual(['rgb(18 52 86)']);
         expect(before).not.toBe('rgb(18 52 86)');
         expect(source(sourceId('background', 'lines')).setDataCalls).toHaveLength(2);
       });
@@ -630,7 +639,7 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        expect(colorsIn(sourceId('frame', 'objects'))).toEqual(['oklch(0.6 0.2 250)']);
+        expect(objectColors()).toEqual(['oklch(0.6 0.2 250)']);
       });
 
       it('keeps the data through a scheme switch, which sets it no more', async () => {
@@ -641,8 +650,8 @@ describe('NeatMap', () => {
         await settle();
         runFrames();
         expect(styles()).toHaveLength(2);
-        expect(frameSets()).toEqual([0, 0, 1, 1]);
-        expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
+        expect(frameSets()).toEqual([0, 0, 1]);
+        expect(objectColors()).toHaveLength(1);
       });
 
       it('tells the color it draws a label in through colorOf, which a computed follows', async () => {
@@ -651,7 +660,7 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        const [drawn] = colorsIn(sourceId('frame', 'objects'));
+        const [drawn] = objectColors();
         // colorOf gives the CSS text for a swatch; the map draws it as the page resolved it.
         expect(color()).toMatch(/^#[0-9a-f]{6}$/i);
         expect(drawn).toBe(rgbOfHex(color()!));
@@ -667,11 +676,11 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 0]);
+        expect(frameSets()).toEqual([0, 0, 0]);
         hidden = false;
         document.dispatchEvent(new Event('visibilitychange'));
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1]);
       });
 
       it('draws the frame’s points from their arrays in their label’s color, through a scheme switch', async () => {
@@ -684,7 +693,7 @@ describe('NeatMap', () => {
         const hex = neatMap().colorOf('radar')!;
         const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
         expect(gl.draws.map((draw) => [draw.count, draw.uniforms['u_color']])).toEqual([[2, rgb]]);
-        expect(frameSets(), 'no GeoJSON of them').toEqual([0, 0, 0, 0]);
+        expect(frameSets(), 'no GeoJSON of them').toEqual([0, 0, 0]);
         TestBed.inject(ThemeService).setScheme('dark', { persist: false });
         await settle();
         runFrames();
@@ -700,7 +709,7 @@ describe('NeatMap', () => {
         const sources = FRAME_SOURCES.map(source);
         fixture.destroy();
         runFrames();
-        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0, 0, 0]);
+        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0, 0]);
       });
     });
 
@@ -1479,8 +1488,8 @@ describe('NeatMap', () => {
         await flush();
         expect(
           frameSets().map((count, k) => count - sets[k]),
-          `frame ${i}: the objects and their headings, once each`,
-        ).toEqual([0, 0, 1, 1]);
+          `frame ${i}: the objects with their headings, once`,
+        ).toEqual([0, 0, 1]);
         expect(jumps().length - jumped, `frame ${i}: one move to the car`).toBe(1);
         expect(jumps().at(-1)?.[0]).toMatchObject({ center: [9.18, 48.78 + i / 10_000] });
         expect(element.hasAttribute('aria-busy'), `frame ${i}`).toBe(false);
