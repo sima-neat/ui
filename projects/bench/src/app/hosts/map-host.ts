@@ -60,10 +60,10 @@ export function basemapOf(query: { get(name: string): string | null }): NeatMapB
  * The map's measured page: `neat-map` filling the window over the bench's tiles, its four view
  * models written once a frame along `MAP_FLIGHT`. It first waits until the map is idle (loaded
  * and drawn), so the tiles' first load is not measured as frames, then, as the bird's-eye view's
- * page does, warms up and records the whole flight's frames (`MAP_MEASURE_MS`) and each frame's script in its
- * animation-frame callbacks; the warm-up holds the flight's first pose, and the flight starts
- * with the measurement. The result shows on the page and
- * as `window.benchMap` for the harness (`harness/map-budget.mjs`). `?basemap=` picks the look.
+ * page does, warms up and records the whole flight's frames (`MAP_MEASURE_MS`) and each frame's
+ * script in its animation-frame callbacks; the warm-up holds the flight's first pose, and the
+ * flight starts with the measurement. The result shows on the page and as `window.benchMap` for
+ * the harness (`harness/map-budget.mjs`). `?basemap=` picks the look.
  */
 @Component({
   selector: 'bench-map-host',

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { resolveRequest, serveDist } from './serve.mjs';
+import { assertBuilt, resolveRequest, serveDist } from './serve.mjs';
 
 let root;
 let dist;
@@ -88,5 +88,13 @@ test("serves a module script as JavaScript, as a map's worker needs", async () =
   assert.match(
     (await fetch(`${server.url}worker.mjs`)).headers.get('content-type'),
     /text\/javascript/,
+  );
+});
+
+test('says to build the bench first where the folder holds no built bench', async () => {
+  await assertBuilt(dist);
+  await assert.rejects(
+    assertBuilt(join(root, 'not-built')),
+    /no built bench in .*not-built: run `npm run bench:build` first \(or pass --url\)/,
   );
 });

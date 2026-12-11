@@ -38,6 +38,18 @@ export function resolveRequest(root, requestPath) {
   return join(root, clean === '/' ? 'index.html' : clean);
 }
 
+/**
+ * Resolves when `dist` holds a built bench (its `index.html`); rejects saying how to build one
+ * otherwise, so a campaign fails at once rather than on a browser's blank page.
+ */
+export async function assertBuilt(dist) {
+  try {
+    await stat(join(dist, 'index.html'));
+  } catch {
+    throw new Error(`no built bench in ${dist}: run \`npm run bench:build\` first (or pass --url)`);
+  }
+}
+
 /** Serves `root`; resolves with the address and a `close()` that waits for the server. */
 export async function serveDist(root, { host = '127.0.0.1', port = 0 } = {}) {
   const server = createServer(async (request, response) => {

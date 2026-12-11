@@ -1,7 +1,13 @@
 import { readMachine } from './machine-info';
 
 describe('readMachine', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  // jsdom has no canvas context: null, as a browser without WebGL answers, and no "not
+  // implemented" message from jsdom in the output.
+  beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
 
   it('reads the page’s own view of the machine, with the label and the measured refresh', async () => {
     vi.stubGlobal('devicePixelRatio', 2);

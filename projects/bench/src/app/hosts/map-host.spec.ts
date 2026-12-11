@@ -24,6 +24,9 @@ const FAKES = [
 
 function setup(query: Record<string, string> = {}) {
   vi.useFakeTimers({ toFake: [...FAKES] });
+  // jsdom has no canvas context: null, as a browser without WebGL answers, and no "not
+  // implemented" message from jsdom in the output.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.stubGlobal(
     'ResizeObserver',
     vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn(), unobserve: vi.fn() })),
@@ -54,6 +57,7 @@ function setup(query: Record<string, string> = {}) {
 function teardown(): void {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   delete window.benchMap;
 }
 

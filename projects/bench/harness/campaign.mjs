@@ -24,7 +24,7 @@ import {
 } from './probes.mjs';
 import { remoteDirFor, startRemote } from './remote.mjs';
 import { buildSchedule, traceSchedule } from './schedule.mjs';
-import { serveDist } from './serve.mjs';
+import { assertBuilt, serveDist } from './serve.mjs';
 import { createMapper, mapSteps } from './sourcemaps.mjs';
 import { sshRun } from './ssh.mjs';
 import { withTimeout } from './watchdog.mjs';
@@ -140,13 +140,7 @@ export async function runCampaign(options, { log, cleanups, deps = {}, signal, b
         '--target cdp:<endpoint> needs --url: the address the browser there loads the bench from',
       );
     }
-    try {
-      await readFile(join(dist, 'index.html'));
-    } catch {
-      throw new Error(
-        `no built bench in ${dist}: run \`npm run bench:build\` first (or pass --url)`,
-      );
-    }
+    await assertBuilt(dist);
     if (!options.serve) {
       server = await d.serveDist(dist);
       cleanups.push(() => server.close());

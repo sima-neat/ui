@@ -25,7 +25,7 @@ import { parseArgs, UsageError } from './args.mjs';
 import { openBrowser } from './browser.mjs';
 import { runCleanups } from './cleanup.mjs';
 import { startRemote } from './remote.mjs';
-import { serveDist } from './serve.mjs';
+import { assertBuilt, serveDist } from './serve.mjs';
 import { interruptHandler } from './signals.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -142,6 +142,7 @@ async function main(argv, cleanups) {
   if (matrix.length === 0) throw new UsageError(`no run's name holds "${own.only}"`);
 
   const dist = resolve(REPO, options.dist);
+  if (!options.url) await assertBuilt(dist);
   let base = options.url;
   let target = options.target;
   if (!base || board) {
