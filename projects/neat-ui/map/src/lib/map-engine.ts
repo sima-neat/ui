@@ -750,9 +750,9 @@ export class MapEngine {
 
   /**
    * A frame was drawn, or MapLibre is idle: no longer busy once the style and the base map's tiles
-   * have loaded, since what loaded before this frame is in it. Not on MapLibre's `data`, which comes
-   * before the frame that draws the tile, and not on `idle` alone, which a stream of frames can keep
-   * from ever coming (each frame's data is loading).
+   * have loaded, since what loaded before this frame is in it. Not on MapLibre's `data`, which
+   * comes before the frame that draws the tile, and not on `idle` alone, which a stream of frames
+   * can keep from ever coming (each frame's data is loading).
    */
   private readonly onDrawn = (): void => {
     if (this.busy && this.baseLoaded()) this.setBusy(false);

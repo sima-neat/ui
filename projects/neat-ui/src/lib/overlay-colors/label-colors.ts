@@ -11,8 +11,8 @@ import { neatResolveColor, type NeatRgb } from '../theme/theme-colors';
 /*
  * The color and line of each label, as the video overlays draw it: a style row for the label (or
  * the `default` row) first, then the page's class colors, which every tile shares, so "car" has
- * one color in the tiles and in the bird's-eye view. The opacities of the fills are stated here,
- * once.
+ * one color in the tiles, the bird's-eye view and the map. The opacities of the fills are stated
+ * here, once.
  */
 
 /** How opaque an object's fill is under its outline. */
@@ -25,7 +25,10 @@ export const GRID_ALPHA = 0.18;
 /** The width of objects' outlines and lines without a style row, CSS px. */
 export const LINE_WIDTH = 2;
 
-/** A line style: the values of the video overlays' `NeatOverlayLineStyle`, which the primary may not import. */
+/**
+ * A line style: the values of the video overlays' `NeatOverlayLineStyle`, which the primary may not
+ * import.
+ */
 export type LineStyle = 'solid' | 'dashed' | 'dotted';
 
 /** What a style row has at least: `NeatOverlayClassStyle` fits it, as does the map's. */
@@ -40,7 +43,10 @@ export interface LabelRow {
 export interface LabelLook {
   /** The color as CSS. */
   color: string;
-  /** The color as numbers, for the grids' pixels; null where it does not parse. */
+  /**
+   * The color as numbers, for the grids' pixels and for every color the map hands MapLibre (as
+   * `rgb()`, which MapLibre parses where it may not parse the CSS); null where it does not parse.
+   */
   rgb: NeatRgb | null;
   /** The style row's line, when the label has one. */
   style: LineStyle | null;

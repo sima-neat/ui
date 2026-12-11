@@ -23,7 +23,8 @@ const MARKER_CLASS = 'neat-map-marker';
 /**
  * The keys MapLibre's keyboard handler (`KeyboardHandler.keydown`, MapLibre 6.22) acts on, by the
  * `keyCode` it reads: the arrows, which pan (with Shift, turn and tilt), and its zoom keys, `=` and
- * `+` in each layout and on the number pad, `-` likewise. It acts on none with Alt, Ctrl or Meta held.
+ * `+` in each layout and on the number pad, `-` likewise. It acts on none with Alt, Ctrl or Meta
+ * held.
  */
 const MAP_KEY_CODES: ReadonlySet<number> = new Set([
   37, 38, 39, 40, 61, 107, 171, 187, 109, 173, 189,

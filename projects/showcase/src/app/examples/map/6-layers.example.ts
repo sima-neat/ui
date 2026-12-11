@@ -127,9 +127,9 @@ const GEOFENCE: NeatMapLayer = {
  * Under the traffic are the route of the loop that some of the vehicles drive and a work zone on
  * the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's `label`
  * property picks its color. The zone is a polygon, filled as an area, a light tint without an
- * outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The background
- * lies over the base map's areas and roads and under its labels; the foreground lies over
- * everything.
+ * outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The
+ * background lies over the base map's areas and roads and under its labels; the foreground lies
+ * over everything.
  *
  * Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when
  * one changes.

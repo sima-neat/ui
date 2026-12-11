@@ -799,11 +799,12 @@ longitude, latitude pairs jittered in place, seeded, a new `NeatMapFrame` at 20 
 outside Angular), so the cost of the data is the difference from the same look without it; a page
 with neither query draws the base map alone.
 `npm run bench:build`, then `node projects/bench/harness/map-budget.mjs --out <file.json>` runs
-`full`, `quiet` and `full + load` (the budget's size) at full CPU and slowed 4× in the installed Google Chrome, headed; with
-`--target remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a
-Chromium on the board instead, at the board's own speed, the bench served from the laptop through
-the reverse tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph
-folders' names and its python server answers no byte ranges). It is not part of the ladders.
+`full`, `quiet` and `full + load` (the budget's size) at full CPU and slowed 4× in the installed
+Google Chrome, headed; with `--target remote --ssh <user@board> --remote-display bare` (the options
+of `bench:run`) it drives a Chromium on the board instead, at the board's own speed, the bench
+served from the laptop through the reverse tunnel (`--serve board` fails for now: its copy refuses
+the spaces in the glyph folders' names and its python server answers no byte ranges). It is not part
+of the ladders.
 Run files go to `projects/bench/results/`, which is gitignored; each campaign's summary is
 published as a page. **A board campaign is one command shape:** `npm run bench:build`, then
 `npm run bench:run -- --target remote --ssh <user@board> --remote-display bare --serve board
@@ -1426,8 +1427,8 @@ and a style language are where a renderer's years go.
   where the tiles start carrying it (a main road from zoom 5) and has its casing from zoom 12 or
   later (`CASED_FROM`), as Carto draws roads without one below that. Every road layer has round
   caps, since OSM ways meet end to end and square caps leave a wedge where two meet at an angle;
-  dashed paths have square caps. It draws no icons and no road shields. `quiet` shows labels only for
-  major roads and for places from a town up, and no points of interest, and draws its fills and
+  dashed paths have square caps. It draws no icons and no road shields. `quiet` shows labels only
+  for major roads and for places from a town up, and no points of interest, and draws its fills and
   lines in their colors mixed halfway toward the land (`QUIET_MIXED`, mixed by `neat-map` before it
   makes the style). Why mixed and not half transparent: the round caps of a road's segments overlap
   where they meet, and a half transparent road showed a darker bead at every join. `none` is the
@@ -1512,12 +1513,12 @@ and a style language are where a renderer's years go.
   places the parts in the base map's style. An object's rectangle comes from a local east-north
   approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
   (`mercator.ts`, the one place the limit is stated) and longitudes continuous across the
-  antimeridian, never a jump across the world. A position that is no finite number is left out
-  (an object with it, a line or a polygon left too short drawn as nothing), as the markers, the
-  extent and the summary leave it out, since MapLibre would take it as NaN. A grid is an image, a
-  pixel per cell (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not
-  fill it, or whose bounds leave the world, draws nothing and is said in dev mode once per map, label and kind of
-  problem, never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
+  antimeridian, never a jump across the world. A position that is no finite number is left out (an
+  object with it, a line or a polygon left too short drawn as nothing), as the markers, the extent
+  and the summary leave it out, since MapLibre would take it as NaN. A grid is an image, a pixel per
+  cell (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not fill it, or
+  whose bounds leave the world, draws nothing and is said in dev mode once per map, label and kind
+  of problem, never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
   frame, and only for a part whose input changed: a new object, new style rows, or a label whose
   class color changed under it, as the view draws again. A source that was empty and stays empty is
   not set again, and a grid keeps its image (no new texture) while its `cells` are the same array,

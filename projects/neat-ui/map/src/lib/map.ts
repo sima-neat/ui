@@ -393,8 +393,8 @@ export class NeatMap {
   /**
    * Places the app marks, each with an id and a position, drawn by the `ng-template[neatMapMarker]`
    * inside the map, over the data. A marker whose position is no finite number is not shown, and of
-   * an id that repeats, the first marker is. A marker given anew with the same id keeps its content,
-   * moved to its new position.
+   * an id that repeats, the first marker is. A marker given anew with the same id keeps its
+   * content, moved to its new position.
    */
   readonly markers = input<readonly NeatMapMarker[]>([]);
   /**

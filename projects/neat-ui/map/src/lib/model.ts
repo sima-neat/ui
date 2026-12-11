@@ -40,10 +40,10 @@ export type NeatMapObjectId = string | number;
 /**
  * An object seen on the map, such as a detection, a track or a vehicle.
  *
- * It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`, and `width` across
- * it. It is drawn as a rotated rectangle, filled and outlined in its label's color. A line runs from
- * its center to the middle of its front edge. It mirrors `NeatBevObject` in degrees: `bearing`
- * replaces `yaw`.
+ * It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`, and `width`
+ * across it. It is drawn as a rotated rectangle, filled and outlined in its label's color. A line
+ * runs from its center to the middle of its front edge. It mirrors `NeatBevObject` in degrees:
+ * `bearing` replaces `yaw`.
  */
 export interface NeatMapObject extends NeatMapPosition {
   /**
@@ -113,7 +113,9 @@ export interface NeatMapGrid {
   readonly label: string;
   /** `columns` × `rows` values, 0 to 255, row 0 north and column 0 west. */
   readonly cells: Uint8Array;
+  /** How many cells across, west to east: a whole number above 0. */
   readonly columns: number;
+  /** How many cells down, north to south: a whole number above 0. */
   readonly rows: number;
   /** The rectangle the cells cover. */
   readonly bounds: NeatMapBounds;
@@ -147,7 +149,10 @@ export interface NeatMapFeature {
   readonly properties: Readonly<Record<string, unknown>> | null;
 }
 
-/** A GeoJSON feature collection, as a `NeatMapLayer` takes it. A `GeoJSON.FeatureCollection` is assignable to it. */
+/**
+ * A GeoJSON feature collection, as a `NeatMapLayer` takes it. A `GeoJSON.FeatureCollection` is
+ * assignable to it.
+ */
 export interface NeatMapFeatureCollection {
   readonly type: 'FeatureCollection';
   readonly features: readonly NeatMapFeature[];

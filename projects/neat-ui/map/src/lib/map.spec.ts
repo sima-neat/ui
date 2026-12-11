@@ -977,7 +977,8 @@ describe('NeatMap', () => {
         expect(host.picks.at(-1)).toMatchObject({ object: plain, id: 2 });
         pointer('pointerleave', 0, 0);
         await flush();
-        // The app's choice names an object by its id: the first "a", and no index of one with an id.
+        // The app's choice names an object by its id: the first "a", and no index of one with an
+        // id.
         host.hovered.set('a');
         await flush();
         expect(highlight()).toEqual(highlightFilter(0));

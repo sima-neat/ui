@@ -4,8 +4,8 @@ import { OSTRING, OSTRING_TILES } from './ostring';
 
 /**
  * Markers: places the app marks with content of its own. Each marker is an id, a position and the
- * app's `data`; the `ng-template[neatMapMarker]` inside the map renders each one, with its middle at
- * the position, and the map keeps it there as the view moves.
+ * app's `data`; the `ng-template[neatMapMarker]` inside the map renders each one, with its middle
+ * at the position, and the map keeps it there as the view moves.
  *
  * The content is the app's, styled by its own stylesheet, here a small card with the place's name.
  * A marker given anew with the same id keeps its content and moves.

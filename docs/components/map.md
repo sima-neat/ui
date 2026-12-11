@@ -3491,7 +3491,11 @@ It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's
 
 - **`columns`** `number`
 
+  How many cells across, west to east: a whole number above 0.
+
 - **`rows`** `number`
+
+  How many cells down, north to south: a whole number above 0.
 
 - **`bounds`** `NeatMapBounds`
 

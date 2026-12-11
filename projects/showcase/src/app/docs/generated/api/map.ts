@@ -1663,12 +1663,32 @@ export const API: DocsEntry = {
         {
           "name": "columns",
           "type": "number",
-          "doc": []
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How many cells across, west to east: a whole number above 0."
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "rows",
           "type": "number",
-          "doc": []
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How many cells down, north to south: a whole number above 0."
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "bounds",

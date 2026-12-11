@@ -178,7 +178,9 @@ export const gridId = (id: string): string => `${GRID_PREFIX}${id}`;
 
 const DATA_SOURCE_IDS: ReadonlySet<string> = new Set(DATA_SOURCES);
 
-/** Whether `id` is a source of the app's data, a data source or a grid's, and not the base map's. */
+/**
+ * Whether `id` is a source of the app's data, a data source or a grid's, and not the base map's.
+ */
 export const isDataSource = (id: string): boolean =>
   DATA_SOURCE_IDS.has(id) || id.startsWith(GRID_PREFIX);
 

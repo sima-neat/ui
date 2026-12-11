@@ -181,9 +181,9 @@ export class FakeLngLat {
 }
 
 /**
- * As MapLibre's `Marker`, made with the app's element: `setLngLat` takes a position as `LngLat` does
- * (it throws for one it refuses), `addTo` puts the element in the map's canvas container and reads
- * the position at once (MapLibre's throws without one), `remove` takes the element out.
+ * As MapLibre's `Marker`, made with the app's element: `setLngLat` takes a position as `LngLat`
+ * does (it throws for one it refuses), `addTo` puts the element in the map's canvas container and
+ * reads the position at once (MapLibre's throws without one), `remove` takes the element out.
  */
 export class FakeMarker {
   readonly element: HTMLElement;
@@ -564,7 +564,10 @@ export class FakeMap {
     this.fire('moveend', { ...eventData });
     return this;
   }
-  /** As MapLibre's, at once whatever the duration: what it names changes, its moves carry `eventData`. */
+  /**
+   * As MapLibre's, at once whatever the duration: what it names changes, its moves carry
+   * `eventData`.
+   */
   easeTo(
     options: { center?: [number, number]; zoom?: number } & Record<string, unknown>,
     eventData: Record<string, unknown> = {},

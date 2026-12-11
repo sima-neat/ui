@@ -5010,13 +5010,13 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "columns",
     "part": "NeatMapGrid",
-    "text": ""
+    "text": "How many cells across, west to east: a whole number above 0."
   },
   {
     "kind": "member",
     "name": "rows",
     "part": "NeatMapGrid",
-    "text": ""
+    "text": "How many cells down, north to south: a whole number above 0."
   },
   {
     "kind": "member",
