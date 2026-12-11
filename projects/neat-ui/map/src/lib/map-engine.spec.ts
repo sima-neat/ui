@@ -36,6 +36,7 @@ describe('MapEngine', () => {
   let frames: FrameRequestCallback[];
   let views: Mock<(view: MapView) => void>;
   let errors: Mock<(message: string) => void>;
+  let busy: Mock<(busy: boolean) => void>;
   let engines: MapEngine[];
 
   const make = (over: Partial<MapEngineOptions> = {}, using = module): MapEngine => {
@@ -51,6 +52,7 @@ describe('MapEngine', () => {
         panBounds: null,
         onView: views,
         onError: errors,
+        onBusy: busy,
         ...over,
       },
       using,
@@ -67,6 +69,7 @@ describe('MapEngine', () => {
     engines = [];
     views = vi.fn<(view: MapView) => void>();
     errors = vi.fn<(message: string) => void>();
+    busy = vi.fn<(busy: boolean) => void>();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
       frames.push(callback),
     );
@@ -131,6 +134,26 @@ describe('MapEngine', () => {
     const style = { version: 8, sources: {}, layers: [] };
     make().setStyle(style as never);
     expect(map().argsOf('setStyle')).toEqual([[style, { diff: true }]]);
+  });
+
+  it('is busy from its start and each new load until MapLibre is idle, told only on a change', () => {
+    make();
+    expect(busy.mock.calls).toEqual([[true]]);
+    map().fire('dataloading');
+    map().fire('idle');
+    map().fire('idle');
+    expect(busy.mock.calls).toEqual([[true], [false]]);
+    map().fire('dataloading');
+    map().fire('dataloading');
+    map().fire('idle');
+    expect(busy.mock.calls).toEqual([[true], [false], [true], [false]]);
+  });
+
+  it('tells nothing of loading after it is destroyed', () => {
+    const engine = make();
+    engine.destroy();
+    expect(map().listeners.get('dataloading')?.size).toBe(0);
+    expect(map().listeners.get('idle')?.size).toBe(0);
   });
 
   it('removes its map on destroy, even before load, and nothing reaches it after', () => {

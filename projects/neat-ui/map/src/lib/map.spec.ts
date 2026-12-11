@@ -440,6 +440,16 @@ describe('NeatMap', () => {
       expect(warn.mock.calls[0][0]).toContain('Glyph range 0-255 failed');
     });
 
+    it('says it is busy while the map loads, until MapLibre is idle', async () => {
+      expect(element.getAttribute('aria-busy')).toBe('true');
+      map().fire('idle');
+      await settle();
+      expect(element.hasAttribute('aria-busy')).toBe(false);
+      map().fire('dataloading');
+      await settle();
+      expect(element.getAttribute('aria-busy')).toBe('true');
+    });
+
     it('removes the map when it is destroyed', () => {
       fixture.destroy();
       expect(map().removed).toBe(true);
@@ -515,6 +525,7 @@ describe('NeatMap', () => {
       );
       await create(made);
       expect(note()).toBe('This browser cannot draw the map.');
+      expect(element.hasAttribute('aria-busy')).toBe(false);
       host.zoom.set(3);
       host.interactive.set(true);
       TestBed.inject(ThemeService).setScheme('dark', { persist: false });

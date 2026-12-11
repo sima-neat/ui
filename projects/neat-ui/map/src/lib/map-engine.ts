@@ -41,6 +41,11 @@ export interface MapEngineOptions {
   readonly onView: (view: MapView) => void;
   /** MapLibre's error messages, each distinct one once. */
   readonly onError: (message: string) => void;
+  /**
+   * Whether the map is loading: true from its start and from each new load (a tile, the style, a
+   * font) until MapLibre is idle, everything loaded and drawn; told only when it changes.
+   */
+  readonly onBusy: (busy: boolean) => void;
 }
 
 /** The highest pitch the camera takes, in degrees. */
@@ -197,6 +202,7 @@ export class MapEngine {
   private frame: number | null = null;
   private destroyed = false;
   private interactive = false;
+  private busy = false;
   private label: string;
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
@@ -234,6 +240,9 @@ export class MapEngine {
     this.setInteractive(options.interactive);
     this.map.on('move', this.onMove);
     this.map.on('error', this.onMapError);
+    this.map.on('dataloading', this.onLoading);
+    this.map.on('idle', this.onIdle);
+    this.setBusy(true);
   }
 
   /** Replaces the style, as a diff, so a scheme change keeps the tiles it has. */
@@ -300,6 +309,8 @@ export class MapEngine {
     this.frame = null;
     this.map.off('move', this.onMove);
     this.map.off('error', this.onMapError);
+    this.map.off('dataloading', this.onLoading);
+    this.map.off('idle', this.onIdle);
     this.map.remove();
   }
 
@@ -339,6 +350,15 @@ export class MapEngine {
       });
     });
   };
+
+  private readonly onLoading = (): void => this.setBusy(true);
+  private readonly onIdle = (): void => this.setBusy(false);
+
+  private setBusy(busy: boolean): void {
+    if (this.destroyed || busy === this.busy) return;
+    this.busy = busy;
+    this.options.onBusy(busy);
+  }
 
   private readonly onMapError = (event: ErrorEvent): void => {
     if (this.destroyed) return;

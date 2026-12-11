@@ -152,6 +152,9 @@ function assetsFolder(assets: string, base: string): string {
  * "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in
  * every look.
  *
+ * While it loads what it shows (tiles, fonts, the style), the figure is `aria-busy`, until
+ * everything is loaded and drawn.
+ *
  * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
  * map." instead.
  */
@@ -163,6 +166,7 @@ function assetsFolder(assets: string, base: string): string {
     '[attr.aria-label]': 'label()',
     // The grab cursor's: MapLibre marks its own element interactive once and never unmarks it.
     '[attr.data-interactive]': 'interactive() ? "" : null',
+    '[attr.aria-busy]': 'busy() ? "true" : null',
   },
   template: `
     <!-- MapLibre's own: it puts its canvas here. -->
@@ -229,6 +233,8 @@ export class NeatMap {
   protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
   /** Whether the browser could not draw the map: the figure says so in its place. */
   protected readonly unavailable = signal(false);
+  /** Whether the map is loading what it shows, until everything is loaded and drawn. */
+  protected readonly busy = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
@@ -336,6 +342,7 @@ export class NeatMap {
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),
         onView: (moved) => this.zone.run(() => this.follow(moved)),
+        onBusy: (busy) => this.zone.run(() => this.busy.set(busy)),
         onError: (message) => {
           if (isDevMode()) console.warn(`neat-map "${untracked(this.label)}": ${message}`);
         },
