@@ -1,7 +1,12 @@
 /*
  * jsdom has no WebGL, so the engine's specs stand in a MapLibre module whose map records what is
- * done to it and lets a spec fire its events.
+ * done to it and lets a spec fire its events. It holds a style as MapLibre does: the first style,
+ * and one given while another still loads, load when the spec says (`loadStyle`), with no source
+ * and no layer until then; a style given over a loaded one is applied at once as a diff, which
+ * keeps a source whose description is unchanged (a GeoJSON source's data set anew, as MapLibre's
+ * diff does) and fires `style.load` when anything changed.
  */
+import type { LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl';
 import type { MapLibreModule } from './map-engine';
 
 /** One handler of the fake map (drag pan, scroll zoom, ...). */
@@ -40,15 +45,82 @@ export const HANDLER_NAMES = [
 
 type Listener = (event: unknown) => void;
 
+/**
+ * Throws for a position MapLibre's `LngLat` refuses: a coordinate that is no number, or a latitude
+ * beyond ±90.
+ */
+function checkLngLat([lng, lat]: readonly number[]): void {
+  if (Number.isNaN(lng) || Number.isNaN(lat))
+    throw new Error(`Invalid LngLat object: (${lng}, ${lat})`);
+  if (lat > 90 || lat < -90)
+    throw new Error('Invalid LngLat latitude value: must be between -90 and 90');
+}
+
 /** Throws for bounds MapLibre's `LngLat` refuses: a NaN corner, or a latitude beyond ±90. */
 function checkBounds(bounds: unknown): void {
-  if (!bounds) return;
-  for (const [lng, lat] of bounds as [number, number][]) {
-    if (Number.isNaN(lng) || Number.isNaN(lat))
-      throw new Error(`Invalid LngLat object: (${lng}, ${lat})`);
-    if (lat > 90 || lat < -90)
-      throw new Error('Invalid LngLat latitude value: must be between -90 and 90');
+  if (bounds) (bounds as number[][]).forEach(checkLngLat);
+}
+
+/** A GeoJSON source of the fake map: the data it holds, and each `setData`. */
+export class FakeGeoJSONSource {
+  readonly type = 'geojson';
+  readonly setDataCalls: unknown[] = [];
+  constructor(
+    readonly spec: SourceSpecification,
+    public data: unknown,
+  ) {}
+  setData(data: unknown): this {
+    this.setDataCalls.push(data);
+    this.data = data;
+    return this;
   }
+}
+
+/** An image source of the fake map: the image and corners it holds, and each `updateImage`. */
+export class FakeImageSource {
+  readonly type = 'image';
+  readonly updates: Record<string, unknown>[] = [];
+  image: unknown = null;
+  constructor(
+    readonly spec: SourceSpecification,
+    public coordinates: number[][],
+  ) {
+    coordinates.forEach(checkLngLat);
+  }
+  /** As MapLibre's: an `image` shows at once, with the new corners when given. */
+  updateImage(options: { image?: unknown; url?: string; coordinates?: number[][] }): this {
+    this.updates.push(options);
+    options.coordinates?.forEach(checkLngLat);
+    if ('image' in options) {
+      this.image = options.image;
+      if (options.coordinates) this.coordinates = options.coordinates;
+    }
+    return this;
+  }
+}
+
+/** Any other source (the tiles): its description alone. */
+export class FakeSource {
+  constructor(readonly spec: SourceSpecification) {}
+}
+
+export type FakeAnySource = FakeGeoJSONSource | FakeImageSource | FakeSource;
+
+function makeSource(spec: SourceSpecification): FakeAnySource {
+  if (spec.type === 'geojson') return new FakeGeoJSONSource(spec, spec.data);
+  if (spec.type === 'image') return new FakeImageSource(spec, spec.coordinates as number[][]);
+  return new FakeSource(spec);
+}
+
+/** A source's description without a GeoJSON source's data, which MapLibre's diff sets anew. */
+function describe(spec: SourceSpecification): string {
+  return JSON.stringify(spec.type === 'geojson' ? { ...spec, data: null } : spec);
+}
+
+/** A feature `queryRenderedFeatures` gives back: its layer and its properties. */
+export interface FakeRenderedFeature {
+  readonly layer: { readonly id: string };
+  readonly properties: Record<string, unknown>;
 }
 
 /** A map that records every call and holds a camera. */
@@ -70,6 +142,14 @@ export class FakeMap {
   readonly cooperativeGestures = handler(false);
   /** The worker address set on the module when this map was created, as MapLibre would use it. */
   readonly workerUrl: string | null;
+  /** The style given last; the one shown is in `sources` and `layers`. */
+  pendingStyle: StyleSpecification | null = null;
+  /** Whether a style has loaded and no newer one waits: what MapLibre's `_checkLoaded` asks. */
+  styleLoaded = false;
+  readonly sources = new Map<string, FakeAnySource>();
+  layers: LayerSpecification[] = [];
+  /** What `queryRenderedFeatures` finds under any point, topmost first: a spec puts it here. */
+  rendered: FakeRenderedFeature[] = [];
   /** MapLibre's canvas, in its canvas container in the map's container: a tab stop, as it makes it. */
   private readonly canvasContainer = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
@@ -129,9 +209,174 @@ export class FakeMap {
     [...(this.listeners.get(type) ?? [])].forEach((listener) => listener(event));
   }
 
-  setStyle(...args: unknown[]): this {
-    this.record('setStyle', args);
+  /**
+   * As MapLibre's: over a loaded style with `diff` on, the change is applied at once; otherwise the
+   * shown style goes and the new one waits for `loadStyle`.
+   */
+  setStyle(style: StyleSpecification, options?: { diff?: boolean }): this {
+    this.record('setStyle', [style, options]);
+    if (options?.diff !== false && this.styleLoaded) {
+      this.applyDiff(style);
+      return this;
+    }
+    this.styleLoaded = false;
+    this.sources.clear();
+    this.layers = [];
+    this.pendingStyle = style;
     return this;
+  }
+
+  /** Finishes loading the style that waits, as MapLibre does a frame or more later. */
+  loadStyle(): void {
+    const style = this.pendingStyle;
+    if (!style) throw new Error('No style waits to load');
+    this.pendingStyle = null;
+    for (const [id, spec] of Object.entries(style.sources)) this.sources.set(id, makeSource(spec));
+    this.layers = style.layers.map((layer) => structuredClone(layer));
+    this.styleLoaded = true;
+    this.fire('style.load');
+  }
+
+  private applyDiff(style: StyleSpecification): void {
+    let changed = false;
+    for (const id of [...this.sources.keys()]) {
+      if (!(id in style.sources)) {
+        this.sources.delete(id);
+        changed = true;
+      }
+    }
+    for (const [id, spec] of Object.entries(style.sources)) {
+      const held = this.sources.get(id);
+      if (held && describe(held.spec) === describe(spec)) {
+        if (held instanceof FakeGeoJSONSource && spec.type === 'geojson') {
+          if (JSON.stringify(held.data) !== JSON.stringify(spec.data)) {
+            held.setData(spec.data);
+            changed = true;
+          }
+        }
+        continue;
+      }
+      this.sources.set(id, makeSource(spec));
+      changed = true;
+    }
+    if (JSON.stringify(this.layers) !== JSON.stringify(style.layers)) {
+      this.layers = style.layers.map((layer) => structuredClone(layer));
+      changed = true;
+    }
+    if (changed) this.fire('style.load');
+  }
+
+  /** As MapLibre's `_checkLoaded`. */
+  private checkLoaded(): void {
+    if (!this.styleLoaded) throw new Error('Style is not done loading.');
+  }
+
+  /** Fires an error event, as MapLibre reports what it refuses without throwing. */
+  private refuse(message: string): void {
+    this.fire('error', { error: new Error(message) });
+  }
+
+  getSource(id: string): FakeAnySource | undefined {
+    return this.sources.get(id);
+  }
+  getLayer(id: string): LayerSpecification | undefined {
+    return this.layers.find((layer) => layer.id === id);
+  }
+  addSource(id: string, spec: SourceSpecification): this {
+    this.checkLoaded();
+    if (this.sources.has(id)) throw new Error(`Source "${id}" already exists.`);
+    this.record('addSource', [id, spec]);
+    this.sources.set(id, makeSource(spec));
+    return this;
+  }
+  removeSource(id: string): this {
+    this.checkLoaded();
+    if (!this.sources.has(id)) throw new Error(`There is no source with this ID=${id}`);
+    const user = this.layers.find((layer) => 'source' in layer && layer.source === id);
+    if (user) {
+      this.refuse(`Source "${id}" cannot be removed while layer "${user.id}" is using it.`);
+      return this;
+    }
+    this.record('removeSource', [id]);
+    this.sources.delete(id);
+    return this;
+  }
+  addLayer(layer: LayerSpecification, before?: string): this {
+    this.checkLoaded();
+    if (this.getLayer(layer.id)) {
+      this.refuse(`Layer "${layer.id}" already exists on this map.`);
+      return this;
+    }
+    if ('source' in layer && typeof layer.source === 'string' && !this.sources.has(layer.source)) {
+      this.refuse(`layers.${layer.id}: source "${layer.source}" not found`);
+      return this;
+    }
+    const index = before ? this.layers.findIndex((l) => l.id === before) : this.layers.length;
+    if (index === -1) {
+      this.refuse(`Cannot add layer "${layer.id}" before non-existing layer "${before}".`);
+      return this;
+    }
+    this.record('addLayer', [layer, before]);
+    this.layers.splice(index, 0, structuredClone(layer));
+    return this;
+  }
+  removeLayer(id: string): this {
+    this.checkLoaded();
+    const index = this.layers.findIndex((layer) => layer.id === id);
+    if (index === -1) {
+      this.refuse(`Cannot remove non-existing layer "${id}".`);
+      return this;
+    }
+    this.record('removeLayer', [id]);
+    this.layers.splice(index, 1);
+    return this;
+  }
+  moveLayer(id: string, before?: string): this {
+    this.checkLoaded();
+    const index = this.layers.findIndex((layer) => layer.id === id);
+    if (index === -1) {
+      this.refuse(`The layer '${id}' does not exist in the map's style and cannot be moved.`);
+      return this;
+    }
+    if (id === before) return this;
+    if (before && !this.getLayer(before)) {
+      this.refuse(`Cannot move layer "${id}" before non-existing layer "${before}".`);
+      return this;
+    }
+    this.record('moveLayer', [id, before]);
+    const [layer] = this.layers.splice(index, 1);
+    const to = before ? this.layers.findIndex((l) => l.id === before) : this.layers.length;
+    this.layers.splice(to, 0, layer);
+    return this;
+  }
+  setFilter(id: string, filter: unknown): this {
+    this.checkLoaded();
+    const layer = this.getLayer(id);
+    if (!layer) {
+      this.refuse(`Cannot filter non-existing layer "${id}".`);
+      return this;
+    }
+    this.record('setFilter', [id, filter]);
+    (layer as { filter?: unknown }).filter = filter;
+    return this;
+  }
+  /** As MapLibre's: nothing without a style, and nothing (with an error) for a layer it lacks. */
+  queryRenderedFeatures(
+    point: [number, number],
+    options: { layers?: string[] } = {},
+  ): FakeRenderedFeature[] {
+    const styled = this.argsOf('setStyle').length > 0;
+    this.record('queryRenderedFeatures', [point, options]);
+    if (!styled) return [];
+    for (const id of options.layers ?? []) {
+      if (!this.getLayer(id)) {
+        this.refuse(
+          `The layer '${id}' does not exist in the map's style and cannot be queried for features.`,
+        );
+        return [];
+      }
+    }
+    return this.rendered.filter((f) => !options.layers || options.layers.includes(f.layer.id));
   }
   jumpTo(options: {
     center: [number, number];

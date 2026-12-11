@@ -49,6 +49,14 @@ describe('footprint', () => {
     expect(Math.max(...ring.map(([lon]) => lon))).toBeGreaterThan(179.999);
   });
 
+  it('stays continuous on the antimeridian near the Mercator limit', () => {
+    const { ring, heading } = footprint(car({ lon: 179.999, lat: 85, bearing: 90, length: 10 }));
+    // A meter east is about 0.0001° at 85°, so the 5 m to the front edge stays within 0.003°: no
+    // corner jumps to -180.
+    for (const [lon] of [...ring, ...heading]) expect(Math.abs(lon - 179.999)).toBeLessThan(0.003);
+    expect(Math.max(...ring.map(([lon]) => lon))).toBeGreaterThan(179.999);
+  });
+
   it('gives finite coordinates near a pole and holds latitude to the Mercator limit', () => {
     for (const lat of [85, 89.9, 90, -90]) {
       const { ring, heading } = footprint(car({ lat, bearing: 30, length: 10 }));

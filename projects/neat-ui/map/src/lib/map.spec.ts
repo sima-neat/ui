@@ -265,7 +265,7 @@ describe('NeatMap', () => {
       expect(styles()).toHaveLength(2);
       host.basemap.set('none');
       await settle();
-      expect(styles()[2].sources).toEqual({});
+      expect(styles()[2].sources).not.toHaveProperty('openmaptiles');
       host.basemap.set('full');
       host.tiles.set(NEAT_MAP_OPENFREEMAP);
       await settle();

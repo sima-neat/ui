@@ -1,0 +1,200 @@
+/*
+ * The map's own layers, which draw the app's data from GeoJSON sources the engine fills
+ * (`features.ts` makes the features). They draw each kind as the bird's-eye view does: areas as a
+ * light tint without an outline, lines in their label's color, width and dash, points, and the
+ * frame's objects filled lightly and outlined with a heading. A feature's color, width and dash
+ * are its properties; how opaque a fill is belongs to the layer. A part (`background`, `frame`,
+ * `foreground`) is a stack of these layers, which `mapStyle` places in the base map's. A function
+ * of nothing but the constants, so the specs read what it makes.
+ */
+import {
+  ɵdashOf as dashOf,
+  ɵGRID_ALPHA as GRID_ALPHA,
+  ɵLINE_WIDTH as LINE_WIDTH,
+  ɵOBJECT_FILL_ALPHA as OBJECT_FILL_ALPHA,
+} from '@sima-palette/ui';
+import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
+import type {
+  FilterSpecification,
+  GeoJSONSourceSpecification,
+  ImageSourceSpecification,
+  LayerSpecification,
+  LineLayerSpecification,
+  RasterLayerSpecification,
+} from 'maplibre-gl';
+
+import type { NeatMapBounds, NeatMapObjectId } from './model';
+
+/** Where a part draws: `background` under the base map's labels, the others over everything. */
+export type DataPart = 'background' | 'frame' | 'foreground';
+
+/** The kinds of feature a part holds; only the frame has objects and headings. */
+type DataKind = 'areas' | 'lines' | 'points' | 'objects' | 'headings';
+
+const PARTS: readonly DataPart[] = ['background', 'frame', 'foreground'];
+const DASHES: readonly NeatOverlayLineStyle[] = ['solid', 'dashed', 'dotted'];
+
+/** The GeoJSON source that holds a part's features of one kind. */
+export const sourceId = (part: DataPart, kind: DataKind): string => `neat-${part}-${kind}`;
+
+/** The kinds each part holds, in the order their sources are listed. */
+const kindsOf = (part: DataPart): readonly DataKind[] =>
+  part === 'frame'
+    ? ['areas', 'lines', 'points', 'objects', 'headings']
+    : ['areas', 'lines', 'points'];
+
+/** Every data source, a part at a time. */
+export const DATA_SOURCES: readonly string[] = PARTS.flatMap((part) =>
+  kindsOf(part).map((kind) => sourceId(part, kind)),
+);
+
+/** The data sources as a style lists them, each empty until the engine sets its data. */
+export function dataSources(): Record<string, GeoJSONSourceSpecification> {
+  return Object.fromEntries(
+    DATA_SOURCES.map((id) => [
+      id,
+      { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+    ]),
+  );
+}
+
+/** The frame's objects, filled. */
+const OBJECTS = 'neat-frame-objects';
+/** The layer that outlines the hovered object; the engine sets its filter. */
+export const HIGHLIGHT_LAYER = 'neat-frame-highlight';
+/** How much wider the highlight is than the object's outline, CSS px. */
+const HIGHLIGHT_EXTRA = 1;
+/** A point's radius, CSS px. */
+const POINT_RADIUS = 2.5;
+
+/** The objects' outline layer of one dash. */
+const outlineId = (dash: NeatOverlayLineStyle) => `${OBJECTS}-outline-${dash}`;
+
+/** The layers `hit` asks for an object under a point: the objects' fill and outlines. */
+export const OBJECT_LAYERS: readonly string[] = [OBJECTS, ...DASHES.map(outlineId)];
+
+/**
+ * The dash of `dash` in MapLibre's unit, the line's width: `dashOf`'s pattern is in CSS px for a
+ * line of `LINE_WIDTH`, so it is divided by that (dashed `[6, 4]` px is `[3, 2]` widths). A style
+ * row with another width scales its dash with it, since one layer draws every width of a dash.
+ */
+const dashArray = (dash: NeatOverlayLineStyle): number[] =>
+  dashOf(dash).map((px) => px / LINE_WIDTH);
+
+/**
+ * A line layer for the features of one dash. A solid line has round caps, as the bird's-eye view
+ * draws it; a dashed one has butt caps, as the video overlays dash theirs, since a round cap
+ * reaches half the width into each gap and would close a dotted line's.
+ */
+function dashLayer(id: string, source: string, dash: NeatOverlayLineStyle): LineLayerSpecification {
+  const solid = dash === 'solid';
+  return {
+    id,
+    type: 'line',
+    source,
+    filter: ['==', ['get', 'dash'], dash],
+    layout: { 'line-join': 'round', 'line-cap': solid ? 'round' : 'butt' },
+    paint: {
+      'line-color': ['get', 'color'],
+      'line-width': ['get', 'width'],
+      ...(!solid && { 'line-dasharray': dashArray(dash) }),
+    },
+  };
+}
+
+/** Matches the object of `id`, or nothing for null. */
+export function highlightFilter(id: NeatMapObjectId | null): FilterSpecification {
+  return id === null ? false : ['==', ['get', 'id'], id];
+}
+
+/** The frame's objects over its other kinds: fills, outlines, headings, then the highlight. */
+function objectLayers(): LayerSpecification[] {
+  return [
+    {
+      id: OBJECTS,
+      type: 'fill',
+      source: OBJECTS,
+      paint: { 'fill-color': ['get', 'color'], 'fill-opacity': OBJECT_FILL_ALPHA },
+    },
+    ...DASHES.map((dash) => dashLayer(outlineId(dash), OBJECTS, dash)),
+    {
+      id: 'neat-frame-headings',
+      type: 'line',
+      source: sourceId('frame', 'headings'),
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] },
+    },
+    {
+      id: HIGHLIGHT_LAYER,
+      type: 'line',
+      source: OBJECTS,
+      filter: highlightFilter(null),
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': ['+', ['get', 'width'], HIGHLIGHT_EXTRA],
+      },
+    },
+  ];
+}
+
+/**
+ * A part's layers, bottom up: its areas, its lines by dash, its points, and for the frame its
+ * objects. The grids go between the frame's areas and its lines (`GRID_BEFORE`).
+ */
+export function dataLayers(part: DataPart): LayerSpecification[] {
+  const areas = sourceId(part, 'areas');
+  const lines = sourceId(part, 'lines');
+  const points = sourceId(part, 'points');
+  return [
+    {
+      id: areas,
+      type: 'fill',
+      source: areas,
+      paint: { 'fill-color': ['get', 'color'], 'fill-opacity': GRID_ALPHA },
+    },
+    ...DASHES.map((dash) => dashLayer(`${lines}-${dash}`, lines, dash)),
+    {
+      id: points,
+      type: 'circle',
+      source: points,
+      paint: { 'circle-color': ['get', 'color'], 'circle-radius': POINT_RADIUS },
+    },
+    ...(part === 'frame' ? objectLayers() : []),
+  ];
+}
+
+/** The layer the grids are drawn under: the frame's first line layer, just over its areas. */
+export const GRID_BEFORE = `${sourceId('frame', 'lines')}-solid`;
+
+/** A grid's image source and its layer. */
+export const gridId = (id: string): string => `neat-grid-${id}`;
+
+/** The corners of `bounds` as an image source takes them: clockwise from the north-west. */
+export function gridCoordinates(bounds: NeatMapBounds): ImageSourceSpecification['coordinates'] {
+  const { west, south, east, north } = bounds;
+  return [
+    [west, north],
+    [east, north],
+    [east, south],
+    [west, south],
+  ];
+}
+
+/** A grid's image source over `bounds`, empty until the engine gives it its image. */
+export function gridSource(bounds: NeatMapBounds): ImageSourceSpecification {
+  return { type: 'image', coordinates: gridCoordinates(bounds) };
+}
+
+/**
+ * A grid's layer: its cells drawn sharp, as the bird's-eye view draws them, with no fade when the
+ * image changes, which MapLibre would otherwise show as a blink.
+ */
+export function gridLayer(id: string): RasterLayerSpecification {
+  return {
+    id: gridId(id),
+    type: 'raster',
+    source: gridId(id),
+    paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 },
+  };
+}

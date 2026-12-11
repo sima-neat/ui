@@ -1,0 +1,313 @@
+import type { ɵLabelLook as LabelLook } from '@sima-palette/ui';
+
+import { frameFeatures, layerFeatures } from './features';
+import { footprint } from './footprint';
+import type { NeatMapFeatureCollection, NeatMapObject } from './model';
+
+/** Each label's look: its color is a name, since the features only carry it. */
+const LOOKS: Record<string, LabelLook> = {
+  car: { color: 'color-car', rgb: null, style: null, width: 2 },
+  bus: { color: 'color-bus', rgb: null, style: 'dotted', width: 4 },
+  lane: { color: 'color-lane', rgb: null, style: 'dashed', width: 3 },
+};
+const look = (label: string): LabelLook =>
+  LOOKS[label] ?? { color: `color-${label}`, rgb: null, style: null, width: 2 };
+
+const car = (over: Partial<NeatMapObject> = {}): NeatMapObject => ({
+  lat: 49,
+  lon: 8,
+  length: 4,
+  width: 2,
+  bearing: 30,
+  label: 'car',
+  ...over,
+});
+
+const pairs = (...values: number[]) => new Float64Array(values);
+
+describe('frameFeatures', () => {
+  it('gives each object its footprint as a polygon, in its label’s look, with its id and index', () => {
+    const objects = [car({ id: 'a' }), car({ label: 'bus', lon: 8.001 }), car({ id: 7 })];
+    const { objects: drawn } = frameFeatures({ objects }, look);
+    expect(drawn.type).toBe('FeatureCollection');
+    expect(drawn.features).toHaveLength(3);
+    expect(drawn.features[0]).toEqual({
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [footprint(objects[0]).ring] },
+      properties: { color: 'color-car', width: 2, dash: 'solid', id: 'a', index: 0 },
+    });
+    // An object without an id is known by its index; a style row's line dashes its outline.
+    expect(drawn.features[1].properties).toEqual({
+      color: 'color-bus',
+      width: 4,
+      dash: 'dotted',
+      id: 1,
+      index: 1,
+    });
+    expect(drawn.features[2].properties).toMatchObject({ id: 7, index: 2 });
+  });
+
+  it('draws each object’s heading solid, from its center to its front edge', () => {
+    const objects = [car({ id: 'a', label: 'bus' })];
+    const { headings } = frameFeatures({ objects }, look);
+    expect(headings.features).toEqual([
+      {
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: footprint(objects[0]).heading },
+        properties: { color: 'color-bus', width: 4, dash: 'solid', id: 'a', index: 0 },
+      },
+    ]);
+  });
+
+  it('gives each set of points one multi-point, and none for an empty set', () => {
+    const { points } = frameFeatures(
+      {
+        points: [
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49.1) },
+          { label: 'bus', lonLat: pairs() },
+        ],
+      },
+      look,
+    );
+    expect(points.features).toEqual([
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'MultiPoint',
+          coordinates: [
+            [8, 49],
+            [8.1, 49.1],
+          ],
+        },
+        properties: { color: 'color-car', width: 2, dash: 'solid' },
+      },
+    ]);
+  });
+
+  it('draws a line in its label’s look, its own dash under a style row’s, and closes it when asked', () => {
+    const { lines } = frameFeatures(
+      {
+        lines: [
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49), style: 'dotted' },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49), style: 'dotted' },
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), closed: true },
+        ],
+      },
+      look,
+    );
+    expect(lines.features.map((f) => f.properties)).toEqual([
+      { color: 'color-car', width: 2, dash: 'dotted' },
+      { color: 'color-lane', width: 3, dash: 'dashed' },
+      { color: 'color-car', width: 2, dash: 'solid' },
+    ]);
+    expect(lines.features[2].geometry).toEqual({
+      type: 'LineString',
+      coordinates: [
+        [8, 49],
+        [8.1, 49],
+        [8.1, 49.1],
+        [8, 49],
+      ],
+    });
+  });
+
+  it('leaves out a line of fewer than two points', () => {
+    const { lines } = frameFeatures({ lines: [{ label: 'car', lonLat: pairs(8, 49) }] }, look);
+    expect(lines.features).toEqual([]);
+  });
+
+  it('makes each filled line one closed area of its label, drawn without an outline', () => {
+    const { lines, areas } = frameFeatures(
+      {
+        lines: [
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1, 8, 49), fill: true },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49), fill: true },
+        ],
+      },
+      look,
+    );
+    expect(lines.features).toEqual([]);
+    expect(areas.features).toHaveLength(2);
+    const ring = [
+      [8, 49],
+      [8.1, 49],
+      [8.1, 49.1],
+      [8, 49],
+    ];
+    // An area carries its label's look as every feature does; its layer draws no line.
+    for (const area of areas.features) {
+      expect(area).toEqual({
+        type: 'Feature',
+        geometry: { type: 'Polygon', coordinates: [ring] },
+        properties: { color: 'color-lane', width: 3, dash: 'dashed' },
+      });
+    }
+  });
+
+  it('gives an empty frame empty collections, and leaves the grids to their images', () => {
+    const empty = frameFeatures(
+      {
+        grids: [
+          {
+            label: 'car',
+            cells: new Uint8Array(1),
+            columns: 1,
+            rows: 1,
+            bounds: { west: 8, south: 49, east: 8.1, north: 49.1 },
+          },
+        ],
+      },
+      look,
+    );
+    for (const collection of Object.values(empty)) expect(collection.features).toEqual([]);
+    expect(Object.keys(empty).sort()).toEqual(['areas', 'headings', 'lines', 'objects', 'points']);
+  });
+});
+
+describe('layerFeatures', () => {
+  it('draws a layer’s lines and points as a frame’s', () => {
+    const layer = {
+      lines: [
+        { label: 'lane', lonLat: pairs(8, 49, 8.1, 49) },
+        { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
+      ],
+      points: [{ label: 'bus', lonLat: pairs(8, 49) }],
+    };
+    const drawn = layerFeatures(layer, look);
+    const framed = frameFeatures(layer, look);
+    expect(drawn).toEqual({ lines: framed.lines, points: framed.points, areas: framed.areas });
+  });
+
+  it('sorts GeoJSON features by their geometry, each in its `label`’s look', () => {
+    const geojson: NeatMapFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [8, 49] },
+          properties: { label: 'bus' },
+        },
+        {
+          type: 'Feature',
+          geometry: { type: 'MultiPoint', coordinates: [[8, 49]] },
+          properties: { label: 'car' },
+        },
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [8, 49],
+              [8.1, 49],
+            ],
+          },
+          properties: { label: 'lane', name: 'B10' },
+        },
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'MultiLineString',
+            coordinates: [
+              [
+                [8, 49],
+                [8.1, 49],
+              ],
+            ],
+          },
+          properties: { label: 'car' },
+        },
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [8, 49],
+                [8.1, 49],
+                [8, 49.1],
+                [8, 49],
+              ],
+            ],
+          },
+          properties: { label: 'lane' },
+        },
+        {
+          type: 'Feature',
+          geometry: { type: 'MultiPolygon', coordinates: [] },
+          properties: { label: 'car' },
+        },
+      ],
+    };
+    const { points, lines, areas } = layerFeatures({ geojson }, look);
+    expect(points.features.map((f) => [f.geometry.type, f.properties.color])).toEqual([
+      ['Point', 'color-bus'],
+      ['MultiPoint', 'color-car'],
+    ]);
+    expect(lines.features.map((f) => [f.geometry.type, f.properties])).toEqual([
+      ['LineString', { color: 'color-lane', width: 3, dash: 'dashed' }],
+      ['MultiLineString', { color: 'color-car', width: 2, dash: 'solid' }],
+    ]);
+    expect(areas.features.map((f) => [f.geometry.type, f.properties.color])).toEqual([
+      ['Polygon', 'color-lane'],
+      ['MultiPolygon', 'color-car'],
+    ]);
+    // The geometry is the app's, passed on as it is.
+    expect(lines.features[0].geometry).toBe(geojson.features[2].geometry);
+  });
+
+  it('gives a feature without a label, or a label that is no text, the `default` look', () => {
+    const point = { type: 'Point', coordinates: [8, 49] };
+    const { points } = layerFeatures(
+      {
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            { type: 'Feature', geometry: point, properties: null },
+            { type: 'Feature', geometry: point, properties: { label: 3 } },
+          ],
+        },
+      },
+      look,
+    );
+    expect(points.features.map((f) => f.properties.color)).toEqual([
+      'color-default',
+      'color-default',
+    ]);
+  });
+
+  it('splits a geometry collection into its members and leaves out what it cannot draw', () => {
+    const { points, lines, areas } = layerFeatures(
+      {
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'GeometryCollection',
+                geometries: [
+                  { type: 'Point', coordinates: [8, 49] },
+                  {
+                    type: 'LineString',
+                    coordinates: [
+                      [8, 49],
+                      [8.1, 49],
+                    ],
+                  },
+                ],
+              },
+              properties: { label: 'car' },
+            },
+            { type: 'Feature', geometry: null, properties: { label: 'car' } },
+            { type: 'Feature', geometry: { type: 'Circle', coordinates: [8, 49] }, properties: {} },
+          ],
+        },
+      },
+      look,
+    );
+    expect(points.features.map((f) => f.geometry.type)).toEqual(['Point']);
+    expect(lines.features.map((f) => f.geometry.type)).toEqual(['LineString']);
+    expect(areas.features).toEqual([]);
+  });
+});

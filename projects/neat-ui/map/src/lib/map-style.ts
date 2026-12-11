@@ -15,6 +15,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
+import { dataLayers, dataSources } from './data-layers';
 import type { NeatMapBasemap } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
@@ -435,7 +436,12 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
  * - `quiet`: the same, with labels for major roads and places from a town up only and no points
  *   of interest; its paler colors are the ones it is given (`QUIET_MIXED`).
- * - `none`: the land's color alone, with no source, so no tile is fetched.
+ * - `none`: the land's color alone, with no tile source, so no tile is fetched.
+ *
+ * Every look has the app's data (`data-layers.ts`), its sources empty until the engine fills them:
+ * the `background` part over the base map's fills and roads and under its labels, so a lane the app
+ * draws does not hide a street's name; the frame and the `foreground` over everything of the base
+ * map.
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
   const { colors: c, basemap, source, glyphs, attribution } = input;
@@ -444,13 +450,21 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     type: 'background',
     paint: { 'background-color': c['neat-map-land'] },
   };
-  if (basemap === 'none') return { version: 8, glyphs, sources: {}, layers: [background] };
+  const over = [...dataLayers('frame'), ...dataLayers('foreground')];
+  if (basemap === 'none') {
+    return {
+      version: 8,
+      glyphs,
+      sources: dataSources(),
+      layers: [background, ...dataLayers('background'), ...over],
+    };
+  }
   const quiet = basemap === 'quiet';
   const drawn = [...areas(c), ...roads(c)];
   return {
     version: 8,
     glyphs,
-    sources: { [SOURCE]: { ...source, attribution } },
-    layers: [background, ...drawn, ...labels(c, quiet)],
+    sources: { [SOURCE]: { ...source, attribution }, ...dataSources() },
+    layers: [background, ...drawn, ...dataLayers('background'), ...labels(c, quiet), ...over],
   };
 }

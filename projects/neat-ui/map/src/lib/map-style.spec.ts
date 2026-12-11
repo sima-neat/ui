@@ -1,5 +1,6 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
+import { DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import { MAP_TOKENS, MapColors, MapColorToken, mapStyle, QUIET_MIXED } from './map-style';
 import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
 
@@ -28,6 +29,11 @@ interface Layer {
   [key: string]: unknown;
 }
 const layers = (style: StyleSpecification) => style.layers as unknown as Layer[];
+/** The app's data: the kit's own layers over the base map. */
+const isData = (l: Layer) => l.id.startsWith('neat-');
+/** The base map's layers, without the data's. */
+const baseLayers = (style: StyleSpecification) => layers(style).filter((l) => !isData(l));
+const ids = (part: 'background' | 'frame' | 'foreground') => dataLayers(part).map((l) => l.id);
 const sourceLayer = (l: Layer) => l['source-layer'] as string | undefined;
 
 /** Every string in the value that is a color: a `#rrggbb`. */
@@ -50,7 +56,7 @@ describe('MAP_TOKENS', () => {
 describe('mapStyle, full', () => {
   const style = mapStyle(input('full'));
 
-  it('carries the glyphs and one vector source with its attribution', () => {
+  it('carries the glyphs, one vector source with its attribution and the data’s sources', () => {
     expect(style.version).toBe(8);
     expect(style.glyphs).toBe('https://fonts.example/{fontstack}/{range}.pbf');
     expect(style.sources).toEqual({
@@ -59,6 +65,7 @@ describe('mapStyle, full', () => {
         url: 'https://tiles.example/planet',
         attribution: '© OpenStreetMap contributors',
       },
+      ...dataSources(),
     });
   });
 
@@ -144,11 +151,12 @@ describe('mapStyle, full', () => {
       expect(symbols).toContain(s);
   });
 
-  it('has unique layer ids, all on the one source', () => {
-    const ids = layers(style).map((l) => l.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const l of layers(style))
+  it('has unique layer ids, the base map’s all on the one tile source', () => {
+    const all = layers(style).map((l) => l.id);
+    expect(new Set(all).size).toBe(all.length);
+    for (const l of baseLayers(style))
       if (l.type !== 'background') expect(l.source).toBe('openmaptiles');
+    for (const l of layers(style).filter(isData)) expect(DATA_SOURCES).toContain(l.source);
   });
 });
 
@@ -185,7 +193,7 @@ describe('mapStyle, quiet', () => {
   it('draws its layers opaque in the colors it is given, which NeatMap mixes toward the land', () => {
     const land = layers(quiet).find((l) => l.type === 'background')!;
     expect(land.paint['background-color']).toBe(COLORS['neat-map-land']);
-    for (const l of layers(quiet)) {
+    for (const l of baseLayers(quiet)) {
       expect(l.paint).not.toHaveProperty('fill-opacity');
       expect(l.paint).not.toHaveProperty('line-opacity');
     }
@@ -210,10 +218,32 @@ describe('mapStyle, quiet', () => {
 });
 
 describe('mapStyle, none', () => {
-  it('is the background alone, with no source', () => {
+  it('is the background under the data, with no tile source', () => {
     const style = mapStyle(input('none'));
-    expect(style.sources).toEqual({});
-    expect(layers(style).map((l) => l.type)).toEqual(['background']);
+    expect(style.sources).toEqual(dataSources());
+    expect(layers(style).map((l) => l.id)).toEqual([
+      'background',
+      ...ids('background'),
+      ...ids('frame'),
+      ...ids('foreground'),
+    ]);
     expect(layers(style)[0].paint['background-color']).toBe(COLORS['neat-map-land']);
   });
+});
+
+describe('mapStyle, the data’s place', () => {
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`puts the background under the ${basemap} labels, the frame and foreground over all`, () => {
+      const all = layers(mapStyle(input(basemap))).map((l) => l.id);
+      const firstLabel = layers(mapStyle(input(basemap))).findIndex((l) => l.type === 'symbol');
+      const background = ids('background');
+      const start = all.indexOf(background[0]);
+      expect(all.slice(start, start + background.length)).toEqual(background);
+      expect(start + background.length).toBe(firstLabel);
+      const lastBase = all.length - ids('frame').length - ids('foreground').length;
+      expect(layers(mapStyle(input(basemap)))[lastBase - 1].type).toBe('symbol');
+      expect(all.slice(lastBase)).toEqual([...ids('frame'), ...ids('foreground')]);
+      expect(all.slice(0, start).every((id) => !id.startsWith('neat-'))).toBe(true);
+    });
+  }
 });

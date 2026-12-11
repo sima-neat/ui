@@ -1,7 +1,27 @@
+import type { FeatureCollection } from 'geojson';
 import * as maplibre from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
-import type { ErrorEvent, MapEventType, StyleSpecification } from 'maplibre-gl';
-import type { NeatMapBounds, NeatMapWheel } from './model';
+import type {
+  ErrorEvent,
+  GeoJSONSource,
+  ImageSource,
+  LayerSpecification,
+  MapEventType,
+  SourceSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
+import {
+  GRID_BEFORE,
+  gridCoordinates,
+  gridId,
+  gridLayer,
+  gridSource,
+  HIGHLIGHT_LAYER,
+  highlightFilter,
+  OBJECT_LAYERS,
+} from './data-layers';
+import { MAX_LATITUDE } from './mercator';
+import type { NeatMapBounds, NeatMapObjectId, NeatMapWheel } from './model';
 import { isPmtiles, type NeatMapTiles } from './tiles';
 
 /*
@@ -15,6 +35,19 @@ export type MapLibreModule = Pick<
   typeof maplibre,
   'Map' | 'addProtocol' | 'setWorkerUrl' | 'getVersion'
 >;
+
+/** A grid as the engine draws it: an image over its bounds, known by an id across frames. */
+export interface MapGrid {
+  readonly id: string;
+  readonly image: ImageData;
+  readonly bounds: NeatMapBounds;
+}
+
+/** The object `hit` found: its index in the frame's objects and its id (its index without one). */
+export interface MapHit {
+  readonly index: number;
+  readonly id: NeatMapObjectId;
+}
 
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
 export interface MapView {
@@ -57,9 +90,6 @@ const MAX_PITCH = 85;
 /** MapLibre's lowest and highest zoom levels: it refuses a limit outside them. */
 const MIN_ZOOM = -2;
 const MAX_ZOOM = 24;
-
-/** The latitude MapLibre's projection reaches, north and south; it refuses one beyond ±90. */
-const MAX_LATITUDE = 85.051129;
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(Math.max(value, min), max);
@@ -124,6 +154,10 @@ export function constrainBounds(bounds: NeatMapBounds | null): NeatMapBounds | n
   if (![west, south, east, north].every(Number.isFinite)) return null;
   const lat = (value: number) => clamp(value, -MAX_LATITUDE, MAX_LATITUDE);
   return { west, south: lat(south), east, north: lat(north) };
+}
+
+function sameBounds(a: NeatMapBounds, b: NeatMapBounds): boolean {
+  return a.west === b.west && a.south === b.south && a.east === b.east && a.north === b.north;
 }
 
 /** Whether two views show the same: every part equal by value. */
@@ -217,6 +251,18 @@ export class MapEngine {
   private interactive = false;
   private busy = false;
   private label: string;
+  /** Each data source's last data, which every style the engine sets carries. */
+  private readonly data = new Map<string, FeatureCollection>();
+  /** The grids, in order: a later one over an earlier one. */
+  private grids: readonly MapGrid[] = [];
+  /** The ids of the grids whose source and layer the map may hold. */
+  private readonly gridIds = new Set<string>();
+  private highlight: NeatMapObjectId | null = null;
+  /**
+   * What each source of the map was last given (its data, or its grid), by the source itself: a
+   * source MapLibre made anew (a style built from scratch) is not in it, and is given it again.
+   */
+  private readonly fed = new WeakMap<object, unknown>();
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
@@ -255,12 +301,59 @@ export class MapEngine {
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
     this.map.on('idle', this.onIdle);
+    this.map.on('style.load', this.onStyleLoad);
     this.setBusy(true);
   }
 
-  /** Replaces the style, as a diff, so a scheme change keeps the tiles it has. */
+  /**
+   * Replaces the style, as a diff, so a scheme change keeps the tiles it has. The style is given
+   * with the app's data in it (the data sources' last data, the grids, the highlight), so the diff
+   * leaves them as they are and nothing blinks out; where MapLibre builds the style anew instead
+   * (before the first style has loaded, after a lost WebGL context), `style.load` gives each new
+   * source its data again.
+   */
   setStyle(style: StyleSpecification): void {
-    this.map.setStyle(style, { diff: true });
+    this.map.setStyle(this.withData(style), { diff: true });
+  }
+
+  /**
+   * Sets a data source's features (`DATA_SOURCES`), at once where the style has loaded and with
+   * every style after. The same data again sets nothing.
+   */
+  setData(source: string, data: FeatureCollection): void {
+    this.data.set(source, data);
+    if (this.ready()) this.feedData(source, data);
+  }
+
+  /**
+   * Sets the grids, each an image source and a raster layer over the frame's areas: added when new,
+   * their image and corners updated when either changes, removed when gone.
+   */
+  setGrids(grids: readonly MapGrid[]): void {
+    this.grids = grids;
+    if (this.ready()) this.syncGrids();
+  }
+
+  /** Outlines the object of `id` (its id, or its index without one); null outlines none. */
+  setHighlight(id: NeatMapObjectId | null): void {
+    if (id === this.highlight) return;
+    this.highlight = id;
+    if (this.ready()) this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(id));
+  }
+
+  /**
+   * The topmost object drawn at `x`, `y` (CSS px from the map's top left), on its fill or its
+   * outline; null for none, and before the style has loaded.
+   */
+  hit(x: number, y: number): MapHit | null {
+    if (!this.ready()) return null;
+    const [top] = this.map.queryRenderedFeatures([x, y], { layers: [...OBJECT_LAYERS] });
+    const index: unknown = top?.properties['index'];
+    const id: unknown = top?.properties['id'];
+    if (typeof index !== 'number' || (typeof id !== 'string' && typeof id !== 'number')) {
+      return null;
+    }
+    return { index, id };
   }
 
   /** Moves the camera at once; the app is not told, since it wrote this view. */
@@ -324,7 +417,89 @@ export class MapEngine {
     this.map.off('error', this.onMapError);
     this.map.off('dataloading', this.onLoading);
     this.map.off('idle', this.onIdle);
+    this.map.off('style.load', this.onStyleLoad);
     this.map.remove();
+  }
+
+  /**
+   * Whether the map shows a loaded style with the data's layers, so its sources and layers can be
+   * changed. While MapLibre builds a style it has none of them (MapLibre refuses a change then).
+   */
+  private ready(): boolean {
+    return this.map.getLayer(HIGHLIGHT_LAYER) !== undefined;
+  }
+
+  /**
+   * `style` with the app's data in it: each data source it has with that source's last data, the
+   * grids' sources and layers just over the frame's areas (noted as the map's, for `syncGrids` to
+   * remove once gone), the highlight's filter. A style without the data's layers is given as it is.
+   */
+  private withData(style: StyleSpecification): StyleSpecification {
+    const sources: Record<string, SourceSpecification> = { ...style.sources };
+    for (const [id, data] of this.data) {
+      const source = sources[id];
+      if (source?.type === 'geojson') sources[id] = { ...source, data };
+    }
+    const layers: LayerSpecification[] = style.layers.map((layer) =>
+      layer.id === HIGHLIGHT_LAYER ? { ...layer, filter: highlightFilter(this.highlight) } : layer,
+    );
+    const at = layers.findIndex((layer) => layer.id === GRID_BEFORE);
+    if (at >= 0) {
+      for (const grid of this.grids) {
+        sources[gridId(grid.id)] = gridSource(grid.bounds);
+        this.gridIds.add(grid.id);
+      }
+      layers.splice(at, 0, ...this.grids.map((grid) => gridLayer(grid.id)));
+    }
+    return { ...style, sources, layers };
+  }
+
+  /** A style has loaded, or a diff applied: every source not yet given its data gets it. */
+  private readonly onStyleLoad = (): void => {
+    if (this.destroyed || !this.ready()) return;
+    for (const [source, data] of this.data) this.feedData(source, data);
+    this.syncGrids();
+    this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(this.highlight));
+  };
+
+  private feedData(id: string, data: FeatureCollection): void {
+    const source = this.map.getSource<GeoJSONSource>(id);
+    if (!source || this.fed.get(source) === data) return;
+    source.setData(data);
+    this.fed.set(source, data);
+  }
+
+  /**
+   * Makes the map's grids the held ones: removes those gone, adds the new ones under
+   * `GRID_BEFORE` (and puts them all back in order, a later one over an earlier one), and updates
+   * an image whose image or corners changed.
+   */
+  private syncGrids(): void {
+    const held = new Set(this.grids.map((grid) => grid.id));
+    for (const id of this.gridIds) {
+      if (held.has(id)) continue;
+      if (this.map.getLayer(gridId(id))) this.map.removeLayer(gridId(id));
+      if (this.map.getSource(gridId(id))) this.map.removeSource(gridId(id));
+      this.gridIds.delete(id);
+    }
+    let added = false;
+    for (const grid of this.grids) {
+      const id = gridId(grid.id);
+      if (!this.map.getSource(id)) {
+        this.map.addSource(id, gridSource(grid.bounds));
+        this.map.addLayer(gridLayer(grid.id), GRID_BEFORE);
+        this.gridIds.add(grid.id);
+        added = true;
+      }
+      const source = this.map.getSource<ImageSource>(id);
+      const fed = source && (this.fed.get(source) as MapGrid | undefined);
+      if (!source || (fed && fed.image === grid.image && sameBounds(fed.bounds, grid.bounds))) {
+        continue;
+      }
+      source.updateImage({ image: grid.image, coordinates: gridCoordinates(grid.bounds) });
+      this.fed.set(source, grid);
+    }
+    if (added) for (const grid of this.grids) this.map.moveLayer(gridId(grid.id), GRID_BEFORE);
   }
 
   /**

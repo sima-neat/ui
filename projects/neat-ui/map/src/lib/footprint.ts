@@ -1,14 +1,14 @@
 import type { NeatMapObject } from './model';
 
-/** One position as `[lon, lat]`, in degrees. */
-export type LonLat = readonly [lon: number, lat: number];
+/** One position as `[lon, lat]`, in degrees: a GeoJSON position. */
+export type LonLat = [lon: number, lat: number];
 
 /** An object's outline and heading line on the map. */
 export interface Footprint {
   /** The rotated rectangle's four corners, then the first again. */
   readonly ring: LonLat[];
   /** From the object's center to the middle of its front edge. */
-  readonly heading: readonly [LonLat, LonLat];
+  readonly heading: [LonLat, LonLat];
 }
 
 /** Meters in a degree of latitude (and of longitude on the equator), by the local approximation. */

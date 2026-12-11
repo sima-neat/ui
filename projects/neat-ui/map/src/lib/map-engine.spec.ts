@@ -1,4 +1,14 @@
+import type { FeatureCollection } from 'geojson';
+import type { StyleSpecification } from 'maplibre-gl';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import {
+  dataLayers,
+  dataSources,
+  gridCoordinates,
+  HIGHLIGHT_LAYER,
+  highlightFilter,
+  OBJECT_LAYERS,
+} from './data-layers';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import {
   constrainBounds,
@@ -12,6 +22,8 @@ import {
 } from './map-engine';
 import {
   FAKE_MAPLIBRE_VERSION,
+  FakeGeoJSONSource,
+  FakeImageSource,
   FakeMap,
   HANDLER_NAMES,
   fakeMaplibre,
@@ -330,6 +342,257 @@ describe('MapEngine', () => {
     expect(() => make({}, failing)).toThrow(/WebGL is not supported/);
     expect(failing.listenerCount).toBe(0);
     expect(frames).toHaveLength(0);
+  });
+
+  describe('the data', () => {
+    /** A style with the data's sources and layers, on a land of the color named. */
+    const dataStyle = (land = 'land-a'): StyleSpecification => ({
+      version: 8,
+      sources: dataSources(),
+      layers: [
+        { id: 'background', type: 'background', paint: { 'background-color': land } },
+        ...dataLayers('background'),
+        ...dataLayers('frame'),
+        ...dataLayers('foreground'),
+      ],
+    });
+    const collection = (lat: number): FeatureCollection => ({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [8, lat] },
+          properties: { color: 'a-color', width: 2, dash: 'solid' },
+        },
+      ],
+    });
+    const BOUNDS = { west: 8, south: 49, east: 8.1, north: 49.1 };
+    /** A grid's image: the engine only hands it on, so any object stands in. */
+    const picture = (name: string) => ({ name }) as unknown as ImageData;
+    const geojson = (id: string) => map().getSource(id) as FakeGeoJSONSource;
+    const image = (id: string) => map().getSource(`neat-grid-${id}`) as FakeImageSource;
+    const shown = () => map().layers.map((layer) => layer.id);
+    const given = (index = -1) => map().argsOf('setStyle').at(index)![0] as StyleSpecification;
+    const loaded = (): MapEngine => {
+      const engine = make();
+      engine.setStyle(dataStyle());
+      map().loadStyle();
+      return engine;
+    };
+
+    it('keeps data given before the style loads, carries it in the style and holds it once loaded', () => {
+      const engine = make();
+      const data = collection(49);
+      engine.setData('neat-frame-points', data);
+      engine.setStyle(dataStyle());
+      expect(given().sources['neat-frame-points']).toEqual({ type: 'geojson', data });
+      map().loadStyle();
+      expect(geojson('neat-frame-points').data).toEqual(data);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('gives a loaded style’s source new data at once, and the same data only once', () => {
+      const engine = loaded();
+      const data = collection(49);
+      engine.setData('neat-frame-lines', data);
+      engine.setData('neat-frame-lines', data);
+      expect(geojson('neat-frame-lines').setDataCalls).toEqual([data]);
+      const next = collection(50);
+      engine.setData('neat-frame-lines', next);
+      expect(geojson('neat-frame-lines').setDataCalls).toEqual([data, next]);
+    });
+
+    it('brings data given while a new style loads to that style once it has loaded', () => {
+      const engine = make();
+      engine.setData('neat-frame-points', collection(49));
+      engine.setStyle(dataStyle());
+      const later = collection(50);
+      engine.setData('neat-frame-points', later);
+      map().loadStyle();
+      expect(geojson('neat-frame-points').data).toBe(later);
+    });
+
+    it('holds data for a source the style lacks, without a word', () => {
+      const engine = loaded();
+      engine.setData('neat-elsewhere', collection(49));
+      engine.setStyle(dataStyle('land-b'));
+      expect(given().sources).not.toHaveProperty('neat-elsewhere');
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('keeps the data, the grids and the highlight through a new style, so nothing blinks out', () => {
+      const engine = loaded();
+      const data = collection(49);
+      const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      engine.setData('neat-frame-objects', data);
+      engine.setGrids([grid]);
+      engine.setHighlight('car-1');
+      const source = geojson('neat-frame-objects');
+      const gridSource = image('a');
+      const order = shown();
+      engine.setStyle(dataStyle('land-b'));
+      // The scheme changed, and the diff touched nothing of the data.
+      expect(map().getLayer('background')).toMatchObject({
+        paint: { 'background-color': 'land-b' },
+      });
+      expect(geojson('neat-frame-objects')).toBe(source);
+      expect(source.data).toBe(data);
+      expect(source.setDataCalls).toEqual([data]);
+      expect(image('a')).toBe(gridSource);
+      expect(gridSource.image).toBe(grid.image);
+      expect(gridSource.updates).toHaveLength(1);
+      expect(shown()).toEqual(order);
+      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter('car-1') });
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('puts the data, the grids and the highlight into a style built anew', () => {
+      const engine = make();
+      engine.setStyle(dataStyle());
+      const data = collection(49);
+      const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      engine.setData('neat-foreground-areas', data);
+      engine.setGrids([grid]);
+      engine.setHighlight(4);
+      // A second style before the first loaded: MapLibre builds it from scratch.
+      engine.setStyle(dataStyle('land-b'));
+      map().loadStyle();
+      expect(geojson('neat-foreground-areas').data).toEqual(data);
+      expect(image('a').image).toBe(grid.image);
+      expect(image('a').coordinates).toEqual(gridCoordinates(BOUNDS));
+      expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
+      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter(4) });
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('adds a grid as an image over its bounds, just over the frame’s areas', () => {
+      const engine = loaded();
+      const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      engine.setGrids([grid]);
+      expect(map().argsOf('addSource')).toEqual([
+        ['neat-grid-a', { type: 'image', coordinates: gridCoordinates(BOUNDS) }],
+      ]);
+      expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
+      expect(image('a').updates).toEqual([
+        { image: grid.image, coordinates: gridCoordinates(BOUNDS) },
+      ]);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('updates a grid’s image only for a new image or new bounds', () => {
+      const engine = loaded();
+      const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      engine.setGrids([grid]);
+      engine.setGrids([grid]);
+      engine.setGrids([{ ...grid, bounds: { ...BOUNDS } }]);
+      expect(image('a').updates).toHaveLength(1);
+      const next = picture('b');
+      engine.setGrids([{ ...grid, image: next }]);
+      const moved = { west: 8.05, south: 49, east: 8.15, north: 49.1 };
+      engine.setGrids([{ ...grid, image: next, bounds: moved }]);
+      expect(image('a').updates.slice(1)).toEqual([
+        { image: next, coordinates: gridCoordinates(BOUNDS) },
+        { image: next, coordinates: gridCoordinates(moved) },
+      ]);
+      expect(map().argsOf('addSource')).toHaveLength(1);
+    });
+
+    it('removes a grid that is gone, its layer and its source', () => {
+      const engine = loaded();
+      engine.setGrids([
+        { id: 'a', image: picture('a'), bounds: BOUNDS },
+        { id: 'b', image: picture('b'), bounds: BOUNDS },
+      ]);
+      engine.setGrids([{ id: 'b', image: picture('b'), bounds: BOUNDS }]);
+      expect(map().getSource('neat-grid-a')).toBeUndefined();
+      expect(shown()).not.toContain('neat-grid-a');
+      expect(shown()).toContain('neat-grid-b');
+      engine.setGrids([]);
+      expect(shown().some((id) => id.startsWith('neat-grid-'))).toBe(false);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('stacks the grids in their order, a later one over an earlier one', () => {
+      const engine = loaded();
+      const a = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      const b = { id: 'b', image: picture('b'), bounds: BOUNDS };
+      engine.setGrids([a]);
+      engine.setGrids([b, a]);
+      const areas = shown().indexOf('neat-frame-areas');
+      expect(shown().slice(areas, areas + 3)).toEqual([
+        'neat-frame-areas',
+        'neat-grid-b',
+        'neat-grid-a',
+      ]);
+    });
+
+    it('holds grids given before the style loads until it has', () => {
+      const engine = make();
+      engine.setGrids([{ id: 'a', image: picture('a'), bounds: BOUNDS }]);
+      expect(map().argsOf('addSource')).toEqual([]);
+      engine.setStyle(dataStyle());
+      map().loadStyle();
+      expect(image('a').image).toEqual(picture('a'));
+    });
+
+    it('highlights an object by its id, its text or number, and none with null', () => {
+      const engine = make();
+      engine.setHighlight('x');
+      expect(map().argsOf('setFilter')).toEqual([]);
+      engine.setStyle(dataStyle());
+      expect(given().layers.find((layer) => layer.id === HIGHLIGHT_LAYER)).toMatchObject({
+        filter: highlightFilter('x'),
+      });
+      map().loadStyle();
+      engine.setHighlight(3);
+      engine.setHighlight(3);
+      engine.setHighlight(null);
+      // Set again on each style load (a no-op for MapLibre when equal), then once per change.
+      expect(map().argsOf('setFilter')).toEqual([
+        [HIGHLIGHT_LAYER, highlightFilter('x')],
+        [HIGHLIGHT_LAYER, highlightFilter(3)],
+        [HIGHLIGHT_LAYER, false],
+      ]);
+      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: false });
+    });
+
+    it('hits the topmost object under a point, on the objects’ fill and outlines', () => {
+      const engine = loaded();
+      map().rendered = [
+        { layer: { id: 'neat-frame-objects-outline-dashed' }, properties: { id: 'b', index: 1 } },
+        { layer: { id: 'neat-frame-objects' }, properties: { id: 'a', index: 0 } },
+      ];
+      expect(engine.hit(10, 20)).toEqual({ index: 1, id: 'b' });
+      expect(map().argsOf('queryRenderedFeatures')).toEqual([
+        [[10, 20], { layers: [...OBJECT_LAYERS] }],
+      ]);
+      map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { id: 0, index: 0 } }];
+      expect(engine.hit(1, 2)).toEqual({ index: 0, id: 0 });
+    });
+
+    it('hits nothing where no object is, before the style loads, or on a feature it did not make', () => {
+      const engine = make();
+      expect(engine.hit(10, 20)).toBeNull();
+      engine.setStyle(dataStyle());
+      expect(engine.hit(10, 20)).toBeNull();
+      map().loadStyle();
+      expect(engine.hit(10, 20)).toBeNull();
+      map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { id: 'a' } }];
+      expect(engine.hit(10, 20)).toBeNull();
+      map().rendered = [
+        { layer: { id: 'neat-frame-objects' }, properties: { index: 2, id: true } },
+      ];
+      expect(engine.hit(10, 20)).toBeNull();
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('stops listening for style loads once destroyed', () => {
+      const engine = make();
+      engine.setStyle(dataStyle());
+      engine.setData('neat-frame-points', collection(49));
+      engine.destroy();
+      expect(map().listeners.get('style.load')?.size).toBe(0);
+    });
   });
 });
 
