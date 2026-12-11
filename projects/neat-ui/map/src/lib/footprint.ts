@@ -1,4 +1,4 @@
-import { MAX_LATITUDE } from './mercator';
+import { holdLatitude } from './mercator';
 import type { NeatMapObject } from './model';
 
 /** One position as `[lon, lat]`, in degrees: a GeoJSON position. */
@@ -14,7 +14,6 @@ export interface Footprint {
 
 /** Meters in a degree of latitude (and of longitude on the equator), by the local approximation. */
 const METERS_PER_DEGREE = 111320;
-const clampLat = (lat: number) => Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, lat));
 
 /**
  * The object's rectangle and heading line in longitude and latitude, by a local east-north
@@ -23,7 +22,7 @@ const clampLat = (lat: number) => Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE,
  * has longitudes past 180, never a jump across the world).
  */
 export function footprint(object: NeatMapObject): Footprint {
-  const lat0 = clampLat(object.lat);
+  const lat0 = holdLatitude(object.lat);
   const dLatPerMeter = 1 / METERS_PER_DEGREE;
   const dLonPerMeter = 1 / (METERS_PER_DEGREE * Math.cos((lat0 * Math.PI) / 180));
   const bearing = (object.bearing * Math.PI) / 180;
@@ -34,7 +33,7 @@ export function footprint(object: NeatMapObject): Footprint {
   const rightN = -forwardE;
   const at = (forward: number, right: number): LonLat => [
     object.lon + (forward * forwardE + right * rightE) * dLonPerMeter,
-    clampLat(lat0 + (forward * forwardN + right * rightN) * dLatPerMeter),
+    holdLatitude(lat0 + (forward * forwardN + right * rightN) * dLatPerMeter),
   ];
   const halfLength = object.length / 2;
   const halfWidth = object.width / 2;

@@ -1,16 +1,8 @@
 import type { CustomRenderMethodInput } from 'maplibre-gl';
-import { MercatorCoordinate } from 'maplibre-gl';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  matrixAt,
-  mercatorX,
-  mercatorY,
-  POINT_SIZE,
-  pointRuns,
-  PointsLayer,
-  type PointsMap,
-} from './points-layer';
+import { mercatorX, mercatorY } from './mercator';
+import { matrixAt, POINT_SIZE, pointRuns, PointsLayer, type PointsMap } from './points-layer';
 import { asWebGL, FakeGL } from './webgl.testing';
 
 const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
@@ -64,25 +56,6 @@ const RADAR = [0.1, 0.2, 0.9] as const;
 const LIDAR = [1, 0.5, 0] as const;
 
 describe('the points’ conversion', () => {
-  it('converts to Web Mercator as MapLibre does', () => {
-    for (const [lon, lat] of [
-      [0, 0],
-      [8.424319, 49.003269],
-      [-122.4, 37.8],
-      [179.99, -60],
-    ]) {
-      const theirs = MercatorCoordinate.fromLngLat([lon, lat]);
-      expect(mercatorX(lon)).toBeCloseTo(theirs.x, 15);
-      expect(mercatorY(lat)).toBeCloseTo(theirs.y, 15);
-    }
-  });
-
-  it('holds a latitude to what the projection reaches, so a pole is no infinity', () => {
-    expect(mercatorY(90)).toBeCloseTo(mercatorY(85.051129), 12);
-    expect(mercatorY(-90)).toBeCloseTo(mercatorY(-85.051129), 12);
-    expect(Number.isFinite(mercatorY(90))).toBe(true);
-  });
-
   it('places the positions relative to the first finite one, each set a run of its own', () => {
     const converted = pointRuns([
       { lonLat: new Float64Array([NaN, 49, 8.42, 49.0]), rgb: RADAR },

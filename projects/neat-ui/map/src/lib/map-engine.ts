@@ -24,7 +24,7 @@ import {
   OBJECT_LAYERS,
   POINTS_BEFORE,
 } from './data-layers';
-import { MAX_LATITUDE } from './mercator';
+import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
 import { isPmtiles, type NeatMapTiles } from './tiles';
@@ -180,7 +180,7 @@ export function constrainView(
   const [min, max] = zoomRange(zoomExtent);
   return {
     center: {
-      lat: clamp(finite(view.center.lat, shown.center.lat), -MAX_LATITUDE, MAX_LATITUDE),
+      lat: holdLatitude(finite(view.center.lat, shown.center.lat)),
       lon: finite(view.center.lon, shown.center.lon),
     },
     zoom: clamp(finite(view.zoom, shown.zoom), min, max),
@@ -197,8 +197,7 @@ export function constrainBounds(bounds: NeatMapBounds | null): NeatMapBounds | n
   if (!bounds) return null;
   const { west, south, east, north } = bounds;
   if (![west, south, east, north].every(Number.isFinite)) return null;
-  const lat = (value: number) => clamp(value, -MAX_LATITUDE, MAX_LATITUDE);
-  return { west, south: lat(south), east, north: lat(north) };
+  return { west, south: holdLatitude(south), east, north: holdLatitude(north) };
 }
 
 /** Whether two rectangles are the same: every side equal by value. */
@@ -463,9 +462,8 @@ export class MapEngine {
    */
   project(lon: number, lat: number): { x: number; y: number } | null {
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
-    const center = this.map.getCenter().lng;
-    const near = lon + 360 * Math.round((center - lon) / 360);
-    const { x, y } = this.map.project([near, clamp(lat, -MAX_LATITUDE, MAX_LATITUDE)]);
+    const near = nearestLongitude(lon, this.map.getCenter().lng);
+    const { x, y } = this.map.project([near, holdLatitude(lat)]);
     return { x, y };
   }
 
@@ -482,11 +480,11 @@ export class MapEngine {
    */
   addMarker(element: HTMLElement, lon: number, lat: number): MapMarker {
     const marker = new this.module.Marker({ element });
-    marker.setLngLat([lon, clamp(lat, -MAX_LATITUDE, MAX_LATITUDE)]).addTo(this.map);
+    marker.setLngLat([lon, holdLatitude(lat)]).addTo(this.map);
     this.markers.add(marker);
     return {
       move: (to, at) => {
-        marker.setLngLat([to, clamp(at, -MAX_LATITUDE, MAX_LATITUDE)]);
+        marker.setLngLat([to, holdLatitude(at)]);
       },
       remove: () => {
         marker.remove();

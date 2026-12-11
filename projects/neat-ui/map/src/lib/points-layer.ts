@@ -16,7 +16,7 @@ import type { NeatRgb } from '@sima-palette/ui';
 import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
 
 import { POINT_RADIUS } from './data-layers';
-import { MAX_LATITUDE } from './mercator';
+import { mercatorX, mercatorY, nearestLongitude } from './mercator';
 
 /** The custom layer's id in the map's style. */
 export const POINTS_LAYER = 'neat-frame-points';
@@ -56,15 +56,6 @@ export interface PointRuns {
   readonly runs: readonly PointRun[];
 }
 
-/** A longitude in Web Mercator's x, 0 to 1 west to east within one world. */
-export const mercatorX = (lon: number): number => (180 + lon) / 360;
-
-/** A latitude in Web Mercator's y, 0 to 1 north to south, held to what the projection reaches. */
-export function mercatorY(lat: number): number {
-  const held = Math.min(Math.max(lat, -MAX_LATITUDE), MAX_LATITUDE);
-  return (180 - (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (held * Math.PI) / 360))) / 360;
-}
-
 const finitePair = (lon: number, lat: number): boolean =>
   Number.isFinite(lon) && Number.isFinite(lat);
 
@@ -96,8 +87,7 @@ export function pointRuns(sets: readonly MapPointSet[]): PointRuns {
       const lon = lonLat[i];
       const lat = lonLat[i + 1];
       if (!finitePair(lon, lat)) continue;
-      const near = lon + 360 * Math.round((originLon - lon) / 360);
-      positions[2 * at] = mercatorX(near) - ox;
+      positions[2 * at] = mercatorX(nearestLongitude(lon, originLon)) - ox;
       positions[2 * at + 1] = mercatorY(lat) - oy;
       at++;
     }
