@@ -383,6 +383,11 @@ test('check-dist fails the map’s types that import MapLibre or GeoJSON’s typ
     'import * as maplibre from "maplibre-gl";',
     'import { FeatureCollection } from "geojson";',
     "import type { Feature } from '@types/geojson';",
+    // Declaration emit writes an inferred type inline, without an import statement.
+    'export declare const style: import("maplibre-gl").StyleSpecification;',
+    "readonly data: import( 'geojson' ).FeatureCollection;",
+    'export type Map = typeof import("maplibre-gl/dist/maplibre-gl");',
+    '/// <reference types="geojson" />',
   ]) {
     const problems = findProblems(distWith({ ...SHIPPABLE, [MAP_TYPES]: types }));
     assert.equal(problems.length, 1, types);

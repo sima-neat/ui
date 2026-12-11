@@ -1494,7 +1494,7 @@ and a style language are where a renderer's years go.
   A layer also takes GeoJSON (`NeatMapFeatureCollection`), a feature's `label` property picking its
   color. The kit declares those GeoJSON types itself, so an app needs no type package, and no type
   of MapLibre's or of the `geojson` package reaches the entry's declarations (`npm run check:dist`
-  fails one that imports from them).
+  fails one that imports from them, by a statement, an inline `import()` type or a reference).
 - **Colors and lines are the bird's-eye view's:** a label's color is the page's class color
   (`ɵLabelColors` over `ɵNeatOverlayColors`) unless a `styles` row sets it, so a class has one color
   on the map, in the view and in every tile. Objects fill at `ɵOBJECT_FILL_ALPHA`, polygons and

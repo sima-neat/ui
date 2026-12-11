@@ -217,8 +217,16 @@ const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette
  * where the app resolves it.
  */
 const MAP_TYPES = /(^|\/)types\/sima-palette-ui-map\.d\.ts$/;
-const MAP_TYPES_FORBIDDEN =
-  /\bfrom\s*['"]((?:maplibre-gl|geojson|@types\/geojson)(?:\/[^'"]*)?)['"]/g;
+/**
+ * The ways a declaration file reaches a package's types: an import or export statement (`from`),
+ * a type declaration emit writes inline for an inferred type (`import("maplibre-gl").X`), and a
+ * triple-slash reference.
+ */
+const MAP_TYPES_FORBIDDEN = new RegExp(
+  String.raw`(?:\bfrom\s*|\bimport\s*\(\s*|<reference\s+types\s*=\s*)` +
+    String.raw`['"]((?:maplibre-gl|geojson|@types\/geojson)(?:\/[^'"]*)?)['"]`,
+  'g',
+);
 const GRAMMAR_FINGERPRINT = 'scopeName';
 const CODE_BLOCK_FILES =
   /(^|\/)(fesm2022\/sima-palette-ui-code-block\.mjs|types\/sima-palette-ui-code-block\.d\.ts)$/;
