@@ -149,43 +149,6 @@ describe('frameFeatures', () => {
     expect(drawn.features.map((f) => f.properties.id)).toEqual(['b', 'b']);
   });
 
-  it('leaves out the positions that are no finite numbers, and a line too short without them', () => {
-    const { points, lines, areas } = layerFeatures(
-      {
-        points: [
-          { label: 'car', lonLat: pairs(8, NaN, 8.1, 49.1, Infinity, 49) },
-          { label: 'bus', lonLat: pairs(NaN, 49) },
-        ],
-        lines: [
-          { label: 'lane', lonLat: pairs(8, 49, NaN, 49.1, 8.2, 49.2) },
-          { label: 'lane', lonLat: pairs(8, 49, 8.1, -Infinity) },
-          { label: 'zone', fill: true, lonLat: pairs(8, 49, 8.1, 49, 8.1, NaN, 8, 49.1) },
-          { label: 'zone', fill: true, lonLat: pairs(8, 49, 8.1, 49, NaN, NaN) },
-        ],
-      },
-      look,
-    );
-    const coordinates = (f: { geometry: unknown }) =>
-      (f.geometry as { coordinates: unknown }).coordinates;
-    expect(points.features.map(coordinates)).toEqual([[[8.1, 49.1]]]);
-    expect(lines.features.map(coordinates)).toEqual([
-      [
-        [8, 49],
-        [8.2, 49.2],
-      ],
-    ]);
-    expect(areas.features.map(coordinates)).toEqual([
-      [
-        [
-          [8, 49],
-          [8.1, 49],
-          [8, 49.1],
-          [8, 49],
-        ],
-      ],
-    ]);
-  });
-
   it('gives an empty frame empty collections, and leaves the grids to their images', () => {
     const empty = frameFeatures(
       {
@@ -271,7 +234,8 @@ describe('layerFeatures', () => {
     };
     const drawn = layerFeatures(layer, look);
     const framed = frameFeatures(layer, look);
-    expect(drawn).toEqual({ lines: framed.lines, points: drawn.points, areas: framed.areas });
+    expect(drawn.lines).toEqual(framed.lines);
+    expect(drawn.areas).toEqual(framed.areas);
     expect(drawn.points.features).toEqual([]);
   });
 
@@ -297,6 +261,43 @@ describe('layerFeatures', () => {
         },
         properties: { color: 'color-car', width: 2, dash: 'solid' },
       },
+    ]);
+  });
+
+  it('leaves out the positions that are no finite numbers, and a line too short without them', () => {
+    const { points, lines, areas } = layerFeatures(
+      {
+        points: [
+          { label: 'car', lonLat: pairs(8, NaN, 8.1, 49.1, Infinity, 49) },
+          { label: 'bus', lonLat: pairs(NaN, 49) },
+        ],
+        lines: [
+          { label: 'lane', lonLat: pairs(8, 49, NaN, 49.1, 8.2, 49.2) },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, -Infinity) },
+          { label: 'zone', fill: true, lonLat: pairs(8, 49, 8.1, 49, 8.1, NaN, 8, 49.1) },
+          { label: 'zone', fill: true, lonLat: pairs(8, 49, 8.1, 49, NaN, NaN) },
+        ],
+      },
+      look,
+    );
+    const coordinates = (f: { geometry: unknown }) =>
+      (f.geometry as { coordinates: unknown }).coordinates;
+    expect(points.features.map(coordinates)).toEqual([[[8.1, 49.1]]]);
+    expect(lines.features.map(coordinates)).toEqual([
+      [
+        [8, 49],
+        [8.2, 49.2],
+      ],
+    ]);
+    expect(areas.features.map(coordinates)).toEqual([
+      [
+        [
+          [8, 49],
+          [8.1, 49],
+          [8, 49.1],
+          [8, 49],
+        ],
+      ],
     ]);
   });
 
