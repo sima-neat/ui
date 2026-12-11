@@ -54,8 +54,8 @@ export interface LayerFeatures {
 
 /**
  * What a frame draws as features: its lines and areas, and its objects, each a polygon followed by
- * its heading, a line, in one collection. Its
- * points are no features: the points' layer draws them from their arrays (`points-layer.ts`).
+ * its heading, a line, in one collection. Its points are no features: the points' layer draws them
+ * from their arrays (`points-layer.ts`).
  */
 export interface FrameFeatures extends Omit<LayerFeatures, 'points'> {
   readonly objects: Drawn<ObjectProperties>;
@@ -206,9 +206,9 @@ export function layerFeatures(layer: NeatMapLayer, look: LookOf): LayerFeatures 
 
 /**
  * What a frame draws as features, in its labels' looks: its lines, and its objects as their
- * footprints, outlined in their label's line, each followed by its solid heading. An object is known by its id,
- * else its index; one whose footprint is not all finite (a position, a size or a bearing that is no
- * finite number) is left out, the others keeping their indices.
+ * footprints, outlined in their label's line, each followed by its solid heading. An object is
+ * known by its id, else its index; one whose footprint is not all finite (a position, a size or a
+ * bearing that is no finite number) is left out, the others keeping their indices.
  */
 export function frameFeatures(frame: NeatMapFrame, look: LookOf): FrameFeatures {
   const objects: Feature<Geometry, ObjectProperties>[] = [];

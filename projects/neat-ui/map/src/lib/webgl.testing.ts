@@ -8,7 +8,7 @@
  * (`restore`) the objects made before stay invalid, as WebGL invalidates them.
  */
 
-/** A WebGL object the fake made: its kind, the context's generation it belongs to, and its state. */
+/** A WebGL object the fake made: its kind, its context's generation and its state. */
 interface FakeObject {
   readonly kind: 'shader' | 'program' | 'buffer';
   readonly generation: number;

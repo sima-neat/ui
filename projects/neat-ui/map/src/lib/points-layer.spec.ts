@@ -268,7 +268,7 @@ describe('PointsLayer', () => {
     expect(draw.uniforms['u_center_w']).toEqual([1]);
   });
 
-  it('sizes the dots by the pixel ratio drawn at, lower than the device’s on a large canvas', () => {
+  it('sizes the dots by the pixel ratio drawn at, below the device’s on a large canvas', () => {
     // 2560 CSS px at the device's 2 would pass MapLibre's largest canvas, 4096 px: it draws at 1.6.
     map.canvas.style.width = '2560px';
     gl.drawingBufferWidth = 4096;

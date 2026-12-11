@@ -121,7 +121,10 @@ export class FakeGeoJSONSource extends FakeSourceBase {
   }
 }
 
-/** An image source of the fake map: the image and corners it holds, and each `updateImage` and `setCoordinates`. */
+/**
+ * An image source of the fake map: the image and corners it holds, and each `updateImage` and
+ * `setCoordinates`.
+ */
 export class FakeImageSource extends FakeSourceBase {
   readonly type = 'image';
   readonly updates: Record<string, unknown>[] = [];

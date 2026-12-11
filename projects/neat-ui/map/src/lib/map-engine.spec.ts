@@ -799,10 +799,11 @@ describe('MapEngine', () => {
       engine.setGrids([{ ...grid, image: next }]);
       const moved = { west: 8.05, south: 49, east: 8.15, north: 49.1 };
       engine.setGrids([{ ...grid, image: picture('c'), bounds: moved }]);
-      expect(image('a').updates.slice(1).map((u) => u['coordinates'])).toEqual([
-        gridCoordinates(BOUNDS),
-        gridCoordinates(moved),
-      ]);
+      expect(
+        image('a')
+          .updates.slice(1)
+          .map((u) => u['coordinates']),
+      ).toEqual([gridCoordinates(BOUNDS), gridCoordinates(moved)]);
       expect(map().argsOf('addSource')).toHaveLength(1);
     });
 
@@ -1066,8 +1067,8 @@ describe('MapEngine', () => {
         const engine = loaded();
         engine.setPoints(radar());
         map().drawFrame();
-        // MapLibre builds a style anew where it cannot apply a diff: without its custom layers, which
-        // it drops without removing them.
+        // MapLibre builds a style anew where it cannot apply a diff: without its custom layers,
+        // which it drops without removing them.
         map().setStyle(dataStyle('land-b'), { diff: false });
         map().loadStyle();
         expectPointsInPlace();

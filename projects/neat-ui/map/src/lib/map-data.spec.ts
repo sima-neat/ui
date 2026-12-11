@@ -29,8 +29,10 @@ class FakeSink {
   sources(): string[] {
     return this.data.map(([source]) => source);
   }
-  /** The colors of the features last set on `source`. */
-  /** The colors of `source`'s last features; of the objects' source, its footprints', not headings'. */
+  /**
+   * The colors of the features last set on `source`; of the objects' source, its footprints', not
+   * its headings'.
+   */
   colorsOf(source: string): unknown[] {
     const last = this.data.filter(([id]) => id === source).at(-1)?.[1];
     return (
@@ -260,7 +262,7 @@ describe('MapData', () => {
       expect(sink.points).toHaveLength(2);
     });
 
-    it('leaves out a set whose label’s color does not resolve to numbers, said once per map', () => {
+    it('leaves out a set whose label’s color does not resolve to numbers, said once a map', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const frame = () => ({ points: [...radar(), { label: 'unresolved', lonLat }] });
       update({ frame: frame() });

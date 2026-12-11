@@ -140,8 +140,12 @@ export class MapData {
       if (rgb) {
         sets.push({ lonLat, rgb });
       } else {
-        const words = `a set of points of "${label}" is drawn as nothing: ${unresolvedColor(color)}`;
-        sayOnce(this.said, `points color ${label}`, words);
+        const words = unresolvedColor(color);
+        sayOnce(
+          this.said,
+          `points color ${label}`,
+          `a set of points of "${label}" is drawn as nothing: ${words}`,
+        );
       }
     }
     if (sets.length === 0 && this.pointSets === 0) return;
