@@ -521,7 +521,9 @@ CONTRIBUTING.md's release steps say.
   acts on it (a slider) is not one; and `@unpictured`, an example the Markdown docs show with its
   caption and code but no picture, for one whose point is what a widget reports to the app and
   takes from it (the "From the app" examples, the bird's-eye view's Interaction), which a picture
-  cannot show and which the showcase runs; the capture skips it, and it takes no `@gallery`,
+  cannot show and which the showcase runs, and for one whose picture would depend on an online
+  service (the map's OpenFreeMap tiles), which the pictures must not; the capture skips it, and it
+  takes no `@gallery`,
   `@animated` or `@capture` (a doc problem). Why per example: how
   an example shows is a fact of that example, beside the code that needs it, so no stylesheet
   outweighs the card's padding and no topic sends examples that fit a card off to a page. Any
@@ -586,8 +588,8 @@ CONTRIBUTING.md's release steps say.
   that changes on a timer is pictured at the same moment in every run and both schemes, its settle
   time or its `@still` after its construction; a `<video>` alone plays on the browser's clock. A
   map's tiles are parsed in MapLibre's worker on the real clock, so a map is pictured once it is no
-  longer `aria-busy`, the fake clock stepping a frame at a time until then. The tool's server
-  answers range requests, which a map's `.pmtiles` file is read by. Fixed viewport and pixel
+  longer `aria-busy`, the fake clock stepping a frame at a time until then. A map reads its
+  `.pmtiles` file by range requests, which the tool's server answers. Fixed viewport and pixel
   ratio, reduced motion, the corners transparent; Chrome's canvas encodes, so there is no image
   library for the stills. An `@animated` example is also taken as an animation,
   `<example>.<scheme>.animated.webp`: 4 s at 10 frames a second, at the stills' pixel ratio and
@@ -706,9 +708,14 @@ minified, and it reaches an app's bundle only on a page that shows a map; and si
 MapLibre, the kit can update or replace it alone. Licenses: `maplibre-gl` and `pmtiles` are
 BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. What `maplibre-gl` brings with it is
 MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
-package carries a copy of MapLibre's worker (below, under "How the map is drawn"), so
-THIRD-PARTY-NOTICES.md holds MapLibre's license. A change of either version is reviewed like a
-dependency added: its licenses, its dependencies', and the map's specs.
+package carries a copy of MapLibre's worker (below, under "How the map is drawn"), and with it the
+code of the packages MapLibre bundles into the worker, so THIRD-PARTY-NOTICES.md holds MapLibre's
+license and each of theirs. `npm run notices` (`tools/maplibre-notices.mjs`) writes theirs from
+the installed packages; `npm run test:tools` fails when they are stale, and when MapLibre's worker
+imports a package the tool's list lacks (it walks the worker's imports in MapLibre's source). A
+change of either version is reviewed like a dependency added: its licenses, its dependencies', the
+map's specs, and for MapLibre `npm run notices` and the tool's list checked again, since a version
+can bundle other packages.
 
 **The rendering bench (`projects/bench`) is measured, never published.** It finds how much diagram
 (blocks, edges, notes, moving dots) a machine draws smoothly, with the kit's renderer and with
@@ -2574,6 +2581,7 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 | `npm run docs:pages`     | Write the Markdown docs in `docs/` from the kit and its examples (`-- --check`) |
 | `npm run docs:gallery`   | Write the README's gallery from the `@gallery` examples (`-- --check` checks)   |
 | `npm run helm:add`       | Add a Spartan helm component to `lib/ui/` (`-- <name>`), the only way in        |
+| `npm run notices`        | Write the notices of what MapLibre's worker bundles (`-- --check` checks)       |
 | `npm run build:showcase` | Build the showcase app                                                          |
 | `npm run bench`          | Rendering bench dev server, on port 4300                                        |
 | `npm run bench:build`    | Build the bench for measuring (production, source maps, named chunks, commit)   |

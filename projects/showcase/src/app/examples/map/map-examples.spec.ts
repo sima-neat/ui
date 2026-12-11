@@ -125,13 +125,13 @@ describe('the map examples', () => {
       // The map writes its models as the user moves it; the example's bindings carry them.
       map.center.set({ lat: 49.0051, lon: 8.4199 });
       map.zoom.set(18.25);
-      map.bearing.set(-30);
+      map.bearing.set(330);
       map.pitch.set(42.4);
       fixture.detectChanges();
       expect(reading()).toEqual({
         Center: '49.00510° N, 8.41990° E',
         Zoom: '18.25',
-        Bearing: '-30°',
+        Bearing: '330°',
         Pitch: '42°',
       });
     });

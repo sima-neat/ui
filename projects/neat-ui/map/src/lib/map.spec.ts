@@ -456,6 +456,19 @@ describe('NeatMap', () => {
     });
   });
 
+  it('reads an empty assets address as the document’s own folder, sub-path included', async () => {
+    vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+    TestBed.overrideProvider(ɵMAP_ENGINE, {
+      useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+    });
+    fixture = TestBed.createComponent(Host);
+    host = fixture.componentInstance;
+    host.assets.set('');
+    await settle();
+    expect(styles()[0].glyphs).toBe('https://h/ui/glyphs/{fontstack}/{range}.pbf');
+    expect(map().workerUrl).toBe('https://h/ui/maplibre-gl-worker.mjs');
+  });
+
   it('reads an assets address without its final slash as the folder', async () => {
     vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
     await create((options) => new MapEngine(options, module));

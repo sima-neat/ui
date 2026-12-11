@@ -574,7 +574,40 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " folder (the label fonts and MapLibre's worker), relative to the document or absolute. The worker is the first map's of the page."
+                  "text": " folder (the label fonts and MapLibre's worker), relative to the document or absolute; empty is the document's own folder. The worker is the first map's of the page."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are fetched, and MapLibre starts the worker from a "
+                },
+                {
+                  "kind": "code",
+                  "text": "blob:"
+                },
+                {
+                  "kind": "text",
+                  "text": " script that imports it, so a Content Security Policy must also allow "
+                },
+                {
+                  "kind": "code",
+                  "text": "blob:"
+                },
+                {
+                  "kind": "text",
+                  "text": " workers ("
+                },
+                {
+                  "kind": "code",
+                  "text": "worker-src"
+                },
+                {
+                  "kind": "text",
+                  "text": "). On the page's own origin neither is needed."
                 }
               ]
             }

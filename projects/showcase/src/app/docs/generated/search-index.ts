@@ -4755,7 +4755,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "assets",
     "part": "NeatMap",
-    "text": "Where the app serves the package's assets/neat-map folder (the label fonts and MapLibre's worker), relative to the document or absolute."
+    "text": "Where the app serves the package's assets/neat-map folder (the label fonts and MapLibre's worker), relative to the document or absolute;…"
   },
   {
     "kind": "member",

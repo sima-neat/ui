@@ -92,9 +92,13 @@ const WORKER_FILE = 'maplibre-gl-worker.mjs';
 /** The label fonts' address in the map's assets folder, with MapLibre's placeholders. */
 const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
 
-/** The assets folder's absolute address, resolved against `base`, with its final `/`. */
+/**
+ * The assets folder's absolute address, resolved against `base`, with its final `/`. An empty one
+ * is the document's own folder (`./`), not the origin's root.
+ */
 function assetsFolder(assets: string, base: string): string {
-  return new URL(assets.endsWith('/') ? assets : `${assets}/`, base).href;
+  const folder = assets === '' ? './' : assets.endsWith('/') ? assets : `${assets}/`;
+  return new URL(folder, base).href;
 }
 
 /**
@@ -214,7 +218,13 @@ export class NeatMap {
   readonly attribution = input<readonly string[]>([]);
   /**
    * Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's
-   * worker), relative to the document or absolute. The worker is the first map's of the page.
+   * worker), relative to the document or absolute; empty is the document's own folder. The worker
+   * is the first map's of the page.
+   *
+   * On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are
+   * fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content
+   * Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin
+   * neither is needed.
    */
   readonly assets = input('neat-map/');
   /** The point in the middle of the map, in degrees; it follows the user. */

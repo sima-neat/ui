@@ -702,7 +702,9 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`assets`** `string`, default `'neat-map/'`
 
-  Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's worker), relative to the document or absolute. The worker is the first map's of the page.
+  Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's worker), relative to the document or absolute; empty is the document's own folder. The worker is the first map's of the page.
+
+  On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin neither is needed.
 
 **Models (two-way)**
 
