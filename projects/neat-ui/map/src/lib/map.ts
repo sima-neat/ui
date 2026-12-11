@@ -174,11 +174,15 @@ function assetsFolder(assets: string, base: string): string {
  * with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a
  * touch screen, one finger scrolls the page and two move the map.
  *
- * The host is a `figure` named by `label`, with a summary of the objects in view for a screen
- * reader: "3 car, 1 bus in view". The summary changes at most once a second. It fills the box the
- * app gives it and has no height of its own: give it a height, or it shows nothing. The
- * attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's
- * own in `attribution`, stays in its corner in every look.
+ * The host is a `figure` named by `label`. The host fills the box the app gives it and has no
+ * height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap
+ * contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in
+ * its corner in every look.
+ *
+ * A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the
+ * objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on
+ * a turned or tilted map it counts a little more than shows, toward the horizon most. The summary
+ * changes at most once a second.
  *
  * While it loads what it shows (tiles, fonts, the style), the figure is `aria-busy`, until
  * everything is loaded and drawn.

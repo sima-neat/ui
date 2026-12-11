@@ -5,7 +5,7 @@
  * the bird's-eye view's opacities hold. A function of its input alone; the grids are images
  * (`grid-image.ts`), not features.
  */
-import type { ɵLabelLook as LabelLook } from '@sima-palette/ui';
+import { type ɵLabelLook as LabelLook, ɵrgbCss as rgbCss } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
 
@@ -25,7 +25,7 @@ export type LookOf = (label: string) => LabelLook;
 
 /** What every feature carries for its layers. */
 export interface DrawnProperties {
-  /** Its label's color, as CSS. */
+  /** Its label's color, as CSS that MapLibre parses. */
   readonly color: string;
   /** Its line's width, CSS px. */
   readonly width: number;
@@ -74,9 +74,18 @@ const feature = <P>(geometry: Geometry, properties: P): Feature<Geometry, P> => 
   properties,
 });
 
+/**
+ * `look`'s color as MapLibre takes it: `rgb()` of the numbers the page resolved it to, since
+ * MapLibre parses fewer notations than a browser (`oklch()`, `color-mix()`), else the CSS text as
+ * it is.
+ */
+function mapColor(look: LabelLook): string {
+  return look.rgb ? rgbCss(look.rgb) : look.color;
+}
+
 /** `look`'s line properties, with `dash` where the look has no line of its own. */
 function drawn(look: LabelLook, dash: NeatOverlayLineStyle = 'solid'): DrawnProperties {
-  return { color: look.color, width: look.width, dash: look.style ?? dash };
+  return { color: mapColor(look), width: look.width, dash: look.style ?? dash };
 }
 
 /** Longitude, latitude pairs as positions. */
@@ -201,7 +210,7 @@ export function frameFeatures(frame: NeatMapFrame, look: LookOf): FrameFeatures 
     headings.push(
       feature(
         { type: 'LineString', coordinates: heading },
-        { color: of.color, width: of.width, dash: 'solid', id, index },
+        { ...drawn(of), dash: 'solid', id, index },
       ),
     );
   });

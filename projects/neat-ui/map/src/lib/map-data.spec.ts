@@ -51,7 +51,9 @@ class FakeLooks {
     this.asked.push(label);
     const row = this.styles.find((style) => style.label === label);
     const color = row?.color ?? this.colors.get(label) ?? `color-${label}`;
-    return { color, rgb: [0, 0, 1], style: row?.style ?? null, width: row?.width ?? 2 };
+    // Only the grids' label resolves to numbers, so the features carry the colors as named here.
+    const rgb: LabelLook['rgb'] = label === 'drivable' ? [0, 0, 1] : null;
+    return { color, rgb, style: row?.style ?? null, width: row?.width ?? 2 };
   }
 }
 

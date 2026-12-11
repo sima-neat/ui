@@ -117,6 +117,9 @@ const car: NeatMapObject = {
   bearing: 0,
   label: 'car',
 };
+/** `#rrggbb` as `rgb()` in whole bytes, as the page resolves it for MapLibre. */
+const rgbOfHex = (hex: string): string =>
+  `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ')})`;
 const route: NeatMapLayer = {
   lines: [{ label: 'route', lonLat: new Float64Array([9.18, 48.78, 9.19, 48.79]) }],
 };
@@ -570,9 +573,19 @@ describe('NeatMap', () => {
         host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
         await settle();
         runFrames();
-        expect(colorsIn(sourceId('frame', 'objects'))).toEqual(['#123456']);
-        expect(before).not.toBe('#123456');
+        // As the page resolved it: MapLibre parses `rgb()`, not every notation a browser knows.
+        expect(colorsIn(sourceId('frame', 'objects'))).toEqual(['rgb(18 52 86)']);
+        expect(before).not.toBe('rgb(18 52 86)');
         expect(source(sourceId('background', 'lines')).setDataCalls).toHaveLength(2);
+      });
+
+      it('hands MapLibre a color the page could not resolve as the row wrote it', async () => {
+        // The fake canvas resolves only `#rrggbb`, as a browser resolves none of a typo.
+        host.styles.set([{ label: 'car', color: 'oklch(0.6 0.2 250)', style: 'solid', width: 3 }]);
+        host.frame.set({ objects: [car] });
+        await settle();
+        runFrames();
+        expect(colorsIn(sourceId('frame', 'objects'))).toEqual(['oklch(0.6 0.2 250)']);
       });
 
       it('keeps the data through a scheme switch, which sets it no more', async () => {
@@ -594,8 +607,9 @@ describe('NeatMap', () => {
         await settle();
         runFrames();
         const [drawn] = colorsIn(sourceId('frame', 'objects'));
-        expect(drawn).toMatch(/^#/);
-        expect(color()).toBe(drawn);
+        // colorOf gives the CSS text for a swatch; the map draws it as the page resolved it.
+        expect(color()).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(drawn).toBe(rgbOfHex(color()!));
         host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
         await settle();
         expect(color(), 'a style row').toBe('#123456');

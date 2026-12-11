@@ -2,9 +2,10 @@ import type { NeatMapBounds, NeatMapObject } from './model';
 
 /*
  * What the map says to a screen reader about the app's data: how many objects of each label stand
- * in the view ("3 car, 1 bus in view"), counted by their centers. Labels are named as the app
- * gives them, in the order they first appear, so the words stay put while the counts change. The
- * bird's-eye view's summary, with the view in place of its plot.
+ * in the view ("3 car, 1 bus in view"), counted by their centers in the rectangle around what shows
+ * (on a turned or tilted map, more than shows). Labels are named as the app gives them, in the
+ * order they first appear, so the words stay put while the counts change. The bird's-eye view's
+ * summary, with the view in place of its plot.
  */
 
 /** How often the summary may change, at most, so a live map does not chatter. */

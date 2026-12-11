@@ -437,7 +437,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", with a summary of the objects in view for a screen reader: \"3 car, 1 bus in view\". The summary changes at most once a second. It fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, \"© OpenStreetMap contributors\", \"© OpenMapTiles\" (the tiles' schema) and the app's own in "
+              "text": ". The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, \"© OpenStreetMap contributors\", \"© OpenMapTiles\" (the tiles' schema) and the app's own in "
             },
             {
               "kind": "code",
@@ -446,6 +446,15 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": ", stays in its corner in every look."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A screen reader hears a summary of the objects in view: \"3 car, 1 bus in view\". It counts the objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second."
             }
           ]
         },

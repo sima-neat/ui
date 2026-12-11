@@ -165,6 +165,56 @@ describe('frameFeatures', () => {
   });
 });
 
+describe('the colors the features carry', () => {
+  /** A style row's color in a notation MapLibre may not parse, as the page resolved it. */
+  const resolved = (label: string): LabelLook => ({
+    color: 'oklch(0.6 0.2 250)',
+    rgb: [0.2, 0.4, 0.6],
+    style: label === 'lane' ? 'dashed' : null,
+    width: 2,
+  });
+
+  it('give MapLibre a color the page resolved as rgb(), in every kind of feature', () => {
+    const frame = frameFeatures(
+      {
+        objects: [car()],
+        points: [{ label: 'bus', lonLat: pairs(8, 49) }],
+        lines: [
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49) },
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
+        ],
+      },
+      resolved,
+    );
+    for (const collection of Object.values(frame)) {
+      expect(collection.features).not.toHaveLength(0);
+      for (const feature of collection.features) {
+        expect(feature.properties.color).toBe('rgb(51 102 153)');
+      }
+    }
+    const geojson: NeatMapFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [8, 49] }, properties: null },
+      ],
+    };
+    expect(layerFeatures({ geojson }, resolved).points.features[0].properties.color).toBe(
+      'rgb(51 102 153)',
+    );
+  });
+
+  it('give MapLibre the CSS text as it is where the page could not resolve it', () => {
+    const { objects, headings } = frameFeatures({ objects: [car()] }, () => ({
+      color: 'oklch(0.6 0.2 250)',
+      rgb: null,
+      style: null,
+      width: 2,
+    }));
+    expect(objects.features[0].properties.color).toBe('oklch(0.6 0.2 250)');
+    expect(headings.features[0].properties.color).toBe('oklch(0.6 0.2 250)');
+  });
+});
+
 describe('layerFeatures', () => {
   it('draws a layer’s lines and points as a frame’s', () => {
     const layer = {
