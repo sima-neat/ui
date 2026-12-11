@@ -17,6 +17,7 @@ import {
   FAKE_PIXELS_PER_DEGREE,
   FAKE_SCREEN_CENTER,
   FakeGeoJSONSource,
+  type FakeImageSource,
   type FakeMap,
   type FakeModule,
   fakeMaplibre,
@@ -34,6 +35,7 @@ import type {
   NeatMapWheel,
 } from './model';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
+import { FakeImageData } from './image-data.testing';
 
 interface Center {
   lat: number;
@@ -1388,6 +1390,90 @@ describe('NeatMap', () => {
     fixture.destroy();
     TestBed.tick();
     expect(made).not.toHaveBeenCalled();
+  });
+
+  describe('at a live app’s pace', () => {
+    it('draws frames at 20 Hz under a still mouse while following, through a scheme switch', async () => {
+      vi.stubGlobal('ImageData', FakeImageData);
+      /** What the engine told of loading, after the base map was drawn. */
+      const told: boolean[] = [];
+      await create(
+        (options) =>
+          new MapEngine(
+            {
+              ...options,
+              onBusy: (busy) => {
+                told.push(busy);
+                options.onBusy(busy);
+              },
+            },
+            module,
+          ),
+      );
+      const flush = async () => {
+        runFrames();
+        await settle();
+        runFrames();
+        // MapLibre draws the frame.
+        map().fire('render');
+      };
+      map().loadStyle();
+      map().fire('render');
+      await settle();
+      expect(element.hasAttribute('aria-busy')).toBe(false);
+      told.length = 0;
+      const surface = element.querySelector<HTMLElement>('.map')!;
+      Object.defineProperty(surface, 'clientWidth', { value: 400 });
+      Object.defineProperty(surface, 'clientHeight', { value: 300 });
+      // The followed car is always under the mouse, which stays where it is.
+      map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { index: 0, id: 'a' } }];
+      const hovers: (NeatMapObjectId | null)[] = [];
+      neatMap().hovered.subscribe((id) => hovers.push(id));
+      const cells = new Uint8Array([0, 255, 255, 0]);
+      const bounds = { west: 9.17, south: 48.77, east: 9.19, north: 48.79 };
+      /** The frame `i` steps of 50 ms in: car a driving north, a bus parked, a grid of the same cells. */
+      const frameAt = (i: number): NeatMapFrame => ({
+        objects: [
+          { ...car, id: 'a', lat: 48.78 + i / 10_000 },
+          { ...car, id: 'b', label: 'bus', lat: 48.79 },
+        ],
+        grids: [{ label: 'drivable', cells, columns: 2, rows: 2, bounds }],
+      });
+      host.follow.set('a');
+      host.frame.set(frameAt(0));
+      await flush();
+      const { x, y } = FAKE_SCREEN_CENTER;
+      const move = new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y });
+      Object.defineProperty(move, 'pointerType', { value: 'mouse' });
+      surface.dispatchEvent(move);
+      await flush();
+      expect(host.hovered()).toBe('a');
+      const grid = map().getSource('neat-grid-frame-0') as FakeImageSource;
+      expect(grid.updates).toHaveLength(1);
+
+      for (let i = 1; i <= 10; i++) {
+        if (i === 5) TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        const sets = frameSets();
+        const jumped = jumps().length;
+        host.frame.set(frameAt(i));
+        await flush();
+        expect(
+          frameSets().map((count, k) => count - sets[k]),
+          `frame ${i}: the objects and their headings, once each`,
+        ).toEqual([0, 0, 0, 1, 1]);
+        expect(jumps().length - jumped, `frame ${i}: one move to the car`).toBe(1);
+        expect(jumps().at(-1)?.[0]).toMatchObject({ center: [9.18, 48.78 + i / 10_000] });
+        expect(element.hasAttribute('aria-busy'), `frame ${i}`).toBe(false);
+      }
+      expect(styles(), 'the scheme’s style, as a diff').toHaveLength(2);
+      expect(background(styles()[1])).not.toBe(background(styles()[0]));
+      expect(grid.updates, 'the grid’s image, once').toHaveLength(1);
+      expect(map().getSource('neat-grid-frame-0')).toBe(grid);
+      expect(hovers, 'hovered, written once').toEqual(['a']);
+      expect(host.follow(), 'follow, kept through the style diff').toBe('a');
+      expect(told, 'no word of loading').toEqual([]);
+      expect(map().argsOf('setFilter').at(-1)).toEqual([HIGHLIGHT_LAYER, highlightFilter(0)]);
+    });
   });
 
   describe('where the browser cannot draw the map', () => {
