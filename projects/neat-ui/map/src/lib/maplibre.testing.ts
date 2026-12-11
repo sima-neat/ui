@@ -45,6 +45,8 @@ export class FakeMap {
   readonly calls: { name: string; args: unknown[] }[] = [];
   readonly listeners = new Map<string, Set<Listener>>();
   removed = false;
+  minZoom: number;
+  maxZoom: number;
   camera = { lng: 0, lat: 0, zoom: 0, bearing: 0, pitch: 0 };
   readonly dragPan = handler();
   readonly scrollZoom = handler();
@@ -60,6 +62,8 @@ export class FakeMap {
     readonly options: Record<string, unknown>,
     private readonly module: { maps: FakeMap[]; listenerCount: number },
   ) {
+    this.minZoom = (options['minZoom'] as number | undefined) ?? -2;
+    this.maxZoom = (options['maxZoom'] as number | undefined) ?? 22;
     module.maps.push(this);
   }
 
@@ -112,13 +116,23 @@ export class FakeMap {
     this.fire('moveend', {});
     return this;
   }
+  /** As MapLibre's: throws for a minimum above the current maximum. */
   setMinZoom(zoom: number): this {
+    if (zoom > this.maxZoom)
+      throw new Error('minZoom must be between -2 and the current maxZoom, inclusive');
     this.record('setMinZoom', [zoom]);
+    this.minZoom = zoom;
     return this;
   }
+  /** As MapLibre's: throws for a maximum below the current minimum. */
   setMaxZoom(zoom: number): this {
+    if (zoom < this.minZoom) throw new Error('maxZoom must be greater than the current minZoom');
     this.record('setMaxZoom', [zoom]);
+    this.maxZoom = zoom;
     return this;
+  }
+  getMaxZoom(): number {
+    return this.maxZoom;
   }
   setMaxBounds(bounds: unknown): this {
     this.record('setMaxBounds', [bounds]);
@@ -139,7 +153,6 @@ export class FakeMap {
   remove(): void {
     this.record('remove', []);
     this.removed = true;
-    this.listeners.clear();
   }
 
   /** A move the user made: the camera changes and the event carries the browser's event. */

@@ -26,6 +26,8 @@ export interface MapEngineOptions {
   readonly container: HTMLElement;
   readonly view: MapView;
   readonly interactive: boolean;
+  /** What a plain wheel does while the map is interactive. */
+  readonly wheel: NeatMapWheel;
   readonly zoomExtent: readonly [number, number];
   readonly panBounds: NeatMapBounds | null;
   /** After a move the user made: once per animation frame, outside Angular. */
@@ -104,7 +106,7 @@ export class MapEngine {
         maxPitch: MAX_PITCH,
         attributionControl: false,
         fadeDuration: 0,
-        cooperativeGestures: true,
+        cooperativeGestures: options.wheel === 'ctrl',
       });
     } catch (cause) {
       throw new Error(
@@ -146,9 +148,19 @@ export class MapEngine {
     else this.map.cooperativeGestures.disable();
   }
 
+  /**
+   * MapLibre refuses a minimum above its current maximum and a maximum below its current minimum,
+   * so the limit that moves away from the other goes first.
+   */
   setZoomExtent(extent: readonly [number, number]): void {
-    this.map.setMinZoom(extent[0]);
-    this.map.setMaxZoom(extent[1]);
+    const [min, max] = extent;
+    if (min > this.map.getMaxZoom()) {
+      this.map.setMaxZoom(max);
+      this.map.setMinZoom(min);
+    } else {
+      this.map.setMinZoom(min);
+      this.map.setMaxZoom(max);
+    }
   }
 
   setPanBounds(bounds: NeatMapBounds | null): void {

@@ -34,6 +34,7 @@ describe('MapEngine', () => {
         container: document.createElement('div'),
         view: VIEW,
         interactive: true,
+        wheel: 'ctrl',
         zoomExtent: [2, 18],
         panBounds: null,
         onView: views,
@@ -70,6 +71,7 @@ describe('MapEngine', () => {
       attributionControl: false,
       fadeDuration: 0,
       maxPitch: 85,
+      cooperativeGestures: true,
       center: [9.18, 48.78],
       zoom: 10,
       bearing: 0,
@@ -102,6 +104,8 @@ describe('MapEngine', () => {
     const engine = make();
     engine.destroy();
     expect(map().removed).toBe(true);
+    expect(map().listeners.get('move')?.size).toBe(0);
+    expect(map().listeners.get('error')?.size).toBe(0);
     map().userMove({ zoom: 5 });
     map().fire('error', { error: new Error('late') });
     expect(views).not.toHaveBeenCalled();
@@ -161,6 +165,30 @@ describe('MapEngine', () => {
     expect(map().cooperativeGestures.enabled).toBe(false);
     engine.setWheel('ctrl');
     expect(map().cooperativeGestures.enabled).toBe(true);
+  });
+
+  it('creates the map with the wheel the options name', () => {
+    make({ wheel: 'capture' });
+    expect(map().options['cooperativeGestures']).toBe(false);
+  });
+
+  it('reports the moves of inertia after a gesture, each frame it is fired', () => {
+    make();
+    map().userMove({ zoom: 5 });
+    runFrames();
+    map().userMove({ zoom: 6 });
+    runFrames();
+    expect(views).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves the zoom extent up and down without MapLibre refusing an order', () => {
+    const engine = make({ zoomExtent: [2, 5] });
+    engine.setZoomExtent([8, 12]);
+    expect([map().minZoom, map().maxZoom]).toEqual([8, 12]);
+    engine.setZoomExtent([1, 3]);
+    expect([map().minZoom, map().maxZoom]).toEqual([1, 3]);
+    engine.setZoomExtent([2, 6]);
+    expect([map().minZoom, map().maxZoom]).toEqual([2, 6]);
   });
 
   it('sets the zoom extent and the pan bounds, and clears the bounds with null', () => {
