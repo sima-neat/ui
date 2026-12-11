@@ -441,13 +441,6 @@ interface MapSources {
   readonly series: readonly [first: string, fifth: string];
 }
 
-/** The surface step one lighter than `step`, in the order SCALE_STEPS lists them (lightest first). */
-function lighterStep(step: ColorStep): ColorStep {
-  const lighter = SCALE_STEPS[SCALE_STEPS.findIndex((candidate) => candidate === step) - 1];
-  if (lighter === undefined) throw new Error(`No surface step lighter than ${step}`);
-  return lighter;
-}
-
 /**
  * The base map's colors (`--neat-map-*`), which the map's style reads at runtime. Quiet by design:
  * the land is the muted surface and everything else a faint mix over it, so data drawn on the map
@@ -476,7 +469,7 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
       MAP_BUILDING_LINE_SHARE[scheme],
       light ? border : accent,
     ),
-    'neat-map-road': light ? white : surface[lighterStep(roles.accent)],
+    'neat-map-road': light ? white : surface[shifted(roles.accent, -1)],
     'neat-map-road-casing': light ? border : background,
     'neat-map-road-major': mixOklab(primary, MAP_ROAD_MAJOR_SHARE[scheme], over),
     'neat-map-road-medium': mixOklab(primary, MAP_ROAD_MEDIUM_SHARE[scheme], over),
@@ -589,9 +582,13 @@ function lineStep(scale: ColorScale, scheme: NeatColorScheme): keyof ColorScale 
   return rules.colorWalk[firstReadable(scale, rules.colorWalk, backgrounds, MIN_NON_TEXT_CONTRAST)];
 }
 
-/** The step `offset` places down SCALE_STEPS (towards 950) from `step`; negative is lighter. */
-function shifted(step: keyof ColorScale, offset: number): keyof ColorScale {
-  const shiftedStep = SCALE_STEPS[SCALE_STEPS.indexOf(step) + offset];
+/**
+ * The step `offset` places down SCALE_STEPS (towards 950) from `step`; negative is lighter. A step
+ * SCALE_STEPS does not list (0, white) has no neighbors there, and throws.
+ */
+function shifted(step: ColorStep, offset: number): keyof ColorScale {
+  const index = SCALE_STEPS.findIndex((candidate) => candidate === step);
+  const shiftedStep = index < 0 ? undefined : SCALE_STEPS[index + offset];
   if (shiftedStep === undefined) throw new Error(`No step ${offset} places from ${step}`);
   return shiftedStep;
 }
