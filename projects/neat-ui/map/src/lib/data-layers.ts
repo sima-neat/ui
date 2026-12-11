@@ -119,6 +119,9 @@ function dashLayer(
 /** The footprints in the objects' source, which holds their headings too. */
 const POLYGONS: ExpressionSpecification = ['==', ['geometry-type'], 'Polygon'];
 
+/** The headings in the objects' source. */
+const LINES: ExpressionSpecification = ['==', ['geometry-type'], 'LineString'];
+
 /**
  * Matches the footprint of the object at `index` in the frame's objects, or nothing for null: by
  * index, not id, so that of objects sharing an id only the one the map chose is outlined. Its
@@ -130,7 +133,8 @@ export function highlightFilter(index: number | null): FilterSpecification {
 
 /**
  * The frame's objects over its other kinds: fills, outlines, headings, then the highlight, all
- * from the one source, each taking its geometry (the headings are its lines, the rest its polygons).
+ * from the one source, each taking its geometry (the headings are its lines, the rest its
+ * polygons).
  */
 function objectLayers(): LayerSpecification[] {
   return [
@@ -146,7 +150,7 @@ function objectLayers(): LayerSpecification[] {
       id: 'neat-frame-headings',
       type: 'line',
       source: OBJECTS,
-      filter: ['==', ['geometry-type'], 'LineString'],
+      filter: LINES,
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] },
     },
