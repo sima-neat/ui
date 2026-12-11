@@ -407,22 +407,26 @@ function codeTokens(scheme: NeatColorScheme, fill: string, mutedText: string): S
 
 /**
  * How much of each color the base map's palette mixes in, in OKLab over the ground named at the
- * use, per scheme (light, dark). Each share was tuned by eye on the rendered map so that the
- * layers read as one quiet picture in which only the roads and the labels carry weight.
+ * use, per scheme (light, dark). The shares are those of the 2026-12-11 map experiment's palette,
+ * but for dark water, lowered from 0.3 to 0.25 so that its label reads at 4.5:1.
  */
+/** Land with a cast of the border (light) or the hover fill (dark): residential, school, sand. */
 const MAP_LAND_ALT_SHARE: Record<NeatColorScheme, number> = { light: 0.25, dark: 0.35 };
-/** Green (parks, woods) is a hint of the success color: land with a cast, not a status. */
+/** Parks and woods are a hint of the success color over the land, so green does not read as status. */
 const MAP_GREEN_SHARE = 0.12;
-/** Water is series 1, over white in light and over the land in dark, where white would glare. */
+/** Water is series 1 over white in light and over the land in dark; dark's 0.25 keeps its label at 4.5:1. */
 const MAP_WATER_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.25 };
-/** Buildings are the border (light) or the hover fill (dark), pulled toward the land. */
+/** Buildings are the border (light) or the hover fill (dark) pulled toward the land, so they stay quiet. */
 const MAP_BUILDING_SHARE: Record<NeatColorScheme, number> = { light: 0.7, dark: 0.8 };
-/** A building's outline is muted text over the building's own base, faint. */
-const MAP_BUILDING_LINE_SHARE: Record<NeatColorScheme, number> = { light: 0.35, dark: 0.25 };
-/** Major, medium roads and rails, paths: the primary or muted text over white or the land. */
+/** A building's outline is muted text mixed into the border (light) or the hover fill (dark), faint. */
+const MAP_BUILDING_LINE_SHARE: Record<NeatColorScheme, number> = { light: 0.35, dark: 0.3 };
+/** Major roads are the primary over white (light) or the land (dark): the strongest road, still tinted. */
 const MAP_ROAD_MAJOR_SHARE: Record<NeatColorScheme, number> = { light: 0.4, dark: 0.5 };
+/** Medium roads are a paler primary than the major roads, so the two classes stand apart. */
 const MAP_ROAD_MEDIUM_SHARE: Record<NeatColorScheme, number> = { light: 0.18, dark: 0.28 };
+/** Paths are faint muted text over the land: they show, but never compete with roads. */
 const MAP_PATH_SHARE: Record<NeatColorScheme, number> = { light: 0.28, dark: 0.25 };
+/** Rails are muted text over the land, stronger than paths, so a line of track reads as one. */
 const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4 };
 
 /** What the base map's colors are made from, the theme's own scales and roles. */
@@ -435,6 +439,13 @@ interface MapSources {
   readonly success: string;
   /** Series 1 and series 5, the water and its label. */
   readonly series: readonly [first: string, fifth: string];
+}
+
+/** The surface step one lighter than `step`, in the order SCALE_STEPS lists them (lightest first). */
+function lighterStep(step: ColorStep): ColorStep {
+  const lighter = SCALE_STEPS[SCALE_STEPS.findIndex((candidate) => candidate === step) - 1];
+  if (lighter === undefined) throw new Error(`No surface step lighter than ${step}`);
+  return lighter;
 }
 
 /**
@@ -465,7 +476,7 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
       MAP_BUILDING_LINE_SHARE[scheme],
       light ? border : accent,
     ),
-    'neat-map-road': light ? white : surface[700],
+    'neat-map-road': light ? white : surface[lighterStep(roles.accent)],
     'neat-map-road-casing': light ? border : background,
     'neat-map-road-major': mixOklab(primary, MAP_ROAD_MAJOR_SHARE[scheme], over),
     'neat-map-road-medium': mixOklab(primary, MAP_ROAD_MEDIUM_SHARE[scheme], over),
