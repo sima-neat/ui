@@ -10,6 +10,7 @@ import {
   along,
   CONTRAST_RULES,
   MIN_CHIP_FILL_CONTRAST,
+  MIN_CONTRAST,
   MIN_FILL_CONTRAST,
   MIN_NON_TEXT_CONTRAST,
 } from './contrast-rules';
@@ -966,6 +967,50 @@ describe('buildSpartanThemeCss', () => {
       '#f48577',
       '#3a3947',
     ]);
+  });
+
+  it("makes the map's labels readable on its land and water, its road show on the land, and its halo the land", () => {
+    const MAP_TOKENS = [
+      'land',
+      'land-alt',
+      'green',
+      'water',
+      'building',
+      'building-line',
+      'road',
+      'road-casing',
+      'road-major',
+      'road-medium',
+      'path',
+      'rail',
+      'boundary',
+      'label',
+      'label-muted',
+      'label-water',
+      'label-halo',
+    ];
+    for (const scheme of ['light', 'dark'] as const) {
+      const tokens = schemes[scheme];
+      const map = (name: string) => tokens.get(`--neat-map-${name}`)!;
+      for (const name of MAP_TOKENS) expect(map(name), `${scheme}: ${name}`).toBeDefined();
+      for (const label of ['label', 'label-muted']) {
+        for (const ground of ['land', 'land-alt', 'green']) {
+          expect(
+            contrastRatio(map(label), map(ground)),
+            `${scheme}: ${label} on ${ground}`,
+          ).toBeGreaterThanOrEqual(MIN_CONTRAST);
+        }
+      }
+      expect(
+        contrastRatio(map('label-water'), map('water')),
+        `${scheme}: label-water on water`,
+      ).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      expect(map('label-halo'), scheme).toBe(map('land'));
+      expect(
+        contrastRatio(map('road-major'), map('land')),
+        `${scheme}: road-major on land`,
+      ).toBeGreaterThanOrEqual(1.5);
+    }
   });
 
   it('tokens.generated.css matches buildSpartanThemeCss (run `npm run theme:emit` on failure)', () => {

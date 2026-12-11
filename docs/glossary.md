@@ -200,6 +200,17 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | outline         | the shape's edge                                                         | `outline`                  | border                                       |
 | readout         | the box beside a hovered object: its label, distance and the app's text  |                            | tooltip                                      |
 
+## Map
+
+| Name        | What it is                                                                                                                         | In the code                 | Others say                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------- |
+| map         | the part that draws a map of the world, with the app's data on it                                                                  | `neat-map`, `NeatMap`       | map view, geo view            |
+| tile source | where the map gets its tiles: a vector tile service address, or a `.pmtiles` file; the app always names it                         | `tiles`, `NeatMapTiles`     | tileset, provider, backend    |
+| base map    | the roads, water, buildings and labels the map draws under the app's data                                                          | `basemap`, `NeatMapBasemap` | basemap style, background map |
+| look        | how much of the base map shows: `full`, `quiet` (paler, major labels only, no points of interest) or `none` (the app's data alone) | `basemap`                   | style, theme, layer set       |
+| attribution | the credit for the map's data, "© OpenStreetMap contributors", linked, in a corner of the map in every look                        | `attribution`               | credits, copyright notice     |
+| marker      | a place of the app's data kept at its position on the map, drawn by the app's `neatMapMarker` template                             | `NeatMapMarker`             | pin, POI, annotation          |
+
 ## Video
 
 | Name                 | What it is                                                                                                                              | In the code                                       | Others say                                       |

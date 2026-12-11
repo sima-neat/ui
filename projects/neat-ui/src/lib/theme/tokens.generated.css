@@ -97,6 +97,23 @@
   --neat-code-property: #041f3b;
   --neat-code-tag: #ab2a22;
   --neat-code-mark: #d8d7ed;
+  --neat-map-land: #f3f4f5;
+  --neat-map-land-alt: #e9ebec;
+  --neat-map-green: #d9e3dc;
+  --neat-map-water: #99b8dc;
+  --neat-map-building: #d8dbdc;
+  --neat-map-building-line: #9ea4a5;
+  --neat-map-road: #ffffff;
+  --neat-map-road-casing: #cdd0d2;
+  --neat-map-road-major: #e5bba6;
+  --neat-map-road-medium: #f4e0d7;
+  --neat-map-path: #c1c6c6;
+  --neat-map-rail: #939b9b;
+  --neat-map-boundary: #4c5858;
+  --neat-map-label: #010f0e;
+  --neat-map-label-muted: #4c5858;
+  --neat-map-label-water: #214974;
+  --neat-map-label-halo: #f3f4f5;
 }
 
 :root.neat-dark {
@@ -195,4 +212,21 @@
   --neat-code-property: #b2d6ff;
   --neat-code-tag: #f48577;
   --neat-code-mark: #3a3947;
+  --neat-map-land: #1e1e1e;
+  --neat-map-land-alt: #232323;
+  --neat-map-green: #29302a;
+  --neat-map-water: #333e4b;
+  --neat-map-building: #2b2b2b;
+  --neat-map-building-line: #4c4c4c;
+  --neat-map-road: #424242;
+  --neat-map-road-casing: #101010;
+  --neat-map-road-major: #7a4e39;
+  --neat-map-road-medium: #50392d;
+  --neat-map-path: #3f3f3f;
+  --neat-map-rail: #555555;
+  --neat-map-boundary: #b3b3b3;
+  --neat-map-label: #ffffff;
+  --neat-map-label-muted: #b3b3b3;
+  --neat-map-label-water: #75acea;
+  --neat-map-label-halo: #1e1e1e;
 }
