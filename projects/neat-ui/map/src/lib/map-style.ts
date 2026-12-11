@@ -1,0 +1,451 @@
+/*
+ * The map's style: MapLibre's description of what to draw, made from the theme's map colors. Spartan
+ * has no map, so the style is the kit's own. It is written against the OpenMapTiles vector tile
+ * schema (https://openmaptiles.org/schema/), which every tile source the map accepts follows, and
+ * not copied from a published style: the kit draws no icons and no road shields, gives roads the
+ * widths of OSM Carto (`road-widths.ts`) with round caps, and takes every color from a `--neat-map-*`
+ * token, so a scheme switch or a rebrand is the theme's change alone.
+ *
+ * A function of its input and nothing else, so the specs read the style it makes.
+ */
+import type {
+  ExpressionSpecification,
+  FilterSpecification,
+  LayerSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
+
+import type { NeatMapBasemap } from './model';
+import { CASING_EXTRA, ROAD_WIDTHS, RoadWidth } from './road-widths';
+
+/** The map's color tokens as custom properties, for `neatThemeColors`: its name without `--`. */
+export const MAP_TOKENS = {
+  'neat-map-land': 'var(--neat-map-land)',
+  'neat-map-land-alt': 'var(--neat-map-land-alt)',
+  'neat-map-green': 'var(--neat-map-green)',
+  'neat-map-water': 'var(--neat-map-water)',
+  'neat-map-building': 'var(--neat-map-building)',
+  'neat-map-building-line': 'var(--neat-map-building-line)',
+  'neat-map-road': 'var(--neat-map-road)',
+  'neat-map-road-casing': 'var(--neat-map-road-casing)',
+  'neat-map-road-major': 'var(--neat-map-road-major)',
+  'neat-map-road-medium': 'var(--neat-map-road-medium)',
+  'neat-map-path': 'var(--neat-map-path)',
+  'neat-map-rail': 'var(--neat-map-rail)',
+  'neat-map-boundary': 'var(--neat-map-boundary)',
+  'neat-map-label': 'var(--neat-map-label)',
+  'neat-map-label-muted': 'var(--neat-map-label-muted)',
+  'neat-map-label-water': 'var(--neat-map-label-water)',
+  'neat-map-label-halo': 'var(--neat-map-label-halo)',
+} as const;
+
+/** The name of one of the map's color tokens, without its `--`. */
+export type MapColorToken = keyof typeof MAP_TOKENS;
+
+/** The map's colors as the browser resolved them, by token: any CSS color MapLibre can read. */
+export type MapColors = Record<MapColorToken, string>;
+
+/** What `mapStyle` draws from. */
+export interface MapStyleInput {
+  /** The colors of the current scheme. */
+  colors: MapColors;
+  /** The look: how much of the base map shows. */
+  basemap: NeatMapBasemap;
+  /** The tile source: a TileJSON address (a `pmtiles://` one for a file). */
+  source: { type: 'vector'; url: string };
+  /** The glyph (font) address with its `{fontstack}` and `{range}`. */
+  glyphs: string;
+  /** The attribution, shown in every look that has a source. */
+  attribution: string;
+}
+
+const SOURCE = 'openmaptiles';
+const REGULAR = ['Noto Sans Regular'];
+const ITALIC = ['Noto Sans Italic'];
+const BOLD = ['Noto Sans Bold'];
+
+/** How opaque a fill or line is in the `quiet` look: half, so it is mixed half toward the land. */
+const QUIET_OPACITY = 0.5;
+
+const MAJOR = ['motorway', 'trunk', 'primary'];
+const MEDIUM = ['secondary', 'tertiary'];
+const LINKS = [...MAJOR, ...MEDIUM].map((c) => `${c}_link`);
+
+const cls: ExpressionSpecification = ['get', 'class'];
+const classIn = (names: string[]): ExpressionSpecification => ['in', cls, ['literal', names]];
+const isRamp: ExpressionSpecification = [
+  'any',
+  ['==', ['coalesce', ['get', 'ramp'], 0], 1],
+  classIn(LINKS),
+];
+const isLine: ExpressionSpecification = ['==', ['geometry-type'], 'LineString'];
+
+/** A width that grows with the zoom through `stops` (`[zoom, px, ...]`), `extra` px added to each. */
+function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification {
+  const flat = stops.map((v, i) => (i % 2 ? v + extra : v));
+  return ['interpolate', ['exponential', 1.4], ['zoom'], ...flat] as ExpressionSpecification;
+}
+
+/** The first zoom a width list starts at: below it the road would be as wide as at its start. */
+const startZoom = (width: RoadWidth) => ROAD_WIDTHS[width][0];
+
+function fill(
+  id: string,
+  sourceLayer: string,
+  color: string,
+  filter?: FilterSpecification,
+  minzoom?: number,
+): LayerSpecification {
+  return {
+    id,
+    type: 'fill',
+    source: SOURCE,
+    'source-layer': sourceLayer,
+    ...(filter && { filter }),
+    ...(minzoom !== undefined && { minzoom }),
+    paint: { 'fill-color': color },
+  };
+}
+
+function line(
+  id: string,
+  sourceLayer: string,
+  filter: FilterSpecification | undefined,
+  paint: Extract<LayerSpecification, { type: 'line' }>['paint'],
+  layout: Extract<LayerSpecification, { type: 'line' }>['layout'] = {},
+  minzoom?: number,
+): LayerSpecification {
+  return {
+    id,
+    type: 'line',
+    source: SOURCE,
+    'source-layer': sourceLayer,
+    ...(filter && { filter }),
+    ...(minzoom !== undefined && { minzoom }),
+    layout,
+    paint,
+  };
+}
+
+/** The land and the areas on it, bottom up. */
+function areas(c: MapColors): LayerSpecification[] {
+  return [
+    fill(
+      'landuse-alt',
+      'landuse',
+      c['neat-map-land-alt'],
+      classIn([
+        'residential',
+        'suburb',
+        'neighbourhood',
+        'school',
+        'university',
+        'college',
+        'hospital',
+      ]),
+    ),
+    fill('landcover-sand', 'landcover', c['neat-map-land-alt'], classIn(['sand'])),
+    fill(
+      'landcover-green',
+      'landcover',
+      c['neat-map-green'],
+      classIn(['wood', 'grass', 'wetland']),
+    ),
+    fill(
+      'landuse-green',
+      'landuse',
+      c['neat-map-green'],
+      classIn(['cemetery', 'pitch', 'playground']),
+    ),
+    fill('park', 'park', c['neat-map-green']),
+    fill('water', 'water', c['neat-map-water']),
+    line(
+      'waterway',
+      'waterway',
+      undefined,
+      {
+        'line-color': c['neat-map-water'],
+        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 8, 0.5, 14, 1.5, 18, 5],
+      },
+      { 'line-cap': 'round' },
+      8,
+    ),
+    fill('building', 'building', c['neat-map-building'], undefined, 13),
+    line(
+      'building-line',
+      'building',
+      undefined,
+      {
+        'line-color': c['neat-map-building-line'],
+        'line-width': 0.5,
+      },
+      {},
+      13,
+    ),
+  ];
+}
+
+/** The roads of one kind: the class filter, its width, its fill's color. */
+interface RoadKind {
+  id: string;
+  width: RoadWidth;
+  filter: ExpressionSpecification;
+  color: keyof MapColors;
+}
+
+/** From the lowest in the stack to the highest, so a bigger road crosses a smaller one over it. */
+function roadKinds(): RoadKind[] {
+  const notRamp: ExpressionSpecification = ['!', isRamp];
+  return [
+    {
+      id: 'service',
+      width: 'service',
+      filter: ['all', isLine, notRamp, classIn(['service', 'track'])],
+      color: 'neat-map-road',
+    },
+    { id: 'link', width: 'link', filter: ['all', isLine, isRamp], color: 'neat-map-road' },
+    {
+      id: 'minor',
+      width: 'minor',
+      filter: ['all', isLine, notRamp, classIn(['minor'])],
+      color: 'neat-map-road',
+    },
+    {
+      id: 'medium',
+      width: 'medium',
+      filter: ['all', isLine, notRamp, classIn(MEDIUM)],
+      color: 'neat-map-road-medium',
+    },
+    {
+      id: 'major',
+      width: 'major',
+      filter: ['all', isLine, notRamp, classIn(MAJOR)],
+      color: 'neat-map-road-major',
+    },
+  ];
+}
+
+/** The roads: every casing, then every fill, then paths, then rail. */
+function roads(c: MapColors): LayerSpecification[] {
+  const kinds = roadKinds();
+  const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
+  const casings = kinds.map((k) =>
+    line(
+      `road-${k.id}-casing`,
+      'transportation',
+      k.filter,
+      {
+        'line-color': c['neat-map-road-casing'],
+        'line-width': zoomWidth(ROAD_WIDTHS[k.width], CASING_EXTRA),
+      },
+      round,
+      startZoom(k.width),
+    ),
+  );
+  const fills = kinds.map((k) =>
+    line(
+      `road-${k.id}-fill`,
+      'transportation',
+      k.filter,
+      {
+        'line-color': c[k.color],
+        'line-width': zoomWidth(ROAD_WIDTHS[k.width]),
+      },
+      round,
+      startZoom(k.width),
+    ),
+  );
+  return [
+    ...casings,
+    ...fills,
+    line(
+      'path',
+      'transportation',
+      ['all', isLine, classIn(['path'])],
+      {
+        'line-color': c['neat-map-path'],
+        'line-width': zoomWidth(ROAD_WIDTHS.path),
+        'line-dasharray': [2.5, 1.5],
+      },
+      { 'line-cap': 'square' },
+      startZoom('path'),
+    ),
+    line(
+      'rail',
+      'transportation',
+      ['all', isLine, classIn(['rail', 'transit'])],
+      {
+        'line-color': c['neat-map-rail'],
+        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 11, 0.5, 16, 1.5, 19, 3],
+      },
+      {},
+      11,
+    ),
+    line(
+      'boundary',
+      'boundary',
+      ['<=', ['get', 'admin_level'], 4],
+      {
+        'line-color': c['neat-map-boundary'],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.5, 8, 1.5],
+        'line-dasharray': [3, 2],
+      },
+      {},
+      2,
+    ),
+  ];
+}
+
+interface LabelStyle {
+  color: string;
+  font: string[];
+  size: ExpressionSpecification | number;
+}
+
+function label(
+  id: string,
+  sourceLayer: string,
+  filter: FilterSpecification | undefined,
+  style: LabelStyle,
+  c: MapColors,
+  layout: Extract<LayerSpecification, { type: 'symbol' }>['layout'] = {},
+  minzoom?: number,
+): LayerSpecification {
+  return {
+    id,
+    type: 'symbol',
+    source: SOURCE,
+    'source-layer': sourceLayer,
+    ...(filter && { filter }),
+    ...(minzoom !== undefined && { minzoom }),
+    layout: {
+      'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']],
+      'text-font': style.font,
+      'text-size': style.size,
+      ...layout,
+    },
+    paint: {
+      'text-color': style.color,
+      'text-halo-color': c['neat-map-label-halo'],
+      'text-halo-width': 1.5,
+    },
+  };
+}
+
+const sizeBy = (...stops: number[]) =>
+  ['interpolate', ['linear'], ['zoom'], ...stops] as ExpressionSpecification;
+
+/** The labels, text only: the kit's map draws no icons. `quiet` keeps the major ones. */
+function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
+  const named: ExpressionSpecification = ['has', 'name'];
+  const text = { color: c['neat-map-label'], font: REGULAR };
+  const muted = { color: c['neat-map-label-muted'], font: REGULAR };
+  const roadClasses = quiet ? MAJOR : [...MAJOR, ...MEDIUM, 'minor', 'service', 'track', 'path'];
+  const layers: LayerSpecification[] = [
+    label(
+      'road-name',
+      'transportation_name',
+      ['all', named, classIn(roadClasses)],
+      { ...muted, size: sizeBy(13, 10, 18, 13) },
+      c,
+      { 'symbol-placement': 'line' },
+      13,
+    ),
+    label(
+      'water-name',
+      'water_name',
+      named,
+      { color: c['neat-map-label-water'], font: ITALIC, size: sizeBy(2, 10, 14, 13) },
+      c,
+      {
+        'text-max-width': 6,
+      },
+      2,
+    ),
+    label(
+      'place-region',
+      'place',
+      classIn(['country', 'state']),
+      { ...muted, size: sizeBy(2, 10, 8, 14) },
+      c,
+      { 'text-transform': 'uppercase', 'text-max-width': 8 },
+      2,
+    ),
+    label(
+      'place-city',
+      'place',
+      classIn(['city']),
+      { color: c['neat-map-label'], font: BOLD, size: sizeBy(4, 12, 12, 20) },
+      c,
+      { 'text-max-width': 8 },
+      4,
+    ),
+    label(
+      'place-town',
+      'place',
+      classIn(['town']),
+      { ...text, size: sizeBy(7, 11, 14, 16) },
+      c,
+      { 'text-max-width': 8 },
+      7,
+    ),
+  ];
+  if (!quiet) {
+    layers.push(
+      label(
+        'place-small',
+        'place',
+        classIn(['village', 'suburb', 'hamlet', 'neighbourhood', 'quarter', 'isolated_dwelling']),
+        { ...muted, size: sizeBy(10, 10, 16, 14) },
+        c,
+        { 'text-max-width': 8 },
+        10,
+      ),
+      label(
+        'poi-name',
+        'poi',
+        named,
+        { color: c['neat-map-label-muted'], font: ITALIC, size: 11 },
+        c,
+        { 'text-max-width': 8 },
+        15,
+      ),
+    );
+  }
+  return layers;
+}
+
+/** Half transparent, so a fill or a line is mixed half toward the land beneath it. */
+function pale(layer: LayerSpecification): LayerSpecification {
+  if (layer.type === 'fill')
+    return { ...layer, paint: { ...layer.paint, 'fill-opacity': QUIET_OPACITY } };
+  if (layer.type === 'line')
+    return { ...layer, paint: { ...layer.paint, 'line-opacity': QUIET_OPACITY } };
+  return layer;
+}
+
+/**
+ * The style of a map in a look, from the colors of the current scheme.
+ *
+ * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
+ * - `quiet`: the same, with every fill and line half transparent over the land, labels for major
+ *   roads and places from a town up, and no points of interest.
+ * - `none`: the land's color alone, with no source, so no tile is fetched.
+ */
+export function mapStyle(input: MapStyleInput): StyleSpecification {
+  const { colors: c, basemap, source, glyphs, attribution } = input;
+  const background: LayerSpecification = {
+    id: 'background',
+    type: 'background',
+    paint: { 'background-color': c['neat-map-land'] },
+  };
+  if (basemap === 'none') return { version: 8, glyphs, sources: {}, layers: [background] };
+  const quiet = basemap === 'quiet';
+  const drawn = [...areas(c), ...roads(c)].map((l) => (quiet ? pale(l) : l));
+  return {
+    version: 8,
+    glyphs,
+    sources: { [SOURCE]: { ...source, attribution } },
+    layers: [background, ...drawn, ...labels(c, quiet)],
+  };
+}
