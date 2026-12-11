@@ -866,7 +866,7 @@ Hovering an object with a mouse or pen, or tapping it, outlines it and reads it 
 </neat-map>
 ```
 
-`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. The user moving the map lets go of it. `fit()` frames all the data.
+`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, and so does `fit()`, which frames all the data.
 
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
@@ -986,7 +986,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The object the camera follows, by its `id`, or by its index in the frame's `objects` without one; of an id that repeats, the first object. Null for none.
 
-  With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`) its turn, and the view models follow. While the frame holds no such object the camera stays where it is and `follow` keeps the id, as the object may come back. The user moving the map lets go of it, setting `follow` to null, and so does `fit()`.
+  With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`) its turn, and the view models follow. While the frame holds no such object the camera stays where it is and `follow` keeps the id, as the object may come back. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, setting `follow` to null, and so does `fit()`.
 
 **Outputs**
 
@@ -1330,7 +1330,9 @@ The content of the map's markers, placed with its middle at each marker's positi
 </neat-map>
 ```
 
-The map renders it once for each marker's id and keeps it while the id stays: a marker given anew with the same id moves, and its template sees the new marker. The content is the app's to style, and its own: a button in it is clicked as any other, and the map takes no click, hover or readout from what lies under it.
+The map renders it once for each marker's id and keeps it while the id stays: a marker given anew with the same id moves, and its template sees the new marker. The content is the app's to style, and its own: the map takes no click, hover or readout from what lies under it.
+
+Text, buttons and links work in it: a button is clicked and takes the keys as any other, and keys and double-clicks in a marker stay there, so an arrow key or `+` on its button moves no map. A form field does not take the focus by a click, since the map keeps a press from focusing, and a drag that starts on a marker still pans the map.
 
 **Template context**
 

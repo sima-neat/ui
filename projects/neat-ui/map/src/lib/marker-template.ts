@@ -27,8 +27,12 @@ export interface NeatMapMarkerContext {
  *
  * The map renders it once for each marker's id and keeps it while the id stays: a marker given
  * anew with the same id moves, and its template sees the new marker. The content is the app's to
- * style, and its own: a button in it is clicked as any other, and the map takes no click, hover or
- * readout from what lies under it.
+ * style, and its own: the map takes no click, hover or readout from what lies under it.
+ *
+ * Text, buttons and links work in it: a button is clicked and takes the keys as any other, and
+ * keys and double-clicks in a marker stay there, so an arrow key or `+` on its button moves no map.
+ * A form field does not take the focus by a click, since the map keeps a press from focusing, and a
+ * drag that starts on a marker still pans the map.
  */
 @Directive({ selector: 'ng-template[neatMapMarker]' })
 export class NeatMapMarkerTemplate {

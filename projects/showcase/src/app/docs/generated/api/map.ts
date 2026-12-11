@@ -283,7 +283,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " turns the map with it, its heading up. The user moving the map lets go of it. "
+              "text": " turns the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, and so does "
             },
             {
               "kind": "code",
@@ -291,7 +291,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " frames all the data."
+              "text": ", which frames all the data."
             }
           ]
         },
@@ -1105,7 +1105,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " keeps the id, as the object may come back. The user moving the map lets go of it, setting "
+                  "text": " keeps the id, as the object may come back. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, setting "
                 },
                 {
                   "kind": "code",
@@ -1992,7 +1992,24 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "The map renders it once for each marker's id and keeps it while the id stays: a marker given anew with the same id moves, and its template sees the new marker. The content is the app's to style, and its own: a button in it is clicked as any other, and the map takes no click, hover or readout from what lies under it."
+              "text": "The map renders it once for each marker's id and keeps it while the id stays: a marker given anew with the same id moves, and its template sees the new marker. The content is the app's to style, and its own: the map takes no click, hover or readout from what lies under it."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Text, buttons and links work in it: a button is clicked and takes the keys as any other, and keys and double-clicks in a marker stay there, so an arrow key or "
+            },
+            {
+              "kind": "code",
+              "text": "+"
+            },
+            {
+              "kind": "text",
+              "text": " on its button moves no map. A form field does not take the focus by a click, since the map keeps a press from focusing, and a drag that starts on a marker still pans the map."
             }
           ]
         }

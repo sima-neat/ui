@@ -67,6 +67,9 @@ export interface MapFitOptions {
   readonly easing: (t: number) => number;
 }
 
+/** Who made a move `onView` tells: the user (a drag, the wheel, a key, inertia) or a fit. */
+export type MapMover = 'user' | 'fit';
+
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
 export interface MapView {
   readonly center: { readonly lat: number; readonly lon: number };
@@ -92,10 +95,10 @@ export interface MapEngineOptions {
   readonly zoomExtent: readonly [number, number];
   readonly panBounds: NeatMapBounds | null;
   /**
-   * After a move the app did not make with `setView`: the user's (a drag, the wheel, a key,
-   * inertia) or a fit's. Once per animation frame, outside Angular.
+   * After a move the app did not make with `setView`, with who made it: the user's or a fit's (the
+   * user's where both moved in one frame). Once per animation frame, outside Angular.
    */
-  readonly onView: (view: MapView) => void;
+  readonly onView: (view: MapView, by: MapMover) => void;
   /**
    * After any change of what the camera shows, the user's, the app's or a new size of the map:
    * once per animation frame, after `onView`, outside Angular.
@@ -283,8 +286,9 @@ export class MapEngine {
   private readonly map: maplibre.Map;
   private readonly reported = new Set<string>();
   private frame: number | null = null;
-  /** Whether a move to tell (the user's or a fit's) waits for the frame coming, which tells it. */
-  private moveToTell = false;
+  /** Whether a move of the user's, or a fit's, waits for the frame coming, which tells it. */
+  private userMoveToTell = false;
+  private fitMoveToTell = false;
   /** The markers on the map, which a destroy takes off. */
   private readonly markers = new Set<maplibre.Marker>();
   private destroyed = false;
@@ -471,7 +475,7 @@ export class MapEngine {
    * and tilt kept, moving by `easing` over `duration` ms (at once for 0). A rectangle of no
    * size, a single position, is centered at the current zoom: fitting it would zoom to the
    * extent's maximum. The latitudes are held to what the projection reaches; bounds with a side
-   * that is no finite number frame nothing. Its moves are told through `onView`, as the user's are.
+   * that is no finite number frame nothing. Its moves are told through `onView` as a fit's.
    */
   fitBounds(bounds: NeatMapBounds, { padding, duration, easing }: MapFitOptions): void {
     const held = constrainBounds(bounds);
@@ -489,6 +493,14 @@ export class MapEngine {
       { padding, duration, easing, linear: true, bearing: this.map.getBearing() },
       FIT_EVENT,
     );
+  }
+
+  /**
+   * Whether the user has moved the camera since the last frame that told `onView`: a move the app
+   * hears of only at the next frame, which the app's own moves must not undo meanwhile.
+   */
+  userMovePending(): boolean {
+    return this.userMoveToTell;
   }
 
   /** Moves the camera at once; the app is not told, since it wrote this view. */
@@ -668,11 +680,12 @@ export class MapEngine {
 
   /**
    * A move of the camera, told at the next frame; one with a browser event is the user's (a drag,
-   * a wheel, a key, inertia), and one marked as a fit's is told as the user's too.
+   * a wheel, a key, inertia), and one marked as a fit's is a fit's.
    */
   private readonly onMove = (event: MapEventType['move']): void => {
     if (this.destroyed) return;
-    if (event.originalEvent || 'neatFit' in event) this.moveToTell = true;
+    if (event.originalEvent) this.userMoveToTell = true;
+    else if ('neatFit' in event) this.fitMoveToTell = true;
     this.request();
   };
 
@@ -689,15 +702,20 @@ export class MapEngine {
   private readonly onFrame = (): void => {
     this.frame = null;
     if (this.destroyed) return;
-    if (this.moveToTell) {
-      this.moveToTell = false;
+    if (this.userMoveToTell || this.fitMoveToTell) {
+      const by: MapMover = this.userMoveToTell ? 'user' : 'fit';
+      this.userMoveToTell = false;
+      this.fitMoveToTell = false;
       const center = this.map.getCenter();
-      this.options.onView({
-        center: { lat: center.lat, lon: center.lng },
-        zoom: this.map.getZoom(),
-        bearing: normalBearing(this.map.getBearing()),
-        pitch: this.map.getPitch(),
-      });
+      this.options.onView(
+        {
+          center: { lat: center.lat, lon: center.lng },
+          zoom: this.map.getZoom(),
+          bearing: normalBearing(this.map.getBearing()),
+          pitch: this.map.getPitch(),
+        },
+        by,
+      );
     }
     this.options.onCamera();
   };

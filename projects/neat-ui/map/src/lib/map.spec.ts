@@ -114,30 +114,6 @@ class Host {
   }
 }
 
-/** A map whose marker template the app picks: none, or one of two. */
-@Component({
-  imports: [NeatMap, NeatMapMarkerTemplate],
-  template: `<neat-map tiles="map/area.pmtiles" label="Stops" [center]="center" [markers]="markers">
-    @switch (look()) {
-      @case ('plain') {
-        <ng-template neatMapMarker let-stop
-          ><i class="stop">{{ stop.data }}</i></ng-template
-        >
-      }
-      @case ('bold') {
-        <ng-template neatMapMarker let-stop
-          ><b class="stop">{{ stop.data }}</b></ng-template
-        >
-      }
-    }
-  </neat-map>`,
-})
-class TemplateHost {
-  readonly look = signal<'none' | 'plain' | 'bold'>('none');
-  readonly center = { lat: 48.78, lon: 9.18 };
-  readonly markers: readonly NeatMapMarker[] = [{ id: 'a', lat: 48.78, lon: 9.18, data: 'A' }];
-}
-
 /** A 2D context that resolves `#rrggbb` to its pixel, as a browser's does; jsdom has no canvas. */
 class HexContext {
   private style = '#000000';
@@ -1107,17 +1083,15 @@ describe('NeatMap', () => {
         expect(module.markers[0].positions).toHaveLength(moves);
       });
 
-      it('shows the first of an id that repeats, and none for a position that is no number', async () => {
-        host.markers.set([
-          stop('a', 48.78, 'First'),
-          stop('a', 48.79, 'Second'),
-          stop('n', Number.NaN, 'Nowhere'),
-        ]);
+      it('keeps a key on a marker’s button from the map, which would pan or zoom', async () => {
+        host.markers.set([stop('a', 48.78, 'Depot')]);
         await settle();
-        expect(placed()).toEqual([{ at: [9.18, 48.78], text: 'First at 48.78' }]);
-        host.markers.set([stop('n', 48.8, 'Found')]);
-        await settle();
-        expect(placed()).toEqual([{ at: [9.18, 48.8], text: 'Found at 48.8' }]);
+        const heard = vi.fn();
+        map().getCanvasContainer().addEventListener('keydown', heard);
+        buttons()[0].dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+        );
+        expect(heard).not.toHaveBeenCalled();
       });
 
       it('takes its markers off when it is destroyed', async () => {
@@ -1198,6 +1172,25 @@ describe('NeatMap', () => {
         expect(lastJump()).toMatchObject({ center: [9.21, 48.79] });
       });
 
+      it('does not undo a move of the user’s that the engine has not told yet', async () => {
+        host.follow.set('b');
+        await flush();
+        // The user drags, and the map's next frame comes before the engine's frame that tells it.
+        map().userMove({ lng: 9.1 });
+        host.frame.set({ objects: [a, { ...b, lat: 48.791 }] });
+        await settle();
+        const count = jumps().length;
+        frames
+          .splice(0)
+          .reverse()
+          .forEach((frame) => frame(0));
+        await settle();
+        expect(jumps()).toHaveLength(count);
+        expect(map().camera.lng).toBe(9.1);
+        expect(host.follow()).toBeNull();
+        expect(host.center().lon).toBe(9.1);
+      });
+
       it('lets go when the user moves the map', async () => {
         host.follow.set('b');
         await flush();
@@ -1268,6 +1261,17 @@ describe('NeatMap', () => {
         expect(host.zoom()).toBe(map().camera.zoom);
       });
 
+      it('keeps a follow the app sets after the fit: the fit’s moves are no user’s', async () => {
+        host.frame.set({ objects: [{ ...car, id: 'a' }] });
+        await settle();
+        neatMap().fit();
+        host.follow.set('a');
+        await settle();
+        runFrames();
+        await settle();
+        expect(host.follow()).toBe('a');
+      });
+
       it('moves nothing with nothing to frame, nor on a map of no size', () => {
         neatMap().fit();
         expect(fits()).toEqual([]);
@@ -1301,34 +1305,6 @@ describe('NeatMap', () => {
       fixture.destroy();
       expect(map().removed).toBe(true);
     });
-  });
-
-  it('shows no marker without a template, and makes the markers anew for another one', async () => {
-    TestBed.overrideProvider(MAP_ENGINE, {
-      useValue: (options: MapEngineOptions) => new MapEngine(options, module),
-    });
-    const shown = TestBed.createComponent(TemplateHost);
-    const look = shown.componentInstance.look;
-    await shown.whenStable();
-    const stops = () =>
-      [...(shown.nativeElement as HTMLElement).querySelectorAll('.stop')].map(
-        (stop) => `${stop.tagName.toLowerCase()} ${stop.textContent?.trim()}`,
-      );
-    expect(stops()).toEqual([]);
-    expect(module.markers).toEqual([]);
-    look.set('plain');
-    await shown.whenStable();
-    expect(stops()).toEqual(['i A']);
-    look.set('bold');
-    await shown.whenStable();
-    expect(stops()).toEqual(['b A']);
-    expect(module.markers).toHaveLength(2);
-    expect(map().markers.size).toBe(1);
-    look.set('none');
-    await shown.whenStable();
-    expect(stops()).toEqual([]);
-    expect(map().markers.size).toBe(0);
-    shown.destroy();
   });
 
   it('reads an empty assets address as the document’s own folder, sub-path included', async () => {

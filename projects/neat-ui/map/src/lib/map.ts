@@ -9,7 +9,6 @@ import {
   DOCUMENT,
   effect,
   ElementRef,
-  type EmbeddedViewRef,
   inject,
   input,
   isDevMode,
@@ -41,7 +40,7 @@ import {
   constrainView,
   MapEngine,
   type MapHit,
-  type MapMarker,
+  type MapMover,
   type MapView,
   sameBounds,
   sameView,
@@ -56,7 +55,8 @@ import {
   QUIET_MIXED,
   QUIET_SHARE,
 } from './map-style';
-import { type NeatMapMarkerContext, NeatMapMarkerTemplate } from './marker-template';
+import { NeatMapMarkerTemplate } from './marker-template';
+import { MapMarkers, onMarker } from './markers';
 import type {
   NeatMapBasemap,
   NeatMapBounds,
@@ -98,23 +98,6 @@ const FIT_MS = 250;
 const FIT_EASING = NEAT_EASINGS['ease-in-out'];
 /** The room `fit()` leaves around the data on each side: this share of the map's smaller side. */
 const FIT_PADDING = 0.1;
-
-/**
- * The class of the element around each marker's content, by which the map's own pointer handling
- * knows an event on a marker, which MapLibre places inside the element the map listens on.
- */
-const MARKER_CLASS = 'neat-map-marker';
-
-/** A marker on the map: its template's view, the element around it, and where it is. */
-interface PlacedMarker {
-  readonly template: NeatMapMarkerTemplate;
-  readonly view: EmbeddedViewRef<NeatMapMarkerContext>;
-  /** The view's context, which takes the marker given anew under the same id. */
-  readonly context: { $implicit: NeatMapMarker };
-  readonly handle: MapMarker;
-  lat: number;
-  lon: number;
-}
 
 /**
  * The index in `objects` of the object `hit` found: its own while the data MapLibre drew still
@@ -218,8 +201,8 @@ function assetsFolder(assets: string, base: string): string {
  * ```
  *
  * `follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns
- * the map with it, its heading up. The user moving the map lets go of it. `fit()` frames all the
- * data.
+ * the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a
+ * turn or a tilt) lets go of it, and so does `fit()`, which frames all the data.
  *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
@@ -419,8 +402,9 @@ export class NeatMap {
    *
    * With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`)
    * its turn, and the view models follow. While the frame holds no such object the camera stays
-   * where it is and `follow` keeps the id, as the object may come back. The user moving the map
-   * lets go of it, setting `follow` to null, and so does `fit()`.
+   * where it is and `follow` keeps the id, as the object may come back. Any move of the user's (a
+   * drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, setting `follow` to null,
+   * and so does `fit()`.
    */
   readonly follow = model<NeatMapObjectId | null>(null);
   /** Whether the camera following an object turns with it, the object's `bearing` up. */
@@ -481,8 +465,8 @@ export class NeatMap {
   private reported: NeatMapPosition | null = null;
   /** The last press: its kind (a finger reads out by a tap) and where, for the click after it. */
   private pressed: { by: string; x: number; y: number } | null = null;
-  /** The markers on the map, by id. */
-  private readonly placed = new Map<NeatMapMarker['id'], PlacedMarker>();
+  /** The app's markers on the map, from when the engine is made. */
+  private placed: MapMarkers | null = null;
   private destroyed = false;
 
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
@@ -552,7 +536,7 @@ export class NeatMap {
       if (!this.made()) return;
       const markers = this.markers();
       const template = this.markerTemplate();
-      untracked(() => this.place(markers, template));
+      untracked(() => this.placed?.place(markers, template?.template));
     });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
@@ -633,7 +617,7 @@ export class NeatMap {
         wheel: untracked(this.wheel),
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),
-        onView: (moved) => this.zone.run(() => this.userMoved(moved)),
+        onView: (moved, by) => this.zone.run(() => this.cameraMoved(moved, by)),
         onCamera: this.tickNow,
         onBusy: (busy) => this.zone.run(() => this.busy.set(busy)),
         onError: (message) => {
@@ -646,6 +630,7 @@ export class NeatMap {
     }
     this.shown = view;
     this.data = new MapData(this.engine, this.colors);
+    this.placed = new MapMarkers(this.markerViews(), this.engine, this.document, this.zone);
     this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
       name: this.readoutName().nativeElement,
       text: this.readoutText().nativeElement,
@@ -702,9 +687,12 @@ export class NeatMap {
     this.call((engine) => engine.fitBounds(extent, options));
   }
 
-  /** A move of the user's, or a fit's: the view models follow it, and the map follows no object. */
-  private userMoved(moved: MapView): void {
-    if (this.follow() !== null) this.follow.set(null);
+  /**
+   * A move the engine told, the user's or a fit's: the view models take it, and the user's lets go
+   * of the object followed.
+   */
+  private cameraMoved(moved: MapView, by: MapMover): void {
+    if (by === 'user' && this.follow() !== null) this.follow.set(null);
     this.adopt(moved);
     this.schedule();
   }
@@ -723,11 +711,14 @@ export class NeatMap {
 
   /**
    * Centers the camera on the object `follow` names, turned to its bearing with `followBearing`,
-   * and writes the view models; nothing while the frame holds no such object.
+   * and writes the view models; nothing while the frame holds no such object, nor while a move of
+   * the user's waits for the engine's frame, which lets go of the object: moving the camera then
+   * would undo the user's move.
    */
   private keepFollowing(engine: MapEngine, objects: readonly NeatMapObject[]): void {
     const id = untracked(this.follow);
-    const object = id === null ? undefined : objects[objectIndex(objects, id)];
+    if (id === null || engine.userMovePending()) return;
+    const object = objects[objectIndex(objects, id)];
     if (!object) return;
     const shown = this.shown;
     const view = constrainView(
@@ -743,64 +734,6 @@ export class NeatMap {
     if (sameView(view, shown)) return;
     engine.setView(view);
     this.zone.run(() => this.adopt(view));
-  }
-
-  /**
-   * Makes the markers on the map those of `markers`: a new id's content rendered and placed, a
-   * kept id's moved and given its new marker, a gone id's taken off; none without a template, and
-   * all made anew for another one.
-   */
-  private place(
-    markers: readonly NeatMapMarker[],
-    template: NeatMapMarkerTemplate | undefined,
-  ): void {
-    const engine = this.engine;
-    if (!engine) return;
-    const wanted = new Map<NeatMapMarker['id'], NeatMapMarker>();
-    for (const marker of template ? markers : []) {
-      const shown = Number.isFinite(marker.lat) && Number.isFinite(marker.lon);
-      if (shown && !wanted.has(marker.id)) wanted.set(marker.id, marker);
-    }
-    for (const [id, placed] of this.placed) {
-      if (wanted.has(id) && placed.template === template) continue;
-      placed.handle.remove();
-      placed.view.destroy();
-      this.placed.delete(id);
-    }
-    if (!template) return;
-    for (const [id, marker] of wanted) {
-      const placed = this.placed.get(id);
-      if (!placed) {
-        this.placed.set(id, this.placeNew(engine, template, marker));
-        continue;
-      }
-      // Read when the map's view refreshes, which a new `markers` brings.
-      placed.context.$implicit = marker;
-      if (placed.lat === marker.lat && placed.lon === marker.lon) continue;
-      placed.lat = marker.lat;
-      placed.lon = marker.lon;
-      this.zone.runOutsideAngular(() => placed.handle.move(marker.lon, marker.lat));
-    }
-  }
-
-  /**
-   * Renders `template` for `marker` and puts its content on the map, in an element of its own, so
-   * that content of any shape (several elements, an `@if`) is placed as one.
-   */
-  private placeNew(
-    engine: MapEngine,
-    template: NeatMapMarkerTemplate,
-    marker: NeatMapMarker,
-  ): PlacedMarker {
-    const context = { $implicit: marker };
-    const view = this.markerViews().createEmbeddedView(template.template, context);
-    const element = this.document.createElement('div');
-    element.className = MARKER_CLASS;
-    element.append(...view.rootNodes);
-    const handle = this.zone.runOutsideAngular(() =>
-      engine.addMarker(element, marker.lon, marker.lat),
-    );
-    return { template, view, context, handle, lat: marker.lat, lon: marker.lon };
   }
 
   /** A frame, unless one is coming, the page is hidden, or there is no engine (any more). */
@@ -829,20 +762,12 @@ export class NeatMap {
   }
 
   /**
-   * Whether `event` is on one of the app's markers, which MapLibre places inside the element the
-   * map listens on: the app's content, not the map under it.
-   */
-  private onMarker(event: Event): boolean {
-    return event.target instanceof Element && event.target.closest(`.${MARKER_CLASS}`) !== null;
-  }
-
-  /**
    * A mouse or pen over the map reads out what it hovers; a finger does by tapping. Over a marker
    * the pointer is over the app's content, as if it had left the map.
    */
   private readonly moved = (event: PointerEvent): void => {
     if (event.pointerType === 'touch') return;
-    if (this.onMarker(event)) {
+    if (onMarker(event)) {
       if (this.pointer !== null) this.release();
       return;
     }
@@ -875,7 +800,7 @@ export class NeatMap {
   private readonly click = (event: MouseEvent): void => {
     const { engine, pressed } = this;
     this.pressed = null;
-    if (!engine || this.onMarker(event)) return;
+    if (!engine || onMarker(event)) return;
     const at = this.pointOf(event);
     if (pressed && Math.hypot(at.x - pressed.x, at.y - pressed.y) >= CLICK_TOLERANCE) return;
     if (pressed?.by === 'touch') {
