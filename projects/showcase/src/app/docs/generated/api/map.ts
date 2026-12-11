@@ -944,7 +944,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. An id that repeats names the first object that has it."
+                  "text": "While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. The pointer acts on the object under it; an id the app sets that repeats names the first object that has it."
                 }
               ]
             }

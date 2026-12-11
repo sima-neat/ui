@@ -89,6 +89,9 @@ export interface MapEngineOptions {
   readonly onBusy: (busy: boolean) => void;
 }
 
+/** How far around an object the pointer still hits it, CSS px: the bird's-eye view's room. */
+const HIT_TOLERANCE = 4;
+
 /** The highest pitch the camera takes, in degrees. */
 const MAX_PITCH = 85;
 
@@ -354,12 +357,22 @@ export class MapEngine {
   }
 
   /**
-   * The topmost object drawn at `x`, `y` (CSS px from the map's top left), on its fill or its
-   * outline; null for none, and before the style has loaded.
+   * The object drawn at `x`, `y` (CSS px from the map's top left), on its fill or its outline: the
+   * topmost right under the point, else the topmost within `HIT_TOLERANCE` px of it, so a small one
+   * can still be pointed at. Null for none, and before the style has loaded.
    */
   hit(x: number, y: number): MapHit | null {
     if (!this.ready()) return null;
-    const [top] = this.map.queryRenderedFeatures([x, y], { layers: [...OBJECT_LAYERS] });
+    const layers = [...OBJECT_LAYERS];
+    const topmost = (at: Parameters<maplibre.Map['queryRenderedFeatures']>[0]) =>
+      this.map.queryRenderedFeatures(at, { layers })[0];
+    const near = HIT_TOLERANCE;
+    const top =
+      topmost([x, y]) ??
+      topmost([
+        [x - near, y - near],
+        [x + near, y + near],
+      ]);
     const index: unknown = top?.properties['index'];
     const id: unknown = top?.properties['id'];
     if (typeof index !== 'number' || (typeof id !== 'string' && typeof id !== 'number')) {

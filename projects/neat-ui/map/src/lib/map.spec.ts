@@ -918,23 +918,23 @@ describe('NeatMap', () => {
         expect(host.points.at(-1)).toBeNull();
       });
 
-      it('knows an object by its id, else its index: a repeated id outlines, reads out and picks the first', async () => {
+      it('acts on the object under the pointer, and on the first of an id the app hovers', async () => {
         const first = { ...car, id: 'a', text: 'First' };
         const second = { ...car, id: 'a', lat: 48.781, text: 'Second' };
         const plain = { ...car, lat: 48.782 };
         const named = { ...car, id: 'c', lat: 48.783 };
         host.frame.set({ objects: [first, second, plain, named] });
         await flush();
-        // The pointer over the second "a".
+        // The pointer over the second "a": that one is outlined, read out and picked.
         under(1, 'a');
         pointer('pointermove', x, y - 10);
         await flush();
         expect(host.hovered()).toBe('a');
-        expect(highlight()).toEqual(highlightFilter(0));
-        expect(readout().textContent).toContain('First');
-        expect(readout().textContent).not.toContain('Second');
+        expect(highlight()).toEqual(highlightFilter(1));
+        expect(readout().textContent).toContain('Second');
+        expect(readout().textContent).not.toContain('First');
         click(x, y - 10);
-        expect(host.picks.at(-1)).toMatchObject({ object: first, id: 'a' });
+        expect(host.picks.at(-1)).toMatchObject({ object: second, id: 'a' });
         // The object without an id is known by its index.
         under(2, 2);
         pointer('pointermove', x, y - 20);
@@ -945,7 +945,10 @@ describe('NeatMap', () => {
         expect(host.picks.at(-1)).toMatchObject({ object: plain, id: 2 });
         pointer('pointerleave', 0, 0);
         await flush();
-        // The app's choice by the same rule: an index names no object that has an id.
+        // The app's choice names an object by its id: the first "a", and no index of one with an id.
+        host.hovered.set('a');
+        await flush();
+        expect(highlight()).toEqual(highlightFilter(0));
         host.hovered.set(1);
         await flush();
         expect(highlight()).toBe(false);
@@ -954,12 +957,30 @@ describe('NeatMap', () => {
         expect(highlight()).toEqual(highlightFilter(3));
       });
 
+      it('takes a hit on data drawn from an older frame by its id in the new one', async () => {
+        under(1, 'b');
+        // MapLibre still shows the frame before, where "b" was the second object.
+        host.frame.set({ objects: [b, a] });
+        await flush();
+        pointer('pointermove', x, y - 10);
+        await flush();
+        expect(host.hovered()).toBe('b');
+        expect(highlight()).toEqual(highlightFilter(0));
+        click(x, y - 10);
+        expect(host.picks.at(-1)).toMatchObject({ object: b, id: 'b' });
+      });
+
       it('listens no more once destroyed', () => {
-        const target = surface();
-        under(0, 'a');
+        const removed = vi.spyOn(surface(), 'removeEventListener');
         fixture.destroy();
-        target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
-        expect(host.picks).toEqual([]);
+        const types = removed.mock.calls.map(([type]) => type);
+        expect(types.sort()).toEqual([
+          'click',
+          'keydown',
+          'pointerdown',
+          'pointerleave',
+          'pointermove',
+        ]);
       });
     });
 

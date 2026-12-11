@@ -1281,13 +1281,13 @@ so it and its figure agree, and the chat's specs step it),
 the rail's and the toolbar's, each merging its own classes over it with `hlm`; the vertical and
 horizontal variants need `data-vertical` or `data-horizontal` on the host, which brain's separator
 does not write, so each divider sets its own), `ɵREADOUT_CLASSES` (the readout's look, which
-`charts` shares with `bev` and `map`; its surface is held to the panel surface's), `ɵReadoutBox` (the
-readout of the object under the pointer, its lines written and its box placed beside the object
-outside change detection, which `bev` and `map` share), `ɵobjectIndex` (the object an id names, by
-its `id` or else its index, the first of an id that repeats, which `bev` and `map` share for
-`hovered` and `activated`), `ɵrgbCss` (a resolved
-theme color, `NeatRgb`, as CSS `rgb()` in whole bytes with an optional alpha, which `bev`, the
-diagram's message dots and `map` hand to a canvas or to MapLibre), `ɵbadgeClasses` and
+`charts` shares with `bev` and `map`; its surface is held to the panel surface's), `ɵReadoutBox`
+(the readout of the object under the pointer, its lines written and its box placed beside the
+object outside change detection, which `bev` and `map` share), `ɵobjectIndex` (the object an id
+names, by its `id` or else its index, the first of an id that repeats, which `bev` and `map` share
+for the id an app sets in `hovered`), `ɵrgbCss` (a resolved theme color, `NeatRgb`, as CSS `rgb()`
+in whole bytes with an optional alpha, which `bev`, the diagram's message dots and `map` hand to a
+canvas or to MapLibre), `ɵbadgeClasses` and
 `ɵbadgeButtonClasses` (the badge's look by tone and variant, and the badge button's, which `badge`
 shares with the status chip's deprecated aliases; in the primary so that the primary's live badge
 can take it too), `ɵNeatExpandButton` (`neat-expand-button`, the kit's one Expand button for a part
@@ -1389,11 +1389,10 @@ for driving demos such as the FastBEV one.
   `colorOf` does.
 - The readout: a mouse or pen hovering an object, or a finger tapping it, outlines it and shows the
   kit's readout beside it (`ɵReadoutBox`, in `ɵREADOUT_CLASSES`): a swatch and its label, its
-  distance (`readout.ts`),
-  the app's `text`. It is filled and placed by the frames, straight in the DOM, and re-tested at the
-  pointer every frame, only within the shape unless overflow is visible. The host is a figure named
-  by `label`, with a visually hidden summary of the counts per label on the shape (`summary.ts`:
-  "within 60 m", or a rectangle's edges), rewritten at most once a second.
+  distance (`readout.ts`), the app's `text`. It is filled and placed by the frames, straight in the
+  DOM, and re-tested at the pointer every frame, only within the shape unless overflow is visible.
+  The host is a figure named by `label`, with a visually hidden summary of the counts per label on
+  the shape (`summary.ts`: "within 60 m", or a rectangle's edges), rewritten at most once a second.
 
 **How the map is drawn.** `map` draws a base map with MapLibre GL JS, from vector tiles, in the
 theme's colors (`neat-map`). Why MapLibre: raster tiles cannot take the kit's colors, and labels

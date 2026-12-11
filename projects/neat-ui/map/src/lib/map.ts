@@ -34,6 +34,7 @@ import { MapData } from './map-data';
 import {
   constrainView,
   MapEngine,
+  type MapHit,
   type MapView,
   sameBounds,
   sameView,
@@ -82,6 +83,16 @@ const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
  * clicks, which its drags keep to.
  */
 const CLICK_TOLERANCE = 3;
+
+/**
+ * The index in `objects` of the object `hit` found: its own while the data MapLibre drew still
+ * matches the frame there, so the pointer acts on the object under it even where an id repeats;
+ * else, for data drawn from an older frame, the object its id names now.
+ */
+function hitIndex(objects: readonly NeatMapObject[], hit: MapHit): number {
+  const drawn = objects[hit.index];
+  return drawn && (drawn.id ?? hit.index) === hit.id ? hit.index : objectIndex(objects, hit.id);
+}
 
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
@@ -328,8 +339,9 @@ export class NeatMap {
    *
    * While a mouse or pen is over the map, it is the object under the pointer, read out beside it,
    * and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a
-   * readout. It changes when another object comes under the pointer, not with every frame. An id
-   * that repeats names the first object that has it.
+   * readout. It changes when another object comes under the pointer, not with every frame. The
+   * pointer acts on the object under it; an id the app sets that repeats names the first object
+   * that has it.
    */
   readonly hovered = model<NeatMapObjectId | null>(null);
   /**
@@ -659,7 +671,7 @@ export class NeatMap {
     }
     const objects = untracked(this.frame)?.objects ?? [];
     const hit = engine.hit(at.x, at.y);
-    const index = hit ? objectIndex(objects, hit.id) : -1;
+    const index = hit ? hitIndex(objects, hit) : -1;
     const object = index >= 0 ? objects[index] : null;
     const id = object && hit ? hit.id : null;
     const { lat, lon } = engine.unproject(at.x, at.y);
@@ -715,13 +727,12 @@ export class NeatMap {
   /**
    * The index of the object to outline. While a pointer is over the map, the one under it, and
    * `hovered` follows when that is another object; otherwise the one `hovered` names, as the app
-   * may have set it (null once the pointer has left). Both by the id, so an id that repeats names
-   * its first object.
+   * may have set it (null once the pointer has left), the first of an id that repeats.
    */
   private hover(engine: MapEngine, objects: readonly NeatMapObject[]): number {
     if (this.pointer) {
       const hit = engine.hit(this.pointer.x, this.pointer.y);
-      const index = hit ? objectIndex(objects, hit.id) : -1;
+      const index = hit ? hitIndex(objects, hit) : -1;
       this.setHovered(hit && index >= 0 ? hit.id : null);
       return index;
     }

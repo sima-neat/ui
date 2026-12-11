@@ -671,6 +671,49 @@ describe('MapEngine', () => {
       expect(engine.hit(1, 2)).toEqual({ index: 0, id: 0 });
     });
 
+    it('hits an object within 4 px of the point, as the bird’s-eye view does, and not further', () => {
+      const engine = loaded();
+      map().rendered = [
+        {
+          layer: { id: 'neat-frame-objects' },
+          properties: { id: 'a', index: 0 },
+          covers: [
+            [0, 0],
+            [10, 10],
+          ],
+        },
+      ];
+      expect(engine.hit(13, 5), '3 px off').toEqual({ index: 0, id: 'a' });
+      expect(engine.hit(16, 5), '6 px off').toBeNull();
+    });
+
+    it('prefers the object right under the point to a higher one beside it', () => {
+      const engine = loaded();
+      map().rendered = [
+        {
+          layer: { id: 'neat-frame-objects-outline-solid' },
+          properties: { id: 'beside', index: 1 },
+          covers: [
+            [12, 0],
+            [20, 10],
+          ],
+        },
+        {
+          layer: { id: 'neat-frame-objects' },
+          properties: { id: 'under', index: 0 },
+          covers: [
+            [0, 0],
+            [10, 10],
+          ],
+        },
+      ];
+      expect(engine.hit(9, 5)).toEqual({ index: 0, id: 'under' });
+      expect(engine.hit(11, 5), 'under neither: the topmost near').toEqual({
+        index: 1,
+        id: 'beside',
+      });
+    });
+
     it('hits nothing where no object is, before the style loads, or on a feature it did not make', () => {
       const engine = make();
       expect(engine.hit(10, 20)).toBeNull();

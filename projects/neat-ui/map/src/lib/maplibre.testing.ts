@@ -117,10 +117,29 @@ function describe(spec: SourceSpecification): string {
   return JSON.stringify(spec.type === 'geojson' ? { ...spec, data: null } : spec);
 }
 
-/** A feature `queryRenderedFeatures` gives back: its layer and its properties. */
+/**
+ * A feature `queryRenderedFeatures` gives back: its layer, its properties and, optionally, the
+ * rectangle it covers on the map (CSS px, top left and bottom right). One without a rectangle is
+ * under every point.
+ */
 export interface FakeRenderedFeature {
   readonly layer: { readonly id: string };
   readonly properties: Record<string, unknown>;
+  readonly covers?: readonly [readonly [number, number], readonly [number, number]];
+}
+
+/** A point, or a box (top left and bottom right), as `queryRenderedFeatures` takes them. */
+type FakeQuery = [number, number] | [[number, number], [number, number]];
+
+/** Whether `feature` lies at the point or overlaps the box, edges included. */
+function meets(feature: FakeRenderedFeature, query: FakeQuery): boolean {
+  if (!feature.covers) return true;
+  const [[x0, y0], [x1, y1]] =
+    typeof query[0] === 'number'
+      ? [query as [number, number], query as [number, number]]
+      : (query as [[number, number], [number, number]]);
+  const [[left, top], [right, bottom]] = feature.covers;
+  return x0 <= right && x1 >= left && y0 <= bottom && y1 >= top;
 }
 
 /**
@@ -173,7 +192,10 @@ export class FakeMap {
   styleLoaded = false;
   readonly sources = new Map<string, FakeAnySource>();
   layers: LayerSpecification[] = [];
-  /** What `queryRenderedFeatures` finds under any point, topmost first: a spec puts it here. */
+  /**
+   * What `queryRenderedFeatures` finds, topmost first, each where it `covers` (anywhere without):
+   * a spec puts it here.
+   */
   rendered: FakeRenderedFeature[] = [];
   /**
    * What `getBounds` gives, in degrees: a spec puts it here. Null is what a container of no size
@@ -392,11 +414,11 @@ export class FakeMap {
   }
   /** As MapLibre's: nothing without a style, and nothing (with an error) for a layer it lacks. */
   queryRenderedFeatures(
-    point: [number, number],
+    query: FakeQuery,
     options: { layers?: string[] } = {},
   ): FakeRenderedFeature[] {
     const styled = this.argsOf('setStyle').length > 0;
-    this.record('queryRenderedFeatures', [point, options]);
+    this.record('queryRenderedFeatures', [query, options]);
     if (!styled) return [];
     for (const id of options.layers ?? []) {
       if (!this.getLayer(id)) {
@@ -406,7 +428,9 @@ export class FakeMap {
         return [];
       }
     }
-    return this.rendered.filter((f) => !options.layers || options.layers.includes(f.layer.id));
+    return this.rendered.filter(
+      (f) => (!options.layers || options.layers.includes(f.layer.id)) && meets(f, query),
+    );
   }
   jumpTo(options: {
     center: [number, number];

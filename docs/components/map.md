@@ -757,7 +757,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The object outlined, by its `id`, or by its index in the frame's `objects` without one.
 
-  While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. An id that repeats names the first object that has it.
+  While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. The pointer acts on the object under it; an id the app sets that repeats names the first object that has it.
 
 **Outputs**
 
