@@ -2,10 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { NeatButton } from '@sima-palette/ui';
 import { NeatCard } from '@sima-palette/ui/card';
 import { NeatMap } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_AREA, OSTRING_TILES } from './ostring';
+import { degreesText } from './geo';
+import { OSTRING, OSTRING_AREA, OSTRING_TILES, OSTRING_ZOOMS as ZOOMS } from './ostring';
 
-/** The zooms the map takes: the tiles' closest, 16, up to street level. */
-const ZOOMS: readonly [min: number, max: number] = [16, 19];
 /** How far Tilt tilts the map, in degrees from straight down. */
 const TILT = 60;
 
@@ -38,12 +37,7 @@ export class Interactive {
   protected readonly bearing = signal(0);
   protected readonly pitch = signal(0);
 
-  protected readonly centerText = computed(() => {
-    const { lat, lon } = this.center();
-    const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
-    const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
-    return `${north}, ${east}`;
-  });
+  protected readonly centerText = computed(() => degreesText(this.center()));
 
   /** To the next whole zoom in or out, from wherever the user left it. */
   protected zoomIn(): void {

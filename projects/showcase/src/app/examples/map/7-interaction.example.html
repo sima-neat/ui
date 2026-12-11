@@ -1,0 +1,51 @@
+<div class="beside">
+  <neat-map
+    #map
+    [tiles]="tiles"
+    basemap="quiet"
+    label="Traffic at the Ostring's roundabout, at one moment"
+    [center]="center"
+    [zoom]="17"
+    [frame]="frame"
+    [(hovered)]="hovered"
+    (activated)="picked.set($event)"
+    (pointerMove)="pointer.set($event)"
+  />
+  <neat-card title="What the map reports" subtitle="And what the app sets">
+    <dl class="report">
+      <dt>Hovered</dt>
+      <dd>{{ hoveredText() }}</dd>
+      <dt>Last click</dt>
+      <dd>{{ pickedText() }}</dd>
+      <dt>Pointer</dt>
+      <dd>{{ pointerText() }}</dd>
+    </dl>
+    <table neatTable aria-label="Vehicles near the roundabout">
+      <thead>
+        <tr>
+          <th scope="col">Vehicle</th>
+          <th scope="col" neatNumeric>From the roundabout</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (vehicle of near; track vehicle.id) {
+          <tr
+            [attr.data-state]="vehicle.id === hovered() ? 'selected' : null"
+            (pointerenter)="point($event, vehicle.id)"
+            (pointerleave)="point($event, null)"
+          >
+            <th scope="row">
+              <span class="vehicle">
+                @if (map.colorOf(vehicle.label); as color) {
+                  <neat-swatch [color]="color" />
+                }
+                {{ vehicle.id }}
+              </span>
+            </th>
+            <td neatNumeric>{{ vehicle.distance }} m</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </neat-card>
+</div>

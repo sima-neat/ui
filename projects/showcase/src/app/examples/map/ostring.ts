@@ -16,3 +16,6 @@ export const OSTRING_AREA: NeatMapBounds = {
   east: 8.438,
   north: 49.0123,
 };
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];

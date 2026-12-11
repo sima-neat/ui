@@ -28,7 +28,7 @@ figcaption {
 }
 
 /* The map beside the card that reports on it; one above the other where there is no room. */
-.interactive {
+.beside {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   gap: var(--neat-space-4);
@@ -56,6 +56,19 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: var(--neat-space-2);
+}
+
+/* A vehicle's swatch before its id, as in a legend. */
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/* The buttons above the map they drive. */
+.follow {
+  display: grid;
+  gap: var(--neat-space-3);
 }
 
 /* A marker's content: the app's own small card, centered on its place. */

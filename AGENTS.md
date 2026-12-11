@@ -319,11 +319,14 @@ look happens in one place. Every rule here protects that.
     `NeatBevSpoke`, `NeatBevShape`, `NeatBevBounds`, `NeatBevOverflow`, `NeatBevGuides`,
     `NeatBevObjectId`, `NeatBevPick` and `NeatBevPoint`; how it draws is under "How the bird's-eye
     view is drawn" below), `map` (`NeatMap`, `neat-map`: a map of the world in the kit's look, a
-    base map that MapLibre draws from vector tiles in the theme's colors, with its types
-    `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBounds` and `NeatMapWheel`, and
-    `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address; it is the base map alone so far, and the app's
-    data, markers and a 3D view come in later phases; how it draws is under "How the map is drawn"
-    below), `diagram`
+    base map that MapLibre draws from vector tiles in the theme's colors, with the app's data over
+    it, as the bird's-eye view draws it; `NeatMapMarkerTemplate` (`ng-template[neatMapMarker]`)
+    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBounds`, `NeatMapWheel`,
+    `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`,
+    `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`, `NeatMapGeometry`, `NeatMapFeature`,
+    `NeatMapFeatureCollection`, `NeatMapMarker` and `NeatMapPick`; and `NEAT_MAP_OPENFREEMAP`,
+    OpenFreeMap's address; a 3D view comes in a later phase; how it draws is under "How the map is
+    drawn" below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
     its legend's `NeatDiagramLegendItem`, its own Fit button's `NeatDiagramFitControl` and its
     Expand button (`expandControl`, with `NeatExpand`'s `expanded` and `region` forwarded as the
@@ -1292,13 +1295,14 @@ canvas or to MapLibre), `ɵbadgeClasses` and
 shares with the status chip's deprecated aliases; in the primary so that the primary's live badge
 can take it too), `ɵNeatExpandButton` (`neat-expand-button`, the kit's one Expand button for a part
 with `NeatExpand`, which the video tile, the diagram and the chat's pictures share; see
-`NeatExpand` above), and the page's class colors, which `video`'s overlays share with `bev`:
-`ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵresolveColor`, `ɵheldColor` (a color read back for
-`colorOf`), the identity palette (`ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, in
-`lib/theme/identity-palette.ts`) the style-row lookup (`ɵclassStyles`, `ɵstyleFor`) and a label's color, line and width over them
-(`ɵLabelColors`, with `ɵLabelLook`, `ɵLabelRow`, `ɵdashOf` and the fill and line constants
-`ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA`, `ɵLINE_WIDTH`, which `bev` and `map` share); `video`
-re-exports the first of them to its own code under their old names. They moved to the primary because `bev`
+`NeatExpand` above), and the page's class colors, which `video`'s overlays share with `bev` and
+`map`: `ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵresolveColor`, `ɵheldColor` (a color
+read back for `colorOf`), the identity palette (`ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, in
+`lib/theme/identity-palette.ts`), the style-row lookup (`ɵclassStyles`, `ɵstyleFor`), and a
+label's color, line and width over them (`ɵLabelColors`, with `ɵLabelLook`, `ɵLabelRow`,
+`ɵdashOf` and the fill and line constants `ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA` and
+`ɵLINE_WIDTH`, which `bev` and `map` share). `video` re-exports the class colors, the palette and
+the style-row lookup to its own code under their old names. They moved to the primary because `bev`
 imported from `video` pulled the tile's component into a page with a view and no tile. Angular's
 convention for private API. They are not for apps, may change in any release, and no app file may
 import a `ɵ` name. A shared internal that a second entry needs is exported the same way, never by a
@@ -1395,7 +1399,7 @@ for driving demos such as the FastBEV one.
   the shape (`summary.ts`: "within 60 m", or a rectangle's edges), rewritten at most once a second.
 
 **How the map is drawn.** `map` draws a base map with MapLibre GL JS, from vector tiles, in the
-theme's colors (`neat-map`). Why MapLibre: raster tiles cannot take the kit's colors, and labels
+theme's colors, and the app's data over it (`neat-map`). Why MapLibre: raster tiles cannot take the kit's colors, and labels
 (placement, collision, text along a road), smooth zoom between tile levels and a style language are
 where a renderer's years go.
 
@@ -1470,6 +1474,76 @@ where a renderer's years go.
 - **Without WebGL** (an old browser, a board without GPU support, jsdom) MapLibre cannot make the
   map: `neat-map` catches it and the figure says "This browser cannot draw the map." instead, and
   nothing is tried again. The showcase's example specs run in jsdom and see that note.
+- **The app's data draws over the base map** in every look, `none` included, as the bird's-eye view
+  draws it, in degrees: `frame` (objects, points, lines and grids, what is there now) over
+  everything, and two layers that change rarely, `background` over the base map's areas and roads
+  and under its labels, so a lane reads under the street names, and `foreground` over everything.
+  Positions are `lat` and `lon` (WGS84), and a coordinate list is a `Float64Array` of longitude,
+  latitude pairs (`lonLat`), GeoJSON's order, 64-bit since a 32-bit float holds a longitude near 8°
+  to only about 0.1 m. Headings are `bearing`, degrees clockwise from north, and sizes are meters.
+  Each type has the bird's-eye view's fields where the view has them, and its doc says what differs.
+  A layer also takes GeoJSON (`NeatMapFeatureCollection`), a feature's `label` property picking its
+  color. The kit declares those GeoJSON types itself, so an app needs no type package, and no type
+  of MapLibre's or of the `geojson` package reaches the entry's declarations (`npm run check:dist`
+  fails one that imports from them).
+- **Colors and lines are the bird's-eye view's:** a label's color is the page's class color
+  (`ɵLabelColors` over `ɵNeatOverlayColors`) unless a `styles` row sets it, so a class has one color
+  on the map, in the view and in every tile. Objects fill at `ɵOBJECT_FILL_ALPHA`, polygons and
+  grids at `ɵGRID_ALPHA`, and lines are `ɵLINE_WIDTH` wide unless the row says otherwise. A color
+  reaches MapLibre as `rgb()` of the numbers the page resolved it to (`ɵrgbCss`), since MapLibre
+  parses fewer notations than the browser (`oklch()`, `color-mix()`). The class colors are the same
+  in both schemes, so a scheme switch sets no data again. Two differences from the view, each said
+  in its doc: a label's polygons that overlap show darker, since MapLibre fills each feature on its
+  own and a union in code would cost much for little, and a dash is measured in line widths, so a
+  wider row dashes in longer steps.
+- **How the data reaches MapLibre:** `features.ts` makes GeoJSON features of it, each carrying its
+  label's color, width and dash as properties, which the map's own layers (`data-layers.ts`: areas,
+  lines and points for each part, and the frame's objects, their headings and the outline) read with
+  `get` expressions; how opaque a fill is belongs to the layer, never to the color. `mapStyle`
+  places the parts in the base map's style. An object's rectangle comes from a local east-north
+  approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
+  (`mercator.ts`, the one place the limit is stated) and longitudes continuous across the
+  antimeridian, never a jump across the world. A grid is an image, a pixel per cell
+  (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not fill it, or whose
+  bounds leave the world, draws nothing and is said in dev mode once per map, label and kind of
+  problem, never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
+  frame, and only for a part whose input changed: a new object, new style rows, or a label whose
+  class color changed under it, as the view draws again.
+- **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
+  `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
+  while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a
+  click or tap that is no drag (`NeatMapPick`: the object or null, its id, the position and the
+  event). `pointerMove` is a mouse or pen's position once a frame when it changed, also when the map
+  moves under a still pointer, and null when it leaves. The hit test (`MapEngine.hit`) takes the
+  object right under the point, else the topmost within 4 px, the view's tolerance. The pointer acts
+  on the object under it, even where an id repeats; an id the app sets that repeats names the first
+  object (`ɵobjectIndex`). The outline is a layer 2 px wider than the object's line, filtered to its
+  index. A finger reads out by tapping: the tap's place then stands for the pointer, so the map goes
+  on reading out what lies under it, and takes `hovered` back from the app, until Escape or a mouse
+  or pen comes and leaves, as in the view. The interaction example's rows answer a mouse or pen only
+  for that reason. `colorOf(label)` is the view's. A still map does all of this.
+- **The readout and the summary** are the view's parts: the readout (`ɵReadoutBox`, in
+  `ɵREADOUT_CLASSES`) beside the object, its swatch, label and `text`, placed through
+  `MapEngine.project` and tested again at the pointer every frame; and a visually hidden summary, "3
+  car, 1 bus in view" (`summary.ts`), of the objects whose centers lie in the rectangle of
+  longitudes and latitudes around what shows, at most once a second.
+- **Markers** (`markers`, `ng-template[neatMapMarker]`): the app's content, rendered once per id in
+  a `ViewContainerRef` and moved into an element of the kit's (`div.neat-map-marker`) that a
+  MapLibre `Marker` places with its middle at the position (`markers.ts`). A marker given anew with
+  the same id keeps its view and moves. MapLibre puts markers inside the element the map listens on,
+  so the map's pointer handling leaves events on a marker to the app (`onMarker`). A marker stops
+  only the keys MapLibre's keyboard handler acts on (the arrows, `+`, `=` and `-`) and
+  double-clicks: a button in it does not pan or zoom the map, and the page's shortcuts (Ctrl K)
+  still hear their keys. A drag that starts on a marker still pans.
+- **Follow and fit:** `follow`, a model of an object's id, centers the camera on that object with
+  each frame, keeping the zoom, the pitch and, without `followBearing`, the bearing, and the view
+  models follow. While the frame lacks the object the camera stays and `follow` keeps the id. Any
+  move of the user's (a drag, the wheel, a pinch, a key, a turn, a tilt) sets it to null, and a move
+  still waiting for MapLibre's frame keeps the camera from following, so it never snaps back.
+  `fit()` frames all the data (the frame, the layers and the markers, `extent.ts`) with a tenth of
+  the map's smaller side around it, over 250 ms on the diagram's curve or at once under reduced
+  motion, turned and tilted as it is. A single position is centered at the zoom the map has, nothing
+  to frame moves nothing, and a fit sets `follow` to null.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar
 highlighter, when a block's `language` names one of its languages; with `language` null (the

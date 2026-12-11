@@ -1,0 +1,40 @@
+<div class="follow">
+  <div class="actions">
+    <button
+      neatButton
+      type="button"
+      variant="outlined"
+      size="small"
+      [pressed]="follow() !== null"
+      (click)="toggleFollow()"
+    >
+      Follow car 1
+    </button>
+    <button
+      neatButton
+      type="button"
+      variant="outlined"
+      size="small"
+      [pressed]="turn()"
+      (click)="toggleTurn()"
+    >
+      Turn with it
+    </button>
+    <button neatButton type="button" variant="text" size="small" (click)="map.fit()">Fit</button>
+  </div>
+  <neat-map
+    #map
+    [tiles]="tiles"
+    basemap="quiet"
+    label="Car 1 on its way round the Ostring"
+    [(center)]="center"
+    [(zoom)]="zoom"
+    [(bearing)]="bearing"
+    [zoomExtent]="zooms"
+    [panBounds]="area"
+    [frame]="frame()"
+    [(follow)]="follow"
+    [followBearing]="turn()"
+    interactive
+  />
+</div>

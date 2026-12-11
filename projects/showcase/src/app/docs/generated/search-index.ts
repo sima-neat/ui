@@ -8042,10 +8042,38 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Live objects",
+    "topic": "map",
+    "id": "live-objects",
+    "text": "The app's data on the map: a frame of objects, here 21 vehicles driving along the roads at the Ostring's roundabout, with a new frame 20…"
+  },
+  {
+    "kind": "example",
+    "name": "Layers",
+    "topic": "map",
+    "id": "layers",
+    "text": "What the app draws besides the frame, which changes rarely: background under the frame, and foreground over it."
+  },
+  {
+    "kind": "example",
+    "name": "Interaction",
+    "topic": "map",
+    "id": "interaction",
+    "text": "The map tells the app what happens on it, and the app can set what it outlines."
+  },
+  {
+    "kind": "example",
     "name": "Markers",
     "topic": "map",
     "id": "markers",
     "text": "Markers: places the app marks with content of its own."
+  },
+  {
+    "kind": "example",
+    "name": "Follow",
+    "topic": "map",
+    "id": "follow",
+    "text": "The camera follows a vehicle: follow names it, and the map keeps it in the middle, frame by frame, at the zoom it shows."
   },
   {
     "kind": "example",

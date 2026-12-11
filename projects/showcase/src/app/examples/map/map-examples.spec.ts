@@ -1,13 +1,25 @@
 import type { Type } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NEAT_MAP_OPENFREEMAP, NeatMap } from '@sima-palette/ui/map';
+import {
+  NEAT_MAP_OPENFREEMAP,
+  NeatMap,
+  type NeatMapFrame,
+  type NeatMapObject,
+  type NeatMapPosition,
+} from '@sima-palette/ui/map';
 import { Basic } from './1-basic.example';
 import { Looks } from './2-looks.example';
 import { Interactive } from './3-interactive.example';
 import { OnlineTiles } from './4-openfreemap.example';
+import { LiveObjects } from './5-live-objects.example';
+import { Layers } from './6-layers.example';
+import { Interaction } from './7-interaction.example';
 import { Markers } from './8-markers.example';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { Follow } from './9-follow.example';
+import { OSTRING, OSTRING_AREA, OSTRING_TILES } from './ostring';
+import { HEADWAY, Traffic } from './traffic';
+import { LOOP } from './tracks';
 
 /** The example rendered, its first paint and the map's attempt to draw done. */
 async function render<T>(example: Type<T>): Promise<ComponentFixture<T>> {
@@ -35,7 +47,17 @@ describe('the map examples', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  const examples: readonly Type<unknown>[] = [Basic, Looks, Interactive, OnlineTiles, Markers];
+  const examples: readonly Type<unknown>[] = [
+    Basic,
+    Looks,
+    Interactive,
+    OnlineTiles,
+    LiveObjects,
+    Layers,
+    Interaction,
+    Markers,
+    Follow,
+  ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
       const fixture = await render(example);
@@ -192,6 +214,320 @@ describe('the map examples', () => {
       press('Reset view');
       expect(map.center()).toEqual(OSTRING);
       expect([map.zoom(), map.bearing(), map.pitch()]).toEqual([17, 0, 0]);
+    });
+  });
+});
+
+/** Meters between two positions near the Ostring, on a plane: close enough within a few km. */
+function meters(a: NeatMapPosition, b: NeatMapPosition): number {
+  const perDegree = 111_195;
+  const east = (b.lon - a.lon) * perDegree * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(east, (b.lat - a.lat) * perDegree);
+}
+
+function objectsOf(frame: NeatMapFrame | null): readonly NeatMapObject[] {
+  return frame?.objects ?? [];
+}
+
+describe('the traffic of the map examples', () => {
+  const traffic = new Traffic();
+
+  it('is a function of time: the same moment draws the same frame, on every load', () => {
+    expect(new Traffic().frameAt(7.3)).toEqual(traffic.frameAt(7.3));
+    expect(traffic.frameAt(7.3)).not.toEqual(traffic.frameAt(7.4));
+  });
+
+  it('drives 21 vehicles, each known by its label and a number', () => {
+    const objects = objectsOf(traffic.frameAt(0));
+    expect(objects.length).toBe(21);
+    expect(new Set(objects.map((object) => object.id)).size).toBe(21);
+    expect(new Set(objects.map((object) => object.label))).toEqual(
+      new Set(['car', 'bus', 'truck']),
+    );
+    for (const object of objects) {
+      expect(String(object.id)).toMatch(new RegExp(`^${object.label} \\d+$`));
+      expect(object.text).toMatch(/^\d+ km\/h$/);
+    }
+  });
+
+  it('keeps every vehicle within the tiles', () => {
+    const { west, south, east, north } = OSTRING_AREA;
+    for (let t = 0; t < 2 * HEADWAY; t += 0.5) {
+      for (const { lat, lon } of objectsOf(traffic.frameAt(t))) {
+        expect(lon).toBeGreaterThan(west);
+        expect(lon).toBeLessThan(east);
+        expect(lat).toBeGreaterThan(south);
+        expect(lat).toBeLessThan(north);
+      }
+    }
+  });
+
+  it('keeps vehicles at least 12 m apart, where their roads meet too', () => {
+    // The scene repeats every headway: one is all there is to see.
+    let closest = Infinity;
+    for (let t = 0; t < HEADWAY; t += 0.1) {
+      const objects = objectsOf(traffic.frameAt(t));
+      for (let i = 0; i < objects.length; i++) {
+        for (let j = i + 1; j < objects.length; j++) {
+          closest = Math.min(closest, meters(objects[i], objects[j]));
+        }
+      }
+    }
+    expect(closest).toBeGreaterThan(12);
+  });
+
+  it('drives car 1 round its loop without a jump, turning smoothly with the road', () => {
+    const car = (t: number) => objectsOf(traffic.frameAt(t)).find((o) => o.id === 'car 1')!;
+    const lap = 6 * HEADWAY;
+    let before = car(0);
+    for (let t = 0.05; t <= lap + 1; t += 0.05) {
+      const now = car(t);
+      expect(meters(before, now)).toBeLessThan(1);
+      const turned = Math.abs(((now.bearing - before.bearing + 540) % 360) - 180);
+      expect(turned).toBeLessThan(15);
+      before = now;
+    }
+    // Round the whole loop and back where it started.
+    expect(meters(car(lap), car(0))).toBeLessThan(0.01);
+    expect(meters(car(0), { lon: LOOP[0], lat: LOOP[1] })).toBeLessThan(0.01);
+  });
+
+  it('heads each vehicle along its road', () => {
+    // Car 1 starts on the Ludwig-Erhard-Allee, heading west-north-west, away from the roundabout.
+    const car = objectsOf(traffic.frameAt(0)).find((o) => o.id === 'car 1')!;
+    expect(car.bearing).toBeGreaterThan(270);
+    expect(car.bearing).toBeLessThan(300);
+  });
+});
+
+describe('the map examples with data', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('moves the live objects on while shown, and stops when gone', async () => {
+    const fixture = TestBed.createComponent(LiveObjects);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    expect(map.basemap()).toBe('quiet');
+    const first = map.frame();
+    expect(objectsOf(first).length).toBe(21);
+    await vi.advanceTimersByTimeAsync(200);
+    fixture.detectChanges();
+    expect(map.frame()).not.toBe(first);
+    fixture.destroy();
+    const after = map.frame();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(map.frame()).toBe(after);
+  });
+
+  it('draws a route under the traffic, from GeoJSON, and a geofence over it', async () => {
+    const fixture = TestBed.createComponent(Layers);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    expect(objectsOf(map.frame()).length).toBe(21);
+
+    const [route] = map.background()?.geojson?.features ?? [];
+    expect(route.properties?.['label']).toBe('route');
+    expect(route.geometry?.type).toBe('LineString');
+    const coordinates = route.geometry?.coordinates as [number, number][];
+    expect(coordinates.length).toBe(LOOP.length / 2 + 1);
+    expect(coordinates[0]).toEqual([LOOP[0], LOOP[1]]);
+    expect(coordinates.at(-1)).toEqual(coordinates[0]);
+
+    const [fence] = map.foreground()?.lines ?? [];
+    expect(fence).toMatchObject({ label: 'geofence', closed: true, style: 'dashed' });
+    for (let i = 0; i < fence.lonLat.length; i += 2) {
+      const distance = meters(OSTRING, { lon: fence.lonLat[i], lat: fence.lonLat[i + 1] });
+      expect(distance).toBeCloseTo(60, 0);
+    }
+  });
+
+  describe('the interaction example', () => {
+    let fixture: ComponentFixture<Interaction>;
+    let map: NeatMap;
+    let element: HTMLElement;
+
+    /** The card's reading of each part, by its term. */
+    function reading(): Record<string, string> {
+      const terms = [...element.querySelectorAll('.report dt')];
+      return Object.fromEntries(
+        terms.map((term) => [
+          term.textContent?.trim() ?? '',
+          term.nextElementSibling?.textContent?.trim() ?? '',
+        ]),
+      );
+    }
+
+    function rows(): HTMLTableRowElement[] {
+      return [...element.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    }
+
+    function rowOf(id: string): HTMLTableRowElement {
+      const row = rows().find(
+        (candidate) => candidate.querySelector('th')?.textContent?.trim() === id,
+      );
+      expect(row, id).toBeDefined();
+      return row!;
+    }
+
+    function point(row: HTMLElement, type: 'pointerenter' | 'pointerleave', pointerType = 'mouse') {
+      row.dispatchEvent(new PointerEvent(type, { pointerType }));
+      fixture.detectChanges();
+    }
+
+    beforeEach(async () => {
+      fixture = await render(Interaction);
+      [map] = maps(fixture);
+      element = fixture.nativeElement as HTMLElement;
+    });
+
+    it('shows the traffic at one moment, so a tap stays on what it lands on', async () => {
+      const frame = map.frame();
+      await vi.advanceTimersByTimeAsync(500);
+      expect(map.frame()).toBe(frame);
+    });
+
+    it('lists the vehicles near the roundabout, nearest first, each with its distance', () => {
+      const listed = rows().map((row) => [...row.cells].map((cell) => cell.textContent?.trim()));
+      expect(listed.length).toBeGreaterThan(2);
+      const near = objectsOf(map.frame()).filter((object) => meters(OSTRING, object) <= 150);
+      expect(listed.length).toBe(near.length);
+      const distances = listed.map(([, distance]) => Number.parseFloat(distance ?? ''));
+      expect(distances).toEqual([...distances].sort((a, b) => a - b));
+      expect(listed[0][1]).toMatch(/^\d+ m$/);
+    });
+
+    it('says nothing is hovered, clicked or pointed at before anything is', () => {
+      expect(reading()).toEqual({
+        Hovered: 'Nothing',
+        'Last click': 'None yet',
+        Pointer: 'Not over the map',
+      });
+    });
+
+    it('outlines a row’s vehicle while a mouse or pen points at the row', () => {
+      const row = rows()[0];
+      const id = row.querySelector('th')?.textContent?.trim();
+      point(row, 'pointerenter');
+      expect(map.hovered()).toBe(id);
+      expect(row.getAttribute('data-state')).toBe('selected');
+      expect(reading()['Hovered']).toMatch(new RegExp(`^${id}, \\d+ m from the roundabout$`));
+      point(row, 'pointerleave');
+      expect(map.hovered()).toBeNull();
+      expect(row.getAttribute('data-state')).toBeNull();
+    });
+
+    it('leaves a touch on a row to the map, which reads out what a tap lands on', () => {
+      point(rows()[0], 'pointerenter', 'touch');
+      expect(map.hovered()).toBeNull();
+    });
+
+    it('marks the row of the vehicle the map hovers', () => {
+      const id = rows()[1].querySelector('th')?.textContent?.trim() ?? '';
+      map.hovered.set(id);
+      fixture.detectChanges();
+      expect(rowOf(id).getAttribute('data-state')).toBe('selected');
+      expect(rows().filter((row) => row.getAttribute('data-state')).length).toBe(1);
+    });
+
+    it('reports the last click and where the pointer is', () => {
+      const object = objectsOf(map.frame())[0];
+      map.activated.emit({
+        object,
+        id: object.id ?? null,
+        lat: object.lat,
+        lon: object.lon,
+        event: new MouseEvent('click'),
+      });
+      map.pointerMove.emit({ lat: 49.0051, lon: 8.4199 });
+      fixture.detectChanges();
+      expect(reading()['Last click']).toBe(
+        `${object.id}, at ${object.lat.toFixed(5)}° N, ${object.lon.toFixed(5)}° E`,
+      );
+      expect(reading()['Pointer']).toBe('49.00510° N, 8.41990° E');
+
+      map.activated.emit({
+        object: null,
+        id: null,
+        lat: 49,
+        lon: 8.42,
+        event: new MouseEvent('click'),
+      });
+      map.pointerMove.emit(null);
+      fixture.detectChanges();
+      expect(reading()['Last click']).toBe('Nothing, at 49.00000° N, 8.42000° E');
+      expect(reading()['Pointer']).toBe('Not over the map');
+    });
+  });
+
+  describe('the follow example', () => {
+    let fixture: ComponentFixture<Follow>;
+    let map: NeatMap;
+    let element: HTMLElement;
+
+    function button(name: string): HTMLButtonElement {
+      const found = [...element.querySelectorAll('button')].find(
+        (candidate) => candidate.textContent?.trim() === name,
+      );
+      expect(found, name).toBeDefined();
+      return found!;
+    }
+
+    function press(name: string): void {
+      button(name).click();
+      fixture.detectChanges();
+    }
+
+    beforeEach(async () => {
+      fixture = await render(Follow);
+      [map] = maps(fixture);
+      element = fixture.nativeElement as HTMLElement;
+    });
+
+    it('follows car 1 from the start, on a map the user moves', () => {
+      expect(map.follow()).toBe('car 1');
+      expect(map.interactive()).toBe(true);
+      expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('lets go of car 1 and takes it again', () => {
+      press('Follow car 1');
+      expect(map.follow()).toBeNull();
+      expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('false');
+      press('Follow car 1');
+      expect(map.follow()).toBe('car 1');
+    });
+
+    it('shows that a move of the user’s let go', () => {
+      // The map sets `follow` to null on a drag; the example's binding carries it.
+      map.follow.set(null);
+      fixture.detectChanges();
+      expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('turns the map with the car, and back to north up', () => {
+      expect(map.followBearing()).toBe(false);
+      press('Turn with it');
+      expect(map.followBearing()).toBe(true);
+      expect(button('Turn with it').getAttribute('aria-pressed')).toBe('true');
+      map.bearing.set(73);
+      fixture.detectChanges();
+      press('Turn with it');
+      expect(map.followBearing()).toBe(false);
+      expect(map.bearing()).toBe(0);
+    });
+
+    it('frames all the traffic with Fit', () => {
+      const fit = vi.spyOn(map, 'fit');
+      press('Fit');
+      expect(fit).toHaveBeenCalledOnce();
     });
   });
 });
