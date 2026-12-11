@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThemeService } from '@sima-palette/ui';
 import type { StyleSpecification } from 'maplibre-gl';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
+import domSheet from './maplibre-dom.css' with { loader: 'text' };
 import { NeatMap, ɵMAP_ENGINE } from './map';
 import { MapEngine, type MapEngineOptions } from './map-engine';
 import { MAP_TOKENS, type MapColorToken } from './map-style';
@@ -27,7 +28,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [panBounds]="panBounds()"
     [attribution]="attribution()"
     [glyphs]="glyphs()"
-    label="Stuttgart"
+    [label]="label()"
     [center]="center()"
     (centerChange)="wrote('center', $event)"
     [zoom]="zoom()"
@@ -47,6 +48,7 @@ class Host {
   readonly panBounds = signal<NeatMapBounds | null>(null);
   readonly attribution = signal<readonly string[]>([]);
   readonly glyphs = signal('neat-map/glyphs/{fontstack}/{range}.pbf');
+  readonly label = signal('Stuttgart');
   readonly center = signal<Center>({ lat: 48.78, lon: 9.18 });
   readonly zoom = signal(14);
   readonly bearing = signal(0);
@@ -155,6 +157,39 @@ describe('NeatMap', () => {
       expect(element.hasAttribute('tabindex')).toBe(false);
     });
 
+    it('names its tab stop by the label, which follows it', async () => {
+      host.interactive.set(true);
+      await settle();
+      const canvas = element.querySelector('.maplibregl-canvas')!;
+      expect(canvas.getAttribute('aria-label')).toBe('Stuttgart');
+      host.label.set('The depot');
+      await settle();
+      expect(canvas.getAttribute('aria-label')).toBe('The depot');
+      expect(element.getAttribute('aria-label')).toBe('The depot');
+    });
+
+    it('marks itself interactive for the grab cursor, which MapLibre’s own class cannot say', async () => {
+      // MapLibre marks its canvas container interactive once, when it is made, and never unmarks it.
+      expect(element.querySelector('.maplibregl-interactive')).not.toBeNull();
+      expect(element.hasAttribute('data-interactive')).toBe(false);
+      host.interactive.set(true);
+      await settle();
+      expect(element.hasAttribute('data-interactive')).toBe(true);
+      host.interactive.set(false);
+      await settle();
+      expect(element.hasAttribute('data-interactive')).toBe(false);
+    });
+
+    it('shows the grab cursor only on an interactive map', () => {
+      const rules = domSheet.replace(/\/\*[\s\S]*?\*\//g, '');
+      const cursors = [...rules.matchAll(/([^{}]+)\{[^}]*cursor:/g)].map((rule) => rule[1].trim());
+      expect(cursors.length).toBeGreaterThan(0);
+      for (const selector of cursors) {
+        expect(selector).toMatch(/^neat-map\[data-interactive\]/);
+        expect(selector).not.toContain('maplibregl-interactive');
+      }
+    });
+
     it('creates the map in its own element, with the view, the limits and the wheel', () => {
       const container = map().options['container'] as HTMLElement;
       expect(element.contains(container)).toBe(true);
@@ -229,6 +264,15 @@ describe('NeatMap', () => {
         ['bearing', 330],
         ['pitch', 40],
       ]);
+      expect(jumps()).toHaveLength(0);
+    });
+
+    it('moves the camera no more for a user move on a map turned west of north', async () => {
+      map().userMove({ bearing: -33.7 });
+      runFrames();
+      await settle();
+      expect(host.writes).toEqual([['bearing', host.bearing()]]);
+      expect(host.bearing()).toBeCloseTo(326.3, 10);
       expect(jumps()).toHaveLength(0);
     });
 
@@ -329,22 +373,45 @@ describe('NeatMap', () => {
       expect(map().dragPan.isEnabled()).toBe(false);
     });
 
-    it('attributes the data to OpenStreetMap with a link, the tiles to OpenFreeMap, and shows the app’s attribution as text', async () => {
+    it('attributes the data to OpenStreetMap and the schema to OpenMapTiles with links, the tiles to OpenFreeMap, and shows the app’s attribution as text', async () => {
       const parts = () => [...element.querySelectorAll('.attribution > *')];
-      const [osm] = parts();
+      const [osm, openMapTiles] = parts();
       expect(osm.textContent?.trim()).toBe('© OpenStreetMap contributors');
       expect(osm.getAttribute('href')).toBe('https://www.openstreetmap.org/copyright');
-      expect(parts()).toHaveLength(1);
+      expect(openMapTiles.textContent?.trim()).toBe('© OpenMapTiles');
+      expect(openMapTiles.getAttribute('href')).toBe('https://openmaptiles.org/');
+      expect(parts()).toHaveLength(2);
+      host.basemap.set('none');
+      await settle();
+      expect(parts(), 'in every look').toHaveLength(2);
       host.tiles.set(NEAT_MAP_OPENFREEMAP);
       host.attribution.set(['<b>Survey office</b>', 'Fleet data']);
       await settle();
       expect(parts().map((part) => part.textContent?.trim())).toEqual([
         '© OpenStreetMap contributors',
+        '© OpenMapTiles',
         'OpenFreeMap',
         '<b>Survey office</b>',
         'Fleet data',
       ]);
       expect(element.querySelector('.attribution b')).toBeNull();
+    });
+
+    it('takes pan bounds outside the world without a throw or the note', async () => {
+      host.panBounds.set({ west: 8, south: -95, east: 10, north: 49 });
+      await settle();
+      host.panBounds.set({ west: 8, south: Number.NaN, east: 10, north: 49 });
+      await settle();
+      expect(map().argsOf('setMaxBounds')).toEqual([
+        [
+          [
+            [8, -85.051129],
+            [10, 49],
+          ],
+        ],
+        [null],
+      ]);
+      expect(element.querySelector('.note')).toBeNull();
     });
 
     it('says a map error once in dev mode', () => {
@@ -385,6 +452,21 @@ describe('NeatMap', () => {
     expect(styles()).toHaveLength(1);
   });
 
+  it('is made with pan bounds outside the world, holding them rather than showing the note', async () => {
+    TestBed.overrideProvider(ɵMAP_ENGINE, {
+      useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+    });
+    fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.panBounds.set({ west: 8, south: -95, east: 10, north: 49 });
+    await settle();
+    element = fixture.nativeElement.querySelector('neat-map');
+    expect(element.querySelector('.note')).toBeNull();
+    expect(map().options['maxBounds']).toEqual([
+      [8, -85.051129],
+      [10, 49],
+    ]);
+  });
+
   it('is not made before it renders, nor after it is destroyed before rendering', () => {
     const made = vi.fn((options: MapEngineOptions) => new MapEngine(options, module));
     TestBed.overrideProvider(ɵMAP_ENGINE, { useValue: made });
@@ -413,6 +495,9 @@ describe('NeatMap', () => {
     });
 
     it('says so with the real engine in jsdom, which has no WebGL', async () => {
+      // jsdom has no canvas context of any kind; null, as a browser without WebGL answers, and no
+      // "not implemented" message from jsdom in the output.
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
       await create();
       expect(note()).toBe('This browser cannot draw the map.');
     });

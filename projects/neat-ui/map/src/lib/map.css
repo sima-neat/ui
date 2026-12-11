@@ -45,6 +45,7 @@
 
 /* A middle dot between two parts of the attribution; its empty alternative is not read out. */
 .attribution > * + *::before {
+  content: '·';
   content: '·' / '';
   margin-inline: 0.35em;
 }

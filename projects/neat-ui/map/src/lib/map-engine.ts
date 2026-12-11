@@ -26,6 +26,8 @@ export interface MapEngineOptions {
   readonly container: HTMLElement;
   readonly view: MapView;
   readonly interactive: boolean;
+  /** The map's name, which its canvas takes while it is the tab stop. */
+  readonly label: string;
   /** What a plain wheel does while the map is interactive. */
   readonly wheel: NeatMapWheel;
   readonly zoomExtent: readonly [number, number];
@@ -53,9 +55,17 @@ const clamp = (value: number, min: number, max: number): number =>
 const finite = (value: number, fallback: number): number =>
   Number.isFinite(value) ? value : fallback;
 
-/** A bearing in degrees from 0 to 360, clockwise from north. */
+/**
+ * A bearing in degrees from 0 (inclusive) to 360, clockwise from north. One already in that range
+ * comes back exactly as it is, so a bearing the engine reported compares equal when an app writes it
+ * back: `(b % 360 + 360) % 360` would turn 326.3 into 326.29999999999995. -0 and a turn just short of
+ * 0 that rounds up to 360 come back as 0.
+ */
 function normalBearing(bearing: number): number {
-  return ((bearing % 360) + 360) % 360;
+  const turn = bearing % 360;
+  if (turn >= 0) return turn + 0;
+  const up = turn + 360;
+  return up < 360 ? up : 0;
 }
 
 /**
@@ -89,6 +99,18 @@ export function constrainView(
     bearing: normalBearing(finite(view.bearing, shown.bearing)),
     pitch: clamp(finite(view.pitch, shown.pitch), 0, MAX_PITCH),
   };
+}
+
+/**
+ * `bounds` as MapLibre takes them, so that no app value makes it throw: the latitudes held to what
+ * the projection reaches; no bounds where a side is no finite number.
+ */
+export function constrainBounds(bounds: NeatMapBounds | null): NeatMapBounds | null {
+  if (!bounds) return null;
+  const { west, south, east, north } = bounds;
+  if (![west, south, east, north].every(Number.isFinite)) return null;
+  const lat = (value: number) => clamp(value, -MAX_LATITUDE, MAX_LATITUDE);
+  return { west, south: lat(south), east, north: lat(north) };
 }
 
 /** Whether two views show the same: every part equal by value. */
@@ -133,7 +155,8 @@ export function tileSource(tiles: NeatMapTiles, baseURI: string): { type: 'vecto
   return { type: 'vector', url: isPmtiles(tiles) ? `pmtiles://${url}` : url };
 }
 
-function boundsOf(bounds: NeatMapBounds | null): [[number, number], [number, number]] | null {
+function boundsOf(given: NeatMapBounds | null): [[number, number], [number, number]] | null {
+  const bounds = constrainBounds(given);
   return (
     bounds && [
       [bounds.west, bounds.south],
@@ -148,6 +171,8 @@ export class MapEngine {
   private readonly reported = new Set<string>();
   private frame: number | null = null;
   private destroyed = false;
+  private interactive = false;
+  private label: string;
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
@@ -156,6 +181,7 @@ export class MapEngine {
   ) {
     registerPmtiles(module);
     const { view } = options;
+    this.label = options.label;
     const [minZoom, maxZoom] = zoomRange(options.zoomExtent);
     try {
       this.map = new module.Map({
@@ -198,16 +224,20 @@ export class MapEngine {
     });
   }
 
-  /**
-   * Turns every way the user moves the camera on or off. MapLibre reads its keys on its canvas, so
-   * the canvas is the map's tab stop, and only while the keys move it.
-   */
+  /** Turns every way the user moves the camera on or off, the keys with them. */
   setInteractive(on: boolean): void {
     for (const name of HANDLERS) {
       if (on) this.map[name].enable();
       else this.map[name].disable();
     }
-    this.map.getCanvas().setAttribute('tabindex', on ? '0' : '-1');
+    this.interactive = on;
+    this.describeCanvas();
+  }
+
+  /** Names the canvas anew, while it is the map's tab stop. */
+  setLabel(label: string): void {
+    this.label = label;
+    this.describeCanvas();
   }
 
   /** `ctrl` is MapLibre's cooperative gestures: the page scrolls on a plain wheel. */
@@ -244,6 +274,27 @@ export class MapEngine {
     this.map.off('move', this.onMove);
     this.map.off('error', this.onMapError);
     this.map.remove();
+  }
+
+  /**
+   * MapLibre reads its keys on its canvas, so the canvas is the map's tab stop, and only while the
+   * keys move the map. Then it keeps MapLibre's role, a region, named by the map's label (MapLibre
+   * names it "Map"), so the focus lands on a place with the map's name. While the map is still it is
+   * no tab stop and no region, and hidden from assistive technology: the figure around it says what
+   * it shows.
+   */
+  private describeCanvas(): void {
+    const canvas = this.map.getCanvas();
+    canvas.setAttribute('tabindex', this.interactive ? '0' : '-1');
+    if (this.interactive) {
+      canvas.setAttribute('role', 'region');
+      canvas.setAttribute('aria-label', this.label);
+      canvas.removeAttribute('aria-hidden');
+    } else {
+      canvas.removeAttribute('role');
+      canvas.removeAttribute('aria-label');
+      canvas.setAttribute('aria-hidden', 'true');
+    }
   }
 
   /** A move with a browser event is the user's (a drag, a wheel, a key, inertia). */

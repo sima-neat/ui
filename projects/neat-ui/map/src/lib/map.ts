@@ -18,7 +18,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { neatThemeColors, type NeatRgb } from '@sima-palette/ui';
+import { neatThemeColors, type NeatRgb, ɵrgbCss as rgbCss } from '@sima-palette/ui';
 import {
   constrainView,
   MapEngine,
@@ -37,9 +37,15 @@ export const ɵMAP_ENGINE = new InjectionToken<(options: MapEngineOptions) => Ma
   { providedIn: 'root', factory: () => (options) => new MapEngine(options) },
 );
 
-/** The attribution OpenStreetMap's license asks for, and where it links. */
+/** The attribution OpenStreetMap's license (ODbL) asks for, and where it links. */
 const OSM_ATTRIBUTION = '© OpenStreetMap contributors';
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+/**
+ * The attribution of the OpenMapTiles schema (CC-BY), which every tile source the style draws
+ * follows, and where it links.
+ */
+const OPENMAPTILES_ATTRIBUTION = '© OpenMapTiles';
+const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
 
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
@@ -52,12 +58,8 @@ function mapColors(colors: Record<MapColorToken, NeatRgb | null>): MapColors | n
   const entries = Object.entries<NeatRgb | null>(colors);
   if (entries.some(([, rgb]) => rgb === null)) return null;
   return Object.fromEntries(
-    entries.map(([name, rgb]) => [name, cssColor(rgb as NeatRgb)]),
+    entries.map(([name, rgb]) => [name, rgbCss(rgb as NeatRgb)]),
   ) as MapColors;
-}
-
-function cssColor([red, green, blue]: NeatRgb): string {
-  return `rgb(${Math.round(red * 255)} ${Math.round(green * 255)} ${Math.round(blue * 255)})`;
 }
 
 /**
@@ -105,8 +107,9 @@ function glyphsAddress(glyphs: string, base: string): string {
  * the page and two move the map.
  *
  * The host is a `figure` named by `label`. It fills the box the app gives it and has no height of
- * its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors"
- * and the app's own in `attribution`, stays in its corner in every look.
+ * its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors",
+ * "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in
+ * every look.
  *
  * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
  * map." instead.
@@ -117,6 +120,8 @@ function glyphsAddress(glyphs: string, base: string): string {
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
+    // The grab cursor's: MapLibre marks its own element interactive once and never unmarks it.
+    '[attr.data-interactive]': 'interactive() ? "" : null',
   },
   template: `
     <!-- MapLibre's own: it puts its canvas here. -->
@@ -126,6 +131,9 @@ function glyphsAddress(glyphs: string, base: string): string {
     }
     <p class="attribution">
       <a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{ osmAttribution }}</a>
+      <a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
+        openMapTilesAttribution
+      }}</a>
       @if (openFreeMap()) {
         <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>
       }
@@ -175,6 +183,8 @@ export class NeatMap {
 
   protected readonly osmAttribution = OSM_ATTRIBUTION;
   protected readonly osmCopyright = OSM_COPYRIGHT;
+  protected readonly openMapTilesAttribution = OPENMAPTILES_ATTRIBUTION;
+  protected readonly openMapTilesSite = OPENMAPTILES_SITE;
   protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
   /** Whether the browser could not draw the map: the figure says so in its place. */
   protected readonly unavailable = signal(false);
@@ -232,6 +242,10 @@ export class NeatMap {
       untracked(() => this.call((engine) => engine.setInteractive(on)));
     });
     effect(() => {
+      const label = this.label();
+      untracked(() => this.call((engine) => engine.setLabel(label)));
+    });
+    effect(() => {
       const wheel = this.wheel();
       untracked(() => this.call((engine) => engine.setWheel(wheel)));
     });
@@ -274,6 +288,7 @@ export class NeatMap {
         container: this.container().nativeElement,
         view,
         interactive: untracked(this.interactive),
+        label: untracked(this.label),
         wheel: untracked(this.wheel),
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),

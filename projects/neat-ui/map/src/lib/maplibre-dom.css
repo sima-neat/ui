@@ -26,13 +26,17 @@ neat-map .maplibregl-canvas-container {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* While the user can move the map: a hand to grab it with. */
-neat-map .maplibregl-canvas-container.maplibregl-interactive {
+/*
+ * While the user can move the map: a hand to grab it with. Keyed on the host's `data-interactive`,
+ * not on MapLibre's `maplibregl-interactive`, which it sets once when the map is made and never
+ * takes away, so a still map would show the hand too.
+ */
+neat-map[data-interactive] .maplibregl-canvas-container {
   cursor: grab;
   user-select: none;
 }
 
-neat-map .maplibregl-canvas-container.maplibregl-interactive:active {
+neat-map[data-interactive] .maplibregl-canvas-container:active {
   cursor: grabbing;
 }
 

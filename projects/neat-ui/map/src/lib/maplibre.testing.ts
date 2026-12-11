@@ -40,6 +40,17 @@ export const HANDLER_NAMES = [
 
 type Listener = (event: unknown) => void;
 
+/** Throws for bounds MapLibre's `LngLat` refuses: a NaN corner, or a latitude beyond ±90. */
+function checkBounds(bounds: unknown): void {
+  if (!bounds) return;
+  for (const [lng, lat] of bounds as [number, number][]) {
+    if (Number.isNaN(lng) || Number.isNaN(lat))
+      throw new Error(`Invalid LngLat object: (${lng}, ${lat})`);
+    if (lat > 90 || lat < -90)
+      throw new Error('Invalid LngLat latitude value: must be between -90 and 90');
+  }
+}
+
 /** A map that records every call and holds a camera. */
 export class FakeMap {
   readonly calls: { name: string; args: unknown[] }[] = [];
@@ -47,7 +58,7 @@ export class FakeMap {
   removed = false;
   minZoom: number;
   maxZoom: number;
-  camera = { lng: 0, lat: 0, zoom: 0, bearing: 0, pitch: 0 };
+  camera: { lng: number; lat: number; zoom: number; bearing: number; pitch: number };
   readonly dragPan = handler();
   readonly scrollZoom = handler();
   readonly boxZoom = handler();
@@ -67,9 +78,18 @@ export class FakeMap {
   ) {
     this.minZoom = (options['minZoom'] as number | undefined) ?? -2;
     this.maxZoom = (options['maxZoom'] as number | undefined) ?? 22;
-    this.canvasContainer.className = 'maplibregl-canvas-container';
+    // The camera starts where the options put it, as MapLibre's does.
+    const [lng, lat] = (options['center'] as [number, number] | undefined) ?? [0, 0];
+    const at = (name: string) => (options[name] as number | undefined) ?? 0;
+    this.camera = { lng, lat, zoom: at('zoom'), bearing: at('bearing'), pitch: at('pitch') };
+    checkBounds(options['maxBounds']);
+    // As MapLibre makes them: its `interactive` option is on, so the container is marked interactive
+    // and the canvas is a region named "Map" and a tab stop.
+    this.canvasContainer.className = 'maplibregl-canvas-container maplibregl-interactive';
     this.canvas.className = 'maplibregl-canvas';
     this.canvas.setAttribute('tabindex', '0');
+    this.canvas.setAttribute('role', 'region');
+    this.canvas.setAttribute('aria-label', 'Map');
     this.canvasContainer.append(this.canvas);
     (options['container'] as HTMLElement | undefined)?.append(this.canvasContainer);
     module.maps.push(this);
@@ -146,7 +166,9 @@ export class FakeMap {
   getMaxZoom(): number {
     return this.maxZoom;
   }
+  /** As MapLibre's: throws for a latitude beyond ±90 or a corner that is no number. */
   setMaxBounds(bounds: unknown): this {
+    checkBounds(bounds);
     this.record('setMaxBounds', [bounds]);
     return this;
   }

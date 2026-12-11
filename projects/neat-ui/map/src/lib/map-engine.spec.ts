@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import {
+  constrainBounds,
   constrainView,
   MapEngine,
   sameView,
@@ -42,6 +43,7 @@ describe('MapEngine', () => {
         container: document.createElement('div'),
         view: VIEW,
         interactive: true,
+        label: 'The depot',
         wheel: 'ctrl',
         zoomExtent: [2, 18],
         panBounds: null,
@@ -167,14 +169,25 @@ describe('MapEngine', () => {
     for (const name of HANDLER_NAMES) expect(map()[name].enabled, name).toBe(false);
   });
 
-  it('makes the canvas a tab stop only while interactive, its keys being MapLibre’s', () => {
+  it('makes the canvas a tab stop named by the label only while interactive, its keys being MapLibre’s', () => {
     const engine = make({ interactive: false });
     const canvas = map().getCanvas();
-    expect(canvas.getAttribute('tabindex')).toBe('-1');
+    const still = () => {
+      expect(canvas.getAttribute('tabindex')).toBe('-1');
+      expect(canvas.hasAttribute('role')).toBe(false);
+      expect(canvas.hasAttribute('aria-label')).toBe(false);
+      expect(canvas.getAttribute('aria-hidden')).toBe('true');
+    };
+    still();
     engine.setInteractive(true);
     expect(canvas.getAttribute('tabindex')).toBe('0');
+    expect(canvas.getAttribute('role')).toBe('region');
+    expect(canvas.getAttribute('aria-label')).toBe('The depot');
+    expect(canvas.hasAttribute('aria-hidden')).toBe(false);
+    engine.setLabel('The yard');
+    expect(canvas.getAttribute('aria-label')).toBe('The yard');
     engine.setInteractive(false);
-    expect(canvas.getAttribute('tabindex')).toBe('-1');
+    still();
   });
 
   it('turns cooperative gestures on for ctrl and off for capture', () => {
@@ -216,6 +229,16 @@ describe('MapEngine', () => {
     expect([map().minZoom, map().maxZoom]).toEqual([4, 12]);
     engine.setZoomExtent([Number.NaN, Number.POSITIVE_INFINITY]);
     expect([map().minZoom, map().maxZoom]).toEqual([-2, 24]);
+  });
+
+  it('takes pan bounds outside the world without a throw', () => {
+    const engine = make({ panBounds: { west: 8, south: -95, east: 10, north: 49 } });
+    expect(map().options['maxBounds']).toEqual([
+      [8, -85.051129],
+      [10, 49],
+    ]);
+    engine.setPanBounds({ west: 8, south: Number.NaN, east: 10, north: 49 });
+    expect(map().argsOf('setMaxBounds').at(-1)).toEqual([null]);
   });
 
   it('sets the zoom extent and the pan bounds, and clears the bounds with null', () => {
@@ -285,6 +308,15 @@ describe('constrainView', () => {
     });
   });
 
+  it('keeps a bearing from 0 to 360 exactly as it is, so a reported view compares equal', () => {
+    const turned = constrainView({ ...SHOWN, bearing: -33.7 }, SHOWN, [0, 19]);
+    expect(turned.bearing).toBeCloseTo(326.3, 10);
+    expect(constrainView(turned, SHOWN, [0, 19]).bearing).toBe(turned.bearing);
+    for (const bearing of [-0, -1e-15, 360, -360]) {
+      expect(Object.is(constrainView({ ...SHOWN, bearing }, SHOWN, [0, 19]).bearing, 0)).toBe(true);
+    }
+  });
+
   it('keeps the shown value of a part that is no finite number', () => {
     const view = {
       center: { lat: Number.NaN, lon: Number.POSITIVE_INFINITY },
@@ -305,5 +337,22 @@ describe('sameView', () => {
     expect(sameView(VIEW, { ...VIEW, zoom: 3.5 })).toBe(false);
     expect(sameView(VIEW, { ...VIEW, bearing: 0 })).toBe(false);
     expect(sameView(VIEW, { ...VIEW, pitch: 0 })).toBe(false);
+  });
+});
+
+describe('constrainBounds', () => {
+  it('holds the latitudes to ±85.051129 and keeps the longitudes', () => {
+    expect(constrainBounds({ west: -200, south: -95, east: 200, north: 91 })).toEqual({
+      west: -200,
+      south: -85.051129,
+      east: 200,
+      north: 85.051129,
+    });
+  });
+
+  it('is no bounds for none, or for a side that is no finite number', () => {
+    expect(constrainBounds(null)).toBeNull();
+    expect(constrainBounds({ west: 8, south: 48, east: Number.NaN, north: 49 })).toBeNull();
+    expect(constrainBounds({ west: 8, south: 48, east: 10, north: Infinity })).toBeNull();
   });
 });
