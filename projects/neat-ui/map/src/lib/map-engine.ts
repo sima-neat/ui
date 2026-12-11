@@ -667,7 +667,8 @@ export class MapEngine {
   /**
    * Makes the map's grids the held ones: removes those gone, adds the new ones under
    * `GRID_BEFORE`, stacks them all anew in their order (a later one over an earlier one) when one
-   * was added or the order changed, and updates an image whose image or corners changed.
+   * was added or the order changed, and updates an image that is new or moves one whose corners
+   * changed alone (no new texture).
    */
   private syncGrids(): void {
     const held = new Set(this.grids.map((grid) => grid.id));
@@ -691,7 +692,12 @@ export class MapEngine {
       if (!source || (fed && fed.image === grid.image && sameBounds(fed.bounds, grid.bounds))) {
         continue;
       }
-      source.updateImage({ image: grid.image, coordinates: gridCoordinates(grid.bounds) });
+      if (fed && fed.image === grid.image) {
+        // Only the corners moved (an occupancy grid following a vehicle): no new texture.
+        source.setCoordinates(gridCoordinates(grid.bounds));
+      } else {
+        source.updateImage({ image: grid.image, coordinates: gridCoordinates(grid.bounds) });
+      }
       this.fed.set(source, grid);
     }
     const order = this.grids.map((grid) => grid.id);

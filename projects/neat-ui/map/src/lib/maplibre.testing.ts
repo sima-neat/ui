@@ -121,10 +121,12 @@ export class FakeGeoJSONSource extends FakeSourceBase {
   }
 }
 
-/** An image source of the fake map: the image and corners it holds, and each `updateImage`. */
+/** An image source of the fake map: the image and corners it holds, and each `updateImage` and `setCoordinates`. */
 export class FakeImageSource extends FakeSourceBase {
   readonly type = 'image';
   readonly updates: Record<string, unknown>[] = [];
+  /** The corners of each `setCoordinates`, which re-places the image without a new texture. */
+  readonly moves: number[][][] = [];
   image: unknown = null;
   constructor(
     readonly spec: SourceSpecification,
@@ -132,6 +134,13 @@ export class FakeImageSource extends FakeSourceBase {
   ) {
     super();
     coordinates.forEach(checkLngLat);
+  }
+  /** As MapLibre's: four corners, each a valid position; the image is not uploaded again. */
+  setCoordinates(coordinates: number[][]): this {
+    coordinates.forEach(checkLngLat);
+    this.moves.push(coordinates);
+    this.coordinates = coordinates;
+    return this;
   }
   /** As MapLibre's: an `image` shows at once, with the new corners when given. */
   updateImage(options: { image?: unknown; url?: string; coordinates?: number[][] }): this {

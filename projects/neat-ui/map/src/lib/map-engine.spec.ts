@@ -787,22 +787,38 @@ describe('MapEngine', () => {
       expect(errors).not.toHaveBeenCalled();
     });
 
-    it('updates a grid’s image only for a new image or new bounds', () => {
+    it('updates a grid’s image only for a new image', () => {
       const engine = loaded();
       const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
       engine.setGrids([grid]);
       engine.setGrids([grid]);
       engine.setGrids([{ ...grid, bounds: { ...BOUNDS } }]);
       expect(image('a').updates).toHaveLength(1);
+      expect(image('a').moves).toHaveLength(0);
       const next = picture('b');
       engine.setGrids([{ ...grid, image: next }]);
       const moved = { west: 8.05, south: 49, east: 8.15, north: 49.1 };
-      engine.setGrids([{ ...grid, image: next, bounds: moved }]);
-      expect(image('a').updates.slice(1)).toEqual([
-        { image: next, coordinates: gridCoordinates(BOUNDS) },
-        { image: next, coordinates: gridCoordinates(moved) },
+      engine.setGrids([{ ...grid, image: picture('c'), bounds: moved }]);
+      expect(image('a').updates.slice(1).map((u) => u['coordinates'])).toEqual([
+        gridCoordinates(BOUNDS),
+        gridCoordinates(moved),
       ]);
       expect(map().argsOf('addSource')).toHaveLength(1);
+    });
+
+    it('moves a grid whose image is the same with one setCoordinates, no new texture', () => {
+      const engine = loaded();
+      const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
+      engine.setGrids([grid]);
+      const moved = { west: 8.05, south: 49, east: 8.15, north: 49.1 };
+      const moved2 = { west: 8.06, south: 49, east: 8.16, north: 49.1 };
+      engine.setGrids([{ ...grid, bounds: moved }]);
+      engine.setGrids([{ ...grid, bounds: moved }]);
+      engine.setGrids([{ ...grid, bounds: moved2 }]);
+      expect(image('a').updates).toHaveLength(1);
+      expect(image('a').moves).toEqual([gridCoordinates(moved), gridCoordinates(moved2)]);
+      expect(image('a').image).toBe(grid.image);
+      expect(image('a').coordinates).toEqual(gridCoordinates(moved2));
     });
 
     it('removes a grid that is gone, its layer and its source', () => {
