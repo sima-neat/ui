@@ -1517,7 +1517,9 @@ and a style language are where a renderer's years go.
   bounds leave the world, draws nothing and is said in dev mode once per map, label and kind of
   problem, never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
   frame, and only for a part whose input changed: a new object, new style rows, or a label whose
-  class color changed under it, as the view draws again.
+  class color changed under it, as the view draws again. A source that was empty and stays empty is
+  not set again, and a grid keeps its image (no new texture) while its `cells` are the same array,
+  its size and its color the same, so a live frame costs its GeoJSON and nothing more.
 - **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
   `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
   while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a

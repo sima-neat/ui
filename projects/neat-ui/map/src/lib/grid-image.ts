@@ -11,6 +11,13 @@ import { ɵGRID_ALPHA as GRID_ALPHA, type ɵLabelLook as LabelLook } from '@sima
 import { MAX_LATITUDE } from './mercator';
 import type { NeatMapGrid } from './model';
 
+/** An image `gridImage` made, with the cells and the color it was made from. */
+export interface GridPicture {
+  readonly image: ImageData;
+  readonly cells: Uint8Array;
+  readonly rgb: NonNullable<LabelLook['rgb']>;
+}
+
 /** What keeps a grid from being drawn; a label's problem of one kind is said once per map. */
 type ProblemKind = 'sizes' | 'cells' | 'bounds';
 
@@ -45,8 +52,18 @@ function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): [ProblemKind,
  * or the grid cannot be drawn. That is said in dev mode once per label and kind of problem, its
  * first values in the words, so a grid that moves with bad bounds is not said every frame: `said`
  * is the record of one map, which it keeps for its life.
+ *
+ * `last`, the image made for the same grid a frame before, is given back while its cells are the
+ * same array, its size and its color the same: a frame of a live app is a new object each time,
+ * and a new image would be a new texture for MapLibre on every frame. So cells are new only in a
+ * new array, as `NeatMapGrid` says.
  */
-export function gridImage(grid: NeatMapGrid, look: LabelLook, said: Set<string>): ImageData | null {
+export function gridImage(
+  grid: NeatMapGrid,
+  look: LabelLook,
+  said: Set<string>,
+  last?: GridPicture,
+): ImageData | null {
   const problem = problemOf(grid);
   if (problem) {
     const [kind, words] = problem;
@@ -58,8 +75,16 @@ export function gridImage(grid: NeatMapGrid, look: LabelLook, said: Set<string>)
     return null;
   }
   if (!look.rgb) return null;
-  const [red, green, blue] = look.rgb;
   const { columns, rows, cells } = grid;
+  if (
+    last?.cells === cells &&
+    last.image.width === columns &&
+    last.image.height === rows &&
+    last.rgb.every((value, i) => value === look.rgb?.[i])
+  ) {
+    return last.image;
+  }
+  const [red, green, blue] = look.rgb;
   const data = new Uint8ClampedArray(4 * columns * rows);
   for (let i = 0; i < cells.length; i++) {
     const value = cells[i];

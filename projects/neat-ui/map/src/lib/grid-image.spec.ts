@@ -122,4 +122,25 @@ describe('gridImage', () => {
     expect(image(across)).not.toBeNull();
     expect(warn).not.toHaveBeenCalled();
   });
+  it('gives the last image back for the same cells array, size and color, and else a new one', () => {
+    const g = grid();
+    const first = image(g)!;
+    const last = { image: first, cells: g.cells, rgb: LOOK.rgb! };
+    // A new grid object over the same cells, at new bounds: what a live frame gives.
+    expect(gridImage({ ...g, bounds: { ...BOUNDS, west: 7.9 } }, LOOK, said, last)).toBe(first);
+    const equalCells = gridImage({ ...g, cells: new Uint8Array(g.cells) }, LOOK, said, last);
+    expect(equalCells).not.toBe(first);
+    expect(Array.from(equalCells!.data)).toEqual(Array.from(first.data));
+    expect(gridImage({ ...g, columns: 2, rows: 3 }, LOOK, said, last)).not.toBe(first);
+    const red = { ...LOOK, rgb: [1, 0, 0] as const };
+    expect(gridImage(g, red, said, last)).not.toBe(first);
+  });
+
+  it('gives no image back for a grid it can no longer draw, though its cells are the same', () => {
+    const g = grid();
+    const last = { image: image(g)!, cells: g.cells, rgb: LOOK.rgb! };
+    const outside = { ...g, bounds: { ...BOUNDS, north: 90 } };
+    expect(gridImage(outside, LOOK, said, last)).toBeNull();
+    expect(gridImage(g, { ...LOOK, rgb: null }, said, last)).toBeNull();
+  });
 });

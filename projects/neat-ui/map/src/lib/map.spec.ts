@@ -183,7 +183,10 @@ describe('NeatMap', () => {
   const settle = (): Promise<void> => fixture.whenStable();
   const neatMap = (): NeatMap => fixture.debugElement.children[0].componentInstance as NeatMap;
   const source = (id: string) => map().getSource(id) as FakeGeoJSONSource;
-  /** How often each of the frame's sources was set. */
+  /**
+   * How often each of the frame's sources was set: areas, lines, points, objects, headings. A
+   * frame of objects alone leaves the first three empty, which are then not set.
+   */
   const frameSets = () => FRAME_SOURCES.map((id) => source(id).setDataCalls.length);
   /** The colors of the features `id` holds. */
   const colorsIn = (id: string) =>
@@ -565,17 +568,17 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
         expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
         host.frame.set(host.frame());
         host.zoom.set(12);
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
         host.frame.set({ objects: [car, { ...car, lat: 48.79 }] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([2, 2, 2, 2, 2]);
+        expect(frameSets()).toEqual([0, 0, 0, 2, 2]);
         expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(2);
       });
 
@@ -600,7 +603,7 @@ describe('NeatMap', () => {
         await settle();
         expect(frameSets(), 'not before the frame').toEqual([0, 0, 0, 0, 0]);
         runFrames();
-        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
         expect(frames).toHaveLength(0);
       });
 
@@ -636,7 +639,7 @@ describe('NeatMap', () => {
         await settle();
         runFrames();
         expect(styles()).toHaveLength(2);
-        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
         expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
       });
 
@@ -666,7 +669,7 @@ describe('NeatMap', () => {
         hidden = false;
         document.dispatchEvent(new Event('visibilitychange'));
         runFrames();
-        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
       });
 
       it('sets nothing once destroyed, from a frame that was coming', async () => {

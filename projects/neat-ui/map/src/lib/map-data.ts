@@ -8,10 +8,11 @@
  */
 import type { ɵLabelColors as LabelColors } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
+import type { FeatureCollection } from 'geojson';
 
 import { type DataPart, sourceId } from './data-layers';
 import { frameFeatures, type LayerFeatures, layerFeatures, type LookOf } from './features';
-import { gridImage } from './grid-image';
+import { gridImage, type GridPicture } from './grid-image';
 import type { MapEngine, MapGrid } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer } from './model';
 
@@ -47,8 +48,16 @@ export class MapData {
   private styles: readonly NeatOverlayClassStyle[] | null = null;
   /** The parts, bottom up. */
   private readonly parts: readonly Part[] = [part('background'), part('frame'), part('foreground')];
+  /**
+   * The sources last given features. Every other source is empty, as every style starts its data
+   * sources, so an empty collection for it again is not set: a live frame of objects alone would
+   * otherwise set its empty areas, lines and points anew each time.
+   */
+  private readonly filled = new Set<string>();
   /** How many grids the engine was last given. */
   private grids = 0;
+  /** The image each grid was last drawn with, by its id, for the next frame to reuse. */
+  private pictures = new Map<string, GridPicture>();
 
   constructor(
     private readonly sink: DataSink,
@@ -98,25 +107,42 @@ export class MapData {
     const frame: NeatMapFrame = given ?? {};
     const features = frameFeatures(frame, look);
     this.setLayer('frame', features);
-    this.sink.setData(sourceId('frame', 'objects'), features.objects);
-    this.sink.setData(sourceId('frame', 'headings'), features.headings);
+    this.setData(sourceId('frame', 'objects'), features.objects);
+    this.setData(sourceId('frame', 'headings'), features.headings);
     this.setGrids(frame, look);
   }
 
   private setLayer(name: DataPart, features: LayerFeatures): void {
-    for (const kind of LAYER_KINDS) this.sink.setData(sourceId(name, kind), features[kind]);
+    for (const kind of LAYER_KINDS) this.setData(sourceId(name, kind), features[kind]);
+  }
+
+  /** Sets `source`'s features, unless it was empty and stays so. */
+  private setData(source: string, data: FeatureCollection): void {
+    if (data.features.length === 0) {
+      if (!this.filled.delete(source)) return;
+    } else {
+      this.filled.add(source);
+    }
+    this.sink.setData(source, data);
   }
 
   /**
    * Gives the engine the frame's grids it can draw, each known by its place in the frame, since
-   * two grids may share a label; nothing while frames hold none.
+   * two grids may share a label; nothing while frames hold none. A grid keeps its image while its
+   * cells, size and color stay (`gridImage`), so the engine uploads no texture for it.
    */
   private setGrids(frame: NeatMapFrame, look: LookOf): void {
     const grids: MapGrid[] = [];
+    const pictures = new Map<string, GridPicture>();
     (frame.grids ?? []).forEach((grid, i) => {
-      const image = gridImage(grid, look(grid.label), this.said);
-      if (image) grids.push({ id: `frame-${i}`, image, bounds: grid.bounds });
+      const id = `frame-${i}`;
+      const its = look(grid.label);
+      const image = gridImage(grid, its, this.said, this.pictures.get(id));
+      if (!image || !its.rgb) return;
+      pictures.set(id, { image, cells: grid.cells, rgb: its.rgb });
+      grids.push({ id, image, bounds: grid.bounds });
     });
+    this.pictures = pictures;
     if (grids.length === 0 && this.grids === 0) return;
     this.grids = grids.length;
     this.sink.setGrids(grids);

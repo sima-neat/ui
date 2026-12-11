@@ -106,7 +106,7 @@ export interface NeatMapLine {
  *
  * It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's opacity, and 0
  * leaves the cell clear. `cells` is row-major in screen order: row 0 is the north edge and column 0
- * the west edge. Give a new array for new cells.
+ * the west edge. Give a new array for new cells: the map draws the same array as it drew it.
  */
 export interface NeatMapGrid {
   /** What picks its color. */

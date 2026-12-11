@@ -40,6 +40,8 @@ class FakeLooks {
   readonly colors = new Map<string, string>();
   readonly begun: number[] = [];
   readonly asked: string[] = [];
+  /** The grids' label's color as numbers, a new array on every look, as a spec may change it. */
+  drivable: readonly [number, number, number] = [0, 0, 1];
   styles: readonly NeatOverlayClassStyle[] = [];
   setStyles(rows: readonly NeatOverlayClassStyle[]): void {
     this.styles = rows;
@@ -52,7 +54,7 @@ class FakeLooks {
     const row = this.styles.find((style) => style.label === label);
     const color = row?.color ?? this.colors.get(label) ?? `color-${label}`;
     // Only the grids' label resolves to numbers, so the features carry the colors as named here.
-    const rgb: LabelLook['rgb'] = label === 'drivable' ? [0, 0, 1] : null;
+    const rgb: LabelLook['rgb'] = label === 'drivable' ? [...this.drivable] : null;
     return { color, rgb, style: row?.style ?? null, width: row?.width ?? 2 };
   }
 }
@@ -77,11 +79,9 @@ const grid = (over: Partial<NeatMapGrid> = {}): NeatMapGrid => ({
   ...over,
 });
 
-const LAYER_KINDS = ['areas', 'lines', 'points'] as const;
-const FRAME_SOURCES = ([...LAYER_KINDS, 'objects', 'headings'] as const).map((kind) =>
-  sourceId('frame', kind),
-);
-const BACKGROUND_SOURCES = LAYER_KINDS.map((kind) => sourceId('background', kind));
+/** The sources a frame of objects alone fills: the others stay empty and are left alone. */
+const OBJECT_SOURCES = [sourceId('frame', 'objects'), sourceId('frame', 'headings')];
+const BACKGROUND_LINES = sourceId('background', 'lines');
 const NO_STYLES: readonly NeatOverlayClassStyle[] = [];
 
 describe('MapData', () => {
@@ -121,37 +121,64 @@ describe('MapData', () => {
   it('sets each of a new frame’s sources once, and nothing for the same frame again', () => {
     const frame: NeatMapFrame = { objects: [car] };
     update({ frame });
-    expect(sink.sources()).toEqual(FRAME_SOURCES);
+    expect(sink.sources()).toEqual(OBJECT_SOURCES);
     expect(sink.colorsOf(sourceId('frame', 'objects'))).toEqual(['color-car']);
     sink.clear();
     update({ frame });
     update({ frame });
     expect(sink.data).toEqual([]);
     update({ frame: { objects: [car, car] } });
-    expect(sink.sources()).toEqual(FRAME_SOURCES);
+    expect(sink.sources()).toEqual(OBJECT_SOURCES);
+  });
+
+  it('leaves a source that stays empty alone, and empties one that held features once', () => {
+    update({ frame: { objects: [car] } });
+    sink.clear();
+    // Every frame a new object, as a live app gives them: the empty sources are not set again.
+    update({ frame: { objects: [{ ...car, lat: 48.79 }] } });
+    update({ frame: { objects: [{ ...car, lat: 48.8 }] } });
+    expect(sink.sources()).toEqual([...OBJECT_SOURCES, ...OBJECT_SOURCES]);
+    sink.clear();
+    update({ frame: { lines: route().lines } });
+    expect(sink.sources()).toEqual([sourceId('frame', 'lines'), ...OBJECT_SOURCES]);
+    expect(sink.data.slice(1).map(([, data]) => data.features)).toEqual([[], []]);
+    sink.clear();
+    update({ frame: { lines: route().lines } });
+    expect(sink.sources()).toEqual([sourceId('frame', 'lines')]);
   });
 
   it('sets the background’s and the foreground’s sources only when their objects change', () => {
     const background = route();
     update({ background });
-    expect(sink.sources()).toEqual(BACKGROUND_SOURCES);
+    expect(sink.sources()).toEqual([BACKGROUND_LINES]);
     sink.clear();
     update({ frame: { objects: [car] } });
-    expect(sink.sources()).toEqual(FRAME_SOURCES);
+    expect(sink.sources()).toEqual(OBJECT_SOURCES);
     sink.clear();
     update({ foreground: route('zone') });
-    expect(sink.sources()).toEqual(LAYER_KINDS.map((kind) => sourceId('foreground', kind)));
-    // Every data source belongs to one part.
-    expect([...BACKGROUND_SOURCES, ...FRAME_SOURCES, ...sink.sources()].sort()).toEqual(
-      [...DATA_SOURCES].sort(),
-    );
+    expect(sink.sources()).toEqual([sourceId('foreground', 'lines')]);
+  });
+
+  it('fills every data source of every part', () => {
+    const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.78, 9.19, 48.79]);
+    const lines = [
+      { label: 'lane', lonLat },
+      { label: 'zone', lonLat, fill: true },
+    ];
+    const points = [{ label: 'stop', lonLat }];
+    update({
+      background: { lines, points },
+      frame: { lines, points, objects: [car] },
+      foreground: { lines, points },
+    });
+    expect([...sink.sources()].sort()).toEqual([...DATA_SOURCES].sort());
   });
 
   it('clears a part that goes back to null, and then sets it no more', () => {
     update({ frame: { objects: [car] }, background: route() });
     sink.clear();
     update({ frame: null, background: null });
-    expect(sink.data).toHaveLength(FRAME_SOURCES.length + BACKGROUND_SOURCES.length);
+    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
     for (const [, collection] of sink.data) expect(collection.features).toEqual([]);
     sink.clear();
     update({ styles: [] });
@@ -162,7 +189,7 @@ describe('MapData', () => {
     update({ frame: { objects: [car] }, background: route() });
     sink.clear();
     update({ styles: [{ label: 'car', color: '#123456', style: 'dashed', width: 3 }] });
-    expect(sink.sources()).toEqual([...BACKGROUND_SOURCES, ...FRAME_SOURCES]);
+    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
     expect(sink.colorsOf(sourceId('frame', 'objects'))).toEqual(['#123456']);
     expect(sink.colorsOf(sourceId('background', 'lines'))).toEqual(['color-route']);
   });
@@ -188,7 +215,7 @@ describe('MapData', () => {
     // Gone for a while, its color was given to another label, and it took another.
     looks.colors.set('route', '#0000ff');
     update({ frame: { objects: [car] } });
-    expect(sink.sources()).toEqual([...BACKGROUND_SOURCES, ...FRAME_SOURCES]);
+    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
     expect(sink.colorsOf(sourceId('background', 'lines'))).toEqual(['#0000ff']);
   });
 
@@ -226,6 +253,36 @@ describe('MapData', () => {
       const other = new MapData(sink, looks);
       other.update({ ...input, frame: { grids: [bad] } }, 1);
       expect(warn).toHaveBeenCalledTimes(isDevMode() ? 2 : 0);
+    });
+
+    it('keeps a grid’s image while its cells are the same array in the same color', () => {
+      const cells = new Uint8Array([0, 255]);
+      // A new frame and a new grid object each time, as a live app gives them, over the same cells.
+      update({ frame: { grids: [grid({ cells })] } });
+      update({ frame: { grids: [grid({ cells })] } });
+      const moved = { west: 9.181, south: 48.78, east: 9.191, north: 48.79 };
+      update({ frame: { objects: [car], grids: [grid({ cells, bounds: moved })] } });
+      const images = sink.grids.map(([g]) => g.image);
+      expect(images[1]).toBe(images[0]);
+      expect(images[2]).toBe(images[0]);
+      expect(sink.grids[2][0].bounds).toBe(moved);
+    });
+
+    it('makes a new image for new cells, a new size or a new color', () => {
+      const cells = new Uint8Array([0, 255]);
+      update({ frame: { grids: [grid({ cells })] } });
+      update({ frame: { grids: [grid({ cells: new Uint8Array([0, 255]) })] } });
+      const resized = new Uint8Array([0, 255]);
+      update({ frame: { grids: [grid({ cells: resized })] } });
+      update({ frame: { grids: [grid({ cells: resized, columns: 1, rows: 2 })] } });
+      looks.drivable = [1, 0, 0];
+      update({ frame: { grids: [grid({ cells: resized, columns: 1, rows: 2 })] } });
+      const images = sink.grids.map(([g]) => g.image);
+      expect(new Set(images).size).toBe(5);
+      expect(images[2]).not.toBe(images[1]);
+      expect(images[3]).not.toBe(images[2]);
+      expect([images[3].width, images[3].height]).toEqual([1, 2]);
+      expect(Array.from(images[4].data.slice(4, 7))).toEqual([255, 0, 0]);
     });
 
     it('sets the grids with the frame, and not while frames hold none', () => {
