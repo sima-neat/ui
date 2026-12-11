@@ -1,0 +1,9 @@
+/*
+ * Public API surface of @sima-palette/ui/map: a map in the kit's look, drawn with MapLibre. A
+ * secondary entry point, so an app's main bundle carries it only if a page it loads imports it. It
+ * imports the primary entry point by package name. MapLibre and pmtiles are this entry's alone and
+ * no MapLibre type appears in what it exports. No entry imports it. Every export added here is a
+ * promise to consumers.
+ */
+export { NEAT_MAP_OPENFREEMAP } from './lib/tiles';
+export type { NeatMapTiles } from './lib/tiles';

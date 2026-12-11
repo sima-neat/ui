@@ -15,7 +15,9 @@
     "d3-shape",
     "d3-zoom",
     "lucide",
+    "maplibre-gl",
     "marked",
+    "pmtiles",
     "tailwind-merge"
   ],
   "lib": {

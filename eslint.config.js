@@ -86,15 +86,25 @@ const MARKED = {
     'marked is imported by @sima-palette/ui/markdown alone; show Markdown with neat-markdown.',
 };
 
+/** MapLibre and pmtiles, the map's renderer and its tile file reader: the map entry's own. */
+const MAPLIBRE = {
+  regex: '^(maplibre-gl|pmtiles)(/|$)',
+  message:
+    'MapLibre and pmtiles are imported by @sima-palette/ui/map alone; show a map with neat-map.',
+};
+
 /**
  * The import rule for the kit's files: d3 but `allowed`, nothing bench- or showcase-only, no seam,
- * Shiki as `shiki` says (none outside the code-block entry) and marked as `marked` says (none
- * outside the markdown entry, where it is null).
+ * Shiki as `shiki` says (none outside the code-block entry), marked as `marked` says (none outside
+ * the markdown entry, where it is null) and MapLibre as `maplibre` says (none outside the map
+ * entry, where it is null).
  */
-const kitImports = (allowed, { shiki = SHIKI, marked = MARKED } = {}) => [
+const kitImports = (allowed, { shiki = SHIKI, marked = MARKED, maplibre = MAPLIBRE } = {}) => [
   'error',
   {
-    patterns: [d3Pattern(allowed), BENCH_ONLY, SEAM, SHOWCASE_ONLY, shiki, marked].filter(Boolean),
+    patterns: [d3Pattern(allowed), BENCH_ONLY, SEAM, SHOWCASE_ONLY, shiki, marked, maplibre].filter(
+      Boolean,
+    ),
   },
 ];
 
@@ -154,6 +164,7 @@ module.exports = defineConfig([
       'projects/neat-ui/bev/**',
       'projects/neat-ui/code-block/**',
       'projects/neat-ui/markdown/**',
+      'projects/neat-ui/map/**',
       'projects/bench/**',
       'projects/showcase/**',
     ],
@@ -165,7 +176,7 @@ module.exports = defineConfig([
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
-        { patterns: [d3Pattern([]), BENCH_ONLY, SEAM, SHIKI, MARKED] },
+        { patterns: [d3Pattern([]), BENCH_ONLY, SEAM, SHIKI, MARKED, MAPLIBRE] },
       ],
     },
   },
@@ -189,11 +200,17 @@ module.exports = defineConfig([
     rules: { '@typescript-eslint/no-restricted-imports': kitImports([], { marked: null }) },
   },
   {
+    files: ['projects/neat-ui/map/**/*.ts'],
+    rules: { '@typescript-eslint/no-restricted-imports': kitImports([], { maplibre: null }) },
+  },
+  {
     files: ['projects/bench/**/*.ts'],
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
-        { patterns: [d3Pattern(['d3-drag']), SEAM_BY_ALIAS, SHOWCASE_ONLY, SHIKI, MARKED] },
+        {
+          patterns: [d3Pattern(['d3-drag']), SEAM_BY_ALIAS, SHOWCASE_ONLY, SHIKI, MARKED, MAPLIBRE],
+        },
       ],
     },
   },

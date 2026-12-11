@@ -73,6 +73,7 @@ export const SECONDARY_ENTRIES = {
   'line-list': ['ul[neatLineList]', 'li[neatLine]', '[neatLineEnd]'],
   // Glyphs only: no selector for the primary to leak, so it is listed for the FESM check alone.
   lucide: [],
+  map: ['neat-map'],
   markdown: ['neat-markdown'],
   'number-field': ['neat-number-field'],
   popover: [
@@ -185,6 +186,13 @@ const SHIKI = String.raw`(?:shiki|@shikijs/[^'"/]+)(?:/[^'"]*)?`;
 const SHIKI_SPECIFIER = new RegExp(`['"]${SHIKI}['"]`);
 /** `import … from`, `import '…'`, `export … from`; not `import(…)`, whose `(` it cannot cross. */
 const SHIKI_STATIC = new RegExp(String.raw`\b(?:import|export)\b[^;()'"]*['"](${SHIKI})['"]`, 'g');
+/**
+ * MapLibre and pmtiles (AGENTS.md "How the map is drawn"): the map entry's own, so a page carries
+ * them only with that entry. A built module or type declaration of any other entry, or the
+ * primary, naming one means the map's code or types leaked into it.
+ */
+const MAPLIBRE_SPECIFIER = /['"](?:maplibre-gl|pmtiles)(?:\/[^'"]*)?['"]/;
+const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette-ui-map\.d\.ts)$/;
 const GRAMMAR_FINGERPRINT = 'scopeName';
 const CODE_BLOCK_FILES =
   /(^|\/)(fesm2022\/sima-palette-ui-code-block\.mjs|types\/sima-palette-ui-code-block\.d\.ts)$/;
@@ -262,6 +270,9 @@ export function findProblems(dist) {
       }
       if (!CODE_BLOCK_FILES.test(path) && SHIKI_SPECIFIER.test(source)) {
         problems.push(`${file} names Shiki, which only @sima-palette/ui/code-block loads`);
+      }
+      if (!MAP_FILES.test(path) && MAPLIBRE_SPECIFIER.test(source)) {
+        problems.push(`${file} names MapLibre or pmtiles, which only @sima-palette/ui/map imports`);
       }
       if (path.endsWith('.mjs') && source.includes(GRAMMAR_FINGERPRINT)) {
         problems.push(

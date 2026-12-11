@@ -26,6 +26,7 @@ import * as insight from '../insight/src/public-api';
 import * as levelMeter from '../level-meter/src/public-api';
 import * as lineList from '../line-list/src/public-api';
 import * as lucide from '../lucide/src/public-api';
+import * as map from '../map/src/public-api';
 import * as markdown from '../markdown/src/public-api';
 import * as numberField from '../number-field/src/public-api';
 import * as popover from '../popover/src/public-api';
@@ -70,6 +71,7 @@ const ENTRIES = {
   levelMeter,
   lineList,
   lucide,
+  map,
   markdown,
   numberField,
   popover,

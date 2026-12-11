@@ -326,3 +326,33 @@ test('check-dist leaves alone names that only start with shiki', () => {
   const code = 'import { x } from "shikiji-like";\nimport { y } from "@shikijsx/core";';
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: code })), []);
 });
+
+const MAP = entryFesm('map');
+
+test('check-dist leaves the map entry’s imports of MapLibre and pmtiles alone', () => {
+  const code = 'import maplibregl from "maplibre-gl";\nimport { Protocol } from "pmtiles";';
+  const types = "import type { Map } from 'maplibre-gl';\n";
+  assert.deepEqual(
+    findProblems(distWith({ ...SHIPPABLE, [MAP]: code, 'types/sima-palette-ui-map.d.ts': types })),
+    [],
+  );
+});
+
+test('check-dist fails another entry or the primary that names MapLibre or pmtiles', () => {
+  for (const [file, code] of [
+    [SEGMENTED, 'import maplibregl from "maplibre-gl";'],
+    [SEGMENTED, 'import "maplibre-gl/dist/maplibre-gl.css";'],
+    [SEGMENTED, "const p = () => import('pmtiles');"],
+    ['types/sima-palette-ui-segmented.d.ts', "import type { Map } from 'maplibre-gl';"],
+    ['fesm2022/sima-palette-ui.mjs', 'import { Protocol } from "pmtiles";'],
+  ]) {
+    const problems = findProblems(distWith({ ...SHIPPABLE, [file]: code }));
+    assert.equal(problems.length, 1, code);
+    assert.match(problems[0], /only @sima-palette\/ui\/map/, code);
+  }
+});
+
+test('check-dist leaves alone names that only start with maplibre-gl or pmtiles', () => {
+  const code = 'import { x } from "maplibre-gl-draw";\nimport { y } from "pmtiles-extra";';
+  assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: code })), []);
+});

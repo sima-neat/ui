@@ -32,6 +32,7 @@
       "@sima-palette/ui/level-meter": ["./projects/neat-ui/level-meter/src/public-api.ts"],
       "@sima-palette/ui/line-list": ["./projects/neat-ui/line-list/src/public-api.ts"],
       "@sima-palette/ui/lucide": ["./projects/neat-ui/lucide/src/public-api.ts"],
+      "@sima-palette/ui/map": ["./projects/neat-ui/map/src/public-api.ts"],
       "@sima-palette/ui/markdown": ["./projects/neat-ui/markdown/src/public-api.ts"],
       "@sima-palette/ui/number-field": ["./projects/neat-ui/number-field/src/public-api.ts"],
       "@sima-palette/ui/popover": ["./projects/neat-ui/popover/src/public-api.ts"],
