@@ -61,6 +61,11 @@
               {
                 "glob": "favicon.svg",
                 "input": "projects/neat-ui/src/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/neat-ui/src/assets/map-glyphs",
+                "output": "neat-map/glyphs"
               }
             ],
             "styles": [

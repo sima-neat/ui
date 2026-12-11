@@ -8,6 +8,7 @@ import {
   DEV_ONLY,
   findProblems,
   LEGAL_FILES,
+  MAP_GLYPHS,
   SEAM_NAMES,
   SECONDARY_ENTRIES,
   seamNames,
@@ -48,6 +49,7 @@ const SHIPPABLE = {
   [STYLESHEET]: '.flex{display:flex}\n',
   [FAVICON]: '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n',
   ...Object.fromEntries(LEGAL_FILES.map((name) => [name, `${name}\n`])),
+  ...Object.fromEntries(MAP_GLYPHS.map((name) => [`assets/map-glyphs/${name}`, 'glyphs'])),
 };
 
 /** The folders beside the primary's `src` that hold an ng-package.json: the kit's secondary entries. */
@@ -114,6 +116,16 @@ test('check-dist fails when the favicon is missing', () => {
   const problems = findProblems(distWith(withoutFavicon));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /assets\/favicon\.svg is missing/);
+});
+
+test('check-dist fails when a label font of the map is missing', () => {
+  assert.equal(MAP_GLYPHS.length, 25);
+  assert.ok(MAP_GLYPHS.includes('OFL.txt'));
+  const name = 'assets/map-glyphs/Noto Sans Bold/8448-8703.pbf';
+  const { [name]: _glyphs, ...without } = SHIPPABLE;
+  const problems = findProblems(distWith(without));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /Noto Sans Bold\/8448-8703\.pbf is missing/);
 });
 
 test('check-dist fails when the license or the third-party notices are missing', () => {

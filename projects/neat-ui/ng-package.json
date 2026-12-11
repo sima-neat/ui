@@ -33,6 +33,11 @@
       "input": "src/assets",
       "glob": "favicon.svg",
       "output": "assets"
+    },
+    {
+      "input": "src/assets/map-glyphs",
+      "glob": "**/*",
+      "output": "assets/map-glyphs"
     }
   ]
 }

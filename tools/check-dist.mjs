@@ -2,7 +2,7 @@
 // green even when vendored helm code still imports through the `@neat-ui/helm` alias (it treats
 // the alias as an external package, which no app can resolve), and `ng build neat-ui` alone leaves
 // out the compiled stylesheet that styles/neat-ui.css imports, and nothing would notice a missing
-// favicon (assets/favicon.svg), which every app's build copies, or a missing LICENSE or
+// favicon (assets/favicon.svg), which every app's build copies, a missing label font of the map (assets/map-glyphs), or a missing LICENSE or
 // THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell that the
 // code of a secondary entry point (video, switch, ...) leaked back into the primary, which would
 // put it in every page's bundle again, that something reached for one of the rendering bench's dev
@@ -12,11 +12,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { glyphFiles } from './map-glyphs.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/neat-ui', import.meta.url));
 const ALIAS = '@neat-ui/helm';
 /** The license and the third-party notices, which every published package carries. */
 export const LEGAL_FILES = ['LICENSE', 'THIRD-PARTY-NOTICES.md'];
+/** The label fonts of `neat-map` and their license, under `assets/map-glyphs/` (tools/map-glyphs.mjs). */
+export const MAP_GLYPHS = [...glyphFiles(), 'OFL.txt'];
 /**
  * The kit's secondary entry points (@sima-palette/ui/<name>) and every selector each declares. A
  * selector appears in the primary FESM only if that entry's code leaked into it, and listing all of
@@ -222,6 +225,11 @@ export function findProblems(dist) {
   // The browser tab's icon, which every app's angular.json copies from the package (Getting started).
   const favicon = join(dist, 'assets', 'favicon.svg');
   if (!existsSync(favicon)) problems.push(`${favicon} is missing`);
+  // The map's label fonts, which an app that shows a map copies into its build (the map's docs).
+  for (const name of MAP_GLYPHS) {
+    const file = join(dist, 'assets', 'map-glyphs', name);
+    if (!existsSync(file)) problems.push(`${file} is missing`);
+  }
   // The kit's license and the notices of what it bundles under another (Spartan's helm, Tailwind),
   // which `npm run build` copies from the repository's root (copy-legal.mjs).
   for (const name of LEGAL_FILES) {
