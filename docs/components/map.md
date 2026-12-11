@@ -708,7 +708,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 **Models (two-way)**
 
-- **`center`** `{ lat: number; lon: number }`, required
+- **`center`** `NeatMapPosition`, required
 
   The point in the middle of the map, in degrees; it follows the user.
 
@@ -777,6 +777,256 @@ What a plain mouse wheel does over an interactive map: `ctrl` scrolls the page a
 ```ts
 type NeatMapWheel = 'ctrl' | 'capture'
 ```
+
+### `NeatMapPosition`
+
+Interface from `@sima-palette/ui/map`.
+
+A point on the earth, in degrees (WGS84).
+
+**Members**
+
+- **`lat`** `number`
+
+  Degrees north of the equator.
+
+- **`lon`** `number`
+
+  Degrees east of the prime meridian.
+
+### `NeatMapObject`
+
+Interface from `@sima-palette/ui/map`.
+
+An object seen on the map, such as a detection, a track or a vehicle.
+
+It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`, and `width` across it. It is drawn as a rotated rectangle, filled and outlined in its label's color. A line runs from its center to the middle of its front edge. It mirrors [`NeatBevObject`](../components/bev.md#neatbevobject) in degrees: `bearing` replaces `yaw`.
+
+**Members**
+
+- **`id`** `NeatMapObjectId`, optional
+
+  What identifies it from frame to frame (a track's id), for `hovered` and `activated`. Give every object an id, or none: without one an object is known by its index in `objects`.
+
+- **`length`** `number`
+
+  Meters along its heading.
+
+- **`width`** `number`
+
+  Meters across its heading.
+
+- **`height`** `number`, optional
+
+  Meters tall, for the 3D view; the view picks a height where it is missing.
+
+- **`bearing`** `number`
+
+  Its heading, degrees clockwise from north.
+
+- **`label`** `string`
+
+  Its class ("car"): what picks its color, and what the readout names.
+
+- **`text`** `string`, optional
+
+  More for the readout, after the label (a score, a speed).
+
+### `NeatMapObjectId`
+
+Type from `@sima-palette/ui/map`.
+
+What identifies an object across frames: its `id`, or its index in `objects` without one.
+
+```ts
+type NeatMapObjectId = string | number
+```
+
+### `NeatMapPoints`
+
+Interface from `@sima-palette/ui/map`.
+
+Points in one label's color, such as radar or lidar returns.
+
+`lonLat` holds longitude, latitude pairs in degrees, in GeoJSON's order. A 64-bit array, since a 32-bit float holds a longitude near 8° to only about 0.1 m.
+
+**Members**
+
+- **`label`** `string`
+
+  What picks the points' color.
+
+- **`lonLat`** `Float64Array`
+
+  Longitude, latitude pairs in degrees.
+
+### `NeatMapLine`
+
+Interface from `@sima-palette/ui/map`.
+
+A polyline in one label's color, such as a planned path, a lane or a boundary.
+
+With `fill` it is a polygon, such as a road, a zone or free space from a model: an area, filled as a grid is, a light tint without an outline. A label's polygons fill as one area.
+
+**Members**
+
+- **`label`** `string`
+
+  What picks its color.
+
+- **`lonLat`** `Float64Array`
+
+  Longitude, latitude pairs in degrees.
+
+- **`closed`** `boolean`, optional
+
+  Whether the last point joins the first.
+
+- **`fill`** `boolean`, optional
+
+  Whether it is a polygon filled as an area, without an outline; it is closed.
+
+- **`style`** `NeatOverlayLineStyle`, optional
+
+  Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default.
+
+### `NeatMapGrid`
+
+Interface from `@sima-palette/ui/map`.
+
+A grid of cells over a rectangle, such as an occupancy or coverage map.
+
+It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's opacity, and 0 leaves the cell clear. `cells` is row-major in screen order: row 0 is the north edge and column 0 the west edge. Give a new array for new cells.
+
+**Members**
+
+- **`label`** `string`
+
+  What picks its color.
+
+- **`cells`** `Uint8Array`
+
+  `columns` × `rows` values, 0 to 255, row 0 north and column 0 west.
+
+- **`columns`** `number`
+
+- **`rows`** `number`
+
+- **`bounds`** `NeatMapBounds`
+
+  The rectangle the cells cover.
+
+### `NeatMapFrame`
+
+Interface from `@sima-palette/ui/map`.
+
+What `neat-map` draws at one moment. Every part is optional.
+
+**Members**
+
+- **`objects`** `readonly NeatMapObject[]`, optional
+
+- **`points`** `readonly NeatMapPoints[]`, optional
+
+- **`lines`** `readonly NeatMapLine[]`, optional
+
+- **`grids`** `readonly NeatMapGrid[]`, optional
+
+### `NeatMapGeometry`
+
+Interface from `@sima-palette/ui/map`.
+
+A GeoJSON geometry, as far as the map reads one: its `type` and its `coordinates` (or, for a geometry collection, its `geometries`).
+
+The kit declares this type itself, so an app needs no GeoJSON type package; a `GeoJSON.Geometry` is assignable to it.
+
+**Members**
+
+- **`type`** `string`
+
+- **`coordinates`** `unknown`, optional
+
+- **`geometries`** `readonly NeatMapGeometry[]`, optional
+
+### `NeatMapFeature`
+
+Interface from `@sima-palette/ui/map`.
+
+A GeoJSON feature: a geometry and the properties, of which `label` picks the color.
+
+**Members**
+
+- **`type`** `'Feature'`
+
+- **`geometry`** `NeatMapGeometry | null`
+
+- **`properties`** `Readonly<Record<string, unknown>> | null`
+
+### `NeatMapFeatureCollection`
+
+Interface from `@sima-palette/ui/map`.
+
+A GeoJSON feature collection, as a [`NeatMapLayer`](../components/map.md#neatmaplayer) takes it. A `GeoJSON.FeatureCollection` is assignable to it.
+
+**Members**
+
+- **`type`** `'FeatureCollection'`
+
+- **`features`** `readonly NeatMapFeature[]`
+
+### `NeatMapLayer`
+
+Interface from `@sima-palette/ui/map`.
+
+What the app draws besides a frame, under the data (`background`) or over it (`foreground`).
+
+It holds lines, polygons and points in their labels' colors, and GeoJSON. It is for what changes rarely: a map's lanes, a zone around the vehicle. Give a new object when it changes.
+
+**Members**
+
+- **`lines`** `readonly NeatMapLine[]`, optional
+
+- **`points`** `readonly NeatMapPoints[]`, optional
+
+- **`geojson`** `NeatMapFeatureCollection`, optional
+
+  GeoJSON features; each feature's `label` property picks its color.
+
+### `NeatMapMarker`
+
+Interface from `@sima-palette/ui/map`.
+
+A place the app marks on the map, such as a stop or a charger, with data of its own.
+
+**Members**
+
+- **`id`** `string | number`
+
+  What identifies it, stable across updates.
+
+- **`data`** `unknown`, optional
+
+  The app's own; the map never reads it.
+
+### `NeatMapPick`
+
+Interface from `@sima-palette/ui/map`.
+
+A click or tap on the map (not a drag): what it hit, and where.
+
+**Members**
+
+- **`object`** `NeatMapObject | null`
+
+  The object under it, or null for none.
+
+- **`id`** `NeatMapObjectId | null`
+
+  That object's id (its index without one), or null.
+
+- **`event`** `MouseEvent`
+
+  The click itself, for its modifier keys.
 
 ### `NEAT_MAP_OPENFREEMAP`
 

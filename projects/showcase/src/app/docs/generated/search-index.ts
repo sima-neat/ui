@@ -4822,6 +4822,330 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapFeature",
+    "partKind": "interface",
+    "text": "A GeoJSON feature: a geometry and the properties, of which label picks the color."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatMapFeature",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "geometry",
+    "part": "NeatMapFeature",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "properties",
+    "part": "NeatMapFeature",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFeatureCollection",
+    "partKind": "interface",
+    "text": "A GeoJSON feature collection, as a NeatMapLayer takes it."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatMapFeatureCollection",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "features",
+    "part": "NeatMapFeatureCollection",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFrame",
+    "partKind": "interface",
+    "text": "What neat-map draws at one moment."
+  },
+  {
+    "kind": "member",
+    "name": "objects",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "points",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "lines",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "grids",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapGeometry",
+    "partKind": "interface",
+    "text": "A GeoJSON geometry, as far as the map reads one: its type and its coordinates (or, for a geometry collection, its geometries)."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatMapGeometry",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "coordinates",
+    "part": "NeatMapGeometry",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "geometries",
+    "part": "NeatMapGeometry",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapGrid",
+    "partKind": "interface",
+    "text": "A grid of cells over a rectangle, such as an occupancy or coverage map."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapGrid",
+    "text": "What picks its color."
+  },
+  {
+    "kind": "member",
+    "name": "cells",
+    "part": "NeatMapGrid",
+    "text": "columns × rows values, 0 to 255, row 0 north and column 0 west."
+  },
+  {
+    "kind": "member",
+    "name": "columns",
+    "part": "NeatMapGrid",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "rows",
+    "part": "NeatMapGrid",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "bounds",
+    "part": "NeatMapGrid",
+    "text": "The rectangle the cells cover."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapLayer",
+    "partKind": "interface",
+    "text": "What the app draws besides a frame, under the data (background) or over it (foreground)."
+  },
+  {
+    "kind": "member",
+    "name": "lines",
+    "part": "NeatMapLayer",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "points",
+    "part": "NeatMapLayer",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "geojson",
+    "part": "NeatMapLayer",
+    "text": "GeoJSON features; each feature's label property picks its color."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapLine",
+    "partKind": "interface",
+    "text": "A polyline in one label's color, such as a planned path, a lane or a boundary."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapLine",
+    "text": "What picks its color."
+  },
+  {
+    "kind": "member",
+    "name": "lonLat",
+    "part": "NeatMapLine",
+    "text": "Longitude, latitude pairs in degrees."
+  },
+  {
+    "kind": "member",
+    "name": "closed",
+    "part": "NeatMapLine",
+    "text": "Whether the last point joins the first."
+  },
+  {
+    "kind": "member",
+    "name": "fill",
+    "part": "NeatMapLine",
+    "text": "Whether it is a polygon filled as an area, without an outline; it is closed."
+  },
+  {
+    "kind": "member",
+    "name": "style",
+    "part": "NeatMapLine",
+    "text": "Its dash, as the video overlays' lines have it; a label's style row wins."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapMarker",
+    "partKind": "interface",
+    "text": "A place the app marks on the map, such as a stop or a charger, with data of its own."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapMarker",
+    "text": "What identifies it, stable across updates."
+  },
+  {
+    "kind": "member",
+    "name": "data",
+    "part": "NeatMapMarker",
+    "text": "The app's own; the map never reads it."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapObject",
+    "partKind": "interface",
+    "text": "An object seen on the map, such as a detection, a track or a vehicle."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapObject",
+    "text": "What identifies it from frame to frame (a track's id), for hovered and activated."
+  },
+  {
+    "kind": "member",
+    "name": "length",
+    "part": "NeatMapObject",
+    "text": "Meters along its heading."
+  },
+  {
+    "kind": "member",
+    "name": "width",
+    "part": "NeatMapObject",
+    "text": "Meters across its heading."
+  },
+  {
+    "kind": "member",
+    "name": "height",
+    "part": "NeatMapObject",
+    "text": "Meters tall, for the 3D view; the view picks a height where it is missing."
+  },
+  {
+    "kind": "member",
+    "name": "bearing",
+    "part": "NeatMapObject",
+    "text": "Its heading, degrees clockwise from north."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapObject",
+    "text": "Its class (\"car\"): what picks its color, and what the readout names."
+  },
+  {
+    "kind": "member",
+    "name": "text",
+    "part": "NeatMapObject",
+    "text": "More for the readout, after the label (a score, a speed)."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapObjectId",
+    "partKind": "type",
+    "text": "What identifies an object across frames: its id, or its index in objects without one."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPick",
+    "partKind": "interface",
+    "text": "A click or tap on the map (not a drag): what it hit, and where."
+  },
+  {
+    "kind": "member",
+    "name": "object",
+    "part": "NeatMapPick",
+    "text": "The object under it, or null for none."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapPick",
+    "text": "That object's id (its index without one), or null."
+  },
+  {
+    "kind": "member",
+    "name": "event",
+    "part": "NeatMapPick",
+    "text": "The click itself, for its modifier keys."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPoints",
+    "partKind": "interface",
+    "text": "Points in one label's color, such as radar or lidar returns."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapPoints",
+    "text": "What picks the points' color."
+  },
+  {
+    "kind": "member",
+    "name": "lonLat",
+    "part": "NeatMapPoints",
+    "text": "Longitude, latitude pairs in degrees."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPosition",
+    "partKind": "interface",
+    "text": "A point on the earth, in degrees (WGS84)."
+  },
+  {
+    "kind": "member",
+    "name": "lat",
+    "part": "NeatMapPosition",
+    "text": "Degrees north of the equator."
+  },
+  {
+    "kind": "member",
+    "name": "lon",
+    "part": "NeatMapPosition",
+    "text": "Degrees east of the prime meridian."
+  },
+  {
+    "kind": "part",
     "name": "NeatMapTiles",
     "partKind": "type",
     "text": "Where a map's tiles come from: a TileJSON address, or the address of a .pmtiles file, absolute or relative to the document."
@@ -6892,7 +7216,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "bev",
     "id": "rect",
     "text": "The rectangle: a metric grid, in bounds of the app's, labeled along its left and top edges."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Overflow",
@@ -7270,10 +7597,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "diagram",
     "id": "model-graph",
     "text": "A model's graph, with tensor shapes as edge labels."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Highlight",

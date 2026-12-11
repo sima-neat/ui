@@ -35,7 +35,7 @@ import {
   QUIET_MIXED,
   QUIET_SHARE,
 } from './map-style';
-import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
+import type { NeatMapBasemap, NeatMapBounds, NeatMapPosition, NeatMapWheel } from './model';
 import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
 
 /** Makes the map's engine. Internal: specs give one over a fake MapLibre. */
@@ -241,7 +241,7 @@ export class NeatMap {
    */
   readonly assets = input('neat-map/');
   /** The point in the middle of the map, in degrees; it follows the user. */
-  readonly center = model.required<{ lat: number; lon: number }>();
+  readonly center = model.required<NeatMapPosition>();
   /** The zoom level: 0 shows the world, each step doubles the scale; it follows the user. */
   readonly zoom = model(14);
   /** Which way is up, in degrees clockwise from north; it follows the user. */

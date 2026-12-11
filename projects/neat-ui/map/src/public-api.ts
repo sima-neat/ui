@@ -6,6 +6,23 @@
  * promise to consumers.
  */
 export { NeatMap } from './lib/map';
-export type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './lib/model';
+export type {
+  NeatMapBasemap,
+  NeatMapBounds,
+  NeatMapFeature,
+  NeatMapFeatureCollection,
+  NeatMapFrame,
+  NeatMapGeometry,
+  NeatMapGrid,
+  NeatMapLayer,
+  NeatMapLine,
+  NeatMapMarker,
+  NeatMapObject,
+  NeatMapObjectId,
+  NeatMapPick,
+  NeatMapPoints,
+  NeatMapPosition,
+  NeatMapWheel,
+} from './lib/model';
 export { NEAT_MAP_OPENFREEMAP } from './lib/tiles';
 export type { NeatMapTiles } from './lib/tiles';

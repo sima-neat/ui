@@ -641,7 +641,7 @@ export const API: DocsEntry = {
       "models": [
         {
           "name": "center",
-          "type": "{ lat: number; lon: number }",
+          "type": "NeatMapPosition",
           "required": true,
           "doc": [
             {
@@ -819,6 +819,999 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapFeature",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "type",
+          "type": "'Feature'",
+          "doc": []
+        },
+        {
+          "name": "geometry",
+          "type": "NeatMapGeometry | null",
+          "doc": []
+        },
+        {
+          "name": "properties",
+          "type": "Readonly<Record<string, unknown>> | null",
+          "doc": []
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A GeoJSON feature: a geometry and the properties, of which "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " picks the color."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapFeatureCollection",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "type",
+          "type": "'FeatureCollection'",
+          "doc": []
+        },
+        {
+          "name": "features",
+          "type": "readonly NeatMapFeature[]",
+          "doc": []
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A GeoJSON feature collection, as a "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMapLayer",
+              "name": "NeatMapLayer"
+            },
+            {
+              "kind": "text",
+              "text": " takes it. A "
+            },
+            {
+              "kind": "code",
+              "text": "GeoJSON.FeatureCollection"
+            },
+            {
+              "kind": "text",
+              "text": " is assignable to it."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapFrame",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "objects",
+          "type": "readonly NeatMapObject[]",
+          "optional": true,
+          "doc": []
+        },
+        {
+          "name": "points",
+          "type": "readonly NeatMapPoints[]",
+          "optional": true,
+          "doc": []
+        },
+        {
+          "name": "lines",
+          "type": "readonly NeatMapLine[]",
+          "optional": true,
+          "doc": []
+        },
+        {
+          "name": "grids",
+          "type": "readonly NeatMapGrid[]",
+          "optional": true,
+          "doc": []
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "What "
+            },
+            {
+              "kind": "code",
+              "text": "neat-map"
+            },
+            {
+              "kind": "text",
+              "text": " draws at one moment. Every part is optional."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapGeometry",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "type",
+          "type": "string",
+          "doc": []
+        },
+        {
+          "name": "coordinates",
+          "type": "unknown",
+          "optional": true,
+          "doc": []
+        },
+        {
+          "name": "geometries",
+          "type": "readonly NeatMapGeometry[]",
+          "optional": true,
+          "doc": []
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A GeoJSON geometry, as far as the map reads one: its "
+            },
+            {
+              "kind": "code",
+              "text": "type"
+            },
+            {
+              "kind": "text",
+              "text": " and its "
+            },
+            {
+              "kind": "code",
+              "text": "coordinates"
+            },
+            {
+              "kind": "text",
+              "text": " (or, for a geometry collection, its "
+            },
+            {
+              "kind": "code",
+              "text": "geometries"
+            },
+            {
+              "kind": "text",
+              "text": ")."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The kit declares this type itself, so an app needs no GeoJSON type package; a "
+            },
+            {
+              "kind": "code",
+              "text": "GeoJSON.Geometry"
+            },
+            {
+              "kind": "text",
+              "text": " is assignable to it."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapGrid",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What picks its color."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cells",
+          "type": "Uint8Array",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "code",
+                  "text": "columns"
+                },
+                {
+                  "kind": "text",
+                  "text": " × "
+                },
+                {
+                  "kind": "code",
+                  "text": "rows"
+                },
+                {
+                  "kind": "text",
+                  "text": " values, 0 to 255, row 0 north and column 0 west."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "doc": []
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "doc": []
+        },
+        {
+          "name": "bounds",
+          "type": "NeatMapBounds",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The rectangle the cells cover."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A grid of cells over a rectangle, such as an occupancy or coverage map."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's opacity, and 0 leaves the cell clear. "
+            },
+            {
+              "kind": "code",
+              "text": "cells"
+            },
+            {
+              "kind": "text",
+              "text": " is row-major in screen order: row 0 is the north edge and column 0 the west edge. Give a new array for new cells."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapLayer",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "lines",
+          "type": "readonly NeatMapLine[]",
+          "optional": true,
+          "doc": []
+        },
+        {
+          "name": "points",
+          "type": "readonly NeatMapPoints[]",
+          "optional": true,
+          "doc": []
+        },
+        {
+          "name": "geojson",
+          "type": "NeatMapFeatureCollection",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "GeoJSON features; each feature's "
+                },
+                {
+                  "kind": "code",
+                  "text": "label"
+                },
+                {
+                  "kind": "text",
+                  "text": " property picks its color."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "What the app draws besides a frame, under the data ("
+            },
+            {
+              "kind": "code",
+              "text": "background"
+            },
+            {
+              "kind": "text",
+              "text": ") or over it ("
+            },
+            {
+              "kind": "code",
+              "text": "foreground"
+            },
+            {
+              "kind": "text",
+              "text": ")."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "It holds lines, polygons and points in their labels' colors, and GeoJSON. It is for what changes rarely: a map's lanes, a zone around the vehicle. Give a new object when it changes."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapLine",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What picks its color."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "lonLat",
+          "type": "Float64Array",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Longitude, latitude pairs in degrees."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "closed",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the last point joins the first."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether it is a polygon filled as an area, without an outline; it is closed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "style",
+          "type": "NeatOverlayLineStyle",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A polyline in one label's color, such as a planned path, a lane or a boundary."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "With "
+            },
+            {
+              "kind": "code",
+              "text": "fill"
+            },
+            {
+              "kind": "text",
+              "text": " it is a polygon, such as a road, a zone or free space from a model: an area, filled as a grid is, a light tint without an outline. A label's polygons fill as one area."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapMarker",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPosition"
+      ],
+      "members": [
+        {
+          "name": "id",
+          "type": "string | number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What identifies it, stable across updates."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's own; the map never reads it."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A place the app marks on the map, such as a stop or a charger, with data of its own."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapObject",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPosition"
+      ],
+      "members": [
+        {
+          "name": "id",
+          "type": "NeatMapObjectId",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What identifies it from frame to frame (a track's id), for "
+                },
+                {
+                  "kind": "code",
+                  "text": "hovered"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "activated"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Give every object an id, or none: without one an object is known by its index in "
+                },
+                {
+                  "kind": "code",
+                  "text": "objects"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Meters along its heading."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Meters across its heading."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Meters tall, for the 3D view; the view picks a height where it is missing."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bearing",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Its heading, degrees clockwise from north."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Its class (\"car\"): what picks its color, and what the readout names."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "More for the readout, after the label (a score, a speed)."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "An object seen on the map, such as a detection, a track or a vehicle."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "It is a box centered on "
+            },
+            {
+              "kind": "code",
+              "text": "lat"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "lon"
+            },
+            {
+              "kind": "text",
+              "text": ": "
+            },
+            {
+              "kind": "code",
+              "text": "length"
+            },
+            {
+              "kind": "text",
+              "text": " long along its heading "
+            },
+            {
+              "kind": "code",
+              "text": "bearing"
+            },
+            {
+              "kind": "text",
+              "text": ", and "
+            },
+            {
+              "kind": "code",
+              "text": "width"
+            },
+            {
+              "kind": "text",
+              "text": " across it. It is drawn as a rotated rectangle, filled and outlined in its label's color. A line runs from its center to the middle of its front edge. It mirrors "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatBevObject",
+              "name": "NeatBevObject"
+            },
+            {
+              "kind": "text",
+              "text": " in degrees: "
+            },
+            {
+              "kind": "code",
+              "text": "bearing"
+            },
+            {
+              "kind": "text",
+              "text": " replaces "
+            },
+            {
+              "kind": "code",
+              "text": "yaw"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapObjectId",
+      "kind": "type",
+      "definition": "string | number",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "What identifies an object across frames: its "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ", or its index in "
+            },
+            {
+              "kind": "code",
+              "text": "objects"
+            },
+            {
+              "kind": "text",
+              "text": " without one."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPick",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPosition"
+      ],
+      "members": [
+        {
+          "name": "object",
+          "type": "NeatMapObject | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The object under it, or null for none."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "id",
+          "type": "NeatMapObjectId | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "That object's id (its index without one), or null."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "event",
+          "type": "MouseEvent",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The click itself, for its modifier keys."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A click or tap on the map (not a drag): what it hit, and where."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPoints",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What picks the points' color."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "lonLat",
+          "type": "Float64Array",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Longitude, latitude pairs in degrees."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Points in one label's color, such as radar or lidar returns."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "code",
+              "text": "lonLat"
+            },
+            {
+              "kind": "text",
+              "text": " holds longitude, latitude pairs in degrees, in GeoJSON's order. A 64-bit array, since a 32-bit float holds a longitude near 8° to only about 0.1 m."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPosition",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "lat",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Degrees north of the equator."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "lon",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Degrees east of the prime meridian."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A point on the earth, in degrees (WGS84)."
             }
           ]
         }
