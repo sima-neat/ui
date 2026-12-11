@@ -3,22 +3,8 @@ import { ɵGRID_ALPHA as GRID_ALPHA, type ɵLabelLook as LabelLook } from '@sima
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { gridImage } from './grid-image';
+import { FakeImageData } from './image-data.testing';
 import type { NeatMapGrid } from './model';
-
-/**
- * jsdom has no `ImageData`: a stand-in with the browser's constructor and its check that the data
- * holds four bytes for every pixel.
- */
-class FakeImageData {
-  constructor(
-    readonly data: Uint8ClampedArray,
-    readonly width: number,
-    readonly height: number,
-  ) {
-    if (data.length !== 4 * width * height)
-      throw new RangeError('The data is not 4 × width × height');
-  }
-}
 
 const LOOK: LabelLook = { color: 'the-color', rgb: [1, 0.5, 0], style: null, width: 2 };
 const BOUNDS = { west: 8, south: 49, east: 8.1, north: 49.1 };

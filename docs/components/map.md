@@ -644,6 +644,13 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 
 `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`.
 
+Over the base map it draws the app's data, in every look:
+
+- what is there now, `frame`: objects, points, lines and grids, over everything of the base map;
+- what changes rarely, `background` and `foreground`: lines, points and GeoJSON, the first under the base map's labels and the second over everything.
+
+Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs, as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays' classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
+
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
 ```json
@@ -660,7 +667,7 @@ The view is four models, set by the app and following the user: `center`, `zoom`
 
 The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it, and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view, as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models. `wheel` says whether a plain wheel zooms the map (`capture`) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the map.
 
-The host is a `figure` named by `label`. It fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in every look.
+The host is a `figure` named by `label`, with a summary of the objects in view for a screen reader: "3 car, 1 bus in view". The summary changes at most once a second. It fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in every look.
 
 While it loads what it shows (tiles, fonts, the style), the figure is `aria-busy`, until everything is loaded and drawn.
 
@@ -691,6 +698,24 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`panBounds`** `NeatMapBounds | null`, default `null`
 
   A rectangle the center stays within, in degrees; null for none.
+
+- **`frame`** `NeatMapFrame | null`, default `null`
+
+  What is there now: objects, points, lines and grids, drawn over everything of the base map; null draws none. Give a new object for each moment: the map takes the data again only from a new object, as the bird's-eye view does.
+
+- **`background`** `NeatMapLayer | null`, default `null`
+
+  Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes.
+
+- **`foreground`** `NeatMapLayer | null`, default `null`
+
+  The same, drawn over the frame and over everything of the base map: a zone, say.
+
+- **`styles`** `readonly NeatOverlayClassStyle[]`, default `[]`
+
+  A label's color, line and width, as the video overlays' class rows set them for the tiles.
+
+  A row's dash is measured in line widths, so a wider row's dashes are longer than the bird's-eye view's.
 
 - **`label`** `string`, required
 
@@ -723,6 +748,30 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`pitch`** `number`, default `0`
 
   How far the camera tilts, in degrees from straight down, up to 85; it follows the user.
+
+**Methods**
+
+- **`colorOf`**
+
+  ```ts
+  colorOf(label: string): string | null
+  ```
+
+  The color the map draws `label` in, for a swatch in a list beside it; null while it has none.
+
+  ```html
+  <neat-map #map [tiles]="tiles" label="The depot" [(center)]="center" [frame]="frame()" />
+  @if (map.colorOf('car'); as color) {
+    <neat-swatch [color]="color" />
+  }
+  car
+  ```
+
+  It is the label's row in `styles`, else its class color. A class has the same color in every video tile and bird's-eye view of the page, so this is the color a tile's `colorOf` gives a detection of that label without a style row.
+
+  It is null for a label the page has not drawn yet, or no longer holds a color for: a class gone for about 5 s may give its color to another. A style row's color it gives at once.
+
+  It reads signals, so a template or a `computed` that calls it updates when a class color is given or taken back, and when `styles` change. Asking records no draw, so it keeps no color alive.
 
 ### `NeatMapTiles`
 

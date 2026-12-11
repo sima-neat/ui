@@ -150,6 +150,11 @@ export class FakeMap {
   layers: LayerSpecification[] = [];
   /** What `queryRenderedFeatures` finds under any point, topmost first: a spec puts it here. */
   rendered: FakeRenderedFeature[] = [];
+  /**
+   * What `getBounds` gives, in degrees: a spec puts it here. Null is what a container of no size
+   * shows, as jsdom's are: the camera's center alone.
+   */
+  shownBounds: { west: number; south: number; east: number; north: number } | null = null;
   /** MapLibre's canvas, in its canvas container in the map's container: a tab stop, as it makes it. */
   private readonly canvasContainer = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
@@ -419,6 +424,22 @@ export class FakeMap {
     checkBounds(bounds);
     this.record('setMaxBounds', [bounds]);
     return this;
+  }
+  /** As MapLibre's `LngLatBounds`, which `getBounds` gives. */
+  getBounds(): { getWest(): number; getSouth(): number; getEast(): number; getNorth(): number } {
+    const { lng, lat } = this.camera;
+    const { west, south, east, north } = this.shownBounds ?? {
+      west: lng,
+      south: lat,
+      east: lng,
+      north: lat,
+    };
+    return {
+      getWest: () => west,
+      getSouth: () => south,
+      getEast: () => east,
+      getNorth: () => north,
+    };
   }
   getCenter(): { lng: number; lat: number } {
     return { lng: this.camera.lng, lat: this.camera.lat };

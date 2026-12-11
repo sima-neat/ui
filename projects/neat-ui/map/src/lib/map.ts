@@ -17,8 +17,23 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { neatThemeColors, type NeatRgb, ɵrgbCss as rgbCss } from '@sima-palette/ui';
-import { constrainView, MapEngine, type MapView, sameView, tileSource } from './map-engine';
+import {
+  neatThemeColors,
+  type NeatRgb,
+  ɵLabelColors as LabelColors,
+  ɵNeatOverlayColors as NeatOverlayColors,
+  ɵrgbCss as rgbCss,
+} from '@sima-palette/ui';
+import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
+import { MapData } from './map-data';
+import {
+  constrainView,
+  MapEngine,
+  type MapView,
+  sameBounds,
+  sameView,
+  tileSource,
+} from './map-engine';
 import { MAP_ENGINE } from './map-engine-token';
 import {
   MAP_TOKENS,
@@ -28,7 +43,15 @@ import {
   QUIET_MIXED,
   QUIET_SHARE,
 } from './map-style';
-import type { NeatMapBasemap, NeatMapBounds, NeatMapPosition, NeatMapWheel } from './model';
+import type {
+  NeatMapBasemap,
+  NeatMapBounds,
+  NeatMapFrame,
+  NeatMapLayer,
+  NeatMapPosition,
+  NeatMapWheel,
+} from './model';
+import { SUMMARY_MS, summaryText } from './summary';
 import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
 
 /*
@@ -110,6 +133,16 @@ function assetsFolder(assets: string, base: string): string {
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
  * app's data stands out) or `none`.
  *
+ * Over the base map it draws the app's data, in every look:
+ * - what is there now, `frame`: objects, points, lines and grids, over everything of the base map;
+ * - what changes rarely, `background` and `foreground`: lines, points and GeoJSON, the first under
+ *   the base map's labels and the second over everything.
+ *
+ * Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs,
+ * as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays'
+ * classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and
+ * in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
+ *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
  * looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map
@@ -141,10 +174,11 @@ function assetsFolder(assets: string, base: string): string {
  * with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a
  * touch screen, one finger scrolls the page and two move the map.
  *
- * The host is a `figure` named by `label`. It fills the box the app gives it and has no height of
- * its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors",
- * "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in
- * every look.
+ * The host is a `figure` named by `label`, with a summary of the objects in view for a screen
+ * reader: "3 car, 1 bus in view". The summary changes at most once a second. It fills the box the
+ * app gives it and has no height of its own: give it a height, or it shows nothing. The
+ * attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's
+ * own in `attribution`, stays in its corner in every look.
  *
  * While it loads what it shows (tiles, fonts, the style), the figure is `aria-busy`, until
  * everything is loaded and drawn.
@@ -165,6 +199,8 @@ function assetsFolder(assets: string, base: string): string {
   template: `
     <!-- MapLibre's own: it puts its canvas here. -->
     <div #map class="map"></div>
+    <!-- What the map shows, for a screen reader: written by the frames, at most once a second. -->
+    <p #summary class="sr-only"></p>
     @if (unavailable()) {
       <p class="note">This browser cannot draw the map.</p>
     }
@@ -212,6 +248,27 @@ export class NeatMap {
   readonly zoomExtent = input<readonly [min: number, max: number]>([0, 19]);
   /** A rectangle the center stays within, in degrees; null for none. */
   readonly panBounds = input<NeatMapBounds | null>(null);
+  /**
+   * What is there now: objects, points, lines and grids, drawn over everything of the base map;
+   * null draws none. Give a new object for each moment: the map takes the data again only from a
+   * new object, as the bird's-eye view does.
+   */
+  readonly frame = input<NeatMapFrame | null>(null);
+  /**
+   * Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan.
+   * They lie over the base map's areas and roads and under its labels. Give a new object when it
+   * changes.
+   */
+  readonly background = input<NeatMapLayer | null>(null);
+  /** The same, drawn over the frame and over everything of the base map: a zone, say. */
+  readonly foreground = input<NeatMapLayer | null>(null);
+  /**
+   * A label's color, line and width, as the video overlays' class rows set them for the tiles.
+   *
+   * A row's dash is measured in line widths, so a wider row's dashes are longer than the bird's-eye
+   * view's.
+   */
+  readonly styles = input<readonly NeatOverlayClassStyle[]>([]);
   /** The map's accessible name: what it shows, such as "The depot". */
   readonly label = input.required<string>();
   /** More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles. */
@@ -251,13 +308,24 @@ export class NeatMap {
   private readonly zone = inject(NgZone);
   private readonly makeEngine = inject(MAP_ENGINE);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly summaryElement = viewChild.required<ElementRef<HTMLElement>>('summary');
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
+  private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
   /** Whether the engine is made: the style is made from then on, with the host in its place. */
   private readonly made = signal(false);
   private engine: MapEngine | null = null;
+  /** What the app's data becomes for the engine, from when the engine is made. */
+  private data: MapData | null = null;
   /** The view the camera shows: the last one given to it, or the user's last move. */
   private shown: MapView = START;
+  /** The animation frame coming, or 0. */
+  private request = 0;
+  /** The summary written, the frame and view it was made from, when, and the one waiting. */
+  private summary = '';
+  private summaryOf: { frame: NeatMapFrame | null; shown: NeatMapBounds } | null = null;
+  private summaryAt = -Infinity;
+  private summaryTimer: ReturnType<typeof setTimeout> | undefined;
   private destroyed = false;
 
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
@@ -307,6 +375,14 @@ export class NeatMap {
       const wheel = this.wheel();
       untracked(() => this.call((engine) => engine.setWheel(wheel)));
     });
+    // New data reaches the engine at the next animation frame, once however many inputs changed.
+    effect(() => {
+      this.frame();
+      this.background();
+      this.foreground();
+      this.styles();
+      untracked(() => this.schedule());
+    });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
         if (this.destroyed) return;
@@ -315,9 +391,39 @@ export class NeatMap {
     );
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      if (this.request !== 0) cancelAnimationFrame(this.request);
+      this.request = 0;
+      clearTimeout(this.summaryTimer);
+      this.document.removeEventListener('visibilitychange', this.visibility);
       this.engine?.destroy();
       this.engine = null;
     });
+  }
+
+  /**
+   * The color the map draws `label` in, for a swatch in a list beside it; null while it has none.
+   *
+   * ```html
+   * <neat-map #map [tiles]="tiles" label="The depot" [(center)]="center" [frame]="frame()" />
+   * @if (map.colorOf('car'); as color) {
+   *   <neat-swatch [color]="color" />
+   * }
+   * car
+   * ```
+   *
+   * It is the label's row in `styles`, else its class color. A class has the same color in every
+   * video tile and bird's-eye view of the page, so this is the color a tile's `colorOf` gives a
+   * detection of that label without a style row.
+   *
+   * It is null for a label the page has not drawn yet, or no longer holds a color for: a class
+   * gone for about 5 s may give its color to another. A style row's color it gives at once.
+   *
+   * It reads signals, so a template or a `computed` that calls it updates when a class color is
+   * given or taken back, and when `styles` change. Asking records no draw, so it keeps no color
+   * alive.
+   */
+  colorOf(label: string): string | null {
+    return this.colors.heldColorOf(label, this.styles());
   }
 
   /** The view the models ask for. */
@@ -362,7 +468,10 @@ export class NeatMap {
       return;
     }
     this.shown = view;
+    this.data = new MapData(this.engine, this.colors);
     this.made.set(true);
+    this.document.addEventListener('visibilitychange', this.visibility);
+    this.schedule();
   }
 
   /** Moves the camera to what the models ask, unless the camera shows that already. */
@@ -372,6 +481,8 @@ export class NeatMap {
     if (sameView(view, this.shown)) return;
     this.shown = view;
     this.call((engine) => engine.setView(view));
+    // The view shows other objects: the summary may say so.
+    this.schedule();
   }
 
   /** A move of the user's: each model that it changed is written, once. */
@@ -384,6 +495,61 @@ export class NeatMap {
     if (this.zoom() !== moved.zoom) this.zoom.set(moved.zoom);
     if (this.bearing() !== moved.bearing) this.bearing.set(moved.bearing);
     if (this.pitch() !== moved.pitch) this.pitch.set(moved.pitch);
+    this.schedule();
+  }
+
+  /** A frame, unless one is coming, the page is hidden, or there is no engine (any more). */
+  private schedule(): void {
+    if (this.request !== 0 || this.destroyed || !this.engine || this.document.hidden) return;
+    this.request = this.zone.runOutsideAngular(() => requestAnimationFrame(this.tick));
+  }
+
+  private readonly visibility = (): void => {
+    if (!this.document.hidden) this.schedule();
+  };
+
+  /** Gives the engine the data that changed, and says what the view shows; outside Angular. */
+  private readonly tick = (): void => {
+    this.request = 0;
+    const { engine, data } = this;
+    if (this.destroyed || !engine || !data) return;
+    const frame = untracked(this.frame);
+    data.update(
+      {
+        frame,
+        background: untracked(this.background),
+        foreground: untracked(this.foreground),
+        styles: untracked(this.styles),
+      },
+      performance.now(),
+    );
+    this.summarize(frame, engine.bounds());
+  };
+
+  /**
+   * Says what a new frame or view shows, at most once every `SUMMARY_MS`: one sooner waits for its
+   * turn, and the newest frame and view by then are the ones summed up.
+   */
+  private summarize(frame: NeatMapFrame | null, shown: NeatMapBounds): void {
+    const of = this.summaryOf;
+    if (of?.frame === frame && sameBounds(of.shown, shown)) return;
+    if (this.summaryTimer !== undefined) return;
+    const wait = this.summaryAt + SUMMARY_MS - performance.now();
+    if (wait > 0) {
+      this.summaryTimer = setTimeout(() => {
+        this.summaryTimer = undefined;
+        if (!this.destroyed && this.engine) {
+          this.summarize(untracked(this.frame), this.engine.bounds());
+        }
+      }, wait);
+      return;
+    }
+    this.summaryOf = { frame, shown };
+    this.summaryAt = performance.now();
+    const text = summaryText(frame?.objects, shown);
+    if (text === this.summary) return;
+    this.summary = text;
+    this.summaryElement().nativeElement.textContent = text;
   }
 
   /** Calls the engine outside Angular, where MapLibre's frames cause no change detection. */

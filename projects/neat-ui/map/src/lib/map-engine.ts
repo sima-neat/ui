@@ -156,7 +156,8 @@ export function constrainBounds(bounds: NeatMapBounds | null): NeatMapBounds | n
   return { west, south: lat(south), east, north: lat(north) };
 }
 
-function sameBounds(a: NeatMapBounds, b: NeatMapBounds): boolean {
+/** Whether two rectangles are the same: every side equal by value. */
+export function sameBounds(a: NeatMapBounds, b: NeatMapBounds): boolean {
   return a.west === b.west && a.south === b.south && a.east === b.east && a.north === b.north;
 }
 
@@ -357,6 +358,21 @@ export class MapEngine {
       return null;
     }
     return { index, id };
+  }
+
+  /**
+   * The rectangle the map shows, in degrees: on a turned or tilted map, the smallest one around
+   * what shows. Across the antimeridian a side runs past ±180, as MapLibre gives it, so west stays
+   * below east.
+   */
+  bounds(): NeatMapBounds {
+    const shown = this.map.getBounds();
+    return {
+      west: shown.getWest(),
+      south: shown.getSouth(),
+      east: shown.getEast(),
+      north: shown.getNorth(),
+    };
   }
 
   /** Moves the camera at once; the app is not told, since it wrote this view. */

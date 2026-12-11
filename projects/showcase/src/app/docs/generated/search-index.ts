@@ -4741,6 +4741,30 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "frame",
+    "part": "NeatMap",
+    "text": "What is there now: objects, points, lines and grids, drawn over everything of the base map; null draws none."
+  },
+  {
+    "kind": "member",
+    "name": "background",
+    "part": "NeatMap",
+    "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan."
+  },
+  {
+    "kind": "member",
+    "name": "foreground",
+    "part": "NeatMap",
+    "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
+  },
+  {
+    "kind": "member",
+    "name": "styles",
+    "part": "NeatMap",
+    "text": "A label's color, line and width, as the video overlays' class rows set them for the tiles."
+  },
+  {
+    "kind": "member",
     "name": "label",
     "part": "NeatMap",
     "text": "The map's accessible name: what it shows, such as \"The depot\"."
@@ -4780,6 +4804,15 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "pitch",
     "part": "NeatMap",
     "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
+  {
+    "kind": "member",
+    "name": "colorOf",
+    "part": "NeatMap",
+    "text": "The color the map draws label in, for a swatch in a list beside it; null while it has none."
   },
   {
     "kind": "part",
@@ -4804,10 +4837,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "south",
     "part": "NeatMapBounds",
     "text": "The south edge's latitude."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "east",
@@ -7181,7 +7211,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "badge",
     "id": "solid",
     "text": "variant=\"solid\" fills each badge with its tone's status color, for the rare badge that must stand out, such as a video tile's notice over…"
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Narrow column",
@@ -7216,10 +7249,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "bev",
     "id": "rect",
     "text": "The rectangle: a metric grid, in bounds of the app's, labeled along its left and top edges."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Overflow",

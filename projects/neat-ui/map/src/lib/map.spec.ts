@@ -1,20 +1,30 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import { Component, computed, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThemeService } from '@sima-palette/ui';
+import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import type { StyleSpecification } from 'maplibre-gl';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import domSheet from './maplibre-dom.css' with { loader: 'text' };
 import { NeatMap } from './map';
 import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions } from './map-engine';
+import { sourceId } from './data-layers';
 import { MAP_TOKENS, type MapColorToken } from './map-style';
 import {
   FAKE_MAPLIBRE_VERSION,
+  FakeGeoJSONSource,
   type FakeMap,
   type FakeModule,
   fakeMaplibre,
 } from './maplibre.testing';
-import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
+import type {
+  NeatMapBasemap,
+  NeatMapBounds,
+  NeatMapFrame,
+  NeatMapLayer,
+  NeatMapObject,
+  NeatMapWheel,
+} from './model';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 
 interface Center {
@@ -33,6 +43,10 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [zoomExtent]="zoomExtent()"
     [panBounds]="panBounds()"
     [attribution]="attribution()"
+    [frame]="frame()"
+    [background]="background()"
+    [foreground]="foreground()"
+    [styles]="styles()"
     [assets]="assets()"
     [label]="label()"
     [center]="center()"
@@ -53,6 +67,10 @@ class Host {
   readonly zoomExtent = signal<readonly [number, number]>([0, 19]);
   readonly panBounds = signal<NeatMapBounds | null>(null);
   readonly attribution = signal<readonly string[]>([]);
+  readonly frame = signal<NeatMapFrame | null>(null);
+  readonly background = signal<NeatMapLayer | null>(null);
+  readonly foreground = signal<NeatMapLayer | null>(null);
+  readonly styles = signal<readonly NeatOverlayClassStyle[]>([]);
   readonly assets = signal('neat-map/');
   readonly label = signal('Stuttgart');
   readonly center = signal<Center>({ lat: 48.78, lon: 9.18 });
@@ -91,6 +109,21 @@ class HexContext {
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
 
+const car: NeatMapObject = {
+  lat: 48.78,
+  lon: 9.18,
+  length: 4,
+  width: 2,
+  bearing: 0,
+  label: 'car',
+};
+const route: NeatMapLayer = {
+  lines: [{ label: 'route', lonLat: new Float64Array([9.18, 48.78, 9.19, 48.79]) }],
+};
+const FRAME_SOURCES = (['areas', 'lines', 'points', 'objects', 'headings'] as const).map((kind) =>
+  sourceId('frame', kind),
+);
+
 /** The map's tokens on `neat-map`: each its own blue in light, the same plus one in dark. */
 function tokenSheet(): HTMLStyleElement {
   const rule = (selector: string, offset: number) =>
@@ -117,6 +150,16 @@ describe('NeatMap', () => {
   const jumps = () => map().argsOf('jumpTo');
   const runFrames = () => frames.splice(0).forEach((frame) => frame(0));
   const settle = (): Promise<void> => fixture.whenStable();
+  const neatMap = (): NeatMap => fixture.debugElement.children[0].componentInstance as NeatMap;
+  const source = (id: string) => map().getSource(id) as FakeGeoJSONSource;
+  /** How often each of the frame's sources was set. */
+  const frameSets = () => FRAME_SOURCES.map((id) => source(id).setDataCalls.length);
+  /** The colors of the features `id` holds. */
+  const colorsIn = (id: string) =>
+    (source(id).data as { features: { properties: { color: string } }[] }).features.map(
+      (feature) => feature.properties.color,
+    );
+  const summary = () => element.querySelector('p.sr-only')?.textContent;
   const background = (style: StyleSpecification) =>
     (style.layers[0].paint as Record<string, string>)['background-color'];
 
@@ -471,6 +514,175 @@ describe('NeatMap', () => {
       expect(element.getAttribute('aria-busy')).toBe('true');
     });
 
+    describe('the data', () => {
+      // The style has loaded, so the engine gives a source its data at once.
+      beforeEach(() => map().loadStyle());
+
+      it('sets each of a new frame’s sources once, and nothing for the same frame again', async () => {
+        host.frame.set({ objects: [car] });
+        await settle();
+        runFrames();
+        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
+        host.frame.set(host.frame());
+        host.zoom.set(12);
+        await settle();
+        runFrames();
+        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        host.frame.set({ objects: [car, { ...car, lat: 48.79 }] });
+        await settle();
+        runFrames();
+        expect(frameSets()).toEqual([2, 2, 2, 2, 2]);
+        expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(2);
+      });
+
+      it('sets the background’s and the foreground’s sources when their objects change', async () => {
+        host.background.set(route);
+        await settle();
+        runFrames();
+        expect(colorsIn(sourceId('background', 'lines'))).toHaveLength(1);
+        expect(source(sourceId('foreground', 'lines')).setDataCalls).toHaveLength(0);
+        host.foreground.set(route);
+        host.frame.set({ objects: [car] });
+        await settle();
+        runFrames();
+        expect(source(sourceId('background', 'lines')).setDataCalls).toHaveLength(1);
+        expect(colorsIn(sourceId('foreground', 'lines'))).toHaveLength(1);
+      });
+
+      it('gives MapLibre the data in one frame however many inputs change', async () => {
+        host.frame.set({ objects: [car] });
+        host.background.set(route);
+        host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
+        await settle();
+        expect(frameSets(), 'not before the frame').toEqual([0, 0, 0, 0, 0]);
+        runFrames();
+        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(frames).toHaveLength(0);
+      });
+
+      it('colors the data anew in new style rows', async () => {
+        host.frame.set({ objects: [car] });
+        host.background.set(route);
+        await settle();
+        runFrames();
+        const [before] = colorsIn(sourceId('frame', 'objects'));
+        host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
+        await settle();
+        runFrames();
+        expect(colorsIn(sourceId('frame', 'objects'))).toEqual(['#123456']);
+        expect(before).not.toBe('#123456');
+        expect(source(sourceId('background', 'lines')).setDataCalls).toHaveLength(2);
+      });
+
+      it('keeps the data through a scheme switch, which sets it no more', async () => {
+        host.frame.set({ objects: [car] });
+        await settle();
+        runFrames();
+        TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        await settle();
+        runFrames();
+        expect(styles()).toHaveLength(2);
+        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+        expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
+      });
+
+      it('tells the color it draws a label in through colorOf, which a computed follows', async () => {
+        const color = computed(() => neatMap().colorOf('car'));
+        expect(color(), 'not drawn yet').toBeNull();
+        host.frame.set({ objects: [car] });
+        await settle();
+        runFrames();
+        const [drawn] = colorsIn(sourceId('frame', 'objects'));
+        expect(drawn).toMatch(/^#/);
+        expect(color()).toBe(drawn);
+        host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
+        await settle();
+        expect(color(), 'a style row').toBe('#123456');
+      });
+
+      it('sets nothing while the page is hidden, and catches up when it shows again', async () => {
+        let hidden = true;
+        vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+        runFrames();
+        host.frame.set({ objects: [car] });
+        await settle();
+        runFrames();
+        expect(frameSets()).toEqual([0, 0, 0, 0, 0]);
+        hidden = false;
+        document.dispatchEvent(new Event('visibilitychange'));
+        runFrames();
+        expect(frameSets()).toEqual([1, 1, 1, 1, 1]);
+      });
+
+      it('sets nothing once destroyed, from a frame that was coming', async () => {
+        host.frame.set({ objects: [car] });
+        await settle();
+        const sources = FRAME_SOURCES.map(source);
+        fixture.destroy();
+        runFrames();
+        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0, 0, 0, 0]);
+      });
+    });
+
+    describe('the summary', () => {
+      let now = 0;
+      /** Well after the summary the first frame wrote on the real clock. */
+      let base = 0;
+
+      beforeEach(() => {
+        base = performance.now() + 10_000;
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        vi.spyOn(performance, 'now').mockImplementation(() => now);
+        map().shownBounds = { west: 9.1, south: 48.7, east: 9.3, north: 48.9 };
+      });
+
+      // Faked timeouts would stall Angular's scheduler: the tests run change detection themselves.
+      afterEach(() => vi.useRealTimers());
+
+      it('says what the frame shows in view, for a screen reader', () => {
+        now = base;
+        host.frame.set({ objects: [car, { ...car, label: 'bus' }, { ...car, lat: 10 }] });
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('1 car, 1 bus in view');
+      });
+
+      it('changes at most once a second, to the newest frame and view', () => {
+        now = base;
+        host.frame.set({ objects: [car] });
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('1 car in view');
+        now = base + 200;
+        host.frame.set({ objects: [car, car] });
+        fixture.detectChanges();
+        runFrames();
+        now = base + 400;
+        host.frame.set({ objects: [car, car, car] });
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('1 car in view');
+        now = base + 1000;
+        vi.advanceTimersByTime(800);
+        expect(summary()).toBe('3 car in view');
+      });
+
+      it('says it anew when the user moves the view', () => {
+        now = base;
+        host.frame.set({ objects: [car] });
+        fixture.detectChanges();
+        runFrames();
+        now = base + 2000;
+        map().shownBounds = { west: 10, south: 50, east: 10.1, north: 50.1 };
+        map().userMove({ lng: 10.05, lat: 50.05 });
+        runFrames();
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('Nothing in view');
+      });
+    });
+
     it('removes the map when it is destroyed', () => {
       fixture.destroy();
       expect(map().removed).toBe(true);
@@ -568,6 +780,20 @@ describe('NeatMap', () => {
       await settle();
       expect(made).toHaveBeenCalledOnce();
       expect(element.querySelector('.attribution a')).not.toBeNull();
+    });
+
+    it('takes the data and tells no color for it, drawing nothing and throwing nothing', async () => {
+      await create((options) => new MapEngine(options, fakeMaplibre(new Error('no WebGL'))));
+      host.frame.set({ objects: [car], grids: [] });
+      host.background.set(route);
+      host.foreground.set(route);
+      host.styles.set([{ label: 'bus', color: '#123456', style: 'solid', width: 3 }]);
+      await settle();
+      expect(runFrames).not.toThrow();
+      expect(neatMap().colorOf('car')).toBeNull();
+      expect(neatMap().colorOf('bus')).toBe('#123456');
+      expect(note()).toBe('This browser cannot draw the map.');
+      expect(summary()).toBe('');
     });
 
     it('says so with the real engine in jsdom, which has no WebGL', async () => {

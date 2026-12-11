@@ -121,6 +121,89 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Over the base map it draws the app's data, in every look:"
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "what is there now, "
+              },
+              {
+                "kind": "code",
+                "text": "frame"
+              },
+              {
+                "kind": "text",
+                "text": ": objects, points, lines and grids, over everything of the base map;"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "what changes rarely, "
+              },
+              {
+                "kind": "code",
+                "text": "background"
+              },
+              {
+                "kind": "text",
+                "text": " and "
+              },
+              {
+                "kind": "code",
+                "text": "foreground"
+              },
+              {
+                "kind": "text",
+                "text": ": lines, points and GeoJSON, the first under the base map's labels and the second over everything."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Positions are in degrees, "
+            },
+            {
+              "kind": "code",
+              "text": "lat"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "lon"
+            },
+            {
+              "kind": "text",
+              "text": ", and a coordinate list holds longitude, latitude pairs, as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays' classes and the bird's-eye view's labels do. So \"car\" has one color on the map, in the view and in every tile. "
+            },
+            {
+              "kind": "code",
+              "text": "styles"
+            },
+            {
+              "kind": "text",
+              "text": " sets a label's color and line, as the tiles' class rows do."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's "
             },
             {
@@ -354,7 +437,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ". It fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, \"© OpenStreetMap contributors\", \"© OpenMapTiles\" (the tiles' schema) and the app's own in "
+              "text": ", with a summary of the objects in view for a screen reader: \"3 car, 1 bus in view\". The summary changes at most once a second. It fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, \"© OpenStreetMap contributors\", \"© OpenMapTiles\" (the tiles' schema) and the app's own in "
             },
             {
               "kind": "code",
@@ -549,6 +632,79 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "frame",
+          "type": "NeatMapFrame | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What is there now: objects, points, lines and grids, drawn over everything of the base map; null draws none. Give a new object for each moment: the map takes the data again only from a new object, as the bird's-eye view does."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "background",
+          "type": "NeatMapLayer | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "foreground",
+          "type": "NeatMapLayer | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "styles",
+          "type": "readonly NeatOverlayClassStyle[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A label's color, line and width, as the video overlays' class rows set them for the tiles."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A row's dash is measured in line widths, so a wider row's dashes are longer than the bird's-eye view's."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -698,6 +854,95 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "name": "colorOf",
+          "signature": "colorOf(label: string): string | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The color the map draws "
+                },
+                {
+                  "kind": "code",
+                  "text": "label"
+                },
+                {
+                  "kind": "text",
+                  "text": " in, for a swatch in a list beside it; null while it has none."
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "language": "html",
+              "code": "<neat-map #map [tiles]=\"tiles\" label=\"The depot\" [(center)]=\"center\" [frame]=\"frame()\" />\n@if (map.colorOf('car'); as color) {\n  <neat-swatch [color]=\"color\" />\n}\ncar"
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It is the label's row in "
+                },
+                {
+                  "kind": "code",
+                  "text": "styles"
+                },
+                {
+                  "kind": "text",
+                  "text": ", else its class color. A class has the same color in every video tile and bird's-eye view of the page, so this is the color a tile's "
+                },
+                {
+                  "kind": "code",
+                  "text": "colorOf"
+                },
+                {
+                  "kind": "text",
+                  "text": " gives a detection of that label without a style row."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It is null for a label the page has not drawn yet, or no longer holds a color for: a class gone for about 5 s may give its color to another. A style row's color it gives at once."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It reads signals, so a template or a "
+                },
+                {
+                  "kind": "code",
+                  "text": "computed"
+                },
+                {
+                  "kind": "text",
+                  "text": " that calls it updates when a class color is given or taken back, and when "
+                },
+                {
+                  "kind": "code",
+                  "text": "styles"
+                },
+                {
+                  "kind": "text",
+                  "text": " change. Asking records no draw, so it keeps no color alive."
                 }
               ]
             }

@@ -337,6 +337,15 @@ describe('MapEngine', () => {
     expect(errors.mock.calls).toEqual([['glyph 404'], ['tiles 500']]);
   });
 
+  it('tells the rectangle the map shows, in degrees', () => {
+    const engine = make();
+    map().shownBounds = { west: 9.1, south: 48.7, east: 9.3, north: 48.85 };
+    expect(engine.bounds()).toEqual({ west: 9.1, south: 48.7, east: 9.3, north: 48.85 });
+    // Across the antimeridian MapLibre gives the east side past 180, which stays as it is.
+    map().shownBounds = { west: 179.5, south: -17, east: 180.5, north: -16 };
+    expect(engine.bounds()).toEqual({ west: 179.5, south: -17, east: 180.5, north: -16 });
+  });
+
   it('lets a failing map constructor fail the engine, with nothing left behind', () => {
     const failing = fakeMaplibre(new Error('WebGL is not supported'));
     expect(() => make({}, failing)).toThrow(/WebGL is not supported/);
