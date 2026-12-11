@@ -1,0 +1,192 @@
+import * as maplibre from 'maplibre-gl';
+import { Protocol } from 'pmtiles';
+import type { ErrorEvent, MapEventType, StyleSpecification } from 'maplibre-gl';
+import type { NeatMapBounds, NeatMapWheel } from './model';
+import { isPmtiles, type NeatMapTiles } from './tiles';
+
+/*
+ * The one unit that holds MapLibre and the pmtiles reader. It knows no Angular and runs outside
+ * change detection: `neat-map` creates it, gives it the style and binds the view to it. The
+ * MapLibre module is a parameter so that specs stand in a fake (jsdom has no WebGL).
+ */
+
+/** The parts of the MapLibre module the engine uses. */
+export type MapLibreModule = Pick<typeof maplibre, 'Map' | 'addProtocol'>;
+
+/** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
+export interface MapView {
+  readonly center: { readonly lat: number; readonly lon: number };
+  readonly zoom: number;
+  readonly bearing: number;
+  readonly pitch: number;
+}
+
+/** What the engine needs to start. */
+export interface MapEngineOptions {
+  readonly container: HTMLElement;
+  readonly view: MapView;
+  readonly interactive: boolean;
+  readonly zoomExtent: readonly [number, number];
+  readonly panBounds: NeatMapBounds | null;
+  /** After a move the user made: once per animation frame, outside Angular. */
+  readonly onView: (view: MapView) => void;
+  /** MapLibre's error messages, each distinct one once. */
+  readonly onError: (message: string) => void;
+}
+
+/** The highest pitch the camera takes, in degrees. */
+const MAX_PITCH = 85;
+
+/** The gesture handlers `setInteractive` switches together. */
+const HANDLERS = [
+  'dragPan',
+  'scrollZoom',
+  'boxZoom',
+  'dragRotate',
+  'keyboard',
+  'doubleClickZoom',
+  'touchZoomRotate',
+  'touchPitch',
+] as const;
+
+/** The modules whose pmtiles protocol is registered: once per module, not once per engine. */
+const registered = new WeakSet<MapLibreModule>();
+
+function registerPmtiles(module: MapLibreModule): void {
+  if (registered.has(module)) return;
+  module.addProtocol('pmtiles', new Protocol().tile);
+  registered.add(module);
+}
+
+/**
+ * The style's vector source for `tiles`: a `.pmtiles` file goes through the `pmtiles` protocol and
+ * both kinds are resolved against `baseURI`, so a relative address follows the document's base, as
+ * under a sub-path deployment (`/ui/`), not the origin.
+ */
+export function tileSource(tiles: NeatMapTiles, baseURI: string): { type: 'vector'; url: string } {
+  const url = new URL(tiles, baseURI).href;
+  return { type: 'vector', url: isPmtiles(tiles) ? `pmtiles://${url}` : url };
+}
+
+function boundsOf(bounds: NeatMapBounds | null): [[number, number], [number, number]] | null {
+  return (
+    bounds && [
+      [bounds.west, bounds.south],
+      [bounds.east, bounds.north],
+    ]
+  );
+}
+
+/** MapLibre's map, created for one container. */
+export class MapEngine {
+  private readonly map: maplibre.Map;
+  private readonly reported = new Set<string>();
+  private frame: number | null = null;
+  private destroyed = false;
+
+  /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
+  constructor(
+    private readonly options: MapEngineOptions,
+    module: MapLibreModule = maplibre,
+  ) {
+    registerPmtiles(module);
+    const { view } = options;
+    try {
+      this.map = new module.Map({
+        container: options.container,
+        center: [view.center.lon, view.center.lat],
+        zoom: view.zoom,
+        bearing: view.bearing,
+        pitch: view.pitch,
+        minZoom: options.zoomExtent[0],
+        maxZoom: options.zoomExtent[1],
+        maxBounds: boundsOf(options.panBounds) ?? undefined,
+        maxPitch: MAX_PITCH,
+        attributionControl: false,
+        fadeDuration: 0,
+        cooperativeGestures: true,
+      });
+    } catch (cause) {
+      throw new Error(
+        `The map could not be created: ${cause instanceof Error ? cause.message : String(cause)}`,
+        { cause },
+      );
+    }
+    this.setInteractive(options.interactive);
+    this.map.on('move', this.onMove);
+    this.map.on('error', this.onMapError);
+  }
+
+  /** Replaces the style, as a diff, so a scheme change keeps the tiles it has. */
+  setStyle(style: StyleSpecification): void {
+    this.map.setStyle(style, { diff: true });
+  }
+
+  /** Moves the camera at once; the app is not told, since it wrote this view. */
+  setView(view: MapView): void {
+    this.map.jumpTo({
+      center: [view.center.lon, view.center.lat],
+      zoom: view.zoom,
+      bearing: view.bearing,
+      pitch: view.pitch,
+    });
+  }
+
+  /** Turns every way the user moves the camera on or off. */
+  setInteractive(on: boolean): void {
+    for (const name of HANDLERS) {
+      if (on) this.map[name].enable();
+      else this.map[name].disable();
+    }
+  }
+
+  /** `ctrl` is MapLibre's cooperative gestures: the page scrolls on a plain wheel. */
+  setWheel(wheel: NeatMapWheel): void {
+    if (wheel === 'ctrl') this.map.cooperativeGestures.enable();
+    else this.map.cooperativeGestures.disable();
+  }
+
+  setZoomExtent(extent: readonly [number, number]): void {
+    this.map.setMinZoom(extent[0]);
+    this.map.setMaxZoom(extent[1]);
+  }
+
+  setPanBounds(bounds: NeatMapBounds | null): void {
+    this.map.setMaxBounds(boundsOf(bounds));
+  }
+
+  /** Removes the map and its listeners, also before the style has loaded. Safe to call twice. */
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    if (this.frame !== null) cancelAnimationFrame(this.frame);
+    this.frame = null;
+    this.map.off('move', this.onMove);
+    this.map.off('error', this.onMapError);
+    this.map.remove();
+  }
+
+  /** A move with a browser event is the user's (a drag, a wheel, a key, inertia). */
+  private readonly onMove = (event: MapEventType['move']): void => {
+    if (this.destroyed || !event.originalEvent || this.frame !== null) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = null;
+      if (this.destroyed) return;
+      const center = this.map.getCenter();
+      this.options.onView({
+        center: { lat: center.lat, lon: center.lng },
+        zoom: this.map.getZoom(),
+        bearing: ((this.map.getBearing() % 360) + 360) % 360,
+        pitch: this.map.getPitch(),
+      });
+    });
+  };
+
+  private readonly onMapError = (event: ErrorEvent): void => {
+    if (this.destroyed) return;
+    const message = event.error?.message ?? 'The map reported an error';
+    if (this.reported.has(message)) return;
+    this.reported.add(message);
+    this.options.onError(message);
+  };
+}
