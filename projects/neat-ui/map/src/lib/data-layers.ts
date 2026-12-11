@@ -170,8 +170,17 @@ export function dataLayers(part: DataPart): LayerSpecification[] {
 /** The layer the grids are drawn under: the frame's first line layer, just over its areas. */
 export const GRID_BEFORE = `${sourceId('frame', 'lines')}-solid`;
 
+/** What every grid's source and layer id starts with. */
+const GRID_PREFIX = 'neat-grid-';
+
 /** A grid's image source and its layer. */
-export const gridId = (id: string): string => `neat-grid-${id}`;
+export const gridId = (id: string): string => `${GRID_PREFIX}${id}`;
+
+const DATA_SOURCE_IDS: ReadonlySet<string> = new Set(DATA_SOURCES);
+
+/** Whether `id` is a source of the app's data, a data source or a grid's, and not the base map's. */
+export const isDataSource = (id: string): boolean =>
+  DATA_SOURCE_IDS.has(id) || id.startsWith(GRID_PREFIX);
 
 /** The corners of `bounds` as an image source takes them: clockwise from the north-west. */
 export function gridCoordinates(bounds: NeatMapBounds): ImageSourceSpecification['coordinates'] {

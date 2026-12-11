@@ -543,14 +543,18 @@ describe('NeatMap', () => {
       expect(warn.mock.calls[0][0]).toContain('Glyph range 0-255 failed');
     });
 
-    it('says it is busy while the map loads, until MapLibre is idle', async () => {
+    it('says it is busy while the style and the base map load, until they are drawn', async () => {
+      expect(element.getAttribute('aria-busy')).toBe('true');
+      map().loadStyle();
+      map().fire('render');
+      await settle();
+      expect(element.hasAttribute('aria-busy')).toBe(false);
+      map().fire('dataloading', { dataType: 'source', sourceId: 'openmaptiles' });
+      await settle();
       expect(element.getAttribute('aria-busy')).toBe('true');
       map().fire('idle');
       await settle();
       expect(element.hasAttribute('aria-busy')).toBe(false);
-      map().fire('dataloading');
-      await settle();
-      expect(element.getAttribute('aria-busy')).toBe('true');
     });
 
     describe('the data', () => {

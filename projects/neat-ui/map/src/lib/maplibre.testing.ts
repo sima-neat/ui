@@ -4,7 +4,10 @@
  * and one given while another still loads, load when the spec says (`loadStyle`), with no source
  * and no layer until then; a style given over a loaded one is applied at once as a diff, which
  * keeps a source whose description is unchanged (a GeoJSON source's data set anew, as MapLibre's
- * diff does) and fires `style.load` when anything changed.
+ * diff does) and fires `style.load` when anything changed. It fires `dataloading` where MapLibre
+ * does for what the engine reads: a style loaded from scratch (`dataType` `style`) and a GeoJSON
+ * source given data (`dataType` `source`, with its `sourceId`); a source is loaded (`loaded`,
+ * which `isSourceLoaded` reads) until a spec says otherwise.
  */
 import type { LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl';
 import type { MapLibreModule } from './map-engine';
@@ -61,23 +64,36 @@ function checkBounds(bounds: unknown): void {
   if (bounds) (bounds as number[][]).forEach(checkLngLat);
 }
 
-/** A GeoJSON source of the fake map: the data it holds, and each `setData`. */
-export class FakeGeoJSONSource {
+/** What every source of the fake map has: whether it has loaded, as `isSourceLoaded` asks. */
+abstract class FakeSourceBase {
+  /** Whether nothing of it is loading; a spec sets it to stand in a source whose tiles load. */
+  loaded = true;
+}
+
+/**
+ * A GeoJSON source of the fake map: the data it holds, and each `setData`, which starts a load as
+ * MapLibre's does (`onLoading`, which the map fires as `dataloading`).
+ */
+export class FakeGeoJSONSource extends FakeSourceBase {
   readonly type = 'geojson';
   readonly setDataCalls: unknown[] = [];
   constructor(
     readonly spec: SourceSpecification,
     public data: unknown,
-  ) {}
+    private readonly onLoading: () => void = () => undefined,
+  ) {
+    super();
+  }
   setData(data: unknown): this {
     this.setDataCalls.push(data);
     this.data = data;
+    this.onLoading();
     return this;
   }
 }
 
 /** An image source of the fake map: the image and corners it holds, and each `updateImage`. */
-export class FakeImageSource {
+export class FakeImageSource extends FakeSourceBase {
   readonly type = 'image';
   readonly updates: Record<string, unknown>[] = [];
   image: unknown = null;
@@ -85,6 +101,7 @@ export class FakeImageSource {
     readonly spec: SourceSpecification,
     public coordinates: number[][],
   ) {
+    super();
     coordinates.forEach(checkLngLat);
   }
   /** As MapLibre's: an `image` shows at once, with the new corners when given. */
@@ -100,17 +117,13 @@ export class FakeImageSource {
 }
 
 /** Any other source (the tiles): its description alone. */
-export class FakeSource {
-  constructor(readonly spec: SourceSpecification) {}
+export class FakeSource extends FakeSourceBase {
+  constructor(readonly spec: SourceSpecification) {
+    super();
+  }
 }
 
 export type FakeAnySource = FakeGeoJSONSource | FakeImageSource | FakeSource;
-
-function makeSource(spec: SourceSpecification): FakeAnySource {
-  if (spec.type === 'geojson') return new FakeGeoJSONSource(spec, spec.data);
-  if (spec.type === 'image') return new FakeImageSource(spec, spec.coordinates as number[][]);
-  return new FakeSource(spec);
-}
 
 /** A source's description without a GeoJSON source's data, which MapLibre's diff sets anew. */
 function describe(spec: SourceSpecification): string {
@@ -324,6 +337,7 @@ export class FakeMap {
     this.sources.clear();
     this.layers = [];
     this.pendingStyle = style;
+    this.fire('dataloading', { dataType: 'style' });
     return this;
   }
 
@@ -332,10 +346,22 @@ export class FakeMap {
     const style = this.pendingStyle;
     if (!style) throw new Error('No style waits to load');
     this.pendingStyle = null;
-    for (const [id, spec] of Object.entries(style.sources)) this.sources.set(id, makeSource(spec));
+    for (const [id, spec] of Object.entries(style.sources))
+      this.sources.set(id, this.makeSource(id, spec));
     this.layers = style.layers.map((layer) => structuredClone(layer));
     this.styleLoaded = true;
     this.fire('style.load');
+  }
+
+  /** A source of `spec` known as `id`, whose loads this map fires as MapLibre's map does. */
+  private makeSource(id: string, spec: SourceSpecification): FakeAnySource {
+    if (spec.type === 'geojson') {
+      return new FakeGeoJSONSource(spec, spec.data, () =>
+        this.fire('dataloading', { dataType: 'source', sourceId: id }),
+      );
+    }
+    if (spec.type === 'image') return new FakeImageSource(spec, spec.coordinates as number[][]);
+    return new FakeSource(spec);
   }
 
   private applyDiff(style: StyleSpecification): void {
@@ -357,7 +383,7 @@ export class FakeMap {
         }
         continue;
       }
-      this.sources.set(id, makeSource(spec));
+      this.sources.set(id, this.makeSource(id, spec));
       changed = true;
     }
     if (JSON.stringify(this.layers) !== JSON.stringify(style.layers)) {
@@ -380,6 +406,15 @@ export class FakeMap {
   getSource(id: string): FakeAnySource | undefined {
     return this.sources.get(id);
   }
+  /** As MapLibre's: whether the source has loaded; for a source it lacks, an error and nothing. */
+  isSourceLoaded(id: string): boolean | undefined {
+    const source = this.sources.get(id);
+    if (!source) {
+      this.refuse(`There is no tile manager with ID '${id}'`);
+      return undefined;
+    }
+    return source.loaded;
+  }
   getLayer(id: string): LayerSpecification | undefined {
     return this.layers.find((layer) => layer.id === id);
   }
@@ -387,7 +422,7 @@ export class FakeMap {
     this.checkLoaded();
     if (this.sources.has(id)) throw new Error(`Source "${id}" already exists.`);
     this.record('addSource', [id, spec]);
-    this.sources.set(id, makeSource(spec));
+    this.sources.set(id, this.makeSource(id, spec));
     return this;
   }
   removeSource(id: string): this {

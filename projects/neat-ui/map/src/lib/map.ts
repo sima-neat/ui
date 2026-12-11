@@ -245,8 +245,9 @@ function assetsFolder(assets: string, base: string): string {
  * a turned or tilted map it counts a little more than shows, toward the horizon most. The summary
  * changes at most once a second.
  *
- * While it loads what it shows (tiles, fonts, the style), the figure is `aria-busy`, until
- * everything is loaded and drawn.
+ * While it loads the base map (the style, its tiles and their fonts), the figure is `aria-busy`,
+ * until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it
+ * as it is.
  *
  * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
  * map." instead.

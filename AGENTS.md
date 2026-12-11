@@ -1445,8 +1445,11 @@ and a style language are where a renderer's years go.
   worker address set once per page, with MapLibre's version as `v` as MapLibre's own default has
   it, so a cached older worker never pairs with a newer main bundle; a later map that asks for
   another worker address is said once in dev mode, and the first one stays. The figure is
-  `aria-busy` from the map's start and from each new load until MapLibre is idle, everything
-  loaded and drawn.
+  `aria-busy` from the map's start and from each load of a style built from scratch or of the base
+  map's tiles, until they are loaded and a frame has drawn them (MapLibre's `render` or `idle`
+  with the style and every base source loaded). The app's data and grids never make it busy: each
+  `setData` is a load in MapLibre, and counting them turned `aria-busy` and change detection on and
+  off with every frame, or kept it on under a steady stream, where `idle` never comes.
   The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
   each model it changed once per animation frame, back in Angular's zone, and an app's write equal
   to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is

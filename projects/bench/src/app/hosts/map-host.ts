@@ -146,8 +146,8 @@ export class MapHost {
       const map = host.querySelector('neat-map');
       this.result.set('Loading the map…');
       look = setInterval(() => {
-        // Idle is a drawn map (its canvas) that is not busy: `aria-busy` is absent once everything
-        // is loaded, but also before the map has started loading, hence the canvas.
+        // Idle is a drawn map (its canvas) that is not busy: `aria-busy` is absent once the base map
+        // is loaded and drawn, but also before the map has started loading, hence the canvas.
         if (!map || map.hasAttribute('aria-busy') || !map.querySelector('canvas')) return;
         clearInterval(look);
         clearTimeout(giveUp);

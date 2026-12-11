@@ -12,9 +12,11 @@ import {
   GRID_BEFORE,
   gridCoordinates,
   gridLayer,
+  gridId,
   gridSource,
   HIGHLIGHT_LAYER,
   highlightFilter,
+  isDataSource,
   OBJECT_LAYERS,
 } from './data-layers';
 
@@ -200,5 +202,14 @@ describe('the grids’ layers', () => {
     });
     const ids = layersOf('frame').map((l) => l.id);
     expect(ids.indexOf(GRID_BEFORE)).toBe(ids.indexOf('neat-frame-areas') + 1);
+  });
+});
+
+describe('isDataSource', () => {
+  it('knows the data sources and the grids’ sources from the base map’s', () => {
+    expect(DATA_SOURCES.every(isDataSource)).toBe(true);
+    expect(isDataSource(gridId('frame-0'))).toBe(true);
+    expect(isDataSource('openmaptiles')).toBe(false);
+    expect(isDataSource('neat-frame')).toBe(false);
   });
 });

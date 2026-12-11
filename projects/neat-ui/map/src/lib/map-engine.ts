@@ -7,6 +7,8 @@ import type {
   ImageSource,
   LayerSpecification,
   MapEventType,
+  MapSourceDataEvent,
+  MapStyleDataEvent,
   SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
@@ -18,6 +20,7 @@ import {
   gridSource,
   HIGHLIGHT_LAYER,
   highlightFilter,
+  isDataSource,
   OBJECT_LAYERS,
 } from './data-layers';
 import { MAX_LATITUDE } from './mercator';
@@ -107,8 +110,10 @@ export interface MapEngineOptions {
   /** MapLibre's error messages, each distinct one once. */
   readonly onError: (message: string) => void;
   /**
-   * Whether the map is loading: true from its start and from each new load (a tile, the style, a
-   * font) until MapLibre is idle, everything loaded and drawn; told only when it changes.
+   * Whether the base map is loading: true from the map's start, and from each new load of a style
+   * built from scratch or of the base map's tiles (their labels' fonts with them), until they have
+   * loaded and a frame has drawn them; told only when it changes. The app's data and grids, which
+   * load with every frame, never make it busy.
    */
   readonly onBusy: (busy: boolean) => void;
 }
@@ -294,6 +299,13 @@ export class MapEngine {
   private destroyed = false;
   private interactive = false;
   private busy = false;
+  /**
+   * Whether a style built from scratch is loading: from the map's start, which has none, and from a
+   * style's `dataloading`, to its `style.load`.
+   */
+  private styleLoading = true;
+  /** The style's sources that are the base map's (its tiles), not the app's data. */
+  private baseSources: readonly string[] = [];
   private label: string;
   /** Each data source's last data, which every style the engine sets carries. */
   private readonly data = new Map<string, FeatureCollection>();
@@ -348,7 +360,8 @@ export class MapEngine {
     this.map.on('resize', this.onResize);
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
-    this.map.on('idle', this.onIdle);
+    this.map.on('render', this.onDrawn);
+    this.map.on('idle', this.onDrawn);
     this.map.on('style.load', this.onStyleLoad);
     this.setBusy(true);
   }
@@ -361,6 +374,7 @@ export class MapEngine {
    * source its data again.
    */
   setStyle(style: StyleSpecification): void {
+    this.baseSources = Object.keys(style.sources).filter((id) => !isDataSource(id));
     this.map.setStyle(this.withData(style), { diff: true });
   }
 
@@ -564,7 +578,8 @@ export class MapEngine {
     this.map.off('resize', this.onResize);
     this.map.off('error', this.onMapError);
     this.map.off('dataloading', this.onLoading);
-    this.map.off('idle', this.onIdle);
+    this.map.off('render', this.onDrawn);
+    this.map.off('idle', this.onDrawn);
     this.map.off('style.load', this.onStyleLoad);
     for (const marker of this.markers) marker.remove();
     this.markers.clear();
@@ -607,6 +622,7 @@ export class MapEngine {
 
   /** A style has loaded, or a diff applied: every source not yet given its data gets it. */
   private readonly onStyleLoad = (): void => {
+    this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
@@ -720,8 +736,35 @@ export class MapEngine {
     this.options.onCamera();
   };
 
-  private readonly onLoading = (): void => this.setBusy(true);
-  private readonly onIdle = (): void => this.setBusy(false);
+  /**
+   * A load begins: of a style built from scratch, or of a source. Only the style's and the base
+   * map's make the map busy; the app's data sources and grids load with every frame (each
+   * `setData` is a load), and counting them would turn `aria-busy` on and off many times a second,
+   * or keep it on under a steady stream of frames.
+   */
+  private readonly onLoading = (event: MapSourceDataEvent | MapStyleDataEvent): void => {
+    if (event.dataType === 'style') this.styleLoading = true;
+    else if (isDataSource(event.sourceId)) return;
+    this.setBusy(true);
+  };
+
+  /**
+   * A frame was drawn, or MapLibre is idle: no longer busy once the style and the base map's tiles
+   * have loaded, since what loaded before this frame is in it. Not on MapLibre's `data`, which comes
+   * before the frame that draws the tile, and not on `idle` alone, which a stream of frames can keep
+   * from ever coming (each frame's data is loading).
+   */
+  private readonly onDrawn = (): void => {
+    if (this.busy && this.baseLoaded()) this.setBusy(false);
+  };
+
+  /** Whether the style has loaded and every source of the base map's has its tiles. */
+  private baseLoaded(): boolean {
+    return (
+      !this.styleLoading &&
+      this.baseSources.every((id) => !this.map.getSource(id) || this.map.isSourceLoaded(id))
+    );
+  }
 
   private setBusy(busy: boolean): void {
     if (this.destroyed || busy === this.busy) return;

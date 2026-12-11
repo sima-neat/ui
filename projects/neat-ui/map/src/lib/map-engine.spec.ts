@@ -166,23 +166,108 @@ describe('MapEngine', () => {
     expect(map().argsOf('setStyle')).toEqual([[style, { diff: true }]]);
   });
 
-  it('is busy from its start and each new load until MapLibre is idle, told only on a change', () => {
-    make();
-    expect(busy.mock.calls).toEqual([[true]]);
-    map().fire('dataloading');
-    map().fire('idle');
-    map().fire('idle');
-    expect(busy.mock.calls).toEqual([[true], [false]]);
-    map().fire('dataloading');
-    map().fire('dataloading');
-    map().fire('idle');
-    expect(busy.mock.calls).toEqual([[true], [false], [true], [false]]);
+  describe('busy', () => {
+    const BASE = 'openmaptiles';
+    /** A base map's style: its tile source, the data's sources, the data's layers. */
+    const baseStyle = (): StyleSpecification => ({
+      version: 8,
+      sources: { [BASE]: { type: 'vector', url: 'pmtiles://h/a.pmtiles' }, ...dataSources() },
+      layers: [...dataLayers('background'), ...dataLayers('frame'), ...dataLayers('foreground')],
+    });
+    const base = () => map().getSource(BASE)!;
+    /** The style given and loaded, its base drawn: the map is no longer busy. */
+    const drawn = (): MapEngine => {
+      const engine = make();
+      engine.setStyle(baseStyle());
+      map().loadStyle();
+      map().fire('render');
+      return engine;
+    };
+
+    it('is busy from its start until the style and the base map’s tiles have loaded and drawn', () => {
+      const engine = make();
+      expect(busy.mock.calls).toEqual([[true]]);
+      engine.setStyle(baseStyle());
+      map().fire('render');
+      expect(busy.mock.calls, 'the style still loads').toEqual([[true]]);
+      map().loadStyle();
+      base().loaded = false;
+      map().fire('dataloading', { dataType: 'source', sourceId: BASE });
+      map().fire('render');
+      expect(busy.mock.calls, 'the base map’s tiles still load').toEqual([[true]]);
+      base().loaded = true;
+      map().fire('render');
+      map().fire('render');
+      expect(busy.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it('is busy again for each new load of the base map’s tiles, and of a style', () => {
+      drawn();
+      base().loaded = false;
+      map().fire('dataloading', { dataType: 'source', sourceId: BASE });
+      map().fire('dataloading', { dataType: 'source', sourceId: BASE });
+      base().loaded = true;
+      map().fire('idle');
+      expect(busy.mock.calls).toEqual([[true], [false], [true], [false]]);
+      // MapLibre builds the style anew, as after a lost WebGL context.
+      map().fire('dataloading', { dataType: 'style' });
+      map().fire('render');
+      expect(busy.mock.calls.at(-1)).toEqual([true]);
+      map().fire('style.load');
+      map().fire('render');
+      expect(busy.mock.calls.at(-1)).toEqual([false]);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('is not busy for the app’s data or its grids, which load with every frame', () => {
+      const engine = drawn();
+      map().fire('idle');
+      expect(busy.mock.calls.at(-1)).toEqual([false]);
+      busy.mockClear();
+      for (let i = 0; i < 5; i++) {
+        engine.setData('neat-frame-objects', {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: [8, 49 + i / 100] },
+              properties: {},
+            },
+          ],
+        });
+        map().fire('dataloading', { dataType: 'source', sourceId: 'neat-grid-frame-0' });
+        map().fire('render');
+      }
+      expect(map().argsOf('setStyle')).toHaveLength(1);
+      expect(
+        (map().getSource('neat-frame-objects') as FakeGeoJSONSource).setDataCalls,
+      ).toHaveLength(5);
+      expect(busy).not.toHaveBeenCalled();
+    });
+
+    it('is not busy for a scheme’s style, a diff over the loaded one that keeps the tiles', () => {
+      const engine = drawn();
+      busy.mockClear();
+      engine.setStyle({ ...baseStyle(), layers: [...baseStyle().layers].reverse() });
+      map().fire('render');
+      expect(busy).not.toHaveBeenCalled();
+    });
+
+    it('is drawn without a base map, in the look that has no tiles', () => {
+      const engine = make();
+      engine.setStyle({ ...baseStyle(), sources: dataSources() });
+      map().loadStyle();
+      map().fire('render');
+      expect(busy.mock.calls).toEqual([[true], [false]]);
+      expect(errors).not.toHaveBeenCalled();
+    });
   });
 
   it('tells nothing of loading after it is destroyed', () => {
     const engine = make();
     engine.destroy();
     expect(map().listeners.get('dataloading')?.size).toBe(0);
+    expect(map().listeners.get('render')?.size).toBe(0);
     expect(map().listeners.get('idle')?.size).toBe(0);
   });
 
