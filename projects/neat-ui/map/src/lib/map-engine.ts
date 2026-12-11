@@ -22,9 +22,11 @@ import {
   highlightFilter,
   isDataSource,
   OBJECT_LAYERS,
+  POINTS_BEFORE,
 } from './data-layers';
 import { MAX_LATITUDE } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
+import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
 import { isPmtiles, type NeatMapTiles } from './tiles';
 
 /*
@@ -107,7 +109,7 @@ export interface MapEngineOptions {
    * once per animation frame, after `onView`, outside Angular.
    */
   readonly onCamera: () => void;
-  /** MapLibre's error messages, each distinct one once. */
+  /** MapLibre's error messages, and the points' layer's, each distinct one once. */
   readonly onError: (message: string) => void;
   /**
    * Whether the base map is loading: true from the map's start, and from each new load of a style
@@ -322,6 +324,8 @@ export class MapEngine {
    * source MapLibre made anew (a style built from scratch) is not in it, and is given it again.
    */
   private readonly fed = new WeakMap<object, unknown>();
+  /** The frame's points, drawn by a custom layer the engine adds to every style. */
+  private readonly points = new PointsLayer((message) => this.report(message));
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
@@ -394,6 +398,14 @@ export class MapEngine {
   setGrids(grids: readonly MapGrid[]): void {
     this.grids = grids;
     if (this.ready()) this.syncGrids();
+  }
+
+  /**
+   * Sets the frame's points, drawn from their arrays by the points' layer with the next frame,
+   * where the style has loaded and with every style after.
+   */
+  setPoints(sets: readonly MapPointSet[]): void {
+    this.points.setPoints(sets);
   }
 
   /** Outlines the object at `index` in the frame's objects; null outlines none. */
@@ -620,14 +632,30 @@ export class MapEngine {
     return { ...style, sources, layers };
   }
 
-  /** A style has loaded, or a diff applied: every source not yet given its data gets it. */
+  /**
+   * A style has loaded, or a diff applied: every source not yet given its data gets it, and the
+   * points' layer is put in its place.
+   */
   private readonly onStyleLoad = (): void => {
     this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
+    this.placePoints();
     this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(this.highlight));
   };
+
+  /**
+   * Puts the points' layer just under the frame's objects: added to a style MapLibre built anew
+   * (no style it builds holds a custom layer), moved back where a diff put a layer between, and
+   * left as it is otherwise, so a scheme's diff neither moves it nor uploads its points again.
+   */
+  private placePoints(): void {
+    const order = this.map.getLayersOrder();
+    const at = order.indexOf(POINTS_LAYER);
+    if (at < 0) this.map.addLayer(this.points, POINTS_BEFORE);
+    else if (order[at + 1] !== POINTS_BEFORE) this.map.moveLayer(POINTS_LAYER, POINTS_BEFORE);
+  }
 
   private feedData(id: string, data: FeatureCollection): void {
     const source = this.map.getSource<GeoJSONSource>(id);
@@ -773,10 +801,13 @@ export class MapEngine {
   }
 
   private readonly onMapError = (event: ErrorEvent): void => {
-    if (this.destroyed) return;
-    const message = event.error?.message ?? 'The map reported an error';
-    if (this.reported.has(message)) return;
+    this.report(event.error?.message ?? 'The map reported an error');
+  };
+
+  /** Tells the app of an error, each distinct message once. */
+  private report(message: string): void {
+    if (this.destroyed || this.reported.has(message)) return;
     this.reported.add(message);
     this.options.onError(message);
-  };
+  }
 }

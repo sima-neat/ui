@@ -18,6 +18,7 @@ import {
   highlightFilter,
   isDataSource,
   OBJECT_LAYERS,
+  POINTS_BEFORE,
 } from './data-layers';
 
 /** A layer as the specs read it: any property, since the style spec's own types are a union. */
@@ -34,23 +35,23 @@ const layersOf = (part: 'background' | 'frame' | 'foreground') =>
 const byId = (part: 'background' | 'frame' | 'foreground', id: string) =>
   layersOf(part).find((l) => l.id === id)!;
 
-const STATIC_LAYERS = (part: string) => [
+/** A part's areas and lines by dash, which every part has. */
+const AREAS_AND_LINES = (part: string) => [
   `neat-${part}-areas`,
   `neat-${part}-lines-solid`,
   `neat-${part}-lines-dashed`,
   `neat-${part}-lines-dotted`,
-  `neat-${part}-points`,
 ];
+const STATIC_LAYERS = (part: string) => [...AREAS_AND_LINES(part), `neat-${part}-points`];
 
 describe('the data sources', () => {
-  it('are one GeoJSON source per part and kind, each empty at first', () => {
+  it('are one GeoJSON source per part and kind, each empty at first; the frame’s points have none', () => {
     expect([...DATA_SOURCES]).toEqual([
       'neat-background-areas',
       'neat-background-lines',
       'neat-background-points',
       'neat-frame-areas',
       'neat-frame-lines',
-      'neat-frame-points',
       'neat-frame-objects',
       'neat-frame-headings',
       'neat-foreground-areas',
@@ -75,9 +76,10 @@ describe('dataLayers', () => {
     }
   });
 
-  it('stacks the frame’s objects, their headings and the highlight over its other kinds', () => {
+  it('stacks the frame’s objects, their headings and the highlight over its areas and lines', () => {
+    // The frame's points are a custom layer of the engine's, between its lines and its objects.
     expect(layersOf('frame').map((l) => l.id)).toEqual([
-      ...STATIC_LAYERS('frame'),
+      ...AREAS_AND_LINES('frame'),
       'neat-frame-objects',
       'neat-frame-objects-outline-solid',
       'neat-frame-objects-outline-dashed',
@@ -86,6 +88,7 @@ describe('dataLayers', () => {
       'neat-frame-highlight',
     ]);
     expect(HIGHLIGHT_LAYER).toBe('neat-frame-highlight');
+    expect(POINTS_BEFORE).toBe('neat-frame-objects');
   });
 
   it('draws each kind from its own source, in the color and width its features carry', () => {

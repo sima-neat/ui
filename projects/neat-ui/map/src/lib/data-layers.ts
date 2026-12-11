@@ -2,10 +2,12 @@
  * The map's own layers, which draw the app's data from GeoJSON sources the engine fills
  * (`features.ts` makes the features). They draw each kind as the bird's-eye view does: areas as a
  * light tint without an outline, lines in their label's color, width and dash, points, and the
- * frame's objects filled lightly and outlined with a heading. A feature's color, width and dash
- * are its properties; how opaque a fill is belongs to the layer. A part (`background`, `frame`,
- * `foreground`) is a stack of these layers, which `mapStyle` places in the base map's. A function
- * of nothing but the constants, so the specs read what it makes.
+ * frame's objects filled lightly and outlined with a heading. The frame's points are no GeoJSON:
+ * a custom layer of the engine's draws them from their arrays (`points-layer.ts`), under the
+ * objects (`POINTS_BEFORE`). A feature's color, width and dash are its properties; how opaque a
+ * fill is belongs to the layer. A part (`background`, `frame`, `foreground`) is a stack of these
+ * layers, which `mapStyle` places in the base map's. A function of nothing but the constants, so
+ * the specs read what it makes.
  */
 import {
   ɵdashOf as dashOf,
@@ -28,7 +30,10 @@ import type { NeatMapBounds } from './model';
 /** Where a part draws: `background` under the base map's labels, the others over everything. */
 export type DataPart = 'background' | 'frame' | 'foreground';
 
-/** The kinds of feature a part holds; only the frame has objects and headings. */
+/**
+ * The kinds of feature a part holds: only the frame has objects and headings, and its points are
+ * the points' layer's, not a source's.
+ */
 type DataKind = 'areas' | 'lines' | 'points' | 'objects' | 'headings';
 
 const PARTS: readonly DataPart[] = ['background', 'frame', 'foreground'];
@@ -39,9 +44,7 @@ export const sourceId = (part: DataPart, kind: DataKind): string => `neat-${part
 
 /** The kinds each part holds, in the order their sources are listed. */
 const kindsOf = (part: DataPart): readonly DataKind[] =>
-  part === 'frame'
-    ? ['areas', 'lines', 'points', 'objects', 'headings']
-    : ['areas', 'lines', 'points'];
+  part === 'frame' ? ['areas', 'lines', 'objects', 'headings'] : ['areas', 'lines', 'points'];
 
 /** Every data source, a part at a time. */
 export const DATA_SOURCES: readonly string[] = PARTS.flatMap((part) =>
@@ -60,12 +63,17 @@ export function dataSources(): Record<string, GeoJSONSourceSpecification> {
 
 /** The frame's objects, filled. */
 const OBJECTS = 'neat-frame-objects';
+/**
+ * The layer the frame's points (a custom layer, `points-layer.ts`) are drawn under: the objects'
+ * first, so the points are over the frame's areas and lines.
+ */
+export const POINTS_BEFORE = OBJECTS;
 /** The layer that outlines the hovered object; the engine sets its filter. */
 export const HIGHLIGHT_LAYER = 'neat-frame-highlight';
 /** How much wider the highlight is than the object's outline, CSS px: the bird's-eye view's. */
 const HIGHLIGHT_EXTRA = 2;
-/** A point's radius, CSS px. */
-const POINT_RADIUS = 2.5;
+/** A point's radius, CSS px: the circle layers' and the frame's points' layer's. */
+export const POINT_RADIUS = 2.5;
 
 /** The objects' outline layer of one dash. */
 const outlineId = (dash: NeatOverlayLineStyle) => `${OBJECTS}-outline-${dash}`;
@@ -141,14 +149,25 @@ function objectLayers(): LayerSpecification[] {
   ];
 }
 
+/** A layer's points, as small circles. */
+function pointLayer(part: DataPart): LayerSpecification {
+  const points = sourceId(part, 'points');
+  return {
+    id: points,
+    type: 'circle',
+    source: points,
+    paint: { 'circle-color': ['get', 'color'], 'circle-radius': POINT_RADIUS },
+  };
+}
+
 /**
- * A part's layers, bottom up: its areas, its lines by dash, its points, and for the frame its
- * objects. The grids go between the frame's areas and its lines (`GRID_BEFORE`).
+ * A part's layers, bottom up: its areas, its lines by dash, and its points, or for the frame its
+ * objects (its points go between, `POINTS_BEFORE`). The grids go between the frame's areas and its
+ * lines (`GRID_BEFORE`).
  */
 export function dataLayers(part: DataPart): LayerSpecification[] {
   const areas = sourceId(part, 'areas');
   const lines = sourceId(part, 'lines');
-  const points = sourceId(part, 'points');
   return [
     {
       id: areas,
@@ -157,13 +176,7 @@ export function dataLayers(part: DataPart): LayerSpecification[] {
       paint: { 'fill-color': ['get', 'color'], 'fill-opacity': GRID_ALPHA },
     },
     ...DASHES.map((dash) => dashLayer(`${lines}-${dash}`, lines, dash)),
-    {
-      id: points,
-      type: 'circle',
-      source: points,
-      paint: { 'circle-color': ['get', 'color'], 'circle-radius': POINT_RADIUS },
-    },
-    ...(part === 'frame' ? objectLayers() : []),
+    ...(part === 'frame' ? objectLayers() : [pointLayer(part)]),
   ];
 }
 

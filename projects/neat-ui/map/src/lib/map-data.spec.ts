@@ -8,17 +8,22 @@ import { DATA_SOURCES, sourceId } from './data-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
 import type { MapGrid } from './map-engine';
+import type { MapPointSet } from './points-layer';
 import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject } from './model';
 
 /** Records what the map data gives the engine. */
 class FakeSink {
   readonly data: [string, FeatureCollection][] = [];
   readonly grids: (readonly MapGrid[])[] = [];
+  readonly points: (readonly MapPointSet[])[] = [];
   setData(source: string, data: FeatureCollection): void {
     this.data.push([source, data]);
   }
   setGrids(grids: readonly MapGrid[]): void {
     this.grids.push(grids);
+  }
+  setPoints(sets: readonly MapPointSet[]): void {
+    this.points.push(sets);
   }
   /** The sources set, in order. */
   sources(): string[] {
@@ -32,6 +37,7 @@ class FakeSink {
   clear(): void {
     this.data.length = 0;
     this.grids.length = 0;
+    this.points.length = 0;
   }
 }
 
@@ -42,6 +48,8 @@ class FakeLooks {
   readonly asked: string[] = [];
   /** The grids' label's color as numbers, a new array on every look, as a spec may change it. */
   drivable: readonly [number, number, number] = [0, 0, 1];
+  /** The other labels' colors as numbers, where a spec gives them. */
+  readonly rgbs = new Map<string, readonly [number, number, number]>();
   styles: readonly NeatOverlayClassStyle[] = [];
   setStyles(rows: readonly NeatOverlayClassStyle[]): void {
     this.styles = rows;
@@ -53,8 +61,10 @@ class FakeLooks {
     this.asked.push(label);
     const row = this.styles.find((style) => style.label === label);
     const color = row?.color ?? this.colors.get(label) ?? `color-${label}`;
-    // Only the grids' label resolves to numbers, so the features carry the colors as named here.
-    const rgb: LabelLook['rgb'] = label === 'drivable' ? [...this.drivable] : null;
+    // Only the grids' label, and those a spec gives, resolve to numbers, so the features carry the
+    // colors as named here.
+    const rgb: LabelLook['rgb'] =
+      label === 'drivable' ? [...this.drivable] : (this.rgbs.get(label) ?? null);
     return { color, rgb, style: row?.style ?? null, width: row?.width ?? 2 };
   }
 }
@@ -217,6 +227,56 @@ describe('MapData', () => {
     update({ frame: { objects: [car] } });
     expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
     expect(sink.colorsOf(sourceId('background', 'lines'))).toEqual(['#0000ff']);
+  });
+
+  describe('the frame’s points', () => {
+    const BLUE = [0, 0, 1] as const;
+    const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.79]);
+    const radar = () => [{ label: 'radar', lonLat }];
+
+    beforeEach(() => looks.rgbs.set('radar', BLUE));
+
+    it('hands the engine each set with its label’s color as numbers, and builds no GeoJSON of them', () => {
+      update({ frame: { points: radar() } });
+      expect(sink.points).toEqual([[{ lonLat, rgb: BLUE }]]);
+      expect(sink.points[0][0].lonLat).toBe(lonLat);
+      expect(sink.data).toEqual([]);
+    });
+
+    it('hands them again for every new frame, the same arrays included, and not for the same frame', () => {
+      const frame: NeatMapFrame = { points: radar() };
+      update({ frame });
+      update({ frame });
+      // A live app may rewrite its arrays in place and give a new frame object.
+      update({ frame: { points: radar() } });
+      expect(sink.points).toHaveLength(2);
+    });
+
+    it('leaves out a set whose label’s color the page could not resolve to numbers', () => {
+      update({ frame: { points: [...radar(), { label: 'unresolved', lonLat }] } });
+      expect(sink.points).toEqual([[{ lonLat, rgb: BLUE }]]);
+    });
+
+    it('hands none while frames hold none, and none once after they held some', () => {
+      update({ frame: { objects: [car] } });
+      update({ frame: { objects: [car] } });
+      expect(sink.points).toEqual([]);
+      update({ frame: { points: radar() } });
+      update({ frame: { objects: [car] } });
+      update({ frame: { objects: [car] } });
+      update({ frame: null });
+      expect(sink.points.map((sets) => sets.length)).toEqual([1, 0]);
+    });
+
+    it('hands them again in the new color when their label’s color changed under them', () => {
+      const frame: NeatMapFrame = { points: radar() };
+      update({ frame });
+      sink.clear();
+      looks.colors.set('radar', '#ff0000');
+      looks.rgbs.set('radar', [1, 0, 0]);
+      update({ frame, background: route() });
+      expect(sink.points).toEqual([[{ lonLat, rgb: [1, 0, 0] }]]);
+    });
   });
 
   describe('the grids', () => {

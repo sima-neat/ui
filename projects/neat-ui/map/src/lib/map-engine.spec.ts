@@ -691,11 +691,11 @@ describe('MapEngine', () => {
     it('keeps data given before the style loads, carries it in the style and holds it once loaded', () => {
       const engine = make();
       const data = collection(49);
-      engine.setData('neat-frame-points', data);
+      engine.setData('neat-frame-lines', data);
       engine.setStyle(dataStyle());
-      expect(given().sources['neat-frame-points']).toEqual({ type: 'geojson', data });
+      expect(given().sources['neat-frame-lines']).toEqual({ type: 'geojson', data });
       map().loadStyle();
-      expect(geojson('neat-frame-points').data).toEqual(data);
+      expect(geojson('neat-frame-lines').data).toEqual(data);
       expect(errors).not.toHaveBeenCalled();
     });
 
@@ -712,12 +712,12 @@ describe('MapEngine', () => {
 
     it('brings data given while a new style loads to that style once it has loaded', () => {
       const engine = make();
-      engine.setData('neat-frame-points', collection(49));
+      engine.setData('neat-frame-lines', collection(49));
       engine.setStyle(dataStyle());
       const later = collection(50);
-      engine.setData('neat-frame-points', later);
+      engine.setData('neat-frame-lines', later);
       map().loadStyle();
-      expect(geojson('neat-frame-points').data).toBe(later);
+      expect(geojson('neat-frame-lines').data).toBe(later);
     });
 
     it('holds data for a source the style lacks, without a word', () => {
@@ -956,10 +956,146 @@ describe('MapEngine', () => {
       expect(errors).not.toHaveBeenCalled();
     });
 
+    describe('the frame’s points', () => {
+      const RADAR = [0, 0, 1] as const;
+      const radar = () => [{ lonLat: new Float64Array([8, 49, 8.001, 49.001]), rgb: RADAR }];
+      const gl = () => map().gl;
+      const uploads = () => gl().argsOf('bufferData').length;
+      const customAdds = () =>
+        map()
+          .argsOf('addLayer')
+          .filter(([layer]) => (layer as { type: string }).type === 'custom');
+      /** Where the points' layer is: just over the frame's lines, just under its objects. */
+      const expectPointsInPlace = () => {
+        const at = shown().indexOf('neat-frame-points');
+        expect(shown()[at - 1]).toBe('neat-frame-lines-dotted');
+        expect(shown()[at + 1]).toBe('neat-frame-objects');
+      };
+
+      it('adds its layer once the style has loaded, between the frame’s lines and its objects', () => {
+        const engine = make();
+        engine.setStyle(dataStyle());
+        expect(given().layers.map((layer) => layer.id)).not.toContain('neat-frame-points');
+        map().loadStyle();
+        expectPointsInPlace();
+        expect(map().getLayer('neat-frame-points')).toMatchObject({ type: 'custom' });
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('draws each set in its color from its arrays, and asks MapLibre for the frame', () => {
+        const engine = loaded();
+        engine.setPoints(radar());
+        expect(map().argsOf('triggerRepaint')).toHaveLength(1);
+        map().drawFrame();
+        expect(gl().draws.map((draw) => [draw.count, draw.uniforms['u_color']])).toEqual([
+          [2, [...RADAR]],
+        ]);
+        expect(uploads()).toBe(1);
+        expect(gl().errors).toEqual([]);
+      });
+
+      it('draws points given before the style loads once it has', () => {
+        const engine = make();
+        engine.setPoints(radar());
+        engine.setStyle(dataStyle());
+        map().loadStyle();
+        map().drawFrame();
+        expect(gl().draws).toHaveLength(1);
+      });
+
+      it('keeps its layer through a new style, a scheme’s diff, uploading nothing again', () => {
+        const engine = loaded();
+        engine.setPoints(radar());
+        map().drawFrame();
+        engine.setStyle(dataStyle('land-b'));
+        expect(map().getLayer('background')).toMatchObject({
+          paint: { 'background-color': 'land-b' },
+        });
+        expectPointsInPlace();
+        map().drawFrame();
+        expect(customAdds()).toHaveLength(1);
+        expect(gl().argsOf('createProgram')).toHaveLength(1);
+        expect(uploads()).toBe(1);
+        expect(gl().draws).toHaveLength(2);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('moves its layer back under the objects where a diff put a layer between, and only then', () => {
+        const engine = loaded();
+        const moves = () =>
+          map()
+            .argsOf('moveLayer')
+            .filter(([id]) => id === 'neat-frame-points');
+        const style = dataStyle('land-b');
+        const objects = style.layers.findIndex((layer) => layer.id === 'neat-frame-objects');
+        style.layers.splice(objects, 0, {
+          id: 'between',
+          type: 'background',
+          paint: { 'background-color': 'x' },
+        });
+        engine.setStyle(style);
+        const at = shown().indexOf('neat-frame-points');
+        expect(shown().slice(at - 1, at + 2)).toEqual([
+          'between',
+          'neat-frame-points',
+          'neat-frame-objects',
+        ]);
+        expect(moves()).toEqual([['neat-frame-points', 'neat-frame-objects']]);
+        engine.setStyle(dataStyle('land-c'));
+        expect(moves()).toHaveLength(1);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('adds its layer to a style built anew, and draws the points it holds', () => {
+        const engine = loaded();
+        engine.setPoints(radar());
+        map().drawFrame();
+        // MapLibre builds a style anew where it cannot apply a diff: without its custom layers, which
+        // it drops without removing them.
+        map().setStyle(dataStyle('land-b'), { diff: false });
+        map().loadStyle();
+        expectPointsInPlace();
+        expect(customAdds()).toHaveLength(2);
+        map().drawFrame();
+        expect(gl().draws).toHaveLength(2);
+        // The same context: the program and the points' buffer are kept.
+        expect(gl().argsOf('createProgram')).toHaveLength(1);
+        expect(uploads()).toBe(1);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('builds its program and buffer anew after a lost context, and draws again', () => {
+        const engine = loaded();
+        engine.setPoints(radar());
+        map().drawFrame();
+        map().loseContext();
+        expect(() => map().drawFrame()).not.toThrow();
+        map().restoreContext();
+        map().loadStyle();
+        expectPointsInPlace();
+        map().drawFrame();
+        expect(gl().argsOf('createProgram')).toHaveLength(2);
+        expect(uploads()).toBe(2);
+        expect(gl().draws).toHaveLength(2);
+        expect(gl().errors).toEqual([]);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('says it once where the points cannot be drawn', () => {
+        const engine = make();
+        engine.setStyle(dataStyle());
+        map().gl.compileFails = 'no points here';
+        map().loadStyle();
+        map().setStyle(dataStyle('land-b'), { diff: false });
+        map().loadStyle();
+        expect(errors.mock.calls).toEqual([['The map’s points cannot be drawn: no points here']]);
+      });
+    });
+
     it('stops listening for style loads once destroyed', () => {
       const engine = make();
       engine.setStyle(dataStyle());
-      engine.setData('neat-frame-points', collection(49));
+      engine.setData('neat-frame-lines', collection(49));
       engine.destroy();
       expect(map().listeners.get('style.load')?.size).toBe(0);
     });

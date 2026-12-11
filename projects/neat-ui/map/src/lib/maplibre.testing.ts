@@ -8,9 +8,23 @@
  * does for what the engine reads: a style loaded from scratch (`dataType` `style`) and a GeoJSON
  * source given data (`dataType` `source`, with its `sourceId`); a source is loaded (`loaded`,
  * which `isSourceLoaded` reads) until a spec says otherwise.
+ *
+ * Custom layers live as MapLibre keeps them: `addLayer` calls a custom layer's `onAdd` with the
+ * map's WebGL context (a `FakeGL`), `removeLayer` its `onRemove`; a diff keeps them, each after the
+ * layer it followed; a style built anew drops them without `onRemove`, as MapLibre's does; a lost
+ * context (`loseContext`) removes them, and once restored (`restoreContext`) the style is built
+ * anew from what it held. `drawFrame` renders them, as a frame of MapLibre's would.
  */
-import type { LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  CustomLayerInterface,
+  CustomRenderMethodInput,
+  LayerSpecification,
+  Map as MapLibreMap,
+  SourceSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 import type { MapLibreModule } from './map-engine';
+import { FakeGL, asWebGL } from './webgl.testing';
 
 /** One handler of the fake map (drag pan, scroll zoom, ...). */
 export interface FakeHandler {
@@ -47,6 +61,21 @@ export const HANDLER_NAMES = [
 ] as const;
 
 type Listener = (event: unknown) => void;
+
+/** A custom layer as the fake map holds it, as MapLibre's `CustomStyleLayer` does. */
+export interface FakeCustomLayer {
+  readonly id: string;
+  readonly type: 'custom';
+  readonly implementation: CustomLayerInterface;
+}
+
+/** A layer of the fake map's style. */
+export type FakeLayer = LayerSpecification | FakeCustomLayer;
+
+const isCustom = (layer: FakeLayer): layer is FakeCustomLayer => layer.type === 'custom';
+
+/** The column-major identity matrix, which `drawFrame` gives the custom layers. */
+const IDENTITY = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 /**
  * Throws for a position MapLibre's `LngLat` refuses: a coordinate that is no number, or a latitude
@@ -246,7 +275,13 @@ export class FakeMap {
   /** Whether a style has loaded and no newer one waits: what MapLibre's `_checkLoaded` asks. */
   styleLoaded = false;
   readonly sources = new Map<string, FakeAnySource>();
-  layers: LayerSpecification[] = [];
+  layers: FakeLayer[] = [];
+  /** The map's WebGL context, which its custom layers are given. */
+  readonly gl = new FakeGL();
+  /** The device pixel ratio the map draws at, as `getPixelRatio` gives it. */
+  pixelRatio = 1;
+  /** What a lost context left of the style, which its restore builds anew. */
+  private snapshot: StyleSpecification | null = null;
   /**
    * What `queryRenderedFeatures` finds, topmost first, each where it `covers` (anywhere without):
    * a spec puts it here.
@@ -318,6 +353,68 @@ export class FakeMap {
     return this;
   }
 
+  /** This map where a custom layer takes MapLibre's. */
+  private asMapLibre(): MapLibreMap {
+    return this as unknown as MapLibreMap;
+  }
+
+  /** As MapLibre's: the ids of the style's layers in order, custom layers included. */
+  getLayersOrder(): string[] {
+    return this.layers.map((layer) => layer.id);
+  }
+
+  triggerRepaint(): void {
+    this.record('triggerRepaint', []);
+  }
+
+  getPixelRatio(): number {
+    return this.pixelRatio;
+  }
+
+  /** Renders the custom layers, bottom up, as a frame of MapLibre's does. */
+  drawFrame(mainMatrix: Float64Array = IDENTITY): void {
+    const args = { defaultProjectionData: { mainMatrix } } as unknown as CustomRenderMethodInput;
+    for (const layer of this.layers) {
+      if (isCustom(layer)) layer.implementation.render(asWebGL(this.gl), args);
+    }
+  }
+
+  /**
+   * Loses the WebGL context, as MapLibre handles it: what the style holds is kept to build it anew,
+   * the style is destroyed (its custom layers removed) and the map has none until the restore.
+   */
+  loseContext(): void {
+    this.gl.lose();
+    this.snapshot = {
+      version: 8,
+      sources: Object.fromEntries(
+        [...this.sources].map(([id, source]) => [
+          id,
+          source instanceof FakeGeoJSONSource
+            ? ({ ...source.spec, data: source.data } as SourceSpecification)
+            : source.spec,
+        ]),
+      ),
+      layers: this.layers.filter((layer): layer is LayerSpecification => !isCustom(layer)),
+    };
+    for (const layer of this.layers) {
+      if (isCustom(layer)) layer.implementation.onRemove?.(this.asMapLibre(), asWebGL(this.gl));
+    }
+    this.styleLoaded = false;
+    this.sources.clear();
+    this.layers = [];
+    this.fire('webglcontextlost');
+  }
+
+  /** Restores it: the style is built anew from what was kept, and loads with `loadStyle`. */
+  restoreContext(): void {
+    this.gl.restore();
+    const style = this.snapshot;
+    this.snapshot = null;
+    if (style) this.setStyle(style, { diff: false });
+    this.fire('webglcontextrestored');
+  }
+
   /** Fires `type` as MapLibre would, to whoever listens. */
   fire(type: string, event: unknown = {}): void {
     [...(this.listeners.get(type) ?? [])].forEach((listener) => listener(event));
@@ -386,11 +483,30 @@ export class FakeMap {
       this.sources.set(id, this.makeSource(id, spec));
       changed = true;
     }
-    if (JSON.stringify(this.layers) !== JSON.stringify(style.layers)) {
-      this.layers = style.layers.map((layer) => structuredClone(layer));
+    const own = this.layers.filter((layer) => !isCustom(layer));
+    if (JSON.stringify(own) !== JSON.stringify(style.layers)) {
+      this.layers = this.keepCustom(style.layers.map((layer) => structuredClone(layer)));
       changed = true;
     }
     if (changed) this.fire('style.load');
+  }
+
+  /**
+   * `layers` with the custom layers held now, each after the layer it followed (the nearest one
+   * still there), as MapLibre's diff leaves a custom layer where it is: a layer the diff adds
+   * before the next one comes between them.
+   */
+  private keepCustom(layers: FakeLayer[]): FakeLayer[] {
+    this.layers.forEach((layer, index) => {
+      if (!isCustom(layer)) return;
+      const before = this.layers
+        .slice(0, index)
+        .reverse()
+        .find((other) => layers.some((kept) => kept.id === other.id));
+      const at = before ? layers.findIndex((kept) => kept.id === before.id) + 1 : 0;
+      layers.splice(at, 0, layer);
+    });
+    return layers;
   }
 
   /** As MapLibre's `_checkLoaded`. */
@@ -415,7 +531,7 @@ export class FakeMap {
     }
     return source.loaded;
   }
-  getLayer(id: string): LayerSpecification | undefined {
+  getLayer(id: string): FakeLayer | undefined {
     return this.layers.find((layer) => layer.id === id);
   }
   addSource(id: string, spec: SourceSpecification): this {
@@ -437,24 +553,41 @@ export class FakeMap {
     this.sources.delete(id);
     return this;
   }
-  addLayer(layer: LayerSpecification, before?: string): this {
+  /** As MapLibre's; a custom layer is held as it is, and its `onAdd` called once it is in. */
+  addLayer(layer: LayerSpecification | CustomLayerInterface, before?: string): this {
     this.checkLoaded();
     if (this.getLayer(layer.id)) {
       this.refuse(`Layer "${layer.id}" already exists on this map.`);
+      return this;
+    }
+    if (layer.type === 'custom') {
+      if (typeof layer.render !== 'function') {
+        this.refuse(`layers.${layer.id}: missing required method "render"`);
+        return this;
+      }
+      const index = this.indexBefore(layer.id, before);
+      if (index === null) return this;
+      this.record('addLayer', [layer, before]);
+      this.layers.splice(index, 0, { id: layer.id, type: 'custom', implementation: layer });
+      layer.onAdd?.(this.asMapLibre(), asWebGL(this.gl));
       return this;
     }
     if ('source' in layer && typeof layer.source === 'string' && !this.sources.has(layer.source)) {
       this.refuse(`layers.${layer.id}: source "${layer.source}" not found`);
       return this;
     }
-    const index = before ? this.layers.findIndex((l) => l.id === before) : this.layers.length;
-    if (index === -1) {
-      this.refuse(`Cannot add layer "${layer.id}" before non-existing layer "${before}".`);
-      return this;
-    }
+    const index = this.indexBefore(layer.id, before);
+    if (index === null) return this;
     this.record('addLayer', [layer, before]);
     this.layers.splice(index, 0, structuredClone(layer));
     return this;
+  }
+  /** Where a layer added before `before` goes: at the end without one; null (refused) for none. */
+  private indexBefore(id: string, before?: string): number | null {
+    const index = before ? this.layers.findIndex((l) => l.id === before) : this.layers.length;
+    if (index !== -1) return index;
+    this.refuse(`Cannot add layer "${id}" before non-existing layer "${before}".`);
+    return null;
   }
   removeLayer(id: string): this {
     this.checkLoaded();
@@ -464,7 +597,8 @@ export class FakeMap {
       return this;
     }
     this.record('removeLayer', [id]);
-    this.layers.splice(index, 1);
+    const [layer] = this.layers.splice(index, 1);
+    if (isCustom(layer)) layer.implementation.onRemove?.(this.asMapLibre(), asWebGL(this.gl));
     return this;
   }
   moveLayer(id: string, before?: string): this {

@@ -1508,9 +1508,30 @@ and a style language are where a renderer's years go.
   wider row dashes in longer steps.
 - **How the data reaches MapLibre:** `features.ts` makes GeoJSON features of it, each carrying its
   label's color, width and dash as properties, which the map's own layers (`data-layers.ts`: areas,
-  lines and points for each part, and the frame's objects, their headings and the outline) read with
-  `get` expressions; how opaque a fill is belongs to the layer, never to the color. `mapStyle`
-  places the parts in the base map's style. An object's rectangle comes from a local east-north
+  lines and points for the background and the foreground, areas and lines for the frame, and the
+  frame's objects, their headings and the outline) read with `get` expressions; how opaque a fill is
+  belongs to the layer, never to the color. `mapStyle` places the parts in the base map's style.
+  **The frame's points are no GeoJSON:** a MapLibre custom layer (`points-layer.ts`, the map's one
+  raw WebGL, with its specs on a fake context, `webgl.testing.ts`) draws them straight from their
+  arrays, since a live frame of many points through a GeoJSON source cost a copy to MapLibre's
+  worker, a new tiling there and the tiles' way back on every update (on the bench's map page,
+  30,000 points at 20 Hz kept MapLibre's worker 81 % busy and, with the CPU slowed 4×, the main
+  thread full). `MapData` hands the engine each set
+  with its label's color as numbers (`setPoints`; a set whose color does not resolve is left out, as
+  a grid of it is), and the layer converts the positions once per update to Web Mercator relative
+  to the first finite one, as 32-bit floats, a longitude taken on that one's side of the
+  antimeridian; the next frame uploads them in one buffer and draws each set with one call. The
+  camera's matrix is moved to that origin in 64-bit floats on the CPU, so a dot keeps its place at
+  zoom 18, and onto the copy of the world nearest the camera. The dots look as MapLibre's circle
+  layer drew them: 2.5 CSS px in radius at the device's pixel ratio, round, the edge fading over the
+  outer device pixel, scaled with the map under a tilt. The engine adds the layer after every style
+  load or diff where it is not in the style (no style MapLibre builds holds a custom layer, and a
+  lost context removes it) just under the frame's objects (`POINTS_BEFORE`), moves it back there
+  where a diff put a layer between, and otherwise leaves it, so a scheme switch neither moves it nor
+  uploads again. `onAdd` builds the program and changes no state MapLibre tracks; added again to the
+  same context it keeps its program and buffer, and after a lost one it builds both anew. A program
+  that does not build is said through `onError`, never thrown. The background's and the
+  foreground's points stay GeoJSON: they change rarely. Points have no hit test, as before. An object's rectangle comes from a local east-north
   approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
   (`mercator.ts`, the one place the limit is stated) and longitudes continuous across the
   antimeridian, never a jump across the world. A position that is no finite number is left out (an
@@ -1522,7 +1543,8 @@ and a style language are where a renderer's years go.
   frame, and only for a part whose input changed: a new object, new style rows, or a label whose
   class color changed under it, as the view draws again. A source that was empty and stays empty is
   not set again, and a grid keeps its image (no new texture) while its `cells` are the same array,
-  its size and its color the same, so a live frame costs its GeoJSON and nothing more.
+  its size and its color the same, so a live frame costs its GeoJSON and its points' upload and
+  nothing more.
 - **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
   `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
   while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a

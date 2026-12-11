@@ -1,9 +1,10 @@
 /*
  * What the map's data becomes for the engine: `neat-map` hands it the app's `frame`, `background`,
  * `foreground` and `styles` each time it draws, and it sets the sources of the parts that changed,
- * once each, in the labels' looks. A part is drawn again for a new object, for new style rows, or
- * when the color of one of its labels changed under it; a part that stays is only seen, so its
- * labels keep their colors as the bird's-eye view's do while it draws them. No Angular, no
+ * once each, in the labels' looks; the frame's points go to the engine as their arrays with their
+ * labels' colors, for the points' layer. A part is drawn again for a new object, for new style
+ * rows, or when the color of one of its labels changed under it; a part that stays is only seen, so
+ * its labels keep their colors as the bird's-eye view's do while it draws them. No Angular, no
  * MapLibre: the engine and the label colors are given to it.
  */
 import type { ɵLabelColors as LabelColors } from '@sima-palette/ui';
@@ -11,13 +12,14 @@ import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import type { FeatureCollection } from 'geojson';
 
 import { type DataPart, sourceId } from './data-layers';
-import { frameFeatures, type LayerFeatures, layerFeatures, type LookOf } from './features';
+import { frameFeatures, layerFeatures, type LookOf } from './features';
 import { gridImage, type GridPicture } from './grid-image';
 import type { MapEngine, MapGrid } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer } from './model';
+import type { MapPointSet } from './points-layer';
 
 /** Where the data goes: the engine. */
-export type DataSink = Pick<MapEngine, 'setData' | 'setGrids'>;
+export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints'>;
 
 /** The labels' looks: the page's class colors and the style rows. */
 export type Looks = Pick<LabelColors<NeatOverlayClassStyle>, 'setStyles' | 'begin' | 'of'>;
@@ -38,6 +40,7 @@ interface Part {
 }
 
 const LAYER_KINDS = ['areas', 'lines', 'points'] as const;
+const FRAME_KINDS = ['areas', 'lines', 'objects', 'headings'] as const;
 
 const part = (name: DataPart): Part => ({ name, given: null, labels: new Map() });
 
@@ -56,6 +59,8 @@ export class MapData {
   private readonly filled = new Set<string>();
   /** How many grids the engine was last given. */
   private grids = 0;
+  /** How many sets of points the engine was last given. */
+  private pointSets = 0;
   /** The image each grid was last drawn with, by its id, for the next frame to reuse. */
   private pictures = new Map<string, GridPicture>();
 
@@ -101,19 +106,15 @@ export class MapData {
     part.given = given;
     part.labels = labels;
     if (part.name !== 'frame') {
-      this.setLayer(part.name, layerFeatures(given ?? {}, look));
+      const features = layerFeatures(given ?? {}, look);
+      for (const kind of LAYER_KINDS) this.setData(sourceId(part.name, kind), features[kind]);
       return;
     }
     const frame: NeatMapFrame = given ?? {};
     const features = frameFeatures(frame, look);
-    this.setLayer('frame', features);
-    this.setData(sourceId('frame', 'objects'), features.objects);
-    this.setData(sourceId('frame', 'headings'), features.headings);
+    for (const kind of FRAME_KINDS) this.setData(sourceId('frame', kind), features[kind]);
+    this.setPoints(frame, look);
     this.setGrids(frame, look);
-  }
-
-  private setLayer(name: DataPart, features: LayerFeatures): void {
-    for (const kind of LAYER_KINDS) this.setData(sourceId(name, kind), features[kind]);
   }
 
   /** Sets `source`'s features, unless it was empty and stays so. */
@@ -124,6 +125,22 @@ export class MapData {
       this.filled.add(source);
     }
     this.sink.setData(source, data);
+  }
+
+  /**
+   * Gives the engine the frame's sets of points, each with its label's color as numbers, which the
+   * points' layer draws with; a set whose color does not resolve to numbers is left out, as a grid
+   * of it is. Nothing while frames hold none.
+   */
+  private setPoints(frame: NeatMapFrame, look: LookOf): void {
+    const sets: MapPointSet[] = [];
+    for (const { label, lonLat } of frame.points ?? []) {
+      const { rgb } = look(label);
+      if (rgb) sets.push({ lonLat, rgb });
+    }
+    if (sets.length === 0 && this.pointSets === 0) return;
+    this.pointSets = sets.length;
+    this.sink.setPoints(sets);
   }
 
   /**

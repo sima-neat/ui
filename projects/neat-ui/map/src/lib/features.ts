@@ -52,8 +52,11 @@ export interface LayerFeatures {
   readonly areas: Drawn;
 }
 
-/** What a frame draws: a layer's kinds, and its objects with their headings. */
-export interface FrameFeatures extends LayerFeatures {
+/**
+ * What a frame draws as features: its lines and areas, and its objects with their headings. Its
+ * points are no features: the points' layer draws them from their arrays (`points-layer.ts`).
+ */
+export interface FrameFeatures extends Omit<LayerFeatures, 'points'> {
   readonly objects: Drawn<ObjectProperties>;
   readonly headings: Drawn<ObjectProperties>;
 }
@@ -202,7 +205,7 @@ export function layerFeatures(layer: NeatMapLayer, look: LookOf): LayerFeatures 
 }
 
 /**
- * What a frame draws, in its labels' looks: its lines, its points, and its objects as their
+ * What a frame draws as features, in its labels' looks: its lines, and its objects as their
  * footprints, outlined in their label's line, with solid headings. An object is known by its id,
  * else its index; one whose footprint is not all finite (a position, a size or a bearing that is no
  * finite number) is left out, the others keeping their indices.
@@ -223,9 +226,6 @@ export function frameFeatures(frame: NeatMapFrame, look: LookOf): FrameFeatures 
       ),
     );
   });
-  return {
-    ...layerFeatures({ lines: frame.lines, points: frame.points }, look),
-    objects: collection(objects),
-    headings: collection(headings),
-  };
+  const { lines, areas } = layerFeatures({ lines: frame.lines }, look);
+  return { lines, areas, objects: collection(objects), headings: collection(headings) };
 }

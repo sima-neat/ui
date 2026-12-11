@@ -153,7 +153,7 @@ const rgbOfHex = (hex: string): string =>
 const route: NeatMapLayer = {
   lines: [{ label: 'route', lonLat: new Float64Array([9.18, 48.78, 9.19, 48.79]) }],
 };
-const FRAME_SOURCES = (['areas', 'lines', 'points', 'objects', 'headings'] as const).map((kind) =>
+const FRAME_SOURCES = (['areas', 'lines', 'objects', 'headings'] as const).map((kind) =>
   sourceId('frame', kind),
 );
 
@@ -186,8 +186,8 @@ describe('NeatMap', () => {
   const neatMap = (): NeatMap => fixture.debugElement.children[0].componentInstance as NeatMap;
   const source = (id: string) => map().getSource(id) as FakeGeoJSONSource;
   /**
-   * How often each of the frame's sources was set: areas, lines, points, objects, headings. A
-   * frame of objects alone leaves the first three empty, which are then not set.
+   * How often each of the frame's sources was set: areas, lines, objects, headings. A frame of
+   * objects alone leaves the first two empty, which are then not set.
    */
   const frameSets = () => FRAME_SOURCES.map((id) => source(id).setDataCalls.length);
   /** The colors of the features `id` holds. */
@@ -570,17 +570,17 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1, 1]);
         expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
         host.frame.set(host.frame());
         host.zoom.set(12);
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1, 1]);
         host.frame.set({ objects: [car, { ...car, lat: 48.79 }] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 2, 2]);
+        expect(frameSets()).toEqual([0, 0, 2, 2]);
         expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(2);
       });
 
@@ -603,9 +603,9 @@ describe('NeatMap', () => {
         host.background.set(route);
         host.styles.set([{ label: 'car', color: '#123456', style: 'solid', width: 3 }]);
         await settle();
-        expect(frameSets(), 'not before the frame').toEqual([0, 0, 0, 0, 0]);
+        expect(frameSets(), 'not before the frame').toEqual([0, 0, 0, 0]);
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1, 1]);
         expect(frames).toHaveLength(0);
       });
 
@@ -641,7 +641,7 @@ describe('NeatMap', () => {
         await settle();
         runFrames();
         expect(styles()).toHaveLength(2);
-        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1, 1]);
         expect(colorsIn(sourceId('frame', 'objects'))).toHaveLength(1);
       });
 
@@ -667,11 +667,31 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [car] });
         await settle();
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 0, 0]);
+        expect(frameSets()).toEqual([0, 0, 0, 0]);
         hidden = false;
         document.dispatchEvent(new Event('visibilitychange'));
         runFrames();
-        expect(frameSets()).toEqual([0, 0, 0, 1, 1]);
+        expect(frameSets()).toEqual([0, 0, 1, 1]);
+      });
+
+      it('draws the frame’s points from their arrays in their label’s color, through a scheme switch', async () => {
+        const lonLat = new Float64Array([9.18, 48.78, 9.181, 48.781]);
+        host.frame.set({ points: [{ label: 'radar', lonLat }] });
+        await settle();
+        runFrames();
+        map().drawFrame();
+        const { gl } = map();
+        const hex = neatMap().colorOf('radar')!;
+        const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+        expect(gl.draws.map((draw) => [draw.count, draw.uniforms['u_color']])).toEqual([[2, rgb]]);
+        expect(frameSets(), 'no GeoJSON of them').toEqual([0, 0, 0, 0]);
+        TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        await settle();
+        runFrames();
+        map().drawFrame();
+        expect(gl.draws).toHaveLength(2);
+        expect(gl.argsOf('bufferData'), 'uploaded once').toHaveLength(1);
+        expect(gl.errors).toEqual([]);
       });
 
       it('sets nothing once destroyed, from a frame that was coming', async () => {
@@ -680,7 +700,7 @@ describe('NeatMap', () => {
         const sources = FRAME_SOURCES.map(source);
         fixture.destroy();
         runFrames();
-        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0, 0, 0, 0]);
+        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0, 0, 0]);
       });
     });
 
@@ -1460,7 +1480,7 @@ describe('NeatMap', () => {
         expect(
           frameSets().map((count, k) => count - sets[k]),
           `frame ${i}: the objects and their headings, once each`,
-        ).toEqual([0, 0, 0, 1, 1]);
+        ).toEqual([0, 0, 1, 1]);
         expect(jumps().length - jumped, `frame ${i}: one move to the car`).toBe(1);
         expect(jumps().at(-1)?.[0]).toMatchObject({ center: [9.18, 48.78 + i / 10_000] });
         expect(element.hasAttribute('aria-busy'), `frame ${i}`).toBe(false);

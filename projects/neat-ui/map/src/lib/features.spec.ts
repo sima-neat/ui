@@ -59,29 +59,14 @@ describe('frameFeatures', () => {
     ]);
   });
 
-  it('gives each set of points one multi-point, and none for an empty set', () => {
-    const { points } = frameFeatures(
-      {
-        points: [
-          { label: 'car', lonLat: pairs(8, 49, 8.1, 49.1) },
-          { label: 'bus', lonLat: pairs() },
-        ],
-      },
-      look,
-    );
-    expect(points.features).toEqual([
-      {
-        type: 'Feature',
-        geometry: {
-          type: 'MultiPoint',
-          coordinates: [
-            [8, 49],
-            [8.1, 49.1],
-          ],
-        },
-        properties: { color: 'color-car', width: 2, dash: 'solid' },
-      },
-    ]);
+  it('builds nothing of the frame’s points, which the points’ layer draws from their arrays', () => {
+    const asked: string[] = [];
+    const frame = frameFeatures({ points: [{ label: 'radar', lonLat: pairs(8, 49) }] }, (label) => {
+      asked.push(label);
+      return look(label);
+    });
+    expect(frame).not.toHaveProperty('points');
+    expect(asked).toEqual([]);
   });
 
   it('draws a line in its label’s look, its own dash under a style row’s, and closes it when asked', () => {
@@ -159,7 +144,7 @@ describe('frameFeatures', () => {
   });
 
   it('leaves out the positions that are no finite numbers, and a line too short without them', () => {
-    const { points, lines, areas } = frameFeatures(
+    const { points, lines, areas } = layerFeatures(
       {
         points: [
           { label: 'car', lonLat: pairs(8, NaN, 8.1, 49.1, Infinity, 49) },
@@ -211,7 +196,7 @@ describe('frameFeatures', () => {
       look,
     );
     for (const collection of Object.values(empty)) expect(collection.features).toEqual([]);
-    expect(Object.keys(empty).sort()).toEqual(['areas', 'headings', 'lines', 'objects', 'points']);
+    expect(Object.keys(empty).sort()).toEqual(['areas', 'headings', 'lines', 'objects']);
   });
 });
 
@@ -228,7 +213,6 @@ describe('the colors the features carry', () => {
     const frame = frameFeatures(
       {
         objects: [car()],
-        points: [{ label: 'bus', lonLat: pairs(8, 49) }],
         lines: [
           { label: 'lane', lonLat: pairs(8, 49, 8.1, 49) },
           { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
@@ -251,6 +235,10 @@ describe('the colors the features carry', () => {
     expect(layerFeatures({ geojson }, resolved).points.features[0].properties.color).toBe(
       'rgb(51 102 153)',
     );
+    const points = [{ label: 'bus', lonLat: pairs(8, 49) }];
+    expect(layerFeatures({ points }, resolved).points.features[0].properties.color).toBe(
+      'rgb(51 102 153)',
+    );
   });
 
   it('give MapLibre the CSS text as it is where the page could not resolve it', () => {
@@ -266,17 +254,42 @@ describe('the colors the features carry', () => {
 });
 
 describe('layerFeatures', () => {
-  it('draws a layer’s lines and points as a frame’s', () => {
+  it('draws a layer’s lines and areas as a frame’s', () => {
     const layer = {
       lines: [
         { label: 'lane', lonLat: pairs(8, 49, 8.1, 49) },
         { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
       ],
-      points: [{ label: 'bus', lonLat: pairs(8, 49) }],
     };
     const drawn = layerFeatures(layer, look);
     const framed = frameFeatures(layer, look);
-    expect(drawn).toEqual({ lines: framed.lines, points: framed.points, areas: framed.areas });
+    expect(drawn).toEqual({ lines: framed.lines, points: drawn.points, areas: framed.areas });
+    expect(drawn.points.features).toEqual([]);
+  });
+
+  it('gives each set of points one multi-point, and none for an empty set', () => {
+    const { points } = layerFeatures(
+      {
+        points: [
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49.1) },
+          { label: 'bus', lonLat: pairs() },
+        ],
+      },
+      look,
+    );
+    expect(points.features).toEqual([
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'MultiPoint',
+          coordinates: [
+            [8, 49],
+            [8.1, 49.1],
+          ],
+        },
+        properties: { color: 'color-car', width: 2, dash: 'solid' },
+      },
+    ]);
   });
 
   it('sorts GeoJSON features by their geometry, each in its `label`’s look', () => {
