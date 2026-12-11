@@ -1,0 +1,55 @@
+/*
+ * The host takes the size the app gives it and none of its own, as the diagram's does: MapLibre
+ * sizes its canvas to the element it draws in, which fills the host. The attribution sits in the
+ * bottom right corner over the map, the note in the middle.
+ */
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--neat-space-4);
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}
+
+.attribution {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--neat-space-2);
+  font-size: var(--neat-text-xs);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--neat-surface) 80%, transparent);
+  border-top-left-radius: var(--radius);
+}
+
+/* A middle dot between two parts of the attribution; its empty alternative is not read out. */
+.attribution > * + *::before {
+  content: '·' / '';
+  margin-inline: 0.35em;
+}
+
+.attribution a {
+  color: inherit;
+  text-decoration: underline;
+}

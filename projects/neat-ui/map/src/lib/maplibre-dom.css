@@ -1,0 +1,114 @@
+/*
+ * What MapLibre's own elements inside `neat-map` need, compiled into the kit stylesheet: MapLibre
+ * makes them itself, so the component's encapsulated sheet cannot reach them. MapLibre's stylesheet
+ * is not used (its controls are off, and its colors are not the theme's): these are the few rules
+ * of it the map needs, written for the kit.
+ */
+
+/* The canvas lies over the map's whole element; MapLibre sizes it. */
+neat-map .maplibregl-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* The canvas is the map's tab stop while it is interactive: the host shows the kit's focus ring. */
+neat-map .maplibregl-canvas:focus {
+  outline: none;
+}
+
+neat-map:has(.maplibregl-canvas:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+neat-map .maplibregl-canvas-container {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* While the user can move the map: a hand to grab it with. */
+neat-map .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: grab;
+  user-select: none;
+}
+
+neat-map .maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+
+/*
+ * Which touch gestures the browser keeps: MapLibre marks the container with the gestures it
+ * handles, and the page scrolls by the others (one finger, with Ctrl-to-zoom on).
+ */
+neat-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate,
+neat-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas {
+  touch-action: pan-x pan-y;
+}
+
+neat-map .maplibregl-canvas-container.maplibregl-touch-drag-pan,
+neat-map .maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: pinch-zoom;
+}
+
+neat-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+neat-map
+  .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan
+  .maplibregl-canvas {
+  touch-action: none;
+}
+
+neat-map .maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures,
+neat-map
+  .maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures
+  .maplibregl-canvas {
+  touch-action: pan-x pan-y;
+}
+
+/*
+ * The hint MapLibre shows when the page keeps a gesture (`wheel` `ctrl`): "Use Ctrl + scroll to
+ * zoom the map". Hidden until MapLibre shows it, on the scrim a picture's text sits on.
+ */
+neat-map .maplibregl-cooperative-gesture-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--neat-space-4);
+  text-align: center;
+  font-size: var(--neat-text-base);
+  color: var(--neat-video-scrim-foreground);
+  background: var(--neat-video-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s 1s;
+}
+
+neat-map .maplibregl-cooperative-gesture-screen.maplibregl-show {
+  opacity: 1;
+  transition: opacity 50ms;
+}
+
+neat-map .maplibregl-cooperative-gesture-screen .maplibregl-mobile-message {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  neat-map .maplibregl-cooperative-gesture-screen .maplibregl-desktop-message {
+    display: none;
+  }
+
+  neat-map .maplibregl-cooperative-gesture-screen .maplibregl-mobile-message {
+    display: block;
+  }
+}
+
+/* The box a Shift-drag zooms to. */
+neat-map .maplibregl-boxzoom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border: 2px dashed var(--ring);
+}

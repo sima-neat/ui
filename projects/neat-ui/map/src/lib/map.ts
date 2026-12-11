@@ -1,0 +1,319 @@
+import {
+  afterNextRender,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  InjectionToken,
+  input,
+  isDevMode,
+  model,
+  NgZone,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { neatThemeColors, type NeatRgb } from '@sima-palette/ui';
+import {
+  constrainView,
+  MapEngine,
+  type MapEngineOptions,
+  type MapView,
+  sameView,
+  tileSource,
+} from './map-engine';
+import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
+import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
+import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
+
+/** Makes the map's engine. Internal: specs give one over a fake MapLibre. */
+export const ɵMAP_ENGINE = new InjectionToken<(options: MapEngineOptions) => MapEngine>(
+  'ɵMAP_ENGINE',
+  { providedIn: 'root', factory: () => (options) => new MapEngine(options) },
+);
+
+/** The attribution OpenStreetMap's license asks for, and where it links. */
+const OSM_ATTRIBUTION = '© OpenStreetMap contributors';
+const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+
+/** Where the camera starts for a part of the first view that is no finite number. */
+const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
+
+/**
+ * The map's colors as MapLibre takes them, or null while a token reads no color: the style then
+ * stays as it was rather than draw a part in no color.
+ */
+function mapColors(colors: Record<MapColorToken, NeatRgb | null>): MapColors | null {
+  const entries = Object.entries<NeatRgb | null>(colors);
+  if (entries.some(([, rgb]) => rgb === null)) return null;
+  return Object.fromEntries(
+    entries.map(([name, rgb]) => [name, cssColor(rgb as NeatRgb)]),
+  ) as MapColors;
+}
+
+function cssColor([red, green, blue]: NeatRgb): string {
+  return `rgb(${Math.round(red * 255)} ${Math.round(green * 255)} ${Math.round(blue * 255)})`;
+}
+
+/**
+ * The glyph address resolved against `base`: the part before the first `{` only, since `URL`
+ * would percent-encode the braces of `{fontstack}` and `{range}`.
+ */
+function glyphsAddress(glyphs: string, base: string): string {
+  const at = glyphs.indexOf('{');
+  if (at < 0) return new URL(glyphs, base).href;
+  return new URL(glyphs.slice(0, at), base).href + glyphs.slice(at);
+}
+
+/**
+ * A map in the kit's look: a base map drawn from vector tiles in the theme's colors, light or
+ * dark as the page is.
+ *
+ * ```html
+ * <neat-map
+ *   [tiles]="tiles"
+ *   label="The depot"
+ *   [(center)]="center"
+ *   [(zoom)]="zoom"
+ *   interactive
+ * />
+ * ```
+ *
+ * `tiles`, the tile source, is required: OpenFreeMap's tiles (`NEAT_MAP_OPENFREEMAP`), with no
+ * setup but online and on a free service with no guarantees, or the address of the app's own
+ * `.pmtiles` file, which works offline. The server of the file must answer range requests.
+ *
+ * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
+ * app's data stands out) or `none`. The label fonts are the kit's, served from `glyphs`.
+ *
+ * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
+ * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
+ * cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app
+ * wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.0511, a pitch above 85. A value that
+ * is no number leaves that part of the view as it is.
+ *
+ * The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it,
+ * a right-drag or two fingers turn and tilt it, and with the keyboard's focus on it, the arrow keys
+ * pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. `wheel` says whether a plain
+ * wheel zooms the map (`capture`) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`,
+ * the default, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls
+ * the page and two move the map.
+ *
+ * The host is a `figure` named by `label`. It fills the box the app gives it and has no height of
+ * its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors"
+ * and the app's own in `attribution`, stays in its corner in every look.
+ *
+ * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
+ * map." instead.
+ */
+@Component({
+  selector: 'neat-map',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    role: 'figure',
+    '[attr.aria-label]': 'label()',
+  },
+  template: `
+    <!-- MapLibre's own: it puts its canvas here. -->
+    <div #map class="map"></div>
+    @if (unavailable()) {
+      <p class="note">This browser cannot draw the map.</p>
+    }
+    <p class="attribution">
+      <a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{ osmAttribution }}</a>
+      @if (openFreeMap()) {
+        <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>
+      }
+      @for (part of attribution(); track $index) {
+        <span>{{ part }}</span>
+      }
+    </p>
+  `,
+  styleUrl: './map.css',
+})
+export class NeatMap {
+  /**
+   * The tile source: `NEAT_MAP_OPENFREEMAP`, a TileJSON address, or the address of a `.pmtiles`
+   * file, absolute or relative to the document.
+   */
+  readonly tiles = input.required<NeatMapTiles>();
+  /** How much of the base map shows: `full`, `quiet` or `none`. */
+  readonly basemap = input<NeatMapBasemap>('full');
+  /** Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys. Still without it. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /**
+   * What a plain mouse wheel does while the map is interactive: `ctrl` scrolls the page and zooms
+   * the map only with Ctrl or ⌘ held; `capture` zooms the map.
+   */
+  readonly wheel = input<NeatMapWheel>('ctrl');
+  /** The lowest and highest zoom the camera takes, from 0 (the world) to 19 by default. */
+  readonly zoomExtent = input<readonly [min: number, max: number]>([0, 19]);
+  /** A rectangle the center stays within, in degrees; null for none. */
+  readonly panBounds = input<NeatMapBounds | null>(null);
+  /** The map's accessible name: what it shows, such as "The depot". */
+  readonly label = input.required<string>();
+  /** More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles. */
+  readonly attribution = input<readonly string[]>([]);
+  /**
+   * The address of the label fonts, with its `{fontstack}` and `{range}`, relative to the
+   * document: where the app serves the kit's glyph files.
+   */
+  readonly glyphs = input('neat-map/glyphs/{fontstack}/{range}.pbf');
+  /** The point in the middle of the map, in degrees; it follows the user. */
+  readonly center = model.required<{ lat: number; lon: number }>();
+  /** The zoom level: 0 shows the world, each step doubles the scale; it follows the user. */
+  readonly zoom = model(14);
+  /** Which way is up, in degrees clockwise from north; it follows the user. */
+  readonly bearing = model(0);
+  /** How far the camera tilts, in degrees from straight down, up to 85; it follows the user. */
+  readonly pitch = model(0);
+
+  protected readonly osmAttribution = OSM_ATTRIBUTION;
+  protected readonly osmCopyright = OSM_COPYRIGHT;
+  protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
+  /** Whether the browser could not draw the map: the figure says so in its place. */
+  protected readonly unavailable = signal(false);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly document = inject(DOCUMENT);
+  private readonly zone = inject(NgZone);
+  private readonly makeEngine = inject(ɵMAP_ENGINE);
+  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
+
+  /** Whether the engine is made: the style is made from then on, with the host in its place. */
+  private readonly made = signal(false);
+  private engine: MapEngine | null = null;
+  /** The view the camera shows: the last one given to it, or the user's last move. */
+  private shown: MapView = START;
+  private destroyed = false;
+
+  /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
+  private readonly style = computed(() => {
+    if (!this.made()) return null;
+    const colors = mapColors(this.themeColors());
+    if (!colors) return null;
+    const base = this.document.baseURI;
+    return mapStyle({
+      colors,
+      basemap: this.basemap(),
+      source: tileSource(this.tiles(), base),
+      glyphs: glyphsAddress(this.glyphs(), base),
+      attribution: OSM_ATTRIBUTION,
+    });
+  });
+
+  constructor() {
+    effect(() => {
+      const style = this.style();
+      if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
+    });
+    // The limits before the view, so that a camera move meets the extent it was held to.
+    effect(() => {
+      const extent = this.zoomExtent();
+      untracked(() => this.call((engine) => engine.setZoomExtent(extent)));
+    });
+    effect(() => {
+      const bounds = this.panBounds();
+      untracked(() => this.call((engine) => engine.setPanBounds(bounds)));
+    });
+    effect(() => {
+      const view = this.view();
+      const extent = this.zoomExtent();
+      untracked(() => this.show(view, extent));
+    });
+    effect(() => {
+      const on = this.interactive();
+      untracked(() => this.call((engine) => engine.setInteractive(on)));
+    });
+    effect(() => {
+      const wheel = this.wheel();
+      untracked(() => this.call((engine) => engine.setWheel(wheel)));
+    });
+    afterNextRender(() =>
+      this.zone.runOutsideAngular(() => {
+        if (this.destroyed) return;
+        this.make();
+      }),
+    );
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.engine?.destroy();
+      this.engine = null;
+    });
+  }
+
+  /** The view the models ask for. */
+  private view(): MapView {
+    return {
+      center: this.center(),
+      zoom: this.zoom(),
+      bearing: this.bearing(),
+      pitch: this.pitch(),
+    };
+  }
+
+  /**
+   * Makes the engine with the inputs as they are now; later changes reach it through the effects.
+   * Where the browser cannot draw (no WebGL), the figure says so and nothing is tried again.
+   */
+  private make(): void {
+    const extent = untracked(this.zoomExtent);
+    const view = constrainView(
+      untracked(() => this.view()),
+      START,
+      extent,
+    );
+    try {
+      this.engine = this.makeEngine({
+        container: this.container().nativeElement,
+        view,
+        interactive: untracked(this.interactive),
+        wheel: untracked(this.wheel),
+        zoomExtent: extent,
+        panBounds: untracked(this.panBounds),
+        onView: (moved) => this.zone.run(() => this.follow(moved)),
+        onError: (message) => {
+          if (isDevMode()) console.warn(`neat-map "${untracked(this.label)}": ${message}`);
+        },
+      });
+    } catch {
+      this.unavailable.set(true);
+      return;
+    }
+    this.shown = view;
+    this.made.set(true);
+  }
+
+  /** Moves the camera to what the models ask, unless the camera shows that already. */
+  private show(wanted: MapView, extent: readonly [number, number]): void {
+    if (!this.engine) return;
+    const view = constrainView(wanted, this.shown, extent);
+    if (sameView(view, this.shown)) return;
+    this.shown = view;
+    this.call((engine) => engine.setView(view));
+  }
+
+  /** A move of the user's: each model that it changed is written, once. */
+  private follow(moved: MapView): void {
+    this.shown = moved;
+    const center = this.center();
+    if (center.lat !== moved.center.lat || center.lon !== moved.center.lon) {
+      this.center.set({ lat: moved.center.lat, lon: moved.center.lon });
+    }
+    if (this.zoom() !== moved.zoom) this.zoom.set(moved.zoom);
+    if (this.bearing() !== moved.bearing) this.bearing.set(moved.bearing);
+    if (this.pitch() !== moved.pitch) this.pitch.set(moved.pitch);
+  }
+
+  /** Calls the engine outside Angular, where MapLibre's frames cause no change detection. */
+  private call(action: (engine: MapEngine) => void): void {
+    const engine = this.engine;
+    if (engine) this.zone.runOutsideAngular(() => action(engine));
+  }
+}

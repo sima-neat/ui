@@ -1,0 +1,420 @@
+import { Component, signal, type WritableSignal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { ThemeService } from '@sima-palette/ui';
+import type { StyleSpecification } from 'maplibre-gl';
+import { colorProbe } from '../../../src/lib/theme/theme-colors';
+import { NeatMap, ɵMAP_ENGINE } from './map';
+import { MapEngine, type MapEngineOptions } from './map-engine';
+import { MAP_TOKENS, type MapColorToken } from './map-style';
+import { type FakeMap, type FakeModule, fakeMaplibre } from './maplibre.testing';
+import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
+import { NEAT_MAP_OPENFREEMAP } from './tiles';
+
+interface Center {
+  lat: number;
+  lon: number;
+}
+type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
+
+@Component({
+  imports: [NeatMap],
+  template: `<neat-map
+    [tiles]="tiles()"
+    [basemap]="basemap()"
+    [interactive]="interactive()"
+    [wheel]="wheel()"
+    [zoomExtent]="zoomExtent()"
+    [panBounds]="panBounds()"
+    [attribution]="attribution()"
+    [glyphs]="glyphs()"
+    label="Stuttgart"
+    [center]="center()"
+    (centerChange)="wrote('center', $event)"
+    [zoom]="zoom()"
+    (zoomChange)="wrote('zoom', $event)"
+    [bearing]="bearing()"
+    (bearingChange)="wrote('bearing', $event)"
+    [pitch]="pitch()"
+    (pitchChange)="wrote('pitch', $event)"
+  />`,
+})
+class Host {
+  readonly tiles = signal('map/area.pmtiles');
+  readonly basemap = signal<NeatMapBasemap>('full');
+  readonly interactive = signal(false);
+  readonly wheel = signal<NeatMapWheel>('ctrl');
+  readonly zoomExtent = signal<readonly [number, number]>([0, 19]);
+  readonly panBounds = signal<NeatMapBounds | null>(null);
+  readonly attribution = signal<readonly string[]>([]);
+  readonly glyphs = signal('neat-map/glyphs/{fontstack}/{range}.pbf');
+  readonly center = signal<Center>({ lat: 48.78, lon: 9.18 });
+  readonly zoom = signal(14);
+  readonly bearing = signal(0);
+  readonly pitch = signal(0);
+  /** Each model's writes, in order. */
+  readonly writes: [ViewModel, unknown][] = [];
+
+  wrote(name: ViewModel, value: unknown): void {
+    this.writes.push([name, value]);
+    (this[name] as WritableSignal<unknown>).set(value);
+  }
+}
+
+/** A 2D context that resolves `#rrggbb` to its pixel, as a browser's does; jsdom has no canvas. */
+class HexContext {
+  private style = '#000000';
+  private pixel = [0, 0, 0];
+  get fillStyle(): string {
+    return this.style;
+  }
+  set fillStyle(css: string) {
+    if (/^#[0-9a-f]{6}$/i.test(css)) this.style = css;
+  }
+  clearRect(): void {
+    this.pixel = [0, 0, 0];
+  }
+  fillRect(): void {
+    this.pixel = [1, 3, 5].map((i) => parseInt(this.style.slice(i, i + 2), 16));
+  }
+  getImageData(): { data: Uint8ClampedArray } {
+    return { data: new Uint8ClampedArray([...this.pixel, 255]) };
+  }
+}
+
+const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
+
+/** The map's tokens on `neat-map`: each its own blue in light, the same plus one in dark. */
+function tokenSheet(): HTMLStyleElement {
+  const rule = (selector: string, offset: number) =>
+    `${selector} { ${NAMES.map((name, i) => `--${name}: #0000${(i + offset).toString(16).padStart(2, '0')};`).join(' ')} }`;
+  const sheet = document.createElement('style');
+  sheet.textContent = `${rule('neat-map', 16)}\n${rule('.neat-dark neat-map', 64)}`;
+  document.head.append(sheet);
+  return sheet;
+}
+
+describe('NeatMap', () => {
+  let module: FakeModule;
+  let frames: FrameRequestCallback[];
+  let sheet: HTMLStyleElement;
+  let fixture: ComponentFixture<Host>;
+  let host: Host;
+  let element: HTMLElement;
+
+  const map = (): FakeMap => module.maps[0];
+  const styles = (): StyleSpecification[] =>
+    map()
+      .argsOf('setStyle')
+      .map(([style]) => style as StyleSpecification);
+  const jumps = () => map().argsOf('jumpTo');
+  const runFrames = () => frames.splice(0).forEach((frame) => frame(0));
+  const settle = (): Promise<void> => fixture.whenStable();
+  const background = (style: StyleSpecification) =>
+    (style.layers[0].paint as Record<string, string>)['background-color'];
+
+  async function create(engine?: (options: MapEngineOptions) => MapEngine): Promise<void> {
+    if (engine) TestBed.overrideProvider(ɵMAP_ENGINE, { useValue: engine });
+    fixture = TestBed.createComponent(Host);
+    host = fixture.componentInstance;
+    await settle();
+    element = fixture.nativeElement.querySelector('neat-map');
+  }
+
+  beforeEach(() => {
+    module = fakeMaplibre();
+    frames = [];
+    colorProbe.context = new HexContext() as unknown as CanvasRenderingContext2D;
+    sheet = tokenSheet();
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      frames.push(callback),
+    );
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  });
+
+  afterEach(() => {
+    fixture?.destroy();
+    sheet.remove();
+    colorProbe.context = undefined;
+    TestBed.inject(ThemeService).setScheme('light', { persist: false });
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  describe('with an engine', () => {
+    beforeEach(() => create((options) => new MapEngine(options, module)));
+
+    it('is a figure named by its label, its one tab stop the map, only while interactive', async () => {
+      expect(element.getAttribute('role')).toBe('figure');
+      expect(element.getAttribute('aria-label')).toBe('Stuttgart');
+      expect(element.hasAttribute('tabindex')).toBe(false);
+      const canvas = element.querySelector('.maplibregl-canvas')!;
+      expect(canvas.getAttribute('tabindex')).toBe('-1');
+      host.interactive.set(true);
+      await settle();
+      expect(canvas.getAttribute('tabindex')).toBe('0');
+      expect(element.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('creates the map in its own element, with the view, the limits and the wheel', () => {
+      const container = map().options['container'] as HTMLElement;
+      expect(element.contains(container)).toBe(true);
+      expect(map().options).toMatchObject({
+        center: [9.18, 48.78],
+        zoom: 14,
+        bearing: 0,
+        pitch: 0,
+        minZoom: 0,
+        maxZoom: 19,
+        cooperativeGestures: true,
+      });
+      expect(map().dragPan.isEnabled()).toBe(false);
+    });
+
+    it('sets the style once, in the colors of the tokens, from the tile source', () => {
+      expect(styles()).toHaveLength(1);
+      const [style] = styles();
+      expect(background(style)).toBe('rgb(0 0 16)');
+      expect(style.sources['openmaptiles']).toMatchObject({
+        type: 'vector',
+        url: `pmtiles://${new URL('map/area.pmtiles', document.baseURI).href}`,
+      });
+    });
+
+    it('sets the style again exactly once per scheme switch, in the new colors', async () => {
+      const theme = TestBed.inject(ThemeService);
+      theme.setScheme('dark', { persist: false });
+      await settle();
+      expect(styles()).toHaveLength(2);
+      expect(background(styles()[1])).toBe('rgb(0 0 64)');
+      theme.setScheme('light', { persist: false });
+      await settle();
+      expect(styles()).toHaveLength(3);
+      expect(background(styles()[2])).toBe('rgb(0 0 16)');
+    });
+
+    it('does not set the style for an input that does not change it', async () => {
+      host.interactive.set(true);
+      host.wheel.set('capture');
+      host.zoom.set(10);
+      host.attribution.set(['Survey office']);
+      host.panBounds.set({ west: 9, south: 48, east: 10, north: 49 });
+      await settle();
+      expect(styles()).toHaveLength(1);
+    });
+
+    it('sets a new style for a new look, a new tile source and new glyphs', async () => {
+      host.basemap.set('quiet');
+      await settle();
+      expect(styles()).toHaveLength(2);
+      host.basemap.set('none');
+      await settle();
+      expect(styles()[2].sources).toEqual({});
+      host.basemap.set('full');
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      await settle();
+      expect(styles()).toHaveLength(4);
+      expect(styles()[3].sources['openmaptiles']).toMatchObject({ url: NEAT_MAP_OPENFREEMAP });
+      host.glyphs.set('https://fonts.example/{fontstack}/{range}.pbf');
+      await settle();
+      expect(styles()[4].glyphs).toBe('https://fonts.example/{fontstack}/{range}.pbf');
+    });
+
+    it('writes each view model once for a user move, and moves the camera no more', async () => {
+      map().userMove({ lng: 9.2, lat: 48.8, zoom: 15.5, bearing: -30, pitch: 40 });
+      runFrames();
+      await settle();
+      expect(host.writes).toEqual([
+        ['center', { lat: 48.8, lon: 9.2 }],
+        ['zoom', 15.5],
+        ['bearing', 330],
+        ['pitch', 40],
+      ]);
+      expect(jumps()).toHaveLength(0);
+    });
+
+    it('writes only the view models a user move changed', async () => {
+      map().userMove({ lng: 9.18, lat: 48.78, zoom: 16, bearing: 0, pitch: 0 });
+      runFrames();
+      await settle();
+      expect(host.writes).toEqual([['zoom', 16]]);
+    });
+
+    it('moves the camera once for an app write, and not for one equal to the view shown', async () => {
+      host.zoom.set(12);
+      await settle();
+      expect(jumps()).toEqual([[{ center: [9.18, 48.78], zoom: 12, bearing: 0, pitch: 0 }]]);
+      host.center.set({ lat: 48.78, lon: 9.18 });
+      host.bearing.set(360);
+      await settle();
+      expect(jumps()).toHaveLength(1);
+      expect(host.writes).toEqual([]);
+    });
+
+    it('takes back its own view from a user-move frame without writing or moving again', async () => {
+      // A user move is waiting for its frame when the app moves the camera: the frame then reads
+      // the app's own view back.
+      map().userMove({ zoom: 14.2 });
+      host.zoom.set(11);
+      await settle();
+      expect(jumps()).toHaveLength(1);
+      runFrames();
+      await settle();
+      expect(host.writes).toEqual([]);
+      expect(jumps()).toHaveLength(1);
+    });
+
+    it('follows the user while the app writes the view, with no loop', async () => {
+      host.zoom.set(12);
+      await settle();
+      map().userMove({ lng: 9.3, lat: 48.9, zoom: 13 });
+      runFrames();
+      await settle();
+      expect(host.writes).toEqual([
+        ['center', { lat: 48.9, lon: 9.3 }],
+        ['zoom', 13],
+      ]);
+      expect(jumps()).toHaveLength(1);
+      host.zoom.set(13);
+      await settle();
+      expect(jumps()).toHaveLength(1);
+    });
+
+    it('moves nothing and says nothing for a zoom that is no number', async () => {
+      const warn = vi.spyOn(console, 'warn');
+      const error = vi.spyOn(console, 'error');
+      host.zoom.set(Number.NaN);
+      await settle();
+      expect(jumps()).toHaveLength(0);
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      expect(host.zoom()).toBeNaN();
+    });
+
+    it('holds a view the camera cannot take to what it can, leaving the models as written', async () => {
+      host.zoom.set(30);
+      host.center.set({ lat: 89, lon: 9.18 });
+      host.pitch.set(90);
+      await settle();
+      expect(jumps()).toEqual([[{ center: [9.18, 85.051129], zoom: 19, bearing: 0, pitch: 85 }]]);
+      expect(host.zoom()).toBe(30);
+      expect(host.center()).toEqual({ lat: 89, lon: 9.18 });
+      expect(host.pitch()).toBe(90);
+      expect(host.writes).toEqual([]);
+      // Held, the view is the one shown: writing the same again moves nothing.
+      host.zoom.set(25);
+      await settle();
+      expect(jumps()).toHaveLength(1);
+    });
+
+    it('switches the gestures, the wheel, the zoom extent and the pan bounds', async () => {
+      host.interactive.set(true);
+      await settle();
+      expect(map().dragPan.isEnabled()).toBe(true);
+      host.wheel.set('capture');
+      await settle();
+      expect(map().cooperativeGestures.isEnabled()).toBe(false);
+      host.zoomExtent.set([4, 12]);
+      await settle();
+      expect([map().minZoom, map().maxZoom]).toEqual([4, 12]);
+      host.panBounds.set({ west: 9, south: 48, east: 10, north: 49 });
+      await settle();
+      expect(map().argsOf('setMaxBounds').at(-1)).toEqual([
+        [
+          [9, 48],
+          [10, 49],
+        ],
+      ]);
+      host.interactive.set(false);
+      await settle();
+      expect(map().dragPan.isEnabled()).toBe(false);
+    });
+
+    it('attributes the data to OpenStreetMap with a link, the tiles to OpenFreeMap, and shows the app’s attribution as text', async () => {
+      const parts = () => [...element.querySelectorAll('.attribution > *')];
+      const [osm] = parts();
+      expect(osm.textContent?.trim()).toBe('© OpenStreetMap contributors');
+      expect(osm.getAttribute('href')).toBe('https://www.openstreetmap.org/copyright');
+      expect(parts()).toHaveLength(1);
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      host.attribution.set(['<b>Survey office</b>', 'Fleet data']);
+      await settle();
+      expect(parts().map((part) => part.textContent?.trim())).toEqual([
+        '© OpenStreetMap contributors',
+        'OpenFreeMap',
+        '<b>Survey office</b>',
+        'Fleet data',
+      ]);
+      expect(element.querySelector('.attribution b')).toBeNull();
+    });
+
+    it('says a map error once in dev mode', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      map().fire('error', { error: new Error('Glyph range 0-255 failed') });
+      map().fire('error', { error: new Error('Glyph range 0-255 failed') });
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0][0]).toContain('Glyph range 0-255 failed');
+    });
+
+    it('removes the map when it is destroyed', () => {
+      fixture.destroy();
+      expect(map().removed).toBe(true);
+    });
+  });
+
+  it('resolves the glyphs against the document base, sub-path included, keeping the placeholders', async () => {
+    // Not a <base> element: Angular's renderer keeps the first one it finds for the page.
+    vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+    await create((options) => new MapEngine(options, module));
+    expect(styles()[0].glyphs).toBe('https://h/ui/neat-map/glyphs/{fontstack}/{range}.pbf');
+    expect(styles()[0].sources['openmaptiles']).toMatchObject({
+      url: 'pmtiles://https://h/ui/map/area.pmtiles',
+    });
+  });
+
+  it('sets no style while a token reads no color, and keeps the last one set', async () => {
+    colorProbe.context = null;
+    await create((options) => new MapEngine(options, module));
+    expect(styles()).toHaveLength(0);
+    colorProbe.context = new HexContext() as unknown as CanvasRenderingContext2D;
+    TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+    await settle();
+    expect(styles()).toHaveLength(1);
+    colorProbe.context = null;
+    TestBed.inject(ThemeService).setScheme('light', { persist: false });
+    await settle();
+    expect(styles()).toHaveLength(1);
+  });
+
+  it('is not made before it renders, nor after it is destroyed before rendering', () => {
+    const made = vi.fn((options: MapEngineOptions) => new MapEngine(options, module));
+    TestBed.overrideProvider(ɵMAP_ENGINE, { useValue: made });
+    fixture = TestBed.createComponent(Host);
+    expect(made).not.toHaveBeenCalled();
+    fixture.destroy();
+    TestBed.tick();
+    expect(made).not.toHaveBeenCalled();
+  });
+
+  describe('where the browser cannot draw the map', () => {
+    const note = () => element.querySelector('.note')?.textContent?.trim();
+
+    it('says so in the figure, throws nothing and does not try again', async () => {
+      const made = vi.fn(
+        (options: MapEngineOptions) => new MapEngine(options, fakeMaplibre(new Error('no WebGL'))),
+      );
+      await create(made);
+      expect(note()).toBe('This browser cannot draw the map.');
+      host.zoom.set(3);
+      host.interactive.set(true);
+      TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+      await settle();
+      expect(made).toHaveBeenCalledOnce();
+      expect(element.querySelector('.attribution a')).not.toBeNull();
+    });
+
+    it('says so with the real engine in jsdom, which has no WebGL', async () => {
+      await create();
+      expect(note()).toBe('This browser cannot draw the map.');
+    });
+  });
+});

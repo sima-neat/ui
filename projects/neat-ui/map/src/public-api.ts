@@ -5,5 +5,7 @@
  * no MapLibre type appears in what it exports. No entry imports it. Every export added here is a
  * promise to consumers.
  */
+export { NeatMap } from './lib/map';
+export type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './lib/model';
 export { NEAT_MAP_OPENFREEMAP } from './lib/tiles';
 export type { NeatMapTiles } from './lib/tiles';

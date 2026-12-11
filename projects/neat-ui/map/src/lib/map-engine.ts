@@ -39,6 +39,69 @@ export interface MapEngineOptions {
 /** The highest pitch the camera takes, in degrees. */
 const MAX_PITCH = 85;
 
+/** MapLibre's lowest and highest zoom levels: it refuses a limit outside them. */
+const MIN_ZOOM = -2;
+const MAX_ZOOM = 24;
+
+/** The latitude MapLibre's projection reaches, north and south; it refuses one beyond ±90. */
+const MAX_LATITUDE = 85.051129;
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(Math.max(value, min), max);
+
+/** `value`, or `fallback` where it is no finite number (NaN, ±Infinity). */
+const finite = (value: number, fallback: number): number =>
+  Number.isFinite(value) ? value : fallback;
+
+/** A bearing in degrees from 0 to 360, clockwise from north. */
+function normalBearing(bearing: number): number {
+  return ((bearing % 360) + 360) % 360;
+}
+
+/**
+ * A zoom extent MapLibre takes: each limit held to its zoom levels (-2 to 24, a limit that is no
+ * finite number at its end of them), the lower first.
+ */
+export function zoomRange(extent: readonly [number, number]): [number, number] {
+  const min = clamp(finite(extent[0], MIN_ZOOM), MIN_ZOOM, MAX_ZOOM);
+  const max = clamp(finite(extent[1], MAX_ZOOM), MIN_ZOOM, MAX_ZOOM);
+  return [Math.min(min, max), Math.max(min, max)];
+}
+
+/**
+ * `view` as the camera takes it, so that nothing an app writes makes MapLibre throw: the zoom held
+ * to `zoomExtent`, the latitude to what the projection reaches, the pitch to 0 to 85 and the
+ * bearing from 0 to 360, as MapLibre holds them. A part that is no finite number stays as `shown`
+ * has it.
+ */
+export function constrainView(
+  view: MapView,
+  shown: MapView,
+  zoomExtent: readonly [number, number],
+): MapView {
+  const [min, max] = zoomRange(zoomExtent);
+  return {
+    center: {
+      lat: clamp(finite(view.center.lat, shown.center.lat), -MAX_LATITUDE, MAX_LATITUDE),
+      lon: finite(view.center.lon, shown.center.lon),
+    },
+    zoom: clamp(finite(view.zoom, shown.zoom), min, max),
+    bearing: normalBearing(finite(view.bearing, shown.bearing)),
+    pitch: clamp(finite(view.pitch, shown.pitch), 0, MAX_PITCH),
+  };
+}
+
+/** Whether two views show the same: every part equal by value. */
+export function sameView(a: MapView, b: MapView): boolean {
+  return (
+    a.center.lat === b.center.lat &&
+    a.center.lon === b.center.lon &&
+    a.zoom === b.zoom &&
+    a.bearing === b.bearing &&
+    a.pitch === b.pitch
+  );
+}
+
 /** The gesture handlers `setInteractive` switches together. */
 const HANDLERS = [
   'dragPan',
@@ -93,6 +156,7 @@ export class MapEngine {
   ) {
     registerPmtiles(module);
     const { view } = options;
+    const [minZoom, maxZoom] = zoomRange(options.zoomExtent);
     try {
       this.map = new module.Map({
         container: options.container,
@@ -100,8 +164,8 @@ export class MapEngine {
         zoom: view.zoom,
         bearing: view.bearing,
         pitch: view.pitch,
-        minZoom: options.zoomExtent[0],
-        maxZoom: options.zoomExtent[1],
+        minZoom,
+        maxZoom,
         maxBounds: boundsOf(options.panBounds) ?? undefined,
         maxPitch: MAX_PITCH,
         attributionControl: false,
@@ -134,12 +198,16 @@ export class MapEngine {
     });
   }
 
-  /** Turns every way the user moves the camera on or off. */
+  /**
+   * Turns every way the user moves the camera on or off. MapLibre reads its keys on its canvas, so
+   * the canvas is the map's tab stop, and only while the keys move it.
+   */
   setInteractive(on: boolean): void {
     for (const name of HANDLERS) {
       if (on) this.map[name].enable();
       else this.map[name].disable();
     }
+    this.map.getCanvas().setAttribute('tabindex', on ? '0' : '-1');
   }
 
   /** `ctrl` is MapLibre's cooperative gestures: the page scrolls on a plain wheel. */
@@ -150,10 +218,10 @@ export class MapEngine {
 
   /**
    * MapLibre refuses a minimum above its current maximum and a maximum below its current minimum,
-   * so the limit that moves away from the other goes first.
+   * so the limit that moves away from the other goes first, once `zoomRange` has ordered them.
    */
   setZoomExtent(extent: readonly [number, number]): void {
-    const [min, max] = extent;
+    const [min, max] = zoomRange(extent);
     if (min > this.map.getMaxZoom()) {
       this.map.setMaxZoom(max);
       this.map.setMinZoom(min);
@@ -188,7 +256,7 @@ export class MapEngine {
       this.options.onView({
         center: { lat: center.lat, lon: center.lng },
         zoom: this.map.getZoom(),
-        bearing: ((this.map.getBearing() % 360) + 360) % 360,
+        bearing: normalBearing(this.map.getBearing()),
         pitch: this.map.getPitch(),
       });
     });

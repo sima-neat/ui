@@ -40,9 +40,9 @@ function colorsIn(value: unknown, found: string[] = []): string[] {
 }
 
 describe('MAP_TOKENS', () => {
-  it('names the 17 map tokens as custom properties', () => {
+  it('names the 17 map tokens as custom properties, as neatThemeColors reads them', () => {
     expect(NAMES.length).toBe(17);
-    for (const name of NAMES) expect(MAP_TOKENS[name]).toBe(`var(--${name})`);
+    for (const name of NAMES) expect(MAP_TOKENS[name]).toBe(`--${name}`);
   });
 });
 

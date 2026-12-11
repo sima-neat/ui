@@ -18,25 +18,28 @@ import type {
 import type { NeatMapBasemap } from './model';
 import { CASING_EXTRA, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
-/** The map's color tokens as custom properties, for `neatThemeColors`: its name without `--`. */
+/**
+ * The map's color tokens, for `neatThemeColors`: each token's custom property by its name without
+ * `--`.
+ */
 export const MAP_TOKENS = {
-  'neat-map-land': 'var(--neat-map-land)',
-  'neat-map-land-alt': 'var(--neat-map-land-alt)',
-  'neat-map-green': 'var(--neat-map-green)',
-  'neat-map-water': 'var(--neat-map-water)',
-  'neat-map-building': 'var(--neat-map-building)',
-  'neat-map-building-line': 'var(--neat-map-building-line)',
-  'neat-map-road': 'var(--neat-map-road)',
-  'neat-map-road-casing': 'var(--neat-map-road-casing)',
-  'neat-map-road-major': 'var(--neat-map-road-major)',
-  'neat-map-road-medium': 'var(--neat-map-road-medium)',
-  'neat-map-path': 'var(--neat-map-path)',
-  'neat-map-rail': 'var(--neat-map-rail)',
-  'neat-map-boundary': 'var(--neat-map-boundary)',
-  'neat-map-label': 'var(--neat-map-label)',
-  'neat-map-label-muted': 'var(--neat-map-label-muted)',
-  'neat-map-label-water': 'var(--neat-map-label-water)',
-  'neat-map-label-halo': 'var(--neat-map-label-halo)',
+  'neat-map-land': '--neat-map-land',
+  'neat-map-land-alt': '--neat-map-land-alt',
+  'neat-map-green': '--neat-map-green',
+  'neat-map-water': '--neat-map-water',
+  'neat-map-building': '--neat-map-building',
+  'neat-map-building-line': '--neat-map-building-line',
+  'neat-map-road': '--neat-map-road',
+  'neat-map-road-casing': '--neat-map-road-casing',
+  'neat-map-road-major': '--neat-map-road-major',
+  'neat-map-road-medium': '--neat-map-road-medium',
+  'neat-map-path': '--neat-map-path',
+  'neat-map-rail': '--neat-map-rail',
+  'neat-map-boundary': '--neat-map-boundary',
+  'neat-map-label': '--neat-map-label',
+  'neat-map-label-muted': '--neat-map-label-muted',
+  'neat-map-label-water': '--neat-map-label-water',
+  'neat-map-label-halo': '--neat-map-label-halo',
 } as const;
 
 /** The name of one of the map's color tokens, without its `--`. */

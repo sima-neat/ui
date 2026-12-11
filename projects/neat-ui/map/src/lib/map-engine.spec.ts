@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
-import { MapEngine, tileSource, type MapEngineOptions, type MapView } from './map-engine';
+import {
+  constrainView,
+  MapEngine,
+  sameView,
+  tileSource,
+  zoomRange,
+  type MapEngineOptions,
+  type MapView,
+} from './map-engine';
 import { FakeMap, HANDLER_NAMES, fakeMaplibre, type FakeModule } from './maplibre.testing';
 
 const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0 };
@@ -159,6 +167,16 @@ describe('MapEngine', () => {
     for (const name of HANDLER_NAMES) expect(map()[name].enabled, name).toBe(false);
   });
 
+  it('makes the canvas a tab stop only while interactive, its keys being MapLibre’s', () => {
+    const engine = make({ interactive: false });
+    const canvas = map().getCanvas();
+    expect(canvas.getAttribute('tabindex')).toBe('-1');
+    engine.setInteractive(true);
+    expect(canvas.getAttribute('tabindex')).toBe('0');
+    engine.setInteractive(false);
+    expect(canvas.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('turns cooperative gestures on for ctrl and off for capture', () => {
     const engine = make();
     engine.setWheel('capture');
@@ -189,6 +207,15 @@ describe('MapEngine', () => {
     expect([map().minZoom, map().maxZoom]).toEqual([1, 3]);
     engine.setZoomExtent([2, 6]);
     expect([map().minZoom, map().maxZoom]).toEqual([2, 6]);
+  });
+
+  it('takes a zoom extent upside down or past MapLibre’s limits without a throw', () => {
+    const engine = make({ zoomExtent: [30, -5] });
+    expect(map().options).toMatchObject({ minZoom: -2, maxZoom: 24 });
+    engine.setZoomExtent([12, 4]);
+    expect([map().minZoom, map().maxZoom]).toEqual([4, 12]);
+    engine.setZoomExtent([Number.NaN, Number.POSITIVE_INFINITY]);
+    expect([map().minZoom, map().maxZoom]).toEqual([-2, 24]);
   });
 
   it('sets the zoom extent and the pan bounds, and clears the bounds with null', () => {
@@ -222,5 +249,61 @@ describe('MapEngine', () => {
     expect(() => make({}, failing)).toThrow(/WebGL is not supported/);
     expect(failing.listenerCount).toBe(0);
     expect(frames).toHaveLength(0);
+  });
+});
+
+describe('zoomRange', () => {
+  it('orders the extent and holds it to MapLibre’s zoom levels, -2 to 24', () => {
+    expect(zoomRange([0, 19])).toEqual([0, 19]);
+    expect(zoomRange([19, 3])).toEqual([3, 19]);
+    expect(zoomRange([-9, 40])).toEqual([-2, 24]);
+    expect(zoomRange([Number.NaN, 12])).toEqual([-2, 12]);
+  });
+});
+
+describe('constrainView', () => {
+  const SHOWN: MapView = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 20, pitch: 30 };
+
+  it('keeps a view the camera can take, its bearing from 0 to 360', () => {
+    const view = { center: { lat: -33.9, lon: 151.2 }, zoom: 3, bearing: -90, pitch: 0 };
+    expect(constrainView(view, SHOWN, [0, 19])).toEqual({ ...view, bearing: 270 });
+  });
+
+  it('holds the zoom to the extent, the latitude to ±85.051129 and the pitch to 0 to 85', () => {
+    const view = { center: { lat: 89, lon: 9 }, zoom: 30, bearing: 720, pitch: 90 };
+    expect(constrainView(view, SHOWN, [0, 19])).toEqual({
+      center: { lat: 85.051129, lon: 9 },
+      zoom: 19,
+      bearing: 0,
+      pitch: 85,
+    });
+    const low = { center: { lat: -95, lon: 9 }, zoom: -1, bearing: 0, pitch: -5 };
+    expect(constrainView(low, SHOWN, [2, 19])).toMatchObject({
+      center: { lat: -85.051129 },
+      zoom: 2,
+      pitch: 0,
+    });
+  });
+
+  it('keeps the shown value of a part that is no finite number', () => {
+    const view = {
+      center: { lat: Number.NaN, lon: Number.POSITIVE_INFINITY },
+      zoom: Number.NaN,
+      bearing: Number.NaN,
+      pitch: Number.NaN,
+    };
+    expect(constrainView(view, SHOWN, [0, 19])).toEqual(SHOWN);
+  });
+});
+
+describe('sameView', () => {
+  const VIEW: MapView = { center: { lat: 1, lon: 2 }, zoom: 3, bearing: 4, pitch: 5 };
+
+  it('compares every part by value', () => {
+    expect(sameView(VIEW, { ...VIEW, center: { lat: 1, lon: 2 } })).toBe(true);
+    expect(sameView(VIEW, { ...VIEW, center: { lat: 1, lon: 2.5 } })).toBe(false);
+    expect(sameView(VIEW, { ...VIEW, zoom: 3.5 })).toBe(false);
+    expect(sameView(VIEW, { ...VIEW, bearing: 0 })).toBe(false);
+    expect(sameView(VIEW, { ...VIEW, pitch: 0 })).toBe(false);
   });
 });

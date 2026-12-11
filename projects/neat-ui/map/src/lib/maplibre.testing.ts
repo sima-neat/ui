@@ -57,6 +57,9 @@ export class FakeMap {
   readonly touchZoomRotate = handler();
   readonly touchPitch = handler();
   readonly cooperativeGestures = handler(false);
+  /** MapLibre's canvas, in its canvas container in the map's container: a tab stop, as it makes it. */
+  private readonly canvasContainer = document.createElement('div');
+  private readonly canvas = document.createElement('canvas');
 
   constructor(
     readonly options: Record<string, unknown>,
@@ -64,7 +67,16 @@ export class FakeMap {
   ) {
     this.minZoom = (options['minZoom'] as number | undefined) ?? -2;
     this.maxZoom = (options['maxZoom'] as number | undefined) ?? 22;
+    this.canvasContainer.className = 'maplibregl-canvas-container';
+    this.canvas.className = 'maplibregl-canvas';
+    this.canvas.setAttribute('tabindex', '0');
+    this.canvasContainer.append(this.canvas);
+    (options['container'] as HTMLElement | undefined)?.append(this.canvasContainer);
     module.maps.push(this);
+  }
+
+  getCanvas(): HTMLCanvasElement {
+    return this.canvas;
   }
 
   private record(name: string, args: unknown[]): void {
@@ -153,6 +165,7 @@ export class FakeMap {
   remove(): void {
     this.record('remove', []);
     this.removed = true;
+    this.canvasContainer.remove();
   }
 
   /** A move the user made: the camera changes and the event carries the browser's event. */

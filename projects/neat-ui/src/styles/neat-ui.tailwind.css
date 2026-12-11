@@ -64,6 +64,8 @@
 @import '../../chat/src/lib/glow.css';
 /* The speaking motions' highlights (`neat-markdown`'s `speech`), styled once for the document. */
 @import '../../markdown/src/lib/speech/speech.css';
+/* MapLibre's own elements inside `neat-map`, which the component's encapsulated sheet cannot reach. */
+@import '../../map/src/lib/maplibre-dom.css';
 
 /*
  * Dark mode follows ThemeService's class on <html>, never the OS preference. It comes after the
