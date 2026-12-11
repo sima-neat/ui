@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { NeatMap, type NeatMapBasemap } from '@sima-palette/ui/map';
+import { NeatMap, type NeatMapBasemap, type NeatMapFrame } from '@sima-palette/ui/map';
 import {
   describeResult,
   type FrameResult,
@@ -17,7 +17,9 @@ import {
   WARMUP_MS,
 } from '../measure/frame-measurement';
 import { tierOf, type Tier } from '../measure/stats';
+import { type LoadQuery, loadSizeOf } from '../measure/load-size';
 import { MAP_FLIGHT, MAP_TILES, OSTRING } from '../synth/map-flight';
+import { MAP_LOAD, MapLoad } from '../synth/map-load';
 
 /** What the page says when the map never finished loading its tiles, fonts and style. */
 export const MAP_NOT_IDLE =
@@ -57,12 +59,25 @@ export function basemapOf(query: { get(name: string): string | null }): NeatMapB
 }
 
 /**
+ * The data load the query asks for, or null for none: a page whose query names `objects` or
+ * `points` draws that load (the other at the budget's, `MAP_LOAD`), a page that names neither draws
+ * the base map alone.
+ */
+export function mapLoadOf(query: LoadQuery): MapLoad | null {
+  if (query.get('objects') === null && query.get('points') === null) return null;
+  return new MapLoad(1, loadSizeOf(query, MAP_LOAD));
+}
+
+/**
  * The map's measured page: `neat-map` filling the window over the bench's tiles, its four view
  * models written once a frame along `MAP_FLIGHT`. It first waits until the map is idle (loaded
  * and drawn), so the tiles' first load is not measured as frames, then, as the bird's-eye view's
  * page does, warms up and records the whole flight's frames (`MAP_MEASURE_MS`) and each frame's
  * script in its animation-frame callbacks; the warm-up holds the flight's first pose, and the
- * flight starts with the measurement. The result shows on the page and as `window.benchMap` for
+ * flight starts with the measurement. With `?objects=` or `?points=` the map also draws a seeded
+ * data load over the flight's area (`MapLoad`: objects driving about and radar returns, at 20 Hz
+ * from a timer outside Angular, as the bird's-eye view's page feeds its own), from the start of the
+ * measurement. The result shows on the page and as `window.benchMap` for
  * the harness (`harness/map-budget.mjs`). `?basemap=` picks the look.
  */
 @Component({
@@ -79,6 +94,7 @@ export function basemapOf(query: { get(name: string): string | null }): NeatMapB
       [zoom]="zoom()"
       [bearing]="bearing()"
       [pitch]="pitch()"
+      [frame]="frame()"
     />
     <output class="map-result">{{ result() }}</output>
   `,
@@ -92,6 +108,8 @@ export class MapHost {
   protected readonly bearing = signal(0);
   protected readonly pitch = signal(0);
   protected readonly result = signal('Loading the map…');
+  private readonly load = mapLoadOf(inject(ActivatedRoute).snapshot.queryParamMap);
+  protected readonly frame = signal<NeatMapFrame | null>(this.load?.frameAt(0) ?? null);
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -99,6 +117,7 @@ export class MapHost {
     let look: ReturnType<typeof setInterval> | undefined;
     let giveUp: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
+    let feed: ReturnType<typeof setInterval> | undefined;
     let flying = false;
     // The flight's start on the frames' clock: set by the first frame, one warm-up later.
     let from: number | undefined;
@@ -119,6 +138,7 @@ export class MapHost {
     };
     const stop = () => {
       flying = false;
+      clearInterval(feed);
       cancelAnimationFrame(frame);
     };
 
@@ -144,6 +164,14 @@ export class MapHost {
             this.result.set(`${describeResult(whole)}, ${whole.tier}`);
           },
         });
+        if (this.load) {
+          const load = this.load;
+          const started = performance.now();
+          feed = setInterval(
+            () => this.frame.set(load.frameAt((performance.now() - started) / 1000)),
+            1000 / MAP_LOAD.hz,
+          );
+        }
         flying = true;
         frame = requestAnimationFrame(fly);
       }, IDLE_POLL_MS);

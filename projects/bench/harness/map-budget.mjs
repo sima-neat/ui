@@ -1,5 +1,6 @@
 // The map's frame budget: `neat-map` in each look (`full`, `quiet`) flown along the bench's
-// 20 s path on its map page (`/#/map`), with Chrome's CPU at full speed and slowed 4× (CDP's
+// 20 s path on its map page (`/#/map`), `full` also under the data load (100 objects and 30,000
+// points at 20 Hz, the BEV's budget), with Chrome's CPU at full speed and slowed 4× (CDP's
 // `Emulation.setCPUThrottlingRate`; on a board the CPU is the board's own, so only full speed). A
 // run passes when its frames are smooth, the bench's tier: p95 within 1.25 refresh intervals and
 // at most 5 % dropped.
@@ -37,7 +38,14 @@ const RUN_TIMEOUT_MS = 120_000;
 
 /** Every run of the budget: a name, the page's query and the CPU throttle (only 1 on a board). */
 export function mapMatrix({ board = false } = {}) {
-  const runs = BASEMAPS.map((basemap) => ({ name: `basemap ${basemap}`, query: { basemap } }));
+  const runs = [
+    ...BASEMAPS.map((basemap) => ({ name: `basemap ${basemap}`, query: { basemap } })),
+    // The BEV page's budget, in the flight's area: the base map's cost, then with data on top.
+    {
+      name: 'basemap full + load',
+      query: { basemap: 'full', objects: '100', points: '30000' },
+    },
+  ];
   return (board ? [1] : THROTTLES).flatMap((throttle) => runs.map((run) => ({ ...run, throttle })));
 }
 

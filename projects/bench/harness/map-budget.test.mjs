@@ -2,25 +2,48 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collectRow, mapMatrix, mapTable, passes, runUrl, splitArgs } from './map-budget.mjs';
 
-test('the matrix holds both looks at throttle 1 and 4, and at 1 only on a board', () => {
+test('the matrix holds both looks, and the full look under the data load, at throttle 1 and 4', () => {
   const matrix = mapMatrix();
   for (const throttle of [1, 4]) {
     for (const basemap of ['full', 'quiet']) {
       assert.ok(
-        matrix.some((run) => run.throttle === throttle && run.query.basemap === basemap),
+        matrix.some(
+          (run) => run.throttle === throttle && run.query.basemap === basemap && !run.query.objects,
+        ),
         `${basemap} at ${throttle}`,
       );
     }
+    assert.ok(
+      matrix.some(
+        (run) =>
+          run.throttle === throttle &&
+          run.query.basemap === 'full' &&
+          run.query.objects === '100' &&
+          run.query.points === '30000',
+      ),
+      `full with the load at ${throttle}`,
+    );
   }
-  assert.equal(matrix.length, 4);
-  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 4);
+  assert.equal(matrix.length, 6);
+  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 6);
+  assert.ok(matrix.some((run) => run.name === 'basemap full + load'));
   assert.deepEqual(
     mapMatrix({ board: true }).map((run) => run.throttle),
-    [1, 1],
+    [1, 1, 1],
   );
 });
 
+test('the load runs name the BEV budget, 100 objects and 30,000 points', () => {
+  const load = mapMatrix().filter((run) => run.query.objects);
+  assert.equal(load.length, 2);
+  assert.ok(load.every((run) => run.name.endsWith('+ load')));
+});
+
 test("a run's page address carries its query", () => {
+  assert.equal(
+    runUrl('http://127.0.0.1:5000/', { basemap: 'full', objects: '100', points: '30000' }),
+    'http://127.0.0.1:5000/#/map?basemap=full&objects=100&points=30000',
+  );
   assert.equal(
     runUrl('http://127.0.0.1:5000/', { basemap: 'quiet' }),
     'http://127.0.0.1:5000/#/map?basemap=quiet',

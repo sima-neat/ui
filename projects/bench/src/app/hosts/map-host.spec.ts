@@ -11,6 +11,7 @@ import {
   type MapBenchResult,
   basemapOf,
 } from './map-host';
+import { MAP_LOAD } from '../synth/map-load';
 
 const FAKES = [
   'setInterval',
@@ -153,5 +154,53 @@ describe('MapHost', () => {
     expect(window.benchMap).toEqual({ error: NO_FRAMES });
     expect(host.querySelector('.map-result')?.textContent).toBe(NO_FRAMES);
     fixture.destroy();
+  });
+
+  describe('the data load', () => {
+    it('draws no data without a size in the query', () => {
+      const { fixture, map } = setup();
+      expect(map.frame()).toBeNull();
+      fixture.destroy();
+    });
+
+    it('draws the budget’s load where the query names a size, and the size it names', () => {
+      const { fixture, map } = setup({ objects: '7', points: '11' });
+      expect(map.frame()?.objects).toHaveLength(7);
+      expect(map.frame()?.points?.[0].lonLat.length).toBe(22);
+      fixture.destroy();
+    });
+
+    it('takes the budget’s size for what the query leaves out', () => {
+      const { fixture, map } = setup({ objects: '100' });
+      expect(map.frame()?.points?.[0].lonLat.length).toBe(MAP_LOAD.points * 2);
+      fixture.destroy();
+    });
+
+    it('feeds a new frame at 20 Hz while it measures, and stops with the result', async () => {
+      const { fixture, map, goIdle } = setup({ objects: '5', points: '10' });
+      const frames = new Set<unknown>();
+      const note = () => frames.add(map.frame());
+      goIdle();
+      await vi.advanceTimersByTimeAsync(WARMUP_MS);
+      note();
+      for (let i = 0; i < 20; i += 1) {
+        await vi.advanceTimersByTimeAsync(50);
+        note();
+      }
+      expect(frames.size).toBeGreaterThanOrEqual(20);
+      await vi.advanceTimersByTimeAsync(MAP_MEASURE_MS + 1000);
+      const last = map.frame();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(map.frame()).toBe(last);
+      fixture.destroy();
+    });
+
+    it('stays still before the map is idle', async () => {
+      const { fixture, map } = setup({ objects: '5', points: '10' });
+      const first = map.frame();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(map.frame()).toBe(first);
+      fixture.destroy();
+    });
   });
 });

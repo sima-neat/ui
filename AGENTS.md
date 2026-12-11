@@ -791,9 +791,15 @@ those 20 s of frames (`MAP_MEASURE_MS`, the flight's length) and each frame's sc
 (`measure/frame-measurement.ts`, which the BEV page shares), shown on the page and as
 `window.benchMap` with its tier. A page that cannot measure (the map never idle, too few frames)
 publishes `{ error }` there instead, and the harness records that run as failed with the reason,
-goes on, and writes its files in any case. `?basemap=` picks the look.
+goes on, and writes its files in any case. `?basemap=` picks the look. With `?objects=` or
+`?points=` (the other at the budget's) the map also draws a data load over the flight's area from
+the start of the measurement (`synth/map-load.ts`, the BEV load in geographic coordinates: 100
+objects driving about, with ids and bearings, and 30,000 radar returns as a `Float64Array` of
+longitude, latitude pairs jittered in place, seeded, a new `NeatMapFrame` at 20 Hz from a timer
+outside Angular), so the cost of the data is the difference from the same look without it; a page
+with neither query draws the base map alone.
 `npm run bench:build`, then `node projects/bench/harness/map-budget.mjs --out <file.json>` runs
-`full` and `quiet` at full CPU and slowed 4× in the installed Google Chrome, headed; with
+`full`, `quiet` and `full + load` (the budget's size) at full CPU and slowed 4× in the installed Google Chrome, headed; with
 `--target remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a
 Chromium on the board instead, at the board's own speed, the bench served from the laptop through
 the reverse tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph

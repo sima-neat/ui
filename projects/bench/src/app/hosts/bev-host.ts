@@ -16,6 +16,7 @@ import {
   WARMUP_MS,
 } from '../measure/frame-measurement';
 import { ActivatedRoute } from '@angular/router';
+import { type LoadQuery, loadSizeOf } from '../measure/load-size';
 import { BEV_LOAD, BevLoad, type BevLoadSize } from '../synth/bev-load';
 
 /** How long the page settles (and calibrates the refresh) before it measures, and measures. */
@@ -83,10 +84,6 @@ export class BevHost {
 }
 
 /** The load's size from the page's query (`objects`, `points`), the budget's where it says none. */
-export function loadSize(query: { get(name: string): string | null }): BevLoadSize {
-  const count = (name: keyof BevLoadSize): number => {
-    const value = Number(query.get(name) ?? Number.NaN);
-    return Number.isInteger(value) && value >= 0 ? value : BEV_LOAD[name];
-  };
-  return { objects: count('objects'), points: count('points') };
+export function loadSize(query: LoadQuery): BevLoadSize {
+  return loadSizeOf(query, BEV_LOAD);
 }
