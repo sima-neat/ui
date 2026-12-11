@@ -2,8 +2,9 @@
  * The app's data as the GeoJSON the map's own layers draw (`data-layers.ts`): each feature carries
  * the look of its label as properties, its color as CSS, its line's width and its dash, which the
  * layers read with `['get', …]`. How opaque a fill is belongs to its layer, never to the color, so
- * the bird's-eye view's opacities hold. A function of its input alone; the grids are images
- * (`grid-image.ts`), not features.
+ * the bird's-eye view's opacities hold. A position that is no finite number is left out, as the
+ * markers, the extent and the summary leave it out, since MapLibre would take it as NaN. A function
+ * of its input alone; the grids are images (`grid-image.ts`), not features.
  */
 import { type ɵLabelLook as LabelLook, ɵrgbCss as rgbCss } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
@@ -88,12 +89,20 @@ function drawn(look: LabelLook, dash: NeatOverlayLineStyle = 'solid'): DrawnProp
   return { color: mapColor(look), width: look.width, dash: look.style ?? dash };
 }
 
-/** Longitude, latitude pairs as positions. */
+/** Longitude, latitude pairs as positions, without those that are no finite numbers. */
 function positions(lonLat: Float64Array): Position[] {
   const out: Position[] = [];
-  for (let i = 0; i + 1 < lonLat.length; i += 2) out.push([lonLat[i], lonLat[i + 1]]);
+  for (let i = 0; i + 1 < lonLat.length; i += 2) {
+    const lon = lonLat[i];
+    const lat = lonLat[i + 1];
+    if (Number.isFinite(lon) && Number.isFinite(lat)) out.push([lon, lat]);
+  }
   return out;
 }
+
+/** Whether every position is finite numbers. */
+const finite = (positions: readonly Position[]): boolean =>
+  positions.every(([lon, lat]) => Number.isFinite(lon) && Number.isFinite(lat));
 
 /** `ring` ending where it starts, as GeoJSON closes a ring and a closed line. */
 function closed(ring: Position[]): Position[] {
@@ -104,20 +113,19 @@ function closed(ring: Position[]): Position[] {
 
 /**
  * Adds the lines and areas of `lines`: a filled line is an area of its label, one polygon each and
- * no outline (the bird's-eye view's rule), drawn from three points; any other line a line string,
- * from two points, in its label's line, else its own dash.
+ * no outline (the bird's-eye view's rule), drawn from three finite points; any other line a line
+ * string, from two, in its label's line, else its own dash.
  */
 function addLines(lines: readonly NeatMapLine[] | undefined, look: LookOf, out: Collected): void {
   for (const line of lines ?? []) {
-    const points = line.lonLat.length >> 1;
+    const coordinates = positions(line.lonLat);
     const of = look(line.label);
     if (line.fill) {
-      if (points < 3) continue;
-      const ring = closed(positions(line.lonLat));
+      if (coordinates.length < 3) continue;
+      const ring = closed(coordinates);
       out.areas.push(feature({ type: 'Polygon', coordinates: [ring] }, drawn(of)));
     } else {
-      if (points < 2) continue;
-      const coordinates = positions(line.lonLat);
+      if (coordinates.length < 2) continue;
       out.lines.push(
         feature(
           { type: 'LineString', coordinates: line.closed ? closed(coordinates) : coordinates },
@@ -128,13 +136,12 @@ function addLines(lines: readonly NeatMapLine[] | undefined, look: LookOf, out: 
   }
 }
 
-/** Adds each set of points as one multi-point in its label's color. */
+/** Adds each set of points as one multi-point in its label's color, none for a set of none. */
 function addPoints(sets: readonly NeatMapPoints[] | undefined, look: LookOf, out: Collected): void {
   for (const set of sets ?? []) {
-    if (set.lonLat.length < 2) continue;
-    out.points.push(
-      feature({ type: 'MultiPoint', coordinates: positions(set.lonLat) }, drawn(look(set.label))),
-    );
+    const coordinates = positions(set.lonLat);
+    if (coordinates.length === 0) continue;
+    out.points.push(feature({ type: 'MultiPoint', coordinates }, drawn(look(set.label))));
   }
 }
 
@@ -197,14 +204,16 @@ export function layerFeatures(layer: NeatMapLayer, look: LookOf): LayerFeatures 
 /**
  * What a frame draws, in its labels' looks: its lines, its points, and its objects as their
  * footprints, outlined in their label's line, with solid headings. An object is known by its id,
- * else its index.
+ * else its index; one whose footprint is not all finite (a position, a size or a bearing that is no
+ * finite number) is left out, the others keeping their indices.
  */
 export function frameFeatures(frame: NeatMapFrame, look: LookOf): FrameFeatures {
   const objects: Feature<Geometry, ObjectProperties>[] = [];
   const headings: Feature<Geometry, ObjectProperties>[] = [];
   (frame.objects ?? []).forEach((object, index) => {
-    const of = look(object.label);
     const { ring, heading } = footprint(object);
+    if (!finite(ring)) return;
+    const of = look(object.label);
     const id = object.id ?? index;
     objects.push(feature({ type: 'Polygon', coordinates: [ring] }, { ...drawn(of), id, index }));
     headings.push(

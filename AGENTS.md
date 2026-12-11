@@ -1512,9 +1512,11 @@ and a style language are where a renderer's years go.
   places the parts in the base map's style. An object's rectangle comes from a local east-north
   approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
   (`mercator.ts`, the one place the limit is stated) and longitudes continuous across the
-  antimeridian, never a jump across the world. A grid is an image, a pixel per cell
-  (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not fill it, or whose
-  bounds leave the world, draws nothing and is said in dev mode once per map, label and kind of
+  antimeridian, never a jump across the world. A position that is no finite number is left out
+  (an object with it, a line or a polygon left too short drawn as nothing), as the markers, the
+  extent and the summary leave it out, since MapLibre would take it as NaN. A grid is an image, a
+  pixel per cell (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not
+  fill it, or whose bounds leave the world, draws nothing and is said in dev mode once per map, label and kind of
   problem, never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
   frame, and only for a part whose input changed: a new object, new style rows, or a label whose
   class color changed under it, as the view draws again. A source that was empty and stays empty is
