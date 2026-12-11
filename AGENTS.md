@@ -1514,43 +1514,51 @@ and a style language are where a renderer's years go.
   (`neat-frame-objects`, a polygon and a line per object), each layer taking its geometry
   (`['geometry-type']`; the highlight's filter and the hit test's layers are the footprints'), so an
   update costs MapLibre's worker one round trip, not two. The frame's sources keep MapLibre's
-  default `maxzoom`: at 14 geojson-vt rounds to 0.2 m, up to 0.7 px off at zoom 18. `mapStyle` places the parts in the base map's style.
-  **The frame's points are no GeoJSON:** a MapLibre custom layer (`points-layer.ts`, the map's one
+  default `maxzoom`: at 14 geojson-vt rounds to 0.2 m, up to 0.7 px off at zoom 18. `mapStyle`
+  places the parts in the base map's style. An object's rectangle comes from a local east-north
+  approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
+  (`mercator.ts`, the one place the limit is stated, with the conversion to Web Mercator and the
+  longitude nearest a reference) and longitudes continuous across the antimeridian, never a jump
+  across the world. A position that is no finite number is left out (an object with it, a line or a
+  polygon left too short drawn as nothing), as the markers, the extent and the summary leave it out,
+  since MapLibre would take it as NaN. A grid is an image, a pixel per cell (`grid-image.ts`), on an
+  image source over its bounds. A grid whose cells do not fill it, whose bounds leave the world or
+  whose label's color does not resolve to numbers draws nothing and is said in dev mode once per
+  map, label and kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets
+  each source at most once an animation frame, and only for a part whose input changed: a new
+  object, new style rows, or a label whose class color changed under it, as the view draws again. A
+  source that was empty and stays empty is not set again, and a grid keeps its image (no new
+  texture) while its `cells` are the same array, its size and its color the same, and a grid whose
+  image is the same and whose bounds alone moved (an occupancy grid following a vehicle) is moved
+  with one `setCoordinates`, no new texture, so a live frame costs its GeoJSON and its points'
+  upload and nothing more.
+- **The frame's points are no GeoJSON:** a MapLibre custom layer (`points-layer.ts`, the map's one
   raw WebGL, with its specs on a fake context, `webgl.testing.ts`) draws them straight from their
   arrays, since a live frame of many points through a GeoJSON source cost a copy to MapLibre's
   worker, a new tiling there and the tiles' way back on every update (on the bench's map page,
   30,000 points at 20 Hz kept MapLibre's worker 81 % busy and, with the CPU slowed 4×, the main
-  thread full). `MapData` hands the engine each set
-  with its label's color as numbers (`setPoints`; a set whose color does not resolve to numbers is
-  left out and said in dev mode, as a grid of it is), and the layer converts the positions once per update to Web Mercator relative
-  to the first finite one, as 32-bit floats, a longitude taken on that one's side of the
+  thread full). `MapData` hands the engine each set with its label's color as numbers (`setPoints`;
+  a set whose color does not resolve to numbers is left out and said in dev mode, as a grid of it
+  is), and the layer converts the positions once per update to Web Mercator relative to the first
+  finite one, as 32-bit floats in an array kept across updates (it grows where an update needs more,
+  so a live frame of as many points allocates none), a longitude taken on that one's side of the
   antimeridian; the next frame uploads them in one buffer and draws each set with one call. The
   camera's matrix is moved to that origin in 64-bit floats on the CPU, so a dot keeps its place at
-  zoom 18, and onto the copy of the world nearest the camera. The dots look as MapLibre's circle
-  layer drew them: 2.5 CSS px in radius at the pixel ratio the map draws at (the device's, unless
-  MapLibre lowers it to keep a large canvas within `maxCanvasSize`), round, the edge fading over the
-  outer device pixel, scaled with the map under a tilt. The engine adds the layer after every style
-  load or diff where it is not in the style (no style MapLibre builds holds a custom layer, and a
-  lost context removes it) just under the frame's objects (`POINTS_BEFORE`), moves it back there
-  where a diff put a layer between, and otherwise leaves it, so a scheme switch neither moves it nor
-  uploads again. `onAdd` builds the program and changes no state MapLibre tracks; added again to the
-  same context it keeps its program and buffer, and after a lost one it builds both anew. A program
-  that does not build is said through `onError`, never thrown. The background's and the
-  foreground's points stay GeoJSON: they change rarely. Points have no hit test, as before. An object's rectangle comes from a local east-north
-  approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
-  (`mercator.ts`, the one place the limit is stated) and longitudes continuous across the
-  antimeridian, never a jump across the world. A position that is no finite number is left out (an
-  object with it, a line or a polygon left too short drawn as nothing), as the markers, the extent
-  and the summary leave it out, since MapLibre would take it as NaN. A grid is an image, a pixel per
-  cell (`grid-image.ts`), on an image source over its bounds. A grid whose cells do not fill it,
-  whose bounds leave the world or whose label's color does not resolve to numbers draws nothing and
-  is said in dev mode once per map, label and kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets each source at most once an animation
-  frame, and only for a part whose input changed: a new object, new style rows, or a label whose
-  class color changed under it, as the view draws again. A source that was empty and stays empty is
-  not set again, and a grid keeps its image (no new texture) while its `cells` are the same array,
-  its size and its color the same, and a grid whose image is the same and whose bounds alone moved
-  (an occupancy grid following a vehicle) is moved with one `setCoordinates`, no new texture, so a
-  live frame costs its GeoJSON and its points' upload and nothing more.
+  zoom 18, and onto the copy of the world nearest the camera: the points are drawn on that one copy,
+  while the rest of the frame, GeoJSON, repeats on every copy MapLibre shows. The dots look as
+  MapLibre's circle layer drew them: 2.5 CSS px in radius at the pixel ratio the map draws at (the
+  device's, unless MapLibre lowers it to keep a large canvas within `maxCanvasSize`; read from the
+  drawing buffer and the canvas's CSS width), round, the edge fading over the outer device pixel,
+  scaled with the map under a tilt. The engine adds the layer after every style load or diff where
+  it is not in the style (no style MapLibre builds holds a custom layer, and a lost context removes
+  it) just under the frame's objects (`POINTS_BEFORE`), moves it back there where a diff put a layer
+  between, and otherwise leaves it, so a scheme switch neither moves it nor uploads again. On a lost
+  context MapLibre prints a `console.warn` for every custom layer, that it cannot be restored;
+  nothing keeps it from doing so, and the engine adds the layer again once the restored style loads.
+  `onAdd` builds the program and changes no state MapLibre tracks; added again to the same context
+  it keeps its program and buffer, and after a lost one it builds both anew. A program that does not
+  build is said through `onError`, never thrown. The background's and the foreground's points stay
+  GeoJSON: they change rarely. Points have no hit test, as before.
 - **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
   `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
   while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a
