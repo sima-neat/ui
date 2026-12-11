@@ -10,7 +10,13 @@ import {
   type MapEngineOptions,
   type MapView,
 } from './map-engine';
-import { FakeMap, HANDLER_NAMES, fakeMaplibre, type FakeModule } from './maplibre.testing';
+import {
+  FAKE_MAPLIBRE_VERSION,
+  FakeMap,
+  HANDLER_NAMES,
+  fakeMaplibre,
+  type FakeModule,
+} from './maplibre.testing';
 
 const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0 };
 const WORKER = 'https://h/ui/neat-map/maplibre-gl-worker.mjs';
@@ -109,14 +115,20 @@ describe('MapEngine', () => {
     expect(other.protocols).toHaveLength(1);
   });
 
-  it('sets the worker address once per module, before its first map', () => {
+  it('sets the worker address once per module, before its first map, with its version', () => {
     make();
     make();
-    expect(module.workerUrls).toEqual([WORKER]);
-    expect(map(0).workerUrl).toBe(WORKER);
+    const versioned = `${WORKER}?v=${FAKE_MAPLIBRE_VERSION}`;
+    expect(module.workerUrls).toEqual([versioned]);
+    expect(map(0).workerUrl).toBe(versioned);
     const other = fakeMaplibre();
     make({}, other);
-    expect(other.workerUrls).toEqual([WORKER]);
+    expect(other.workerUrls).toEqual([versioned]);
+  });
+
+  it('adds the version to a worker address that has a query already', () => {
+    make({ worker: `${WORKER}?build=7` });
+    expect(module.workerUrls).toEqual([`${WORKER}?build=7&v=${FAKE_MAPLIBRE_VERSION}`]);
   });
 
   it('keeps the first worker address, and says once that a later map asks for another', () => {
@@ -124,7 +136,7 @@ describe('MapEngine', () => {
     const elsewhere = 'https://h/other/maplibre-gl-worker.mjs';
     make({ worker: elsewhere });
     make({ worker: elsewhere });
-    expect(module.workerUrls).toEqual([WORKER]);
+    expect(module.workerUrls).toEqual([`${WORKER}?v=${FAKE_MAPLIBRE_VERSION}`]);
     expect(errors).toHaveBeenCalledOnce();
     expect(errors.mock.calls[0][0]).toContain(elsewhere);
     expect(errors.mock.calls[0][0]).toContain(WORKER);

@@ -1404,9 +1404,11 @@ where a renderer's years go.
   the scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles
   layers. Its units: the land, areas (green, water, other land use), buildings, roads in two layers
   each (a casing under a fill), paths, rail, boundaries and labels. Road widths follow OSM Carto
-  (`road-widths.ts`, about 21 px for a main road at zoom 18). Every road layer has round caps,
-  since OSM ways meet end to end and square caps leave a wedge where two meet at an angle; dashed
-  paths have square caps. It draws no icons and no road shields. `quiet` shows labels only for
+  (`road-widths.ts`, about 21 px for a main road at zoom 18): a road starts as a thin line about
+  where the tiles start carrying it (a main road from zoom 5) and has its casing from zoom 12 or
+  later (`CASED_FROM`), as Carto draws roads without one below that. Every road layer has round
+  caps, since OSM ways meet end to end and square caps leave a wedge where two meet at an angle;
+  dashed paths have square caps. It draws no icons and no road shields. `quiet` shows labels only for
   major roads and for places from a town up, and no points of interest, and draws its fills and
   lines in their colors mixed halfway toward the land (`QUIET_MIXED`, mixed by `neat-map` before it
   makes the style). Why mixed and not half transparent: the round caps of a road's segments overlap
@@ -1422,9 +1424,11 @@ where a renderer's years go.
 - **The engine** (`map-engine.ts`) is the one unit that holds MapLibre and the pmtiles reader. It
   knows no Angular and runs outside change detection; `neat-map` makes it after its first render,
   hands it the style and binds the view to it. The `pmtiles` protocol is registered and MapLibre's
-  worker address set once per page; a later map that asks for another worker address is said once
-  in dev mode, and the first one stays. The figure is `aria-busy` from the map's start and from
-  each new load until MapLibre is idle, everything loaded and drawn.
+  worker address set once per page, with MapLibre's version as `v` as MapLibre's own default has
+  it, so a cached older worker never pairs with a newer main bundle; a later map that asks for
+  another worker address is said once in dev mode, and the first one stays. The figure is
+  `aria-busy` from the map's start and from each new load until MapLibre is idle, everything
+  loaded and drawn.
   The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
   each model it changed once per animation frame, back in Angular's zone, and an app's write equal
   to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is

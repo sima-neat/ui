@@ -1,7 +1,7 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
 import { MAP_TOKENS, MapColors, MapColorToken, mapStyle, QUIET_MIXED } from './map-style';
-import { ROAD_WIDTHS } from './road-widths';
+import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
 const COLORS = Object.fromEntries(
@@ -22,6 +22,7 @@ interface Layer {
   type: string;
   source?: string;
   filter?: unknown;
+  minzoom?: number;
   layout?: Record<string, unknown>;
   paint: Record<string, unknown>;
   [key: string]: unknown;
@@ -90,6 +91,42 @@ describe('mapStyle, full', () => {
     const at18 = pairs.findIndex((v, i) => i % 2 === 0 && v === 18);
     expect(pairs[at18 + 1]).toBe(21);
     expect(ROAD_WIDTHS.major).toContain(18);
+  });
+
+  /** The width an `interpolate` over the zoom (`['exponential', base]`) gives at `zoom`. */
+  function widthAt(expression: unknown, zoom: number): number {
+    const [, [, base], , ...flat] = expression as [string, [string, number], unknown, ...number[]];
+    if (zoom <= flat[0]) return flat[1];
+    for (let i = 2; i < flat.length; i += 2) {
+      if (zoom > flat[i]) continue;
+      const [z0, w0, z1, w1] = [flat[i - 2], flat[i - 1], flat[i], flat[i + 1]];
+      const t = (base ** (zoom - z0) - 1) / (base ** (z1 - z0) - 1);
+      return w0 + (w1 - w0) * t;
+    }
+    return flat[flat.length - 1];
+  }
+
+  it('draws a major road as a thin line at zoom 8, where the tiles carry it', () => {
+    const fill = layers(style).find((l) => l.id === 'road-major-fill')!;
+    expect(fill.minzoom!).toBeLessThanOrEqual(8);
+    const width = widthAt(fill.paint['line-width'], 8);
+    expect(width).toBeGreaterThan(0);
+    expect(width).toBeLessThanOrEqual(2);
+  });
+
+  it('draws a medium road from zoom 9 and a minor one from zoom 12', () => {
+    const minzoom = (id: string) => layers(style).find((l) => l.id === id)!.minzoom!;
+    expect(minzoom('road-medium-fill')).toBeLessThanOrEqual(9);
+    expect(minzoom('road-minor-fill')).toBeLessThanOrEqual(12);
+  });
+
+  it('cases a road only from the zoom its casing starts at, its fill alone below', () => {
+    for (const kind of ['major', 'medium', 'minor', 'link', 'service'] as const) {
+      const casing = layers(style).find((l) => l.id === `road-${kind}-casing`)!;
+      const fill = layers(style).find((l) => l.id === `road-${kind}-fill`)!;
+      expect(casing.minzoom).toBe(CASED_FROM[kind]);
+      expect(fill.minzoom!).toBeLessThanOrEqual(CASED_FROM[kind]);
+    }
   });
 
   it('uses only the given colors', () => {

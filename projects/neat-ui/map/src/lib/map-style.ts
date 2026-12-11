@@ -16,7 +16,7 @@ import type {
 } from 'maplibre-gl';
 
 import type { NeatMapBasemap } from './model';
-import { CASING_EXTRA, ROAD_WIDTHS, RoadWidth } from './road-widths';
+import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
 /**
  * The map's color tokens, for `neatThemeColors`: each token's custom property by its name without
@@ -100,7 +100,7 @@ function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification
   return ['interpolate', ['exponential', 1.4], ['zoom'], ...flat] as ExpressionSpecification;
 }
 
-/** The first zoom a width list starts at: below it the road would be as wide as at its start. */
+/** The zoom a width list starts at, from which the road's fill is drawn. */
 const startZoom = (width: RoadWidth) => ROAD_WIDTHS[width][0];
 
 function fill(
@@ -202,7 +202,7 @@ function areas(c: MapColors): LayerSpecification[] {
 /** The roads of one kind: the class filter, its width, its fill's color. */
 interface RoadKind {
   id: string;
-  width: RoadWidth;
+  width: CasedRoad;
   filter: ExpressionSpecification;
   color: keyof MapColors;
 }
@@ -253,7 +253,7 @@ function roads(c: MapColors): LayerSpecification[] {
         'line-width': zoomWidth(ROAD_WIDTHS[k.width], CASING_EXTRA),
       },
       round,
-      startZoom(k.width),
+      CASED_FROM[k.width],
     ),
   );
   const fills = kinds.map((k) =>

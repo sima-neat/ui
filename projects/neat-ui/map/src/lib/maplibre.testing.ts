@@ -200,6 +200,9 @@ export class FakeMap {
   }
 }
 
+/** The version the fake module says it is, as MapLibre's `getVersion` does. */
+export const FAKE_MAPLIBRE_VERSION = '9.8.7';
+
 /** The module the engine takes, with what it was asked. */
 export type FakeModule = MapLibreModule & {
   readonly maps: FakeMap[];
@@ -223,6 +226,7 @@ export function fakeMaplibre(failOnCreate?: Error): FakeModule {
     setWorkerUrl(url: string) {
       module.workerUrls.push(url);
     },
+    getVersion: () => FAKE_MAPLIBRE_VERSION,
     Map: class {
       constructor(options: Record<string, unknown>) {
         if (failOnCreate) throw failOnCreate;

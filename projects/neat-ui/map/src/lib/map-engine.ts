@@ -11,7 +11,10 @@ import { isPmtiles, type NeatMapTiles } from './tiles';
  */
 
 /** The parts of the MapLibre module the engine uses. */
-export type MapLibreModule = Pick<typeof maplibre, 'Map' | 'addProtocol' | 'setWorkerUrl'>;
+export type MapLibreModule = Pick<
+  typeof maplibre,
+  'Map' | 'addProtocol' | 'setWorkerUrl' | 'getVersion'
+>;
 
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
 export interface MapView {
@@ -162,11 +165,21 @@ function registerPmtiles(module: MapLibreModule): void {
  */
 const workers = new WeakMap<MapLibreModule, { address: string; refused: Set<string> }>();
 
+/**
+ * The worker's address with MapLibre's version as `v`, as MapLibre's own default address has it,
+ * so a browser that cached an older worker never pairs it with a newer main bundle.
+ */
+function versioned(module: MapLibreModule, address: string): string {
+  const url = new URL(address);
+  url.searchParams.set('v', module.getVersion());
+  return url.href;
+}
+
 /** Sets the worker's address for the page's first map; the message for a later one that differs. */
 function setWorker(module: MapLibreModule, address: string): string | null {
   const set = workers.get(module);
   if (!set) {
-    module.setWorkerUrl(address);
+    module.setWorkerUrl(versioned(module, address));
     workers.set(module, { address, refused: new Set() });
     return null;
   }

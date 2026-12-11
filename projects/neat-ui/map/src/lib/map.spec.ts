@@ -7,7 +7,12 @@ import domSheet from './maplibre-dom.css' with { loader: 'text' };
 import { NeatMap, ɵMAP_ENGINE } from './map';
 import { MapEngine, type MapEngineOptions } from './map-engine';
 import { MAP_TOKENS, type MapColorToken } from './map-style';
-import { type FakeMap, type FakeModule, fakeMaplibre } from './maplibre.testing';
+import {
+  FAKE_MAPLIBRE_VERSION,
+  type FakeMap,
+  type FakeModule,
+  fakeMaplibre,
+} from './maplibre.testing';
 import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 
@@ -466,7 +471,7 @@ describe('NeatMap', () => {
     host.assets.set('');
     await settle();
     expect(styles()[0].glyphs).toBe('https://h/ui/glyphs/{fontstack}/{range}.pbf');
-    expect(map().workerUrl).toBe('https://h/ui/maplibre-gl-worker.mjs');
+    expect(map().workerUrl).toBe(`https://h/ui/maplibre-gl-worker.mjs?v=${FAKE_MAPLIBRE_VERSION}`);
   });
 
   it('reads an assets address without its final slash as the folder', async () => {
@@ -484,7 +489,9 @@ describe('NeatMap', () => {
     vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
     await create((options) => new MapEngine(options, module));
     expect(styles()[0].glyphs).toBe('https://h/ui/neat-map/glyphs/{fontstack}/{range}.pbf');
-    expect(map().workerUrl).toBe('https://h/ui/neat-map/maplibre-gl-worker.mjs');
+    expect(map().workerUrl).toBe(
+      `https://h/ui/neat-map/maplibre-gl-worker.mjs?v=${FAKE_MAPLIBRE_VERSION}`,
+    );
     expect(styles()[0].sources['openmaptiles']).toMatchObject({
       url: 'pmtiles://https://h/ui/map/area.pmtiles',
     });
