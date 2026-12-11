@@ -1,0 +1,33 @@
+# The showcase's map tiles
+
+`karlsruhe-ostring.pmtiles` is the tile source of the map's examples: vector tiles of about
+2 km × 2 km around the Ostring in Karlsruhe (49.003269, 8.424319), at zoom 12 to 16. The examples
+show it from zoom 16 up, where MapLibre enlarges the zoom 16 tiles. It is one file that the
+showcase serves as a static asset, read with HTTP range requests, so the docs and their pictures
+need no tile server and no network.
+
+## How it was made
+
+1. Download the OpenStreetMap extract of the Regierungsbezirk Karlsruhe from Geofabrik
+   (`karlsruhe-regbez-latest.osm.pbf`, downloaded on 2026-12-11, its data as of 2026-12-10,
+   21:21 UTC).
+2. Run Planetiler 0.11.2 with its `openmaptiles` profile (its default) over it, cut to the area.
+   Planetiler fetches the few side sources it needs (water polygons, Natural Earth) itself.
+
+   ```sh
+   planetiler --osm-path=karlsruhe-regbez-latest.osm.pbf \
+     --output=karlsruhe-ostring.pmtiles \
+     --bounds=8.4106,48.9943,8.4380,49.0123 \
+     --minzoom=12 --maxzoom=16 --simplify-tolerance-at-max-zoom=0
+   ```
+
+The result is 3.1 MB: 67 tiles in the OpenMapTiles schema 3.16. Without simplification at zoom 16,
+the roads keep every point OpenStreetMap has. A new cut replaces the file whole; keep it under
+4 MB, since git keeps every version.
+
+## License
+
+The map data is © OpenStreetMap contributors, available under the
+[Open Database License](https://www.openstreetmap.org/copyright) (ODbL). The tiles follow the
+[OpenMapTiles](https://openmaptiles.org/) schema, © OpenMapTiles (CC-BY 4.0). `neat-map` shows both
+credits, linked, on every map.

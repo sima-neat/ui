@@ -47,6 +47,13 @@ every other Neat app, in light and dark.
 <a href="docs/components/label-timeline.md"><b>Label timeline</b></a>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="docs/components/map.md"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/map/basic.dark.webp">
+<img src="docs/images/map/basic.light.webp" alt="Map: Basic">
+</picture></a><br>
+<a href="docs/components/map.md"><b>Map</b></a>
+</td>
+<td align="center" valign="top" width="33%">
 <a href="docs/components/score-bars.md"><picture>
 <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/score-bars/score-bars.dark.webp">
 <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/score-bars/score-bars.light.webp">
@@ -55,6 +62,8 @@ every other Neat app, in light and dark.
 </picture></a><br>
 <a href="docs/components/score-bars.md"><b>Score bars</b></a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="docs/components/sparkline.md"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/sparkline/tones.dark.webp">
@@ -62,8 +71,6 @@ every other Neat app, in light and dark.
 </picture></a><br>
 <a href="docs/components/sparkline.md"><b>Sparkline</b></a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="33%">
 <a href="docs/components/stacked-chart.md"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/stacked-chart/power-rails.dark.webp">
@@ -78,6 +85,8 @@ every other Neat app, in light and dark.
 </picture></a><br>
 <a href="docs/components/series-swatch.md"><b>Swatch</b></a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="docs/components/time-chart.md"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/time-chart/several-series.dark.webp">

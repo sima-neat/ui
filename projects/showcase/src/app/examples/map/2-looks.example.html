@@ -1,0 +1,14 @@
+<div class="looks">
+  @for (look of looks; track look) {
+    <figure>
+      <neat-map
+        [tiles]="tiles"
+        [basemap]="look"
+        [label]="'The Ostring, ' + look"
+        [center]="center"
+        [zoom]="16.5"
+      />
+      <figcaption>{{ look }}</figcaption>
+    </figure>
+  }
+</div>

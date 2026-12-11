@@ -1,0 +1,49 @@
+<div class="interactive">
+  <neat-map
+    [tiles]="tiles"
+    label="The Ostring in Karlsruhe"
+    [(center)]="center"
+    [(zoom)]="zoom"
+    [(bearing)]="bearing"
+    [(pitch)]="pitch"
+    [zoomExtent]="zooms"
+    [panBounds]="area"
+    interactive
+  />
+  <neat-card title="The view" subtitle="What the map reports, and what the app sets">
+    <dl class="report">
+      <dt>Center</dt>
+      <dd>{{ centerText() }}</dd>
+      <dt>Zoom</dt>
+      <dd>{{ zoom().toFixed(2) }}</dd>
+      <dt>Bearing</dt>
+      <dd>{{ bearing().toFixed(0) }}°</dd>
+      <dt>Pitch</dt>
+      <dd>{{ pitch().toFixed(0) }}°</dd>
+    </dl>
+    <div class="actions">
+      <button neatButton type="button" variant="outlined" size="small" (click)="zoomIn()">
+        Zoom in
+      </button>
+      <button neatButton type="button" variant="outlined" size="small" (click)="zoomOut()">
+        Zoom out
+      </button>
+      <button neatButton type="button" variant="outlined" size="small" (click)="turn()">
+        Turn 90°
+      </button>
+      <button
+        neatButton
+        type="button"
+        variant="outlined"
+        size="small"
+        [pressed]="pitch() > 0"
+        (click)="tilt()"
+      >
+        Tilt
+      </button>
+      <button neatButton type="button" variant="text" size="small" (click)="reset()">
+        Reset view
+      </button>
+    </div>
+  </neat-card>
+</div>

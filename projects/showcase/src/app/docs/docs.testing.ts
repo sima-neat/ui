@@ -25,6 +25,7 @@ import { API as INSIGHT } from './generated/api/insight';
 import { API as LEVEL_METER } from './generated/api/level-meter';
 import { API as LINE_LIST } from './generated/api/line-list';
 import { API as LUCIDE } from './generated/api/lucide';
+import { API as MAP } from './generated/api/map';
 import { API as MARKDOWN } from './generated/api/markdown';
 import { API as NUMBER_FIELD } from './generated/api/number-field';
 import { API as POPOVER } from './generated/api/popover';
@@ -108,6 +109,7 @@ export const KIT_ENTRIES: readonly DocsEntry[] = [
   LEVEL_METER,
   LINE_LIST,
   LUCIDE,
+  MAP,
   MARKDOWN,
   NUMBER_FIELD,
   POPOVER,

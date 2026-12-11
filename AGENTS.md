@@ -318,7 +318,12 @@ look happens in one place. Every rule here protects that.
     `NeatBevFrame`, `NeatBevObject`, `NeatBevPoints`, `NeatBevLine`, `NeatBevGrid`, `NeatBevLayer`,
     `NeatBevSpoke`, `NeatBevShape`, `NeatBevBounds`, `NeatBevOverflow`, `NeatBevGuides`,
     `NeatBevObjectId`, `NeatBevPick` and `NeatBevPoint`; how it draws is under "How the bird's-eye
-    view is drawn" below), `diagram`
+    view is drawn" below), `map` (`NeatMap`, `neat-map`: a map of the world in the kit's look, a
+    base map that MapLibre draws from vector tiles in the theme's colors, with its types
+    `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBounds` and `NeatMapWheel`, and
+    `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address; it is the base map alone so far, and the app's
+    data, markers and a 3D view come in later phases; how it draws is under "How the map is drawn"
+    below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
     its legend's `NeatDiagramLegendItem`, its own Fit button's `NeatDiagramFitControl` and its
     Expand button (`expandControl`, with `NeatExpand`'s `expanded` and `region` forwarded as the
@@ -579,9 +584,12 @@ CONTRIBUTING.md's release steps say.
   the page loads finishes on the real clock in between, and every example starts alike (its
   timers' time from 0, the date fixed in UTC, `Math.random` seeded, fresh storage). So an example
   that changes on a timer is pictured at the same moment in every run and both schemes, its settle
-  time or its `@still` after its construction; a `<video>` alone plays on the browser's clock.
-  Fixed viewport and pixel ratio, reduced motion, the corners transparent; Chrome's canvas encodes,
-  so there is no image library for the stills. An `@animated` example is also taken as an animation,
+  time or its `@still` after its construction; a `<video>` alone plays on the browser's clock. A
+  map's tiles are parsed in MapLibre's worker on the real clock, so a map is pictured once it is no
+  longer `aria-busy`, the fake clock stepping a frame at a time until then. The tool's server
+  answers range requests, which a map's `.pmtiles` file is read by. Fixed viewport and pixel
+  ratio, reduced motion, the corners transparent; Chrome's canvas encodes, so there is no image
+  library for the stills. An `@animated` example is also taken as an animation,
   `<example>.<scheme>.animated.webp`: 4 s at 10 frames a second, at the stills' pixel ratio and
   framing, in a context without reduced motion on the same fake clock (stepped a frame at a time
   once the example has settled, the page's CSS animations with it), each frame cut losslessly in
@@ -687,6 +695,20 @@ ESLint (`MARKED` in the root `eslint.config.js`) fails an import of `marked` out
 reaches an app's bundle only on a page that shows Markdown. License: `marked` is MIT and has no
 dependencies of its own. A change of its version is reviewed like a dependency added: its license,
 its dependencies, and the Markdown specs, which pin how blocks and half-finished marks lex.
+
+**MapLibre and pmtiles belong to the map entry.** `map` draws with `maplibre-gl` and reads a
+`.pmtiles` file with `pmtiles` (exact versions, in `allowedNonPeerDependencies`); nothing else
+imports either, and no MapLibre type is part of the entry's public API. ESLint (`MAPLIBRE` in the
+root `eslint.config.js`) fails an import of either outside `projects/neat-ui/map/`,
+`tools/lint-boundaries.test.mjs` proves the rule fires, and `npm run check:dist` fails a built
+module or type declaration of any other entry that names one. Why: MapLibre is about 1.1 MB
+minified, and it reaches an app's bundle only on a page that shows a map; and since no app touches
+MapLibre, the kit can update or replace it alone. Licenses: `maplibre-gl` and `pmtiles` are
+BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. What `maplibre-gl` brings with it is
+MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
+package carries a copy of MapLibre's worker (below, under "How the map is drawn"), so
+THIRD-PARTY-NOTICES.md holds MapLibre's license. A change of either version is reviewed like a
+dependency added: its licenses, its dependencies', and the map's specs.
 
 **The rendering bench (`projects/bench`) is measured, never published.** It finds how much diagram
 (blocks, edges, notes, moving dots) a machine draws smoothly, with the kit's renderer and with
@@ -1337,6 +1359,79 @@ for driving demos such as the FastBEV one.
   pointer every frame, only within the shape unless overflow is visible. The host is a figure named
   by `label`, with a visually hidden summary of the counts per label on the shape (`summary.ts`:
   "within 60 m", or a rectangle's edges), rewritten at most once a second.
+
+**How the map is drawn.** `map` draws a base map with MapLibre GL JS, from vector tiles, in the
+theme's colors (`neat-map`). Why MapLibre: raster tiles cannot take the kit's colors, and labels
+(placement, collision, text along a road), smooth zoom between tile levels and a style language are
+where a renderer's years go.
+
+- **The tile source is the app's.** `tiles` is required, with no default, so each app decides on
+  purpose whether it depends on a service and whether it works offline: `NEAT_MAP_OPENFREEMAP`
+  (OpenFreeMap's planet, online, a free service with no guarantees, built to zoom 14), another
+  TileJSON address, or the address of a `.pmtiles` file. A `.pmtiles` file is one static file read
+  with HTTP range requests, so the app's static assets host it with no tile server, and its server
+  must answer range requests. A relative address resolves against `document.baseURI`, so it holds
+  under a sub-path (the showcase on Pages). Every source follows the OpenMapTiles schema, so one
+  style draws them all. The showcase's own tiles are `projects/showcase/public/map/`, a 3.1 MB cut
+  of 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16; its README says how it was made.
+- **The style is generated, not written** (`map-style.ts`, a function of its input alone): from
+  the scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles
+  layers. Its units: the land, areas (green, water, other land use), buildings, roads in two layers
+  each (a casing under a fill), paths, rail, boundaries and labels. Road widths follow OSM Carto
+  (`road-widths.ts`, about 21 px for a main road at zoom 18). Every road layer has round caps,
+  since OSM ways meet end to end and square caps leave a wedge where two meet at an angle; dashed
+  paths have square caps. It draws no icons and no road shields. `quiet` shows labels only for
+  major roads and for places from a town up, and no points of interest, and draws its fills and
+  lines in their colors mixed halfway toward the land (`QUIET_MIXED`, mixed by `neat-map` before it
+  makes the style). Why mixed and not half transparent: the round caps of a road's segments overlap
+  where they meet, and a half transparent road showed a darker bead at every join. `none` is the
+  land's color with no source, so it fetches no tile.
+- **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
+  land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium,
+  path, rail, boundary, label, label-muted, label-water and label-halo. The land is the muted
+  surface and the rest faint mixes over it, so the app's data stands out. The theme spec holds the
+  labels to 4.5:1 on the grounds they sit on and the halo to the land's color. The map reads them
+  with `neatThemeColors` and hands them to MapLibre through `ɵrgbCss`, again when the scheme
+  changes: the style is replaced once per switch, with no color literal outside the theme.
+- **The engine** (`map-engine.ts`) is the one unit that holds MapLibre and the pmtiles reader. It
+  knows no Angular and runs outside change detection; `neat-map` makes it after its first render,
+  hands it the style and binds the view to it. The `pmtiles` protocol is registered and MapLibre's
+  worker address set once per page; a later map that asks for another worker address is said once
+  in dev mode, and the first one stays. The figure is `aria-busy` from the map's start and from
+  each new load until MapLibre is idle, everything loaded and drawn.
+  The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
+  each model it changed once per animation frame, back in Angular's zone, and an app's write equal
+  to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is
+  held to what it can, as MapLibre holds it, while the model keeps what the app wrote.
+- **Still by default.** `interactive` turns on MapLibre's pan, zoom, turn and tilt and its keys:
+  the arrows pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no `0` to
+  reset as in the bird's-eye view and the diagram; an app resets by setting the models. `wheel`
+  (`NeatMapWheel`) is `ctrl` by default, MapLibre's cooperative gestures: a plain wheel scrolls the
+  page and Ctrl or ⌘ with the wheel zooms, and on a touch screen two fingers move the map. `capture`
+  zooms on every wheel turn, for a map that is the page's main content. The keyboard's tab stop is
+  MapLibre's canvas, named by `label`, since MapLibre listens for keys there; the kit draws the
+  focus ring on the host.
+- **The map's assets are the kit's, in one folder,** the package's `assets/neat-map`, which an app
+  copies to `neat-map/` in its build's assets, where `assets` looks by default, as the showcase's
+  `angular.json` does; `NeatMap`'s doc says how. It holds the label fonts, Noto Sans Regular,
+  Italic and Bold as MapLibre glyph files in `glyphs/` (SIL Open Font License, its text beside
+  them, written by `tools/map-glyphs.mjs`), so a map on the app's own tiles needs no network at
+  all. And it holds MapLibre's worker, `maplibre-gl-worker.mjs`. Why the kit ships the worker:
+  MapLibre 6 starts it from a file of its own, which it looks for beside its module, and an app's
+  build bundles MapLibre into a chunk and serves no such file; an app that copied it from
+  `node_modules/maplibre-gl` would depend on MapLibre, which the kit keeps to itself. The worker is
+  never committed: `npm run build` copies the installed one in (`tools/copy-into-package.mjs`), so
+  it is always of the MapLibre the map's module was built with, and `npm run check:dist` fails a
+  package whose worker is missing or not byte for byte the installed one.
+- **The attribution** stays in the map's corner in every look, `none` included: "© OpenStreetMap
+  contributors" (the data's license, ODbL), linked to OpenStreetMap's copyright page, and "©
+  OpenMapTiles" (the schema's, CC-BY), linked to its site, then "OpenFreeMap" with OpenFreeMap's
+  tiles and the app's own in `attribution`. Each "©" is joined to its name by a no-break space, so
+  a narrow map never ends a line on it. It is the kit's own element, not MapLibre's control, so it
+  takes the kit's look.
+- **Without WebGL** (an old browser, a board without GPU support, jsdom) MapLibre cannot make the
+  map: `neat-map` catches it and the figure says "This browser cannot draw the map." instead, and
+  nothing is tried again. The showcase's example specs run in jsdom and see that note.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar
 highlighter, when a block's `language` names one of its languages; with `language` null (the

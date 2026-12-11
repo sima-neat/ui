@@ -1246,6 +1246,12 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "interactive",
+    "part": "NeatBev",
+    "text": "Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it."
+  },
+  {
+    "kind": "member",
     "name": "zoom",
     "part": "NeatBev",
     "text": "Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it."
@@ -2395,16 +2401,16 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "NEAT_PICTURE_MOTIONS",
     "partKind": "const",
     "text": "Every picture motion, in the order a picker lists them."
-  },
+  }
+];
+
+const CHUNK_1: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatChatDraft",
     "partKind": "interface",
     "text": "What the message box sends: the question's text and its pictures."
-  }
-];
-
-const CHUNK_1: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "text",
@@ -4687,6 +4693,147 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NEAT_MAP_OPENFREEMAP",
+    "partKind": "const",
+    "text": "OpenFreeMap's planet tiles, the address to pass as tiles for a map of the world with no tile server of your own."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMap",
+    "partKind": "component",
+    "text": "A map in the kit's look: a base map drawn from vector tiles in the theme's colors, light or dark as the page is."
+  },
+  {
+    "kind": "member",
+    "name": "tiles",
+    "part": "NeatMap",
+    "text": "The tile source: NEAT_MAP_OPENFREEMAP, a TileJSON address, or the address of a .pmtiles file, absolute or relative to the document."
+  },
+  {
+    "kind": "member",
+    "name": "basemap",
+    "part": "NeatMap",
+    "text": "How much of the base map shows: full, quiet or none."
+  },
+  {
+    "kind": "member",
+    "name": "interactive",
+    "part": "NeatMap",
+    "text": "Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys."
+  },
+  {
+    "kind": "member",
+    "name": "wheel",
+    "part": "NeatMap",
+    "text": "What a plain mouse wheel does while the map is interactive: ctrl scrolls the page and zooms the map only with Ctrl or ⌘ held; capture zooms…"
+  },
+  {
+    "kind": "member",
+    "name": "zoomExtent",
+    "part": "NeatMap",
+    "text": "The lowest and highest zoom the camera takes, from 0 (the world) to 19 by default."
+  },
+  {
+    "kind": "member",
+    "name": "panBounds",
+    "part": "NeatMap",
+    "text": "A rectangle the center stays within, in degrees; null for none."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMap",
+    "text": "The map's accessible name: what it shows, such as \"The depot\"."
+  },
+  {
+    "kind": "member",
+    "name": "attribution",
+    "part": "NeatMap",
+    "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
+  },
+  {
+    "kind": "member",
+    "name": "assets",
+    "part": "NeatMap",
+    "text": "Where the app serves the package's assets/neat-map folder (the label fonts and MapLibre's worker), relative to the document or absolute."
+  },
+  {
+    "kind": "member",
+    "name": "center",
+    "part": "NeatMap",
+    "text": "The point in the middle of the map, in degrees; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "zoom",
+    "part": "NeatMap",
+    "text": "The zoom level: 0 shows the world, each step doubles the scale; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "bearing",
+    "part": "NeatMap",
+    "text": "Which way is up, in degrees clockwise from north; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "pitch",
+    "part": "NeatMap",
+    "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBasemap",
+    "partKind": "type",
+    "text": "How much of the base map the map draws: full is the roads, water, buildings and every label, quiet is paler, with major labels only and no…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBounds",
+    "partKind": "interface",
+    "text": "A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes."
+  },
+  {
+    "kind": "member",
+    "name": "west",
+    "part": "NeatMapBounds",
+    "text": "The west edge's longitude."
+  },
+  {
+    "kind": "member",
+    "name": "south",
+    "part": "NeatMapBounds",
+    "text": "The south edge's latitude."
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
+  {
+    "kind": "member",
+    "name": "east",
+    "part": "NeatMapBounds",
+    "text": "The east edge's longitude."
+  },
+  {
+    "kind": "member",
+    "name": "north",
+    "part": "NeatMapBounds",
+    "text": "The north edge's latitude."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapTiles",
+    "partKind": "type",
+    "text": "Where a map's tiles come from: a TileJSON address, or the address of a .pmtiles file, absolute or relative to the document."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapWheel",
+    "partKind": "type",
+    "text": "What a plain mouse wheel does over an interactive map: ctrl scrolls the page and zooms the map only with Ctrl or ⌘ held, so a map in a long…"
+  },
+  {
+    "kind": "part",
     "name": "NEAT_CLOUD_BOX",
     "partKind": "const",
     "text": "The word cloud's box when an app gives none: a band of 240 by 64 px under the newest piece."
@@ -4804,10 +4951,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "maxLength",
     "part": "NeatSpeakableOptions",
     "text": "The longest sentence, in characters; longer ones are cut at a comma, else a space."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatSpeakableSentence",
@@ -6761,7 +6905,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "Overflow zoom",
     "topic": "bev",
     "id": "overflow-zoom",
-    "text": "The same two views with zoom, starting closer in, at a 25 m range."
+    "text": "The same two views with interactive, starting closer in, at a 25 m range."
   },
   {
     "kind": "example",
@@ -6775,7 +6919,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "Zoom",
     "topic": "bev",
     "id": "zoom",
-    "text": "With zoom, the view zooms and pans."
+    "text": "With interactive, the view zooms and pans."
   },
   {
     "kind": "example",
@@ -7126,7 +7270,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "diagram",
     "id": "model-graph",
     "text": "A model's graph, with tensor shapes as edge labels."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Highlight",
@@ -7294,10 +7441,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "grid",
     "id": "two-columns",
     "text": "Four cards in two equal columns."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Areas",
@@ -7465,6 +7609,34 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "live-dot",
     "id": "badges",
     "text": "A still dot, a pulsing one before \"Recording 0:34\", and one in a live badge (NeatLiveBadge) on the video scrim."
+  },
+  {
+    "kind": "example",
+    "name": "Basic",
+    "topic": "map",
+    "id": "basic",
+    "text": "A street map in the kit's colors: the roundabout on the Ostring in Karlsruhe at zoom 17, light or dark as the page is."
+  },
+  {
+    "kind": "example",
+    "name": "Looks",
+    "topic": "map",
+    "id": "looks",
+    "text": "The three looks of the base map, from the same tiles: full, quiet and none."
+  },
+  {
+    "kind": "example",
+    "name": "Interactive",
+    "topic": "map",
+    "id": "interactive",
+    "text": "A map the user moves, and the view it reports: its center, zoom, bearing and pitch are models, which the card beside it reads and its…"
+  },
+  {
+    "kind": "example",
+    "name": "Online tiles",
+    "topic": "map",
+    "id": "openfreemap",
+    "text": "The world from OpenFreeMap's tiles, for an app with no tiles of its own: pass NEAT_MAP_OPENFREEMAP as tiles."
   },
   {
     "kind": "example",

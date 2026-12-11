@@ -1008,6 +1008,26 @@ export const GROUPS: readonly TopicGroup[] = [
             },
           },
           {
+            id: 'map',
+            label: 'Map',
+            parts: [
+              'NeatMap',
+              'NeatMapTiles',
+              'NeatMapBasemap',
+              'NeatMapBounds',
+              'NeatMapWheel',
+              'NEAT_MAP_OPENFREEMAP',
+            ],
+            leads: ['NeatMap'],
+            load: async () => {
+              const [api, examples] = await Promise.all([
+                import('./generated/api/map'),
+                import('./generated/examples/map'),
+              ]);
+              return { entries: [api.API], examples: examples.EXAMPLES };
+            },
+          },
+          {
             id: 'score-bars',
             label: 'Score bars',
             parts: ['NeatScoreBars', 'NeatScore', 'neatLabelColor', 'neatLabelColour'],

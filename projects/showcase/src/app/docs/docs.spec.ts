@@ -155,8 +155,8 @@ describe('the docs topics', () => {
       'Chat',
       'Video',
     ]);
-    expect(placedTopics(GROUPS[2])).toHaveLength(65);
-    expect(topics).toHaveLength(76);
+    expect(placedTopics(GROUPS[2])).toHaveLength(66);
+    expect(topics).toHaveLength(77);
   });
 
   it("lists each category's topics in alphabetical order, so a reader finds a part by its name", () => {
