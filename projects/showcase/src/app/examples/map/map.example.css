@@ -65,6 +65,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;

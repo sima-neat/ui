@@ -116,6 +116,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -238,6 +239,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -445,6 +447,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -542,6 +545,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -842,6 +846,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -883,7 +888,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Under the traffic is the route of the loop that some of the vehicles drive, given as GeoJSON, as a routing service returns it: a feature's "
+            "text": "Under the traffic are the route of the loop that some of the vehicles drive and a work zone on the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's "
           },
           {
             "kind": "code",
@@ -891,7 +896,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " property picks its color. Over the traffic is a geofence round the roundabout, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything."
+            "text": " property picks its color. The zone is a polygon, filled as an area, a light tint without an outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything."
           }
         ]
       },
@@ -927,14 +932,18 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","for"],["text"," ("],["keyword","let"],["text"," i = 0; i < points; i++) {\n    "],
           ["keyword","const"],["text"," angle = (2 * Math.PI * i) / points;\n    lonLat[2 * i] = center.lon + (radius * Math.sin(angle)) / perLon;\n    lonLat[2 * i + 1] = center.lat + (radius * Math.cos(angle)) / METERS_PER_DEGREE;\n  }\n  "],
           ["keyword","return"],["text"," lonLat;\n}\n\n"],
-          ["comment","/** The route the loop's vehicles drive, as GeoJSON: one line string, its end at its start. */"],["text","\n"],
-          ["keyword","const"],["text"," ROUTE: NeatMapLayer = {\n  geojson: {\n    type: "],
+          ["comment","/**\n * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string\n * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.\n */"],
+          ["text","\n"],
+          ["keyword","const"],["text"," PLAN: NeatMapLayer = {\n  geojson: {\n    type: "],
           ["string","'FeatureCollection'"],["text",",\n    features: [\n      {\n        type: "],
           ["string","'Feature'"],["text",",\n        properties: { label: "],
           ["string","'route'"],["text"," },\n        geometry: {\n          type: "],
           ["string","'LineString'"],["text",",\n          coordinates: Array.from({ length: LOOP.length / 2 + 1 }, (_, i) => {\n            "],
           ["keyword","const"],["text"," at = (2 * i) % LOOP.length;\n            "],
-          ["keyword","return"],["text"," [LOOP[at], LOOP[at + 1]];\n          }),\n        },\n      },\n    ],\n  },\n};\n\n"],
+          ["keyword","return"],["text"," [LOOP[at], LOOP[at + 1]];\n          }),\n        },\n      },\n      {\n        type: "],
+          ["string","'Feature'"],["text",",\n        properties: { label: "],
+          ["string","'work zone'"],["text"," },\n        geometry: {\n          type: "],
+          ["string","'Polygon'"],["text",",\n          coordinates: [\n            [\n              [8.42317, 49.003674],\n              [8.422521, 49.003819],\n              [8.422459, 49.0037],\n              [8.423108, 49.003555],\n              [8.42317, 49.003674],\n            ],\n          ],\n        },\n      },\n    ],\n  },\n};\n\n"],
           ["comment","/** A geofence 60 m round the roundabout, dashed. */"],["text","\n"],
           ["keyword","const"],["text"," GEOFENCE: NeatMapLayer = {\n  lines: [{ label: "],
           ["string","'geofence'"],["text",", closed: "],["keyword","true"],["text",", style: "],["string","'dashed'"],["text",", lonLat: circle(OSTRING, 60) }],\n};\n\n@Component({\n  selector: "],
@@ -945,14 +954,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," route = ROUTE;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," plan = PLAN;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," geofence = GEOFENCE;\n}\n"]
         ]
       },
       {
         "name": "6-layers.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic at the Ostring's roundabout, with a route and a geofence\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n  [background]=\"route\"\n  [foreground]=\"geofence\"\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic at the Ostring's roundabout, with a route, a work zone and a geofence\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n  [background]=\"plan\"\n  [foreground]=\"geofence\"\n/>\n"]
         ]
       },
       {
@@ -1133,6 +1142,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -1203,7 +1213,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Its table of the vehicles near the roundabout is bound to "
+            "text": "Its list of the vehicles near the roundabout is bound to "
           },
           {
             "kind": "code",
@@ -1211,7 +1221,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " both ways. Hover a vehicle on the map: its row is marked. Hover a row, and the map outlines its vehicle. On a touch screen, tap a vehicle on the map to read it out."
+            "text": " both ways. Hover a vehicle on the map: its row is selected. Select a row, by a click or the arrow keys, and the map outlines its vehicle, until the pointer comes back over the map. On a touch screen, tap a vehicle on the map to read it out."
           }
         ]
       },
@@ -1220,15 +1230,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The rows answer a mouse or pen, not a tap: after a tap, the map goes on reading out what lies under it, which would take "
-          },
-          {
-            "kind": "code",
-            "text": "hovered"
-          },
-          {
-            "kind": "text",
-            "text": " back from a row. The traffic stands still here for the same reason: a vehicle driving on would leave a tap's readout behind."
+            "text": "The traffic stands still here, so that a tap's readout stays on its vehicle: the map reads out what lies under the tap, and a vehicle driving on would leave it."
           }
         ]
       },
@@ -1257,8 +1259,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       "@sima-palette/ui/map#NeatMapObjectId",
       "@sima-palette/ui/map#NeatMapPick",
       "@sima-palette/ui/map#NeatMapPosition",
-      "@sima-palette/ui/table#NeatNumeric",
-      "@sima-palette/ui/table#NeatTable"
+      "@sima-palette/ui/select-list#NeatColumn",
+      "@sima-palette/ui/select-list#NeatSelectList"
     ],
     "files": [
       {
@@ -1272,7 +1274,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatMapPick,\n  "],
           ["keyword","type"],["text"," NeatMapPosition,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatNumeric, NeatTable } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/table'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { degreesText, metersBetween } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
           ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
           ["keyword","import"],["text"," { Traffic } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n"],
@@ -1283,12 +1285,12 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/** Whole meters from the roundabout to `position`. */"],["text","\n"],
           ["keyword","function"],["text"," fromRoundabout(position: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","return"],["text"," Math.round(metersBetween(OSTRING, position));\n}\n\n"],
-          ["comment","/** A vehicle in the card's table: its id, its label and how far it is from the roundabout. */"],["text","\n"],
+          ["comment","/** A vehicle in the card's list: its id, its label and how far it is from the roundabout. */"],["text","\n"],
           ["keyword","interface"],["text"," Vehicle {\n  "],
           ["keyword","readonly"],["text"," id: NeatMapObjectId;\n  "],
           ["keyword","readonly"],["text"," label: "],["keyword","string"],["text",";\n  "],
           ["keyword","readonly"],["text"," distance: "],["keyword","number"],["text",";\n}\n\n@Component({\n  selector: "],
-          ["string","'app-interaction'"],["text",",\n  imports: [NeatCard, NeatMap, NeatNumeric, NeatSwatch, NeatTable],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-interaction'"],["text",",\n  imports: [NeatCard, NeatColumn, NeatMap, NeatSelectList, NeatSwatch],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./7-interaction.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Interaction {\n  "],
@@ -1303,7 +1305,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","object"],["text",") => ({\n      id: "],
           ["keyword","object"],["text",".id ?? "],["string","''"],["text",",\n      label: "],
           ["keyword","object"],["text",".label,\n      distance: fromRoundabout("],
-          ["keyword","object"],["text","),\n    }))\n    .filter((vehicle) => vehicle.distance <= NEAR)\n    .sort((a, b) => a.distance - b.distance);\n\n  "],
+          ["keyword","object"],["text","),\n    }))\n    .filter((vehicle) => vehicle.distance <= NEAR)\n    .sort((a, b) => a.distance - b.distance);\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," vehicleId = (vehicle: Vehicle) => vehicle.id;\n\n  "],
+          ["comment","/** The row of the vehicle outlined, if it is listed. */"],["text","\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," selectedVehicle = computed(\n    () => "],
+          ["keyword","this"],["text",".near.find((vehicle) => vehicle.id === "],["keyword","this"],["text",".hovered()) ?? "],["keyword","null"],["text",",\n  );\n\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," hoveredText = computed(() => {\n    "],
           ["keyword","const"],["text"," id = "],["keyword","this"],["text",".hovered();\n    "],
           ["keyword","const"],["text"," "],["keyword","object"],["text"," = "],["keyword","this"],["text",".frame.objects?.find((candidate) => candidate.id === id);\n    "],
@@ -1315,16 +1321,13 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","return"],["text"," "],["string","`${what}, at ${degreesText(pick)}`"],["text",";\n  });\n\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pointerText = computed(() => {\n    "],
           ["keyword","const"],["text"," position = "],["keyword","this"],["text",".pointer();\n    "],
-          ["keyword","return"],["text"," position ? degreesText(position) : "],["string","'Not over the map'"],["text",";\n  });\n\n  "],
-          ["comment","/** A mouse or pen on a row outlines its vehicle on the map, and off it, none. */"],["text","\n  "],
-          ["keyword","protected"],["text"," point(event: PointerEvent, id: NeatMapObjectId | "],["keyword","null"],["text","): "],["keyword","void"],["text"," {\n    "],
-          ["keyword","if"],["text"," (event.pointerType !== "],["string","'touch'"],["text",") "],["keyword","this"],["text",".hovered.set(id);\n  }\n}\n"]
+          ["keyword","return"],["text"," position ? degreesText(position) : "],["string","'Not over the map'"],["text",";\n  });\n}\n"]
         ]
       },
       {
         "name": "7-interaction.example.html",
         "code": [
-          ["text","<div class=\"beside\">\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Traffic at the Ostring's roundabout, at one moment\"\n    [center]=\"center\"\n    [zoom]=\"17\"\n    [frame]=\"frame\"\n    [(hovered)]=\"hovered\"\n    (activated)=\"picked.set($event)\"\n    (pointerMove)=\"pointer.set($event)\"\n  />\n  <neat-card title=\"What the map reports\" subtitle=\"And what the app sets\">\n    <dl class=\"report\">\n      <dt>Hovered</dt>\n      <dd>{{ hoveredText() }}</dd>\n      <dt>Last click</dt>\n      <dd>{{ pickedText() }}</dd>\n      <dt>Pointer</dt>\n      <dd>{{ pointerText() }}</dd>\n    </dl>\n    <table neatTable aria-label=\"Vehicles near the roundabout\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Vehicle</th>\n          <th scope=\"col\" neatNumeric>From the roundabout</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (vehicle of near; track vehicle.id) {\n          <tr\n            [attr.data-state]=\"vehicle.id === hovered() ? 'selected' : null\"\n            (pointerenter)=\"point($event, vehicle.id)\"\n            (pointerleave)=\"point($event, null)\"\n          >\n            <th scope=\"row\">\n              <span class=\"vehicle\">\n                @if (map.colorOf(vehicle.label); as color) {\n                  <neat-swatch [color]=\"color\" />\n                }\n                {{ vehicle.id }}\n              </span>\n            </th>\n            <td neatNumeric>{{ vehicle.distance }} m</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  </neat-card>\n</div>\n"]
+          ["text","<div class=\"beside\">\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Traffic at the Ostring's roundabout, at one moment\"\n    [center]=\"center\"\n    [zoom]=\"17\"\n    [frame]=\"frame\"\n    [(hovered)]=\"hovered\"\n    (activated)=\"picked.set($event)\"\n    (pointerMove)=\"pointer.set($event)\"\n  />\n  <neat-card title=\"What the map reports\" subtitle=\"And what the app sets\">\n    <dl class=\"report\">\n      <dt>Hovered</dt>\n      <dd>{{ hoveredText() }}</dd>\n      <dt>Last click</dt>\n      <dd>{{ pickedText() }}</dd>\n      <dt>Pointer</dt>\n      <dd>{{ pointerText() }}</dd>\n    </dl>\n    <div class=\"vehicles\">\n      <neat-select-list\n        label=\"Vehicles near the roundabout\"\n        [items]=\"near\"\n        [trackBy]=\"vehicleId\"\n        [selected]=\"selectedVehicle()\"\n        (selectedChange)=\"hovered.set($event?.id ?? null)\"\n      >\n        <ng-template neatColumn=\"vehicle\" header=\"Vehicle\" let-vehicle>\n          <span class=\"vehicle\">\n            @if (map.colorOf(vehicle.label); as color) {\n              <neat-swatch [color]=\"color\" />\n            }\n            {{ vehicle.id }}\n          </span>\n        </ng-template>\n        <ng-template\n          neatColumn=\"distance\"\n          header=\"From the roundabout\"\n          width=\"10rem\"\n          align=\"end\"\n          let-vehicle\n          >{{ vehicle.distance }} m</ng-template\n        >\n      </neat-select-list>\n    </div>\n  </neat-card>\n</div>\n"]
         ]
       },
       {
@@ -1505,6 +1508,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -1602,6 +1606,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
@@ -1635,6 +1640,23 @@ export const EXAMPLES: readonly DocsExample[] = [
           {
             "kind": "text",
             "text": " the map also turns with it, its heading up."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "The vehicle is car 1, the first car on the loop round the block west of the roundabout. The app outlines it by setting "
+          },
+          {
+            "kind": "code",
+            "text": "hovered"
+          },
+          {
+            "kind": "text",
+            "text": " to the id it follows."
           }
         ]
       },
@@ -1679,6 +1701,15 @@ export const EXAMPLES: readonly DocsExample[] = [
             "text": " to 0."
           }
         ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Only the loop goes round. The other vehicles drive tracks with two ends and start again at the first, so after a fit they vanish at one end and come back at the other."
+          }
+        ]
       }
     ],
     "shows": [
@@ -1720,7 +1751,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "9-follow.example.html",
         "code": [
-          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the Ostring\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
+          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the Ostring\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [hovered]=\"follow()\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
         ]
       },
       {
@@ -1901,6 +1932,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
           ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]

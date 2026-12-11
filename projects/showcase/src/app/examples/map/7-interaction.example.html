@@ -20,32 +20,31 @@
       <dt>Pointer</dt>
       <dd>{{ pointerText() }}</dd>
     </dl>
-    <table neatTable aria-label="Vehicles near the roundabout">
-      <thead>
-        <tr>
-          <th scope="col">Vehicle</th>
-          <th scope="col" neatNumeric>From the roundabout</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (vehicle of near; track vehicle.id) {
-          <tr
-            [attr.data-state]="vehicle.id === hovered() ? 'selected' : null"
-            (pointerenter)="point($event, vehicle.id)"
-            (pointerleave)="point($event, null)"
-          >
-            <th scope="row">
-              <span class="vehicle">
-                @if (map.colorOf(vehicle.label); as color) {
-                  <neat-swatch [color]="color" />
-                }
-                {{ vehicle.id }}
-              </span>
-            </th>
-            <td neatNumeric>{{ vehicle.distance }} m</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    <div class="vehicles">
+      <neat-select-list
+        label="Vehicles near the roundabout"
+        [items]="near"
+        [trackBy]="vehicleId"
+        [selected]="selectedVehicle()"
+        (selectedChange)="hovered.set($event?.id ?? null)"
+      >
+        <ng-template neatColumn="vehicle" header="Vehicle" let-vehicle>
+          <span class="vehicle">
+            @if (map.colorOf(vehicle.label); as color) {
+              <neat-swatch [color]="color" />
+            }
+            {{ vehicle.id }}
+          </span>
+        </ng-template>
+        <ng-template
+          neatColumn="distance"
+          header="From the roundabout"
+          width="10rem"
+          align="end"
+          let-vehicle
+          >{{ vehicle.distance }} m</ng-template
+        >
+      </neat-select-list>
+    </div>
   </neat-card>
 </div>

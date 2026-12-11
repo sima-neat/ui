@@ -17,8 +17,11 @@ function circle(center: NeatMapPosition, radius: number, points = 48): Float64Ar
   return lonLat;
 }
 
-/** The route the loop's vehicles drive, as GeoJSON: one line string, its end at its start. */
-const ROUTE: NeatMapLayer = {
+/**
+ * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string
+ * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.
+ */
+const PLAN: NeatMapLayer = {
   geojson: {
     type: 'FeatureCollection',
     features: [
@@ -31,6 +34,22 @@ const ROUTE: NeatMapLayer = {
             const at = (2 * i) % LOOP.length;
             return [LOOP[at], LOOP[at + 1]];
           }),
+        },
+      },
+      {
+        type: 'Feature',
+        properties: { label: 'work zone' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [8.42317, 49.003674],
+              [8.422521, 49.003819],
+              [8.422459, 49.0037],
+              [8.423108, 49.003555],
+              [8.42317, 49.003674],
+            ],
+          ],
         },
       },
     ],
@@ -46,10 +65,12 @@ const GEOFENCE: NeatMapLayer = {
  * What the app draws besides the frame, which changes rarely: `background` under the frame, and
  * `foreground` over it.
  *
- * Under the traffic is the route of the loop that some of the vehicles drive, given as GeoJSON, as
- * a routing service returns it: a feature's `label` property picks its color. Over the traffic is a
- * geofence round the roundabout, a dashed closed line. The background lies over the base map's
- * areas and roads and under its labels; the foreground lies over everything.
+ * Under the traffic are the route of the loop that some of the vehicles drive and a work zone on
+ * the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's `label`
+ * property picks its color. The zone is a polygon, filled as an area, a light tint without an
+ * outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The background
+ * lies over the base map's areas and roads and under its labels; the foreground lies over
+ * everything.
  *
  * Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when
  * one changes.
@@ -65,6 +86,6 @@ export class Layers {
   protected readonly tiles = OSTRING_TILES;
   protected readonly center = OSTRING;
   protected readonly frame = trafficFrames();
-  protected readonly route = ROUTE;
+  protected readonly plan = PLAN;
   protected readonly geofence = GEOFENCE;
 }

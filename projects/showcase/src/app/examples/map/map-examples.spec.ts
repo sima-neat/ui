@@ -218,7 +218,11 @@ describe('the map examples', () => {
   });
 });
 
-/** Meters between two positions near the Ostring, on a plane: close enough within a few km. */
+/**
+ * Meters between two positions near the Ostring, on a plane: close enough within a few km. The
+ * spec keeps its own rather than take `metersBetween` from `geo.ts`, which the traffic and the
+ * geofence are made with, so that it checks them independently.
+ */
 function meters(a: NeatMapPosition, b: NeatMapPosition): number {
   const perDegree = 111_195;
   const east = (b.lon - a.lon) * perDegree * Math.cos((a.lat * Math.PI) / 180);
@@ -327,19 +331,30 @@ describe('the map examples with data', () => {
     expect(map.frame()).toBe(after);
   });
 
-  it('draws a route under the traffic, from GeoJSON, and a geofence over it', async () => {
+  it('draws a route and a work zone under the traffic, from GeoJSON, and a geofence over it', async () => {
     const fixture = TestBed.createComponent(Layers);
     fixture.detectChanges();
     const [map] = maps(fixture);
     expect(objectsOf(map.frame()).length).toBe(21);
 
-    const [route] = map.background()?.geojson?.features ?? [];
+    const [route, zone] = map.background()?.geojson?.features ?? [];
     expect(route.properties?.['label']).toBe('route');
     expect(route.geometry?.type).toBe('LineString');
     const coordinates = route.geometry?.coordinates as [number, number][];
     expect(coordinates.length).toBe(LOOP.length / 2 + 1);
     expect(coordinates[0]).toEqual([LOOP[0], LOOP[1]]);
     expect(coordinates.at(-1)).toEqual(coordinates[0]);
+
+    // The work zone: a polygon on the Ludwig-Erhard-Allee west of the roundabout, a closed ring.
+    expect(zone.properties?.['label']).toBe('work zone');
+    expect(zone.geometry?.type).toBe('Polygon');
+    const [ring] = zone.geometry?.coordinates as [number, number][][];
+    expect(ring.length).toBeGreaterThanOrEqual(4);
+    expect(ring.at(-1)).toEqual(ring[0]);
+    for (const [lon, lat] of ring) {
+      expect(lon).toBeLessThan(OSTRING.lon);
+      expect(meters(OSTRING, { lon, lat })).toBeLessThan(150);
+    }
 
     const [fence] = map.foreground()?.lines ?? [];
     expect(fence).toMatchObject({ label: 'geofence', closed: true, style: 'dashed' });
@@ -365,21 +380,21 @@ describe('the map examples with data', () => {
       );
     }
 
-    function rows(): HTMLTableRowElement[] {
-      return [...element.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    /** The list's rows: each vehicle's id and distance, as its cells read. */
+    function rows(): HTMLElement[] {
+      return [...element.querySelectorAll<HTMLElement>('[role="option"]')];
     }
 
-    function rowOf(id: string): HTMLTableRowElement {
-      const row = rows().find(
-        (candidate) => candidate.querySelector('th')?.textContent?.trim() === id,
-      );
-      expect(row, id).toBeDefined();
-      return row!;
+    function cells(row: HTMLElement): string[] {
+      return [...row.children].map((cell) => cell.textContent?.trim() ?? '');
     }
 
-    function point(row: HTMLElement, type: 'pointerenter' | 'pointerleave', pointerType = 'mouse') {
-      row.dispatchEvent(new PointerEvent(type, { pointerType }));
-      fixture.detectChanges();
+    function selected(): HTMLElement[] {
+      return rows().filter((row) => row.getAttribute('aria-selected') === 'true');
+    }
+
+    function listbox(): HTMLElement {
+      return element.querySelector<HTMLElement>('[role="listbox"]')!;
     }
 
     beforeEach(async () => {
@@ -395,11 +410,11 @@ describe('the map examples with data', () => {
     });
 
     it('lists the vehicles near the roundabout, nearest first, each with its distance', () => {
-      const listed = rows().map((row) => [...row.cells].map((cell) => cell.textContent?.trim()));
+      const listed = rows().map(cells);
       expect(listed.length).toBeGreaterThan(2);
       const near = objectsOf(map.frame()).filter((object) => meters(OSTRING, object) <= 150);
       expect(listed.length).toBe(near.length);
-      const distances = listed.map(([, distance]) => Number.parseFloat(distance ?? ''));
+      const distances = listed.map(([, distance]) => Number.parseFloat(distance));
       expect(distances).toEqual([...distances].sort((a, b) => a - b));
       expect(listed[0][1]).toMatch(/^\d+ m$/);
     });
@@ -412,29 +427,34 @@ describe('the map examples with data', () => {
       });
     });
 
-    it('outlines a row’s vehicle while a mouse or pen points at the row', () => {
+    it('outlines the vehicle of the row a click selects', () => {
       const row = rows()[0];
-      const id = row.querySelector('th')?.textContent?.trim();
-      point(row, 'pointerenter');
+      const [id] = cells(row);
+      row.click();
+      fixture.detectChanges();
       expect(map.hovered()).toBe(id);
-      expect(row.getAttribute('data-state')).toBe('selected');
+      expect(selected()).toEqual([row]);
       expect(reading()['Hovered']).toMatch(new RegExp(`^${id}, \\d+ m from the roundabout$`));
-      point(row, 'pointerleave');
-      expect(map.hovered()).toBeNull();
-      expect(row.getAttribute('data-state')).toBeNull();
     });
 
-    it('leaves a touch on a row to the map, which reads out what a tap lands on', () => {
-      point(rows()[0], 'pointerenter', 'touch');
-      expect(map.hovered()).toBeNull();
+    it('moves the outline from row to row with the keyboard, as the selection follows focus', () => {
+      listbox().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      fixture.detectChanges();
+      expect(map.hovered()).toBe(cells(rows()[0])[0]);
+      listbox().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      fixture.detectChanges();
+      expect(map.hovered()).toBe(cells(rows()[1])[0]);
+      expect(selected()).toEqual([rows()[1]]);
     });
 
-    it('marks the row of the vehicle the map hovers', () => {
-      const id = rows()[1].querySelector('th')?.textContent?.trim() ?? '';
+    it('selects the row of the vehicle the map hovers, and none once it hovers none', () => {
+      const [id] = cells(rows()[1]);
       map.hovered.set(id);
       fixture.detectChanges();
-      expect(rowOf(id).getAttribute('data-state')).toBe('selected');
-      expect(rows().filter((row) => row.getAttribute('data-state')).length).toBe(1);
+      expect(selected().map((row) => cells(row)[0])).toEqual([id]);
+      map.hovered.set(null);
+      fixture.detectChanges();
+      expect(selected()).toEqual([]);
     });
 
     it('reports the last click and where the pointer is', () => {
@@ -495,6 +515,14 @@ describe('the map examples with data', () => {
       expect(map.follow()).toBe('car 1');
       expect(map.interactive()).toBe(true);
       expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('outlines the car it follows, and none once it lets go', () => {
+      expect(map.hovered()).toBe('car 1');
+      press('Follow car 1');
+      expect(map.hovered()).toBeNull();
+      press('Follow car 1');
+      expect(map.hovered()).toBe('car 1');
     });
 
     it('lets go of car 1 and takes it again', () => {

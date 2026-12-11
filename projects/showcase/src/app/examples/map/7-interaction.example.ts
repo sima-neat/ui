@@ -7,7 +7,7 @@ import {
   type NeatMapPick,
   type NeatMapPosition,
 } from '@sima-palette/ui/map';
-import { NeatNumeric, NeatTable } from '@sima-palette/ui/table';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import { degreesText, metersBetween } from './geo';
 import { OSTRING, OSTRING_TILES } from './ostring';
 import { Traffic } from './traffic';
@@ -21,7 +21,7 @@ function fromRoundabout(position: NeatMapPosition): number {
   return Math.round(metersBetween(OSTRING, position));
 }
 
-/** A vehicle in the card's table: its id, its label and how far it is from the roundabout. */
+/** A vehicle in the card's list: its id, its label and how far it is from the roundabout. */
 interface Vehicle {
   readonly id: NeatMapObjectId;
   readonly label: string;
@@ -37,13 +37,13 @@ interface Vehicle {
  * - `activated`, what a click hit, and where;
  * - `pointerMove`, where the pointer is, in degrees.
  *
- * Its table of the vehicles near the roundabout is bound to `hovered` both ways. Hover a vehicle
- * on the map: its row is marked. Hover a row, and the map outlines its vehicle. On a touch screen,
- * tap a vehicle on the map to read it out.
+ * Its list of the vehicles near the roundabout is bound to `hovered` both ways. Hover a vehicle on
+ * the map: its row is selected. Select a row, by a click or the arrow keys, and the map outlines
+ * its vehicle, until the pointer comes back over the map. On a touch screen, tap a vehicle on the
+ * map to read it out.
  *
- * The rows answer a mouse or pen, not a tap: after a tap, the map goes on reading out what lies
- * under it, which would take `hovered` back from a row. The traffic stands still here for the same
- * reason: a vehicle driving on would leave a tap's readout behind.
+ * The traffic stands still here, so that a tap's readout stays on its vehicle: the map reads out
+ * what lies under the tap, and a vehicle driving on would leave it.
  *
  * Each row's swatch is the color the map draws its label in, from the map's `colorOf`.
  *
@@ -51,7 +51,7 @@ interface Vehicle {
  */
 @Component({
   selector: 'app-interaction',
-  imports: [NeatCard, NeatMap, NeatNumeric, NeatSwatch, NeatTable],
+  imports: [NeatCard, NeatColumn, NeatMap, NeatSelectList, NeatSwatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './7-interaction.example.html',
   styleUrl: './map.example.css',
@@ -73,6 +73,12 @@ export class Interaction {
     }))
     .filter((vehicle) => vehicle.distance <= NEAR)
     .sort((a, b) => a.distance - b.distance);
+  protected readonly vehicleId = (vehicle: Vehicle) => vehicle.id;
+
+  /** The row of the vehicle outlined, if it is listed. */
+  protected readonly selectedVehicle = computed(
+    () => this.near.find((vehicle) => vehicle.id === this.hovered()) ?? null,
+  );
 
   protected readonly hoveredText = computed(() => {
     const id = this.hovered();
@@ -91,9 +97,4 @@ export class Interaction {
     const position = this.pointer();
     return position ? degreesText(position) : 'Not over the map';
   });
-
-  /** A mouse or pen on a row outlines its vehicle on the map, and off it, none. */
-  protected point(event: PointerEvent, id: NeatMapObjectId | null): void {
-    if (event.pointerType !== 'touch') this.hovered.set(id);
-  }
 }

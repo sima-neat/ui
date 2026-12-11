@@ -165,6 +165,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;
@@ -335,6 +340,11 @@ figcaption {
   display: inline-flex;
   align-items: center;
   gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
 }
 
 /* The buttons above the map they drive. */
@@ -616,6 +626,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;
@@ -749,6 +764,11 @@ figcaption {
   display: inline-flex;
   align-items: center;
   gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
 }
 
 /* The buttons above the map they drive. */
@@ -1210,6 +1230,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;
@@ -1236,7 +1261,7 @@ figcaption {
 
 What the app draws besides the frame, which changes rarely: `background` under the frame, and `foreground` over it.
 
-Under the traffic is the route of the loop that some of the vehicles drive, given as GeoJSON, as a routing service returns it: a feature's `label` property picks its color. Over the traffic is a geofence round the roundabout, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything.
+Under the traffic are the route of the loop that some of the vehicles drive and a work zone on the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's `label` property picks its color. The zone is a polygon, filled as an area, a light tint without an outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything.
 
 Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when one changes.
 
@@ -1270,8 +1295,11 @@ function circle(center: NeatMapPosition, radius: number, points = 48): Float64Ar
   return lonLat;
 }
 
-/** The route the loop's vehicles drive, as GeoJSON: one line string, its end at its start. */
-const ROUTE: NeatMapLayer = {
+/**
+ * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string
+ * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.
+ */
+const PLAN: NeatMapLayer = {
   geojson: {
     type: 'FeatureCollection',
     features: [
@@ -1284,6 +1312,22 @@ const ROUTE: NeatMapLayer = {
             const at = (2 * i) % LOOP.length;
             return [LOOP[at], LOOP[at + 1]];
           }),
+        },
+      },
+      {
+        type: 'Feature',
+        properties: { label: 'work zone' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [8.42317, 49.003674],
+              [8.422521, 49.003819],
+              [8.422459, 49.0037],
+              [8.423108, 49.003555],
+              [8.42317, 49.003674],
+            ],
+          ],
         },
       },
     ],
@@ -1306,7 +1350,7 @@ export class Layers {
   protected readonly tiles = OSTRING_TILES;
   protected readonly center = OSTRING;
   protected readonly frame = trafficFrames();
-  protected readonly route = ROUTE;
+  protected readonly plan = PLAN;
   protected readonly geofence = GEOFENCE;
 }
 ```
@@ -1317,11 +1361,11 @@ export class Layers {
 <neat-map
   [tiles]="tiles"
   basemap="quiet"
-  label="Traffic at the Ostring's roundabout, with a route and a geofence"
+  label="Traffic at the Ostring's roundabout, with a route, a work zone and a geofence"
   [center]="center"
   [zoom]="17"
   [frame]="frame()"
-  [background]="route"
+  [background]="plan"
   [foreground]="geofence"
 />
 ```
@@ -1710,6 +1754,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;
@@ -1742,9 +1791,9 @@ The card beside it reads:
 - `activated`, what a click hit, and where;
 - `pointerMove`, where the pointer is, in degrees.
 
-Its table of the vehicles near the roundabout is bound to `hovered` both ways. Hover a vehicle on the map: its row is marked. Hover a row, and the map outlines its vehicle. On a touch screen, tap a vehicle on the map to read it out.
+Its list of the vehicles near the roundabout is bound to `hovered` both ways. Hover a vehicle on the map: its row is selected. Select a row, by a click or the arrow keys, and the map outlines its vehicle, until the pointer comes back over the map. On a touch screen, tap a vehicle on the map to read it out.
 
-The rows answer a mouse or pen, not a tap: after a tap, the map goes on reading out what lies under it, which would take `hovered` back from a row. The traffic stands still here for the same reason: a vehicle driving on would leave a tap's readout behind.
+The traffic stands still here, so that a tap's readout stays on its vehicle: the map reads out what lies under the tap, and a vehicle driving on would leave it.
 
 Each row's swatch is the color the map draws its label in, from the map's `colorOf`.
 
@@ -1763,7 +1812,7 @@ import {
   type NeatMapPick,
   type NeatMapPosition,
 } from '@sima-palette/ui/map';
-import { NeatNumeric, NeatTable } from '@sima-palette/ui/table';
+import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import { degreesText, metersBetween } from './geo';
 import { OSTRING, OSTRING_TILES } from './ostring';
 import { Traffic } from './traffic';
@@ -1777,7 +1826,7 @@ function fromRoundabout(position: NeatMapPosition): number {
   return Math.round(metersBetween(OSTRING, position));
 }
 
-/** A vehicle in the card's table: its id, its label and how far it is from the roundabout. */
+/** A vehicle in the card's list: its id, its label and how far it is from the roundabout. */
 interface Vehicle {
   readonly id: NeatMapObjectId;
   readonly label: string;
@@ -1786,7 +1835,7 @@ interface Vehicle {
 
 @Component({
   selector: 'app-interaction',
-  imports: [NeatCard, NeatMap, NeatNumeric, NeatSwatch, NeatTable],
+  imports: [NeatCard, NeatColumn, NeatMap, NeatSelectList, NeatSwatch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './7-interaction.example.html',
   styleUrl: './map.example.css',
@@ -1808,6 +1857,12 @@ export class Interaction {
     }))
     .filter((vehicle) => vehicle.distance <= NEAR)
     .sort((a, b) => a.distance - b.distance);
+  protected readonly vehicleId = (vehicle: Vehicle) => vehicle.id;
+
+  /** The row of the vehicle outlined, if it is listed. */
+  protected readonly selectedVehicle = computed(
+    () => this.near.find((vehicle) => vehicle.id === this.hovered()) ?? null,
+  );
 
   protected readonly hoveredText = computed(() => {
     const id = this.hovered();
@@ -1826,11 +1881,6 @@ export class Interaction {
     const position = this.pointer();
     return position ? degreesText(position) : 'Not over the map';
   });
-
-  /** A mouse or pen on a row outlines its vehicle on the map, and off it, none. */
-  protected point(event: PointerEvent, id: NeatMapObjectId | null): void {
-    if (event.pointerType !== 'touch') this.hovered.set(id);
-  }
 }
 ```
 
@@ -1859,33 +1909,32 @@ export class Interaction {
       <dt>Pointer</dt>
       <dd>{{ pointerText() }}</dd>
     </dl>
-    <table neatTable aria-label="Vehicles near the roundabout">
-      <thead>
-        <tr>
-          <th scope="col">Vehicle</th>
-          <th scope="col" neatNumeric>From the roundabout</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (vehicle of near; track vehicle.id) {
-          <tr
-            [attr.data-state]="vehicle.id === hovered() ? 'selected' : null"
-            (pointerenter)="point($event, vehicle.id)"
-            (pointerleave)="point($event, null)"
-          >
-            <th scope="row">
-              <span class="vehicle">
-                @if (map.colorOf(vehicle.label); as color) {
-                  <neat-swatch [color]="color" />
-                }
-                {{ vehicle.id }}
-              </span>
-            </th>
-            <td neatNumeric>{{ vehicle.distance }} m</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    <div class="vehicles">
+      <neat-select-list
+        label="Vehicles near the roundabout"
+        [items]="near"
+        [trackBy]="vehicleId"
+        [selected]="selectedVehicle()"
+        (selectedChange)="hovered.set($event?.id ?? null)"
+      >
+        <ng-template neatColumn="vehicle" header="Vehicle" let-vehicle>
+          <span class="vehicle">
+            @if (map.colorOf(vehicle.label); as color) {
+              <neat-swatch [color]="color" />
+            }
+            {{ vehicle.id }}
+          </span>
+        </ng-template>
+        <ng-template
+          neatColumn="distance"
+          header="From the roundabout"
+          width="10rem"
+          align="end"
+          let-vehicle
+          >{{ vehicle.distance }} m</ng-template
+        >
+      </neat-select-list>
+    </div>
   </neat-card>
 </div>
 ```
@@ -2274,6 +2323,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;
@@ -2446,6 +2500,11 @@ figcaption {
   gap: var(--neat-space-2);
 }
 
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
 /* The buttons above the map they drive. */
 .follow {
   display: grid;
@@ -2472,9 +2531,13 @@ figcaption {
 
 The camera follows a vehicle: `follow` names it, and the map keeps it in the middle, frame by frame, at the zoom it shows. With `followBearing` the map also turns with it, its heading up.
 
+The vehicle is car 1, the first car on the loop round the block west of the roundabout. The app outlines it by setting `hovered` to the id it follows.
+
 Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since `follow` is a model that the map sets to null. Fit shows all the traffic with the map's `fit()`, which lets go too.
 
 Turning with the car off turns the map back to north up: the map leaves its bearing where the car last headed, and the app sets `bearing` to 0.
+
+Only the loop goes round. The other vehicles drive tracks with two ends and start again at the first, so after a fit they vanish at one end and come back at the other.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/follow.dark.webp">
@@ -2565,6 +2628,7 @@ export class Follow {
     [panBounds]="area"
     [frame]="frame()"
     [(follow)]="follow"
+    [hovered]="follow()"
     [followBearing]="turn()"
     interactive
   />
@@ -2953,6 +3017,11 @@ figcaption {
   display: inline-flex;
   align-items: center;
   gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
 }
 
 /* The buttons above the map they drive. */

@@ -1399,9 +1399,9 @@ for driving demos such as the FastBEV one.
   the shape (`summary.ts`: "within 60 m", or a rectangle's edges), rewritten at most once a second.
 
 **How the map is drawn.** `map` draws a base map with MapLibre GL JS, from vector tiles, in the
-theme's colors, and the app's data over it (`neat-map`). Why MapLibre: raster tiles cannot take the kit's colors, and labels
-(placement, collision, text along a road), smooth zoom between tile levels and a style language are
-where a renderer's years go.
+theme's colors, and the app's data over it (`neat-map`). Why MapLibre: raster tiles cannot take the
+kit's colors, and labels (placement, collision, text along a road), smooth zoom between tile levels
+and a style language are where a renderer's years go.
 
 - **The tile source is the app's.** `tiles` is required, with no default, so each app decides on
   purpose whether it depends on a service and whether it works offline: `NEAT_MAP_OPENFREEMAP`
@@ -1520,8 +1520,8 @@ where a renderer's years go.
   object (`ɵobjectIndex`). The outline is a layer 2 px wider than the object's line, filtered to its
   index. A finger reads out by tapping: the tap's place then stands for the pointer, so the map goes
   on reading out what lies under it, and takes `hovered` back from the app, until Escape or a mouse
-  or pen comes and leaves, as in the view. The interaction example's rows answer a mouse or pen only
-  for that reason. `colorOf(label)` is the view's. A still map does all of this.
+  or pen comes and leaves, as in the view. `colorOf(label)` is the view's. A still map does all of
+  this.
 - **The readout and the summary** are the view's parts: the readout (`ɵReadoutBox`, in
   `ɵREADOUT_CLASSES`) beside the object, its swatch, label and `text`, placed through
   `MapEngine.project` and tested again at the pointer every frame; and a visually hidden summary, "3
