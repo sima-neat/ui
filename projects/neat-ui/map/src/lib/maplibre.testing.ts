@@ -68,14 +68,17 @@ export class FakeMap {
   readonly touchZoomRotate = handler();
   readonly touchPitch = handler();
   readonly cooperativeGestures = handler(false);
+  /** The worker address set on the module when this map was created, as MapLibre would use it. */
+  readonly workerUrl: string | null;
   /** MapLibre's canvas, in its canvas container in the map's container: a tab stop, as it makes it. */
   private readonly canvasContainer = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
 
   constructor(
     readonly options: Record<string, unknown>,
-    private readonly module: { maps: FakeMap[]; listenerCount: number },
+    private readonly module: { maps: FakeMap[]; listenerCount: number; workerUrls: string[] },
   ) {
+    this.workerUrl = module.workerUrls.at(-1) ?? null;
     this.minZoom = (options['minZoom'] as number | undefined) ?? -2;
     this.maxZoom = (options['maxZoom'] as number | undefined) ?? 22;
     // The camera starts where the options put it, as MapLibre's does.
@@ -203,6 +206,8 @@ export type FakeModule = MapLibreModule & {
   /** How many `on` calls any of its maps received. */
   listenerCount: number;
   readonly protocols: { name: string; load: unknown }[];
+  /** Every `setWorkerUrl` call's address, in order. */
+  readonly workerUrls: string[];
 };
 
 /** A MapLibre module whose `Map` is a {@link FakeMap}; `failOnCreate` makes the constructor throw. */
@@ -213,6 +218,10 @@ export function fakeMaplibre(failOnCreate?: Error): FakeModule {
     protocols: [] as { name: string; load: unknown }[],
     addProtocol(name: string, load: unknown) {
       module.protocols.push({ name, load });
+    },
+    workerUrls: [] as string[],
+    setWorkerUrl(url: string) {
+      module.workerUrls.push(url);
     },
     Map: class {
       constructor(options: Record<string, unknown>) {

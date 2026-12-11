@@ -25,5 +25,5 @@ test('the files are every range of every font stack', () => {
 });
 
 test('the tool writes into one fixed folder of the package source', () => {
-  assert.match(OUTPUT_FOLDER, /projects\/neat-ui\/src\/assets\/map-glyphs\/?$/);
+  assert.match(OUTPUT_FOLDER, /projects\/neat-ui\/src\/assets\/neat-map\/glyphs\/?$/);
 });

@@ -9,8 +9,8 @@
   "scripts": {
     "ng": "ng",
     "start": "node tools/docs-emit.mjs && ng serve showcase",
-    "build": "ng build neat-ui && npm run build:styles && npm run build:legal",
-    "build:legal": "node tools/copy-legal.mjs",
+    "build": "ng build neat-ui && npm run build:styles && npm run build:copy",
+    "build:copy": "node tools/copy-into-package.mjs",
     "build:styles": "tailwindcss -i projects/neat-ui/src/styles/neat-ui.tailwind.css -o dist/neat-ui/styles/neat-ui.tailwind.css --minify",
     "build:showcase": "ng build showcase",
     "bench": "ng serve bench",

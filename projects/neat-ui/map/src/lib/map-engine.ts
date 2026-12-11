@@ -11,7 +11,7 @@ import { isPmtiles, type NeatMapTiles } from './tiles';
  */
 
 /** The parts of the MapLibre module the engine uses. */
-export type MapLibreModule = Pick<typeof maplibre, 'Map' | 'addProtocol'>;
+export type MapLibreModule = Pick<typeof maplibre, 'Map' | 'addProtocol' | 'setWorkerUrl'>;
 
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
 export interface MapView {
@@ -26,6 +26,11 @@ export interface MapEngineOptions {
   readonly container: HTMLElement;
   readonly view: MapView;
   readonly interactive: boolean;
+  /**
+   * The absolute address of MapLibre's worker (`maplibre-gl-worker.mjs`), which the page's maps
+   * share: the first map's is taken.
+   */
+  readonly worker: string;
   /** The map's name, which its canvas takes while it is the tab stop. */
   readonly label: string;
   /** What a plain wheel does while the map is interactive. */
@@ -146,6 +151,26 @@ function registerPmtiles(module: MapLibreModule): void {
 }
 
 /**
+ * Each module's worker address, and the other addresses later maps asked for. MapLibre starts its
+ * workers, which every map of the page shares, from one address, so the first map's is set, before
+ * that map is made, and kept.
+ */
+const workers = new WeakMap<MapLibreModule, { address: string; refused: Set<string> }>();
+
+/** Sets the worker's address for the page's first map; the message for a later one that differs. */
+function setWorker(module: MapLibreModule, address: string): string | null {
+  const set = workers.get(module);
+  if (!set) {
+    module.setWorkerUrl(address);
+    workers.set(module, { address, refused: new Set() });
+    return null;
+  }
+  if (address === set.address || set.refused.has(address)) return null;
+  set.refused.add(address);
+  return `MapLibre's worker comes from ${set.address}, the page's first map's, not from ${address}`;
+}
+
+/**
  * The style's vector source for `tiles`: a `.pmtiles` file goes through the `pmtiles` protocol and
  * both kinds are resolved against `baseURI`, so a relative address follows the document's base, as
  * under a sub-path deployment (`/ui/`), not the origin.
@@ -180,6 +205,8 @@ export class MapEngine {
     module: MapLibreModule = maplibre,
   ) {
     registerPmtiles(module);
+    const refused = setWorker(module, options.worker);
+    if (refused) options.onError(refused);
     const { view } = options;
     this.label = options.label;
     const [minZoom, maxZoom] = zoomRange(options.zoomExtent);

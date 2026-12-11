@@ -27,7 +27,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [zoomExtent]="zoomExtent()"
     [panBounds]="panBounds()"
     [attribution]="attribution()"
-    [glyphs]="glyphs()"
+    [assets]="assets()"
     [label]="label()"
     [center]="center()"
     (centerChange)="wrote('center', $event)"
@@ -47,7 +47,7 @@ class Host {
   readonly zoomExtent = signal<readonly [number, number]>([0, 19]);
   readonly panBounds = signal<NeatMapBounds | null>(null);
   readonly attribution = signal<readonly string[]>([]);
-  readonly glyphs = signal('neat-map/glyphs/{fontstack}/{range}.pbf');
+  readonly assets = signal('neat-map/');
   readonly label = signal('Stuttgart');
   readonly center = signal<Center>({ lat: 48.78, lon: 9.18 });
   readonly zoom = signal(14);
@@ -237,7 +237,7 @@ describe('NeatMap', () => {
       expect(styles()).toHaveLength(1);
     });
 
-    it('sets a new style for a new look, a new tile source and new glyphs', async () => {
+    it('sets a new style for a new look, a new tile source and a new assets folder', async () => {
       host.basemap.set('quiet');
       await settle();
       expect(styles()).toHaveLength(2);
@@ -249,9 +249,9 @@ describe('NeatMap', () => {
       await settle();
       expect(styles()).toHaveLength(4);
       expect(styles()[3].sources['openmaptiles']).toMatchObject({ url: NEAT_MAP_OPENFREEMAP });
-      host.glyphs.set('https://fonts.example/{fontstack}/{range}.pbf');
+      host.assets.set('https://cdn.example/map/');
       await settle();
-      expect(styles()[4].glyphs).toBe('https://fonts.example/{fontstack}/{range}.pbf');
+      expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
     });
 
     it('writes each view model once for a user move, and moves the camera no more', async () => {
@@ -428,11 +428,22 @@ describe('NeatMap', () => {
     });
   });
 
-  it('resolves the glyphs against the document base, sub-path included, keeping the placeholders', async () => {
+  it('reads an assets address without its final slash as the folder', async () => {
+    vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+    await create((options) => new MapEngine(options, module));
+    host.assets.set('static/neat-map');
+    await settle();
+    expect(styles().at(-1)?.glyphs).toBe(
+      'https://h/ui/static/neat-map/glyphs/{fontstack}/{range}.pbf',
+    );
+  });
+
+  it('takes the glyphs and the worker from the assets folder, resolved against the document base', async () => {
     // Not a <base> element: Angular's renderer keeps the first one it finds for the page.
     vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
     await create((options) => new MapEngine(options, module));
     expect(styles()[0].glyphs).toBe('https://h/ui/neat-map/glyphs/{fontstack}/{range}.pbf');
+    expect(map().workerUrl).toBe('https://h/ui/neat-map/maplibre-gl-worker.mjs');
     expect(styles()[0].sources['openmaptiles']).toMatchObject({
       url: 'pmtiles://https://h/ui/map/area.pmtiles',
     });

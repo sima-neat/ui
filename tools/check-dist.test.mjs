@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,8 +15,10 @@ import { afterEach, test } from 'node:test';
 import {
   DEV_ONLY,
   findProblems,
+  INSTALLED_MAP_WORKER,
   LEGAL_FILES,
   MAP_GLYPHS,
+  MAP_WORKER,
   SEAM_NAMES,
   SECONDARY_ENTRIES,
   seamNames,
@@ -18,6 +28,9 @@ const PRIMARY = 'fesm2022/sima-palette-ui.mjs';
 const SEGMENTED = 'fesm2022/sima-palette-ui-segmented.mjs';
 const STYLESHEET = 'styles/neat-ui.tailwind.css';
 const FAVICON = 'assets/favicon.svg';
+/** The map's folder in the package: its glyphs and MapLibre's worker. */
+const MAP_FOLDER = 'assets/neat-map';
+const WORKER = `${MAP_FOLDER}/${MAP_WORKER}`;
 
 const roots = [];
 afterEach(() => {
@@ -49,7 +62,8 @@ const SHIPPABLE = {
   [STYLESHEET]: '.flex{display:flex}\n',
   [FAVICON]: '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n',
   ...Object.fromEntries(LEGAL_FILES.map((name) => [name, `${name}\n`])),
-  ...Object.fromEntries(MAP_GLYPHS.map((name) => [`assets/map-glyphs/${name}`, 'glyphs'])),
+  ...Object.fromEntries(MAP_GLYPHS.map((name) => [`${MAP_FOLDER}/glyphs/${name}`, 'glyphs'])),
+  [WORKER]: readFileSync(INSTALLED_MAP_WORKER),
 };
 
 /** The folders beside the primary's `src` that hold an ng-package.json: the kit's secondary entries. */
@@ -121,11 +135,25 @@ test('check-dist fails when the favicon is missing', () => {
 test('check-dist fails when a label font of the map is missing', () => {
   assert.equal(MAP_GLYPHS.length, 25);
   assert.ok(MAP_GLYPHS.includes('OFL.txt'));
-  const name = 'assets/map-glyphs/Noto Sans Bold/8448-8703.pbf';
+  const name = `${MAP_FOLDER}/glyphs/Noto Sans Bold/8448-8703.pbf`;
   const { [name]: _glyphs, ...without } = SHIPPABLE;
   const problems = findProblems(distWith(without));
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /Noto Sans Bold\/8448-8703\.pbf is missing/);
+  assert.match(problems[0], /neat-map\/glyphs\/Noto Sans Bold\/8448-8703\.pbf is missing/);
+});
+
+test('check-dist fails when MapLibre’s worker is missing', () => {
+  assert.match(INSTALLED_MAP_WORKER, /maplibre-gl\/dist\/maplibre-gl-worker\.mjs$/);
+  const { [WORKER]: _worker, ...without } = SHIPPABLE;
+  const problems = findProblems(distWith(without));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /neat-map\/maplibre-gl-worker\.mjs is missing/);
+});
+
+test('check-dist fails when MapLibre’s worker is not the installed maplibre-gl’s', () => {
+  const problems = findProblems(distWith({ ...SHIPPABLE, [WORKER]: 'self.onmessage = () => {};' }));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /maplibre-gl-worker\.mjs is not the installed maplibre-gl's worker/);
 });
 
 test('check-dist fails when the license or the third-party notices are missing', () => {

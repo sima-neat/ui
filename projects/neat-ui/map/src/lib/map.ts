@@ -62,14 +62,14 @@ function mapColors(colors: Record<MapColorToken, NeatRgb | null>): MapColors | n
   ) as MapColors;
 }
 
-/**
- * The glyph address resolved against `base`: the part before the first `{` only, since `URL`
- * would percent-encode the braces of `{fontstack}` and `{range}`.
- */
-function glyphsAddress(glyphs: string, base: string): string {
-  const at = glyphs.indexOf('{');
-  if (at < 0) return new URL(glyphs, base).href;
-  return new URL(glyphs.slice(0, at), base).href + glyphs.slice(at);
+/** MapLibre's worker, in the map's assets folder. */
+const WORKER_FILE = 'maplibre-gl-worker.mjs';
+/** The label fonts' address in the map's assets folder, with MapLibre's placeholders. */
+const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
+
+/** The assets folder's absolute address, resolved against `base`, with its final `/`. */
+function assetsFolder(assets: string, base: string): string {
+  return new URL(assets.endsWith('/') ? assets : `${assets}/`, base).href;
 }
 
 /**
@@ -91,7 +91,22 @@ function glyphsAddress(glyphs: string, base: string): string {
  * `.pmtiles` file, which works offline. The server of the file must answer range requests.
  *
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
- * app's data stands out) or `none`. The label fonts are the kit's, served from `glyphs`.
+ * app's data stands out) or `none`.
+ *
+ * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
+ * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
+ * looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map
+ * draws its background and nothing else.
+ *
+ * ```json
+ * {
+ *   "glob": "**",
+ *   "input": "node_modules/@sima-palette/ui/assets/neat-map",
+ *   "output": "neat-map"
+ * }
+ * ```
+ *
+ * An app that serves the folder elsewhere gives its address in `assets`.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
@@ -100,11 +115,12 @@ function glyphsAddress(glyphs: string, base: string): string {
  * is no number leaves that part of the view as it is.
  *
  * The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it,
- * a right-drag or two fingers turn and tilt it, and with the keyboard's focus on it, the arrow keys
- * pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. `wheel` says whether a plain
- * wheel zooms the map (`capture`) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`,
- * the default, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls
- * the page and two move the map.
+ * and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow
+ * keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view,
+ * as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models.
+ * `wheel` says whether a plain wheel zooms the map (`capture`) or scrolls the page, zooming only
+ * with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a
+ * touch screen, one finger scrolls the page and two move the map.
  *
  * The host is a `figure` named by `label`. It fills the box the app gives it and has no height of
  * its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors",
@@ -168,10 +184,10 @@ export class NeatMap {
   /** More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles. */
   readonly attribution = input<readonly string[]>([]);
   /**
-   * The address of the label fonts, with its `{fontstack}` and `{range}`, relative to the
-   * document: where the app serves the kit's glyph files.
+   * Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's
+   * worker), relative to the document or absolute. The worker is the first map's of the page.
    */
-  readonly glyphs = input('neat-map/glyphs/{fontstack}/{range}.pbf');
+  readonly assets = input('neat-map/');
   /** The point in the middle of the map, in degrees; it follows the user. */
   readonly center = model.required<{ lat: number; lon: number }>();
   /** The zoom level: 0 shows the world, each step doubles the scale; it follows the user. */
@@ -213,7 +229,7 @@ export class NeatMap {
       colors,
       basemap: this.basemap(),
       source: tileSource(this.tiles(), base),
-      glyphs: glyphsAddress(this.glyphs(), base),
+      glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,
     });
   });
@@ -289,6 +305,7 @@ export class NeatMap {
         view,
         interactive: untracked(this.interactive),
         label: untracked(this.label),
+        worker: assetsFolder(untracked(this.assets), this.document.baseURI) + WORKER_FILE,
         wheel: untracked(this.wheel),
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),

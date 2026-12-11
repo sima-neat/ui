@@ -2,7 +2,8 @@
 // green even when vendored helm code still imports through the `@neat-ui/helm` alias (it treats
 // the alias as an external package, which no app can resolve), and `ng build neat-ui` alone leaves
 // out the compiled stylesheet that styles/neat-ui.css imports, and nothing would notice a missing
-// favicon (assets/favicon.svg), which every app's build copies, a missing label font of the map (assets/map-glyphs), or a missing LICENSE or
+// favicon (assets/favicon.svg), which every app's build copies, a missing label font of the map or
+// a missing or stale copy of MapLibre's worker (assets/neat-map), or a missing LICENSE or
 // THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell that the
 // code of a secondary entry point (video, switch, ...) leaked back into the primary, which would
 // put it in every page's bundle again, that something reached for one of the rendering bench's dev
@@ -10,6 +11,7 @@
 // one of its grammars reached the static part of a module instead of a dynamic import. Run after
 // `npm run build`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { glyphFiles } from './map-glyphs.mjs';
@@ -18,8 +20,20 @@ const DIST = fileURLToPath(new URL('../dist/neat-ui', import.meta.url));
 const ALIAS = '@neat-ui/helm';
 /** The license and the third-party notices, which every published package carries. */
 export const LEGAL_FILES = ['LICENSE', 'THIRD-PARTY-NOTICES.md'];
-/** The label fonts of `neat-map` and their license, under `assets/map-glyphs/` (tools/map-glyphs.mjs). */
+/**
+ * The label fonts of `neat-map` and their license, under `assets/neat-map/glyphs/`
+ * (tools/map-glyphs.mjs).
+ */
 export const MAP_GLYPHS = [...glyphFiles(), 'OFL.txt'];
+/** MapLibre's worker, under `assets/neat-map/`, beside the glyphs. */
+export const MAP_WORKER = 'maplibre-gl-worker.mjs';
+/**
+ * The worker of the installed maplibre-gl, which `npm run build` copies into the package: the one
+ * the map's module was built with, since a worker of another version cannot talk to it.
+ */
+export const INSTALLED_MAP_WORKER = createRequire(import.meta.url).resolve(
+  `maplibre-gl/dist/${MAP_WORKER}`,
+);
 /**
  * The kit's secondary entry points (@sima-palette/ui/<name>) and every selector each declares. A
  * selector appears in the primary FESM only if that entry's code leaked into it, and listing all of
@@ -225,13 +239,22 @@ export function findProblems(dist) {
   // The browser tab's icon, which every app's angular.json copies from the package (Getting started).
   const favicon = join(dist, 'assets', 'favicon.svg');
   if (!existsSync(favicon)) problems.push(`${favicon} is missing`);
-  // The map's label fonts, which an app that shows a map copies into its build (the map's docs).
+  // The map's folder, which an app that shows a map copies into its build (the map's docs): the
+  // label fonts, and MapLibre's worker, byte for byte the installed one.
   for (const name of MAP_GLYPHS) {
-    const file = join(dist, 'assets', 'map-glyphs', name);
+    const file = join(dist, 'assets', 'neat-map', 'glyphs', name);
     if (!existsSync(file)) problems.push(`${file} is missing`);
   }
+  const worker = join(dist, 'assets', 'neat-map', MAP_WORKER);
+  if (!existsSync(worker)) {
+    problems.push(`${worker} is missing; build with \`npm run build\``);
+  } else if (!readFileSync(worker).equals(readFileSync(INSTALLED_MAP_WORKER))) {
+    problems.push(
+      `${worker} is not the installed maplibre-gl's worker; build with \`npm run build\``,
+    );
+  }
   // The kit's license and the notices of what it bundles under another (Spartan's helm, Tailwind),
-  // which `npm run build` copies from the repository's root (copy-legal.mjs).
+  // which `npm run build` copies from the repository's root (copy-into-package.mjs).
   for (const name of LEGAL_FILES) {
     const file = join(dist, name);
     if (!existsSync(file)) problems.push(`${file} is missing; build with \`npm run build\``);
@@ -270,7 +293,8 @@ export function findProblems(dist) {
       problems.push(`${file} names ${SEAM_BASENAME}; the diagram's bench seam is never shipped`);
     }
     const path = relative(dist, file).split(sep).join('/');
-    if (CODE_FILES.test(path)) {
+    // MapLibre's worker is MapLibre's own build, checked byte for byte above, not the kit's code.
+    if (CODE_FILES.test(path) && path !== `assets/neat-map/${MAP_WORKER}`) {
       for (const [, specifier] of source.matchAll(SHIKI_STATIC)) {
         problems.push(
           `${file} imports ${specifier} statically; the code block loads Shiki through import() only`,
@@ -305,6 +329,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    'dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam or static Shiki, compiled stylesheet, favicon, license and notices present.',
+    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki or MapLibre outside the map, compiled stylesheet, favicon, the map's fonts and worker, license and notices present.",
   );
 }

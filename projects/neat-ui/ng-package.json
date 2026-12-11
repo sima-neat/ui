@@ -35,9 +35,9 @@
       "output": "assets"
     },
     {
-      "input": "src/assets/map-glyphs",
+      "input": "src/assets/neat-map",
       "glob": "**/*",
-      "output": "assets/map-glyphs"
+      "output": "assets/neat-map"
     }
   ]
 }

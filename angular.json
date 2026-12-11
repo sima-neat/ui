@@ -62,10 +62,18 @@
                 "glob": "favicon.svg",
                 "input": "projects/neat-ui/src/assets"
               },
+              // The map's folder, as an app copies the package's assets/neat-map: the label fonts
+              // from the kit's source, and MapLibre's worker from the installed maplibre-gl, as
+              // the package build copies it in (tools/copy-into-package.mjs).
               {
                 "glob": "**/*",
-                "input": "projects/neat-ui/src/assets/map-glyphs",
-                "output": "neat-map/glyphs"
+                "input": "projects/neat-ui/src/assets/neat-map",
+                "output": "neat-map"
+              },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "neat-map"
               }
             ],
             "styles": [

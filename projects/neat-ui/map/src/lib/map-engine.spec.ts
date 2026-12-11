@@ -13,6 +13,7 @@ import {
 import { FakeMap, HANDLER_NAMES, fakeMaplibre, type FakeModule } from './maplibre.testing';
 
 const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0 };
+const WORKER = 'https://h/ui/neat-map/maplibre-gl-worker.mjs';
 
 describe('tileSource', () => {
   it('resolves a relative pmtiles address against the document base, sub-path included', () => {
@@ -44,6 +45,7 @@ describe('MapEngine', () => {
         view: VIEW,
         interactive: true,
         label: 'The depot',
+        worker: WORKER,
         wheel: 'ctrl',
         zoomExtent: [2, 18],
         panBounds: null,
@@ -102,6 +104,27 @@ describe('MapEngine', () => {
     const other = fakeMaplibre();
     make({}, other);
     expect(other.protocols).toHaveLength(1);
+  });
+
+  it('sets the worker address once per module, before its first map', () => {
+    make();
+    make();
+    expect(module.workerUrls).toEqual([WORKER]);
+    expect(map(0).workerUrl).toBe(WORKER);
+    const other = fakeMaplibre();
+    make({}, other);
+    expect(other.workerUrls).toEqual([WORKER]);
+  });
+
+  it('keeps the first worker address, and says once that a later map asks for another', () => {
+    make();
+    const elsewhere = 'https://h/other/maplibre-gl-worker.mjs';
+    make({ worker: elsewhere });
+    make({ worker: elsewhere });
+    expect(module.workerUrls).toEqual([WORKER]);
+    expect(errors).toHaveBeenCalledOnce();
+    expect(errors.mock.calls[0][0]).toContain(elsewhere);
+    expect(errors.mock.calls[0][0]).toContain(WORKER);
   });
 
   it('passes a style on with diff on', () => {

@@ -1,7 +1,8 @@
 // `node tools/map-glyphs.mjs <noto-sans.zip> <OFL.txt>`: extracts the label fonts `neat-map` ships,
 // MapLibre glyph files (Protobuf, 256 characters each) of Noto Sans Regular, Italic and Bold, into
-// `projects/neat-ui/src/assets/map-glyphs/`, which the package carries as `assets/map-glyphs` and
-// an app copies to where the map's `glyphs` input points (`neat-map/glyphs` by default).
+// `projects/neat-ui/src/assets/neat-map/glyphs/`. The package carries it in `assets/neat-map`, the
+// map's folder beside MapLibre's worker, which an app copies to where the map's `assets` input
+// points (`neat-map/` by default).
 //
 // Sources, both fetched by hand (the tool downloads nothing):
 // - The glyphs: `noto-sans.zip` of openmaptiles/fonts, release v2.0 (files dated 2017-12-14),
@@ -19,9 +20,9 @@ import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** The folder the glyphs go to, in the kit's source; the package copies it to `assets/map-glyphs`. */
+/** The folder the glyphs go to, in the kit's source; the package carries it in `assets/neat-map`. */
 export const OUTPUT_FOLDER = fileURLToPath(
-  new URL('../projects/neat-ui/src/assets/map-glyphs/', import.meta.url),
+  new URL('../projects/neat-ui/src/assets/neat-map/glyphs/', import.meta.url),
 );
 
 /** The font stacks' names, as the zip's folders and the map's text fonts name them. */
