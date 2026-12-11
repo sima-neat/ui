@@ -39,8 +39,8 @@ import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
 import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
 
 /** Makes the map's engine. Internal: specs give one over a fake MapLibre. */
-export const ɵMAP_ENGINE = new InjectionToken<(options: MapEngineOptions) => MapEngine>(
-  'ɵMAP_ENGINE',
+export const MAP_ENGINE = new InjectionToken<(options: MapEngineOptions) => MapEngine>(
+  'MAP_ENGINE',
   { providedIn: 'root', factory: () => (options) => new MapEngine(options) },
 );
 
@@ -64,6 +64,7 @@ const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch:
 
 /** `color` mixed toward `toward` by `share`, channel by channel. */
 function mix(color: NeatRgb, toward: NeatRgb, share: number): NeatRgb {
+  // In plain sRGB, unlike the theme's own mixes, which are in OKLab.
   const [red, green, blue] = color.map((channel, i) => channel + (toward[i] - channel) * share);
   return [red, green, blue];
 }
@@ -135,7 +136,9 @@ function assetsFolder(assets: string, base: string): string {
  * }
  * ```
  *
- * An app that serves the folder elsewhere gives its address in `assets`.
+ * An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the
+ * worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent
+ * as anything else, `application/octet-stream` included.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
@@ -179,12 +182,22 @@ function assetsFolder(assets: string, base: string): string {
       <p class="note">This browser cannot draw the map.</p>
     }
     <p class="attribution">
-      <a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{ osmAttribution }}</a>
-      <a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
-        openMapTilesAttribution
-      }}</a>
+      <span
+        ><a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{
+          osmAttribution
+        }}</a></span
+      >
+      <span
+        ><a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
+          openMapTilesAttribution
+        }}</a></span
+      >
       @if (openFreeMap()) {
-        <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>
+        <span
+          ><a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer"
+            >OpenFreeMap</a
+          ></span
+        >
       }
       @for (part of attribution(); track $index) {
         <span>{{ part }}</span>
@@ -249,7 +262,7 @@ export class NeatMap {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
-  private readonly makeEngine = inject(ɵMAP_ENGINE);
+  private readonly makeEngine = inject(MAP_ENGINE);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
 

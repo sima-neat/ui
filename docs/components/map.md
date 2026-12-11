@@ -654,7 +654,7 @@ The app serves the map's assets: the label fonts and MapLibre's worker, the part
 }
 ```
 
-An app that serves the folder elsewhere gives its address in `assets`.
+An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent as anything else, `application/octet-stream` included.
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.0511, a pitch above 85. A value that is no number leaves that part of the view as it is.
 

@@ -183,7 +183,31 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "."
+              "text": ". Its server must serve the worker's "
+            },
+            {
+              "kind": "code",
+              "text": ".mjs"
+            },
+            {
+              "kind": "text",
+              "text": " file as JavaScript ("
+            },
+            {
+              "kind": "code",
+              "text": "text/javascript"
+            },
+            {
+              "kind": "text",
+              "text": "): a browser starts no module worker sent as anything else, "
+            },
+            {
+              "kind": "code",
+              "text": "application/octet-stream"
+            },
+            {
+              "kind": "text",
+              "text": " included."
             }
           ]
         },

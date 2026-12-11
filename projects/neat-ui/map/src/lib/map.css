@@ -43,7 +43,10 @@
   border-top-left-radius: var(--radius);
 }
 
-/* A middle dot between two parts of the attribution; its empty alternative is not read out. */
+/*
+ * A middle dot between two parts of the attribution; its empty alternative is not read out. Each
+ * part is a span around its link, so the dot is no part of a link: not underlined, not clicked.
+ */
 .attribution > * + *::before {
   content: '·';
   content: '·' / '';

@@ -4,7 +4,7 @@ import { ThemeService } from '@sima-palette/ui';
 import type { StyleSpecification } from 'maplibre-gl';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import domSheet from './maplibre-dom.css' with { loader: 'text' };
-import { NeatMap, ɵMAP_ENGINE } from './map';
+import { NeatMap, MAP_ENGINE } from './map';
 import { MapEngine, type MapEngineOptions } from './map-engine';
 import { MAP_TOKENS, type MapColorToken } from './map-style';
 import {
@@ -120,7 +120,7 @@ describe('NeatMap', () => {
     (style.layers[0].paint as Record<string, string>)['background-color'];
 
   async function create(engine?: (options: MapEngineOptions) => MapEngine): Promise<void> {
-    if (engine) TestBed.overrideProvider(ɵMAP_ENGINE, { useValue: engine });
+    if (engine) TestBed.overrideProvider(MAP_ENGINE, { useValue: engine });
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
     await settle();
@@ -400,9 +400,13 @@ describe('NeatMap', () => {
       const parts = () => [...element.querySelectorAll('.attribution > *')];
       const [osm, openMapTiles] = parts();
       expect(osm.textContent?.trim()).toBe('©\u00a0OpenStreetMap contributors');
-      expect(osm.getAttribute('href')).toBe('https://www.openstreetmap.org/copyright');
+      expect(osm.querySelector('a')?.getAttribute('href')).toBe(
+        'https://www.openstreetmap.org/copyright',
+      );
       expect(openMapTiles.textContent?.trim()).toBe('©\u00a0OpenMapTiles');
-      expect(openMapTiles.getAttribute('href')).toBe('https://openmaptiles.org/');
+      expect(openMapTiles.querySelector('a')?.getAttribute('href')).toBe(
+        'https://openmaptiles.org/',
+      );
       expect(parts()).toHaveLength(2);
       host.basemap.set('none');
       await settle();
@@ -418,6 +422,17 @@ describe('NeatMap', () => {
         'Fleet data',
       ]);
       expect(element.querySelector('.attribution b')).toBeNull();
+    });
+
+    it('keeps the middle dot between two parts out of the links: a part holds its link', async () => {
+      // The dot is the part's ::before; inside a link it was underlined and took the link's click.
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      host.attribution.set(['Fleet data']);
+      await settle();
+      const parts = [...element.querySelectorAll('.attribution > *')];
+      expect(parts).toHaveLength(4);
+      for (const part of parts) expect(part.tagName).toBe('SPAN');
+      expect(parts.filter((part) => part.querySelector('a'))).toHaveLength(3);
     });
 
     it('takes pan bounds outside the world without a throw or the note', async () => {
@@ -463,7 +478,7 @@ describe('NeatMap', () => {
 
   it('reads an empty assets address as the document’s own folder, sub-path included', async () => {
     vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
-    TestBed.overrideProvider(ɵMAP_ENGINE, {
+    TestBed.overrideProvider(MAP_ENGINE, {
       useValue: (options: MapEngineOptions) => new MapEngine(options, module),
     });
     fixture = TestBed.createComponent(Host);
@@ -512,7 +527,7 @@ describe('NeatMap', () => {
   });
 
   it('is made with pan bounds outside the world, holding them rather than showing the note', async () => {
-    TestBed.overrideProvider(ɵMAP_ENGINE, {
+    TestBed.overrideProvider(MAP_ENGINE, {
       useValue: (options: MapEngineOptions) => new MapEngine(options, module),
     });
     fixture = TestBed.createComponent(Host);
@@ -528,7 +543,7 @@ describe('NeatMap', () => {
 
   it('is not made before it renders, nor after it is destroyed before rendering', () => {
     const made = vi.fn((options: MapEngineOptions) => new MapEngine(options, module));
-    TestBed.overrideProvider(ɵMAP_ENGINE, { useValue: made });
+    TestBed.overrideProvider(MAP_ENGINE, { useValue: made });
     fixture = TestBed.createComponent(Host);
     expect(made).not.toHaveBeenCalled();
     fixture.destroy();
