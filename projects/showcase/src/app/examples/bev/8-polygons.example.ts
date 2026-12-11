@@ -14,7 +14,7 @@ import { roadFrames } from './roads';
  * show.
  *
  * The vehicle drives round the ring, with traffic in every lane. The view stays the vehicle's, so
- * the world turns around it. With `zoom`, try scrolling or pinching to zoom, and dragging to pan.
+ * the world turns around it. With `interactive`, try scrolling or pinching to zoom, and dragging to pan.
  *
  * @animated
  */

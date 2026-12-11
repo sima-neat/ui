@@ -28,6 +28,7 @@ import type {
     [overflow]="overflow()"
     [spokes]="spokes()"
     [styles]="styles()"
+    [interactive]="interactive()"
     [zoom]="zoom()"
     [panBounds]="panBounds()"
     [zoomExtent]="zoomExtent()"
@@ -42,6 +43,7 @@ class Host {
   readonly shape = signal<NeatBevShape>('round');
   readonly bounds = signal<NeatBevBounds | null>(null);
   readonly overflow = signal<NeatBevOverflow>('clip');
+  readonly interactive = signal(false);
   readonly zoom = signal(false);
   readonly panBounds = signal<NeatBevBounds | null>(null);
   readonly zoomExtent = signal<readonly [number, number]>([1, 4]);
@@ -111,6 +113,38 @@ describe('NeatBev', () => {
     host.zoom.set(true);
     await settle();
     expect(element.tabIndex).toBe(0);
+  });
+
+  it('is a tab stop with `interactive` alone, as with the deprecated `zoom`', async () => {
+    host.interactive.set(true);
+    await settle();
+    expect(element.tabIndex).toBe(0);
+    host.interactive.set(false);
+    await settle();
+    expect(element.hasAttribute('tabindex')).toBe(false);
+    host.zoom.set(true);
+    await settle();
+    expect(element.tabIndex).toBe(0);
+  });
+
+  it('pans and zooms while either `interactive` or `zoom` is on, and stays still with neither', async () => {
+    const wheel = () => {
+      const event = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
+      element.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(wheel()).toBe(false);
+    host.interactive.set(true);
+    await settle();
+    frames.run();
+    expect(wheel()).toBe(true);
+    host.interactive.set(false);
+    await settle();
+    expect(wheel()).toBe(false);
+    host.zoom.set(true);
+    await settle();
+    frames.run();
+    expect(wheel()).toBe(true);
   });
 
   it("takes the shape's proportions for its height", async () => {

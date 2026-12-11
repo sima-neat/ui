@@ -84,7 +84,7 @@ const TOKENS = {
  * A bird's-eye view: what a vehicle sees around it, drawn from above.
  *
  * ```html
- * <neat-bev [frame]="frame()" [background]="map" [range]="60" zoom />
+ * <neat-bev [frame]="frame()" [background]="map" [range]="60" interactive />
  * ```
  *
  * It draws three things:
@@ -105,7 +105,7 @@ const TOKENS = {
  * Hovering an object, or tapping it, reads it out beside it: its label, its distance from the
  * vehicle and its `text`.
  *
- * With `zoom`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The zoom
+ * With `interactive`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The zoom
  * stays within `zoomExtent`, up to four times the default view unless it says otherwise. Panning
  * stays within what the default view shows and `panBounds`. With focus, the arrow keys pan, `+` and
  * `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
@@ -123,7 +123,7 @@ const TOKENS = {
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
-    '[attr.tabindex]': 'zoom() ? 0 : null',
+    '[attr.tabindex]': 'moves() ? 0 : null',
     '[style.aspect-ratio]': 'aspect()',
   },
   template: `
@@ -192,7 +192,15 @@ export class NeatBev {
   /** Whether rings or grid lines, spokes and the outline lie over the data. */
   readonly guides = input<NeatBevGuides>('over');
   /** Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /**
+   * Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it.
+   *
+   * @deprecated Use `interactive`; `zoom` goes in the release after 0.50.
+   */
   readonly zoom = input(false, { transform: booleanAttribute });
+  /** Whether the view pans and zooms: `interactive`, or the deprecated `zoom`. */
+  protected readonly moves = computed(() => this.interactive() || this.zoom());
   /**
    * A rectangle in meters the view may also pan over, besides what the default view shows.
    *
@@ -298,7 +306,7 @@ export class NeatBev {
   private summaryTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly vehiclePoint = { x: 0, y: 0 };
   private readonly screenPoint = { x: 0, y: 0 };
-  /** The pan and zoom, while `zoom` is on and the view is rendered. */
+  /** The pan and zoom, while `interactive` is on and the view is rendered. */
   private zoomer: BevZoom | null = null;
   /** Whether the view has rendered: the zoom is made from then on. */
   private rendered = false;
@@ -331,7 +339,7 @@ export class NeatBev {
     });
     // The zoom is made while it is on, and goes with its listeners when it turns off.
     effect(() => {
-      const on = this.zoom();
+      const on = this.moves();
       untracked(() => this.syncZoom(on));
     });
     let observer: ResizeObserver | null = null;
@@ -351,7 +359,7 @@ export class NeatBev {
         this.host.addEventListener('click', this.click);
         this.host.addEventListener('keydown', this.escape);
         this.rendered = true;
-        this.syncZoom(untracked(this.zoom));
+        this.syncZoom(untracked(this.moves));
         observer = new ResizeObserver((entries) => {
           const box = entries.at(-1)?.borderBoxSize?.[0];
           if (!box) return;

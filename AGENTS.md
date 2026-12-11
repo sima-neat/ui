@@ -1275,8 +1275,8 @@ for driving demos such as the FastBEV one.
   angles each with an optional origin), `range`, `shape` (`round`,
   the circle of `range` with rings, as a radar; `rect`, the rectangle `bounds` with a grid, ±`range`
   without), `outline` (the shape's edge), `overflow` (`clip` cuts the data and the guides at the
-  shape; `visible` lets them run on over the box), `guides` (`over` or `under` the data), `zoom` and
-  `styles`. The shape is fitted into the box with a 12 px inset and sets the scale; the host takes
+  shape; `visible` lets them run on over the box), `guides` (`over` or `under` the data), `interactive` (`zoom` is its deprecated old name, kept for one
+  release) and `styles`. The shape is fitted into the box with a 12 px inset and sets the scale; the host takes
   its proportions (`aspect-ratio`) unless the app gives it a height. Give a new `frame` object for
   each moment and a new grid `cells` array for new cells: the view redraws on a new frame and
   repaints a grid only for a new array.
@@ -1311,7 +1311,7 @@ for driving demos such as the FastBEV one.
   their labels sit at least 44 px apart; labels are drawn unclipped, ring labels halfway between
   forward and left (towards the box's middle once the vehicle is panned out of it), grid labels
   along the shape's left and top edges or the box's.
-- Pan and zoom (`zoom.ts`, d3-zoom on the host, as the diagram's), only while `zoom` is on (off by
+- Pan and zoom (`zoom.ts`, d3-zoom on the host, as the diagram's), only while `interactive` is on (off by
   default; `BevZoom` is made when it turns on and destroyed, listeners and all, when it turns off):
   wheel, pinch, drag and double-click zoom the whole view, the shape with it, within `zoomExtent`
   (relative to the default view, `[1, 4]` by default, always taking in 1; a min below 1 zooms out

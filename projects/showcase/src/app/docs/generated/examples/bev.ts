@@ -734,7 +734,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "code",
-            "text": "zoom"
+            "text": "interactive"
           },
           {
             "kind": "text",
@@ -795,7 +795,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "4-overflow-zoom.example.html",
         "code": [
-          ["text","<div class=\"stack\">\n  <neat-bev\n    class=\"wide\"\n    shape=\"rect\"\n    overflow=\"visible\"\n    zoom\n    [panBounds]=\"reach\"\n    [zoomExtent]=\"[0.5, 4]\"\n    [outline]=\"false\"\n    [range]=\"25\"\n    [spokes]=\"0\"\n    [frame]=\"frame()\"\n  />\n  <neat-bev\n    class=\"wide\"\n    overflow=\"visible\"\n    zoom\n    [panBounds]=\"reach\"\n    [zoomExtent]=\"[0.5, 4]\"\n    [outline]=\"false\"\n    [range]=\"25\"\n    [frame]=\"frame()\"\n  />\n</div>\n"]
+          ["text","<div class=\"stack\">\n  <neat-bev\n    class=\"wide\"\n    shape=\"rect\"\n    overflow=\"visible\"\n    interactive\n    [panBounds]=\"reach\"\n    [zoomExtent]=\"[0.5, 4]\"\n    [outline]=\"false\"\n    [range]=\"25\"\n    [spokes]=\"0\"\n    [frame]=\"frame()\"\n  />\n  <neat-bev\n    class=\"wide\"\n    overflow=\"visible\"\n    interactive\n    [panBounds]=\"reach\"\n    [zoomExtent]=\"[0.5, 4]\"\n    [outline]=\"false\"\n    [range]=\"25\"\n    [frame]=\"frame()\"\n  />\n</div>\n"]
         ]
       },
       {
@@ -1228,7 +1228,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "code",
-            "text": "zoom"
+            "text": "interactive"
           },
           {
             "kind": "text",
@@ -1245,7 +1245,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "code",
-            "text": "zoom"
+            "text": "interactive"
           },
           {
             "kind": "text",
@@ -1307,7 +1307,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "6-zoom.example.html",
         "code": [
-          ["text","<div class=\"pair\">\n  <figure>\n    <neat-bev zoom [frame]=\"frame()\" [range]=\"40\" />\n    <figcaption>Guides over the data</figcaption>\n  </figure>\n  <figure>\n    <neat-bev zoom guides=\"under\" [frame]=\"frame()\" [range]=\"40\" />\n    <figcaption>Guides under the data</figcaption>\n  </figure>\n</div>\n"]
+          ["text","<div class=\"pair\">\n  <figure>\n    <neat-bev interactive [frame]=\"frame()\" [range]=\"40\" />\n    <figcaption>Guides over the data</figcaption>\n  </figure>\n  <figure>\n    <neat-bev interactive guides=\"under\" [frame]=\"frame()\" [range]=\"40\" />\n    <figcaption>Guides under the data</figcaption>\n  </figure>\n</div>\n"]
         ]
       },
       {
@@ -1778,7 +1778,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "code",
-            "text": "zoom"
+            "text": "interactive"
           },
           {
             "kind": "text",
@@ -1807,7 +1807,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "8-polygons.example.html",
         "code": [
-          ["text","<neat-bev zoom [frame]=\"frame()\" />\n"]
+          ["text","<neat-bev interactive [frame]=\"frame()\" />\n"]
         ]
       },
       {

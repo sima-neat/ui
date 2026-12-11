@@ -22,7 +22,7 @@ export const API: DocsEntry = {
         {
           "kind": "code",
           "language": "html",
-          "code": "<neat-bev [frame]=\"frame()\" [background]=\"map\" [range]=\"60\" zoom />"
+          "code": "<neat-bev [frame]=\"frame()\" [background]=\"map\" [range]=\"60\" interactive />"
         },
         {
           "kind": "paragraph",
@@ -165,7 +165,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "zoom"
+              "text": "interactive"
             },
             {
               "kind": "text",
@@ -468,6 +468,23 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "interactive",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "zoom",
           "type": "boolean",
           "default": "false",
@@ -479,6 +496,33 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it."
+                }
+              ]
+            }
+          ],
+          "deprecated": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "interactive"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "zoom"
+                },
+                {
+                  "kind": "text",
+                  "text": " goes in the release after 0.50."
                 }
               ]
             }

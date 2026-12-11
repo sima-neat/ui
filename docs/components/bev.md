@@ -7,7 +7,7 @@ _Components › Charts_ · [All topics](../README.md)
 A bird's-eye view: what a vehicle sees around it, drawn from above.
 
 ```html
-<neat-bev [frame]="frame()" [background]="map" [range]="60" zoom />
+<neat-bev [frame]="frame()" [background]="map" [range]="60" interactive />
 ```
 
 <picture>
@@ -1407,7 +1407,7 @@ figcaption {
 
 ### Overflow zoom
 
-The same two views with `zoom`, starting closer in, at a 25 m range.
+The same two views with `interactive`, starting closer in, at a 25 m range.
 
 `panBounds` reaches 60 m all around, so dragging reaches the whole street, the far end of the road ahead too. `zoomExtent` lets the view zoom out to half the default, as well as in to four times it.
 
@@ -1449,7 +1449,7 @@ export class OverflowZoom {
     class="wide"
     shape="rect"
     overflow="visible"
-    zoom
+    interactive
     [panBounds]="reach"
     [zoomExtent]="[0.5, 4]"
     [outline]="false"
@@ -1460,7 +1460,7 @@ export class OverflowZoom {
   <neat-bev
     class="wide"
     overflow="visible"
-    zoom
+    interactive
     [panBounds]="reach"
     [zoomExtent]="[0.5, 4]"
     [outline]="false"
@@ -2345,9 +2345,9 @@ figcaption {
 
 ### Zoom
 
-With `zoom`, the view zooms and pans. On the left the guides lie over the data, the default. On the right they lie under it.
+With `interactive`, the view zooms and pans. On the left the guides lie over the data, the default. On the right they lie under it.
 
-The circle zooms with what it holds, in to four times the default. Every wheel over the view is its own, so the page does not scroll away under the pointer. Without `zoom`, the default, the wheel scrolls the page.
+The circle zooms with what it holds, in to four times the default. Every wheel over the view is its own, so the page does not scroll away under the pointer. Without `interactive`, the default, the wheel scrolls the page.
 
 Try scrolling or pinching to zoom and dragging to pan, then reset with the button that shows. Or focus the view and use the arrow keys, `+`, `-` and `0`.
 
@@ -2383,11 +2383,11 @@ export class Zoom {
 ```html
 <div class="pair">
   <figure>
-    <neat-bev zoom [frame]="frame()" [range]="40" />
+    <neat-bev interactive [frame]="frame()" [range]="40" />
     <figcaption>Guides over the data</figcaption>
   </figure>
   <figure>
-    <neat-bev zoom guides="under" [frame]="frame()" [range]="40" />
+    <neat-bev interactive guides="under" [frame]="frame()" [range]="40" />
     <figcaption>Guides under the data</figcaption>
   </figure>
 </div>
@@ -3280,7 +3280,7 @@ Each piece is a line with `fill`: - a wide four-lane ring road with rounded corn
 
 The pieces overlap where the roads meet. A label's polygons fill as one area, so the joins do not show.
 
-The vehicle drives round the ring, with traffic in every lane. The view stays the vehicle's, so the world turns around it. With `zoom`, try scrolling or pinching to zoom, and dragging to pan.
+The vehicle drives round the ring, with traffic in every lane. The view stays the vehicle's, so the world turns around it. With `interactive`, try scrolling or pinching to zoom, and dragging to pan.
 
 <picture>
 <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../images/bev/polygons.dark.webp">
@@ -3314,7 +3314,7 @@ export class Polygons {
 `8-polygons.example.html`
 
 ```html
-<neat-bev zoom [frame]="frame()" />
+<neat-bev interactive [frame]="frame()" />
 ```
 
 `roads.ts`
@@ -4353,7 +4353,7 @@ Labels take their colors from the page's class colors, as the video overlays' cl
 
 Hovering an object, or tapping it, reads it out beside it: its label, its distance from the vehicle and its `text`.
 
-With `zoom`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The zoom stays within `zoomExtent`, up to four times the default view unless it says otherwise. Panning stays within what the default view shows and `panBounds`. With focus, the arrow keys pan, `+` and `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
+With `interactive`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The zoom stays within `zoomExtent`, up to four times the default view unless it says otherwise. Panning stays within what the default view shows and `panBounds`. With focus, the arrow keys pan, `+` and `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
 
 A screen reader hears the view as a figure named by `label`, with a summary of what it shows: "18 car, 51 pedestrian within 60 m". The summary changes at most once a second.
 
@@ -4403,7 +4403,13 @@ It draws on one canvas, outside change detection: at the next animation frame af
 
   Whether rings or grid lines, spokes and the outline lie over the data.
 
+- **`interactive`** `boolean`, default `false`, transform `booleanAttribute`
+
+  Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it.
+
 - **`zoom`** `boolean`, default `false`, transform `booleanAttribute`
+
+  **Deprecated.** Use `interactive`; `zoom` goes in the release after 0.50.
 
   Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it.
 
