@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { colorProbe, neatResolveColor, neatThemeColors } from './theme-colors';
+import { colorProbe, neatResolveColor, neatThemeColors, rgbCss } from './theme-colors';
 import { ThemeService } from './theme.service';
 
 type Pixel = [red: number, green: number, blue: number];
@@ -148,5 +148,14 @@ describe('neatThemeColors', () => {
 
     expect(colors().line).toEqual([1, 0, 0]);
     element.remove();
+  });
+});
+
+describe('rgbCss', () => {
+  it('writes a resolved color as CSS rgb() in whole bytes, with its alpha below 1', () => {
+    expect(rgbCss([0.2, 0.4, 0.6])).toBe('rgb(51 102 153)');
+    expect(rgbCss([1, 0, 0.5])).toBe('rgb(255 0 128)');
+    expect(rgbCss([0, 0, 0], 0.25)).toBe('rgb(0 0 0 / 0.25)');
+    expect(rgbCss([0, 0, 0], 1)).toBe('rgb(0 0 0)');
   });
 });

@@ -1231,7 +1231,9 @@ so it and its figure agree, and the chat's specs step it),
 the rail's and the toolbar's, each merging its own classes over it with `hlm`; the vertical and
 horizontal variants need `data-vertical` or `data-horizontal` on the host, which brain's separator
 does not write, so each divider sets its own), `ɵREADOUT_CLASSES` (the readout's look, which
-`charts` shares with `bev`; its surface is held to the panel surface's), `ɵbadgeClasses` and
+`charts` shares with `bev`; its surface is held to the panel surface's), `ɵrgbCss` (a resolved
+theme color, `NeatRgb`, as CSS `rgb()` in whole bytes with an optional alpha, which `bev`, the
+diagram's message dots and `map` hand to a canvas or to MapLibre), `ɵbadgeClasses` and
 `ɵbadgeButtonClasses` (the badge's look by tone and variant, and the badge button's, which `badge`
 shares with the status chip's deprecated aliases; in the primary so that the primary's live badge
 can take it too), `ɵNeatExpandButton` (`neat-expand-button`, the kit's one Expand button for a part

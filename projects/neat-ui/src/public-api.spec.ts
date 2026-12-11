@@ -224,6 +224,7 @@ describe('the public API', () => {
       'ɵlistVariants',
       'ɵreducedMotion',
       'ɵresolveColor',
+      'ɵrgbCss',
       'ɵseriesToken',
       'ɵseriesTokenName',
       'ɵstyleFor',

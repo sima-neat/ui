@@ -130,6 +130,8 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   deprecated aliases share with the live badge.
  * - `ɵNeatExpandButton`: the kit's Expand button for a part with `NeatExpand`, which `video`'s
  *   tile, `diagram` and `chat`'s pictures share.
+ * - `ɵrgbCss`: a resolved theme color as CSS `rgb()`, which `bev`, `diagram`'s messages and `map`
+ *   share.
  */
 export {
   BROWSER_CLOCK as ɵBROWSER_CLOCK,
@@ -138,6 +140,7 @@ export {
 export type { FrameClock as ɵFrameClock } from './lib/motion/eased';
 export { ELAPSED_CLOCK as ɵELAPSED_CLOCK } from './lib/elapsed/elapsed';
 export { NeatExpandButton as ɵNeatExpandButton } from './lib/expand/expand-button';
+export { rgbCss as ɵrgbCss } from './lib/theme/theme-colors';
 export {
   FrameLoop as ɵFrameLoop,
   type FrameLoopHost as ɵFrameLoopHost,

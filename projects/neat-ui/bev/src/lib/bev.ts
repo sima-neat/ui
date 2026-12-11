@@ -27,6 +27,7 @@ import {
   ThemeService,
   ɵNeatOverlayColors as NeatOverlayColors,
   ɵREADOUT_CLASSES as READOUT_CLASSES,
+  ɵrgbCss as rgbCss,
 } from '@sima-palette/ui';
 import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
@@ -239,7 +240,7 @@ export class NeatBev {
     const colors = this.themeColors();
     const style = getComputedStyle(this.host);
     const fallback = style.color;
-    const css = (rgb: NeatRgb | null, alpha = 1): string => (rgb ? cssColor(rgb, alpha) : fallback);
+    const css = (rgb: NeatRgb | null, alpha = 1): string => (rgb ? rgbCss(rgb, alpha) : fallback);
     return {
       line: css(colors.vehicle, GUIDE_ALPHA),
       strong: css(colors.vehicle, OUTLINE_ALPHA),
@@ -659,10 +660,4 @@ function sameBounds(
   if (!given || given.width !== width || given.height !== height) return false;
   const [[a0, b0], [a1, b1]] = given.pan;
   return a0 === x0 && b0 === y0 && a1 === x1 && b1 === y1;
-}
-
-/** A color from 0..1 channels as CSS, opaque or see-through by `alpha`. */
-function cssColor([red, green, blue]: NeatRgb, alpha = 1): string {
-  const rgb = `${Math.round(red * 255)} ${Math.round(green * 255)} ${Math.round(blue * 255)}`;
-  return alpha === 1 ? `rgb(${rgb})` : `rgb(${rgb} / ${alpha})`;
 }

@@ -1,4 +1,4 @@
-import type { NeatRgb } from '@sima-palette/ui';
+import { type NeatRgb, ɵrgbCss as rgbCss } from '@sima-palette/ui';
 import type { Cover } from '../layout';
 import type { DiagramTransform } from './context';
 import type { Dot } from './dot-model';
@@ -305,23 +305,17 @@ function sprite(fill: NeatRgb, ratio: number): HTMLCanvasElement {
   if (!context) return canvas;
   context.scale(ratio, ratio);
   const c = size / 2;
-  context.fillStyle = css(fill);
+  context.fillStyle = rgbCss(fill);
   context.beginPath();
   context.arc(c, c, SPRITE_R - 1, 0, 2 * Math.PI);
   context.fill();
   const [red, green, blue] = fill;
   const core = (v: number) => v + (1 - v) * CORE_MIX;
-  context.fillStyle = css([core(red), core(green), core(blue)]);
+  context.fillStyle = rgbCss([core(red), core(green), core(blue)]);
   context.beginPath();
   context.arc(c, c, (SPRITE_R - 1) * CORE_SIZE, 0, 2 * Math.PI);
   context.fill();
   return canvas;
-}
-
-/** A resolved theme color (`neatThemeColors`) as the canvas takes it. */
-function css([red, green, blue]: NeatRgb): string {
-  const byte = (v: number) => Math.round(v * 255);
-  return `rgb(${byte(red)} ${byte(green)} ${byte(blue)})`;
 }
 
 /** A length token in px (`8px`) or rem (`0.5rem`) as CSS px; null for anything else. */
