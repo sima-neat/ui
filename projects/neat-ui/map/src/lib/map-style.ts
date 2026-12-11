@@ -67,8 +67,19 @@ const REGULAR = ['Noto Sans Regular'];
 const ITALIC = ['Noto Sans Italic'];
 const BOLD = ['Noto Sans Bold'];
 
-/** How opaque a fill or line is in the `quiet` look: half, so it is mixed half toward the land. */
-const QUIET_OPACITY = 0.5;
+/**
+ * The tokens of the fills and lines, which the `quiet` look draws mixed halfway toward the land
+ * (`NeatMap` mixes them before it makes the style): all but the land and the labels. Mixed, not
+ * half transparent: the round caps of a road's segments overlap where they meet, and a half
+ * transparent road showed a darker bead at every join.
+ */
+export const QUIET_MIXED: ReadonlySet<MapColorToken> = new Set(
+  (Object.keys(MAP_TOKENS) as MapColorToken[]).filter(
+    (name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'),
+  ),
+);
+/** How far the `quiet` look mixes a fill or line toward the land: halfway. */
+export const QUIET_SHARE = 0.5;
 
 const MAJOR = ['motorway', 'trunk', 'primary'];
 const MEDIUM = ['secondary', 'tertiary'];
@@ -418,21 +429,12 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
   return layers;
 }
 
-/** Half transparent, so a fill or a line is mixed half toward the land beneath it. */
-function pale(layer: LayerSpecification): LayerSpecification {
-  if (layer.type === 'fill')
-    return { ...layer, paint: { ...layer.paint, 'fill-opacity': QUIET_OPACITY } };
-  if (layer.type === 'line')
-    return { ...layer, paint: { ...layer.paint, 'line-opacity': QUIET_OPACITY } };
-  return layer;
-}
-
 /**
  * The style of a map in a look, from the colors of the current scheme.
  *
  * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
- * - `quiet`: the same, with every fill and line half transparent over the land, labels for major
- *   roads and places from a town up, and no points of interest.
+ * - `quiet`: the same, with labels for major roads and places from a town up only and no points
+ *   of interest; its paler colors are the ones it is given (`QUIET_MIXED`).
  * - `none`: the land's color alone, with no source, so no tile is fetched.
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
@@ -444,7 +446,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
   };
   if (basemap === 'none') return { version: 8, glyphs, sources: {}, layers: [background] };
   const quiet = basemap === 'quiet';
-  const drawn = [...areas(c), ...roads(c)].map((l) => (quiet ? pale(l) : l));
+  const drawn = [...areas(c), ...roads(c)];
   return {
     version: 8,
     glyphs,

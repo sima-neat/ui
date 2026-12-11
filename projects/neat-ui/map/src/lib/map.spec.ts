@@ -237,6 +237,23 @@ describe('NeatMap', () => {
       expect(styles()).toHaveLength(1);
     });
 
+    it('hands MapLibre the quiet look in colors mixed halfway toward the land', async () => {
+      host.basemap.set('quiet');
+      await settle();
+      const quiet = styles().at(-1)!;
+      const paint = (id: string) =>
+        quiet.layers.find((l) => l.id === id)?.paint as Record<string, unknown>;
+      // Each token is its own blue, 16 and up in light (`tokenSheet`): land 16, the rest mixed.
+      const blue = (name: MapColorToken) => 16 + NAMES.indexOf(name);
+      const half = (name: MapColorToken) => Math.round((blue(name) + blue('neat-map-land')) / 2);
+      expect(background(quiet)).toBe('rgb(0 0 16)');
+      const casing = quiet.layers.find((l) => l.id.endsWith('-casing'))!;
+      expect(paint(casing.id)['line-color']).toBe(`rgb(0 0 ${half('neat-map-road-casing')})`);
+      expect(paint(casing.id)).not.toHaveProperty('line-opacity');
+      const label = quiet.layers.find((l) => l.type === 'symbol')!;
+      expect(JSON.stringify(label.paint)).toContain(`rgb(0 0 ${blue('neat-map-label-halo')})`);
+    });
+
     it('sets a new style for a new look, a new tile source and a new assets folder', async () => {
       host.basemap.set('quiet');
       await settle();
@@ -374,11 +391,12 @@ describe('NeatMap', () => {
     });
 
     it('attributes the data to OpenStreetMap and the schema to OpenMapTiles with links, the tiles to OpenFreeMap, and shows the app’s attribution as text', async () => {
+      // Each "©" is joined to its name by a no-break space, so a narrow map never ends a line on it.
       const parts = () => [...element.querySelectorAll('.attribution > *')];
       const [osm, openMapTiles] = parts();
-      expect(osm.textContent?.trim()).toBe('© OpenStreetMap contributors');
+      expect(osm.textContent?.trim()).toBe('©\u00a0OpenStreetMap contributors');
       expect(osm.getAttribute('href')).toBe('https://www.openstreetmap.org/copyright');
-      expect(openMapTiles.textContent?.trim()).toBe('© OpenMapTiles');
+      expect(openMapTiles.textContent?.trim()).toBe('©\u00a0OpenMapTiles');
       expect(openMapTiles.getAttribute('href')).toBe('https://openmaptiles.org/');
       expect(parts()).toHaveLength(2);
       host.basemap.set('none');
@@ -388,8 +406,8 @@ describe('NeatMap', () => {
       host.attribution.set(['<b>Survey office</b>', 'Fleet data']);
       await settle();
       expect(parts().map((part) => part.textContent?.trim())).toEqual([
-        '© OpenStreetMap contributors',
-        '© OpenMapTiles',
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
         'OpenFreeMap',
         '<b>Survey office</b>',
         'Fleet data',

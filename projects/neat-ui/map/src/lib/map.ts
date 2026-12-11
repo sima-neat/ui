@@ -27,7 +27,14 @@ import {
   sameView,
   tileSource,
 } from './map-engine';
-import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
+import {
+  MAP_TOKENS,
+  type MapColors,
+  type MapColorToken,
+  mapStyle,
+  QUIET_MIXED,
+  QUIET_SHARE,
+} from './map-style';
 import type { NeatMapBasemap, NeatMapBounds, NeatMapWheel } from './model';
 import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
 
@@ -37,28 +44,46 @@ export const ɵMAP_ENGINE = new InjectionToken<(options: MapEngineOptions) => Ma
   { providedIn: 'root', factory: () => (options) => new MapEngine(options) },
 );
 
+/*
+ * Each "©" is joined to its name by a no-break space (\u00a0), so that a narrow map, whose
+ * attribution wraps, never ends a line on a lone "©".
+ */
+
 /** The attribution OpenStreetMap's license (ODbL) asks for, and where it links. */
-const OSM_ATTRIBUTION = '© OpenStreetMap contributors';
+const OSM_ATTRIBUTION = '©\u00a0OpenStreetMap contributors';
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
 /**
  * The attribution of the OpenMapTiles schema (CC-BY), which every tile source the style draws
  * follows, and where it links.
  */
-const OPENMAPTILES_ATTRIBUTION = '© OpenMapTiles';
+const OPENMAPTILES_ATTRIBUTION = '©\u00a0OpenMapTiles';
 const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
 
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
 
+/** `color` mixed toward `toward` by `share`, channel by channel. */
+function mix(color: NeatRgb, toward: NeatRgb, share: number): NeatRgb {
+  const [red, green, blue] = color.map((channel, i) => channel + (toward[i] - channel) * share);
+  return [red, green, blue];
+}
+
 /**
- * The map's colors as MapLibre takes them, or null while a token reads no color: the style then
- * stays as it was rather than draw a part in no color.
+ * The map's colors in a look as MapLibre takes them, or null while a token reads no color: the
+ * style then stays as it was rather than draw a part in no color. The `quiet` look's fills and
+ * lines are mixed halfway toward the land.
  */
-function mapColors(colors: Record<MapColorToken, NeatRgb | null>): MapColors | null {
-  const entries = Object.entries<NeatRgb | null>(colors);
+function mapColors(
+  colors: Record<MapColorToken, NeatRgb | null>,
+  basemap: NeatMapBasemap,
+): MapColors | null {
+  const entries = Object.entries(colors) as [MapColorToken, NeatRgb | null][];
   if (entries.some(([, rgb]) => rgb === null)) return null;
+  const land = colors['neat-map-land'] as NeatRgb;
+  const paler = (name: MapColorToken, rgb: NeatRgb) =>
+    basemap === 'quiet' && QUIET_MIXED.has(name) ? mix(rgb, land, QUIET_SHARE) : rgb;
   return Object.fromEntries(
-    entries.map(([name, rgb]) => [name, rgbCss(rgb as NeatRgb)]),
+    entries.map(([name, rgb]) => [name, rgbCss(paler(name, rgb as NeatRgb))]),
   ) as MapColors;
 }
 
@@ -222,12 +247,13 @@ export class NeatMap {
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
   private readonly style = computed(() => {
     if (!this.made()) return null;
-    const colors = mapColors(this.themeColors());
+    const basemap = this.basemap();
+    const colors = mapColors(this.themeColors(), basemap);
     if (!colors) return null;
     const base = this.document.baseURI;
     return mapStyle({
       colors,
-      basemap: this.basemap(),
+      basemap,
       source: tileSource(this.tiles(), base),
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,

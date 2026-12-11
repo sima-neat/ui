@@ -1,6 +1,6 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
-import { MAP_TOKENS, MapColors, MapColorToken, mapStyle } from './map-style';
+import { MAP_TOKENS, MapColors, MapColorToken, mapStyle, QUIET_MIXED } from './map-style';
 import { ROAD_WIDTHS } from './road-widths';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
@@ -145,15 +145,30 @@ describe('mapStyle, quiet', () => {
     expect(layers(full).some((l) => JSON.stringify(l.filter ?? '').includes('village'))).toBe(true);
   });
 
-  it('mixes every fill and line half toward the land, with no new colors', () => {
+  it('draws its layers opaque in the colors it is given, which NeatMap mixes toward the land', () => {
     const land = layers(quiet).find((l) => l.type === 'background')!;
     expect(land.paint['background-color']).toBe(COLORS['neat-map-land']);
     for (const l of layers(quiet)) {
-      if (l.type === 'fill') expect(l.paint['fill-opacity']).toBe(0.5);
-      if (l.type === 'line') expect(l.paint['line-opacity']).toBe(0.5);
+      expect(l.paint).not.toHaveProperty('fill-opacity');
+      expect(l.paint).not.toHaveProperty('line-opacity');
     }
     const given = new Set(Object.values(COLORS));
     for (const c of colorsIn(layers(quiet).map((l) => l.paint))) expect(given.has(c)).toBe(true);
+  });
+
+  it('mixes the colors of fills and lines, and leaves the land and the labels', () => {
+    expect([...QUIET_MIXED].sort()).toEqual(
+      Object.keys(MAP_TOKENS)
+        .filter((name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'))
+        .sort(),
+    );
+    const drawn = new Set(
+      layers(quiet)
+        .filter((l) => l.type === 'fill' || l.type === 'line')
+        .flatMap((l) => colorsIn([l.paint])),
+    );
+    const mixed = new Set([...QUIET_MIXED].map((name) => COLORS[name]));
+    for (const color of drawn) expect(mixed.has(color), color).toBe(true);
   });
 });
 
