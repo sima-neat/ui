@@ -128,7 +128,11 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  * - `ɵLabelColors`, `ɵLabelLook`, `ɵLabelRow`, `ɵdashOf`, `ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA`,
  *   `ɵLINE_WIDTH`: a label's color, line and width over the page's class colors, which `bev` and
  *   `map` share.
- * - `ɵREADOUT_CLASSES`: the readout's look, which `charts` and `bev` share.
+ * - `ɵREADOUT_CLASSES`: the readout's look, which `charts`, `bev` and `map` share.
+ * - `ɵReadoutBox`: the readout of the object under the pointer, written and placed outside change
+ *   detection, which `bev` and `map` share.
+ * - `ɵobjectIndex`: the object an id names, by its `id` or else its index, which `bev` and `map`
+ *   share.
  * - `ɵbadgeClasses`, `ɵbadgeButtonClasses`: the badge's look, which `badge` and the status chip's
  *   deprecated aliases share with the live badge.
  * - `ɵNeatExpandButton`: the kit's Expand button for a part with `NeatExpand`, which `video`'s
@@ -162,6 +166,8 @@ export {
 export { IN_PAGE_TOOLBAR as ɵIN_PAGE_TOOLBAR } from './lib/shell/page-toolbar';
 export { hlmSeparatorClass as ɵSEPARATOR_HELM_CLASSES } from './lib/ui/separator/src';
 export { READOUT_CLASSES as ɵREADOUT_CLASSES } from './lib/readout/readout-classes';
+export { ReadoutBox as ɵReadoutBox } from './lib/readout/readout-box';
+export { objectIndex as ɵobjectIndex } from './lib/object-id/object-index';
 export { OverlayFocus as ɵOverlayFocus } from './lib/overlay/overlay-focus';
 export {
   dashOf as ɵdashOf,

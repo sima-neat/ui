@@ -13,15 +13,20 @@ import {
   isDevMode,
   model,
   NgZone,
+  output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import {
+  NeatSwatch,
   neatThemeColors,
   type NeatRgb,
   ɵLabelColors as LabelColors,
   ɵNeatOverlayColors as NeatOverlayColors,
+  ɵobjectIndex as objectIndex,
+  ɵREADOUT_CLASSES as READOUT_CLASSES,
+  ɵReadoutBox as ReadoutBox,
   ɵrgbCss as rgbCss,
 } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
@@ -48,6 +53,9 @@ import type {
   NeatMapBounds,
   NeatMapFrame,
   NeatMapLayer,
+  NeatMapObject,
+  NeatMapObjectId,
+  NeatMapPick,
   NeatMapPosition,
   NeatMapWheel,
 } from './model';
@@ -68,6 +76,12 @@ const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
  */
 const OPENMAPTILES_ATTRIBUTION = '©\u00a0OpenMapTiles';
 const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
+
+/**
+ * How far a press may move, CSS px, and still be a click (or a tap): MapLibre's own rule for its
+ * clicks, which its drags keep to.
+ */
+const CLICK_TOLERANCE = 3;
 
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
@@ -143,6 +157,11 @@ function assetsFolder(assets: string, base: string): string {
  * classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and
  * in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
  *
+ * Hovering an object with a mouse or pen, or tapping it, outlines it and reads it out beside it:
+ * its label and its `text`. `hovered` names that object, and the app may set it to outline one
+ * (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and
+ * where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+ *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
  * looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map
@@ -193,6 +212,7 @@ function assetsFolder(assets: string, base: string): string {
 @Component({
   selector: 'neat-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NeatSwatch],
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
@@ -205,6 +225,13 @@ function assetsFolder(assets: string, base: string): string {
     <div #map class="map"></div>
     <!-- What the map shows, for a screen reader: written by the frames, at most once a second. -->
     <p #summary class="sr-only"></p>
+    <!-- The object under the pointer; filled and placed by the frames, not by change detection. -->
+    <div #readout class="readout" aria-hidden="true" hidden [class]="readoutClasses.box">
+      <span [class]="readoutClasses.row"
+        ><neat-swatch [color]="readoutColor()" /><span #name></span
+      ></span>
+      <span #text></span>
+    </div>
     @if (unavailable()) {
       <p class="note">This browser cannot draw the map.</p>
     }
@@ -296,6 +323,27 @@ export class NeatMap {
   readonly bearing = model(0);
   /** How far the camera tilts, in degrees from straight down, up to 85; it follows the user. */
   readonly pitch = model(0);
+  /**
+   * The object outlined, by its `id`, or by its index in the frame's `objects` without one.
+   *
+   * While a mouse or pen is over the map, it is the object under the pointer, read out beside it,
+   * and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a
+   * readout. It changes when another object comes under the pointer, not with every frame. An id
+   * that repeats names the first object that has it.
+   */
+  readonly hovered = model<NeatMapObjectId | null>(null);
+  /**
+   * A click or tap on the map that is no drag: the object it hit (or null), that object's id, and
+   * the position, in degrees.
+   */
+  readonly activated = output<NeatMapPick>();
+  /**
+   * Where a mouse or pen is over the map, in degrees; null when it leaves.
+   *
+   * It emits at most once a frame, and only when the position changed. The map moving under a
+   * pointer that stays moves it too.
+   */
+  readonly pointerMove = output<NeatMapPosition | null>();
 
   protected readonly osmAttribution = OSM_ATTRIBUTION;
   protected readonly osmCopyright = OSM_COPYRIGHT;
@@ -306,6 +354,9 @@ export class NeatMap {
   protected readonly unavailable = signal(false);
   /** Whether the map is loading what it shows, until everything is loaded and drawn. */
   protected readonly busy = signal(false);
+  protected readonly readoutClasses = READOUT_CLASSES;
+  /** The color of the object read out, for its swatch: it changes only with another object. */
+  protected readonly readoutColor = signal('');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
@@ -313,6 +364,9 @@ export class NeatMap {
   private readonly makeEngine = inject(MAP_ENGINE);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly summaryElement = viewChild.required<ElementRef<HTMLElement>>('summary');
+  private readonly readoutBox = viewChild.required<ElementRef<HTMLElement>>('readout');
+  private readonly readoutName = viewChild.required<ElementRef<HTMLElement>>('name');
+  private readonly readoutText = viewChild.required<ElementRef<HTMLElement>>('text');
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
   private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
@@ -330,6 +384,20 @@ export class NeatMap {
   private summaryOf: { frame: NeatMapFrame | null; shown: NeatMapBounds } | null = null;
   private summaryAt = -Infinity;
   private summaryTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The readout, from when the engine is made. */
+  private readout: ReadoutBox<'name' | 'text'> | null = null;
+  /** MapLibre's own element, where the map takes the pointer: from when the engine is made. */
+  private surface: HTMLElement | null = null;
+  /** Where the pointer is over the map (CSS px), or the last tap; null for neither. */
+  private pointer: { x: number; y: number } | null = null;
+  /** Whether `pointer` is a mouse or pen over the map, not a tap: what `pointerMove` reports. */
+  private hovering = false;
+  /** Whether the pointer has left, or the readout was put away: the hover goes back to null. */
+  private released = false;
+  /** The position `pointerMove` last reported. */
+  private reported: NeatMapPosition | null = null;
+  /** The last press: its kind (a finger reads out by a tap) and where, for the click after it. */
+  private pressed: { by: string; x: number; y: number } | null = null;
   private destroyed = false;
 
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
@@ -387,6 +455,11 @@ export class NeatMap {
       this.styles();
       untracked(() => this.schedule());
     });
+    // An object the app hovers is outlined at the next frame.
+    effect(() => {
+      this.hovered();
+      untracked(() => this.schedule());
+    });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
         if (this.destroyed) return;
@@ -399,6 +472,11 @@ export class NeatMap {
       this.request = 0;
       clearTimeout(this.summaryTimer);
       this.document.removeEventListener('visibilitychange', this.visibility);
+      this.surface?.removeEventListener('pointermove', this.moved);
+      this.surface?.removeEventListener('pointerleave', this.left);
+      this.surface?.removeEventListener('pointerdown', this.pointerDown);
+      this.surface?.removeEventListener('click', this.click);
+      this.surface?.removeEventListener('keydown', this.escape);
       this.engine?.destroy();
       this.engine = null;
     });
@@ -462,6 +540,7 @@ export class NeatMap {
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),
         onView: (moved) => this.zone.run(() => this.follow(moved)),
+        onCamera: this.tickNow,
         onBusy: (busy) => this.zone.run(() => this.busy.set(busy)),
         onError: (message) => {
           if (isDevMode()) console.warn(`neat-map "${untracked(this.label)}": ${message}`);
@@ -473,8 +552,19 @@ export class NeatMap {
     }
     this.shown = view;
     this.data = new MapData(this.engine, this.colors);
+    this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
+      name: this.readoutName().nativeElement,
+      text: this.readoutText().nativeElement,
+    });
     this.made.set(true);
     this.document.addEventListener('visibilitychange', this.visibility);
+    // On MapLibre's own element, so the attribution over it is no part of the map.
+    const surface = (this.surface = this.container().nativeElement);
+    surface.addEventListener('pointermove', this.moved);
+    surface.addEventListener('pointerleave', this.left);
+    surface.addEventListener('pointerdown', this.pointerDown);
+    surface.addEventListener('click', this.click);
+    surface.addEventListener('keydown', this.escape);
     this.schedule();
   }
 
@@ -512,6 +602,75 @@ export class NeatMap {
     if (!this.document.hidden) this.schedule();
   };
 
+  /**
+   * Ticks at once, in place of a frame that may be coming: from the engine's frame after the camera
+   * moved, so the readout and the summary follow the view in that frame, not in the next.
+   */
+  private readonly tickNow = (): void => {
+    if (this.request !== 0) cancelAnimationFrame(this.request);
+    this.tick();
+  };
+
+  /** Where `event` is over the map, CSS px: over MapLibre's own element, which heard it. */
+  private pointOf(event: MouseEvent): { x: number; y: number } {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  /** A mouse or pen over the map reads out what it hovers; a finger does by tapping. */
+  private readonly moved = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') return;
+    this.pointer = this.pointOf(event);
+    this.hovering = true;
+    this.schedule();
+  };
+
+  private readonly left = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') return;
+    this.release();
+  };
+
+  /** No pointer any more: the hover goes back to null at the next frame. */
+  private release(): void {
+    this.pointer = null;
+    this.hovering = false;
+    this.released = true;
+    this.schedule();
+  }
+
+  private readonly pointerDown = (event: PointerEvent): void => {
+    this.pressed = { by: event.pointerType, ...this.pointOf(event) };
+  };
+
+  /**
+   * A click or tap that is no drag: the app hears what it hit and where; a tap also reads out what
+   * it lands on, or puts the readout away.
+   */
+  private readonly click = (event: MouseEvent): void => {
+    const { engine, pressed } = this;
+    this.pressed = null;
+    if (!engine) return;
+    const at = this.pointOf(event);
+    if (pressed && Math.hypot(at.x - pressed.x, at.y - pressed.y) >= CLICK_TOLERANCE) return;
+    if (pressed?.by === 'touch') {
+      this.pointer = at;
+      this.hovering = false;
+      this.schedule();
+    }
+    const objects = untracked(this.frame)?.objects ?? [];
+    const hit = engine.hit(at.x, at.y);
+    const index = hit ? objectIndex(objects, hit.id) : -1;
+    const object = index >= 0 ? objects[index] : null;
+    const id = object && hit ? hit.id : null;
+    const { lat, lon } = engine.unproject(at.x, at.y);
+    this.zone.run(() => this.activated.emit({ object, id, lat, lon, event }));
+  };
+
+  private readonly escape = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || this.pointer === null) return;
+    this.release();
+  };
+
   /** Gives the engine the data that changed, and says what the view shows; outside Angular. */
   private readonly tick = (): void => {
     this.request = 0;
@@ -528,7 +687,68 @@ export class NeatMap {
       performance.now(),
     );
     this.summarize(frame, engine.bounds());
+    this.interact(engine, frame?.objects ?? []);
   };
+
+  /**
+   * Outlines the hovered object, reads it out beside it while a pointer is over the map or a tap
+   * landed on it, and says where a mouse or pen is.
+   */
+  private interact(engine: MapEngine, objects: readonly NeatMapObject[]): void {
+    const index = this.hover(engine, objects);
+    engine.setHighlight(index >= 0 ? index : null);
+    this.report(engine);
+    const object = this.pointer && index >= 0 ? objects[index] : undefined;
+    const at = object ? engine.project(object.lon, object.lat) : null;
+    const { readout, surface } = this;
+    if (!readout || !surface) return;
+    if (!object || !at) {
+      readout.hide();
+      return;
+    }
+    this.readoutColor.set(this.colors.of(object.label).color);
+    readout.line('name', object.label);
+    readout.line('text', object.text ?? '');
+    readout.show(at.x, at.y, surface.clientWidth, surface.clientHeight);
+  }
+
+  /**
+   * The index of the object to outline. While a pointer is over the map, the one under it, and
+   * `hovered` follows when that is another object; otherwise the one `hovered` names, as the app
+   * may have set it (null once the pointer has left). Both by the id, so an id that repeats names
+   * its first object.
+   */
+  private hover(engine: MapEngine, objects: readonly NeatMapObject[]): number {
+    if (this.pointer) {
+      const hit = engine.hit(this.pointer.x, this.pointer.y);
+      const index = hit ? objectIndex(objects, hit.id) : -1;
+      this.setHovered(hit && index >= 0 ? hit.id : null);
+      return index;
+    }
+    if (this.released) {
+      this.released = false;
+      this.setHovered(null);
+    }
+    return objectIndex(objects, untracked(this.hovered));
+  }
+
+  /** Sets `hovered` when it changes, in the zone, so that an app's listener runs as any other. */
+  private setHovered(id: NeatMapObjectId | null): void {
+    if (untracked(this.hovered) === id) return;
+    this.zone.run(() => this.hovered.set(id));
+  }
+
+  /** Reports where a mouse or pen is, in degrees, when that changed; null once it has gone. */
+  private report(engine: MapEngine): void {
+    const pointer = this.hovering ? this.pointer : null;
+    const point = pointer ? engine.unproject(pointer.x, pointer.y) : null;
+    const last = this.reported;
+    if (point === last || (point && last && point.lat === last.lat && point.lon === last.lon)) {
+      return;
+    }
+    this.reported = point;
+    this.zone.run(() => this.pointerMove.emit(point));
+  }
 
   /**
    * Says what a new frame or view shows, at most once every `SUMMARY_MS`: one sooner waits for its

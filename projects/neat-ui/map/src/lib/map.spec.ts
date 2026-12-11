@@ -8,10 +8,12 @@ import domSheet from './maplibre-dom.css' with { loader: 'text' };
 import { NeatMap } from './map';
 import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions } from './map-engine';
-import { sourceId } from './data-layers';
+import { HIGHLIGHT_LAYER, highlightFilter, sourceId } from './data-layers';
 import { MAP_TOKENS, type MapColorToken } from './map-style';
 import {
   FAKE_MAPLIBRE_VERSION,
+  FAKE_PIXELS_PER_DEGREE,
+  FAKE_SCREEN_CENTER,
   FakeGeoJSONSource,
   type FakeMap,
   type FakeModule,
@@ -23,6 +25,9 @@ import type {
   NeatMapFrame,
   NeatMapLayer,
   NeatMapObject,
+  NeatMapObjectId,
+  NeatMapPick,
+  NeatMapPosition,
   NeatMapWheel,
 } from './model';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
@@ -57,6 +62,9 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     (bearingChange)="wrote('bearing', $event)"
     [pitch]="pitch()"
     (pitchChange)="wrote('pitch', $event)"
+    [(hovered)]="hovered"
+    (activated)="picks.push($event)"
+    (pointerMove)="points.push($event)"
   />`,
 })
 class Host {
@@ -77,6 +85,9 @@ class Host {
   readonly zoom = signal(14);
   readonly bearing = signal(0);
   readonly pitch = signal(0);
+  readonly hovered = signal<NeatMapObjectId | null>(null);
+  readonly picks: NeatMapPick[] = [];
+  readonly points: (NeatMapPosition | null)[] = [];
   /** Each model's writes, in order. */
   readonly writes: [ViewModel, unknown][] = [];
 
@@ -695,6 +706,261 @@ describe('NeatMap', () => {
         runFrames();
         expect(summary()).toBe('Nothing in view');
       });
+
+      it('says it anew when the map is resized, a move of the camera the app did not make', () => {
+        now = base;
+        host.frame.set({ objects: [car] });
+        fixture.detectChanges();
+        runFrames();
+        now = base + 2000;
+        map().shownBounds = { west: 9.1, south: 48.7, east: 9.15, north: 48.9 };
+        // Resized while the camera moves: MapLibre fires `resize` and no `move`.
+        map().resize(true);
+        runFrames();
+        expect(summary()).toBe('Nothing in view');
+      });
+    });
+
+    describe('the interaction', () => {
+      /** At the camera's center, so on the map at `FAKE_SCREEN_CENTER`. */
+      const a: NeatMapObject = { ...car, id: 'a', text: 'Score 0.9' };
+      /** 0.001° north of it: 10 px up on the map. */
+      const b: NeatMapObject = { ...car, id: 'b', lat: 48.781 };
+      const { x, y } = FAKE_SCREEN_CENTER;
+      /** What MapLibre finds under the pointer: the object `index` of the frame, known as `id`. */
+      const under = (index: number, id: NeatMapObjectId) => {
+        map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { index, id } }];
+      };
+      const nothingUnder = () => {
+        map().rendered = [];
+      };
+      /** MapLibre's own element, where the map takes the pointer. */
+      const surface = () => element.querySelector<HTMLElement>('.map')!;
+      const readout = () => element.querySelector<HTMLElement>('.readout')!;
+      const highlight = () => (map().getLayer(HIGHLIGHT_LAYER) as { filter?: unknown }).filter;
+      const pointer = (type: string, at: number, down: number, pointerType = 'mouse') => {
+        const event = new MouseEvent(type, { bubbles: true, clientX: at, clientY: down });
+        Object.defineProperty(event, 'pointerType', { value: pointerType });
+        surface().dispatchEvent(event);
+      };
+      const click = (at: number, down: number, target: Element = surface()) =>
+        target.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, clientX: at, clientY: down }),
+        );
+      /** Runs the frames, change detection and the frames it asked for. */
+      const flush = async () => {
+        runFrames();
+        await settle();
+        runFrames();
+      };
+
+      beforeEach(async () => {
+        map().loadStyle();
+        // jsdom lays nothing out: the map is 400 × 300 here, the readout's box 0 × 0.
+        Object.defineProperty(surface(), 'clientWidth', { value: 400 });
+        Object.defineProperty(surface(), 'clientHeight', { value: 300 });
+        host.frame.set({ objects: [a, b] });
+        await flush();
+      });
+
+      it('reads out the object a mouse hovers, outlined, beside it, and tells the app its id', async () => {
+        expect(readout().hidden).toBe(true);
+        under(0, 'a');
+        pointer('pointermove', x + 3, y);
+        await flush();
+        expect(host.hovered()).toBe('a');
+        expect(highlight()).toEqual(highlightFilter(0));
+        expect(readout().hidden).toBe(false);
+        expect(readout().textContent).toContain('car');
+        expect(readout().textContent).toContain('Score 0.9');
+        expect(readout().getAttribute('aria-hidden')).toBe('true');
+        expect(readout().style.transform).toBe(`translate(${x + 12}px, ${y - 12}px)`);
+        // The kit's swatch, in the label's color.
+        const swatch = readout().querySelector<HTMLElement>('neat-swatch')!;
+        expect(swatch.style.getPropertyValue('--swatch')).toBe(neatMap().colorOf('car'));
+        // An object without text has no text line.
+        under(1, 'b');
+        pointer('pointermove', x, y - 10);
+        await flush();
+        expect(host.hovered()).toBe('b');
+        expect(readout().textContent).not.toContain('Score 0.9');
+      });
+
+      it('puts it away, the hover back to null, when the pointer leaves the object or the map, or on Escape', async () => {
+        under(0, 'a');
+        pointer('pointermove', x, y);
+        await flush();
+        nothingUnder();
+        pointer('pointermove', x + 50, y);
+        await flush();
+        expect(readout().hidden).toBe(true);
+        expect(host.hovered()).toBeNull();
+        expect(highlight()).toBe(false);
+        under(0, 'a');
+        pointer('pointermove', x, y);
+        await flush();
+        pointer('pointerleave', 0, 0);
+        await flush();
+        expect(readout().hidden).toBe(true);
+        expect(host.hovered()).toBeNull();
+        pointer('pointermove', x, y);
+        await flush();
+        surface().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await flush();
+        expect(readout().hidden).toBe(true);
+        expect(host.hovered()).toBeNull();
+      });
+
+      it('outlines the object the app hovers without a readout, until a pointer comes', async () => {
+        host.hovered.set('b');
+        await flush();
+        expect(highlight()).toEqual(highlightFilter(1));
+        expect(readout().hidden).toBe(true);
+        host.hovered.set('nobody');
+        await flush();
+        expect(highlight()).toBe(false);
+        host.hovered.set('b');
+        await flush();
+        under(0, 'a');
+        pointer('pointermove', x, y);
+        await flush();
+        expect(host.hovered()).toBe('a');
+        expect(highlight()).toEqual(highlightFilter(0));
+        expect(readout().hidden).toBe(false);
+      });
+
+      it('keeps the outline on its object from frame to frame, and lets go of one that has gone', async () => {
+        host.hovered.set('b');
+        await flush();
+        host.frame.set({ objects: [{ ...b, lat: 48.7811 }, a] });
+        await flush();
+        expect(highlight()).toEqual(highlightFilter(0));
+        host.frame.set({ objects: [a] });
+        await flush();
+        expect(highlight()).toBe(false);
+        expect(host.hovered(), 'the app’s choice stays').toBe('b');
+      });
+
+      it('keeps the readout beside its object while the view moves, the app’s move or a resize', async () => {
+        under(0, 'a');
+        pointer('pointermove', x, y);
+        await flush();
+        // The camera 0.001° west: the object shows 10 px further east.
+        host.center.set({ lat: 48.78, lon: 9.179 });
+        await flush();
+        const [left, top] = [...readout().style.transform.matchAll(/[\d.]+(?=px)/g)].map(Number);
+        expect(left).toBeCloseTo(x + 10 + 12);
+        expect(top).toBe(y - 12);
+        // What comes under the pointer as the map moves under it is read out.
+        nothingUnder();
+        map().resize(true);
+        runFrames();
+        expect(readout().hidden).toBe(true);
+      });
+
+      it('reads out by a tap on a touch screen, not by a finger moving', async () => {
+        under(0, 'a');
+        pointer('pointermove', x, y, 'touch');
+        await flush();
+        expect(readout().hidden).toBe(true);
+        expect(host.hovered()).toBeNull();
+        pointer('pointerdown', x, y, 'touch');
+        click(x, y);
+        await flush();
+        expect(readout().hidden).toBe(false);
+        expect(host.hovered()).toBe('a');
+        expect(host.points, 'a tap is no pointer over the map').toEqual([]);
+      });
+
+      it('tells the app what a click hit, and where, in degrees, on a still map', () => {
+        expect(host.interactive()).toBe(false);
+        under(1, 'b');
+        click(x, y - 10);
+        nothingUnder();
+        click(x + 20, y);
+        expect(host.picks).toHaveLength(2);
+        expect(host.picks[0]).toMatchObject({ object: b, id: 'b' });
+        expect(host.picks[0].lat).toBeCloseTo(48.781);
+        expect(host.picks[0].lon).toBeCloseTo(9.18);
+        expect(host.picks[0].event).toBeInstanceOf(MouseEvent);
+        expect(host.picks[1]).toMatchObject({ object: null, id: null });
+        expect(host.picks[1].lon).toBeCloseTo(9.18 + 20 / FAKE_PIXELS_PER_DEGREE);
+      });
+
+      it('tells no click for a drag, nor for a click outside the map’s own element', () => {
+        under(0, 'a');
+        pointer('pointerdown', x - 10, y);
+        click(x, y);
+        expect(host.picks, 'a drag of 10 px').toEqual([]);
+        pointer('pointerdown', x - 1, y - 1);
+        click(x, y);
+        expect(host.picks).toHaveLength(1);
+        click(x, y, element.querySelector('.attribution')!);
+        expect(host.picks).toHaveLength(1);
+      });
+
+      it('reports where a mouse is, in degrees, once a frame and only when it moved', async () => {
+        pointer('pointermove', x, y - 5);
+        pointer('pointermove', x, y - 6);
+        await flush();
+        runFrames();
+        expect(host.points).toHaveLength(1);
+        expect(host.points[0]!.lat).toBeCloseTo(48.78 + 6 / FAKE_PIXELS_PER_DEGREE);
+        expect(host.points[0]!.lon).toBeCloseTo(9.18);
+        // The map moving under a still pointer moves the point too.
+        host.center.set({ lat: 48.78, lon: 9.179 });
+        await flush();
+        expect(host.points).toHaveLength(2);
+        expect(host.points[1]!.lon).toBeCloseTo(9.179);
+        pointer('pointerleave', 0, 0);
+        await flush();
+        expect(host.points).toHaveLength(3);
+        expect(host.points.at(-1)).toBeNull();
+      });
+
+      it('knows an object by its id, else its index: a repeated id outlines, reads out and picks the first', async () => {
+        const first = { ...car, id: 'a', text: 'First' };
+        const second = { ...car, id: 'a', lat: 48.781, text: 'Second' };
+        const plain = { ...car, lat: 48.782 };
+        const named = { ...car, id: 'c', lat: 48.783 };
+        host.frame.set({ objects: [first, second, plain, named] });
+        await flush();
+        // The pointer over the second "a".
+        under(1, 'a');
+        pointer('pointermove', x, y - 10);
+        await flush();
+        expect(host.hovered()).toBe('a');
+        expect(highlight()).toEqual(highlightFilter(0));
+        expect(readout().textContent).toContain('First');
+        expect(readout().textContent).not.toContain('Second');
+        click(x, y - 10);
+        expect(host.picks.at(-1)).toMatchObject({ object: first, id: 'a' });
+        // The object without an id is known by its index.
+        under(2, 2);
+        pointer('pointermove', x, y - 20);
+        await flush();
+        expect(host.hovered()).toBe(2);
+        expect(highlight()).toEqual(highlightFilter(2));
+        click(x, y - 20);
+        expect(host.picks.at(-1)).toMatchObject({ object: plain, id: 2 });
+        pointer('pointerleave', 0, 0);
+        await flush();
+        // The app's choice by the same rule: an index names no object that has an id.
+        host.hovered.set(1);
+        await flush();
+        expect(highlight()).toBe(false);
+        host.hovered.set('c');
+        await flush();
+        expect(highlight()).toEqual(highlightFilter(3));
+      });
+
+      it('listens no more once destroyed', () => {
+        const target = surface();
+        under(0, 'a');
+        fixture.destroy();
+        target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+        expect(host.picks).toEqual([]);
+      });
     });
 
     it('removes the map when it is destroyed', () => {
@@ -808,6 +1074,20 @@ describe('NeatMap', () => {
       expect(neatMap().colorOf('bus')).toBe('#123456');
       expect(note()).toBe('This browser cannot draw the map.');
       expect(summary()).toBe('');
+    });
+
+    it('takes a hover, a pointer and a click without a word', async () => {
+      await create((options) => new MapEngine(options, fakeMaplibre(new Error('no WebGL'))));
+      host.frame.set({ objects: [car] });
+      host.hovered.set(0);
+      await settle();
+      const surface = element.querySelector<HTMLElement>('.map')!;
+      surface.dispatchEvent(new MouseEvent('pointermove', { bubbles: true }));
+      surface.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(runFrames).not.toThrow();
+      expect(host.picks).toEqual([]);
+      expect(host.points).toEqual([]);
+      expect(element.querySelector<HTMLElement>('.readout')!.hidden).toBe(true);
     });
 
     it('says so with the real engine in jsdom, which has no WebGL', async () => {

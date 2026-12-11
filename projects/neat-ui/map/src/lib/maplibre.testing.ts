@@ -123,6 +123,31 @@ export interface FakeRenderedFeature {
   readonly properties: Record<string, unknown>;
 }
 
+/**
+ * The fake's projection, plain for the specs: the camera's center at `FAKE_SCREEN_CENTER` (CSS px
+ * from the container's top left), north up, `FAKE_PIXELS_PER_DEGREE` px to a degree of longitude
+ * and of latitude alike. The zoom, the bearing and the pitch change nothing.
+ */
+export const FAKE_SCREEN_CENTER = { x: 200, y: 150 } as const;
+export const FAKE_PIXELS_PER_DEGREE = 10_000;
+
+/** `lng` from -180 (exclusive) to 180 (inclusive), as MapLibre's `LngLat.wrap` makes it. */
+function wrapLng(lng: number): number {
+  const wrapped = ((((lng + 180) % 360) + 360) % 360) - 180;
+  return wrapped === -180 ? 180 : wrapped;
+}
+
+/** As MapLibre's `LngLat`: a position, which `wrap` brings within one world. */
+export class FakeLngLat {
+  constructor(
+    readonly lng: number,
+    readonly lat: number,
+  ) {}
+  wrap(): FakeLngLat {
+    return new FakeLngLat(wrapLng(this.lng), this.lat);
+  }
+}
+
 /** A map that records every call and holds a camera. */
 export class FakeMap {
   readonly calls: { name: string; args: unknown[] }[] = [];
@@ -441,6 +466,22 @@ export class FakeMap {
       getNorth: () => north,
     };
   }
+  /** As MapLibre's: the point of a position, which `LngLat` must take (it throws otherwise). */
+  project(lngLat: [number, number]): { x: number; y: number } {
+    checkLngLat(lngLat);
+    const [lng, lat] = lngLat;
+    return {
+      x: FAKE_SCREEN_CENTER.x + (lng - this.camera.lng) * FAKE_PIXELS_PER_DEGREE,
+      y: FAKE_SCREEN_CENTER.y - (lat - this.camera.lat) * FAKE_PIXELS_PER_DEGREE,
+    };
+  }
+  /** As MapLibre's: the position of a point, its longitude not brought within one world. */
+  unproject([x, y]: [number, number]): FakeLngLat {
+    return new FakeLngLat(
+      this.camera.lng + (x - FAKE_SCREEN_CENTER.x) / FAKE_PIXELS_PER_DEGREE,
+      this.camera.lat - (y - FAKE_SCREEN_CENTER.y) / FAKE_PIXELS_PER_DEGREE,
+    );
+  }
   getCenter(): { lng: number; lat: number } {
     return { lng: this.camera.lng, lat: this.camera.lat };
   }
@@ -457,6 +498,15 @@ export class FakeMap {
     this.record('remove', []);
     this.removed = true;
     this.canvasContainer.remove();
+  }
+
+  /**
+   * As MapLibre's `resize`, for a container that changed its size: a `move` unless the camera is
+   * moving already (a gesture or an animation), then `resize`.
+   */
+  resize(moving = false): void {
+    if (!moving) this.fire('move', {});
+    this.fire('resize', {});
   }
 
   /** A move the user made: the camera changes and the event carries the browser's event. */

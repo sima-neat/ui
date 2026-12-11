@@ -25,6 +25,8 @@ import {
   FakeGeoJSONSource,
   FakeImageSource,
   FakeMap,
+  FAKE_PIXELS_PER_DEGREE,
+  FAKE_SCREEN_CENTER,
   HANDLER_NAMES,
   fakeMaplibre,
   type FakeModule,
@@ -55,6 +57,7 @@ describe('MapEngine', () => {
   let views: Mock<(view: MapView) => void>;
   let errors: Mock<(message: string) => void>;
   let busy: Mock<(busy: boolean) => void>;
+  let cameras: Mock<() => void>;
   let engines: MapEngine[];
 
   const make = (over: Partial<MapEngineOptions> = {}, using = module): MapEngine => {
@@ -71,6 +74,7 @@ describe('MapEngine', () => {
         onView: views,
         onError: errors,
         onBusy: busy,
+        onCamera: cameras,
         ...over,
       },
       using,
@@ -88,6 +92,7 @@ describe('MapEngine', () => {
     views = vi.fn<(view: MapView) => void>();
     errors = vi.fn<(message: string) => void>();
     busy = vi.fn<(busy: boolean) => void>();
+    cameras = vi.fn<() => void>();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
       frames.push(callback),
     );
@@ -280,6 +285,74 @@ describe('MapEngine', () => {
     map().userMove({ zoom: 6 });
     runFrames();
     expect(views).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells of every camera change once a frame: the user’s, the app’s and a resize', () => {
+    const engine = make();
+    map().userMove({ zoom: 5 });
+    engine.setView({ ...VIEW, zoom: 6 });
+    expect(cameras).not.toHaveBeenCalled();
+    runFrames();
+    expect(cameras).toHaveBeenCalledTimes(1);
+    // The user's move is told as before, with the camera as it is now.
+    expect(views).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ zoom: 6 }));
+    engine.setView({ ...VIEW, zoom: 7 });
+    runFrames();
+    expect(cameras).toHaveBeenCalledTimes(2);
+    expect(views).toHaveBeenCalledTimes(1);
+    // A resize while the camera moves fires no move of its own.
+    map().resize(true);
+    runFrames();
+    expect(cameras).toHaveBeenCalledTimes(3);
+    map().resize();
+    runFrames();
+    expect(cameras).toHaveBeenCalledTimes(4);
+    expect(views).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells nothing of the camera once destroyed, from a frame that was coming or a late event', () => {
+    const engine = make();
+    engine.setView({ ...VIEW, zoom: 6 });
+    engine.destroy();
+    runFrames();
+    expect(map().listeners.get('resize')?.size ?? 0).toBe(0);
+    map().fire('resize');
+    runFrames();
+    expect(cameras).not.toHaveBeenCalled();
+  });
+
+  it('projects a position to the map’s own pixels, from the copy of the world nearest the center', () => {
+    const engine = make();
+    expect(engine.project(9.181, 48.779)).toEqual({
+      x: expect.closeTo(FAKE_SCREEN_CENTER.x + 0.001 * FAKE_PIXELS_PER_DEGREE),
+      y: expect.closeTo(FAKE_SCREEN_CENTER.y + 0.001 * FAKE_PIXELS_PER_DEGREE),
+    });
+    // Across the antimeridian: 0.2° east of the center, not 359.8° west of it.
+    engine.setView({ ...VIEW, center: { lat: 0, lon: 179.9 } });
+    expect(engine.project(-179.9, 0)!.x).toBeCloseTo(
+      FAKE_SCREEN_CENTER.x + 0.2 * FAKE_PIXELS_PER_DEGREE,
+    );
+  });
+
+  it('projects no position that is no finite number, and holds a latitude to the projection’s', () => {
+    const engine = make();
+    expect(engine.project(Number.NaN, 48)).toBeNull();
+    expect(engine.project(9, Number.POSITIVE_INFINITY)).toBeNull();
+    // MapLibre's LngLat refuses a latitude beyond ±90: it is held to ±85.051129 first.
+    expect(engine.project(9.18, 95)!.y).toBeCloseTo(
+      FAKE_SCREEN_CENTER.y - (85.051129 - 48.78) * FAKE_PIXELS_PER_DEGREE,
+    );
+  });
+
+  it('unprojects a point to a position, its longitude within -180 to 180', () => {
+    const engine = make();
+    expect(engine.unproject(FAKE_SCREEN_CENTER.x, FAKE_SCREEN_CENTER.y)).toEqual({
+      lat: expect.closeTo(48.78),
+      lon: expect.closeTo(9.18),
+    });
+    engine.setView({ ...VIEW, center: { lat: 0, lon: 179.9 } });
+    const east = engine.unproject(FAKE_SCREEN_CENTER.x + 0.2 * FAKE_PIXELS_PER_DEGREE, 0);
+    expect(east.lon).toBeCloseTo(-179.9);
   });
 
   it('moves the zoom extent up and down without MapLibre refusing an order', () => {

@@ -57,3 +57,17 @@
   color: inherit;
   text-decoration: underline;
 }
+
+/*
+ * The readout: placed by each frame with a transform from the map's top left. Its look is the kit's
+ * readout (the template's classes); hidden, it takes no room whatever its display says.
+ */
+.readout {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.readout[hidden] {
+  display: none;
+}

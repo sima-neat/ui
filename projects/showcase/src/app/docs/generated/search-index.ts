@@ -4810,6 +4810,24 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
 const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
+    "name": "hovered",
+    "part": "NeatMap",
+    "text": "The object outlined, by its id, or by its index in the frame's objects without one."
+  },
+  {
+    "kind": "member",
+    "name": "activated",
+    "part": "NeatMap",
+    "text": "A click or tap on the map that is no drag: the object it hit (or null), that object's id, and the position, in degrees."
+  },
+  {
+    "kind": "member",
+    "name": "pointerMove",
+    "part": "NeatMap",
+    "text": "Where a mouse or pen is over the map, in degrees; null when it leaves."
+  },
+  {
+    "kind": "member",
     "name": "colorOf",
     "part": "NeatMap",
     "text": "The color the map draws label in, for a swatch in a list beside it; null while it has none."
@@ -7190,7 +7208,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "aside",
     "id": "source-panel",
     "text": "A page's aside as an inspector, which the toggle in the top bar opens and closes."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "example",
     "name": "Remembered panel",
@@ -7211,10 +7232,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "badge",
     "id": "solid",
     "text": "variant=\"solid\" fills each badge with its tone's status color, for the rare badge that must stand out, such as a video tile's notice over…"
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Narrow column",

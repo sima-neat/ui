@@ -204,6 +204,47 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Hovering an object with a mouse or pen, or tapping it, outlines it and reads it out beside it: its label and its "
+            },
+            {
+              "kind": "code",
+              "text": "text"
+            },
+            {
+              "kind": "text",
+              "text": ". "
+            },
+            {
+              "kind": "code",
+              "text": "hovered"
+            },
+            {
+              "kind": "text",
+              "text": " names that object, and the app may set it to outline one (the row a list's pointer is on, say). A click or tap is "
+            },
+            {
+              "kind": "code",
+              "text": "activated"
+            },
+            {
+              "kind": "text",
+              "text": ", with what it hit and where, and "
+            },
+            {
+              "kind": "code",
+              "text": "pointerMove"
+            },
+            {
+              "kind": "text",
+              "text": " says where a mouse or pen is. A still map does all of this too."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's "
             },
             {
@@ -863,6 +904,88 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "hovered",
+          "type": "NeatMapObjectId | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The object outlined, by its "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or by its index in the frame's "
+                },
+                {
+                  "kind": "code",
+                  "text": "objects"
+                },
+                {
+                  "kind": "text",
+                  "text": " without one."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. An id that repeats names the first object that has it."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "activated",
+          "type": "NeatMapPick",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A click or tap on the map that is no drag: the object it hit (or null), that object's id, and the position, in degrees."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pointerMove",
+          "type": "NeatMapPosition | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Where a mouse or pen is over the map, in degrees; null when it leaves."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It emits at most once a frame, and only when the position changed. The map moving under a pointer that stays moves it too."
                 }
               ]
             }

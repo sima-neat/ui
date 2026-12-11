@@ -651,6 +651,8 @@ Over the base map it draws the app's data, in every look:
 
 Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs, as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays' classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
 
+Hovering an object with a mouse or pen, or tapping it, outlines it and reads it out beside it: its label and its `text`. `hovered` names that object, and the app may set it to outline one (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
 ```json
@@ -750,6 +752,24 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`pitch`** `number`, default `0`
 
   How far the camera tilts, in degrees from straight down, up to 85; it follows the user.
+
+- **`hovered`** `NeatMapObjectId | null`, default `null`
+
+  The object outlined, by its `id`, or by its index in the frame's `objects` without one.
+
+  While a mouse or pen is over the map, it is the object under the pointer, read out beside it, and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a readout. It changes when another object comes under the pointer, not with every frame. An id that repeats names the first object that has it.
+
+**Outputs**
+
+- **`activated`** `NeatMapPick`
+
+  A click or tap on the map that is no drag: the object it hit (or null), that object's id, and the position, in degrees.
+
+- **`pointerMove`** `NeatMapPosition | null`
+
+  Where a mouse or pen is over the map, in degrees; null when it leaves.
+
+  It emits at most once a frame, and only when the position changed. The map moving under a pointer that stays moves it too.
 
 **Methods**
 

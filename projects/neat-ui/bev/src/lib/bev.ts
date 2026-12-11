@@ -27,7 +27,9 @@ import {
   ThemeService,
   ɵLabelColors as LabelColors,
   ɵNeatOverlayColors as NeatOverlayColors,
+  ɵobjectIndex as objectIndex,
   ɵREADOUT_CLASSES as READOUT_CLASSES,
+  ɵReadoutBox as ReadoutBox,
   ɵrgbCss as rgbCss,
 } from '@sima-palette/ui';
 import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
@@ -55,7 +57,6 @@ import type {
   NeatBevFrame,
   NeatBevGuides,
   NeatBevLayer,
-  NeatBevObject,
   NeatBevObjectId,
   NeatBevPick,
   NeatBevPoint,
@@ -63,7 +64,7 @@ import type {
   NeatBevShape,
   NeatBevSpoke,
 } from './model';
-import { BevReadout } from './readout';
+import { distanceText } from './readout';
 import { SUMMARY_MS, summaryText } from './summary';
 import { BevZoom, isDefault } from './zoom';
 
@@ -287,7 +288,7 @@ export class NeatBev {
   protected readonly zoomed = signal(false);
 
   private canvas: BevCanvas | null = null;
-  private readout: BevReadout | null = null;
+  private readout: ReadoutBox<'name' | 'distance' | 'text'> | null = null;
   /** Where the pointer is over the box (CSS px), or the last tap; null for neither. */
   private pointer: { x: number; y: number } | null = null;
   /** Whether `pointer` is a mouse or pen over the box, not a tap: what `pointerMove` reports. */
@@ -348,12 +349,11 @@ export class NeatBev {
       this.zone.runOutsideAngular(() => {
         if (this.destroyed) return;
         this.canvas = new BevCanvas(this.canvasElement().nativeElement);
-        this.readout = new BevReadout(
-          this.readoutBox().nativeElement,
-          this.readoutName().nativeElement,
-          this.readoutDistance().nativeElement,
-          this.readoutText().nativeElement,
-        );
+        this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
+          name: this.readoutName().nativeElement,
+          distance: this.readoutDistance().nativeElement,
+          text: this.readoutText().nativeElement,
+        });
         this.host.addEventListener('pointermove', this.moved);
         this.host.addEventListener('pointerleave', this.left);
         this.host.addEventListener('pointerdown', this.pointerDown);
@@ -562,7 +562,13 @@ export class NeatBev {
       const at = toScreen(view, object.x, object.y, this.screenPoint);
       const color = this.colors.of(object.label).color;
       this.readoutColor.set(color);
-      this.readout?.show(object, at.x, at.y, this.width, this.height);
+      const readout = this.readout;
+      if (readout) {
+        readout.line('name', object.label);
+        readout.line('distance', distanceText(object));
+        readout.line('text', object.text ?? '');
+        readout.show(at.x, at.y, this.width, this.height);
+      }
     } else {
       this.readout?.hide();
     }
@@ -609,7 +615,7 @@ export class NeatBev {
       this.setHovered(null);
     }
     // One the app names is outlined only where the view shows it.
-    const index = indexOf(objects, untracked(this.hovered));
+    const index = objectIndex(objects, untracked(this.hovered));
     const object = objects[index];
     if (!object || (inputs.overflow === 'clip' && !onPlot(inputs.plot, object.x, object.y))) {
       return -1;
@@ -650,14 +656,6 @@ export class NeatBev {
     if (inputs.overflow === 'clip' && !onPlot(inputs.plot, at.x, at.y)) return -1;
     return hitObject(objects, at.x, at.y, HIT_TOLERANCE_PX / (view.ppm * view.k));
   }
-}
-
-/** The index of the object `id` names: by its `id`, or by its index for objects without one. */
-function indexOf(objects: readonly NeatBevObject[], id: NeatBevObjectId | null): number {
-  if (id === null) return -1;
-  const byId = objects.findIndex((object) => object.id === id);
-  if (byId >= 0) return byId;
-  return typeof id === 'number' && objects[id]?.id === undefined && id in objects ? id : -1;
 }
 
 function sameBounds(

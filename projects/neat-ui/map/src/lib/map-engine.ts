@@ -21,7 +21,7 @@ import {
   OBJECT_LAYERS,
 } from './data-layers';
 import { MAX_LATITUDE } from './mercator';
-import type { NeatMapBounds, NeatMapObjectId, NeatMapWheel } from './model';
+import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { isPmtiles, type NeatMapTiles } from './tiles';
 
 /*
@@ -75,6 +75,11 @@ export interface MapEngineOptions {
   readonly panBounds: NeatMapBounds | null;
   /** After a move the user made: once per animation frame, outside Angular. */
   readonly onView: (view: MapView) => void;
+  /**
+   * After any change of what the camera shows, the user's, the app's or a new size of the map:
+   * once per animation frame, after `onView`, outside Angular.
+   */
+  readonly onCamera: () => void;
   /** MapLibre's error messages, each distinct one once. */
   readonly onError: (message: string) => void;
   /**
@@ -248,6 +253,8 @@ export class MapEngine {
   private readonly map: maplibre.Map;
   private readonly reported = new Set<string>();
   private frame: number | null = null;
+  /** Whether a move of the user's waits for the frame coming, which tells it. */
+  private userMoved = false;
   private destroyed = false;
   private interactive = false;
   private busy = false;
@@ -302,6 +309,7 @@ export class MapEngine {
     }
     this.setInteractive(options.interactive);
     this.map.on('move', this.onMove);
+    this.map.on('resize', this.onResize);
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
     this.map.on('idle', this.onIdle);
@@ -375,6 +383,26 @@ export class MapEngine {
     };
   }
 
+  /**
+   * Where the position `lon`, `lat` is on the map, CSS px from its top left, or null for a position
+   * that is no finite number. Of the world's copies side by side, the one nearest the center, so a
+   * position across the antimeridian is placed where it shows. The latitude is held to what the
+   * projection reaches.
+   */
+  project(lon: number, lat: number): { x: number; y: number } | null {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+    const center = this.map.getCenter().lng;
+    const near = lon + 360 * Math.round((center - lon) / 360);
+    const { x, y } = this.map.project([near, clamp(lat, -MAX_LATITUDE, MAX_LATITUDE)]);
+    return { x, y };
+  }
+
+  /** The position at `x`, `y` (CSS px from the map's top left), its longitude from -180 to 180. */
+  unproject(x: number, y: number): NeatMapPosition {
+    const { lng, lat } = this.map.unproject([x, y]).wrap();
+    return { lat, lon: lng };
+  }
+
   /** Moves the camera at once; the app is not told, since it wrote this view. */
   setView(view: MapView): void {
     this.map.jumpTo({
@@ -433,6 +461,7 @@ export class MapEngine {
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     this.frame = null;
     this.map.off('move', this.onMove);
+    this.map.off('resize', this.onResize);
     this.map.off('error', this.onMapError);
     this.map.off('dataloading', this.onLoading);
     this.map.off('idle', this.onIdle);
@@ -547,12 +576,31 @@ export class MapEngine {
     }
   }
 
-  /** A move with a browser event is the user's (a drag, a wheel, a key, inertia). */
+  /**
+   * A move of the camera, told at the next frame; one with a browser event is the user's (a drag,
+   * a wheel, a key, inertia).
+   */
   private readonly onMove = (event: MapEventType['move']): void => {
-    if (this.destroyed || !event.originalEvent || this.frame !== null) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = null;
-      if (this.destroyed) return;
+    if (this.destroyed) return;
+    if (event.originalEvent) this.userMoved = true;
+    this.request();
+  };
+
+  /** A new size of the map; MapLibre fires no `move` for it while the camera is moving. */
+  private readonly onResize = (): void => {
+    if (!this.destroyed) this.request();
+  };
+
+  private request(): void {
+    if (this.frame === null) this.frame = requestAnimationFrame(this.onFrame);
+  }
+
+  /** Tells the user's move, if one came, then that the camera changed. */
+  private readonly onFrame = (): void => {
+    this.frame = null;
+    if (this.destroyed) return;
+    if (this.userMoved) {
+      this.userMoved = false;
       const center = this.map.getCenter();
       this.options.onView({
         center: { lat: center.lat, lon: center.lng },
@@ -560,7 +608,8 @@ export class MapEngine {
         bearing: normalBearing(this.map.getBearing()),
         pitch: this.map.getPitch(),
       });
-    });
+    }
+    this.options.onCamera();
   };
 
   private readonly onLoading = (): void => this.setBusy(true);
