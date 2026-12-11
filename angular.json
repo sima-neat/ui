@@ -149,12 +149,30 @@
             "tsConfig": "projects/bench/tsconfig.app.json",
             "styles": ["projects/neat-ui/src/styles/neat-ui.css", "projects/bench/src/styles.css"],
             // The chat page's question shows the showcase's shelf picture, served where the
-            // showcase serves it.
+            // showcase serves it. The map page's folder and tiles are the showcase's too, no second
+            // copy: the label fonts from the kit's source, MapLibre's worker from the installed
+            // maplibre-gl (as the showcase's build and the package build take them), and the tiles
+            // as `map/karlsruhe-ostring.pmtiles`.
             "assets": [
               {
                 "glob": "shelf.webp",
                 "input": "projects/showcase/public/examples",
                 "output": "examples"
+              },
+              {
+                "glob": "karlsruhe-ostring.pmtiles",
+                "input": "projects/showcase/public/map",
+                "output": "map"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/neat-ui/src/assets/neat-map",
+                "output": "neat-map"
+              },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "neat-map"
               }
             ]
           },

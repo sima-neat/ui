@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mapMatrix, mapTable, passes, runUrl, splitArgs } from './map-budget.mjs';
+
+test('the matrix holds both looks at throttle 1 and 4, and at 1 only on a board', () => {
+  const matrix = mapMatrix();
+  for (const throttle of [1, 4]) {
+    for (const basemap of ['full', 'quiet']) {
+      assert.ok(
+        matrix.some((run) => run.throttle === throttle && run.query.basemap === basemap),
+        `${basemap} at ${throttle}`,
+      );
+    }
+  }
+  assert.equal(matrix.length, 4);
+  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 4);
+  assert.deepEqual(
+    mapMatrix({ board: true }).map((run) => run.throttle),
+    [1, 1],
+  );
+});
+
+test("a run's page address carries its query", () => {
+  assert.equal(
+    runUrl('http://127.0.0.1:5000/', { basemap: 'quiet' }),
+    'http://127.0.0.1:5000/#/map?basemap=quiet',
+  );
+});
+
+const result = (tier, p95 = 17, droppedPct = 0) => ({
+  hz: 60,
+  tier,
+  frames: { fps: 59.5, p50: 16.7, p95, p99: 20, worst: 31.2, droppedPct, dropped: 0 },
+  script: { p50: 1, p95: 4.2, worst: 9.9 },
+});
+
+test('a run passes only when its frames are smooth', () => {
+  assert.equal(passes(result('smooth')), true);
+  assert.equal(passes(result('usable')), false);
+  assert.equal(passes(result('failing')), false);
+});
+
+test('the table names each run and its numbers', () => {
+  const table = mapTable([
+    { name: 'basemap full', throttle: 4, result: result('usable', 25.4, 7.5) },
+  ]);
+  const lines = table.split('\n');
+  assert.match(lines[0], /^\| Run \| CPU \|/);
+  assert.match(lines[1], /^\|( ?-+ ?\|)+$/);
+  assert.match(table, /\| basemap full \| 4× \| 60 \|/);
+  assert.match(table, /25\.4/);
+  assert.match(table, /7\.5/);
+  assert.match(table, /31\.2/);
+  assert.match(table, /4\.2/);
+  assert.match(table, /usable, fail/);
+});
+
+test("the budget's own options are taken out of what the harness's parser reads", () => {
+  assert.deepEqual(
+    splitArgs(['--out', 'a.json', '--target', 'remote', '--only', 'full', '--ssh', 'u@b']),
+    { own: { out: 'a.json', only: 'full' }, rest: ['--target', 'remote', '--ssh', 'u@b'] },
+  );
+});

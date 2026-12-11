@@ -6,6 +6,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, posix } from 'node:path';
+import { byteRange } from '../../../tools/byte-range.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -41,17 +42,36 @@ export function resolveRequest(root, requestPath) {
 export async function serveDist(root, { host = '127.0.0.1', port = 0 } = {}) {
   const server = createServer(async (request, response) => {
     const file = resolveRequest(root, request.url ?? '/');
+    let size;
     try {
-      if (!file || !(await stat(file)).isFile()) throw new Error('not a file');
+      const stats = file && (await stat(file));
+      if (!stats?.isFile()) throw new Error('not a file');
+      size = stats.size;
     } catch {
       response.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
       return;
     }
-    response.writeHead(200, {
-      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-      'cache-control': 'no-store',
-    });
-    createReadStream(file).pipe(response);
+    const type = TYPES[extname(file)] ?? 'application/octet-stream';
+    // A map's tiles are one file read by byte ranges.
+    const range = byteRange(request.headers.range, size);
+    if (range === 'unsatisfiable') {
+      response.writeHead(416, { 'content-range': `bytes */${size}` }).end();
+    } else if (range) {
+      response.writeHead(206, {
+        'content-type': type,
+        'cache-control': 'no-store',
+        'content-range': `bytes ${range.start}-${range.end}/${size}`,
+        'content-length': range.end - range.start + 1,
+      });
+      createReadStream(file, range).pipe(response);
+    } else {
+      response.writeHead(200, {
+        'content-type': type,
+        'cache-control': 'no-store',
+        'accept-ranges': 'bytes',
+      });
+      createReadStream(file).pipe(response);
+    }
   });
   await new Promise((resolve, reject) => {
     server.once('error', reject);

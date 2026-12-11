@@ -1,0 +1,20 @@
+/* The map fills the window as the other hosts' boxes do; the result sits over its top left. */
+neat-map {
+  height: 100%;
+}
+
+:host {
+  position: relative;
+}
+
+.map-result {
+  position: absolute;
+  top: var(--neat-space-2);
+  left: var(--neat-space-2);
+  z-index: 1;
+  padding: var(--neat-space-1, 0.25rem) var(--neat-space-2);
+  font-size: var(--neat-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  background: var(--background);
+}

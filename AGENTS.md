@@ -774,6 +774,21 @@ Chrome, headed, with Chrome's fake camera and a fake microphone playing a fake v
 `--use-file-for-fake-audio-capture`) and autoplay allowed; a run passes when every phase it has is
 smooth, and a listening run only when its recording decodes to within 300 ms of 3 s. It is not
 part of the ladders.
+**The bench's map page** (`/#/map`, `hosts/map-host.ts`) measures `neat-map` flown along
+`MAP_FLIGHT` (`synth/map-flight.ts`): a fixed 20 s path over the Ostring (a pan at zoom 16 to 17,
+a zoom out to 14 and in to 18, a full turn of the bearing and a tilt to 60° and back, at once),
+its four view models written once per frame, over the showcase's tiles (`karlsruhe-ostring.pmtiles`
+and the `neat-map` folder come from the showcase's and the kit's own files through the bench's
+`angular.json` assets, no second copy). It first waits until the map is idle (a canvas, no
+`aria-busy`), so the tiles' first load is not measured, then, like the BEV page, warms up for 2 s
+and records 10 s of frames and each frame's script (`measure/frame-measurement.ts`, which the BEV
+page shares), shown on the page and as `window.benchMap` with its tier. `?basemap=` picks the look.
+`npm run bench:build`, then `node projects/bench/harness/map-budget.mjs --out <file.json>` runs
+`full` and `quiet` at full CPU and slowed 4× in the installed Google Chrome, headed; with
+`--target remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a
+Chromium on the board instead, at the board's own speed, the bench served from the laptop through
+the reverse tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph
+folders' names and its python server answers no byte ranges). It is not part of the ladders.
 Run files go to `projects/bench/results/`, which is gitignored; each campaign's summary is
 published as a page. **A board campaign is one command shape:** `npm run bench:build`, then
 `npm run bench:run -- --target remote --ssh <user@board> --remote-display bare --serve board
