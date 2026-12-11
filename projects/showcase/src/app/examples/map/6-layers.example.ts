@@ -1,5 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapLayer, type NeatMapPosition } from '@sima-palette/ui/map';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import {
+  NeatMap,
+  type NeatMapFrame,
+  type NeatMapGrid,
+  type NeatMapLayer,
+  type NeatMapPosition,
+} from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
 import { OSTRING, OSTRING_TILES } from './ostring';
 import { trafficFrames } from './traffic';
@@ -16,6 +22,59 @@ function circle(center: NeatMapPosition, radius: number, points = 48): Float64Ar
   }
   return lonLat;
 }
+
+/**
+ * A made-up occupancy grid on the open ground east of the roundabout: 24 × 16 cells of 2 m, two
+ * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).
+ */
+function occupancy(): NeatMapGrid {
+  const columns = 24;
+  const rows = 16;
+  const size = 2;
+  /** The obstacles' cells: their first and last column and row. */
+  const obstacles = [
+    { columns: [4, 9], rows: [4, 7] },
+    { columns: [14, 20], rows: [10, 11] },
+  ];
+  const cells = new Uint8Array(columns * rows);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      // How many cells it lies outside the nearest obstacle, 0 inside one.
+      const away = Math.min(
+        ...obstacles.map((o) =>
+          Math.max(
+            o.columns[0] - column,
+            column - o.columns[1],
+            o.rows[0] - row,
+            row - o.rows[1],
+            0,
+          ),
+        ),
+      );
+      cells[row * columns + column] = away === 0 ? 255 : away === 1 ? 96 : 0;
+    }
+  }
+  // Its middle 95 m east of the roundabout and 10 m south.
+  const lon = OSTRING.lon + 95 / metersPerLonDegree(OSTRING.lat);
+  const lat = OSTRING.lat - 10 / METERS_PER_DEGREE;
+  const halfLon = (columns * size) / 2 / metersPerLonDegree(OSTRING.lat);
+  const halfLat = (rows * size) / 2 / METERS_PER_DEGREE;
+  return {
+    label: 'occupancy',
+    cells,
+    columns,
+    rows,
+    bounds: {
+      west: lon - halfLon,
+      south: lat - halfLat,
+      east: lon + halfLon,
+      north: lat + halfLat,
+    },
+  };
+}
+
+/** The grid, made once: the frames share its cells, so the map draws its image once. */
+const OCCUPANCY = occupancy();
 
 /**
  * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string
@@ -74,6 +133,11 @@ const GEOFENCE: NeatMapLayer = {
  *
  * Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when
  * one changes.
+ *
+ * The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle east of the
+ * roundabout, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every
+ * frame gives the same `cells` array, so the map makes the grid's image once; give a new array for
+ * new cells.
  */
 @Component({
   selector: 'app-layers',
@@ -85,7 +149,11 @@ const GEOFENCE: NeatMapLayer = {
 export class Layers {
   protected readonly tiles = OSTRING_TILES;
   protected readonly center = OSTRING;
-  protected readonly frame = trafficFrames();
+  private readonly traffic = trafficFrames();
+  protected readonly frame = computed((): NeatMapFrame => ({
+    ...this.traffic(),
+    grids: [OCCUPANCY],
+  }));
   protected readonly plan = PLAN;
   protected readonly geofence = GEOFENCE;
 }

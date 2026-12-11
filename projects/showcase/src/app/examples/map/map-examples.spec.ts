@@ -364,6 +364,26 @@ describe('the map examples with data', () => {
     }
   });
 
+  it('draws an occupancy grid east of the roundabout, its cells the same array in every frame', async () => {
+    const fixture = TestBed.createComponent(Layers);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    const [grid] = map.frame()?.grids ?? [];
+    expect(grid).toMatchObject({ label: 'occupancy', columns: 24, rows: 16 });
+    expect(grid.cells.length).toBe(24 * 16);
+    expect(Math.max(...grid.cells)).toBe(255);
+    expect(grid.cells.filter((value) => value === 0).length).toBeGreaterThan(0);
+    const { west, south, east, north } = grid.bounds;
+    expect(west).toBeGreaterThan(OSTRING.lon);
+    const middle = { lon: (west + east) / 2, lat: (south + north) / 2 };
+    expect(meters(OSTRING, middle)).toBeCloseTo(Math.hypot(95, 10), 0);
+    expect(meters({ lon: west, lat: south }, { lon: east, lat: south })).toBeCloseTo(48, 0);
+    await vi.advanceTimersByTimeAsync(200);
+    fixture.detectChanges();
+    expect(map.frame()?.grids?.[0].cells).toBe(grid.cells);
+    fixture.destroy();
+  });
+
   describe('the interaction example', () => {
     let fixture: ComponentFixture<Interaction>;
     let map: NeatMap;
@@ -517,12 +537,11 @@ describe('the map examples with data', () => {
       expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('true');
     });
 
-    it('outlines the car it follows, and none once it lets go', () => {
-      expect(map.hovered()).toBe('car 1');
-      press('Follow car 1');
+    it('leaves the outline to the pointer, the car it follows outlined by nothing of the app’s', () => {
       expect(map.hovered()).toBeNull();
       press('Follow car 1');
-      expect(map.hovered()).toBe('car 1');
+      press('Follow car 1');
+      expect(map.hovered()).toBeNull();
     });
 
     it('lets go of car 1 and takes it again', () => {

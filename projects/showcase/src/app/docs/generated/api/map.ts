@@ -559,7 +559,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "While it loads what it shows (tiles, fonts, the style), the figure is "
+              "text": "While it loads the base map (the style, its tiles and their fonts), the figure is "
             },
             {
               "kind": "code",
@@ -567,7 +567,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", until everything is loaded and drawn."
+              "text": ", until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is."
             }
           ]
         },
@@ -1709,7 +1709,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " is row-major in screen order: row 0 is the north edge and column 0 the west edge. Give a new array for new cells."
+              "text": " is row-major in screen order: row 0 is the north edge and column 0 the west edge. Give a new array for new cells: the map draws the same array as it drew it."
             }
           ]
         }

@@ -11,8 +11,8 @@ const CAR: NeatMapObjectId = 'car 1';
  * The camera follows a vehicle: `follow` names it, and the map keeps it in the middle, frame by
  * frame, at the zoom it shows. With `followBearing` the map also turns with it, its heading up.
  *
- * The vehicle is car 1, the first car on the loop round the block west of the roundabout. The app
- * outlines it by setting `hovered` to the id it follows.
+ * The vehicle is car 1, the first car on the loop round the block west of the roundabout: the one
+ * the map keeps in the middle.
  *
  * Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since
  * `follow` is a model that the map sets to null. Fit shows all the traffic with the map's `fit()`,

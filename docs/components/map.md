@@ -1265,6 +1265,8 @@ Under the traffic are the route of the loop that some of the vehicles drive and 
 
 Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when one changes.
 
+The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle east of the roundabout, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every frame gives the same `cells` array, so the map makes the grid's image once; give a new array for new cells.
+
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/layers.dark.webp">
 <img src="../images/map/layers.light.webp" alt="Map: Layers" width="900">
@@ -1276,8 +1278,14 @@ Both take lines, polygons and points in their labels' colors, and GeoJSON. Give 
 `6-layers.example.ts`
 
 ```ts
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapLayer, type NeatMapPosition } from '@sima-palette/ui/map';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import {
+  NeatMap,
+  type NeatMapFrame,
+  type NeatMapGrid,
+  type NeatMapLayer,
+  type NeatMapPosition,
+} from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
 import { OSTRING, OSTRING_TILES } from './ostring';
 import { trafficFrames } from './traffic';
@@ -1294,6 +1302,59 @@ function circle(center: NeatMapPosition, radius: number, points = 48): Float64Ar
   }
   return lonLat;
 }
+
+/**
+ * A made-up occupancy grid on the open ground east of the roundabout: 24 × 16 cells of 2 m, two
+ * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).
+ */
+function occupancy(): NeatMapGrid {
+  const columns = 24;
+  const rows = 16;
+  const size = 2;
+  /** The obstacles' cells: their first and last column and row. */
+  const obstacles = [
+    { columns: [4, 9], rows: [4, 7] },
+    { columns: [14, 20], rows: [10, 11] },
+  ];
+  const cells = new Uint8Array(columns * rows);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      // How many cells it lies outside the nearest obstacle, 0 inside one.
+      const away = Math.min(
+        ...obstacles.map((o) =>
+          Math.max(
+            o.columns[0] - column,
+            column - o.columns[1],
+            o.rows[0] - row,
+            row - o.rows[1],
+            0,
+          ),
+        ),
+      );
+      cells[row * columns + column] = away === 0 ? 255 : away === 1 ? 96 : 0;
+    }
+  }
+  // Its middle 95 m east of the roundabout and 10 m south.
+  const lon = OSTRING.lon + 95 / metersPerLonDegree(OSTRING.lat);
+  const lat = OSTRING.lat - 10 / METERS_PER_DEGREE;
+  const halfLon = (columns * size) / 2 / metersPerLonDegree(OSTRING.lat);
+  const halfLat = (rows * size) / 2 / METERS_PER_DEGREE;
+  return {
+    label: 'occupancy',
+    cells,
+    columns,
+    rows,
+    bounds: {
+      west: lon - halfLon,
+      south: lat - halfLat,
+      east: lon + halfLon,
+      north: lat + halfLat,
+    },
+  };
+}
+
+/** The grid, made once: the frames share its cells, so the map draws its image once. */
+const OCCUPANCY = occupancy();
 
 /**
  * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string
@@ -1349,7 +1410,11 @@ const GEOFENCE: NeatMapLayer = {
 export class Layers {
   protected readonly tiles = OSTRING_TILES;
   protected readonly center = OSTRING;
-  protected readonly frame = trafficFrames();
+  private readonly traffic = trafficFrames();
+  protected readonly frame = computed((): NeatMapFrame => ({
+    ...this.traffic(),
+    grids: [OCCUPANCY],
+  }));
   protected readonly plan = PLAN;
   protected readonly geofence = GEOFENCE;
 }
@@ -1361,7 +1426,7 @@ export class Layers {
 <neat-map
   [tiles]="tiles"
   basemap="quiet"
-  label="Traffic at the Ostring's roundabout, with a route, a work zone and a geofence"
+  label="Traffic at the Ostring's roundabout, with a route, a work zone, a geofence and an occupancy grid"
   [center]="center"
   [zoom]="17"
   [frame]="frame()"
@@ -2531,7 +2596,7 @@ figcaption {
 
 The camera follows a vehicle: `follow` names it, and the map keeps it in the middle, frame by frame, at the zoom it shows. With `followBearing` the map also turns with it, its heading up.
 
-The vehicle is car 1, the first car on the loop round the block west of the roundabout. The app outlines it by setting `hovered` to the id it follows.
+The vehicle is car 1, the first car on the loop round the block west of the roundabout: the one the map keeps in the middle.
 
 Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since `follow` is a model that the map sets to null. Fit shows all the traffic with the map's `fit()`, which lets go too.
 
@@ -2628,7 +2693,6 @@ export class Follow {
     [panBounds]="area"
     [frame]="frame()"
     [(follow)]="follow"
-    [hovered]="follow()"
     [followBearing]="turn()"
     interactive
   />
@@ -3097,7 +3161,7 @@ The host is a `figure` named by `label`. The host fills the box the app gives it
 
 A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
 
-While it loads what it shows (tiles, fonts, the style), the figure is `aria-busy`, until everything is loaded and drawn.
+While it loads the base map (the style, its tiles and their fonts), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
 
 It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the map." instead.
 
@@ -3413,7 +3477,7 @@ Interface from `@sima-palette/ui/map`.
 
 A grid of cells over a rectangle, such as an occupancy or coverage map.
 
-It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's opacity, and 0 leaves the cell clear. `cells` is row-major in screen order: row 0 is the north edge and column 0 the west edge. Give a new array for new cells.
+It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's opacity, and 0 leaves the cell clear. `cells` is row-major in screen order: row 0 is the north edge and column 0 the west edge. Give a new array for new cells: the map draws the same array as it drew it.
 
 **Members**
 

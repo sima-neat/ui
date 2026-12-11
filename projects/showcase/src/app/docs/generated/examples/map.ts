@@ -908,10 +908,29 @@ export const EXAMPLES: readonly DocsExample[] = [
             "text": "Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when one changes."
           }
         ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle east of the roundabout, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every frame gives the same "
+          },
+          {
+            "kind": "code",
+            "text": "cells"
+          },
+          {
+            "kind": "text",
+            "text": " array, so the map makes the grid's image once; give a new array for new cells."
+          }
+        ]
       }
     ],
     "shows": [
       "@sima-palette/ui/map#NeatMap",
+      "@sima-palette/ui/map#NeatMapFrame",
+      "@sima-palette/ui/map#NeatMapGrid",
       "@sima-palette/ui/map#NeatMapLayer",
       "@sima-palette/ui/map#NeatMapPosition"
     ],
@@ -919,8 +938,13 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "6-layers.example.ts",
         "code": [
-          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapLayer, "],["keyword","type"],["text"," NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," {\n  NeatMap,\n  "],
+          ["keyword","type"],["text"," NeatMapFrame,\n  "],
+          ["keyword","type"],["text"," NeatMapGrid,\n  "],
+          ["keyword","type"],["text"," NeatMapLayer,\n  "],
+          ["keyword","type"],["text"," NeatMapPosition,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
           ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n"],
@@ -932,6 +956,28 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","for"],["text"," ("],["keyword","let"],["text"," i = 0; i < points; i++) {\n    "],
           ["keyword","const"],["text"," angle = (2 * Math.PI * i) / points;\n    lonLat[2 * i] = center.lon + (radius * Math.sin(angle)) / perLon;\n    lonLat[2 * i + 1] = center.lat + (radius * Math.cos(angle)) / METERS_PER_DEGREE;\n  }\n  "],
           ["keyword","return"],["text"," lonLat;\n}\n\n"],
+          ["comment","/**\n * A made-up occupancy grid on the open ground east of the roundabout: 24 × 16 cells of 2 m, two\n * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).\n */"],
+          ["text","\n"],
+          ["keyword","function"],["text"," occupancy(): NeatMapGrid {\n  "],
+          ["keyword","const"],["text"," columns = 24;\n  "],
+          ["keyword","const"],["text"," rows = 16;\n  "],
+          ["keyword","const"],["text"," size = 2;\n  "],
+          ["comment","/** The obstacles' cells: their first and last column and row. */"],["text","\n  "],
+          ["keyword","const"],["text"," obstacles = [\n    { columns: [4, 9], rows: [4, 7] },\n    { columns: [14, 20], rows: [10, 11] },\n  ];\n  "],
+          ["keyword","const"],["text"," cells = "],["keyword","new"],["text"," Uint8Array(columns * rows);\n  "],
+          ["keyword","for"],["text"," ("],["keyword","let"],["text"," row = 0; row < rows; row++) {\n    "],
+          ["keyword","for"],["text"," ("],["keyword","let"],["text"," column = 0; column < columns; column++) {\n      "],
+          ["comment","// How many cells it lies outside the nearest obstacle, 0 inside one."],["text","\n      "],
+          ["keyword","const"],["text"," away = Math.min(\n        ...obstacles.map((o) =>\n          Math.max(\n            o.columns[0] - column,\n            column - o.columns[1],\n            o.rows[0] - row,\n            row - o.rows[1],\n            0,\n          ),\n        ),\n      );\n      cells[row * columns + column] = away === 0 ? 255 : away === 1 ? 96 : 0;\n    }\n  }\n  "],
+          ["comment","// Its middle 95 m east of the roundabout and 10 m south."],["text","\n  "],
+          ["keyword","const"],["text"," lon = OSTRING.lon + 95 / metersPerLonDegree(OSTRING.lat);\n  "],
+          ["keyword","const"],["text"," lat = OSTRING.lat - 10 / METERS_PER_DEGREE;\n  "],
+          ["keyword","const"],["text"," halfLon = (columns * size) / 2 / metersPerLonDegree(OSTRING.lat);\n  "],
+          ["keyword","const"],["text"," halfLat = (rows * size) / 2 / METERS_PER_DEGREE;\n  "],
+          ["keyword","return"],["text"," {\n    label: "],
+          ["string","'occupancy'"],["text",",\n    cells,\n    columns,\n    rows,\n    bounds: {\n      west: lon - halfLon,\n      south: lat - halfLat,\n      east: lon + halfLon,\n      north: lat + halfLat,\n    },\n  };\n}\n\n"],
+          ["comment","/** The grid, made once: the frames share its cells, so the map draws its image once. */"],["text","\n"],
+          ["keyword","const"],["text"," OCCUPANCY = occupancy();\n\n"],
           ["comment","/**\n * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string\n * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," PLAN: NeatMapLayer = {\n  geojson: {\n    type: "],
@@ -953,7 +999,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Layers {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n  "],
+          ["keyword","private"],["text"," "],["keyword","readonly"],["text"," traffic = trafficFrames();\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = computed((): NeatMapFrame => ({\n    ..."],
+          ["keyword","this"],["text",".traffic(),\n    grids: [OCCUPANCY],\n  }));\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," plan = PLAN;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," geofence = GEOFENCE;\n}\n"]
         ]
@@ -961,7 +1009,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "6-layers.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic at the Ostring's roundabout, with a route, a work zone and a geofence\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n  [background]=\"plan\"\n  [foreground]=\"geofence\"\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic at the Ostring's roundabout, with a route, a work zone, a geofence and an occupancy grid\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n  [background]=\"plan\"\n  [foreground]=\"geofence\"\n/>\n"]
         ]
       },
       {
@@ -1648,15 +1696,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The vehicle is car 1, the first car on the loop round the block west of the roundabout. The app outlines it by setting "
-          },
-          {
-            "kind": "code",
-            "text": "hovered"
-          },
-          {
-            "kind": "text",
-            "text": " to the id it follows."
+            "text": "The vehicle is car 1, the first car on the loop round the block west of the roundabout: the one the map keeps in the middle."
           }
         ]
       },
@@ -1751,7 +1791,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "9-follow.example.html",
         "code": [
-          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the Ostring\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [hovered]=\"follow()\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
+          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the Ostring\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
         ]
       },
       {
