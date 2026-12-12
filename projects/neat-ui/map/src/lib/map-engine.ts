@@ -33,7 +33,7 @@ import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
 import { loadThree, type ThreeModules } from './three-modules';
-import { isPmtiles, type NeatMapTiles } from './tiles';
+import { resolveTiles, type NeatMapTiles } from './tiles';
 
 /*
  * The one unit that holds MapLibre and the pmtiles reader. It knows no Angular and runs outside
@@ -312,8 +312,7 @@ function setWorker(module: MapLibreModule, address: string): string | null {
  * under a sub-path deployment (`/ui/`), not the origin.
  */
 export function tileSource(tiles: NeatMapTiles, baseURI: string): { type: 'vector'; url: string } {
-  const url = new URL(tiles, baseURI).href;
-  return { type: 'vector', url: isPmtiles(tiles) ? `pmtiles://${url}` : url };
+  return { type: 'vector', url: resolveTiles(tiles, baseURI) };
 }
 
 function boundsOf(given: NeatMapBounds | null): [[number, number], [number, number]] | null {

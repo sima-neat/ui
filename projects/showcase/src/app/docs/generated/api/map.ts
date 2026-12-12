@@ -6,6 +6,56 @@ export const API: DocsEntry = {
   "import": "@sima-palette/ui/map",
   "parts": [
     {
+      "name": "NEAT_MAP_MAPTERHORN",
+      "kind": "const",
+      "type": "\"https://tiles.mapterhorn.com/tilejson.json\"",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Mapterhorn's elevation tiles, the address to pass as "
+            },
+            {
+              "kind": "code",
+              "text": "terrain.tiles"
+            },
+            {
+              "kind": "text",
+              "text": " for terrain with no tile server of your own. Like "
+            },
+            {
+              "kind": "ref",
+              "text": "NEAT_MAP_OPENFREEMAP",
+              "name": "NEAT_MAP_OPENFREEMAP"
+            },
+            {
+              "kind": "text",
+              "text": " it is a free online service with no guarantees, so an app that must work offline names its own "
+            },
+            {
+              "kind": "code",
+              "text": ".pmtiles"
+            },
+            {
+              "kind": "text",
+              "text": " file instead. The tiles' data is under each of its sources' licenses, which the map credits in its corner while "
+            },
+            {
+              "kind": "code",
+              "text": "terrain"
+            },
+            {
+              "kind": "text",
+              "text": " is set."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/tiles.ts"
+    },
+    {
       "name": "NEAT_MAP_OPENFREEMAP",
       "kind": "const",
       "type": "\"https://tiles.openfreemap.org/planet\"",
@@ -3439,6 +3489,72 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "A point on the earth, in degrees (WGS84)."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapTerrain",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "tiles",
+          "type": "NeatMapTiles",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The elevation tiles: a TileJSON address, such as "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NEAT_MAP_MAPTERHORN",
+                  "name": "NEAT_MAP_MAPTERHORN"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or the address of a "
+                },
+                {
+                  "kind": "code",
+                  "text": ".pmtiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " file. They hold Terrarium-encoded 512 px tiles."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "exaggeration",
+          "type": "number",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium encoding, drawn as hillshade and, while the map is tilted, as relief under the base map."
             }
           ]
         }

@@ -22,7 +22,7 @@ A map in the kit's look: a base map drawn from vector tiles in the theme's color
 </picture>
 
 ```ts
-import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP, NEAT_MAP_SEDAN } from '@sima-palette/ui/map';
+import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP, NEAT_MAP_MAPTERHORN, NEAT_MAP_SEDAN } from '@sima-palette/ui/map';
 ```
 
 ## Examples
@@ -3741,6 +3741,22 @@ Where a map's tiles come from: a TileJSON address, or the address of a `.pmtiles
 type NeatMapTiles = string
 ```
 
+### `NeatMapTerrain`
+
+Interface from `@sima-palette/ui/map`.
+
+Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium encoding, drawn as hillshade and, while the map is tilted, as relief under the base map.
+
+**Members**
+
+- **`tiles`** `NeatMapTiles`
+
+  The elevation tiles: a TileJSON address, such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn), or the address of a `.pmtiles` file. They hold Terrarium-encoded 512 px tiles.
+
+- **`exaggeration`** `number`, optional
+
+  How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1.
+
 ### `NeatMapBasemap`
 
 Type from `@sima-palette/ui/map`.
@@ -4119,6 +4135,16 @@ OpenFreeMap's planet tiles, the address to pass as `tiles` for a map of the worl
 
 ```ts
 const NEAT_MAP_OPENFREEMAP: "https://tiles.openfreemap.org/planet"
+```
+
+### `NEAT_MAP_MAPTERHORN`
+
+Constant from `@sima-palette/ui/map`.
+
+Mapterhorn's elevation tiles, the address to pass as `terrain.tiles` for terrain with no tile server of your own. Like [`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap) it is a free online service with no guarantees, so an app that must work offline names its own `.pmtiles` file instead. The tiles' data is under each of its sources' licenses, which the map credits in its corner while `terrain` is set.
+
+```ts
+const NEAT_MAP_MAPTERHORN: "https://tiles.mapterhorn.com/tilejson.json"
 ```
 
 ### `NEAT_MAP_SEDAN`

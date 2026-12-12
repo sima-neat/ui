@@ -1013,6 +1013,7 @@ export const GROUPS: readonly TopicGroup[] = [
             parts: [
               'NeatMap',
               'NeatMapTiles',
+              'NeatMapTerrain',
               'NeatMapBasemap',
               'NeatMapBuildings',
               'NeatMapBounds',
@@ -1036,6 +1037,7 @@ export const GROUPS: readonly TopicGroup[] = [
               'NeatMapFollowControl',
               'NeatMapPick',
               'NEAT_MAP_OPENFREEMAP',
+              'NEAT_MAP_MAPTERHORN',
               'NEAT_MAP_SEDAN',
             ],
             leads: ['NeatMap'],

@@ -29,7 +29,8 @@ export type {
   NeatMapPick,
   NeatMapPoints,
   NeatMapPosition,
+  NeatMapTerrain,
   NeatMapWheel,
 } from './lib/model';
-export { NEAT_MAP_OPENFREEMAP } from './lib/tiles';
+export { NEAT_MAP_MAPTERHORN, NEAT_MAP_OPENFREEMAP } from './lib/tiles';
 export type { NeatMapTiles } from './lib/tiles';

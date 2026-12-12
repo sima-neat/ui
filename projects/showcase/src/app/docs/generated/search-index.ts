@@ -4693,6 +4693,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NEAT_MAP_MAPTERHORN",
+    "partKind": "const",
+    "text": "Mapterhorn's elevation tiles, the address to pass as terrain.tiles for terrain with no tile server of your own."
+  },
+  {
+    "kind": "part",
     "name": "NEAT_MAP_OPENFREEMAP",
     "partKind": "const",
     "text": "OpenFreeMap's planet tiles, the address to pass as tiles for a map of the world with no tile server of your own."
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "attribution",
     "part": "NeatMap",
     "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "assets",
     "part": "NeatMap",
     "text": "Where the app serves the package's assets/neat-map folder (the label fonts and MapLibre's worker), relative to the document or absolute;…"
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "models",
@@ -5299,6 +5305,24 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "lon",
     "part": "NeatMapPosition",
     "text": "Degrees east of the prime meridian."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapTerrain",
+    "partKind": "interface",
+    "text": "Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium encoding, drawn as hillshade and, while the map…"
+  },
+  {
+    "kind": "member",
+    "name": "tiles",
+    "part": "NeatMapTerrain",
+    "text": "The elevation tiles: a TileJSON address, such as NEAT_MAP_MAPTERHORN, or the address of a .pmtiles file."
+  },
+  {
+    "kind": "member",
+    "name": "exaggeration",
+    "part": "NeatMapTerrain",
+    "text": "How much the relief is stretched: 1 is true height, 0 is flat, up to 5."
   },
   {
     "kind": "part",
@@ -7183,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "bars",
     "part": "NeatVideoTile",
     "text": "Whether the bar along the bottom (label, status, chips) and the no-video note show."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "notice",
@@ -7207,10 +7234,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "mirror",
     "part": "NeatVideoTile",
     "text": "Shows the picture as in a mirror, for a selfie view."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "flipVertical",

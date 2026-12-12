@@ -1,3 +1,5 @@
+import type { NeatMapTerrain } from './model';
+
 /**
  * Where a map's tiles come from: a TileJSON address, or the address of a `.pmtiles` file, absolute
  * or relative to the document.
@@ -14,4 +16,41 @@ export const NEAT_MAP_OPENFREEMAP = 'https://tiles.openfreemap.org/planet';
 /** Whether `tiles` names a `.pmtiles` file: its path, before any `?` or `#`, ends in `.pmtiles`. */
 export function isPmtiles(tiles: NeatMapTiles): boolean {
   return /\.pmtiles$/i.test(tiles.split(/[?#]/, 1)[0]);
+}
+
+/**
+ * Mapterhorn's elevation tiles, the address to pass as `terrain.tiles` for terrain with no tile
+ * server of your own. Like `NEAT_MAP_OPENFREEMAP` it is a free online service with no guarantees,
+ * so an app that must work offline names its own `.pmtiles` file instead. The tiles' data is under
+ * each of its sources' licenses, which the map credits in its corner while `terrain` is set.
+ */
+export const NEAT_MAP_MAPTERHORN = 'https://tiles.mapterhorn.com/tilejson.json';
+
+/**
+ * The source address for `tiles` resolved against `baseURI`, so a relative address follows the
+ * document's base, as under a sub-path deployment; a `.pmtiles` file goes through the `pmtiles`
+ * protocol.
+ */
+export function resolveTiles(tiles: NeatMapTiles, baseURI: string): string {
+  const url = new URL(tiles, baseURI).href;
+  return isPmtiles(tiles) ? `pmtiles://${url}` : url;
+}
+
+/** The style's elevation source for `terrain`: Terrarium-encoded 512 px tiles. */
+export function terrainSource(
+  terrain: NeatMapTerrain,
+  baseURI: string,
+): { type: 'raster-dem'; url: string; encoding: 'terrarium'; tileSize: 512 } {
+  return {
+    type: 'raster-dem',
+    url: resolveTiles(terrain.tiles, baseURI),
+    encoding: 'terrarium',
+    tileSize: 512,
+  };
+}
+
+/** The terrain's exaggeration: 1 unless a finite number, held to 0 to 5. */
+export function terrainExaggeration(terrain: NeatMapTerrain): number {
+  const given = terrain.exaggeration;
+  return typeof given === 'number' && Number.isFinite(given) ? Math.min(5, Math.max(0, given)) : 1;
 }

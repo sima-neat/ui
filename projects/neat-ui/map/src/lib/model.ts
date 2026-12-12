@@ -1,4 +1,5 @@
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
+import type { NeatMapTiles } from './tiles';
 
 /**
  * How much of the base map the map draws: `full` is the roads, water, buildings and every label,
@@ -12,6 +13,23 @@ export type NeatMapBasemap = 'full' | 'quiet' | 'none';
  * `see-through`, at 80 % opacity, so a vehicle or a detection behind a building still shows faintly.
  */
 export type NeatMapBuildings = 'solid' | 'see-through';
+
+/**
+ * Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium
+ * encoding, drawn as hillshade and, while the map is tilted, as relief under the base map.
+ */
+export interface NeatMapTerrain {
+  /**
+   * The elevation tiles: a TileJSON address, such as `NEAT_MAP_MAPTERHORN`, or the address of a
+   * `.pmtiles` file. They hold Terrarium-encoded 512 px tiles.
+   */
+  readonly tiles: NeatMapTiles;
+  /**
+   * How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that
+   * is no finite number, counts as 1.
+   */
+  readonly exaggeration?: number;
+}
 
 /**
  * When an interactive map shows its north button, which turns it back to north: `auto` while it is
