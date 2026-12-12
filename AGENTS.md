@@ -1453,20 +1453,21 @@ and a style language are where a renderer's years go.
   `--neat-map-tree` and `--neat-map-barrier`. The extras' tiles count for `aria-busy` as the base
   map's do. `NeatMap`'s doc holds the how-to for an app's own tiles (both Planetiler runs). The
   showcase's extras are `karlsruhe-ostring-extras.pmtiles`, 174 kB.
-- **The style is generated, not written** (`map-style.ts`, a function of its input alone): from
-  the scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles
-  layers. Its units: the land, areas (green, water, other land use), buildings, roads in two layers
-  each (a casing under a fill), paths, rail, boundaries and labels. Road widths follow OSM Carto
+- **The style is generated, not written** (`map-style.ts`, a function of its input alone): from the
+  scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles layers. Its
+  units: the land, areas (green, water, other land use), buildings, roads in two layers each (a
+  casing under a fill), paths, rail, boundaries and labels. Road widths follow OSM Carto
   (`road-widths.ts`, about 21 px for a main road at zoom 18): a road starts as a thin line about
   where the tiles start carrying it (a main road from zoom 5) and has its casing from zoom 12 or
   later (`CASED_FROM`), as Carto draws roads without one below that. Every road layer has round
   caps, since OSM ways meet end to end and square caps leave a wedge where two meet at an angle;
   dashed paths have square caps. It draws no icons and no road shields. `quiet` shows labels only
   for major roads and for places from a town up, and no points of interest, and draws its fills and
-  lines in their colors mixed halfway toward the land (`QUIET_MIXED`, mixed by `neat-map` before it
-  makes the style). Why mixed and not half transparent: the round caps of a road's segments overlap
-  where they meet, and a half transparent road showed a darker bead at every join. `none` is the
-  land's color with no source, so it fetches no tile.
+  lines in their colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
+  `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
+  `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
+  road's segments overlap where they meet, and a half transparent road showed a darker bead at every
+  join. `none` is the land's color with no source, so it fetches no tile.
 - **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
   land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium, path,
   rail, boundary, tree, barrier, label, label-muted, label-water and label-halo. The land is the

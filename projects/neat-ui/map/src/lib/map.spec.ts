@@ -11,7 +11,7 @@ import { dataExtent } from './extent';
 import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions } from './map-engine';
 import { HIGHLIGHT_LAYER, highlightFilter, sourceId } from './data-layers';
-import { MAP_TOKENS, type MapColorToken } from './map-style';
+import { MAP_TOKENS, type MapColorToken, QUIET_SHARE } from './map-style';
 import {
   FAKE_MAPLIBRE_VERSION,
   FAKE_PIXELS_PER_DEGREE,
@@ -352,7 +352,7 @@ describe('NeatMap', () => {
       expect(styles()).toHaveLength(1);
     });
 
-    it('hands MapLibre the quiet look in colors mixed halfway toward the land', async () => {
+    it('hands MapLibre the quiet look in colors mixed toward the land by QUIET_SHARE', async () => {
       host.basemap.set('quiet');
       await settle();
       const quiet = styles().at(-1)!;
@@ -360,7 +360,8 @@ describe('NeatMap', () => {
         quiet.layers.find((l) => l.id === id)?.paint as Record<string, unknown>;
       // Each token is its own blue, 16 and up in light (`tokenSheet`): land 16, the rest mixed.
       const blue = (name: MapColorToken) => 16 + NAMES.indexOf(name);
-      const half = (name: MapColorToken) => Math.round((blue(name) + blue('neat-map-land')) / 2);
+      const half = (name: MapColorToken) =>
+        Math.round(blue(name) + (blue('neat-map-land') - blue(name)) * QUIET_SHARE);
       expect(background(quiet)).toBe('rgb(0 0 16)');
       const casing = quiet.layers.find((l) => l.id.endsWith('-casing'))!;
       expect(paint(casing.id)['line-color']).toBe(`rgb(0 0 ${half('neat-map-road-casing')})`);

@@ -162,7 +162,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": "."
+            "text": ", over a park with a lake, homes and schools west of the Ostring."
           }
         ]
       },
@@ -206,20 +206,20 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapBasemap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-looks'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-looks.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Looks {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 49.0035, lon: 8.417 };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," looks: "],["keyword","readonly"],["text"," NeatMapBasemap[] = ["],["string","'full'"],["text",", "],["string","'quiet'"],["text",", "],["string","'none'"],["text","];\n}\n"]
         ]
       },
       {
         "name": "2-looks.example.html",
         "code": [
-          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'The Ostring, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16.5\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
+          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'West of the Ostring, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16.5\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
         ]
       },
       {

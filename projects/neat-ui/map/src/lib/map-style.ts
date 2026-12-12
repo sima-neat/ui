@@ -93,18 +93,23 @@ const ITALIC = ['Noto Sans Italic'];
 const BOLD = ['Noto Sans Bold'];
 
 /**
- * The tokens of the fills and lines, which the `quiet` look draws mixed halfway toward the land
- * (`NeatMap` mixes them before it makes the style): all but the land and the labels. Mixed, not
- * half transparent: the round caps of a road's segments overlap where they meet, and a half
- * transparent road showed a darker bead at every join.
+ * The tokens of the fills and lines, which the `quiet` look draws mixed toward the land (`NeatMap`
+ * mixes them before it makes the style, by `QUIET_SHARE`): all but the land and the labels. Mixed,
+ * not see-through: the round caps of a road's segments overlap where they meet, and a see-through
+ * road showed a darker bead at every join.
  */
 export const QUIET_MIXED: ReadonlySet<MapColorToken> = new Set(
   (Object.keys(MAP_TOKENS) as MapColorToken[]).filter(
     (name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'),
   ),
 );
-/** How far the `quiet` look mixes a fill or line toward the land: halfway. */
-export const QUIET_SHARE = 0.5;
+/**
+ * How far the `quiet` look mixes a fill or line toward the land: 0.58, so it keeps about 0.42 of
+ * `full`'s distance from the land, between `full` and `quiet` as they were before the map's
+ * palette was made 1.8 times stronger (2026-12-12): calmer than `full`, so data stands out on it,
+ * but not pale.
+ */
+export const QUIET_SHARE = 0.58;
 
 const MAJOR = ['motorway', 'trunk', 'primary'];
 const MEDIUM = ['secondary', 'tertiary'];

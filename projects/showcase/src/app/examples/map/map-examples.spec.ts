@@ -90,9 +90,9 @@ describe('the map examples', () => {
     const fixture = await render(Looks);
     expect(maps(fixture).map((map) => map.basemap())).toEqual(['full', 'quiet', 'none']);
     expect(figures(fixture).map((figure) => figure.getAttribute('aria-label'))).toEqual([
-      'The Ostring, full',
-      'The Ostring, quiet',
-      'The Ostring, none',
+      'West of the Ostring, full',
+      'West of the Ostring, quiet',
+      'West of the Ostring, none',
     ]);
   });
 

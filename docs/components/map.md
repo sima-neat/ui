@@ -200,7 +200,7 @@ figcaption {
 
 ### Looks
 
-The three looks of the base map, from the same tiles: `full`, `quiet` and `none`.
+The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a park with a lake, homes and schools west of the Ostring.
 
 `full` draws everything the tiles have. `quiet` is paler, with only the major labels and no points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look.
 
@@ -217,7 +217,7 @@ The three looks of the base map, from the same tiles: `full`, `quiet` and `none`
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap, type NeatMapBasemap } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { OSTRING_TILES } from './ostring';
 
 @Component({
   selector: 'app-looks',
@@ -228,7 +228,7 @@ import { OSTRING, OSTRING_TILES } from './ostring';
 })
 export class Looks {
   protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly center = { lat: 49.0035, lon: 8.417 };
   protected readonly looks: readonly NeatMapBasemap[] = ['full', 'quiet', 'none'];
 }
 ```
@@ -242,7 +242,7 @@ export class Looks {
       <neat-map
         [tiles]="tiles"
         [basemap]="look"
-        [label]="'The Ostring, ' + look"
+        [label]="'West of the Ostring, ' + look"
         [center]="center"
         [zoom]="16.5"
       />

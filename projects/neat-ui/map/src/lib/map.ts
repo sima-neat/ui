@@ -125,7 +125,7 @@ function mix(color: NeatRgb, toward: NeatRgb, share: number): NeatRgb {
 /**
  * The map's colors in a look as MapLibre takes them, or null while a token reads no color: the
  * style then stays as it was rather than draw a part in no color. The `quiet` look's fills and
- * lines are mixed halfway toward the land.
+ * lines are mixed toward the land (`QUIET_SHARE`).
  */
 function mapColors(
   colors: Record<MapColorToken, NeatRgb | null>,

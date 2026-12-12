@@ -322,7 +322,7 @@ export function spartanThemeTokens(scheme: NeatColorScheme): SpartanTokens {
       foreground: text,
       primary,
       success: status(scales.success),
-      series: [charts['neat-series-1'], charts['neat-series-5']],
+      seriesOne: charts['neat-series-1'],
     }),
   };
 }
@@ -407,23 +407,27 @@ function codeTokens(scheme: NeatColorScheme, fill: string, mutedText: string): S
 
 /**
  * How much of each color the base map's palette mixes in, in OKLab over the ground named at the
- * use, per scheme (light, dark). The shares are those of the 2026-12-11 map experiment's palette,
- * but for dark water, lowered from 0.3 to 0.25 so that its label reads at 4.5:1.
+ * use, per scheme (light, dark). The areas', water's, buildings' and roads' shares are 1.8 times
+ * those of the 2026-12-11 map experiment's palette (the buildings' as far as their source color
+ * goes), so the `full` look reads as a city map; `quiet` stays calm (`QUIET_SHARE` in the map).
  */
 /** Land with a cast of the border (light) or the hover fill (dark): residential, school, sand. */
-const MAP_LAND_ALT_SHARE: Record<NeatColorScheme, number> = { light: 0.25, dark: 0.35 };
-/** Parks and woods are a hint of the success color over the land, so green does not read as status. */
-const MAP_GREEN_SHARE = 0.12;
-/** Water is series 1 over white in light and over the land in dark; dark's 0.25 keeps its label at 4.5:1. */
-const MAP_WATER_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.25 };
-/** Buildings are the border (light) or the hover fill (dark) pulled toward the land, so they stay quiet. */
-const MAP_BUILDING_SHARE: Record<NeatColorScheme, number> = { light: 0.7, dark: 0.8 };
+const MAP_LAND_ALT_SHARE: Record<NeatColorScheme, number> = { light: 0.45, dark: 0.63 };
+/** Parks and woods are a tint of the success color over the land, light enough not to read as status. */
+const MAP_GREEN_SHARE = 0.22;
+/**
+ * Water is series 1 over white in light and over the land in dark. Light stops at 0.85, short of
+ * 1.8 times its first share: past it, no step of the info blue reads at 4.5:1 on the water.
+ */
+const MAP_WATER_SHARE: Record<NeatColorScheme, number> = { light: 0.85, dark: 0.45 };
+/** Buildings are the border (light) or the hover fill (dark), whole. */
+const MAP_BUILDING_SHARE: Record<NeatColorScheme, number> = { light: 1, dark: 1 };
 /** A building's outline is muted text mixed into the border (light) or the hover fill (dark), faint. */
-const MAP_BUILDING_LINE_SHARE: Record<NeatColorScheme, number> = { light: 0.35, dark: 0.3 };
+const MAP_BUILDING_LINE_SHARE: Record<NeatColorScheme, number> = { light: 0.63, dark: 0.54 };
 /** Major roads are the primary over white (light) or the land (dark): the strongest road, still tinted. */
-const MAP_ROAD_MAJOR_SHARE: Record<NeatColorScheme, number> = { light: 0.4, dark: 0.5 };
+const MAP_ROAD_MAJOR_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.9 };
 /** Medium roads are a paler primary than the major roads, so the two classes stand apart. */
-const MAP_ROAD_MEDIUM_SHARE: Record<NeatColorScheme, number> = { light: 0.18, dark: 0.28 };
+const MAP_ROAD_MEDIUM_SHARE: Record<NeatColorScheme, number> = { light: 0.32, dark: 0.5 };
 /** Paths are faint muted text over the land: they show, but never compete with roads. */
 const MAP_PATH_SHARE: Record<NeatColorScheme, number> = { light: 0.28, dark: 0.25 };
 /** Rails are muted text over the land, stronger than paths, so a line of track reads as one. */
@@ -432,12 +436,7 @@ const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4
  * Trees (the extras' single trees, tree rows and hedges) are the success color over the land,
  * clearly stronger than a park's green, so a crown shows on a park too.
  */
-const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.4, dark: 0.35 };
-/**
- * Fences and walls (the extras' barriers) are muted text over the land, stronger than a building's
- * outline, so a wall along a building reads as its own line.
- */
-const MAP_BARRIER_SHARE: Record<NeatColorScheme, number> = { light: 0.8, dark: 0.65 };
+const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.63 };
 
 /** What the base map's colors are made from, the theme's own scales and roles. */
 interface MapSources {
@@ -447,8 +446,8 @@ interface MapSources {
   readonly foreground: string;
   readonly primary: string;
   readonly success: string;
-  /** Series 1 and series 5, the water and its label. */
-  readonly series: readonly [first: string, fifth: string];
+  /** Series 1, which the water is made from. */
+  readonly seriesOne: string;
 }
 
 /**
@@ -457,10 +456,11 @@ interface MapSources {
  * stands out. Light draws its roads white over the land; dark has no white to spare, so its roads
  * are the surface step one lighter than the accent (`--accent` is step 800 there, so 700), with
  * the page background as casing. Labels are the text colors, on a halo of the land, so they read
- * on every ground; water's label is a series color that reads on the water.
+ * on every ground; water's label is the first step of the info blue, along the scheme's color walk,
+ * that reads at 4.5:1 on the water.
  */
 function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
-  const { surface, roles, mutedText, foreground, primary, success, series } = from;
+  const { surface, roles, mutedText, foreground, primary, success, seriesOne } = from;
   const light = scheme === 'light';
   const background = surface[CONTRAST_RULES[scheme].background];
   const border = surface[roles.border];
@@ -468,11 +468,13 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
   const land = surface[roles.muted];
   const white = surface[0];
   const over = light ? white : land;
+  const water = mixOklab(seriesOne, MAP_WATER_SHARE[scheme], over);
+  const walk = CONTRAST_RULES[scheme].colorWalk;
   return {
     'neat-map-land': land,
     'neat-map-land-alt': mixOklab(light ? border : accent, MAP_LAND_ALT_SHARE[scheme], land),
     'neat-map-green': mixOklab(success, MAP_GREEN_SHARE, land),
-    'neat-map-water': mixOklab(series[0], MAP_WATER_SHARE[scheme], over),
+    'neat-map-water': water,
     'neat-map-building': mixOklab(light ? border : accent, MAP_BUILDING_SHARE[scheme], land),
     'neat-map-building-line': mixOklab(
       mutedText,
@@ -487,10 +489,12 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     'neat-map-rail': mixOklab(mutedText, MAP_RAIL_SHARE[scheme], land),
     'neat-map-boundary': mutedText,
     'neat-map-tree': mixOklab(success, MAP_TREE_SHARE[scheme], land),
-    'neat-map-barrier': mixOklab(mutedText, MAP_BARRIER_SHARE[scheme], land),
+    // Fences and walls (the extras' barriers) are the muted text itself, stronger than a building's
+    // outline, so a wall along a building reads as its own line.
+    'neat-map-barrier': mutedText,
     'neat-map-label': foreground,
     'neat-map-label-muted': mutedText,
-    'neat-map-label-water': light ? series[1] : series[0],
+    'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],
     'neat-map-label-halo': land,
   };
 }
