@@ -594,6 +594,52 @@ describe('Objects3dLayer', () => {
     expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBe(0);
   });
 
+  it('can draw once added with a renderer: not before, not once removed', () => {
+    expect(layer.drawable).toBe(false);
+    layer.onAdd(map, asWebGL(gl));
+    expect(layer.drawable).toBe(true);
+    layer.onRemove();
+    expect(layer.drawable).toBe(false);
+    layer.onAdd(map, asWebGL(gl));
+    expect(layer.drawable).toBe(true);
+  });
+
+  it('draws nothing while hidden and answers no hit, then draws again as it was, nothing made anew', () => {
+    layer.onAdd(map, asWebGL(gl));
+    layer.setObjects([item(), item({ lon: east(10), rgb: BUS })]);
+    render();
+    const madeFaces = faces();
+    const madeLines = edges();
+    const versions = madeFaces.map((mesh) => mesh.instanceMatrix.version);
+    const renders = () =>
+      renderer()
+        .names()
+        .filter((name) => name === 'render').length;
+    const repaints = map.repaints;
+
+    layer.setShown(false);
+    expect(map.repaints).toBe(repaints + 1);
+    const calls = renderer().calls.length;
+    render();
+    // Nothing of three.js's runs, so MapLibre's state is left as it is.
+    expect(renderer().calls).toHaveLength(calls);
+    expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBeNull();
+    layer.setShown(false);
+    expect(map.repaints).toBe(repaints + 1);
+
+    layer.setShown(true);
+    expect(map.repaints).toBe(repaints + 2);
+    // Until a frame is drawn again, the hit test has no camera.
+    expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBeNull();
+    render();
+    expect(renders()).toBe(2);
+    expect(renderers).toHaveLength(1);
+    expect(faces()).toEqual(madeFaces);
+    expect(edges()).toEqual(madeLines);
+    expect(faces().map((mesh) => mesh.instanceMatrix.version)).toEqual(versions);
+    expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBe(0);
+  });
+
   it('says that it cannot draw where three.js cannot take the context, and draws nothing', () => {
     layer = new Objects3dLayer(
       three,
@@ -604,6 +650,7 @@ describe('Objects3dLayer', () => {
       (message) => errors.push(message),
     );
     layer.onAdd(map, asWebGL(gl));
+    expect(layer.drawable).toBe(false);
     layer.setObjects([item()]);
     expect(() => render()).not.toThrow();
     expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBeNull();

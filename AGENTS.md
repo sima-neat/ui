@@ -1619,8 +1619,13 @@ and a style language are where a renderer's years go.
   (`three-modules.ts`), so a flat map and an app that never tilts carry none of it. Until it and a
   model are there, the objects stay as the 2D layers draw them, a model that is still loading is
   a box, and one that fails stays a box, said once in dev mode. If three.js cannot make its
-  renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said and a
-  tilted map draws no objects, since their 2D layers are hidden.
+  renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said once and
+  the objects stay as their 2D layers draw and hit them: the engine hides those only while the 3D
+  layer can draw (its `drawable`, true once its `onAdd` made a renderer). Once made, the 3D layer
+  stays on the map; flat, it draws nothing and runs nothing of three.js's, so a tilt again makes
+  and uploads nothing. Why kept: removed at pitch 0, each crossing of it built a renderer anew,
+  compiling three.js's programs again, and in the middle of MapLibre's frame, where three.js's
+  first state (`CULL_FACE` on) went past MapLibre's cache of it.
   **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m
   tall, one default for every label (a car's height), and a model without `height` keeps its own
   proportion of height to length. With `height` a model is stretched to all three, as the

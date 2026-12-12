@@ -1315,7 +1315,6 @@ describe('MapEngine', () => {
         expect(gltfLoads).toEqual([SEDAN]);
         tilt(0);
         expect(looks()).toEqual(FLAT);
-        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
         tilt(20);
         expect(looks()).toEqual(TILTED_3D);
         expect3dInPlace();
@@ -1324,6 +1323,59 @@ describe('MapEngine', () => {
         expect(loadThree).toHaveBeenCalledTimes(1);
         expect(gltfLoads).toEqual([SEDAN]);
         expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('keeps the 3D layer at pitch 0, drawing nothing: a tilt again adds and makes nothing', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0)]);
+        tilt(30);
+        await settle();
+        map().drawFrame(camera());
+        const renders = () => renderers[0].names().filter((name) => name === 'render').length;
+        expect(renders()).toBe(1);
+        tilt(0);
+        expect3dInPlace();
+        map().drawFrame(camera());
+        expect(renders()).toBe(1);
+        expect(engine.hit(200, 150)).toBeNull();
+        tilt(20);
+        map().drawFrame(camera());
+        expect(renders()).toBe(2);
+        expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(1);
+        expect(map().argsOf('removeLayer')).toEqual([]);
+        expect(renderers).toHaveLength(1);
+        expect(renderers[0].disposed).toBe(false);
+      });
+
+      it('keeps the objects flat, and hits them flat, where three.js cannot draw on the context', async () => {
+        modules = {
+          ...modules,
+          three: {
+            ...modules.three,
+            WebGLRenderer: class {
+              constructor() {
+                throw new Error('WebGL 2 is not available');
+              }
+            },
+          } as unknown as Three,
+        };
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0)]);
+        map().rendered = [
+          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
+        ];
+        tilt(30);
+        await settle();
+        expect(looks()).toEqual(TILTED_2D);
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        tilt(0);
+        tilt(30);
+        engine.setStyle(schemeStyle('dark'));
+        expect(looks(given().layers)).toEqual(TILTED_2D);
+        expect(looks()).toEqual(TILTED_2D);
+        expect(errors.mock.calls).toEqual([
+          ['The map’s 3D objects cannot be drawn: WebGL 2 is not available'],
+        ]);
       });
 
       it('asks MapLibre for a frame as each 3D model arrives', async () => {
@@ -1342,7 +1394,9 @@ describe('MapEngine', () => {
         expect(loadThree).toHaveBeenCalledTimes(1);
         await settle();
         engine.setStyle(schemeStyle());
-        expect(looks(given().layers)).toEqual(TILTED_3D);
+        // The objects go to 3D once the 3D layer is added and can draw: as the style loads, before
+        // it draws a frame.
+        expect(looks(given().layers)).toEqual(TILTED_2D);
         map().loadStyle();
         expect3dInPlace();
         expect(looks()).toEqual(TILTED_3D);
@@ -1390,7 +1444,7 @@ describe('MapEngine', () => {
       });
 
       it('adds the 3D layer to a style built anew, and tilts its layers', async () => {
-        const engine = tiltEngine();
+        tiltEngine();
         tilt(30);
         await settle();
         // MapLibre builds a style anew without its custom layers, and from what it is given.
@@ -1399,7 +1453,6 @@ describe('MapEngine', () => {
         expect3dInPlace();
         expect(looks()).toEqual(TILTED_3D);
         expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(2);
-        expect(engine).toBeDefined();
         expect(errors).not.toHaveBeenCalled();
       });
 

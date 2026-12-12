@@ -116,7 +116,9 @@ export class Objects3dLayer implements CustomLayerInterface {
   /** The drawn objects' box corners, in the order of `slots`. */
   private readonly corners: Float64Array[] = [];
 
-  /** Whether a frame was drawn, so the hit test has its camera. */
+  /** Whether it draws: off while the map is flat, when it stays added and draws nothing. */
+  private shown = true;
+  /** Whether a frame was drawn since it was added or shown, so the hit test has its camera. */
   private framed = false;
   /** The last frame's camera, as MapLibre gave it, its center's Mercator x and the canvas's size. */
   private readonly main = new Float64Array(16);
@@ -150,6 +152,26 @@ export class Objects3dLayer implements CustomLayerInterface {
     this.color = new three.Color();
   }
 
+  /**
+   * Whether it can draw: added to a map, with three.js's renderer made on the map's context. False
+   * before that, where three.js cannot take the context (it needs WebGL 2), and once removed.
+   */
+  get drawable(): boolean {
+    return this.renderer !== null;
+  }
+
+  /**
+   * Shows the objects, or hides them while the map is flat: then it stays added, keeping its
+   * renderer, meshes and lines, and its frames draw nothing and run nothing of three.js's, so a
+   * tilt again makes and uploads nothing. Asks the map for a frame when it changes.
+   */
+  setShown(shown: boolean): void {
+    if (shown === this.shown) return;
+    this.shown = shown;
+    this.framed = false;
+    this.map?.triggerRepaint();
+  }
+
   /** Takes the objects to draw, converted with the next frame, which it asks for. */
   setObjects(items: readonly MapSceneItem[]): void {
     this.items = items;
@@ -168,7 +190,7 @@ export class Objects3dLayer implements CustomLayerInterface {
   /**
    * The index, in the items, of the object under `x`, `y` (CSS px from the canvas's top left), or
    * within `tolerance` px of it, as the last frame's camera sees it (`hitBox`); null for none, and
-   * before a frame.
+   * before a frame since it was added or shown.
    */
   hit(x: number, y: number, tolerance: number): number | null {
     if (!this.framed) return null;
@@ -228,10 +250,10 @@ export class Objects3dLayer implements CustomLayerInterface {
     this.dirty = true;
   }
 
-  /** Draws the objects, converting them first where they changed. */
+  /** Draws the objects while shown, converting them first where they changed. */
   render(gl: Context, args: CustomRenderMethodInput): void {
     const { renderer, map } = this;
-    if (!renderer || !map) return;
+    if (!renderer || !map || !this.shown) return;
     this.convert();
     const main = args.defaultProjectionData.mainMatrix;
     for (let i = 0; i < 16; i++) this.main[i] = main[i];

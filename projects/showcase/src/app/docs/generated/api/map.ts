@@ -435,7 +435,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " says which model a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first tilt, so a flat map carries none of it."
+              "text": " says which model a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode."
             }
           ]
         },

@@ -231,7 +231,8 @@ function assetsFolder(assets: string, base: string): string {
  * in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what
  * is behind them. The objects' headings and outline stay on the ground. `models` says which model
  * a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first
- * tilt, so a flat map carries none of it.
+ * tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs
+ * WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
