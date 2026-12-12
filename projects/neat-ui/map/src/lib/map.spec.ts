@@ -1772,6 +1772,21 @@ describe('NeatMap', () => {
     ]);
   });
 
+  it('is made with terrain given from the start, and raises the land once tilted', async () => {
+    TestBed.overrideProvider(MAP_ENGINE, {
+      useValue: (options: MapEngineOptions) =>
+        new MapEngine({ ...options, loadThree: () => new Promise<never>(() => undefined) }, module),
+    });
+    fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.terrain.set({ tiles: 'map/dem.pmtiles', exaggeration: 2 });
+    fixture.componentInstance.pitch.set(60);
+    await settle();
+    map().loadStyle();
+    await settle();
+    expect(styles().at(-1)!.sources).toHaveProperty('terrain');
+    expect(map().getTerrain()).toEqual({ source: 'terrain', exaggeration: 2 });
+  });
+
   it('is not made before it renders, nor after it is destroyed before rendering', () => {
     const made = vi.fn((options: MapEngineOptions) => new MapEngine(options, module));
     TestBed.overrideProvider(MAP_ENGINE, { useValue: made });

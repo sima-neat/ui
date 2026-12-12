@@ -759,7 +759,9 @@ export class NeatMap {
       const style = this.style();
       if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
     });
+    // As the style: from the engine's making on, so terrain given from the start reaches it.
     effect(() => {
+      if (!this.made()) return;
       const terrain = this.terrain();
       const exaggeration = terrain === null ? null : terrainExaggeration(terrain);
       untracked(() => this.call((engine) => engine.setTerrain(exaggeration)));
