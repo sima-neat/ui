@@ -113,16 +113,18 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
   `,
 })
 export class MapHost {
+  /** The page's query, which picks the look, the tilt and the load. */
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   protected readonly tiles = MAP_TILES;
-  protected readonly basemap = basemapOf(inject(ActivatedRoute).snapshot.queryParamMap);
+  protected readonly basemap = basemapOf(this.query);
   private readonly start = MAP_FLIGHT.viewAt(0);
   protected readonly center = signal<{ lat: number; lon: number }>({ ...OSTRING });
   protected readonly zoom = signal(this.start.zoom);
   protected readonly bearing = signal(0);
-  private readonly tilt = tiltOf(inject(ActivatedRoute).snapshot.queryParamMap);
+  private readonly tilt = tiltOf(this.query);
   protected readonly pitch = signal(this.tilt ?? this.start.pitch);
   protected readonly result = signal('Loading the map…');
-  private readonly load = mapLoadOf(inject(ActivatedRoute).snapshot.queryParamMap);
+  private readonly load = mapLoadOf(this.query);
   protected readonly frame = signal<NeatMapFrame | null>(this.load?.frameAt(0) ?? null);
 
   constructor() {
