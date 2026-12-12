@@ -548,8 +548,12 @@ describe('mapStyle, the terrain', () => {
       const plain = mapStyle(input(basemap));
       const shaded = mapStyle(withTerrain(basemap));
       expect(layers(shaded).filter((l) => l.id !== 'hillshade')).toEqual(layers(plain));
-      const { [TERRAIN]: _terrain, ...others } = shaded.sources;
-      expect(others).toEqual(plain.sources);
+      expect(Object.keys(shaded.sources).filter((id) => id !== TERRAIN)).toEqual(
+        Object.keys(plain.sources),
+      );
+      for (const id of Object.keys(plain.sources)) {
+        expect(shaded.sources[id], id).toEqual(plain.sources[id]);
+      }
     }
   });
 });
