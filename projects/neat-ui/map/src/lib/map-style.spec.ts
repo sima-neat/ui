@@ -242,7 +242,14 @@ describe('mapStyle, quiet', () => {
 });
 
 describe('mapStyle, the extras', () => {
-  const EXTRAS = ['extras-hedge', 'extras-fence', 'extras-wall', 'extras-tree-row', 'extras-tree'];
+  const EXTRAS = [
+    'extras-hedge-area',
+    'extras-hedge',
+    'extras-fence',
+    'extras-wall',
+    'extras-tree-row',
+    'extras-tree',
+  ];
   const extrasOf = (style: StyleSpecification) =>
     layers(style).filter((l) => l.id.startsWith('extras-'));
 
@@ -310,9 +317,9 @@ describe('mapStyle, the extras', () => {
   it('draws trees, tree rows and hedges in the tree color, fences and walls in the barrier’s', () => {
     const color = (id: string) => {
       const l = extrasOf(mapStyle(withExtras('full'))).find((x) => x.id === id)!;
-      return l.paint['line-color'] ?? l.paint['circle-color'];
+      return l.paint['line-color'] ?? l.paint['circle-color'] ?? l.paint['fill-color'];
     };
-    for (const id of ['extras-tree', 'extras-tree-row', 'extras-hedge'])
+    for (const id of ['extras-tree', 'extras-tree-row', 'extras-hedge', 'extras-hedge-area'])
       expect(color(id), id).toBe(COLORS['neat-map-tree']);
     for (const id of ['extras-fence', 'extras-wall'])
       expect(color(id), id).toBe(COLORS['neat-map-barrier']);

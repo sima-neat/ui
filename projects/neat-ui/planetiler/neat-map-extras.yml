@@ -7,7 +7,8 @@
 #     --output=<name>-extras.pmtiles --bounds=<west>,<south>,<east>,<north> \
 #     --minzoom=15 --maxzoom=16
 #
-# Hedges, fences and walls are read as lines: one mapped as an area (`area=yes`) is left out.
+# Hedges, fences and walls are read as lines; a hedge mapped as an area (`area=yes`, a wide one)
+# is read as one, `hedge_area`. A fence or a wall mapped as an area is left out.
 #
 # A change here is checked with `planetiler verify neat-map-extras.yml`, which runs the examples at
 # its end; no CI runs it, since Planetiler is no dependency of the repo. The map's style spec holds
@@ -15,7 +16,7 @@
 schema_name: neat-map extras
 schema_description: >-
   The details of OpenStreetMap the OpenMapTiles schema leaves out, for @sima-palette/ui/map:
-  single trees, tree rows, hedges, fences and walls.
+  single trees, tree rows, hedges (as lines and as areas), fences and walls.
 attribution: >-
   <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap
   contributors</a>
@@ -60,6 +61,17 @@ layers:
               fence:
                 barrier: fence
               wall: otherwise
+      # A wide hedge, mapped as an area: its line feature above leaves it out (`area=yes`).
+      - source: osm
+        geometry: polygon
+        min_zoom: 15
+        include_when:
+          __all__:
+            - barrier: hedge
+            - area: 'yes'
+        attributes:
+          - key: kind
+            value: hedge_area
 examples:
   - name: a tree
     input:
@@ -97,6 +109,20 @@ examples:
       geometry: line
       tags:
         kind: hedge
+  - name: a hedge mapped as an area
+    input:
+      source: osm
+      geometry: polygon
+      tags:
+        barrier: hedge
+        area: 'yes'
+    output:
+      layer: extras
+      geometry: polygon
+      min_zoom: 15
+      allow_extra_tags: false
+      tags:
+        kind: hedge_area
   - name: a fence
     input:
       source: osm

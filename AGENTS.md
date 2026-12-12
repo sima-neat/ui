@@ -1441,19 +1441,21 @@ and a style language are where a renderer's years go.
   hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
   without them fetches nothing), cut with the kit's Planetiler profile,
   `projects/neat-ui/planetiler/neat-map-extras.yml`: one layer, `extras`, from zoom 15, each feature
-  with its `kind`; hedges, fences and walls are read as lines, so one mapped as an area is left out.
-  The profile's `examples` are its tests, which `planetiler verify` runs: by hand after a change to
-  the profile, since Planetiler is no dependency of the repo and no CI runs it. The style's spec
-  holds the kinds it draws (`EXTRAS_KINDS`) to the kinds the profile's features give and its
-  examples test. Why a second tile source and not one merged file: the extras then go with any base
-  tiles, OpenFreeMap's too, and need no tool beyond Planetiler. `full` and `quiet` draw them over
-  the areas and under the roads (a road and the vehicles on it stay clear where crowns reach over
-  it): hedges, fences and walls, then tree rows (a band about 3 m wide) and trees (a circle about 2
-  m in radius), growing with the ground (`groundSize`, doubling with each zoom; the meters hold at
-  49° latitude and grow toward the equator) and lying flat on a tilted map, in `--neat-map-tree` and
-  `--neat-map-barrier`. The extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s
-  doc holds the how-to for an app's own tiles (both Planetiler runs). The showcase's extras are
-  `showcase-extras.pmtiles`, 80 kB.
+  with its `kind`; hedges, fences and walls are read as lines, and a hedge mapped as an area
+  (`area=yes`, a wide one) as one, `hedge_area`, filled in the tree color under the hedge lines; a
+  fence or a wall mapped as an area is left out. The profile's `examples` are its tests, which
+  `planetiler verify` runs: by hand after a change to the profile, since Planetiler is no dependency
+  of the repo and no CI runs it. The style's spec holds the kinds it draws (`EXTRAS_KINDS`) to the
+  kinds the profile's features give and its examples test. Why a second tile source and not one
+  merged file: the extras then go with any base tiles, OpenFreeMap's too, and need no tool beyond
+  Planetiler. `full` and `quiet` draw them over the areas and under the roads (a road and the
+  vehicles on it stay clear where crowns reach over it): hedges, fences and walls, then tree rows (a
+  band about 3 m wide) and trees (a circle about 2 m in radius), growing with the ground
+  (`groundSize`, doubling with each zoom; the meters hold at 49° latitude and grow toward the
+  equator) and lying flat on a tilted map, in `--neat-map-tree` and `--neat-map-barrier`. The
+  extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s doc holds the how-to for an
+  app's own tiles (both Planetiler runs). The showcase's extras are `showcase-extras.pmtiles`, 80
+  kB.
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from the
   scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles layers. Its
   units: the land, areas (green, water, other land use), buildings, roads in two layers each (a

@@ -79,7 +79,7 @@ const EXTRAS = 'extras';
  * The kinds of the extras' features (the `kind` the profile gives each), each drawn by a layer of
  * its own (`extras-<kind>`, with `-` for `_`).
  */
-export const EXTRAS_KINDS = ['tree', 'tree_row', 'hedge', 'fence', 'wall'] as const;
+export const EXTRAS_KINDS = ['tree', 'tree_row', 'hedge', 'hedge_area', 'fence', 'wall'] as const;
 /** The zoom the profile's features start at, from which their layers draw. */
 const EXTRAS_FROM = 15;
 
@@ -339,7 +339,8 @@ const linearWidth = (...stops: number[]): ExpressionSpecification =>
 
 /**
  * The extras, all under the roads, so a road and the vehicles on it stay clear where crowns reach
- * over it: hedges (about a meter wide, growing with the ground), fences (a hairline) and walls (a
+ * over it: a hedge mapped as an area filled, hedges (about a meter wide, growing with the ground),
+ * fences (a hairline) and walls (a
  * little more); then a tree row as a band about 3 m wide and a single tree as a circle about 2 m in
  * radius, growing with the ground and lying flat on a tilted map. The sizes are px at each zoom, so
  * the meters hold at 49° latitude (1.25 px for a crown's radius at zoom 15) and grow toward the
@@ -347,6 +348,15 @@ const linearWidth = (...stops: number[]): ExpressionSpecification =>
  */
 function extrasOf(c: MapColors): LayerSpecification[] {
   return [
+    {
+      id: 'extras-hedge-area',
+      type: 'fill',
+      source: EXTRAS,
+      'source-layer': EXTRAS,
+      filter: ['==', ['get', 'kind'], 'hedge_area'],
+      minzoom: EXTRAS_FROM,
+      paint: { 'fill-color': c['neat-map-tree'] },
+    },
     extrasLine('hedge', c['neat-map-tree'], groundSize(0.6)),
     extrasLine('fence', c['neat-map-barrier'], linearWidth(EXTRAS_FROM, 0.5, 18, 1, 20, 1.5)),
     extrasLine('wall', c['neat-map-barrier'], linearWidth(EXTRAS_FROM, 0.75, 18, 1.5, 20, 3)),
