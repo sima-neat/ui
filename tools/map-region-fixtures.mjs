@@ -1,10 +1,15 @@
 // Fixtures for the map region command's tests (tools/map-region-*.test.mjs): a temporary folder per
-// test, the header of an `.osm.pbf` file, a small Geofabrik index, and a stub of Planetiler that
-// records how it was called and writes a small archive where Planetiler would write its tiles.
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+// test, the header of an `.osm.pbf` file, a small Geofabrik index, a stub of Planetiler that
+// records how it was called and writes a small archive where Planetiler would write its tiles, and
+// terrain archives as Mapterhorn's with a fake `fetch` that serves them by byte ranges.
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
+import { zxyToTileId } from 'pmtiles';
+import { tileRange } from '../projects/neat-ui/bin/map-region/geo.mjs';
+import { writeArchive } from '../projects/neat-ui/bin/map-region/pmtiles-file.mjs';
+import { byteRange } from './byte-range.mjs';
 
 /** The system's temporary folder as it was when the tests started, whatever they set later. */
 const TEMP = tmpdir();
@@ -171,4 +176,70 @@ await writeArchive(option('output'), tiles, {
   );
   chmodSync(path, 0o755);
   return path;
+}
+
+/** Bytes that stand for a WebP tile: the RIFF and WEBP marks around `text`, which names it. */
+export const webpTile = (text) => Buffer.from(`RIFF\0\0\0\0WEBP${text}`);
+
+/**
+ * Writes an archive of terrain tiles to `path` as Mapterhorn's are (WebP, no tile compression,
+ * unless `tileType` says otherwise): the tiles of `shapes` (rectangles in degrees) at each zoom
+ * from `minZoom` to `maxZoom`, each tile `webpTile('<z>/<x>/<y> <label>')`. Returns the archive's
+ * bytes.
+ */
+export async function terrainArchive(path, { shapes, minZoom, maxZoom, label, tileType = 4 }) {
+  const tiles = new Map();
+  for (let zoom = minZoom; zoom <= maxZoom; zoom++) {
+    for (const shape of shapes) {
+      const { x0, y0, x1, y1 } = tileRange(shape, zoom);
+      for (let x = x0; x <= x1; x++) {
+        for (let y = y0; y <= y1; y++) {
+          tiles.set(zxyToTileId(zoom, x, y), webpTile(`${zoom}/${x}/${y} ${label}`));
+        }
+      }
+    }
+  }
+  await writeArchive(
+    path,
+    [...tiles].sort(([a], [b]) => a - b).map(([tileId, data]) => ({ tileId, data })),
+    {
+      metadata: { attribution: 'test' },
+      tileType,
+      tileCompression: 1,
+      minZoom,
+      maxZoom,
+      bounds: { west: -180, south: -85, east: 180, north: 85 },
+      center: { lon: 0, lat: 0 },
+      centerZoom: minZoom,
+    },
+  );
+  return readFileSync(path);
+}
+
+/**
+ * A fake `fetch` over `files` (a `Map` of address to `{ data, etag }`), as a static server that
+ * answers byte ranges: a `Range` it reads gets 206 and the slice, none the whole file, an address
+ * it lacks 404. Every request is recorded in `asked` as `{ url, range }`.
+ */
+export function rangeServer(files) {
+  const asked = [];
+  const fetch = async (url, init) => {
+    const range = new Headers(init?.headers).get('range');
+    asked.push({ url, range });
+    const file = files.get(url);
+    if (!file) return new Response('not found', { status: 404 });
+    const answer = (status, body) =>
+      new Response(body, {
+        status,
+        headers: {
+          'content-length': String(body.length),
+          ...(file.etag ? { etag: file.etag } : {}),
+        },
+      });
+    const bytes = byteRange(range, file.data.length);
+    if (bytes === 'unsatisfiable') return answer(416, Buffer.alloc(0));
+    if (bytes === null) return answer(200, file.data);
+    return answer(206, file.data.subarray(bytes.start, bytes.end + 1));
+  };
+  return { fetch, asked };
 }
