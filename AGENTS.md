@@ -1454,6 +1454,28 @@ and a style language are where a renderer's years go.
   `--neat-map-barrier`. The extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s
   doc holds the how-to for an app's own tiles (both Planetiler runs). The showcase's extras are
   `showcase-extras.pmtiles`, 80 kB.
+- **The map region command** (`npx neat-map-region`, the package's `bin` entry) cuts an app's own
+  tiles in one call: for shapes (`--box` in degrees, `--around` a point with a width and height in
+  meters, or a named region of `bin/map-regions.json`, the map areas of nuScenes, each with the
+  source of its extent), it finds the smallest Geofabrik extract holding each shape in Geofabrik's
+  index, downloads each once into its cache (`~/.cache/neat-map-region`, checked against the
+  `.md5`), or takes the `--osm` files whose header bounds hold them; per extract it writes the
+  shapes as one Osmosis `.poly` and runs Planetiler twice with `--polygon` (which sets the bounds
+  too), the base map with the showcase's flags and the extras with the kit's profile from zoom 15;
+  and it prints what the app sets (`panBounds`, a center, the zooms). Why one command: the two runs
+  must agree on area and flags, and an app should not need to know them. Shapes of different
+  extracts go into one file by the command's own PMTiles writer (`pmtiles` has none), tile beside
+  tile: shapes close enough to share a tile at `--minzoom` are cut from one extract holding them
+  all, or refused before anything runs, and the merge refuses a tile two cuts hold, since a vector
+  tile cut from one extract lacks the other's ground. Its parts are small units in
+  `projects/neat-ui/bin/map-region/` (arguments, geometry, `.poly`, extract choice, the `.osm.pbf`
+  header, downloads, Planetiler, the PMTiles reader and writer, the merge), plain Node ESM with
+  `pmtiles` its one dependency, which `npm run check:dist` lets it import (no app bundles it) and
+  whose files and manifest entry it requires in the package. It deletes nothing but folders it
+  made with `mkdtemp` in that run (`temp.mjs`, the guard). Its tests are
+  `tools/map-region-*.test.mjs` in `npm run test:tools`: Planetiler is a stub that records its arguments and writes a small
+  archive, Geofabrik a fake `fetch`, and the writer's archives are read back with `pmtiles`; no
+  test downloads anything or runs Planetiler.
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from the
   scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles layers. Its
   units: the land, areas (green, water, other land use), buildings, roads in two layers each (a

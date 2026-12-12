@@ -20,6 +20,8 @@ import {
   MAP_GLYPHS,
   MAP_EXTRAS_PROFILE,
   MAP_MODELS,
+  MAP_REGION_BIN,
+  MAP_REGION_FILES,
   MAP_WORKER,
   SEAM_NAMES,
   SECONDARY_ENTRIES,
@@ -68,6 +70,10 @@ const SHIPPABLE = {
   [WORKER]: readFileSync(INSTALLED_MAP_WORKER),
   ...Object.fromEntries(MAP_MODELS.map((name) => [`${MAP_FOLDER}/models/${name}`, 'models'])),
   [MAP_EXTRAS_PROFILE]: 'profile',
+  ...Object.fromEntries(
+    MAP_REGION_FILES.map((name) => [name, "import { PMTiles } from 'pmtiles';"]),
+  ),
+  'package.json': JSON.stringify({ name: '@sima-palette/ui', bin: MAP_REGION_BIN }),
 };
 
 /** The folders beside the primary's `src` that hold an ng-package.json: the kit's secondary entries. */
@@ -175,6 +181,41 @@ test('check-dist fails when the map’s extras profile is missing, which the pac
   const problems = findProblems(distWith(without));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /planetiler\/neat-map-extras\.yml is missing/);
+});
+
+test('check-dist fails when a file of the map region command is missing', () => {
+  assert.ok(MAP_REGION_FILES.includes('bin/neat-map-region.mjs'));
+  assert.ok(MAP_REGION_FILES.includes('bin/map-regions.json'));
+  assert.ok(MAP_REGION_FILES.includes('bin/map-region/main.mjs'));
+  for (const name of MAP_REGION_FILES) {
+    const { [name]: _file, ...without } = SHIPPABLE;
+    const problems = findProblems(distWith(without));
+    assert.equal(problems.length, 1, name);
+    assert.ok(problems[0].endsWith(`${name} is missing`), problems[0]);
+  }
+});
+
+test('check-dist fails when the package’s manifest does not name the map region command', () => {
+  assert.deepEqual(MAP_REGION_BIN, { 'neat-map-region': 'bin/neat-map-region.mjs' });
+  for (const manifest of [undefined, '{"name":"@sima-palette/ui"}', '{"bin":{"other":"x.mjs"}}']) {
+    const { 'package.json': _manifest, ...without } = SHIPPABLE;
+    const problems = findProblems(
+      distWith(manifest ? { ...without, 'package.json': manifest } : without),
+    );
+    assert.equal(problems.length, 1, String(manifest));
+    assert.match(
+      problems[0],
+      /package\.json has the bin entry .*, not \{"neat-map-region":"bin\/neat-map-region\.mjs"\}/,
+    );
+  }
+});
+
+test('check-dist lets the map region command import pmtiles, which no app bundles', () => {
+  assert.deepEqual(findProblems(distWith(SHIPPABLE)), []);
+  const problems = findProblems(
+    distWith({ ...SHIPPABLE, 'fesm2022/sima-palette-ui-chat.mjs': "import 'pmtiles';" }),
+  );
+  assert.ok(problems.some((problem) => /names MapLibre, pmtiles or three/.test(problem)));
 });
 
 test('check-dist fails when MapLibre’s worker is not the installed maplibre-gl’s', () => {
@@ -349,7 +390,10 @@ test('check-dist leaves the code block’s dynamic imports of Shiki and its gram
         ...SHIPPABLE,
         [CODE_BLOCK]: lazy,
         'types/sima-palette-ui-code-block.d.ts': types,
-        'package.json': '{ "dependencies": { "@shikijs/langs": "4.6.0" } }',
+        'package.json': JSON.stringify({
+          dependencies: { '@shikijs/langs': '4.6.0' },
+          bin: MAP_REGION_BIN,
+        }),
       }),
     ),
     [],
