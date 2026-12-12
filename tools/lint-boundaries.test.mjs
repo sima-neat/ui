@@ -389,19 +389,29 @@ test('the markdown entry keeps the other boundaries beside its marked rule', asy
   }
 });
 
-/** MapLibre, pmtiles and three as code would import them: the renderer, its CSS, a subpath, the reader,
- * the 3D library and its addons. */
+/** MapLibre and pmtiles as code would import them: the renderer, its CSS, a subpath, the reader. */
 const MAPLIBRE_IMPORTS = [
   "import maplibregl from 'maplibre-gl';\nexport const M = maplibregl.Map;\n",
   "import { Map } from 'maplibre-gl';\nexport const M = Map;\n",
   "import type { MapOptions } from 'maplibre-gl';\nexport type O = MapOptions;\n",
   "import 'maplibre-gl/dist/maplibre-gl.css';\n",
   "import { Protocol } from 'pmtiles';\nexport const P = Protocol;\n",
+];
+/** three.js and its addons as values, which the map's own code imports only dynamically. */
+const THREE_VALUES = [
   "import { Scene } from 'three';\nexport const S = Scene;\n",
-  "import type { Object3D } from 'three';\nexport type O = Object3D;\n",
   "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nexport const L = GLTFLoader;\n",
   "import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';\nexport const L = GLTFLoader;\n",
+  "export { Color } from 'three';\n",
 ];
+/** three.js's types, which compile away. */
+const THREE_TYPES = [
+  "import type { Object3D } from 'three';\nexport type O = Object3D;\n",
+  "import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nexport type L = GLTFLoader;\n",
+];
+/** three.js loaded on use, as `three-modules.ts` loads it. */
+const THREE_DYNAMIC = "export const three = () => import('three');\n";
+const MAP_PACKAGES = [...MAPLIBRE_IMPORTS, ...THREE_VALUES, ...THREE_TYPES];
 
 test('MapLibre, pmtiles and three are imported by the map entry alone', async () => {
   for (const [config, filePath] of [
@@ -412,18 +422,30 @@ test('MapLibre, pmtiles and three are imported by the map entry alone', async ()
     [SHOWCASE_CONFIG, 'projects/showcase/src/app/x.ts'],
     [BENCH_CONFIG, 'projects/bench/src/app/x.ts'],
   ]) {
-    for (const code of MAPLIBRE_IMPORTS) {
+    for (const code of MAP_PACKAGES) {
       const messages = await boundaryMessages(config, filePath, code);
       assert.equal(messages.length, 1, `${filePath}: ${code}`);
       assert.match(messages[0].message, /map alone/, `${filePath}: ${code}`);
     }
   }
+});
+
+test('the map entry imports three statically for its types only, its specs and fakes as they need', async () => {
+  const code = 'projects/neat-ui/map/src/lib/x.ts';
+  for (const sample of [...MAPLIBRE_IMPORTS, ...THREE_TYPES, THREE_DYNAMIC]) {
+    assert.deepEqual(await boundaryMessages(KIT_CONFIG, code, sample), [], sample);
+  }
+  for (const sample of THREE_VALUES) {
+    const messages = await boundaryMessages(KIT_CONFIG, code, sample);
+    assert.equal(messages.length, 1, sample);
+    assert.match(messages[0].message, /import type/, sample);
+  }
   for (const filePath of [
-    'projects/neat-ui/map/src/lib/x.ts',
     'projects/neat-ui/map/src/lib/x.spec.ts',
+    'projects/neat-ui/map/src/lib/x.testing.ts',
   ]) {
-    for (const code of MAPLIBRE_IMPORTS) {
-      assert.deepEqual(await boundaryMessages(KIT_CONFIG, filePath, code), [], code);
+    for (const sample of [...MAP_PACKAGES, THREE_DYNAMIC]) {
+      assert.deepEqual(await boundaryMessages(KIT_CONFIG, filePath, sample), [], sample);
     }
   }
 });
@@ -440,9 +462,14 @@ test('a package that only starts with maplibre-gl, pmtiles or three is not one o
 });
 
 test('the map entry keeps the other boundaries beside its MapLibre rule', async () => {
-  const filePath = 'projects/neat-ui/map/src/lib/x.ts';
-  await expectD3Rule(KIT_CONFIG, filePath, [...CHARTS_D3, ...DIAGRAM_D3, ...OTHER_D3], true);
-  for (const code of [...SHIKI_VALUES, ...MARKED_IMPORTS, ...BENCH_ONLY]) {
-    assert.equal((await boundaryMessages(KIT_CONFIG, filePath, code)).length, 1, code);
+  for (const filePath of [
+    'projects/neat-ui/map/src/lib/x.ts',
+    'projects/neat-ui/map/src/lib/x.spec.ts',
+    'projects/neat-ui/map/src/lib/x.testing.ts',
+  ]) {
+    await expectD3Rule(KIT_CONFIG, filePath, [...CHARTS_D3, ...DIAGRAM_D3, ...OTHER_D3], true);
+    for (const code of [...SHIKI_VALUES, ...MARKED_IMPORTS, ...BENCH_ONLY]) {
+      assert.equal((await boundaryMessages(KIT_CONFIG, filePath, code)).length, 1, code);
+    }
   }
 });

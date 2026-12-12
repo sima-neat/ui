@@ -383,15 +383,33 @@ const MAP = entryFesm('map');
 
 const MAP_TYPES = 'types/sima-palette-ui-map.d.ts';
 
-test('check-dist leaves the map entry’s module importing MapLibre, pmtiles and three alone', () => {
+test('check-dist leaves the map entry’s module importing MapLibre and pmtiles, and three lazily, alone', () => {
   const code =
     'import maplibregl from "maplibre-gl";\nimport { Protocol } from "pmtiles";\n' +
-    'import { Scene } from "three";\nimport { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";';
+    'const three = () => Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js")]);';
   const types = 'export declare class NeatMap {}\n';
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [MAP]: code, [MAP_TYPES]: types })), []);
 });
 
-test('check-dist fails the map’s types that import MapLibre or GeoJSON’s types', () => {
+test('check-dist fails a static import or export of three in the map entry’s module', () => {
+  for (const statement of [
+    'import { Scene } from "three";',
+    'import * as three from "three";',
+    'import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";',
+    'import "three";',
+    'export { Color } from "three";',
+  ]) {
+    const problems = findProblems(distWith({ ...SHIPPABLE, [MAP]: statement }));
+    assert.equal(problems.length, 1, statement);
+    assert.match(
+      problems[0],
+      /imports three.* statically; the map loads three\.js through import\(\) only/,
+      statement,
+    );
+  }
+});
+
+test('check-dist fails the map’s types that import MapLibre’s, three.js’s or GeoJSON’s types', () => {
   for (const types of [
     "import type { Map } from 'maplibre-gl';",
     "import type { Object3D } from 'three';",
@@ -417,7 +435,7 @@ test('check-dist leaves the map’s types naming GeoJSON in words alone', () => 
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [MAP_TYPES]: types })), []);
 });
 
-test('check-dist fails another entry or the primary that names MapLibre or pmtiles', () => {
+test('check-dist fails another entry or the primary that names MapLibre, pmtiles or three', () => {
   for (const [file, code] of [
     [SEGMENTED, 'import maplibregl from "maplibre-gl";'],
     [SEGMENTED, 'import "maplibre-gl/dist/maplibre-gl.css";'],

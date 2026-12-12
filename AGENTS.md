@@ -704,32 +704,34 @@ its dependencies, and the Markdown specs, which pin how blocks and half-finished
 **MapLibre, pmtiles and three belong to the map entry.** `map` draws with `maplibre-gl`, reads a
 `.pmtiles` file with `pmtiles` and draws its 3D view with `three` (exact versions, in
 `allowedNonPeerDependencies`); nothing else imports any of them, and no MapLibre or three type is
-part of the entry's public API. ESLint (`MAPLIBRE` in the
-root `eslint.config.js`, which also catches `three/addons/*` and `three/examples/jsm/*`) fails an import of any of them outside `projects/neat-ui/map/`,
-`tools/lint-boundaries.test.mjs` proves the rule fires, and `npm run check:dist` fails a built
-module or type declaration of any other entry that names one, and the map's own type declarations
-when they import `maplibre-gl`, `three` or GeoJSON's types: the engine and its token (`map-engine-token.ts`)
-stay out of `map.ts`, whose declarations the published types hold, so an app compiles without either
-package. Why: MapLibre is about 1.1 MB minified, and it reaches an app's bundle only on a page that
-shows a map; and since no app touches MapLibre, the kit can update or replace it alone. three is
-loaded only when a map is first tilted (a dynamic `import()`), so it reaches an app's bundle as a
-lazy chunk. Licenses:
-`maplibre-gl` and `pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT.
-`three` is MIT and has no dependencies; `@types/three` (MIT) is a root dev dependency, and its own
-dependencies are dev only: `@dimforge/rapier3d-compat` (Apache-2.0), `@tweenjs/tween.js`,
-`@types/stats.js`, `@types/webxr`, `fflate` and `meshoptimizer` (all MIT). The package also carries
-the Kenney sedan, `assets/neat-map/models/sedan.glb` (Car Kit 3.1, CC0), made by
-`tools/map-model.mjs` from the original with its texture references removed, and its `License.txt`;
-`npm run check:dist` fails a package without both. What
-`maplibre-gl` brings with it is MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`,
-which is MIT OR Apache-2.0. The package carries a copy of MapLibre's worker (below, under "How the
-map is drawn"), and with it the code of the packages MapLibre bundles into the worker, so
-THIRD-PARTY-NOTICES.md holds MapLibre's license and each of theirs. `npm run notices`
-(`tools/maplibre-notices.mjs`) writes theirs from the installed packages; `npm run test:tools` fails
-when they are stale, and when MapLibre's worker imports a package the tool's list lacks (it walks
-the worker's imports in MapLibre's source). A change of either version is reviewed like a dependency
-added: its licenses, its dependencies', the map's specs, and for MapLibre `npm run notices` and the
-tool's list checked again, since a version can bundle other packages.
+part of the entry's public API. ESLint (`MAPLIBRE` in the root `eslint.config.js`, which also
+catches `three/addons/*` and `three/examples/jsm/*`) fails an import of any of them outside
+`projects/neat-ui/map/`, and inside it (`THREE_TYPES_ONLY`) a static import of three but
+`import type`, its specs and fakes (`*.spec.ts`, `*.testing.ts`) aside;
+`tools/lint-boundaries.test.mjs` proves the rules fire. `npm run check:dist` fails a built module or
+type declaration of any other entry that names one, a static import of three in the map's own
+module, and the map's own type declarations when they import `maplibre-gl`, `three` or GeoJSON's
+types: the engine and its token (`map-engine-token.ts`) stay out of `map.ts`, whose declarations the
+published types hold, so an app compiles without any of these packages. Why: MapLibre is about 1.1
+MB minified, and it reaches an app's bundle only on a page that shows a map; and since no app
+touches MapLibre, the kit can update or replace it alone. three is loaded only when a map is first
+tilted (the dynamic `import()`s of `three-modules.ts`), so it reaches an app's bundle as a lazy
+chunk. Licenses: `maplibre-gl` and `pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency,
+`fflate`, is MIT. `three` is MIT and has no dependencies; `@types/three` (MIT) is a root dev
+dependency, and its own dependencies are dev only: `@dimforge/rapier3d-compat` (Apache-2.0),
+`@tweenjs/tween.js`, `@types/stats.js`, `@types/webxr`, `fflate` and `meshoptimizer` (all MIT). The
+package also carries the Kenney sedan, `assets/neat-map/models/sedan.glb` (Car Kit 3.1, CC0), made
+by `tools/map-model.mjs` from the original with its texture references removed, and its
+`License.txt`; `npm run check:dist` fails a package without both. What `maplibre-gl` brings with it
+is MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
+package carries a copy of MapLibre's worker (below, under "How the map is drawn"), and with it the
+code of the packages MapLibre bundles into the worker, so THIRD-PARTY-NOTICES.md holds MapLibre's
+license and each of theirs. `npm run notices` (`tools/maplibre-notices.mjs`) writes theirs from the
+installed packages; `npm run test:tools` fails when they are stale, and when MapLibre's worker
+imports a package the tool's list lacks (it walks the worker's imports in MapLibre's source). A
+change of any of their versions is reviewed like a dependency added: its licenses, its
+dependencies', the map's specs, and for MapLibre `npm run notices` and the tool's list checked
+again, since a version can bundle other packages.
 
 **The rendering bench (`projects/bench`) is measured, never published.** It finds how much diagram
 (blocks, edges, notes, moving dots) a machine draws smoothly, with the kit's renderer and with

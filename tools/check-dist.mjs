@@ -2,14 +2,14 @@
 // green even when vendored helm code still imports through the `@neat-ui/helm` alias (it treats
 // the alias as an external package, which no app can resolve), and `ng build neat-ui` alone leaves
 // out the compiled stylesheet that styles/neat-ui.css imports, and nothing would notice a missing
-// favicon (assets/favicon.svg), which every app's build copies, a missing label font of the map or
-// a missing or stale copy of MapLibre's worker (assets/neat-map), or a missing LICENSE or
-// THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell that the
-// code of a secondary entry point (video, switch, ...) leaked back into the primary, which would
-// put it in every page's bundle again, that something reached for one of the rendering bench's dev
-// dependencies, which no app installs, that the diagram's bench seam was shipped, or that Shiki or
-// one of its grammars reached the static part of a module instead of a dynamic import. Run after
-// `npm run build`.
+// favicon (assets/favicon.svg), which every app's build copies, a missing label font or 3D model
+// of the map or a missing or stale copy of MapLibre's worker (assets/neat-map), or a missing
+// LICENSE or THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell
+// that the code of a secondary entry point (video, switch, ...) leaked back into the primary, which
+// would put it in every page's bundle again, that something reached for one of the rendering
+// bench's dev dependencies, which no app installs, that the diagram's bench seam was shipped, or
+// that Shiki or one of its grammars, or three.js in the map's module, reached the static part of a
+// module instead of a dynamic import. Run after `npm run build`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative, sep } from 'node:path';
@@ -213,13 +213,23 @@ const SHIKI_STATIC = new RegExp(String.raw`\b(?:import|export)\b[^;()'"]*['"](${
  * carries them only with that entry. A built module or type declaration of any other entry, or the
  * primary, naming one means the map's code or types leaked into it.
  */
-const MAPLIBRE_SPECIFIER = /['"](?:maplibre-gl|pmtiles|three)(?:\/[^'"]*)?['"]/;
+const MAP_PACKAGE_SPECIFIER = /['"](?:maplibre-gl|pmtiles|three)(?:\/[^'"]*)?['"]/;
 const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette-ui-map\.d\.ts)$/;
 /**
- * The map's published types import neither MapLibre's types, three.js's nor GeoJSON's: the kit declares the
- * types an app passes (`NeatMapFeatureCollection`), so an app's compiler needs neither package,
- * and `@types/geojson` is only MapLibre's dependency, which an app's package manager may not put
- * where the app resolves it.
+ * three.js in the map's own module: loaded through `three-modules.ts`'s dynamic `import()`s only,
+ * so a flat map carries none of it. A static import or export of it would put it in the bundle of
+ * every page with a map.
+ */
+const MAP_MODULE = /(^|\/)fesm2022\/sima-palette-ui-map\.mjs$/;
+const THREE_STATIC = new RegExp(
+  String.raw`\b(?:import|export)\b[^;()'"]*['"](three(?:/[^'"]*)?)['"]`,
+  'g',
+);
+/**
+ * The map's published types import neither MapLibre's types, three.js's nor GeoJSON's: the kit
+ * declares the types an app passes (`NeatMapFeatureCollection`), so an app's compiler needs none
+ * of those packages, and `@types/geojson` is only MapLibre's dependency, which an app's package
+ * manager may not put where the app resolves it.
  */
 const MAP_TYPES = /(^|\/)types\/sima-palette-ui-map\.d\.ts$/;
 /**
@@ -329,10 +339,17 @@ export function findProblems(dist) {
       if (!CODE_BLOCK_FILES.test(path) && SHIKI_SPECIFIER.test(source)) {
         problems.push(`${file} names Shiki, which only @sima-palette/ui/code-block loads`);
       }
-      if (!MAP_FILES.test(path) && MAPLIBRE_SPECIFIER.test(source)) {
+      if (!MAP_FILES.test(path) && MAP_PACKAGE_SPECIFIER.test(source)) {
         problems.push(
           `${file} names MapLibre, pmtiles or three, which only @sima-palette/ui/map imports`,
         );
+      }
+      if (MAP_MODULE.test(path)) {
+        for (const [, specifier] of source.matchAll(THREE_STATIC)) {
+          problems.push(
+            `${file} imports ${specifier} statically; the map loads three.js through import() only`,
+          );
+        }
       }
       if (MAP_TYPES.test(path)) {
         for (const [, specifier] of source.matchAll(MAP_TYPES_FORBIDDEN)) {
@@ -364,6 +381,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki or MapLibre outside the map, no MapLibre or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts and worker, license and notices present.",
+    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts, worker and models, license and notices present.",
   );
 }

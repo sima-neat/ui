@@ -97,10 +97,26 @@ const MAPLIBRE = {
 };
 
 /**
+ * three.js inside the map entry: its code reaches three only through `three-modules.ts`'s dynamic
+ * `import()`s, so a flat map, and a page that never tilts one, loads none of it. A static value
+ * import would put three in the bundle of every page with a map; its types compile away. The map's
+ * specs and fakes (`*.spec.ts`, `*.testing.ts`, never packaged) build real scenes and import it.
+ */
+const THREE_TYPES_ONLY = {
+  regex: '^three(/|$)',
+  allowTypeImports: true,
+  message:
+    "The map loads three.js through the dynamic import() in three-modules.ts only, so a flat map carries none of it; import its types with 'import type'.",
+};
+/** The map's specs and fakes, which import three.js as they need. */
+const MAP_TESTS = ['projects/neat-ui/map/**/*.spec.ts', 'projects/neat-ui/map/**/*.testing.ts'];
+
+/**
  * The import rule for the kit's files: d3 but `allowed`, nothing bench- or showcase-only, no seam,
  * Shiki as `shiki` says (none outside the code-block entry), marked as `marked` says (none outside
- * the markdown entry, where it is null) and MapLibre as `maplibre` says (none outside the map
- * entry, where it is null).
+ * the markdown entry, where it is null) and MapLibre, pmtiles and three as `maplibre` says (none
+ * outside the map entry; inside it three for its types only, and all three in its specs and fakes,
+ * where it is null).
  */
 const kitImports = (allowed, { shiki = SHIKI, marked = MARKED, maplibre = MAPLIBRE } = {}) => [
   'error',
@@ -156,9 +172,10 @@ module.exports = defineConfig([
   // rule, not core `no-restricted-imports`, on purpose: ESLint replaces a rule's options wholesale
   // when a later block sets the same rule for a file, so these blocks would silently switch off the
   // kit's entry-direction rules in `projects/neat-ui/eslint.config.js`
-  // (tools/lint-boundaries.test.mjs checks that all of them still fire). The six blocks match
-  // disjoint files for the same reason, which is also why each states every boundary in one rule.
-  // Shiki is the code-block entry's alone, and there only through dynamic imports and type imports.
+  // (tools/lint-boundaries.test.mjs checks that all of them still fire). The blocks match disjoint
+  // files for the same reason, which is also why each states every boundary in one rule. Shiki is
+  // the code-block entry's alone, and there only through dynamic imports and type imports; three.js
+  // is the map entry's, and in its code the same, but in its specs and fakes.
   {
     files: ['**/*.ts'],
     ignores: [
@@ -204,6 +221,13 @@ module.exports = defineConfig([
   },
   {
     files: ['projects/neat-ui/map/**/*.ts'],
+    ignores: MAP_TESTS,
+    rules: {
+      '@typescript-eslint/no-restricted-imports': kitImports([], { maplibre: THREE_TYPES_ONLY }),
+    },
+  },
+  {
+    files: MAP_TESTS,
     rules: { '@typescript-eslint/no-restricted-imports': kitImports([], { maplibre: null }) },
   },
   {
