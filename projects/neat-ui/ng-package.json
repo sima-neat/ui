@@ -44,6 +44,11 @@
       "input": "planetiler",
       "glob": "neat-map-extras.yml",
       "output": "planetiler"
+    },
+    {
+      "input": "bin",
+      "glob": "**/*",
+      "output": "bin"
     }
   ]
 }

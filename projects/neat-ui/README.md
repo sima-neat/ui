@@ -77,7 +77,10 @@ loaded when a map is first tilted. An app that shows a map copies the package's 
 folder (the label fonts, MapLibre's worker and a 3D model, a sedan from Kenney's Car Kit under CC0,
 for `NEAT_MAP_SEDAN`) into its build's assets: `NeatMap`'s doc says how. The package's `planetiler`
 folder holds a Planetiler profile, `neat-map-extras.yml`, for an app that cuts its own map tiles
-with the details the map draws as `extras`; it is not to be served.
+with the details the map draws as `extras`; it is not to be served. The command
+`npx neat-map-region` (the package's `bin` folder) cuts both files for one or more areas with
+Planetiler, from OpenStreetMap extracts it downloads from Geofabrik or that you give it, and
+`npx neat-map-region --help` says how.
 
 ## License
 

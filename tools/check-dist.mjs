@@ -3,13 +3,14 @@
 // the alias as an external package, which no app can resolve), and `ng build neat-ui` alone leaves
 // out the compiled stylesheet that styles/neat-ui.css imports, and nothing would notice a missing
 // favicon (assets/favicon.svg), which every app's build copies, a missing label font or 3D model
-// of the map or a missing or stale copy of MapLibre's worker (assets/neat-map), or a missing
-// LICENSE or THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell
-// that the code of a secondary entry point (video, switch, ...) leaked back into the primary, which
-// would put it in every page's bundle again, that something reached for one of the rendering
-// bench's dev dependencies, which no app installs, that the diagram's bench seam was shipped, or
-// that Shiki or one of its grammars, or three.js in the map's module, reached the static part of a
-// module instead of a dynamic import. Run after `npm run build`.
+// of the map or a missing or stale copy of MapLibre's worker (assets/neat-map), a missing file of
+// the map region command (bin/) or its manifest entry, or a missing LICENSE or
+// THIRD-PARTY-NOTICES.md, which the published package must carry. It also cannot tell that the
+// code of a secondary entry point (video, switch, ...) leaked back into the primary, which would
+// put it in every page's bundle again, that something reached for one of the rendering bench's dev
+// dependencies, which no app installs, that the diagram's bench seam was shipped, or that Shiki or
+// one of its grammars, or three.js in the map's module, reached the static part of a module
+// instead of a dynamic import. Run after `npm run build`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative, sep } from 'node:path';
@@ -35,6 +36,25 @@ export const MAP_MODELS = ['sedan.glb', 'License.txt'];
  * doc), outside `assets/` so an app that copies the map's folder does not serve it.
  */
 export const MAP_EXTRAS_PROFILE = 'planetiler/neat-map-extras.yml';
+/**
+ * The map region command (`npx neat-map-region`, AGENTS.md "How the map is drawn"): the package
+ * manifest's `bin` entry, and the files of `projects/neat-ui/bin/` it runs, which the package ships
+ * under `bin/` as they are.
+ */
+export const MAP_REGION_BIN = { 'neat-map-region': 'bin/neat-map-region.mjs' };
+const MAP_REGION_SOURCE = fileURLToPath(new URL('../projects/neat-ui/bin', import.meta.url));
+export const MAP_REGION_FILES = readdirSync(MAP_REGION_SOURCE, {
+  recursive: true,
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isFile())
+  .map((entry) =>
+    ['bin', relative(MAP_REGION_SOURCE, join(entry.parentPath, entry.name))]
+      .join('/')
+      .split(sep)
+      .join('/'),
+  )
+  .sort();
 /** MapLibre's worker, under `assets/neat-map/`, beside the glyphs. */
 export const MAP_WORKER = 'maplibre-gl-worker.mjs';
 /**
@@ -220,6 +240,8 @@ const SHIKI_STATIC = new RegExp(String.raw`\b(?:import|export)\b[^;()'"]*['"](${
  */
 const MAP_PACKAGE_SPECIFIER = /['"](?:maplibre-gl|pmtiles|three)(?:\/[^'"]*)?['"]/;
 const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette-ui-map\.d\.ts)$/;
+/** The map region command: a Node program an app runs and never bundles, which reads pmtiles. */
+const MAP_REGION_CODE = /^bin\//;
 /**
  * three.js in the map's own module: loaded through `three-modules.ts`'s dynamic `import()`s only,
  * so a flat map carries none of it. A static import or export of it would put it in the bundle of
@@ -288,6 +310,17 @@ export function findProblems(dist) {
   }
   const profile = join(dist, MAP_EXTRAS_PROFILE);
   if (!existsSync(profile)) problems.push(`${profile} is missing`);
+  for (const name of MAP_REGION_FILES) {
+    const file = join(dist, name);
+    if (!existsSync(file)) problems.push(`${file} is missing`);
+  }
+  const manifest = join(dist, 'package.json');
+  const bin = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).bin : undefined;
+  if (JSON.stringify(bin) !== JSON.stringify(MAP_REGION_BIN)) {
+    problems.push(
+      `${manifest} has the bin entry ${JSON.stringify(bin)}, not ${JSON.stringify(MAP_REGION_BIN)}`,
+    );
+  }
   const worker = join(dist, 'assets', 'neat-map', MAP_WORKER);
   if (!existsSync(worker)) {
     problems.push(`${worker} is missing; build with \`npm run build\``);
@@ -346,7 +379,11 @@ export function findProblems(dist) {
       if (!CODE_BLOCK_FILES.test(path) && SHIKI_SPECIFIER.test(source)) {
         problems.push(`${file} names Shiki, which only @sima-palette/ui/code-block loads`);
       }
-      if (!MAP_FILES.test(path) && MAP_PACKAGE_SPECIFIER.test(source)) {
+      if (
+        !MAP_FILES.test(path) &&
+        !MAP_REGION_CODE.test(path) &&
+        MAP_PACKAGE_SPECIFIER.test(source)
+      ) {
         problems.push(
           `${file} names MapLibre, pmtiles or three, which only @sima-palette/ui/map imports`,
         );
@@ -388,6 +425,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts, worker, models and extras profile, license and notices present.",
+    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts, worker, models, extras profile and region command, license and notices present.",
   );
 }
