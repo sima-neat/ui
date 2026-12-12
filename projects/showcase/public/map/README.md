@@ -9,38 +9,29 @@ docs and their pictures need no tile server and no network.
 
 ## How it was made
 
-1. Download the OpenStreetMap extract of the Regierungsbezirk Stuttgart from Geofabrik
-   (`stuttgart-regbez-latest.osm.pbf`, downloaded on 2026-12-12, MD5
-   `cdf9325bcc892bf1203cbf2c87af75aa`).
-2. Run Planetiler 0.11.2 with its `openmaptiles` profile (its default) over it, cut to the area.
-   Planetiler fetches the few side sources it needs (water polygons, Natural Earth) itself.
+With the kit's map region command, over the OpenStreetMap extract of the Regierungsbezirk
+Stuttgart from Geofabrik (`stuttgart-regbez-latest.osm.pbf`, downloaded on 2026-12-12, MD5
+`cdf9325bcc892bf1203cbf2c87af75aa`) and Planetiler 0.11.2:
 
-   ```sh
-   planetiler --osm-path=stuttgart-regbez-latest.osm.pbf \
-     --output=showcase.pmtiles \
-     --bounds=9.17374,48.76485,9.20112,48.78285 \
-     --minzoom=12 --maxzoom=16 --simplify-tolerance-at-max-zoom=0 \
-     --building_hide_outlines_with_parts=true
-   ```
+```sh
+npx neat-map-region --name showcase --box 9.17374,48.76485,9.20112,48.78285 \
+  --osm stuttgart-regbez-latest.osm.pbf
+```
 
-3. Run Planetiler over the same extract with the kit's extras profile
-   (`projects/neat-ui/planetiler/neat-map-extras.yml`, in the package as
-   `planetiler/neat-map-extras.yml`), cut to the same area. Its features start at zoom 15.
-
-   ```sh
-   planetiler projects/neat-ui/planetiler/neat-map-extras.yml \
-     --osm_local_path=stuttgart-regbez-latest.osm.pbf \
-     --output=showcase-extras.pmtiles \
-     --bounds=9.17374,48.76485,9.20112,48.78285 --minzoom=15 --maxzoom=16
-   ```
+It runs Planetiler twice over the area: its `openmaptiles` profile for the base map (zoom 12 to
+16, no simplification at zoom 16, `--building_hide_outlines_with_parts`), and the kit's extras
+profile (`projects/neat-ui/planetiler/neat-map-extras.yml`, in the package as
+`planetiler/neat-map-extras.yml`) from zoom 15. Planetiler fetches the few side sources it needs
+(water polygons, Natural Earth) itself. Without `--osm`, the command downloads the extract itself.
 
 The base tiles are 2.5 MB: 54 tiles in the OpenMapTiles schema 3.16. Without simplification at zoom
 16, the roads keep every point OpenStreetMap has. `--building_hide_outlines_with_parts` marks a
 building's outline `hide_3d` where its `building:part`s cover more than half of it, so a tilted map
 stands the parts alone; without it, an outline whose parts OpenStreetMap does not tie to it by a
 relation stands with them, and their shared walls flicker in stripes. The extras are 80 kB, in 43
-tiles. Both were cut on 2026-12-12. A new cut replaces a file whole; keep both under 4 MB together,
-since git keeps every version.
+tiles, hedges mapped as areas among them. Both were cut on 2026-12-12; the command makes them tile
+for tile. A new cut replaces a file whole; keep both under 4 MB together, since git keeps every
+version.
 
 ## License
 

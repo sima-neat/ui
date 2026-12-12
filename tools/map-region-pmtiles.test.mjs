@@ -194,6 +194,14 @@ test('merged metadata: one list of layers with all their fields and zooms, and t
   });
 });
 
+test('merged metadata: no zoom for a layer where neither cut gives one', () => {
+  const merged = mergeMetadata([
+    { vector_layers: [{ id: 'extras', fields: { kind: 'String' } }] },
+    { vector_layers: [{ id: 'extras', fields: {} }] },
+  ]);
+  assert.deepEqual(merged.vector_layers, [{ id: 'extras', fields: { kind: 'String' } }]);
+});
+
 test('archives of different places merge into one with the tiles of both', async () => {
   const dir = folders.dir();
   const stuttgart = join(dir, 'stuttgart.pmtiles');

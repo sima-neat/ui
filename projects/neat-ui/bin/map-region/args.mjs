@@ -102,7 +102,18 @@ export function parseAround(text) {
   if (Math.abs(lat) >= MAX_LATITUDE) {
     throw new RegionError(`${label}: the latitude lies outside ±${MAX_LATITUDE}`);
   }
-  return checkBox(aroundBox(lon, lat, width, height), label);
+  const box = aroundBox(lon, lat, width, height);
+  if (box.west < -180 || box.east > 180) {
+    throw new RegionError(
+      `${label}: the box around the point crosses the antimeridian (±180); give it as two shapes`,
+    );
+  }
+  if (box.south < -MAX_LATITUDE || box.north > MAX_LATITUDE) {
+    throw new RegionError(
+      `${label}: the box around the point reaches past ±${MAX_LATITUDE}, Web Mercator's limit, where no tile lies`,
+    );
+  }
+  return checkBox(box, label);
 }
 
 /** A zoom option's whole number from 0 to `MAX_ZOOM`. */

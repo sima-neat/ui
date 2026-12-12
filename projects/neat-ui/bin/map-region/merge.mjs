@@ -6,13 +6,22 @@ import { RegionError } from './args.mjs';
 import { centerOf, unionBounds } from './geo.mjs';
 import { openArchive, writeArchive } from './pmtiles-file.mjs';
 
-/** Two `vector_layers` entries of one id as one: their fields together, their zooms' extent. */
+/**
+ * Two `vector_layers` entries of one id as one: their fields together, their zooms' extent, and no
+ * zoom where neither has one (JSON would write an infinite one as null).
+ */
 function mergeLayer(a, b) {
+  const extent = (pick, values) => {
+    const given = values.filter(Number.isFinite);
+    return given.length ? { value: pick(...given) } : null;
+  };
+  const min = extent(Math.min, [a.minzoom, b.minzoom]);
+  const max = extent(Math.max, [a.maxzoom, b.maxzoom]);
   return {
     ...a,
     fields: { ...b.fields, ...a.fields },
-    minzoom: Math.min(a.minzoom ?? Infinity, b.minzoom ?? Infinity),
-    maxzoom: Math.max(a.maxzoom ?? -Infinity, b.maxzoom ?? -Infinity),
+    ...(min && { minzoom: min.value }),
+    ...(max && { maxzoom: max.value }),
   };
 }
 

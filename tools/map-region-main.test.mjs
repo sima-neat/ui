@@ -3,7 +3,7 @@
 // runs. Every folder it writes to is a test's own temporary folder.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { tileIdToZxy } from 'pmtiles';
@@ -16,7 +16,7 @@ const folders = scratch();
 let savedTmpdir;
 let temp;
 beforeEach(() => {
-  // The command's temporary folders go into a test folder, which must be empty again at the end.
+  // The system's temporary folder is a test folder, which the command must leave empty.
   savedTmpdir = process.env.TMPDIR;
   temp = folders.dir();
   process.env.TMPDIR = temp;
@@ -102,8 +102,10 @@ test('two shapes in two given extracts: four cuts, merged into one base map and 
   assert.match(base1.poly, /^two stuttgart\.osm\.pbf\nshape_1\n {3}9\.17\d+ 48\.76\d+\n/);
   assert.equal(base1.poly.match(/^shape_/gm).length, 1);
   assert.equal(base1.cwd, extras1.cwd, 'one temporary folder for the run');
-  assert.ok(base1.cwd.startsWith(temp));
-  assert.deepEqual(readdirSync(temp), [], 'the temporary folder is gone');
+  // On disk beside the cache, not in the system's temporary folder, which may be kept in memory.
+  assert.ok(base1.cwd.startsWith(join(w.cache, 'tmp')));
+  assert.deepEqual(readdirSync(join(w.cache, 'tmp')), [], 'the temporary folder is gone');
+  assert.deepEqual(readdirSync(temp), [], 'nothing went to the system’s temporary folder');
 
   const base = await contents(join(w.out, 'two.pmtiles'));
   assert.equal(base.tiles.length, 10, 'zoom 12 to 16 of both');
@@ -142,6 +144,19 @@ test('one extract: no merge, and below zoom 15 no extras', async () => {
   assert.doesNotMatch(printed, /Merging/);
   assert.match(printed, /no extras: they start at zoom 15, above --maxzoom 14/);
   assert.doesNotMatch(printed, /const extras/);
+});
+
+test('below zoom 15 an extras file of another run neither refuses the run nor is touched', async () => {
+  const w = world();
+  writeFileSync(
+    join(w.dir, 'a.osm.pbf'),
+    osmPbf({ west: 8.7, south: 48.4, east: 10.6, north: 49.9 }),
+  );
+  mkdirSync(w.out, { recursive: true });
+  writeFileSync(join(w.out, 'a-extras.pmtiles'), 'an earlier run');
+  await w.run(['--name', 'a', STUTTGART, '--osm', 'a.osm.pbf', '--maxzoom', '14', '--out', 'out']);
+  assert.equal(readFileSync(join(w.out, 'a-extras.pmtiles'), 'utf8'), 'an earlier run');
+  assert.match(w.lines.join('\n'), /a-extras\.pmtiles is left as it was: it is from another run/);
 });
 
 test('a shape outside every given file is refused before Planetiler runs', async () => {

@@ -547,23 +547,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub; with Homebrew, or its jar as "
+              "text": " An app cuts its own tiles with the kit's command, "
             },
             {
               "kind": "code",
-              "text": "java -jar planetiler.jar"
+              "text": "npx neat-map-region"
             },
             {
               "kind": "text",
-              "text": " with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's. Two runs cut the same area ("
+              "text": ", which runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its jar with Java 25) and writes the two files the map takes: "
             },
             {
               "kind": "code",
-              "text": "--bounds"
+              "text": "<name>.pmtiles"
             },
             {
               "kind": "text",
-              "text": ": west, south, east, north, in degrees): the base map for "
+              "text": " for "
             },
             {
               "kind": "code",
@@ -571,7 +571,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", and the extras for "
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "<name>-extras.pmtiles"
+            },
+            {
+              "kind": "text",
+              "text": " for "
             },
             {
               "kind": "code",
@@ -579,37 +587,102 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", with the kit's profile from the package's "
+              "text": ". The area is one or more shapes: "
             },
             {
               "kind": "code",
-              "text": "planetiler"
+              "text": "--box"
             },
             {
               "kind": "text",
-              "text": " folder. The app serves both "
+              "text": " (west, south, east, north, in degrees), "
             },
             {
               "kind": "code",
-              "text": ".pmtiles"
+              "text": "--around"
             },
             {
               "kind": "text",
-              "text": " files with its static assets."
+              "text": " (a point and a width and height in meters), or a named region of the kit's list, such as the nuScenes maps."
             }
           ]
         },
         {
           "kind": "code",
           "language": "sh",
-          "code": "planetiler --osm-path=area.osm.pbf --output=area.pmtiles \\\n  --bounds=8.41,48.99,8.44,49.01 --minzoom=12 --maxzoom=16 \\\n  --building_hide_outlines_with_parts=true\nplanetiler node_modules/@sima-palette/ui/planetiler/neat-map-extras.yml \\\n  --osm_local_path=area.osm.pbf --output=area-extras.pmtiles \\\n  --bounds=8.41,48.99,8.44,49.01 --minzoom=15 --maxzoom=16"
+          "code": "npx neat-map-region --name area --around 8.4247,49.0012,2000x2000\nnpx neat-map-region nuscenes-singapore-one-north"
         },
         {
           "kind": "paragraph",
           "spans": [
             {
               "kind": "text",
-              "text": "The first run downloads what it needs beside the extract (water polygons, Natural Earth); the map then needs no network. "
+              "text": "For each shape it downloads the smallest OpenStreetMap extract of Geofabrik's that holds it, once, into "
+            },
+            {
+              "kind": "code",
+              "text": "~/.cache/neat-map-region"
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "code",
+              "text": "--osm <file>"
+            },
+            {
+              "kind": "text",
+              "text": " reads one you have instead), cuts zoom 12 to 16 ("
+            },
+            {
+              "kind": "code",
+              "text": "--minzoom"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "--maxzoom"
+            },
+            {
+              "kind": "text",
+              "text": ") and prints what the app sets: "
+            },
+            {
+              "kind": "code",
+              "text": "panBounds"
+            },
+            {
+              "kind": "text",
+              "text": ", a "
+            },
+            {
+              "kind": "code",
+              "text": "center"
+            },
+            {
+              "kind": "text",
+              "text": " and the zooms. Shapes far apart go into one file, even from different extracts; shapes of different extracts close enough to share a tile are cut from one extract that holds both, or refused. "
+            },
+            {
+              "kind": "code",
+              "text": "npx neat-map-region --help"
+            },
+            {
+              "kind": "text",
+              "text": " lists the options and regions. The app serves both files with its static assets; the map then needs no network."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The command cuts the base map with "
             },
             {
               "kind": "code",
@@ -617,7 +690,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
+              "text": ", which matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
             },
             {
               "kind": "code",

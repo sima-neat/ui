@@ -3530,18 +3530,16 @@ An app that serves the folder elsewhere gives its address in `assets`. Its serve
 
 Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
-**Own tiles.** An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub; with Homebrew, or its jar as `java -jar planetiler.jar` with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's. Two runs cut the same area (`--bounds`: west, south, east, north, in degrees): the base map for `tiles`, and the extras for `extras`, with the kit's profile from the package's `planetiler` folder. The app serves both `.pmtiles` files with its static assets.
+**Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and `<name>-extras.pmtiles` for `extras`. The area is one or more shapes: `--box` (west, south, east, north, in degrees), `--around` (a point and a width and height in meters), or a named region of the kit's list, such as the nuScenes maps.
 
 ```sh
-planetiler --osm-path=area.osm.pbf --output=area.pmtiles \
-  --bounds=8.41,48.99,8.44,49.01 --minzoom=12 --maxzoom=16 \
-  --building_hide_outlines_with_parts=true
-planetiler node_modules/@sima-palette/ui/planetiler/neat-map-extras.yml \
-  --osm_local_path=area.osm.pbf --output=area-extras.pmtiles \
-  --bounds=8.41,48.99,8.44,49.01 --minzoom=15 --maxzoom=16
+npx neat-map-region --name area --around 8.4247,49.0012,2000x2000
+npx neat-map-region nuscenes-singapore-one-north
 ```
 
-The first run downloads what it needs beside the extract (water polygons, Natural Earth); the map then needs no network. `--building_hide_outlines_with_parts` matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. With the flag, Planetiler marks an outline its parts mostly cover.
+For each shape it downloads the smallest OpenStreetMap extract of Geofabrik's that holds it, once, into `~/.cache/neat-map-region` (`--osm <file>` reads one you have instead), cuts zoom 12 to 16 (`--minzoom`, `--maxzoom`) and prints what the app sets: `panBounds`, a `center` and the zooms. Shapes far apart go into one file, even from different extracts; shapes of different extracts close enough to share a tile are cut from one extract that holds both, or refused. `npx neat-map-region --help` lists the options and regions. The app serves both files with its static assets; the map then needs no network.
+
+The command cuts the base map with `--building_hide_outlines_with_parts`, which matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. With the flag, Planetiler marks an outline its parts mostly cover.
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 

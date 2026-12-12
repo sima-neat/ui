@@ -7,7 +7,7 @@
 // Everything in between lives in a temporary folder, removed at the end however the run ends.
 import { constants, existsSync, readFileSync } from 'node:fs';
 import { copyFile, link, mkdir, rename, stat, writeFile } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { helpText, parseArgs, RegionError } from './args.mjs';
@@ -17,7 +17,13 @@ import { centerOf, unionBounds } from './geo.mjs';
 import { mergeArchives } from './merge.mjs';
 import { osmPbfBounds } from './osm-pbf.mjs';
 import { openArchive, tilesPerZoom } from './pmtiles-file.mjs';
-import { baseArgs, extrasArgs, findPlanetiler, runPlanetiler } from './planetiler.mjs';
+import {
+  baseArgs,
+  EXTRAS_MINZOOM,
+  extrasArgs,
+  findPlanetiler,
+  runPlanetiler,
+} from './planetiler.mjs';
 import { polyText } from './poly.mjs';
 import { makeTempDir, removeTempDir } from './temp.mjs';
 
@@ -125,7 +131,9 @@ export async function main(
     base: join(out, `${name}.pmtiles`),
     extras: join(out, `${name}-extras.pmtiles`),
   };
-  for (const path of Object.values(outputs)) {
+  // Below the extras' first zoom no extras file is written, so one there is no output of this run.
+  const writes = maxzoom < EXTRAS_MINZOOM ? [outputs.base] : Object.values(outputs);
+  for (const path of writes) {
     if (!force && existsSync(path)) {
       throw new RegionError(`${path} exists; remove it, choose another --name, or pass --force`);
     }
@@ -168,7 +176,9 @@ export async function main(
     }
   }
 
-  const temp = await makeTempDir(tmpdir());
+  // Beside the cache, on disk: Planetiler's temporary files for a large extract take gigabytes,
+  // which a /tmp kept in memory may not hold.
+  const temp = await makeTempDir(join(cache, 'tmp'));
   try {
     const cuts = [];
     for (const [index, { extract, shapes: own }] of groups.entries()) {
@@ -226,7 +236,12 @@ export async function main(
     log('');
     log('Wrote');
     for (const line of written) log(line);
-    if (!finished.extras) log(`  (no extras: they start at zoom 15, above --maxzoom ${maxzoom})`);
+    if (!finished.extras) {
+      log(`  (no extras: they start at zoom ${EXTRAS_MINZOOM}, above --maxzoom ${maxzoom})`);
+      if (existsSync(outputs.extras)) {
+        log(`  ${outputs.extras} is left as it was: it is from another run, not this one`);
+      }
+    }
     log('');
     log("Serve the files with the app's static assets and give neat-map:");
     log(appValues({ name, shapes, minzoom, maxzoom, extras: Boolean(finished.extras) }));

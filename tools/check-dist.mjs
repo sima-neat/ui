@@ -47,7 +47,8 @@ export const MAP_REGION_FILES = readdirSync(MAP_REGION_SOURCE, {
   recursive: true,
   withFileTypes: true,
 })
-  .filter((entry) => entry.isFile())
+  // A dotfile (.DS_Store, an editor's swap file) is no file of the command's.
+  .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
   .map((entry) =>
     ['bin', relative(MAP_REGION_SOURCE, join(entry.parentPath, entry.name))]
       .join('/')

@@ -108,6 +108,17 @@ test('--around is a rectangle of its sizes in meters on the ground, centered on 
   assert.ok(Math.abs((equator.east - equator.west) * 111319.5 - 1000) < 0.1);
 });
 
+test('--around whose box crosses ±180 or the latitude limit says so, not that its point is wrong', () => {
+  assert.throws(
+    () => parse(['--name', 'a', '--around', '179.999,0,2000x2000']),
+    /the box around the point crosses the antimeridian/,
+  );
+  assert.throws(
+    () => parse(['--name', 'a', '--around', '0,85.05,2000x2000']),
+    /the box around the point reaches past ±85\.05/,
+  );
+});
+
 test('shapes keep the order given, and a region brings its boxes where it stands', () => {
   const { shapes } = parse([
     '--name',
