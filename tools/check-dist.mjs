@@ -25,6 +25,11 @@ export const LEGAL_FILES = ['LICENSE', 'THIRD-PARTY-NOTICES.md'];
  * (tools/map-glyphs.mjs).
  */
 export const MAP_GLYPHS = [...glyphFiles(), 'OFL.txt'];
+/**
+ * The 3D models of `neat-map` and their license, under `assets/neat-map/models/`: the Kenney sedan
+ * (tools/map-model.mjs) and its CC0 text.
+ */
+export const MAP_MODELS = ['sedan.glb', 'License.txt'];
 /** MapLibre's worker, under `assets/neat-map/`, beside the glyphs. */
 export const MAP_WORKER = 'maplibre-gl-worker.mjs';
 /**
@@ -204,14 +209,14 @@ const SHIKI_SPECIFIER = new RegExp(`['"]${SHIKI}['"]`);
 /** `import … from`, `import '…'`, `export … from`; not `import(…)`, whose `(` it cannot cross. */
 const SHIKI_STATIC = new RegExp(String.raw`\b(?:import|export)\b[^;()'"]*['"](${SHIKI})['"]`, 'g');
 /**
- * MapLibre and pmtiles (AGENTS.md "How the map is drawn"): the map entry's own, so a page carries
- * them only with that entry. A built module or type declaration of any other entry, or the
+ * MapLibre, pmtiles and three.js (AGENTS.md "How the map is drawn"): the map entry's own, so a page
+ * carries them only with that entry. A built module or type declaration of any other entry, or the
  * primary, naming one means the map's code or types leaked into it.
  */
-const MAPLIBRE_SPECIFIER = /['"](?:maplibre-gl|pmtiles)(?:\/[^'"]*)?['"]/;
+const MAPLIBRE_SPECIFIER = /['"](?:maplibre-gl|pmtiles|three)(?:\/[^'"]*)?['"]/;
 const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette-ui-map\.d\.ts)$/;
 /**
- * The map's published types import neither MapLibre's types nor GeoJSON's: the kit declares the
+ * The map's published types import neither MapLibre's types, three.js's nor GeoJSON's: the kit declares the
  * types an app passes (`NeatMapFeatureCollection`), so an app's compiler needs neither package,
  * and `@types/geojson` is only MapLibre's dependency, which an app's package manager may not put
  * where the app resolves it.
@@ -224,7 +229,7 @@ const MAP_TYPES = /(^|\/)types\/sima-palette-ui-map\.d\.ts$/;
  */
 const MAP_TYPES_FORBIDDEN = new RegExp(
   String.raw`(?:\bfrom\s*|\bimport\s*\(\s*|<reference\s+types\s*=\s*)` +
-    String.raw`['"]((?:maplibre-gl|geojson|@types\/geojson)(?:\/[^'"]*)?)['"]`,
+    String.raw`['"]((?:maplibre-gl|three|geojson|@types\/geojson)(?:\/[^'"]*)?)['"]`,
   'g',
 );
 const GRAMMAR_FINGERPRINT = 'scopeName';
@@ -260,6 +265,10 @@ export function findProblems(dist) {
   // label fonts, and MapLibre's worker, byte for byte the installed one.
   for (const name of MAP_GLYPHS) {
     const file = join(dist, 'assets', 'neat-map', 'glyphs', name);
+    if (!existsSync(file)) problems.push(`${file} is missing`);
+  }
+  for (const name of MAP_MODELS) {
+    const file = join(dist, 'assets', 'neat-map', 'models', name);
     if (!existsSync(file)) problems.push(`${file} is missing`);
   }
   const worker = join(dist, 'assets', 'neat-map', MAP_WORKER);
@@ -321,7 +330,9 @@ export function findProblems(dist) {
         problems.push(`${file} names Shiki, which only @sima-palette/ui/code-block loads`);
       }
       if (!MAP_FILES.test(path) && MAPLIBRE_SPECIFIER.test(source)) {
-        problems.push(`${file} names MapLibre or pmtiles, which only @sima-palette/ui/map imports`);
+        problems.push(
+          `${file} names MapLibre, pmtiles or three, which only @sima-palette/ui/map imports`,
+        );
       }
       if (MAP_TYPES.test(path)) {
         for (const [, specifier] of source.matchAll(MAP_TYPES_FORBIDDEN)) {

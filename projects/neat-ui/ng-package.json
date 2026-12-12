@@ -18,7 +18,8 @@
     "maplibre-gl",
     "marked",
     "pmtiles",
-    "tailwind-merge"
+    "tailwind-merge",
+    "three"
   ],
   "lib": {
     "entryFile": "src/public-api.ts"

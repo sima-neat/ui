@@ -230,6 +230,13 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
+## Kenney Car Kit
+
+The 3D model of `neat-map` (`assets/neat-map/models/sedan.glb`): the sedan of Kenney's Car Kit 3.1
+(www.kenney.nl), released under Creative Commons Zero (CC0, no conditions), with its texture
+references removed by `tools/map-model.mjs` and its geometry unchanged. Its license text is in the
+package as `assets/neat-map/models/License.txt`. <https://kenney.nl/assets/car-kit>
+
 ## MapLibre GL JS
 
 The worker of `neat-map` (`assets/neat-map/maplibre-gl-worker.mjs`): MapLibre GL JS's own

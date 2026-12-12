@@ -389,16 +389,21 @@ test('the markdown entry keeps the other boundaries beside its marked rule', asy
   }
 });
 
-/** MapLibre and pmtiles as code would import them: the renderer, its CSS, a subpath, the reader. */
+/** MapLibre, pmtiles and three as code would import them: the renderer, its CSS, a subpath, the reader,
+ * the 3D library and its addons. */
 const MAPLIBRE_IMPORTS = [
   "import maplibregl from 'maplibre-gl';\nexport const M = maplibregl.Map;\n",
   "import { Map } from 'maplibre-gl';\nexport const M = Map;\n",
   "import type { MapOptions } from 'maplibre-gl';\nexport type O = MapOptions;\n",
   "import 'maplibre-gl/dist/maplibre-gl.css';\n",
   "import { Protocol } from 'pmtiles';\nexport const P = Protocol;\n",
+  "import { Scene } from 'three';\nexport const S = Scene;\n",
+  "import type { Object3D } from 'three';\nexport type O = Object3D;\n",
+  "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nexport const L = GLTFLoader;\n",
+  "import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';\nexport const L = GLTFLoader;\n",
 ];
 
-test('MapLibre and pmtiles are imported by the map entry alone', async () => {
+test('MapLibre, pmtiles and three are imported by the map entry alone', async () => {
   for (const [config, filePath] of [
     [KIT_CONFIG, 'projects/neat-ui/src/lib/x.ts'],
     [KIT_CONFIG, 'projects/neat-ui/chat/src/lib/x.ts'],
@@ -423,8 +428,8 @@ test('MapLibre and pmtiles are imported by the map entry alone', async () => {
   }
 });
 
-test('a package that only starts with maplibre-gl or pmtiles is not one of them', async () => {
-  for (const specifier of ['maplibre-gl-draw', 'pmtiles-extra']) {
+test('a package that only starts with maplibre-gl, pmtiles or three is not one of them', async () => {
+  for (const specifier of ['maplibre-gl-draw', 'pmtiles-extra', 'three-mesh-bvh']) {
     const messages = await boundaryMessages(
       KIT_CONFIG,
       'projects/neat-ui/src/lib/x.ts',

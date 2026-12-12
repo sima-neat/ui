@@ -86,11 +86,14 @@ const MARKED = {
     'marked is imported by @sima-palette/ui/markdown alone; show Markdown with neat-markdown.',
 };
 
-/** MapLibre and pmtiles, the map's renderer and its tile file reader: the map entry's own. */
+/**
+ * MapLibre, pmtiles and three.js (its addons too: `three/addons/*`, `three/examples/jsm/*`): the
+ * map's renderer, its tile file reader and its 3D library, the map entry's own.
+ */
 const MAPLIBRE = {
-  regex: '^(maplibre-gl|pmtiles)(/|$)',
+  regex: '^(maplibre-gl|pmtiles|three)(/|$)',
   message:
-    'MapLibre and pmtiles are imported by @sima-palette/ui/map alone; show a map with neat-map.',
+    'MapLibre, pmtiles and three are imported by @sima-palette/ui/map alone; show a map with neat-map.',
 };
 
 /**

@@ -18,6 +18,7 @@ import {
   INSTALLED_MAP_WORKER,
   LEGAL_FILES,
   MAP_GLYPHS,
+  MAP_MODELS,
   MAP_WORKER,
   SEAM_NAMES,
   SECONDARY_ENTRIES,
@@ -64,6 +65,7 @@ const SHIPPABLE = {
   ...Object.fromEntries(LEGAL_FILES.map((name) => [name, `${name}\n`])),
   ...Object.fromEntries(MAP_GLYPHS.map((name) => [`${MAP_FOLDER}/glyphs/${name}`, 'glyphs'])),
   [WORKER]: readFileSync(INSTALLED_MAP_WORKER),
+  ...Object.fromEntries(MAP_MODELS.map((name) => [`${MAP_FOLDER}/models/${name}`, 'models'])),
 };
 
 /** The folders beside the primary's `src` that hold an ng-package.json: the kit's secondary entries. */
@@ -148,6 +150,16 @@ test('check-dist fails when MapLibre’s worker is missing', () => {
   const problems = findProblems(distWith(without));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /neat-map\/maplibre-gl-worker\.mjs is missing/);
+});
+
+test('check-dist fails when a model of the map or its license is missing', () => {
+  assert.deepEqual([...MAP_MODELS].sort(), ['License.txt', 'sedan.glb']);
+  for (const name of MAP_MODELS) {
+    const { [`${MAP_FOLDER}/models/${name}`]: _model, ...without } = SHIPPABLE;
+    const problems = findProblems(distWith(without));
+    assert.equal(problems.length, 1, name);
+    assert.match(problems[0], new RegExp(`neat-map/models/${name.replace('.', '\\.')} is missing`));
+  }
 });
 
 test('check-dist fails when MapLibre’s worker is not the installed maplibre-gl’s', () => {
@@ -371,8 +383,10 @@ const MAP = entryFesm('map');
 
 const MAP_TYPES = 'types/sima-palette-ui-map.d.ts';
 
-test('check-dist leaves the map entry’s module importing MapLibre and pmtiles alone', () => {
-  const code = 'import maplibregl from "maplibre-gl";\nimport { Protocol } from "pmtiles";';
+test('check-dist leaves the map entry’s module importing MapLibre, pmtiles and three alone', () => {
+  const code =
+    'import maplibregl from "maplibre-gl";\nimport { Protocol } from "pmtiles";\n' +
+    'import { Scene } from "three";\nimport { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";';
   const types = 'export declare class NeatMap {}\n';
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [MAP]: code, [MAP_TYPES]: types })), []);
 });
@@ -380,6 +394,9 @@ test('check-dist leaves the map entry’s module importing MapLibre and pmtiles 
 test('check-dist fails the map’s types that import MapLibre or GeoJSON’s types', () => {
   for (const types of [
     "import type { Map } from 'maplibre-gl';",
+    "import type { Object3D } from 'three';",
+    'export declare const scene: import("three").Scene;',
+    "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';",
     'import * as maplibre from "maplibre-gl";',
     'import { FeatureCollection } from "geojson";',
     "import type { Feature } from '@types/geojson';",
@@ -407,6 +424,10 @@ test('check-dist fails another entry or the primary that names MapLibre or pmtil
     [SEGMENTED, "const p = () => import('pmtiles');"],
     ['types/sima-palette-ui-segmented.d.ts', "import type { Map } from 'maplibre-gl';"],
     ['fesm2022/sima-palette-ui.mjs', 'import { Protocol } from "pmtiles";'],
+    [SEGMENTED, 'import { Scene } from "three";'],
+    [SEGMENTED, "const l = () => import('three/addons/loaders/GLTFLoader.js');"],
+    ['types/sima-palette-ui-segmented.d.ts', "import type { Object3D } from 'three';"],
+    ['fesm2022/sima-palette-ui.mjs', 'import { Scene } from "three";'],
   ]) {
     const problems = findProblems(distWith({ ...SHIPPABLE, [file]: code }));
     assert.equal(problems.length, 1, code);
@@ -414,7 +435,9 @@ test('check-dist fails another entry or the primary that names MapLibre or pmtil
   }
 });
 
-test('check-dist leaves alone names that only start with maplibre-gl or pmtiles', () => {
-  const code = 'import { x } from "maplibre-gl-draw";\nimport { y } from "pmtiles-extra";';
+test('check-dist leaves alone names that only start with maplibre-gl, pmtiles or three', () => {
+  const code =
+    'import { x } from "maplibre-gl-draw";\nimport { y } from "pmtiles-extra";\n' +
+    'import { z } from "three-mesh-bvh";';
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: code })), []);
 });

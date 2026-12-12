@@ -71,8 +71,11 @@ the Markdown that `neat-markdown` draws with the kit's own parts.
 `maplibre-gl` and `pmtiles` are BSD-3-Clause licensed. `pmtiles` depends on `fflate` (MIT); what
 `maplibre-gl` depends on is MIT, ISC, BSD-2-Clause or BSD-3-Clause licensed, but for `@maplibre/mlt`
 (MIT OR Apache-2.0). Only `@sima-palette/ui/map` uses them, so an app that never imports it does not
-bundle them. An app that shows a map copies the package's `assets/neat-map` folder (the label fonts
-and MapLibre's worker) into its build's assets: `NeatMap`'s doc says how.
+bundle them. `three` (three.js, which draws the map's 3D view) is MIT licensed and has no
+dependencies; only `@sima-palette/ui/map` uses it too, and an app's bundle gets it as a lazy chunk,
+loaded when a map is first tilted. An app that shows a map copies the package's `assets/neat-map`
+folder (the label fonts, MapLibre's worker and the 3D model, a sedan from Kenney's Car Kit under
+CC0) into its build's assets: `NeatMap`'s doc says how.
 
 ## License
 
