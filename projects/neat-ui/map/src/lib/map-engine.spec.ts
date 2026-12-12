@@ -1179,6 +1179,7 @@ describe('MapEngine', () => {
           glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
           attribution: 'OSM',
           extras: null,
+          terrain: null,
           buildings: 'solid',
         });
       const shown = () => map().layers.map((layer) => layer.id);

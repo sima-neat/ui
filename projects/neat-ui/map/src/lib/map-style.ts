@@ -18,6 +18,7 @@ import type {
 import { dataLayers, dataSources } from './data-layers';
 import type { NeatMapBasemap, NeatMapBuildings } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
+import type { terrainSource } from './tiles';
 
 /**
  * The map's color tokens, for `neatThemeColors`: each token's custom property by its name without
@@ -71,11 +72,26 @@ export interface MapStyleInput {
    * for none: drawn in `full` and `quiet`.
    */
   extras: { type: 'vector'; url: string } | null;
+  /**
+   * The elevation source (`terrainSource`'s answer), or null for none: the style then has no
+   * `terrain` source and no hillshade, as before. With it, `full` and `quiet` shade the relief
+   * under the areas' water, and every look carries the source for the engine's mesh.
+   */
+  terrain: ReturnType<typeof terrainSource> | null;
   /** How the buildings stand on a tilted map. */
   buildings: NeatMapBuildings;
 }
 
 const SOURCE = 'openmaptiles';
+/** The elevation source's id: the engine's `setTerrain` names it for the mesh. */
+export const TERRAIN = 'terrain';
+/** The elevation source's credit, in the style's source. */
+const TERRAIN_ATTRIBUTION = 'Terrain: Mapterhorn';
+/**
+ * How strongly the hillshade shades: 0.4, enough to show the relief on the land while it stays calm
+ * under the app's data.
+ */
+export const HILLSHADE_EXAGGERATION = 0.4;
 /** The extras' source, and the one layer of `planetiler/neat-map-extras.yml`. */
 const EXTRAS = 'extras';
 /**
@@ -174,8 +190,23 @@ function line(
   };
 }
 
+/** The relief's shading, from the elevation source, under the water and the layers after it. */
+function hillshade(c: MapColors): LayerSpecification {
+  return {
+    id: 'hillshade',
+    type: 'hillshade',
+    source: TERRAIN,
+    paint: {
+      'hillshade-exaggeration': HILLSHADE_EXAGGERATION,
+      'hillshade-shadow-color': c['neat-map-hillshade-shadow'],
+      'hillshade-highlight-color': c['neat-map-hillshade-highlight'],
+      'hillshade-accent-color': c['neat-map-hillshade-accent'],
+    },
+  };
+}
+
 /** The land and the areas on it, bottom up. */
-function areas(c: MapColors): LayerSpecification[] {
+function areas(c: MapColors, shade: boolean): LayerSpecification[] {
   return [
     fill(
       'landuse-alt',
@@ -205,6 +236,7 @@ function areas(c: MapColors): LayerSpecification[] {
       classIn(['cemetery', 'pitch', 'playground']),
     ),
     fill('park', 'park', c['neat-map-green']),
+    ...(shade ? [hillshade(c)] : []),
     fill('water', 'water', c['neat-map-water']),
     // A stream or canal in a tunnel (a culvert, a sewer) runs under the ground: not drawn, as
     // OpenStreetMap's own map leaves it out, or it would cross parks and roads as open water.
@@ -587,7 +619,10 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * tiles, `full` and `quiet` draw them too, over the areas and under the roads.
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
-  const { colors: c, basemap, source, glyphs, attribution, extras } = input;
+  const { colors: c, basemap, source, glyphs, attribution, extras, terrain } = input;
+  const terrainSources: StyleSpecification['sources'] = terrain
+    ? { [TERRAIN]: { ...terrain, attribution: TERRAIN_ATTRIBUTION } }
+    : {};
   const background: LayerSpecification = {
     id: 'background',
     type: 'background',
@@ -597,7 +632,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     return {
       version: 8,
       glyphs,
-      sources: dataSources(),
+      sources: { ...terrainSources, ...dataSources() },
       layers: [
         background,
         ...dataLayers('background'),
@@ -607,13 +642,14 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     };
   }
   const quiet = basemap === 'quiet';
-  const drawn = [...areas(c), ...(extras ? extrasOf(c) : []), ...roads(c)];
+  const drawn = [...areas(c, terrain !== null), ...(extras ? extrasOf(c) : []), ...roads(c)];
   return {
     version: 8,
     glyphs,
     sources: {
       [SOURCE]: { ...source, attribution },
       ...(extras && { [EXTRAS]: { ...extras, attribution } }),
+      ...terrainSources,
       ...dataSources(),
     },
     layers: [

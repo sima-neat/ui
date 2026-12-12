@@ -6,11 +6,13 @@ import { DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
   BUILDING_OPACITY,
   EXTRAS_KINDS,
+  HILLSHADE_EXAGGERATION,
   MAP_TOKENS,
   MapColors,
   MapColorToken,
   mapStyle,
   QUIET_MIXED,
+  TERRAIN,
   TILT_LAYERS,
   tiltedStyle,
 } from './map-style';
@@ -28,12 +30,25 @@ const input = (basemap: 'full' | 'quiet' | 'none') => ({
   glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
   attribution: '© OpenStreetMap contributors',
   extras: null,
+  terrain: null,
   buildings: 'solid' as const,
 });
 /** The same, with the extras' tiles. */
 const withExtras = (basemap: 'full' | 'quiet' | 'none') => ({
   ...input(basemap),
   extras: { type: 'vector' as const, url: 'pmtiles://https://h/extras.pmtiles' },
+});
+
+/** The same, with an elevation source as `terrainSource` makes it. */
+const TERRAIN_SPEC = {
+  type: 'raster-dem' as const,
+  url: 'https://h/tilejson.json',
+  encoding: 'terrarium' as const,
+  tileSize: 512 as const,
+};
+const withTerrain = (basemap: 'full' | 'quiet' | 'none') => ({
+  ...input(basemap),
+  terrain: TERRAIN_SPEC,
 });
 
 /** A layer as the specs read it: any property, since the style spec's own types are a union. */
@@ -482,5 +497,59 @@ describe('tiltedStyle', () => {
     expect(strip(style)).toEqual(strip(none));
     // The style it was given is left as it was.
     expect(visibility(none)).toEqual({});
+  });
+});
+
+describe('mapStyle, the terrain', () => {
+  const hillshade = (style: StyleSpecification) => layers(style).find((l) => l.id === 'hillshade');
+
+  for (const basemap of ['full', 'quiet', 'none'] as const) {
+    it(`without terrain has no source and no hillshade in ${basemap}`, () => {
+      const style = mapStyle(input(basemap));
+      expect(Object.keys(style.sources)).not.toContain(TERRAIN);
+      expect(hillshade(style)).toBeUndefined();
+      expect(style).not.toHaveProperty('terrain');
+    });
+
+    it(`carries the elevation source and no style-level terrain in ${basemap}`, () => {
+      const style = mapStyle(withTerrain(basemap));
+      expect(style.sources[TERRAIN]).toEqual({
+        ...TERRAIN_SPEC,
+        attribution: 'Terrain: Mapterhorn',
+      });
+      expect(style).not.toHaveProperty('terrain');
+    });
+  }
+
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`shades the relief in ${basemap} right after the park, before the water`, () => {
+      const style = mapStyle(withTerrain(basemap));
+      const order = layers(style).map((l) => l.id);
+      expect(order.indexOf('hillshade')).toBe(order.indexOf('park') + 1);
+      expect(order.indexOf('water')).toBe(order.indexOf('hillshade') + 1);
+      const shade = hillshade(style)!;
+      expect(shade.type).toBe('hillshade');
+      expect(shade.source).toBe(TERRAIN);
+      expect(shade.paint).toEqual({
+        'hillshade-exaggeration': HILLSHADE_EXAGGERATION,
+        'hillshade-shadow-color': COLORS['neat-map-hillshade-shadow'],
+        'hillshade-highlight-color': COLORS['neat-map-hillshade-highlight'],
+        'hillshade-accent-color': COLORS['neat-map-hillshade-accent'],
+      });
+    });
+  }
+
+  it('draws no hillshade without a base map, though the source is there', () => {
+    expect(hillshade(mapStyle(withTerrain('none')))).toBeUndefined();
+  });
+
+  it('changes nothing else of the style', () => {
+    for (const basemap of ['full', 'quiet', 'none'] as const) {
+      const plain = mapStyle(input(basemap));
+      const shaded = mapStyle(withTerrain(basemap));
+      expect(layers(shaded).filter((l) => l.id !== 'hillshade')).toEqual(layers(plain));
+      const { [TERRAIN]: _terrain, ...others } = shaded.sources;
+      expect(others).toEqual(plain.sources);
+    }
   });
 });

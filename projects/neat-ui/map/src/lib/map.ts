@@ -710,6 +710,7 @@ export class NeatMap {
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,
       extras: extras === null ? null : tileSource(extras, base),
+      terrain: null,
       buildings: this.buildings(),
     });
   });
