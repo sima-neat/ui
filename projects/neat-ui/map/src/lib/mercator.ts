@@ -1,6 +1,7 @@
 /*
  * Web Mercator as MapLibre projects it: the one place its latitude limit is stated, the conversion
- * of a position to its coordinates, and the copy of the world a longitude is taken on.
+ * of a position to its coordinates, a meter in its units, and the copy of the world a longitude is
+ * taken on.
  */
 
 /** The latitude Web Mercator reaches, north and south: MapLibre's projection ends there. */
@@ -18,6 +19,21 @@ export function mercatorY(lat: number): number {
   const held = holdLatitude(lat);
   return (180 - (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (held * Math.PI) / 360))) / 360;
 }
+
+/**
+ * The Earth's circumference at the equator in meters, Web Mercator's (2π × 6378137 m, EPSG:3857):
+ * a world's width. The footprints' 111320 m a degree are its 360th.
+ */
+const EARTH_CIRCUMFERENCE = 40075016.68557849;
+
+/**
+ * Web Mercator units (a world is 1) in a meter at `lat`, along the ground and up: a meter is longer
+ * in them the farther from the equator. The latitude is held to what the projection reaches, so a
+ * pole gives a finite number. MapLibre measures its own heights (an extruded building's) by the
+ * Earth's mean radius, 0.11 % shorter, a few millimeters on a car.
+ */
+export const mercatorPerMeter = (lat: number): number =>
+  1 / (EARTH_CIRCUMFERENCE * Math.cos((holdLatitude(lat) * Math.PI) / 180));
 
 /**
  * `lon` on the copy of the world nearest `reference`: `lon` plus the whole turns that bring it
