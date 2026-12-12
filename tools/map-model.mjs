@@ -19,15 +19,27 @@ const CHUNK_BIN = 0x004e4942; // "BIN\0"
 /** The extensions a texture needs, which a file without textures no longer uses. */
 const TEXTURE_EXTENSIONS = new Set(['KHR_texture_transform']);
 
-/** Splits a GLB into its JSON (parsed) and its BIN chunk (a buffer, or null without one). */
+/**
+ * Splits a GLB into its JSON (parsed) and its BIN chunk (a buffer, or null without one). Throws
+ * for a file that is no GLB 2, or whose header or chunks give lengths the file does not have.
+ */
 export function parseGlb(buffer) {
   if (buffer.length < 20 || buffer.readUInt32LE(0) !== MAGIC) throw new Error('not a GLB file');
   if (buffer.readUInt32LE(4) !== 2) throw new Error('not a GLB version 2 file');
+  const total = buffer.readUInt32LE(8);
+  if (total !== buffer.length) {
+    throw new Error(
+      `not a whole GLB file: its total length is ${total}, the file ${buffer.length}`,
+    );
+  }
   let json = null;
   let bin = null;
   for (let offset = 12; offset + 8 <= buffer.length;) {
     const length = buffer.readUInt32LE(offset);
     const type = buffer.readUInt32LE(offset + 4);
+    if (offset + 8 + length > buffer.length) {
+      throw new Error(`not a whole GLB file: the chunk at ${offset} runs past its end`);
+    }
     const data = buffer.subarray(offset + 8, offset + 8 + length);
     if (type === CHUNK_JSON && json === null) json = JSON.parse(data.toString('utf8'));
     else if (type === CHUNK_BIN && bin === null) bin = Buffer.from(data);

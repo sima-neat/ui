@@ -70,3 +70,15 @@ test('the output parses, has no image or texture and keeps the BIN bytes', () =>
 test('a file that is no GLB is refused', () => {
   assert.throws(() => parseGlb(Buffer.from('not a glb at all, really')), /not a GLB/);
 });
+
+test('a GLB whose lengths do not fit the file is refused', () => {
+  const glb = triangleGlb();
+  // The header's total length is the file's, no more and no less.
+  assert.throws(() => parseGlb(glb.subarray(0, glb.length - 4)), /total length/);
+  const longer = Buffer.concat([glb, Buffer.alloc(4)]);
+  assert.throws(() => parseGlb(longer), /total length/);
+  // A chunk that runs past the end of the file.
+  const overrun = Buffer.from(glb);
+  overrun.writeUInt32LE(overrun.readUInt32LE(12) + 1000, 12);
+  assert.throws(() => parseGlb(overrun), /chunk.*runs past/);
+});
