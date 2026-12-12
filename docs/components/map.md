@@ -80,6 +80,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
 
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
 
@@ -256,6 +262,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  * address is relative, so it holds wherever the app is served from.
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
 
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
@@ -540,6 +552,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  * address is relative, so it holds wherever the app is served from.
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
 
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
@@ -856,6 +874,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  * address is relative, so it holds wherever the app is served from.
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
 
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
@@ -1483,6 +1507,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
 
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
 
@@ -2057,6 +2087,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
 
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
 
@@ -2495,6 +2531,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
 
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
 
@@ -2724,6 +2766,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  * address is relative, so it holds wherever the app is served from.
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
 
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
@@ -3210,6 +3258,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
 
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
 
@@ -3529,6 +3583,182 @@ neat-map {
 
 </details>
 
+### Own tiles with extras
+
+The map's extras: the details the OpenMapTiles schema leaves out, here west of the Ostring at zoom 18. Single trees are their crowns, tree rows and hedges green bands, fences and walls thin lines, all under the roads, so a road and the vehicles on it stay clear.
+
+They come from tiles of their own, `extras`, beside the base map's `tiles`: a second `.pmtiles` file, which the showcase cut from the same OpenStreetMap extract with the kit's Planetiler profile (`planetiler/neat-map-extras.yml` in the package). [`NeatMap`](../components/map.md#neatmap) says how to cut both. They show in the `full` and `quiet` looks; without `extras` the map fetches none.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/own-tiles-with-extras.dark.webp">
+<img src="../images/map/own-tiles-with-extras.light.webp" alt="Map: Own tiles with extras" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`11-own-tiles-with-extras.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NeatMap } from '@sima-palette/ui/map';
+import { OSTRING_EXTRAS, OSTRING_TILES } from './ostring';
+
+@Component({
+  selector: 'app-own-tiles-with-extras',
+  imports: [NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './11-own-tiles-with-extras.example.html',
+  styleUrl: './map.example.css',
+})
+export class OwnTilesWithExtras {
+  protected readonly tiles = OSTRING_TILES;
+  protected readonly extras = OSTRING_EXTRAS;
+  protected readonly center = { lat: 49.00297, lon: 8.41628 };
+}
+```
+
+`11-own-tiles-with-extras.example.html`
+
+```html
+<neat-map
+  [tiles]="tiles"
+  [extras]="extras"
+  label="Trees, hedges and fences west of the Ostring in Karlsruhe"
+  [center]="center"
+  [zoom]="18"
+/>
+```
+
+`ostring.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
+ * address is relative, so it holds wherever the app is served from.
+ */
+export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
+/** The Ostring's roundabout, in the middle of the tiles. */
+export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const OSTRING_AREA: NeatMapBounds = {
+  west: 8.4106,
+  south: 48.9943,
+  east: 8.438,
+  north: 49.0123,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`map.example.css`
+
+```css
+/* The maps' sizes are the app's to set: a map has no height of its own. */
+neat-map {
+  height: 26rem;
+}
+
+/* The looks side by side, one above the other where there is no room. */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--neat-space-4);
+}
+
+.looks figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+.looks neat-map {
+  height: 18rem;
+}
+
+figcaption {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The map beside the card that reports on it; one above the other where there is no room. */
+.beside {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-4);
+  font-size: var(--neat-text-sm);
+}
+
+.report dt {
+  color: var(--muted-foreground);
+}
+
+.report dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+/* A vehicle's swatch before its id, as in a legend. */
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
+/* The buttons above the map they drive. */
+.follow {
+  display: grid;
+  gap: var(--neat-space-3);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatMap`
@@ -3537,7 +3767,7 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 
 `tiles`, the tile source, is required: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests.
 
-`basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`.
+`basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
 
 Over the base map it draws the app's data, in every look:
 
@@ -3574,7 +3804,18 @@ An app that serves the folder elsewhere gives its address in `assets`. Its serve
 
 Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what is behind them. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
-A building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. Cut your own tiles with Planetiler's `--building_hide_outlines_with_parts`, which marks an outline its parts mostly cover, as the showcase's tiles are.
+**Own tiles.** An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub, its native build or its jar with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's, cut to its area by `--bounds` (west, south, east, north, in degrees), and serves the `.pmtiles` files with its static assets: the base map for `tiles`, and the extras for `extras`, with the kit's profile from the package's `planetiler` folder.
+
+```sh
+planetiler --osm-path=area.osm.pbf --output=area.pmtiles \
+  --bounds=8.41,48.99,8.44,49.01 --minzoom=12 --maxzoom=16 \
+  --building_hide_outlines_with_parts=true
+planetiler node_modules/@sima-palette/ui/planetiler/neat-map-extras.yml \
+  --osm_local_path=area.osm.pbf --output=area-extras.pmtiles \
+  --bounds=8.41,48.99,8.44,49.01 --minzoom=15 --maxzoom=16
+```
+
+The flag matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. With it, Planetiler marks an outline its parts mostly cover.
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 
@@ -3593,6 +3834,10 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`tiles`** `NeatMapTiles`, required
 
   The tile source: [`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap), a TileJSON address, or the address of a `.pmtiles` file, absolute or relative to the document.
+
+- **`extras`** `NeatMapTiles | null`, default `null`
+
+  The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to the document, as `tiles` is. Drawn in `full` and `quiet`, over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing.
 
 - **`basemap`** `NeatMapBasemap`, default `'full'`
 

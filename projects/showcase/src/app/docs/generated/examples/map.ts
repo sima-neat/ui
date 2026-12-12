@@ -10,6 +10,7 @@ import { Interaction } from '../../../examples/map/7-interaction.example';
 import { Markers } from '../../../examples/map/8-markers.example';
 import { Follow } from '../../../examples/map/9-follow.example';
 import { DrivingIn3D } from '../../../examples/map/10-driving-in-3d.example';
+import { OwnTilesWithExtras } from '../../../examples/map/11-own-tiles-with-extras.example';
 
 export const EXAMPLES: readonly DocsExample[] = [
   {
@@ -102,6 +103,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -225,6 +229,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -433,6 +440,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -676,6 +686,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1045,6 +1058,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1414,6 +1430,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1649,6 +1668,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1811,6 +1833,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -2156,6 +2181,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
           ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -2327,6 +2355,152 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "driving-in-3d.example.css",
         "code": [
           ["comment","/* The map has no height of its own: a view from behind a car, wide and low as a windshield. */"],["text","\nneat-map {\n  height: 20rem;\n}\n"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "own-tiles-with-extras",
+    "title": "Own tiles with extras",
+    "component": OwnTilesWithExtras,
+    "caption": [
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "The map's extras: the details the OpenMapTiles schema leaves out, here west of the Ostring at zoom 18. Single trees are their crowns, tree rows and hedges green bands, fences and walls thin lines, all under the roads, so a road and the vehicles on it stay clear."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "They come from tiles of their own, "
+          },
+          {
+            "kind": "code",
+            "text": "extras"
+          },
+          {
+            "kind": "text",
+            "text": ", beside the base map's "
+          },
+          {
+            "kind": "code",
+            "text": "tiles"
+          },
+          {
+            "kind": "text",
+            "text": ": a second "
+          },
+          {
+            "kind": "code",
+            "text": ".pmtiles"
+          },
+          {
+            "kind": "text",
+            "text": " file, which the showcase cut from the same OpenStreetMap extract with the kit's Planetiler profile ("
+          },
+          {
+            "kind": "code",
+            "text": "planetiler/neat-map-extras.yml"
+          },
+          {
+            "kind": "text",
+            "text": " in the package). "
+          },
+          {
+            "kind": "ref",
+            "text": "NeatMap",
+            "name": "NeatMap"
+          },
+          {
+            "kind": "text",
+            "text": " says how to cut both. They show in the "
+          },
+          {
+            "kind": "code",
+            "text": "full"
+          },
+          {
+            "kind": "text",
+            "text": " and "
+          },
+          {
+            "kind": "code",
+            "text": "quiet"
+          },
+          {
+            "kind": "text",
+            "text": " looks; without "
+          },
+          {
+            "kind": "code",
+            "text": "extras"
+          },
+          {
+            "kind": "text",
+            "text": " the map fetches none."
+          }
+        ]
+      }
+    ],
+    "shows": [
+      "@sima-palette/ui/map#NeatMap"
+    ],
+    "files": [
+      {
+        "name": "11-own-tiles-with-extras.example.ts",
+        "code": [
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { OSTRING_EXTRAS, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["string","'app-own-tiles-with-extras'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./11-own-tiles-with-extras.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./map.example.css'"],["text",",\n})\n"],
+          ["keyword","export"],["text"," "],["keyword","class"],["text"," OwnTilesWithExtras {\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," extras = OSTRING_EXTRAS;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 49.00297, lon: 8.41628 };\n}\n"]
+        ]
+      },
+      {
+        "name": "11-own-tiles-with-extras.example.html",
+        "code": [
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  label=\"Trees, hedges and fences west of the Ostring in Karlsruhe\"\n  [center]=\"center\"\n  [zoom]=\"18\"\n/>\n"]
+        ]
+      },
+      {
+        "name": "ostring.ts",
+        "code": [
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+        ]
+      },
+      {
+        "name": "map.example.css",
+        "code": [
+          ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
+          ["comment","/* The looks side by side, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
+          ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
     ]

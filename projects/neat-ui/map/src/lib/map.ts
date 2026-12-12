@@ -183,7 +183,9 @@ function modelAddress(address: string, assets: string, base: string): string {
  * `.pmtiles` file, which works offline. The server of the file must answer range requests.
  *
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
- * app's data stands out) or `none`.
+ * app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the
+ * OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the
+ * app cuts with the kit's profile (below), drawn in `full` and `quiet`.
  *
  * Over the base map it draws the app's data, in every look:
  * - what is there now, `frame`: objects, points, lines and grids, over everything of the base map;
@@ -242,10 +244,24 @@ function modelAddress(address: string, assets: string, base: string): string {
  * Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map
  * draws them, said once in dev mode.
  *
- * A building that OpenStreetMap maps as an outline and parts stands right only where the tiles
- * mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. Cut
- * your own tiles with Planetiler's `--building_hide_outlines_with_parts`, which marks an outline
- * its parts mostly cover, as the showcase's tiles are.
+ * **Own tiles.** An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub, its
+ * native build or its jar with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's,
+ * cut to its area by `--bounds` (west, south, east, north, in degrees), and serves the `.pmtiles`
+ * files with its static assets: the base map for `tiles`, and the extras for `extras`, with the
+ * kit's profile from the package's `planetiler` folder.
+ *
+ * ```sh
+ * planetiler --osm-path=area.osm.pbf --output=area.pmtiles \
+ *   --bounds=8.41,48.99,8.44,49.01 --minzoom=12 --maxzoom=16 \
+ *   --building_hide_outlines_with_parts=true
+ * planetiler node_modules/@sima-palette/ui/planetiler/neat-map-extras.yml \
+ *   --osm_local_path=area.osm.pbf --output=area-extras.pmtiles \
+ *   --bounds=8.41,48.99,8.44,49.01 --minzoom=15 --maxzoom=16
+ * ```
+ *
+ * The flag matters on a tilted map: a building that OpenStreetMap maps as an outline and parts
+ * stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they
+ * share flicker in stripes. With it, Planetiler marks an outline its parts mostly cover.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
@@ -337,6 +353,13 @@ export class NeatMap {
    * file, absolute or relative to the document.
    */
   readonly tiles = input.required<NeatMapTiles>();
+  /**
+   * The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's
+   * Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to
+   * the document, as `tiles` is. Drawn in `full` and `quiet`, over the areas and under the roads,
+   * so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing.
+   */
+  readonly extras = input<NeatMapTiles | null>(null);
   /** How much of the base map shows: `full`, `quiet` or `none`. */
   readonly basemap = input<NeatMapBasemap>('full');
   /** Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys. Still without it. */
@@ -545,12 +568,14 @@ export class NeatMap {
     const colors = mapColors(this.themeColors(), basemap);
     if (!colors) return null;
     const base = this.document.baseURI;
+    const extras = this.extras();
     return mapStyle({
       colors,
       basemap,
       source: tileSource(this.tiles(), base),
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,
+      extras: extras === null ? null : tileSource(extras, base),
     });
   });
 

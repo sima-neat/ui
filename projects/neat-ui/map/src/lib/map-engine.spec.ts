@@ -1138,6 +1138,7 @@ describe('MapEngine', () => {
           source: { type: 'vector', url: 'https://tiles.example/planet' },
           glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
           attribution: 'OSM',
+          extras: null,
         });
       const shown = () => map().layers.map((layer) => layer.id);
       const given = (index = -1) => map().argsOf('setStyle').at(index)![0] as StyleSpecification;

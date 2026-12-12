@@ -19,3 +19,9 @@ declare module '*.svg' {
   const source: string;
   export default source;
 }
+
+/** YAML files imported with `with { loader: 'text' }` (specs only) arrive as their source text. */
+declare module '*.yml' {
+  const source: string;
+  export default source;
+}

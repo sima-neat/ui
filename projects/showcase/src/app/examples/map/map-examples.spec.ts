@@ -19,6 +19,7 @@ import { Interaction } from './7-interaction.example';
 import { Markers } from './8-markers.example';
 import { Follow } from './9-follow.example';
 import { DrivingIn3D } from './10-driving-in-3d.example';
+import { OwnTilesWithExtras } from './11-own-tiles-with-extras.example';
 import { OSTRING, OSTRING_AREA, OSTRING_TILES } from './ostring';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
@@ -60,6 +61,7 @@ describe('the map examples', () => {
     Markers,
     Follow,
     DrivingIn3D,
+    OwnTilesWithExtras,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
@@ -515,6 +517,17 @@ describe('the map examples with data', () => {
       expect(reading()['Last click']).toBe('Nothing, at 49.00000° N, 8.42000° E');
       expect(reading()['Pointer']).toBe('Not over the map');
     });
+  });
+
+  it('draws the extras from the showcase’s own extras tiles, beside its base tiles', () => {
+    const fixture = TestBed.createComponent(OwnTilesWithExtras);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    expect(map.tiles()).toBe('map/karlsruhe-ostring.pmtiles');
+    expect(map.extras()).toBe('map/karlsruhe-ostring-extras.pmtiles');
+    expect(map.zoom()).toBe(18);
+    expect(map.basemap()).toBe('full');
+    fixture.destroy();
   });
 
   it('drives behind car 1 on a tilted map, turning with it, through moving traffic', async () => {

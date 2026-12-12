@@ -37,6 +37,8 @@ export const MAP_TOKENS = {
   'neat-map-path': '--neat-map-path',
   'neat-map-rail': '--neat-map-rail',
   'neat-map-boundary': '--neat-map-boundary',
+  'neat-map-tree': '--neat-map-tree',
+  'neat-map-barrier': '--neat-map-barrier',
   'neat-map-label': '--neat-map-label',
   'neat-map-label-muted': '--neat-map-label-muted',
   'neat-map-label-water': '--neat-map-label-water',
@@ -61,9 +63,23 @@ export interface MapStyleInput {
   glyphs: string;
   /** The attribution, shown in every look that has a source. */
   attribution: string;
+  /**
+   * The extras' tile source (`NeatMap`'s `extras`, cut with the kit's Planetiler profile), or null
+   * for none: drawn in `full` and `quiet`.
+   */
+  extras: { type: 'vector'; url: string } | null;
 }
 
 const SOURCE = 'openmaptiles';
+/** The extras' source, and the one layer of `planetiler/neat-map-extras.yml`. */
+const EXTRAS = 'extras';
+/**
+ * The kinds of the extras' features (the `kind` the profile gives each), each drawn by a layer of
+ * its own (`extras-<kind>`, with `-` for `_`).
+ */
+export const EXTRAS_KINDS = ['tree', 'tree_row', 'hedge', 'fence', 'wall'] as const;
+/** The zoom the profile's features start at, from which their layers draw. */
+const EXTRAS_FROM = 15;
 
 /** How opaque the buildings are drawn in 3D, on a tilted map: see-through, so the data shows. */
 export const BUILDING_3D_OPACITY = 0.8;
@@ -270,6 +286,75 @@ function roadKinds(): RoadKind[] {
   ];
 }
 
+/**
+ * A size in px that grows as the ground does, doubling with each zoom from `atStart` px at the
+ * extras' first zoom: a tree's crown and a hedge keep their size in meters.
+ */
+function groundSize(atStart: number): ExpressionSpecification {
+  const end = 22;
+  return [
+    'interpolate',
+    ['exponential', 2],
+    ['zoom'],
+    EXTRAS_FROM,
+    atStart,
+    end,
+    atStart * 2 ** (end - EXTRAS_FROM),
+  ];
+}
+
+/** One kind of the extras, drawn as a line. */
+function extrasLine(
+  kind: (typeof EXTRAS_KINDS)[number],
+  color: string,
+  width: ExpressionSpecification,
+): LayerSpecification {
+  return {
+    id: `extras-${kind.replace('_', '-')}`,
+    type: 'line',
+    source: EXTRAS,
+    'source-layer': EXTRAS,
+    filter: ['==', ['get', 'kind'], kind],
+    minzoom: EXTRAS_FROM,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': color, 'line-width': width },
+  };
+}
+
+/** A line's width in px through `stops` (`[zoom, px, ...]`), linear between them. */
+const linearWidth = (...stops: number[]): ExpressionSpecification =>
+  ['interpolate', ['linear'], ['zoom'], ...stops] as ExpressionSpecification;
+
+/**
+ * The extras, all under the roads, so a road and the vehicles on it stay clear where crowns reach
+ * over it: hedges (about a meter wide, growing with the ground), fences (a hairline) and walls (a
+ * little more); then a tree row as a band and a single tree as a circle, each about 2 m in radius
+ * (about 1.25 px at zoom 15 at Karlsruhe's latitude), growing with the ground and lying flat on a
+ * tilted map.
+ */
+function extrasOf(c: MapColors): LayerSpecification[] {
+  return [
+    extrasLine('hedge', c['neat-map-tree'], groundSize(0.6)),
+    extrasLine('fence', c['neat-map-barrier'], linearWidth(EXTRAS_FROM, 0.5, 18, 1, 20, 1.5)),
+    extrasLine('wall', c['neat-map-barrier'], linearWidth(EXTRAS_FROM, 0.75, 18, 1.5, 20, 3)),
+    extrasLine('tree_row', c['neat-map-tree'], groundSize(2)),
+    {
+      id: 'extras-tree',
+      type: 'circle',
+      source: EXTRAS,
+      'source-layer': EXTRAS,
+      filter: ['==', ['get', 'kind'], 'tree'],
+      minzoom: EXTRAS_FROM,
+      paint: {
+        'circle-color': c['neat-map-tree'],
+        'circle-radius': groundSize(1.25),
+        'circle-pitch-alignment': 'map',
+        'circle-pitch-scale': 'map',
+      },
+    },
+  ];
+}
+
 /** The roads: every casing, then every fill, then paths, then rail. */
 function roads(c: MapColors): LayerSpecification[] {
   const kinds = roadKinds();
@@ -472,10 +557,11 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * the `background` part over the base map's fills and roads and under its labels, so a lane the app
  * draws does not hide a street's name; the frame and the `foreground` over everything of the base
  * map. The buildings are drawn flat and, hidden until the map is tilted (`tiltedStyle`), in 3D: over
- * the frame, which lies on the ground, and under the `foreground` (`buildings3d`).
+ * the frame, which lies on the ground, and under the `foreground` (`buildings3d`). With the extras'
+ * tiles, `full` and `quiet` draw them too, over the areas and under the roads.
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
-  const { colors: c, basemap, source, glyphs, attribution } = input;
+  const { colors: c, basemap, source, glyphs, attribution, extras } = input;
   const background: LayerSpecification = {
     id: 'background',
     type: 'background',
@@ -495,11 +581,15 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     };
   }
   const quiet = basemap === 'quiet';
-  const drawn = [...areas(c), ...roads(c)];
+  const drawn = [...areas(c), ...(extras ? extrasOf(c) : []), ...roads(c)];
   return {
     version: 8,
     glyphs,
-    sources: { [SOURCE]: { ...source, attribution }, ...dataSources() },
+    sources: {
+      [SOURCE]: { ...source, attribution },
+      ...(extras && { [EXTRAS]: { ...extras, attribution } }),
+      ...dataSources(),
+    },
     layers: [
       background,
       ...drawn,

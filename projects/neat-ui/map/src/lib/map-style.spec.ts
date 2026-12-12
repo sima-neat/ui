@@ -1,8 +1,11 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
+import profile from '../../../planetiler/neat-map-extras.yml' with { loader: 'text' };
+
 import { DATA_SOURCES, dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
 import {
   BUILDING_3D_OPACITY,
+  EXTRAS_KINDS,
   MAP_TOKENS,
   MapColors,
   MapColorToken,
@@ -24,6 +27,12 @@ const input = (basemap: 'full' | 'quiet' | 'none') => ({
   source: { type: 'vector' as const, url: 'https://tiles.example/planet' },
   glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
   attribution: '© OpenStreetMap contributors',
+  extras: null,
+});
+/** The same, with the extras' tiles. */
+const withExtras = (basemap: 'full' | 'quiet' | 'none') => ({
+  ...input(basemap),
+  extras: { type: 'vector' as const, url: 'pmtiles://https://h/extras.pmtiles' },
 });
 
 /** A layer as the specs read it: any property, since the style spec's own types are a union. */
@@ -56,8 +65,8 @@ function colorsIn(value: unknown, found: string[] = []): string[] {
 }
 
 describe('MAP_TOKENS', () => {
-  it('names the 17 map tokens as custom properties, as neatThemeColors reads them', () => {
-    expect(NAMES.length).toBe(17);
+  it('names the 19 map tokens as custom properties, as neatThemeColors reads them', () => {
+    expect(NAMES.length).toBe(19);
     for (const name of NAMES) expect(MAP_TOKENS[name]).toBe(`--${name}`);
   });
 });
@@ -223,6 +232,109 @@ describe('mapStyle, quiet', () => {
     );
     const mixed = new Set([...QUIET_MIXED].map((name) => COLORS[name]));
     for (const color of drawn) expect(mixed.has(color), color).toBe(true);
+  });
+});
+
+describe('mapStyle, the extras', () => {
+  const EXTRAS = ['extras-hedge', 'extras-fence', 'extras-wall', 'extras-tree-row', 'extras-tree'];
+  const extrasOf = (style: StyleSpecification) =>
+    layers(style).filter((l) => l.id.startsWith('extras-'));
+
+  it('draws the kinds the kit’s Planetiler profile gives its features, each once', () => {
+    const given = new Set([...profile.matchAll(/^ {8}kind: (\w+)$/gm)].map((m) => m[1]));
+    expect([...given].sort()).toEqual([...EXTRAS_KINDS].sort());
+    const drawn = extrasOf(mapStyle(withExtras('full'))).map(
+      (l) => (l.filter as [string, unknown, string])[2],
+    );
+    expect(drawn.sort()).toEqual([...EXTRAS_KINDS].sort());
+  });
+
+  it('has no extras’ source or layers without the extras’ tiles', () => {
+    for (const basemap of ['full', 'quiet', 'none'] as const) {
+      const style = mapStyle(input(basemap));
+      expect(Object.keys(style.sources)).not.toContain('extras');
+      expect(extrasOf(style)).toEqual([]);
+    }
+  });
+
+  it('has none in the look without a base map, even with the extras’ tiles', () => {
+    expect(mapStyle(withExtras('none'))).toEqual(mapStyle(input('none')));
+  });
+
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`carries the extras' source in ${basemap}, with the data's attribution`, () => {
+      expect(mapStyle(withExtras(basemap)).sources['extras']).toEqual({
+        type: 'vector',
+        url: 'pmtiles://https://h/extras.pmtiles',
+        attribution: '© OpenStreetMap contributors',
+      });
+    });
+
+    it(`draws the extras in ${basemap} over the areas and under the roads, the trees last`, () => {
+      const plain = layers(mapStyle(input(basemap))).map((l) => l.id);
+      const firstRoad = plain.findIndex((id) => id.startsWith('road-'));
+      expect(layers(mapStyle(withExtras(basemap))).map((l) => l.id)).toEqual([
+        ...plain.slice(0, firstRoad),
+        ...EXTRAS,
+        ...plain.slice(firstRoad),
+      ]);
+    });
+  }
+
+  it('reads each kind from the extras’ one layer, from zoom 15', () => {
+    for (const l of extrasOf(mapStyle(withExtras('full')))) {
+      expect(l.source, l.id).toBe('extras');
+      expect(sourceLayer(l), l.id).toBe('extras');
+      expect(l.minzoom, l.id).toBe(15);
+      expect(l.filter, l.id).toEqual([
+        '==',
+        ['get', 'kind'],
+        l.id.slice('extras-'.length).replace('-', '_'),
+      ]);
+    }
+    expect(EXTRAS).toEqual(extrasOf(mapStyle(withExtras('full'))).map((l) => l.id));
+  });
+
+  it('draws trees, tree rows and hedges in the tree color, fences and walls in the barrier’s', () => {
+    const color = (id: string) => {
+      const l = extrasOf(mapStyle(withExtras('full'))).find((x) => x.id === id)!;
+      return l.paint['line-color'] ?? l.paint['circle-color'];
+    };
+    for (const id of ['extras-tree', 'extras-tree-row', 'extras-hedge'])
+      expect(color(id), id).toBe(COLORS['neat-map-tree']);
+    for (const id of ['extras-fence', 'extras-wall'])
+      expect(color(id), id).toBe(COLORS['neat-map-barrier']);
+  });
+
+  it('grows a tree’s crown, a tree row and a hedge as the ground grows, and lays a crown flat on a tilted map', () => {
+    const extras = extrasOf(mapStyle(withExtras('full')));
+    const tree = extras.find((l) => l.id === 'extras-tree')!;
+    expect(tree.type).toBe('circle');
+    expect(tree.paint['circle-pitch-alignment']).toBe('map');
+    expect(tree.paint['circle-pitch-scale']).toBe('map');
+    const doubling = (value: unknown) => {
+      const [kind, base, , z0, v0, z1, v1] = value as [
+        string,
+        [string, number],
+        unknown,
+        ...number[],
+      ];
+      expect(kind).toBe('interpolate');
+      expect(base).toEqual(['exponential', 2]);
+      // From one zoom to the next the size doubles, as the ground under it does.
+      expect(v1 / v0).toBeCloseTo(2 ** (z1 - z0));
+    };
+    doubling(tree.paint['circle-radius']);
+    doubling(extras.find((l) => l.id === 'extras-tree-row')!.paint['line-width']);
+    doubling(extras.find((l) => l.id === 'extras-hedge')!.paint['line-width']);
+  });
+
+  it('takes the colors it is given in quiet, which NeatMap mixes toward the land', () => {
+    expect(QUIET_MIXED.has('neat-map-tree')).toBe(true);
+    expect(QUIET_MIXED.has('neat-map-barrier')).toBe(true);
+    const quiet = extrasOf(mapStyle(withExtras('quiet')));
+    const given = new Set(Object.values(COLORS));
+    for (const c of colorsIn(quiet.map((l) => l.paint))) expect(given.has(c)).toBe(true);
   });
 });
 

@@ -4717,6 +4717,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "extras",
+    "part": "NeatMap",
+    "text": "The extras' tile source: the address of a .pmtiles file (or a TileJSON) cut with the kit's Planetiler profile,…"
+  },
+  {
+    "kind": "member",
     "name": "basemap",
     "part": "NeatMap",
     "text": "How much of the base map shows: full, quiet or none."
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "markers",
     "part": "NeatMap",
     "text": "Places the app marks, each with an id and a position, drawn by the ng-template[neatMapMarker] inside the map, over the data."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "followBearing",
     "part": "NeatMap",
     "text": "Whether the camera following an object turns with it, the object's bearing up."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "center",
@@ -7201,16 +7207,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "barHeight",
     "part": "NeatVideoTile",
     "text": "The height in CSS pixels of the bar along the bottom as laid out, 0 while bars is off."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "colorOf",
     "part": "NeatVideoTile",
     "text": "The color the overlay draws item of type in, for a swatch beside the video; null while it has none."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "snapshot",
@@ -8099,6 +8105,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "driving-in-3d",
     "text": "The map in 3D."
+  },
+  {
+    "kind": "example",
+    "name": "Own tiles with extras",
+    "topic": "map",
+    "id": "own-tiles-with-extras",
+    "text": "The map's extras: the details the OpenMapTiles schema leaves out, here west of the Ostring at zoom 18."
   },
   {
     "kind": "example",

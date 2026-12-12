@@ -706,24 +706,26 @@ its dependencies, and the Markdown specs, which pin how blocks and half-finished
 `allowedNonPeerDependencies`); nothing else imports any of them, and no MapLibre or three type is
 part of the entry's public API. ESLint (`MAPLIBRE` in the root `eslint.config.js`, which also
 catches `three/addons/*` and `three/examples/jsm/*`) fails an import of any of them outside
-`projects/neat-ui/map/`, and inside it (`THREE_TYPES_ONLY`) a static import of three but
-`import type`, its specs and fakes (`*.spec.ts`, `*.testing.ts`) aside;
-`tools/lint-boundaries.test.mjs` proves the rules fire. `npm run check:dist` fails a built module or
-type declaration of any other entry that names one, a static import of three in the map's own
-module, and the map's own type declarations when they import `maplibre-gl`, `three` or GeoJSON's
-types: the engine and its token (`map-engine-token.ts`) stay out of `map.ts`, whose declarations the
-published types hold, so an app compiles without any of these packages. Why: MapLibre is about 1.1
-MB minified, and it reaches an app's bundle only on a page that shows a map; and since no app
-touches MapLibre, the kit can update or replace it alone. three is loaded only when a map is first
-tilted (the dynamic `import()`s of `three-modules.ts`), so it reaches an app's bundle as a lazy
-chunk. Licenses: `maplibre-gl` and `pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency,
-`fflate`, is MIT. `three` is MIT and has no dependencies; `@types/three` (MIT) is a root dev
-dependency, and its own dependencies are dev only: `@dimforge/rapier3d-compat` (Apache-2.0),
-`@tweenjs/tween.js`, `@types/stats.js`, `@types/webxr`, `fflate` and `meshoptimizer` (all MIT). The
-package also carries the Kenney sedan, `assets/neat-map/models/sedan.glb` (Car Kit 3.1, CC0), made
-by `tools/map-model.mjs` from the original with its texture references removed, and its
-`License.txt`; `npm run check:dist` fails a package without both. What `maplibre-gl` brings with it
-is MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
+`projects/neat-ui/map/`, and inside it (`THREE_TYPES_ONLY`) a static import of three but `import
+type`, its specs and fakes (`*.spec.ts`, `*.testing.ts`) aside; `tools/lint-boundaries.test.mjs`
+proves the rules fire. `npm run check:dist` fails a built module or type declaration of any other
+entry that names one, a static import of three in the map's own module, and the map's own type
+declarations when they import `maplibre-gl`, `three` or GeoJSON's types: the engine and its token
+(`map-engine-token.ts`) stay out of `map.ts`, whose declarations the published types hold, so an app
+compiles without any of these packages. Why: MapLibre is about 1.1 MB minified, and it reaches an
+app's bundle only on a page that shows a map; and since no app touches MapLibre, the kit can update
+or replace it alone. three is loaded only when a map is first tilted (the dynamic `import()`s of
+`three-modules.ts`), so it reaches an app's bundle as a lazy chunk. Licenses: `maplibre-gl` and
+`pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. `three` is MIT and has
+no dependencies; `@types/three` (MIT) is a root dev dependency, and its own dependencies are dev
+only: `@dimforge/rapier3d-compat` (Apache-2.0), `@tweenjs/tween.js`, `@types/stats.js`,
+`@types/webxr`, `fflate` and `meshoptimizer` (all MIT). The package also carries the Kenney sedan,
+`assets/neat-map/models/sedan.glb` (Car Kit 3.1, CC0), made by `tools/map-model.mjs` from the
+original with its texture references removed, and its `License.txt`; `npm run check:dist` fails a
+package without both. It carries the extras' Planetiler profile too,
+`planetiler/neat-map-extras.yml` (outside `assets/`, so an app that copies the map's folder does not
+serve it), and `npm run check:dist` fails a package without it. What `maplibre-gl` brings with it is
+MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
 package carries a copy of MapLibre's worker (below, under "How the map is drawn"), and with it the
 code of the packages MapLibre bundles into the worker, so THIRD-PARTY-NOTICES.md holds MapLibre's
 license and each of theirs. `npm run notices` (`tools/maplibre-notices.mjs`) writes theirs from the
@@ -1430,8 +1432,21 @@ and a style language are where a renderer's years go.
   must answer range requests. A relative address resolves against `document.baseURI`, so it holds
   under a sub-path (the showcase on Pages). Every source follows the OpenMapTiles schema, so one
   style draws them all. The showcase's own tiles are `projects/showcase/public/map/`, a 3.1 MB cut
-  of 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16; its README says how it was made,
-  with the flag the 3D buildings need (below).
+  of 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16, and its extras (below); its README
+  says how they were made, with the flag the 3D buildings need (below).
+- **The extras** are the details the OpenMapTiles schema leaves out: single trees, tree rows,
+  hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
+  without them fetches nothing), cut with the kit's Planetiler profile,
+  `projects/neat-ui/planetiler/neat-map-extras.yml`: one layer, `extras`, from zoom 15, each feature
+  with its `kind`. The profile's `examples` are its tests (`planetiler verify`), and the style's
+  spec holds the kinds it draws (`EXTRAS_KINDS`) to the profile's. Why a second tile source and not
+  one merged file: the extras then go with any base tiles, OpenFreeMap's too, and need no tool
+  beyond Planetiler. `full` and `quiet` draw them over the areas and under the roads (a road and the
+  vehicles on it stay clear where crowns reach over it): hedges, fences and walls, then tree rows
+  and trees, a tree a circle of about 2 m in radius, growing with the ground (`groundSize`, doubling
+  with each zoom) and lying flat on a tilted map, in `--neat-map-tree` and `--neat-map-barrier`.
+  `NeatMap`'s doc holds the how-to for an app's own tiles (both Planetiler runs). The showcase's
+  extras are `karlsruhe-ostring-extras.pmtiles`, 174 kB.
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from
   the scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles
   layers. Its units: the land, areas (green, water, other land use), buildings, roads in two layers
@@ -1447,11 +1462,11 @@ and a style language are where a renderer's years go.
   where they meet, and a half transparent road showed a darker bead at every join. `none` is the
   land's color with no source, so it fetches no tile.
 - **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
-  land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium,
-  path, rail, boundary, label, label-muted, label-water and label-halo. The land is the muted
-  surface and the rest faint mixes over it, so the app's data stands out. The theme spec holds the
-  labels to 4.5:1 on the grounds they sit on and the halo to the land's color. The map reads them
-  with `neatThemeColors` and hands them to MapLibre through `ɵrgbCss`, again when the scheme
+  land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium, path,
+  rail, boundary, tree, barrier, label, label-muted, label-water and label-halo. The land is the
+  muted surface and the rest faint mixes over it, so the app's data stands out. The theme spec holds
+  the labels to 4.5:1 on the grounds they sit on and the halo to the land's color. The map reads
+  them with `neatThemeColors` and hands them to MapLibre through `ɵrgbCss`, again when the scheme
   changes: the style is replaced once per switch, with no color literal outside the theme.
 - **The engine** (`map-engine.ts`) is the one unit that holds MapLibre and the pmtiles reader. It
   knows no Angular and runs outside change detection; `neat-map` makes it after its first render,

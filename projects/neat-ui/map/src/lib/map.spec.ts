@@ -49,6 +49,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
   imports: [NeatMap, NeatMapMarkerTemplate],
   template: `<neat-map
     [tiles]="tiles()"
+    [extras]="extras()"
     [basemap]="basemap()"
     [interactive]="interactive()"
     [wheel]="wheel()"
@@ -86,6 +87,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
 })
 class Host {
   readonly tiles = signal('map/area.pmtiles');
+  readonly extras = signal<string | null>(null);
   readonly basemap = signal<NeatMapBasemap>('full');
   readonly interactive = signal(false);
   readonly wheel = signal<NeatMapWheel>('ctrl');
@@ -379,6 +381,20 @@ describe('NeatMap', () => {
       host.assets.set('https://cdn.example/map/');
       await settle();
       expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
+    });
+
+    it('draws the extras from their own tiles, a .pmtiles file through the kit’s protocol', async () => {
+      expect(styles()[0].sources).not.toHaveProperty('extras');
+      host.extras.set('map/area-extras.pmtiles');
+      await settle();
+      expect(styles()[1].sources['extras']).toMatchObject({
+        type: 'vector',
+        url: `pmtiles://${new URL('map/area-extras.pmtiles', document.baseURI).href}`,
+      });
+      expect(styles()[1].layers.map((l) => l.id)).toContain('extras-tree');
+      host.extras.set(null);
+      await settle();
+      expect(styles()[2].sources).not.toHaveProperty('extras');
     });
 
     it('writes each view model once for a user move, and moves the camera no more', async () => {

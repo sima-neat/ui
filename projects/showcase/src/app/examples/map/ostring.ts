@@ -6,6 +6,12 @@ import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
  */
 export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
 
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+
 /** The Ostring's roundabout, in the middle of the tiles. */
 export const OSTRING = { lat: 49.003269, lon: 8.424319 };
 

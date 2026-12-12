@@ -428,6 +428,16 @@ const MAP_ROAD_MEDIUM_SHARE: Record<NeatColorScheme, number> = { light: 0.18, da
 const MAP_PATH_SHARE: Record<NeatColorScheme, number> = { light: 0.28, dark: 0.25 };
 /** Rails are muted text over the land, stronger than paths, so a line of track reads as one. */
 const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4 };
+/**
+ * Trees (the extras' single trees, tree rows and hedges) are the success color over the land, much
+ * stronger than a park's green, so a crown shows on a park too.
+ */
+const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.4, dark: 0.35 };
+/**
+ * Fences and walls (the extras' barriers) are muted text over the land, stronger than a building's
+ * outline, so a wall along a building reads as its own line.
+ */
+const MAP_BARRIER_SHARE: Record<NeatColorScheme, number> = { light: 0.8, dark: 0.65 };
 
 /** What the base map's colors are made from, the theme's own scales and roles. */
 interface MapSources {
@@ -476,6 +486,8 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     'neat-map-path': mixOklab(mutedText, MAP_PATH_SHARE[scheme], land),
     'neat-map-rail': mixOklab(mutedText, MAP_RAIL_SHARE[scheme], land),
     'neat-map-boundary': mutedText,
+    'neat-map-tree': mixOklab(success, MAP_TREE_SHARE[scheme], land),
+    'neat-map-barrier': mixOklab(mutedText, MAP_BARRIER_SHARE[scheme], land),
     'neat-map-label': foreground,
     'neat-map-label-muted': mutedText,
     'neat-map-label-water': light ? series[1] : series[0],

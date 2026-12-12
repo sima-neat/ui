@@ -153,6 +153,30 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
+              "text": ". "
+            },
+            {
+              "kind": "code",
+              "text": "extras"
+            },
+            {
+              "kind": "text",
+              "text": " adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
               "text": "."
             }
           ]
@@ -494,7 +518,66 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
+              "text": "Own tiles.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub, its native build or its jar with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's, cut to its area by "
+            },
+            {
+              "kind": "code",
+              "text": "--bounds"
+            },
+            {
+              "kind": "text",
+              "text": " (west, south, east, north, in degrees), and serves the "
+            },
+            {
+              "kind": "code",
+              "text": ".pmtiles"
+            },
+            {
+              "kind": "text",
+              "text": " files with its static assets: the base map for "
+            },
+            {
+              "kind": "code",
+              "text": "tiles"
+            },
+            {
+              "kind": "text",
+              "text": ", and the extras for "
+            },
+            {
+              "kind": "code",
+              "text": "extras"
+            },
+            {
+              "kind": "text",
+              "text": ", with the kit's profile from the package's "
+            },
+            {
+              "kind": "code",
+              "text": "planetiler"
+            },
+            {
+              "kind": "text",
+              "text": " folder."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "sh",
+          "code": "planetiler --osm-path=area.osm.pbf --output=area.pmtiles \\\n  --bounds=8.41,48.99,8.44,49.01 --minzoom=12 --maxzoom=16 \\\n  --building_hide_outlines_with_parts=true\nplanetiler node_modules/@sima-palette/ui/planetiler/neat-map-extras.yml \\\n  --osm_local_path=area.osm.pbf --output=area-extras.pmtiles \\\n  --bounds=8.41,48.99,8.44,49.01 --minzoom=15 --maxzoom=16"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The flag matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
             },
             {
               "kind": "code",
@@ -502,15 +585,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", else both stand and the walls they share flicker in stripes. Cut your own tiles with Planetiler's "
-            },
-            {
-              "kind": "code",
-              "text": "--building_hide_outlines_with_parts"
-            },
-            {
-              "kind": "text",
-              "text": ", which marks an outline its parts mostly cover, as the showcase's tiles are."
+              "text": ", else both stand and the walls they share flicker in stripes. With it, Planetiler marks an outline its parts mostly cover."
             }
           ]
         },
@@ -734,6 +809,62 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": " file, absolute or relative to the document."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "extras",
+          "type": "NeatMapTiles | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The extras' tile source: the address of a "
+                },
+                {
+                  "kind": "code",
+                  "text": ".pmtiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " file (or a TileJSON) cut with the kit's Planetiler profile, "
+                },
+                {
+                  "kind": "code",
+                  "text": "planetiler/neat-map-extras.yml"
+                },
+                {
+                  "kind": "text",
+                  "text": " in the package, absolute or relative to the document, as "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " is. Drawn in "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": ", over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing."
                 }
               ]
             }

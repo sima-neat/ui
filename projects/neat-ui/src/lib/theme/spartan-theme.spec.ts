@@ -969,7 +969,7 @@ describe('buildSpartanThemeCss', () => {
     ]);
   });
 
-  it("makes the map's labels readable on its land and water, its road show on the land, and its halo the land", () => {
+  it("makes the map's labels readable on its land and water, its road, trees and barriers show on the land, and its halo the land", () => {
     const MAP_TOKENS = [
       'land',
       'land-alt',
@@ -984,6 +984,8 @@ describe('buildSpartanThemeCss', () => {
       'path',
       'rail',
       'boundary',
+      'tree',
+      'barrier',
       'label',
       'label-muted',
       'label-water',
@@ -1009,6 +1011,17 @@ describe('buildSpartanThemeCss', () => {
       expect(
         contrastRatio(map('road-major'), map('land')),
         `${scheme}: road-major on land`,
+      ).toBeGreaterThanOrEqual(1.5);
+      // The extras: a tree's crown shows on the land and on a park, a fence or wall on the land.
+      for (const ground of ['land', 'green']) {
+        expect(
+          contrastRatio(map('tree'), map(ground)),
+          `${scheme}: tree on ${ground}`,
+        ).toBeGreaterThanOrEqual(1.3);
+      }
+      expect(
+        contrastRatio(map('barrier'), map('land')),
+        `${scheme}: barrier on land`,
       ).toBeGreaterThanOrEqual(1.5);
     }
   });

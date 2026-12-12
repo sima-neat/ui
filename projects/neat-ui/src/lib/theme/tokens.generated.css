@@ -110,6 +110,8 @@
   --neat-map-path: #c1c6c6;
   --neat-map-rail: #939b9b;
   --neat-map-boundary: #4c5858;
+  --neat-map-tree: #9cbba2;
+  --neat-map-barrier: #6b7575;
   --neat-map-label: #010f0e;
   --neat-map-label-muted: #4c5858;
   --neat-map-label-water: #214974;
@@ -225,6 +227,8 @@
   --neat-map-path: #3f3f3f;
   --neat-map-rail: #555555;
   --neat-map-boundary: #b3b3b3;
+  --neat-map-tree: #3e5442;
+  --neat-map-barrier: #7a7a7a;
   --neat-map-label: #ffffff;
   --neat-map-label-muted: #b3b3b3;
   --neat-map-label-water: #75acea;
