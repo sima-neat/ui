@@ -511,6 +511,8 @@ export class NeatMap {
   private pointer: { x: number; y: number } | null = null;
   /** Whether `pointer` is a mouse or pen over the map, not a tap: what `pointerMove` reports. */
   private hovering = false;
+  /** What the map last wrote to `hovered`: a value other than it is the app's, which ends a tap. */
+  private wroteHovered: NeatMapObjectId | null = null;
   /** Whether the pointer has left, or the readout was put away: the hover goes back to null. */
   private released = false;
   /** The position `pointerMove` last reported. */
@@ -598,6 +600,13 @@ export class NeatMap {
       this.follow();
       this.followBearing();
       untracked(() => this.schedule());
+    });
+    // The app's write to `hovered` ends a tap's readout, which would take it back at the next frame.
+    effect(() => {
+      const hovered = this.hovered();
+      untracked(() => {
+        if (hovered !== this.wroteHovered && !this.hovering) this.pointer = null;
+      });
     });
     // The markers, once the engine is made to place them.
     effect(() => {
@@ -958,6 +967,7 @@ export class NeatMap {
 
   /** Sets `hovered` when it changes, in the zone, so that an app's listener runs as any other. */
   private setHovered(id: NeatMapObjectId | null): void {
+    this.wroteHovered = id;
     if (untracked(this.hovered) === id) return;
     this.zone.run(() => this.hovered.set(id));
   }

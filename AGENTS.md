@@ -1582,8 +1582,8 @@ and a style language are where a renderer's years go.
   on the object under it, even where an id repeats; an id the app sets that repeats names the first
   object (`ɵobjectIndex`). The outline is a layer 2 px wider than the object's line, filtered to its
   index. A finger reads out by tapping: the tap's place then stands for the pointer, so the map goes
-  on reading out what lies under it, and takes `hovered` back from the app, until Escape or a mouse
-  or pen comes and leaves, as in the view. `colorOf(label)` is the view's. A still map does all of
+  on reading out what lies under it, until Escape, the app's own write to `hovered` (a row tapped
+  in a list beside it) or a mouse or pen that comes and leaves, as in the view. `colorOf(label)` is the view's. A still map does all of
   this.
 - **The readout and the summary** are the view's parts: the readout (`ɵReadoutBox`, in
   `ɵREADOUT_CLASSES`) beside the object, its swatch, label and `text`, placed through

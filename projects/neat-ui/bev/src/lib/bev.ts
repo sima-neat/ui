@@ -293,6 +293,8 @@ export class NeatBev {
   private pointer: { x: number; y: number } | null = null;
   /** Whether `pointer` is a mouse or pen over the box, not a tap: what `pointerMove` reports. */
   private hovering = false;
+  /** What the view last wrote to `hovered`: a value other than it is the app's, which ends a tap. */
+  private wroteHovered: NeatBevObjectId | null = null;
   /** Whether the pointer has left, or the readout was put away: the hover goes back to null. */
   private released = false;
   /** The point `pointerMove` last reported. */
@@ -337,6 +339,13 @@ export class NeatBev {
       untracked(() => {
         if (styles !== this.stylesGiven) this.colors.setStyles((this.stylesGiven = styles));
         this.schedule();
+      });
+    });
+    // The app's write to `hovered` ends a tap's readout, which would take it back at the next frame.
+    effect(() => {
+      const hovered = this.hovered();
+      untracked(() => {
+        if (hovered !== this.wroteHovered && !this.hovering) this.pointer = null;
       });
     });
     // The zoom is made while it is on, and goes with its listeners when it turns off.
@@ -625,6 +634,7 @@ export class NeatBev {
 
   /** Sets `hovered` when it changes, in the zone, so that an app's listener runs as any other. */
   private setHovered(id: NeatBevObjectId | null): void {
+    this.wroteHovered = id;
     if (untracked(this.hovered) === id) return;
     this.zone.run(() => this.hovered.set(id));
   }

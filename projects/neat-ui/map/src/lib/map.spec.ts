@@ -943,6 +943,20 @@ describe('NeatMap', () => {
         expect(host.points, 'a tap is no pointer over the map').toEqual([]);
       });
 
+      it('lets the app take hovered back after a tap: its own write releases the tap', async () => {
+        under(0, 'a');
+        pointer('pointerdown', x, y, 'touch');
+        click(x, y);
+        await flush();
+        expect(host.hovered()).toBe('a');
+        // A row tapped in the app's list beside the map, say.
+        host.hovered.set('b');
+        await flush();
+        runFrames();
+        expect(host.hovered()).toBe('b');
+        expect(readout().hidden).toBe(true);
+      });
+
       it('tells the app what a click hit, and where, in degrees, on a still map', () => {
         expect(host.interactive()).toBe(false);
         under(1, 'b');

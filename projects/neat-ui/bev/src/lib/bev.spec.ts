@@ -290,6 +290,30 @@ describe('NeatBev', () => {
       expect(readout().hidden).toBe(false);
     });
 
+    it('lets the app take hovered back after a tap: its own write releases the tap', async () => {
+      host.frame.set({
+        objects: [
+          { ...car, id: 'a' },
+          { ...car, id: 'b', x: -20 },
+        ],
+      });
+      await settle();
+      frames.run();
+      pointer('pointerdown', 200, 150 - 10 * ppm, 'touch');
+      element.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 150 - 10 * ppm }),
+      );
+      frames.run();
+      await settle();
+      expect(host.hovered()).toBe('a');
+      // A row tapped in the app's list beside the view, say.
+      host.hovered.set('b');
+      await settle();
+      frames.run();
+      await settle();
+      expect(host.hovered()).toBe('b');
+    });
+
     it('tells the app which object is hovered, by its id, once while it stays hovered', async () => {
       host.frame.set({ objects: [{ ...car, id: 'car 7' }] });
       await settle();
