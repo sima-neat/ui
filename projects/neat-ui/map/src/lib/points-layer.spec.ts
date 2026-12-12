@@ -2,7 +2,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { matrixAt, mercatorX, mercatorY } from './mercator';
 import { POINT_SIZE, pointRuns, PointsLayer, PositionStore } from './points-layer';
-import { asWebGL, cameraMatrix, FakeGL, KARLSRUHE, renderArgs, StubMap } from './webgl.testing';
+import { tileMatrix } from './terrain-tile';
+import {
+  asWebGL,
+  cameraMatrix,
+  FakeGL,
+  KARLSRUHE,
+  renderArgs,
+  StubMap,
+  terrainInput,
+} from './webgl.testing';
 
 const RADAR = [0.1, 0.2, 0.9] as const;
 const LIDAR = [1, 0.5, 0] as const;
@@ -319,5 +328,99 @@ describe('PointsLayer', () => {
     layer.setPoints(sets());
     expect(() => render()).not.toThrow();
     expect(errors).toEqual([]);
+  });
+  describe('on the terrain', () => {
+    /** The tile of z 15 that holds Karlsruhe. */
+    const tile = {
+      x: Math.floor(mercatorX(KARLSRUHE.lon) * 2 ** 15),
+      y: Math.floor(mercatorY(KARLSRUHE.lat) * 2 ** 15),
+      z: 15,
+      wrap: 0,
+    };
+    const drape = (over: Partial<typeof tile> = {}, width = 2048) =>
+      layer.renderToTerrainTile(asWebGL(gl), terrainInput({ ...tile, ...over }, width));
+
+    it('draws each set into a terrain tile, in the tile’s matrix at the origin', () => {
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints(sets());
+      drape();
+      expect(gl.draws.map(({ mode, first, count }) => [mode, first, count])).toEqual([
+        [gl.POINTS, 0, 2],
+        [gl.POINTS, 2, 1],
+      ]);
+      expect(gl.draws.map((draw) => draw.uniforms['u_color'])).toEqual([[...RADAR], [...LIDAR]]);
+      const [ox, oy] = pointRuns(sets()).origin;
+      expect(gl.draws[0].uniforms['u_matrix']).toEqual(
+        Array.from(tileMatrix(tile, ox, oy, new Float32Array(16))),
+      );
+      // The tile has no perspective: no dot is scaled by its distance.
+      expect(gl.draws[0].uniforms['u_center_w']).toEqual([1]);
+      expect(gl.errors).toEqual([]);
+    });
+
+    it('sizes the dots from the screen’s pixels to the tile’s at the map’s zoom', () => {
+      map.zoom = 16.5;
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints(sets());
+      drape({}, 2048);
+      // On the screen 5 CSS px at the pixel ratio of 2: 10 device px. The tile of z 15 is
+      // 512 × 2^1.5 CSS px across at zoom 16.5, 2 device px each, over 2048 px of its own.
+      const screen = POINT_SIZE * map.pixelRatio;
+      const tileOnScreen = 512 * 2 ** (16.5 - 15) * map.pixelRatio;
+      const [size] = gl.draws[0].uniforms['u_size'];
+      expect(size).toBeCloseTo((screen * 2048) / tileOnScreen, 9);
+      expect(size).toBeCloseTo(10 * 0.70710678, 6);
+      // A device's pixel ratio is the screen's alone: the dot covers as much ground at any.
+      map.canvas.style.width = '2000px';
+      gl.draws.length = 0;
+      drape({}, 2048);
+      expect(gl.draws[0].uniforms['u_size'][0]).toBeCloseTo(size, 9);
+    });
+
+    it('draws on the tile’s copy of the world, whichever the camera is on', () => {
+      const across = [{ lonLat: new Float64Array([179.9, 0]), rgb: RADAR }];
+      const [ox, oy] = pointRuns(across).origin;
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints(across);
+      map.center = { lng: 0, lat: 0 };
+      const east = { x: 0, y: 0, z: 0, wrap: 1 };
+      drape(east);
+      expect(gl.draws[0].uniforms['u_matrix']).toEqual(
+        Array.from(tileMatrix(east, ox + 1, oy, new Float32Array(16))),
+      );
+    });
+
+    it('uploads an update once, for the screen and the tiles both', () => {
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints(sets());
+      drape();
+      drape({ x: tile.x + 1 });
+      render();
+      expect(uploads()).toBe(1);
+      expect(gl.draws).toHaveLength(6);
+      expect(gl.errors).toEqual([]);
+    });
+
+    it('draws nothing into a tile for no points, nor before it is added', () => {
+      layer.setPoints(sets());
+      drape();
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints([]);
+      drape();
+      expect(gl.draws).toEqual([]);
+      expect(gl.errors).toEqual([]);
+    });
+
+    it('changes its revision with every update, before it asks the map to draw again', () => {
+      const seen: number[] = [];
+      map.triggerRepaint = () => seen.push(layer.terrainTileRevision);
+      const first = layer.terrainTileRevision;
+      layer.setPoints(sets());
+      expect(layer.terrainTileRevision).toBe(first + 1);
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints(sets());
+      layer.setPoints([]);
+      expect(seen).toEqual([first + 2, first + 3]);
+    });
   });
 });

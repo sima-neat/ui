@@ -6,12 +6,14 @@
  * an object of a lost context, or deleted, used; a draw without a linked program or that reads past
  * the end of a buffer. While the context is lost (`lose`) every call does nothing and the `create`
  * calls give null, as WebGL's do; once restored (`restore`) the objects made before stay invalid,
- * as WebGL invalidates them. With it, a stand-in map and a camera for a layer to render with.
+ * as WebGL invalidates them. With it, a stand-in map, a camera for a layer to render with and a
+ * terrain tile to draw into.
  */
 
-import type { CustomRenderMethodInput } from 'maplibre-gl';
+import type { CustomRenderMethodInput, CustomTerrainRenderInput } from 'maplibre-gl';
 
 import type { LayerMap } from './layer-map';
+import type { TerrainTile } from './terrain-tile';
 
 /** The specs' place: Karlsruhe, where the points' specs started. */
 export const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
@@ -38,6 +40,16 @@ export function cameraMatrix(
 /** What the layer renders with: the main matrix, as MapLibre's render arguments hold it. */
 export const renderArgs = (mainMatrix: Float64Array): CustomRenderMethodInput =>
   ({ defaultProjectionData: { mainMatrix } }) as unknown as CustomRenderMethodInput;
+
+/** What the layer draws a terrain tile with, as MapLibre gives it: the tile, its framebuffer square. */
+export const terrainInput = (
+  { x, y, z, wrap }: TerrainTile,
+  width: number,
+): CustomTerrainRenderInput => ({
+  tileID: { canonical: { x, y, z }, wrap },
+  width,
+  height: width,
+});
 
 /**
  * A stand-in map for a custom layer: its center and zoom, its canvas 1000 CSS px wide as MapLibre

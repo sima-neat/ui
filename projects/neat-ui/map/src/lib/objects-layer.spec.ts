@@ -14,7 +14,16 @@ import {
   ObjectsLayer,
   ObjectStore,
 } from './objects-layer';
-import { asWebGL, cameraMatrix, FakeGL, KARLSRUHE, renderArgs, StubMap } from './webgl.testing';
+import { tileMatrix } from './terrain-tile';
+import {
+  asWebGL,
+  cameraMatrix,
+  FakeGL,
+  KARLSRUHE,
+  renderArgs,
+  StubMap,
+  terrainInput,
+} from './webgl.testing';
 
 const CAR = [0.1, 0.2, 0.9] as const;
 const BUS = [1, 0.5, 0] as const;
@@ -329,5 +338,117 @@ describe('ObjectsLayer', () => {
     render();
     expect(errors).toEqual([]);
     expect(gl.draws).toEqual([]);
+  });
+  describe('on the terrain', () => {
+    /** The tile of z 16 that holds Karlsruhe. */
+    const tile = {
+      x: Math.floor(mercatorX(KARLSRUHE.lon) * 2 ** 16),
+      y: Math.floor(mercatorY(KARLSRUHE.lat) * 2 ** 16),
+      z: 16,
+      wrap: 0,
+    };
+    const drape = (over: Partial<typeof tile> = {}, width = 2048) =>
+      layer.renderToTerrainTile(asWebGL(gl), terrainInput({ ...tile, ...over }, width));
+    const atOrigin = (onTile = tile) =>
+      Array.from(
+        tileMatrix(
+          onTile,
+          mercatorX(KARLSRUHE.lon),
+          mercatorY(KARLSRUHE.lat),
+          new Float32Array(16),
+        ),
+      );
+
+    it('draws what it draws on the screen into a terrain tile, in the tile’s matrix', () => {
+      add();
+      layer.setObjects([car(), car({ lon: 8.4245, rgb: BUS })]);
+      layer.setHighlight(1);
+      render();
+      const onScreen = gl.draws.map(({ mode, first, count, instances, offsets }) => ({
+        mode,
+        first,
+        count,
+        instances,
+        offsets,
+      }));
+      gl.draws.length = 0;
+      drape();
+      expect(
+        gl.draws.map(({ mode, first, count, instances, offsets }) => ({
+          mode,
+          first,
+          count,
+          instances,
+          offsets,
+        })),
+      ).toEqual(onScreen);
+      for (const draw of gl.draws) expect(draw.uniforms['u_matrix']).toEqual(atOrigin());
+      expect(lines().at(-1)!.uniforms['u_extra']).toEqual([HIGHLIGHT_EXTRA]);
+      expect(gl.errors).toEqual([]);
+    });
+
+    it('keeps its lines as wide on the ground as on the screen: the tile’s pixels at the map’s zoom', () => {
+      map.zoom = 17.5;
+      add();
+      layer.setObjects([car({ lineWidth: 3 })]);
+      drape({}, 2048);
+      const { uniforms } = lines()[0];
+      // As the line shader widens it: half the width in device px, over device px a Mercator unit.
+      const half = (3 * uniforms['u_ratio'][0] * 0.5) / uniforms['u_px_per_unit'][0];
+      // The tile's matrix spans 2 clip units, its framebuffer 2048 px, over a tile's Mercator width.
+      const halfInTilePx = half * uniforms['u_matrix'][0] * (2048 / 2);
+      // On the screen 1.5 CSS px at the pixel ratio of 2, 3 device px; the tile of z 16 is
+      // 512 × 2^1.5 CSS px across at zoom 17.5, 2 device px each, over 2048 px of its own.
+      const tileOnScreen = 512 * 2 ** (17.5 - 16) * 2;
+      expect(halfInTilePx).toBeCloseTo((1.5 * 2 * 2048) / tileOnScreen, 6);
+      expect(uniforms['u_ratio']).toEqual([2]);
+      expect(uniforms['u_px_per_unit']).toEqual([512 * 2 ** 17.5 * 2]);
+    });
+
+    it('draws on the tile’s copy of the world, whichever the camera is on', () => {
+      add();
+      layer.setObjects([car()]);
+      map.center = { lng: -179, lat: 0 };
+      const east = { ...tile, wrap: 1 };
+      drape(east);
+      expect(fills()[0].uniforms['u_matrix']).toEqual(
+        Array.from(
+          tileMatrix(
+            east,
+            mercatorX(KARLSRUHE.lon) + 1,
+            mercatorY(KARLSRUHE.lat),
+            new Float32Array(16),
+          ),
+        ),
+      );
+    });
+
+    it('uploads an update once, for the screen and the tiles both, and draws nothing before it is added', () => {
+      layer.setObjects([car()]);
+      drape();
+      expect(gl.draws).toEqual([]);
+      add();
+      drape();
+      drape({ x: tile.x + 1 });
+      render();
+      // The quad once, then the fills and the segments.
+      expect(gl.calls.filter((call) => call.name === 'bufferData')).toHaveLength(3);
+      expect(gl.errors).toEqual([]);
+    });
+
+    it('changes its revision with every update, before it asks the map to draw again', () => {
+      add();
+      const seen: number[] = [];
+      map.triggerRepaint = () => seen.push(layer.terrainTileRevision);
+      const first = layer.terrainTileRevision;
+      layer.setObjects([car()]);
+      layer.setHighlight(0);
+      layer.setFootprintsShown(false);
+      expect(seen).toEqual([first + 1, first + 2, first + 3]);
+      // What changes nothing draws nothing anew.
+      layer.setHighlight(0);
+      layer.setFootprintsShown(false);
+      expect(layer.terrainTileRevision).toBe(first + 3);
+    });
   });
 });

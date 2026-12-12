@@ -7,18 +7,26 @@
  * moved to the origin in 64-bit floats on the CPU, so a dot keeps its place at zoom 18, where a
  * whole Mercator coordinate in 32 bits lands pixels off. The dots look as MapLibre's circle layer
  * drew them: round, 2.5 CSS px in radius at the pixel ratio it draws at, the edge fading over the
- * outer device pixel, and scaled with the map under a tilt.
+ * outer device pixel, and scaled with the map under a tilt. While the terrain is on, MapLibre draws
+ * them into its terrain tiles instead (`renderToTerrainTile`), which it drapes over the terrain: in
+ * the tile's matrix, each dot as many of the tile's pixels across as its CSS px cover at the map's
+ * zoom, so it covers as much ground as on a flat map.
  *
  * All of its WebGL is here, called only where MapLibre lets a custom layer call it: `onAdd` builds
- * the program (and changes no state MapLibre tracks), `render` binds, uploads and draws, `onRemove`
- * frees. Outside Angular: the engine owns it and MapLibre calls it.
+ * the program (and changes no state MapLibre tracks), `render` and `renderToTerrainTile` bind,
+ * upload and draw, `onRemove` frees. Outside Angular: the engine owns it and MapLibre calls it.
  */
 import type { NeatRgb } from '@sima-palette/ui';
-import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
+import type {
+  CustomLayerInterface,
+  CustomRenderMethodInput,
+  CustomTerrainRenderInput,
+} from 'maplibre-gl';
 
 import { POINT_RADIUS } from './data-layers';
 import type { LayerMap } from './layer-map';
 import { matrixAt, mercatorX, mercatorY, nearestLongitude, nearestWorldCopy } from './mercator';
+import { terrainTileOf, tileCopyX, tileMatrix, tilePixelsPerCssPixel } from './terrain-tile';
 import { buildProgram, drawnPixelRatio, type LayerProgram } from './webgl-program';
 
 /** The custom layer's id in the map's style. */
@@ -123,7 +131,7 @@ void main() {
   gl_Position = u_matrix * vec4(a_pos, 0.0, 1.0);
   // Scaled with the map as MapLibre's circles are: by how far the dot is against the center.
   gl_PointSize = u_size * u_center_w / max(gl_Position.w, 1e-6);
-  // One device pixel, in radii: the edge that fades.
+  // One pixel of the framebuffer (the screen's or a terrain tile's), in radii: the edge that fades.
   v_edge = 2.0 / max(gl_PointSize, 1e-6);
 }`;
 
@@ -150,6 +158,8 @@ export class PointsLayer implements CustomLayerInterface {
   readonly id = POINTS_LAYER;
   readonly type = 'custom';
   readonly renderingMode = '2d';
+  /** Changed with every update, so that MapLibre draws its terrain tiles again. */
+  terrainTileRevision = 0;
 
   private map: LayerMap | null = null;
   private gl: WebGL2RenderingContext | null = null;
@@ -169,6 +179,7 @@ export class PointsLayer implements CustomLayerInterface {
   setPoints(sets: readonly MapPointSet[]): void {
     this.points = pointRuns(sets, this.store);
     this.uploaded = false;
+    this.terrainTileRevision++;
     this.map?.triggerRepaint();
   }
 
@@ -202,10 +213,52 @@ export class PointsLayer implements CustomLayerInterface {
     this.uploaded = false;
   }
 
-  /** Draws the sets, uploading them first where they are new. */
+  /** Draws the sets on the screen, in the camera's matrix moved to the copy nearest its center. */
   render(gl: WebGL2RenderingContext, args: CustomRenderMethodInput): void {
-    const { program, map, points } = this;
-    if (!program || !map || points.runs.length === 0) return;
+    const map = this.map;
+    if (!map) return;
+    const main = args.defaultProjectionData.mainMatrix;
+    const center = map.getCenter();
+    const cx = mercatorX(center.lng);
+    const cy = mercatorY(center.lat);
+    const [ox, oy] = this.points.origin;
+    this.draw(
+      gl,
+      matrixAt(main, nearestWorldCopy(ox, cx), oy, this.matrix),
+      POINT_SIZE * drawnPixelRatio(gl, map.getCanvas()),
+      main[3] * cx + main[7] * cy + main[15],
+    );
+  }
+
+  /**
+   * Draws the sets into a terrain tile, on its copy of the world, each dot as many of its pixels
+   * across as `POINT_SIZE` CSS px take at the map's zoom; the tile has no perspective to scale by.
+   */
+  renderToTerrainTile(gl: WebGL2RenderingContext, input: CustomTerrainRenderInput): void {
+    const map = this.map;
+    if (!map) return;
+    const tile = terrainTileOf(input);
+    const [ox, oy] = this.points.origin;
+    this.draw(
+      gl,
+      tileMatrix(tile, tileCopyX(ox, tile), oy, this.matrix),
+      POINT_SIZE * tilePixelsPerCssPixel(map.getZoom(), tile.z, input.width),
+      1,
+    );
+  }
+
+  /**
+   * Draws the sets in `matrix`, each dot `size` framebuffer px across where it lies as far from the
+   * camera as `centerW` (the clip w of the map's center), uploading them first where they are new.
+   */
+  private draw(
+    gl: WebGL2RenderingContext,
+    matrix: Float32Array,
+    size: number,
+    centerW: number,
+  ): void {
+    const { program, points } = this;
+    if (!program || points.runs.length === 0) return;
     this.buffer ??= gl.createBuffer();
     if (!this.buffer) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -217,19 +270,9 @@ export class PointsLayer implements CustomLayerInterface {
     gl.useProgram(program.handle);
     gl.enableVertexAttribArray(POSITION);
     gl.vertexAttribPointer(POSITION, 2, gl.FLOAT, false, 0, 0);
-
-    const main = args.defaultProjectionData.mainMatrix;
-    const center = map.getCenter();
-    const cx = mercatorX(center.lng);
-    const cy = mercatorY(center.lat);
-    const [ox, oy] = points.origin;
-    gl.uniformMatrix4fv(
-      uniforms.u_matrix,
-      false,
-      matrixAt(main, nearestWorldCopy(ox, cx), oy, this.matrix),
-    );
-    gl.uniform1f(uniforms.u_size, POINT_SIZE * drawnPixelRatio(gl, map.getCanvas()));
-    gl.uniform1f(uniforms.u_center_w, main[3] * cx + main[7] * cy + main[15]);
+    gl.uniformMatrix4fv(uniforms.u_matrix, false, matrix);
+    gl.uniform1f(uniforms.u_size, size);
+    gl.uniform1f(uniforms.u_center_w, centerW);
     for (const { first, count, rgb } of points.runs) {
       gl.uniform3f(uniforms.u_color, rgb[0], rgb[1], rgb[2]);
       gl.drawArrays(gl.POINTS, first, count);

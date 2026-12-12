@@ -15,11 +15,15 @@
  * did), and its fragment shader keeps what lies within half the width of the segment (of the dash,
  * for a dashed one), its edge fading over a pixel of the screen. Positions are Web Mercator
  * relative to the first object, as 32-bit floats; the camera's matrix is moved to it in 64 bits on
- * the CPU, as for the points.
+ * the CPU, as for the points. While the terrain is on, MapLibre has it draw the same into its
+ * terrain tiles instead (`renderToTerrainTile`), which it drapes over the terrain, in the tile's
+ * matrix: the widths are on the ground already (a pixel at the map's center, in Mercator), so a
+ * line is as wide on the terrain as on a flat map, and its edge fades over a pixel of the tile.
  *
  * All of its WebGL is here, called only where MapLibre lets a custom layer call it: `onAdd` builds
- * the programs (and changes no state MapLibre tracks), `render` binds its own vertex arrays,
- * uploads and draws, `onRemove` frees. Outside Angular: the engine owns it and MapLibre calls it.
+ * the programs (and changes no state MapLibre tracks), `render` and `renderToTerrainTile` bind its
+ * own vertex arrays, upload and draw, `onRemove` frees. Outside Angular: the engine owns it and
+ * MapLibre calls it.
  */
 import type { NeatRgb } from '@sima-palette/ui';
 import {
@@ -28,12 +32,24 @@ import {
   ɵOBJECT_FILL_ALPHA as OBJECT_FILL_ALPHA,
 } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
-import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
+import type {
+  CustomLayerInterface,
+  CustomRenderMethodInput,
+  CustomTerrainRenderInput,
+} from 'maplibre-gl';
 
 import { footprint } from './footprint';
 import type { LayerMap } from './layer-map';
-import { matrixAt, mercatorX, mercatorY, nearestLongitude, nearestWorldCopy } from './mercator';
+import {
+  matrixAt,
+  mercatorX,
+  mercatorY,
+  nearestLongitude,
+  nearestWorldCopy,
+  WORLD_SIZE,
+} from './mercator';
 import type { SceneObject } from './scene-geometry';
+import { terrainTileOf, tileCopyX, tileMatrix } from './terrain-tile';
 import { buildProgram, drawnPixelRatio, type LayerProgram } from './webgl-program';
 
 /** The custom layer's id in the map's style. */
@@ -41,9 +57,6 @@ export const OBJECTS_LAYER = 'neat-frame-objects';
 
 /** How much wider the hover outline is than the object's own line, CSS px. */
 export const HIGHLIGHT_EXTRA = 2;
-
-/** The size of the world at zoom 0, in CSS px: MapLibre's tile size. */
-const WORLD_SIZE = 512;
 
 /** An object as the layer draws it: where it is, its size, its label's color and line. */
 export interface MapFlatObject extends SceneObject {
@@ -282,6 +295,8 @@ export class ObjectsLayer implements CustomLayerInterface {
   readonly id = OBJECTS_LAYER;
   readonly type = 'custom';
   readonly renderingMode = '2d';
+  /** Changed with every update, so that MapLibre draws its terrain tiles again. */
+  terrainTileRevision = 0;
 
   private map: LayerMap | null = null;
   private gl: WebGL2RenderingContext | null = null;
@@ -302,14 +317,14 @@ export class ObjectsLayer implements CustomLayerInterface {
   setObjects(objects: readonly MapFlatObject[]): void {
     this.geometry = objectGeometry(objects, this.store);
     this.uploaded = false;
-    this.map?.triggerRepaint();
+    this.changed();
   }
 
   /** Outlines the object at `index` among those set, or none for null. */
   setHighlight(index: number | null): void {
     if (index === this.highlight) return;
     this.highlight = index;
-    this.map?.triggerRepaint();
+    this.changed();
   }
 
   /**
@@ -319,6 +334,12 @@ export class ObjectsLayer implements CustomLayerInterface {
   setFootprintsShown(shown: boolean): void {
     if (shown === this.footprintsShown) return;
     this.footprintsShown = shown;
+    this.changed();
+  }
+
+  /** Asks the map to draw again, its terrain tiles too. */
+  private changed(): void {
+    this.terrainTileRevision++;
     this.map?.triggerRepaint();
   }
 
@@ -352,10 +373,35 @@ export class ObjectsLayer implements CustomLayerInterface {
     this.uploaded = false;
   }
 
-  /** Draws the fills, the outlines, the headings and the hover outline, uploading them if new. */
+  /** Draws the objects on the screen, in the camera's matrix moved to the copy nearest its center. */
   render(gl: WebGL2RenderingContext, args: CustomRenderMethodInput): void {
-    const { programs, map, geometry } = this;
-    if (!programs || !map || geometry.count === 0) return;
+    const map = this.map;
+    if (!map) return;
+    const main = args.defaultProjectionData.mainMatrix;
+    const [ox, oy] = this.geometry.origin;
+    this.draw(
+      gl,
+      map,
+      matrixAt(main, nearestWorldCopy(ox, mercatorX(map.getCenter().lng)), oy, this.matrix),
+    );
+  }
+
+  /** Draws the objects into a terrain tile, on its copy of the world, as wide on the ground. */
+  renderToTerrainTile(gl: WebGL2RenderingContext, input: CustomTerrainRenderInput): void {
+    const map = this.map;
+    if (!map) return;
+    const tile = terrainTileOf(input);
+    const [ox, oy] = this.geometry.origin;
+    this.draw(gl, map, tileMatrix(tile, tileCopyX(ox, tile), oy, this.matrix));
+  }
+
+  /**
+   * Draws the fills, the outlines, the headings and the hover outline in `matrix`, uploading them
+   * if new: their widths in pixels of the screen at the map's center, whatever the framebuffer.
+   */
+  private draw(gl: WebGL2RenderingContext, map: LayerMap, matrix: Float32Array): void {
+    const { programs, geometry } = this;
+    if (!programs || geometry.count === 0) return;
     this.arrays ??= makeArrays(gl);
     const made = this.arrays;
     if (!made) return;
@@ -366,16 +412,12 @@ export class ObjectsLayer implements CustomLayerInterface {
       gl.bufferData(gl.ARRAY_BUFFER, geometry.segments, gl.DYNAMIC_DRAW);
       this.uploaded = true;
     }
-    const main = args.defaultProjectionData.mainMatrix;
-    const center = map.getCenter();
-    const [ox, oy] = geometry.origin;
-    matrixAt(main, nearestWorldCopy(ox, mercatorX(center.lng)), oy, this.matrix);
     const { count } = geometry;
 
     if (this.footprintsShown) {
       const { uniforms } = programs.fill;
       gl.useProgram(programs.fill.handle);
-      gl.uniformMatrix4fv(uniforms.u_matrix, false, this.matrix);
+      gl.uniformMatrix4fv(uniforms.u_matrix, false, matrix);
       gl.uniform1f(uniforms.u_alpha, OBJECT_FILL_ALPHA);
       gl.bindVertexArray(made.fillArray);
       gl.drawArrays(gl.TRIANGLES, 0, count * FILL_VERTICES);
@@ -384,7 +426,7 @@ export class ObjectsLayer implements CustomLayerInterface {
     const { uniforms } = programs.line;
     const ratio = drawnPixelRatio(gl, map.getCanvas());
     gl.useProgram(programs.line.handle);
-    gl.uniformMatrix4fv(uniforms.u_matrix, false, this.matrix);
+    gl.uniformMatrix4fv(uniforms.u_matrix, false, matrix);
     gl.uniform1f(uniforms.u_ratio, ratio);
     gl.uniform1f(uniforms.u_px_per_unit, WORLD_SIZE * 2 ** map.getZoom() * ratio);
     gl.bindVertexArray(made.lineArray);
