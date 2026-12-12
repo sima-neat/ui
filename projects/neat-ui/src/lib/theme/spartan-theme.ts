@@ -437,6 +437,19 @@ const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4
  * clearly stronger than a park's green, so a crown shows on a park too.
  */
 const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.63 };
+/**
+ * The hillshade's shadow is muted text over the land: the darker side of a slope, as faint as a
+ * path so a hill shades the map without hiding what is drawn on it. The shares stop where the muted
+ * label still reads at 4.5:1 on a fully shaded slope (0.3 and 0.35 failed it by a little).
+ */
+const MAP_HILLSHADE_SHADOW_SHARE: Record<NeatColorScheme, number> = { light: 0.22, dark: 0.2 };
+/**
+ * The hillshade's highlight is white (light) or the road's surface step (dark) over the land: the
+ * lit side of a slope.
+ */
+const MAP_HILLSHADE_HIGHLIGHT_SHARE: Record<NeatColorScheme, number> = { light: 0.6, dark: 0.4 };
+/** The hillshade's accent, the ridges and the steepest faces, is a fainter muted text than its shadow. */
+const MAP_HILLSHADE_ACCENT_SHARE: Record<NeatColorScheme, number> = { light: 0.15, dark: 0.2 };
 
 /** What the base map's colors are made from, the theme's own scales and roles. */
 interface MapSources {
@@ -492,6 +505,13 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     // Fences and walls (the extras' barriers) are the muted text itself, stronger than a building's
     // outline, so a wall along a building reads as its own line.
     'neat-map-barrier': mutedText,
+    'neat-map-hillshade-shadow': mixOklab(mutedText, MAP_HILLSHADE_SHADOW_SHARE[scheme], land),
+    'neat-map-hillshade-highlight': mixOklab(
+      light ? white : surface[shifted(roles.accent, -1)],
+      MAP_HILLSHADE_HIGHLIGHT_SHARE[scheme],
+      land,
+    ),
+    'neat-map-hillshade-accent': mixOklab(mutedText, MAP_HILLSHADE_ACCENT_SHARE[scheme], land),
     'neat-map-label': foreground,
     'neat-map-label-muted': mutedText,
     'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],

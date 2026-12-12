@@ -986,6 +986,9 @@ describe('buildSpartanThemeCss', () => {
       'boundary',
       'tree',
       'barrier',
+      'hillshade-shadow',
+      'hillshade-highlight',
+      'hillshade-accent',
       'label',
       'label-muted',
       'label-water',
@@ -996,7 +999,14 @@ describe('buildSpartanThemeCss', () => {
       const map = (name: string) => tokens.get(`--neat-map-${name}`)!;
       for (const name of MAP_TOKENS) expect(map(name), `${scheme}: ${name}`).toBeDefined();
       for (const label of ['label', 'label-muted']) {
-        for (const ground of ['land', 'land-alt', 'green']) {
+        // A label can sit on a fully shaded or lit slope as well as on a ground.
+        for (const ground of [
+          'land',
+          'land-alt',
+          'green',
+          'hillshade-shadow',
+          'hillshade-highlight',
+        ]) {
           expect(
             contrastRatio(map(label), map(ground)),
             `${scheme}: ${label} on ${ground}`,

@@ -112,6 +112,9 @@
   --neat-map-boundary: #4c5858;
   --neat-map-tree: #588f64;
   --neat-map-barrier: #4c5858;
+  --neat-map-hillshade-shadow: #cccfd0;
+  --neat-map-hillshade-highlight: #fafbfb;
+  --neat-map-hillshade-accent: #d8dbdc;
   --neat-map-label: #010f0e;
   --neat-map-label-muted: #4c5858;
   --neat-map-label-water: #041f3b;
@@ -229,6 +232,9 @@
   --neat-map-boundary: #b3b3b3;
   --neat-map-tree: #598461;
   --neat-map-barrier: #b3b3b3;
+  --neat-map-hillshade-shadow: #383838;
+  --neat-map-hillshade-highlight: #2c2c2c;
+  --neat-map-hillshade-accent: #383838;
   --neat-map-label: #ffffff;
   --neat-map-label-muted: #b3b3b3;
   --neat-map-label-water: #b2d6ff;

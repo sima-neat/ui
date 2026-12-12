@@ -351,6 +351,9 @@ describe('mapStyle, the extras', () => {
   it('has its colors mixed toward the land in quiet, as every fill and line', () => {
     expect(QUIET_MIXED.has('neat-map-tree')).toBe(true);
     expect(QUIET_MIXED.has('neat-map-barrier')).toBe(true);
+    for (const name of ['shadow', 'highlight', 'accent']) {
+      expect(QUIET_MIXED.has(`neat-map-hillshade-${name}`), name).toBe(true);
+    }
   });
 });
 
