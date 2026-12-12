@@ -33,7 +33,8 @@ const ZOOMS: readonly (readonly [seconds: number, zoom: number])[] = [
   [17, 17],
   [20, 16],
 ];
-const MAX_PITCH = 60;
+/** The most the flight tilts the map, in degrees. */
+export const MAX_PITCH = 60;
 
 function zoomAt(ms: number): number {
   const seconds = ms / 1000;

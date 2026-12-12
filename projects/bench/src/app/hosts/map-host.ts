@@ -18,7 +18,7 @@ import {
 } from '../measure/frame-measurement';
 import { tierOf, type Tier } from '../measure/stats';
 import { type LoadQuery, loadSizeOf } from '../measure/load-size';
-import { MAP_FLIGHT, MAP_TILES, OSTRING } from '../synth/map-flight';
+import { MAP_FLIGHT, MAP_TILES, MAX_PITCH, OSTRING } from '../synth/map-flight';
 import { MAP_LOAD, MapLoad } from '../synth/map-load';
 
 /** What the page says when the map never finished loading its tiles, fonts and style. */
@@ -36,6 +36,8 @@ export const MAP_MEASURE_MS = MAP_FLIGHT.durationMs;
 export interface MapBenchResult extends FrameResult {
   /** The bench's verdict on the frames shown: p95 within 1.25 refresh intervals, at most 5 % dropped. */
   readonly tier: Tier;
+  /** The tilt in degrees the page held throughout (`?tilt=`), or null for the flight's own. */
+  readonly tilt: number | null;
 }
 
 /** What `benchMap` holds when the page could not measure: why, as the page says it. */
@@ -59,6 +61,16 @@ export function basemapOf(query: { get(name: string): string | null }): NeatMapB
 }
 
 /**
+ * The tilt the query holds the whole flight at (`tilt`, degrees), or null for the flight's own: a
+ * finite number from 0 to the flight's maximum is taken, anything else, or nothing, is ignored.
+ */
+export function tiltOf(query: { get(name: string): string | null }): number | null {
+  const text = query.get('tilt');
+  const value = text === null || text.trim() === '' ? Number.NaN : Number(text);
+  return Number.isFinite(value) && value >= 0 && value <= MAX_PITCH ? value : null;
+}
+
+/**
  * The data load the query asks for, or null for none: a page whose query names `objects` or
  * `points` draws that load (the other at the budget's, `MAP_LOAD`), a page that names neither draws
  * the base map alone.
@@ -78,7 +90,8 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
  * data load over the flight's area (`MapLoad`: objects driving about and radar returns, at 20 Hz
  * from a timer outside Angular, as the bird's-eye view's page feeds its own), from the start of the
  * measurement. The result shows on the page and as `window.benchMap` for
- * the harness (`harness/map-budget.mjs`). `?basemap=` picks the look.
+ * the harness (`harness/map-budget.mjs`). `?basemap=` picks the look and `?tilt=` holds the pitch at
+ * that many degrees (up to the flight's 60) at every pose.
  */
 @Component({
   selector: 'bench-map-host',
@@ -106,7 +119,8 @@ export class MapHost {
   protected readonly center = signal<{ lat: number; lon: number }>({ ...OSTRING });
   protected readonly zoom = signal(this.start.zoom);
   protected readonly bearing = signal(0);
-  protected readonly pitch = signal(0);
+  private readonly tilt = tiltOf(inject(ActivatedRoute).snapshot.queryParamMap);
+  protected readonly pitch = signal(this.tilt ?? this.start.pitch);
   protected readonly result = signal('Loading the map…');
   private readonly load = mapLoadOf(inject(ActivatedRoute).snapshot.queryParamMap);
   protected readonly frame = signal<NeatMapFrame | null>(this.load?.frameAt(0) ?? null);
@@ -133,7 +147,7 @@ export class MapHost {
       this.center.set(view.center);
       this.zoom.set(view.zoom);
       this.bearing.set(view.bearing);
-      this.pitch.set(view.pitch);
+      this.pitch.set(this.tilt ?? view.pitch);
       frame = requestAnimationFrame(fly);
     };
     const stop = () => {
@@ -159,7 +173,11 @@ export class MapHost {
           },
           onResult: (result, intervalMs) => {
             stop();
-            const whole: MapBenchResult = { ...result, tier: tierOf(result.frames, intervalMs) };
+            const whole: MapBenchResult = {
+              ...result,
+              tier: tierOf(result.frames, intervalMs),
+              tilt: this.tilt,
+            };
             window.benchMap = whole;
             this.result.set(`${describeResult(whole)}, ${whole.tier}`);
           },

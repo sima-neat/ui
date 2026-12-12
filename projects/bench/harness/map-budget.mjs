@@ -45,6 +45,11 @@ export function mapMatrix({ board = false } = {}) {
       name: 'basemap full + load',
       query: { basemap: 'full', objects: '100', points: '30000' },
     },
+    // The same, held at the flight's steepest tilt, where the 3D view draws the objects and buildings.
+    {
+      name: 'full + load, tilted 60',
+      query: { basemap: 'full', objects: '100', points: '30000', tilt: '60' },
+    },
   ];
   return (board ? [1] : THROTTLES).flatMap((throttle) => runs.map((run) => ({ ...run, throttle })));
 }

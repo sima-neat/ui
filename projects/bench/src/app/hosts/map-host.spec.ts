@@ -10,6 +10,7 @@ import {
   MapHost,
   type MapBenchResult,
   basemapOf,
+  tiltOf,
 } from './map-host';
 import { MAP_LOAD } from '../synth/map-load';
 
@@ -77,6 +78,39 @@ describe('MapHost', () => {
     expect(basemapOf({ get: () => null })).toBe('full');
     expect(basemapOf({ get: () => 'pretty' })).toBe('full');
     expect(basemapOf({ get: () => 'none' })).toBe('none');
+  });
+
+  it('takes a tilt from 0 to 60 degrees and ignores any other value', () => {
+    const tilt = (value: string | null) => tiltOf({ get: () => value });
+    expect(tilt('60')).toBe(60);
+    expect(tilt('0')).toBe(0);
+    expect(tilt('22.5')).toBe(22.5);
+    for (const bad of [null, '', ' ', '61', '-1', 'steep', 'NaN', 'Infinity']) {
+      expect(tilt(bad)).toBeNull();
+    }
+  });
+
+  it('holds the pitch at the tilt through the whole flight and publishes it', async () => {
+    const { fixture, map, goIdle } = setup({ tilt: '45' });
+    expect(map.pitch()).toBe(45);
+    goIdle();
+    await vi.advanceTimersByTimeAsync(WARMUP_MS);
+    const pitches = new Set<number>();
+    for (let ms = 0; ms < MAP_MEASURE_MS + 1000; ms += 100) {
+      await vi.advanceTimersByTimeAsync(100);
+      pitches.add(map.pitch());
+    }
+    expect([...pitches]).toEqual([45]);
+    expect((window.benchMap as MapBenchResult).tilt).toBe(45);
+    fixture.destroy();
+  });
+
+  it('publishes no tilt where the flight tilts itself', async () => {
+    const { fixture, goIdle } = setup({ tilt: 'steep' });
+    goIdle();
+    await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
+    expect((window.benchMap as MapBenchResult).tilt).toBeNull();
+    fixture.destroy();
   });
 
   it('holds the first pose while it warms up, then flies the whole flight', async () => {
