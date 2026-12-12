@@ -238,8 +238,14 @@ function modelAddress(address: string, assets: string, base: string): string {
  * in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what
  * is behind them. The objects' headings and the hover outline stay on the ground. `models` says
  * which 3D model a label gets, any other label being a box; the map's assets hold a sedan,
- * `NEAT_MAP_SEDAN`. The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs
- * WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
+ * `NEAT_MAP_SEDAN`. The 3D drawing loads on the first tilt, so a flat map carries none of it.
+ * Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map
+ * draws them, said once in dev mode.
+ *
+ * A building that OpenStreetMap maps as an outline and parts stands right only where the tiles
+ * mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. Cut
+ * your own tiles with Planetiler's `--building_hide_outlines_with_parts`, which marks an outline
+ * its parts mostly cover, as the showcase's tiles are.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera

@@ -494,6 +494,31 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "A building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
+            },
+            {
+              "kind": "code",
+              "text": "hide_3d"
+            },
+            {
+              "kind": "text",
+              "text": ", else both stand and the walls they share flicker in stripes. Cut your own tiles with Planetiler's "
+            },
+            {
+              "kind": "code",
+              "text": "--building_hide_outlines_with_parts"
+            },
+            {
+              "kind": "text",
+              "text": ", which marks an outline its parts mostly cover, as the showcase's tiles are."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "The view is four models, set by the app and following the user: "
             },
             {

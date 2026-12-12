@@ -1430,7 +1430,8 @@ and a style language are where a renderer's years go.
   must answer range requests. A relative address resolves against `document.baseURI`, so it holds
   under a sub-path (the showcase on Pages). Every source follows the OpenMapTiles schema, so one
   style draws them all. The showcase's own tiles are `projects/showcase/public/map/`, a 3.1 MB cut
-  of 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16; its README says how it was made.
+  of 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16; its README says how it was made,
+  with the flag the 3D buildings need (below).
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from
   the scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles
   layers. Its units: the land, areas (green, water, other land use), buildings, roads in two layers
@@ -1652,7 +1653,10 @@ and a style language are where a renderer's years go.
   `fill-extrusion` shows in `full` and `quiet` (never in `none`, which has no source), from the
   tiles' `render_height` and `render_min_height`, in `--neat-map-building` at 0.8 opacity, less the
   outlines OpenMapTiles marks `hide_3d` (the tiles hold their parts too, and both standing, the
-  walls in one another flicker), as OpenMapTiles' own styles leave them out. It goes
+  walls in one another flicker), as OpenMapTiles' own styles leave them out. Planetiler marks an
+  outline only when OpenStreetMap ties it to its parts by a relation, which most buildings lack,
+  unless it runs with `--building_hide_outlines_with_parts` (an outline its parts cover more than
+  half of): the showcase's tiles are cut with it, and `NeatMap`'s doc tells apps to cut theirs so. It goes
   over the base map's roads and labels and over the frame's flat layers, under the 3D objects and
   the foreground. Why that order: MapLibre draws layers in order and a flat layer tests no depth, so
   a flat layer after the buildings would paint over a building standing in front of it; everything

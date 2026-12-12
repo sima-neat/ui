@@ -18,11 +18,15 @@ need no tile server and no network.
    planetiler --osm-path=karlsruhe-regbez-latest.osm.pbf \
      --output=karlsruhe-ostring.pmtiles \
      --bounds=8.4106,48.9943,8.4380,49.0123 \
-     --minzoom=12 --maxzoom=16 --simplify-tolerance-at-max-zoom=0
+     --minzoom=12 --maxzoom=16 --simplify-tolerance-at-max-zoom=0 \
+     --building_hide_outlines_with_parts=true
    ```
 
 The result is 3.1 MB: 67 tiles in the OpenMapTiles schema 3.16. Without simplification at zoom 16,
-the roads keep every point OpenStreetMap has. A new cut replaces the file whole; keep it under
+the roads keep every point OpenStreetMap has. `--building_hide_outlines_with_parts` marks a
+building's outline `hide_3d` where its `building:part`s cover more than half of it, so a tilted map
+stands the parts alone; without it, an outline whose parts OpenStreetMap does not tie to it by a
+relation stands with them, and their shared walls flicker in stripes (cut on 2026-12-12). A new cut replaces the file whole; keep it under
 4 MB, since git keeps every version.
 
 ## License
