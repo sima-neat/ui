@@ -1,5 +1,5 @@
 /*
- * jsdom has no WebGL, so the points layer's specs stand in a WebGL2 context that records every call
+ * jsdom has no WebGL, so the custom layers' specs stand in a WebGL2 context that records every call
  * and keeps what a draw reads: the program in use, its uniforms' values, the buffer bound to each
  * attribute and the bytes each buffer holds. It fails where WebGL does, as errors a spec reads
  * (`errors`) rather than throws, since WebGL raises none: an object of a lost context, or deleted,
@@ -60,6 +60,8 @@ export class FakeGL {
   compileFails: string | null = null;
   /** The drawing buffer's width, device px: WebGL's default canvas's until a spec sizes it. */
   drawingBufferWidth = 300;
+  /** The drawing buffer's height, device px: WebGL's default canvas's until a spec sizes it. */
+  drawingBufferHeight = 150;
 
   private lost = false;
   private generation = 0;

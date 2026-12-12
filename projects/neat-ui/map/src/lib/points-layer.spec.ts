@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { mercatorX, mercatorY } from './mercator';
 import {
   matrixAt,
+  nearestWorldCopy,
   POINT_SIZE,
   pointRuns,
   PointsLayer,
@@ -156,6 +157,13 @@ describe('the points’ conversion', () => {
       worst = Math.max(worst, px(clipX(main, x, y)));
     }
     expect(worst).toBeGreaterThan(2);
+  });
+
+  it('takes an x on the copy of the world nearest the center', () => {
+    expect(nearestWorldCopy(0.3, 0.4)).toBe(0.3);
+    expect(nearestWorldCopy(0.9997, 0.0001)).toBeCloseTo(-0.0003, 12);
+    expect(nearestWorldCopy(0.0001, 0.9997)).toBeCloseTo(1.0001, 12);
+    expect(nearestWorldCopy(0.2, 2.1)).toBeCloseTo(2.2, 12);
   });
 
   it('moves a matrix by an origin in 64 bits, its other columns kept', () => {

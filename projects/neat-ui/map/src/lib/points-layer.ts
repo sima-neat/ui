@@ -133,6 +133,14 @@ export function matrixAt(
 }
 
 /**
+ * The Mercator x `x` on the copy of the world nearest `centerX`, the x of the map's center: `x`
+ * plus the whole worlds that bring it within half a world of it. A layer that draws relative to an
+ * origin moves the camera's matrix to the origin's copy nearest the center, so what it draws shows
+ * where the camera looks, across the antimeridian too.
+ */
+export const nearestWorldCopy = (x: number, centerX: number): number => x + Math.round(centerX - x);
+
+/**
  * The device px per CSS px the map draws at: the device's pixel ratio, unless MapLibre lowered it
  * to keep a large canvas within its largest size (`maxCanvasSize`), as its own layers then draw.
  * Read from the drawing buffer and the canvas's CSS width, which MapLibre sets on the canvas, so
@@ -256,9 +264,11 @@ export class PointsLayer implements CustomLayerInterface {
     const cx = mercatorX(center.lng);
     const cy = mercatorY(center.lat);
     const [ox, oy] = points.origin;
-    // The copy of the world nearest the camera's center.
-    const wrap = Math.round(cx - ox);
-    gl.uniformMatrix4fv(program.matrix, false, matrixAt(main, ox + wrap, oy, this.matrix));
+    gl.uniformMatrix4fv(
+      program.matrix,
+      false,
+      matrixAt(main, nearestWorldCopy(ox, cx), oy, this.matrix),
+    );
     gl.uniform1f(program.size, POINT_SIZE * drawnPixelRatio(gl, map.getCanvas()));
     gl.uniform1f(program.centerW, main[3] * cx + main[7] * cy + main[15]);
     for (const { first, count, rgb } of points.runs) {

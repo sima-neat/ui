@@ -11,7 +11,8 @@ import type { BufferGeometry, Mesh, Object3D } from 'three';
 
 import type { ModelAspect } from './scene-geometry';
 
-type Three = typeof import('three');
+/** three.js's module, which the map loads on the first tilt and hands to what needs it. */
+export type Three = typeof import('three');
 type MergeGeometries =
   (typeof import('three/addons/utils/BufferGeometryUtils.js'))['mergeGeometries'];
 
