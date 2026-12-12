@@ -452,9 +452,10 @@ export class NeatMap {
    * The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as
    * `NEAT_MAP_MAPTERHORN` or a `.pmtiles` file, absolute or relative to the document) and an
    * optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the
-   * map is tilted raises the base map over it as a mesh. The map credits the elevation tiles in its
-   * corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set. Null,
-   * the default, is the map as without terrain: nothing is fetched or drawn.
+   * map is tilted raises the base map over it as a mesh, with the frame's points, lines and
+   * objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles
+   * in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set.
+   * Null, the default, is the map as without terrain: nothing is fetched or drawn.
    */
   readonly terrain = input<NeatMapTerrain | null>(null);
   /**

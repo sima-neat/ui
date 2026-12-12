@@ -10,6 +10,9 @@
 /** Where the bench serves its tiles from, relative to the page. */
 export const MAP_TILES = 'map/showcase.pmtiles';
 
+/** The showcase's terrain around the tiles' area, served beside them, as `neat-map` takes it. */
+export const MAP_TERRAIN = { tiles: 'map/showcase-terrain.pmtiles' } as const;
+
 /** The middle of the tiles' area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 

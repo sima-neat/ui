@@ -120,6 +120,20 @@ describe('objectMatrix', () => {
     expect(apply(matrix, 0, 0, 0.5)[2] / perMeter).toBeCloseTo(3, 9);
   });
 
+  it('stands the object on the ground at its elevation, in Mercator units at its latitude', () => {
+    const matrix = place({ lat: 49.001, elevation: 250 }, [4, 2, 3])!;
+    const perMeterThere = mercatorPerMeter(49.001);
+    expect(apply(matrix, 0, 0, -0.5)[2] / perMeterThere).toBeCloseTo(250, 9);
+    expect(apply(matrix, 0, 0, 0.5)[2] / perMeterThere).toBeCloseTo(253, 9);
+  });
+
+  it('takes an elevation that is no finite number as 0, and goes below 0 for one under the sea', () => {
+    for (const elevation of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(apply(place({ elevation }, [4, 2, 3])!, 0, 0, -0.5)[2]).toBeCloseTo(0, 15);
+    }
+    expect(apply(place({ elevation: -20 })!, 0, 0, -0.5)[2] / perMeter).toBeCloseTo(-20, 9);
+  });
+
   it('places the center relative to the origin', () => {
     const matrix = place({ lon: 8.401, lat: 49.001 })!;
     const [x, y, z] = apply(matrix, 0, 0, 0);
@@ -184,5 +198,19 @@ describe('boxCorners', () => {
       seen.add(`${Math.sign(east)} ${Math.sign(south)} ${up > 0.75}`);
     }
     expect(seen.size).toBe(8);
+  });
+
+  it('raises the corners with the object, so the hit test finds it where it stands', () => {
+    const origin = [mercatorX(8.4), mercatorY(49)] as const;
+    const matrix = objectMatrix(
+      car({ elevation: 300 }),
+      [4, 2, 1.5],
+      origin,
+      new Float64Array(16),
+    )!;
+    const corners = boxCorners(matrix, new Float64Array(24));
+    const ups = Array.from({ length: 8 }, (_, i) => corners[i * 3 + 2] / mercatorPerMeter(49));
+    expect(Math.min(...ups)).toBeCloseTo(300, 9);
+    expect(Math.max(...ups)).toBeCloseTo(301.5, 9);
   });
 });

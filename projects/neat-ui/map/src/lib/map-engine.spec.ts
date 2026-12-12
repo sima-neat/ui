@@ -307,6 +307,7 @@ describe('MapEngine', () => {
     expect(map().removed).toBe(true);
     expect(map().listeners.get('move')?.size).toBe(0);
     expect(map().listeners.get('error')?.size).toBe(0);
+    expect(map().listeners.get('sourcedata')?.size).toBe(0);
     map().userMove({ zoom: 5 });
     map().fire('error', { error: new Error('late') });
     expect(views).not.toHaveBeenCalled();
@@ -1417,6 +1418,93 @@ describe('MapEngine', () => {
           expect(calls()).toEqual([]);
           map().loadStyle();
           expect(map().getTerrain()).toEqual(SPEC);
+        });
+
+        describe('the 3D objects on it', () => {
+          const drawn = (): readonly MapObject[] =>
+            vi.mocked(Objects3dLayer.prototype.setObjects).mock.lastCall![0] as MapObject[];
+          const queries = () => map().argsOf('queryTerrainElevation');
+          const terrainLoaded = () =>
+            map().fire('sourcedata', { sourceId: 'terrain', tile: {}, dataType: 'source' });
+          beforeEach(() => {
+            vi.spyOn(Objects3dLayer.prototype, 'setObjects');
+          });
+
+          it('stands each object on the terrain’s elevation at its position', async () => {
+            const engine = terrainEngine();
+            engine.setTerrain(2);
+            map().elevation = (lon) => (lon > KARLSRUHE.lon ? 300 : 250);
+            tilt(30);
+            await settle();
+            const objects = [car(0), car(1, { lon: KARLSRUHE.lon + 0.001 })];
+            engine.setObjects(objects);
+            expect(drawn()).toEqual([
+              { ...objects[0], elevation: 250 },
+              { ...objects[1], elevation: 300 },
+            ]);
+            expect(queries().at(-1)).toEqual([[KARLSRUHE.lon + 0.001, KARLSRUHE.lat]]);
+          });
+
+          it('takes the elevation anew as the terrain’s tiles load, and for a new exaggeration', async () => {
+            const engine = terrainEngine();
+            engine.setTerrain(2);
+            tilt(30);
+            await settle();
+            engine.setObjects([car(0)]);
+            expect(drawn()[0].elevation).toBe(0);
+            map().elevation = () => 120;
+            map().fire('sourcedata', { sourceId: 'openmaptiles', tile: {}, dataType: 'source' });
+            map().fire('sourcedata', { sourceId: 'terrain', dataType: 'source' });
+            expect(drawn()[0].elevation, 'not for another source, nor without a tile').toBe(0);
+            terrainLoaded();
+            expect(drawn()[0].elevation).toBe(120);
+            map().elevation = () => 180;
+            engine.setTerrain(3);
+            expect(drawn()[0].elevation).toBe(180);
+          });
+
+          it('stands an object on 0 where MapLibre gives no elevation, and one with no position', async () => {
+            const engine = terrainEngine();
+            engine.setTerrain(2);
+            tilt(30);
+            await settle();
+            map().elevation = () => null;
+            engine.setObjects([car(0), car(1, { lon: Number.NaN })]);
+            expect(drawn().map((object) => object.elevation)).toEqual([0, 0]);
+            expect(queries(), 'no position is asked for').toHaveLength(1);
+          });
+
+          it('gives the objects as they are, asking nothing, without terrain or flat', async () => {
+            const engine = terrainEngine();
+            tilt(30);
+            await settle();
+            const objects = [car(0)];
+            engine.setObjects(objects);
+            expect(drawn()).toBe(objects);
+            terrainLoaded();
+            engine.setTerrain(2);
+            engine.setTerrain(null);
+            expect(drawn()).toBe(objects);
+            tilt(0);
+            engine.setTerrain(2);
+            engine.setObjects(objects);
+            terrainLoaded();
+            expect(drawn(), 'flat: no mesh, no elevation').toBe(objects);
+            const asked = queries().length;
+            tilt(30);
+            expect(drawn()[0].elevation).toBe(0);
+            expect(queries()).toHaveLength(asked + 1);
+          });
+
+          it('stands the objects a new 3D layer is given on the terrain', async () => {
+            const engine = terrainEngine();
+            engine.setTerrain(2);
+            map().elevation = () => 90;
+            engine.setObjects([car(0)]);
+            tilt(30);
+            await settle();
+            expect(drawn()[0].elevation).toBe(90);
+          });
         });
 
         it('counts the elevation tiles for busy, as a base source', () => {

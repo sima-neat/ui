@@ -487,6 +487,18 @@ export class FakeMap {
     return this.terrain;
   }
 
+  /**
+   * The terrain's elevation at a position, in meters with the exaggeration: what
+   * `queryTerrainElevation` gives while the map holds terrain. A spec puts it here.
+   */
+  elevation: (lon: number, lat: number) => number | null = () => 0;
+
+  /** As MapLibre's: the terrain's elevation at `lngLat` (`elevation`), or null without terrain. */
+  queryTerrainElevation(lngLat: [number, number]): number | null {
+    this.record('queryTerrainElevation', [lngLat]);
+    return this.terrain ? this.elevation(lngLat[0], lngLat[1]) : null;
+  }
+
   /** A source of `spec` known as `id`, whose loads this map fires as MapLibre's map does. */
   private makeSource(id: string, spec: SourceSpecification): FakeAnySource {
     if (spec.type === 'geojson') {

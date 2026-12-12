@@ -229,6 +229,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | 3D model           | a glTF file (`.glb` or `.gltf`) the map draws for a label's objects while it is tilted, stretched to each object; not a two-way `model()`                                                                 | `models`                                    | mesh, asset                    |
 | terrain            | the relief under the map, from elevation tiles the app names: hillshade on every tilt, and a mesh the base map stands on while the map is tilted; null by default, then nothing of it is fetched or drawn | `terrain`, `NeatMapTerrain`                 | elevation, DEM, topography     |
 | hillshade          | the shading of the terrain's slopes, in the theme's shadow, highlight and accent colors, drawn under the water in `full` and `quiet`                                                                      | `--neat-map-hillshade-*`                    | relief shading, shaded relief  |
+| elevation          | the height of the ground above the sea at a position, in meters, as the terrain gives it with its exaggeration; a 3D object stands on the elevation under its center                                      | `elevation`                                 | height, altitude               |
 
 ## Video
 

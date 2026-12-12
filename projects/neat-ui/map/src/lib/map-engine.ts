@@ -432,6 +432,7 @@ export class MapEngine {
     this.map.on('render', this.onDrawn);
     this.map.on('idle', this.onDrawn);
     this.map.on('style.load', this.onStyleLoad);
+    this.map.on('sourcedata', this.onSourceData);
     this.setBusy(true);
   }
 
@@ -486,13 +487,36 @@ export class MapEngine {
 
   /**
    * Sets the frame's objects, drawn with the next frame: on the ground by the objects' layer, and
-   * on a tilted map by the 3D layer once three.js is there.
+   * on a tilted map by the 3D layer once three.js is there, standing on the terrain where it shows.
    */
   setObjects(objects: readonly MapObject[]): void {
     this.objects = objects;
     this.flatObjects.setObjects(objects);
-    this.objects3d?.setObjects(objects);
+    this.standObjects();
     this.showHighlight();
+  }
+
+  /**
+   * Gives the 3D layer the frame's objects: as they are without terrain, and while MapLibre holds
+   * terrain each standing on its elevation there (`queryTerrainElevation`, the exaggeration in it),
+   * 0 where MapLibre has none and for a position that is no finite number. Again whenever the
+   * terrain changes or a tile of it loads, so an object rises with the ground under it.
+   */
+  private standObjects(): void {
+    if (!this.objects3d) return;
+    if (this.terrainApplied === null) {
+      this.objects3d.setObjects(this.objects);
+      return;
+    }
+    this.objects3d.setObjects(
+      this.objects.map((object) => ({ ...object, elevation: this.elevationAt(object) })),
+    );
+  }
+
+  /** The terrain's elevation at an object's position, in meters; 0 where there is none. */
+  private elevationAt({ lon, lat }: MapObject): number {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return 0;
+    return this.map.queryTerrainElevation([lon, holdLatitude(lat)]) ?? 0;
   }
 
   /**
@@ -749,6 +773,7 @@ export class MapEngine {
     this.map.off('render', this.onDrawn);
     this.map.off('idle', this.onDrawn);
     this.map.off('style.load', this.onStyleLoad);
+    this.map.off('sourcedata', this.onSourceData);
     for (const marker of this.markers) marker.remove();
     this.markers.clear();
     // MapLibre removes the custom layers with the map, the 3D layer's renderer with it.
@@ -773,7 +798,7 @@ export class MapEngine {
     const tilted = tiltedStyle(given, this.tilt());
     // The terrain goes in the style, so a diff of it (a scheme's) keeps it and sets nothing again.
     const exaggeration = this.terrainWanted();
-    this.terrainApplied = exaggeration;
+    this.applyTerrain(exaggeration);
     const style =
       exaggeration === null ? tilted : { ...tilted, terrain: { source: TERRAIN, exaggeration } };
     const sources: Record<string, SourceSpecification> = { ...style.sources };
@@ -884,9 +909,22 @@ export class MapEngine {
     if (!this.ready()) return;
     const wanted = this.terrainWanted();
     if (wanted === this.terrainApplied) return;
-    this.terrainApplied = wanted;
     this.map.setTerrain(wanted === null ? null : { source: TERRAIN, exaggeration: wanted });
+    this.applyTerrain(wanted);
   }
+
+  /** Notes the terrain MapLibre holds now, and stands the 3D objects on it anew when it changed. */
+  private applyTerrain(exaggeration: number | null): void {
+    if (exaggeration === this.terrainApplied) return;
+    this.terrainApplied = exaggeration;
+    this.standObjects();
+  }
+
+  /** A tile of the terrain loaded: the ground under the 3D objects may have risen or fallen. */
+  private readonly onSourceData = (event: MapSourceDataEvent): void => {
+    if (this.destroyed || this.terrainApplied === null) return;
+    if (event.sourceId === TERRAIN && event.tile) this.standObjects();
+  };
 
   /** Loads three.js, once for the map's life; a failure is said and the objects stay flat. */
   private startThree(): void {
@@ -925,7 +963,7 @@ export class MapEngine {
       (gl, canvas) => new three.WebGLRenderer({ canvas, context: gl }),
       report,
     );
-    this.objects3d.setObjects(this.objects);
+    this.standObjects();
     this.objects3d.setHighlight(this.drawnIndex(this.highlight));
   }
 

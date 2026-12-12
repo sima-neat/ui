@@ -567,6 +567,24 @@ describe('Objects3dLayer', () => {
     expect(layer.hit(WIDTH / 2, HEIGHT / 2 + 2.25 * pxPerMeter + 5, 4)).toBeNull();
   });
 
+  it('stands an item on its elevation: drawn there, and hit where it shows', () => {
+    // A camera that sees up as up the screen: clip y grows by 1 for each 100 m of height.
+    const oblique = Float64Array.from(main);
+    oblique[9] = 1 / (100 * mercatorPerMeter(KARLSRUHE.lat));
+    layer.onAdd(map, asWebGL(gl));
+    const raised = item({ elevation: 50 });
+    layer.setObjects([raised]);
+    layer.render(asWebGL(gl), renderArgs(oblique));
+    const box = faces()[0];
+    expect(Array.from(box.instanceMatrix.array.slice(0, 16))).toEqual(
+      expectedMatrix(raised, null, originOf(raised)),
+    );
+    expect(box.instanceMatrix.array[14] / mercatorPerMeter(KARLSRUHE.lat)).toBeCloseTo(50.75, 3);
+    // Its foot is 50 m up: half a clip unit, a quarter of the canvas's height above its center.
+    expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBeNull();
+    expect(layer.hit(WIDTH / 2, HEIGHT / 4, 4)).toBe(0);
+  });
+
   it('answers the hit test for new items with the last frame’s camera', () => {
     layer.onAdd(map, asWebGL(gl));
     layer.setObjects([item()]);

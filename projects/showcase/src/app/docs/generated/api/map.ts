@@ -1223,7 +1223,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", and while the map is tilted raises the base map over it as a mesh. The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn."
+                  "text": ", and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn."
                 }
               ]
             }

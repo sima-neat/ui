@@ -25,6 +25,11 @@ export interface SceneObject {
   readonly width: number;
   /** Meters tall, where the app gives it. */
   readonly height?: number;
+  /**
+   * Meters above the sea of the ground it stands on (the terrain's, exaggerated as drawn); 0
+   * without, and for one that is no finite number.
+   */
+  readonly elevation?: number;
 }
 
 /** A 3D model's length and width, each in its heights: its proportions. */
@@ -65,8 +70,9 @@ export function objectSize(
 /**
  * The column-major matrix that takes the template's frame to the scene, relative to `origin` (a
  * position in Mercator units): scaled to `size` (meters, measured in Mercator units at the object's
- * latitude), turned to its bearing, and standing on the ground (its bottom at z 0) with its center
- * over its position. Its longitude is taken on the copy of the world nearest the origin's. Written
+ * latitude), turned to its bearing, and standing on the ground (its bottom at its elevation, in
+ * Mercator units at its latitude as its size is; at z 0 without one) with its center over its
+ * position. Its longitude is taken on the copy of the world nearest the origin's. Written
  * into `out`; null for a position or a bearing that is no finite number.
  *
  * Its determinant is negative, and that is right: the template's frame turns counter-clockwise
@@ -78,12 +84,13 @@ export function objectMatrix(
   origin: readonly [x: number, y: number],
   out: Float64Array,
 ): Float64Array | null {
-  const { lon, lat, bearing } = object;
+  const { lon, lat, bearing, elevation } = object;
   if (!Number.isFinite(lon) || !Number.isFinite(lat) || !Number.isFinite(bearing)) return null;
   const perMeter = mercatorPerMeter(lat);
   const length = size[0] * perMeter;
   const width = size[1] * perMeter;
   const height = size[2] * perMeter;
+  const ground = elevation !== undefined && Number.isFinite(elevation) ? elevation * perMeter : 0;
   const turn = (bearing * Math.PI) / 180;
   const sin = Math.sin(turn);
   const cos = Math.cos(turn);
@@ -104,7 +111,7 @@ export function objectMatrix(
   out[11] = 0;
   out[12] = mercatorX(nearestLongitude(lon, originLon)) - origin[0];
   out[13] = mercatorY(lat) - origin[1];
-  out[14] = height / 2;
+  out[14] = ground + height / 2;
   out[15] = 1;
   return out;
 }

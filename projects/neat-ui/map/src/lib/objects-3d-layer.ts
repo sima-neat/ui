@@ -3,7 +3,8 @@
  * as a MapLibre custom layer: each object as its label's 3D model, or as a box where it has none
  * or its model is still loading or failed. The look is the Autoware demo's: faces in the label's
  * color, see-through, unlit and double-sided, and edge lines where faces meet at an angle; the
- * hovered object's faces more opaque.
+ * hovered object's faces more opaque. Each stands on its `elevation`, the ground's height under it
+ * that the engine gives while the map has terrain, and at height 0 without one.
  *
  * The scene is Web Mercator relative to an origin (the first object with a finite position), so
  * its coordinates stay small and 32-bit floats hold them to the millimeter; the camera's matrix is

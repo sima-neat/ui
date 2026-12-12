@@ -24,24 +24,40 @@ test('the matrix holds both looks, and the full look under the data load, at thr
       `full with the load at ${throttle}`,
     );
   }
-  assert.equal(matrix.length, 8);
-  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 8);
+  assert.equal(matrix.length, 10);
+  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 10);
   assert.ok(matrix.some((run) => run.name === 'basemap full + load'));
   assert.deepEqual(
     mapMatrix({ board: true }).map((run) => run.throttle),
-    [1, 1, 1, 1],
+    [1, 1, 1, 1, 1],
   );
 });
 
 test('the load runs name the BEV budget, 100 objects and 30,000 points', () => {
   const load = mapMatrix().filter((run) => run.query.objects);
-  assert.equal(load.length, 4);
+  assert.equal(load.length, 6);
   assert.ok(load.every((run) => run.query.points === '30000'));
   assert.ok(load.every((run) => run.name.includes('+ load')));
 });
 
+test('one run holds the same load at the same tilt over the terrain, at both throttles', () => {
+  const tilted = mapMatrix().filter((run) => run.query.tilt === '60' && !run.query.terrain);
+  const terrain = mapMatrix().filter((run) => run.query.terrain);
+  assert.deepEqual(
+    terrain.map((run) => [run.name, run.query.terrain, run.throttle]),
+    [
+      ['full + load, tilted 60, terrain', '1', 1],
+      ['full + load, tilted 60, terrain', '1', 4],
+    ],
+  );
+  terrain.forEach((run, i) => {
+    const { terrain: _terrain, ...rest } = run.query;
+    assert.deepEqual(rest, tilted[i].query, 'the load and tilt of the run without terrain');
+  });
+});
+
 test('one run holds the load at a tilt of 60 degrees, at both throttles', () => {
-  const tilted = mapMatrix().filter((run) => run.query.tilt === '60');
+  const tilted = mapMatrix().filter((run) => run.query.tilt === '60' && !run.query.terrain);
   assert.deepEqual(
     tilted.map((run) => [run.name, run.query.basemap, run.throttle]),
     [
@@ -49,7 +65,7 @@ test('one run holds the load at a tilt of 60 degrees, at both throttles', () => 
       ['full + load, tilted 60', 'full', 4],
     ],
   );
-  assert.equal(mapMatrix().filter((run) => run.query.tilt).length, 2);
+  assert.equal(mapMatrix().filter((run) => run.query.tilt).length, 4);
 });
 
 test("a run's page address carries its query", () => {

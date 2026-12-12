@@ -152,7 +152,7 @@
             // showcase serves it. The map page's folder and tiles are the showcase's too, no second
             // copy: the label fonts from the kit's source, MapLibre's worker from the installed
             // maplibre-gl (as the showcase's build and the package build take them), and the tiles
-            // as `map/showcase.pmtiles`.
+            // and the terrain as `map/showcase.pmtiles` and `map/showcase-terrain.pmtiles`.
             "assets": [
               {
                 "glob": "shelf.webp",
@@ -160,7 +160,7 @@
                 "output": "examples"
               },
               {
-                "glob": "showcase.pmtiles",
+                "glob": "{showcase,showcase-terrain}.pmtiles",
                 "input": "projects/showcase/public/map",
                 "output": "map"
               },

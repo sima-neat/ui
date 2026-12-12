@@ -1,6 +1,6 @@
 // The map's frame budget: `neat-map` in each look (`full`, `quiet`) flown along the bench's
 // 20 s path on its map page (`/#/map`), `full` also under the data load (100 objects and 30,000
-// points at 20 Hz, the BEV's budget), with Chrome's CPU at full speed and slowed 4× (CDP's
+// points at 20 Hz, the BEV's budget), flat, tilted 60° and tilted over the showcase's terrain, with Chrome's CPU at full speed and slowed 4× (CDP's
 // `Emulation.setCPUThrottlingRate`; on a board the CPU is the board's own, so only full speed). A
 // run passes when its frames are smooth, the bench's tier: p95 within 1.25 refresh intervals and
 // at most 5 % dropped.
@@ -49,6 +49,11 @@ export function mapMatrix({ board = false } = {}) {
     {
       name: 'full + load, tilted 60',
       query: { basemap: 'full', objects: '100', points: '30000', tilt: '60' },
+    },
+    // The same over the showcase's terrain: the mesh, the hillshade and the data draped on it.
+    {
+      name: 'full + load, tilted 60, terrain',
+      query: { basemap: 'full', objects: '100', points: '30000', tilt: '60', terrain: '1' },
     },
   ];
   return (board ? [1] : THROTTLES).flatMap((throttle) => runs.map((run) => ({ ...run, throttle })));

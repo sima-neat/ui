@@ -3568,6 +3568,8 @@ The map with terrain: the hills and the valley under it. `terrain` takes elevati
 
 With terrain the map shades the slopes, flat as well as tilted (the hillshade, in the theme's colors), and while it is tilted, as here, the land rises: the city stands on the ground, and the hills beyond it stand above it. `exaggeration` stretches the heights (here twice, to show the slopes of a gentle valley). Drag to turn and tilt the map.
 
+The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it in 3D while the map is tilted, each vehicle at the height of the ground under it.
+
 The showcase cut its elevation tiles with the map region command (`npx neat-map-region … --terrain`), which reads them from Mapterhorn once; [`NeatMap`](../components/map.md#neatmap) says how.
 
 <details>
@@ -3577,8 +3579,14 @@ The showcase cut its elevation tiles with the map region command (`npx neat-map-
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapTerrain } from '@sima-palette/ui/map';
+import {
+  NEAT_MAP_SEDAN,
+  NeatMap,
+  type NeatMapModels,
+  type NeatMapTerrain,
+} from '@sima-palette/ui/map';
 import { AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
+import { trafficFrames } from './traffic';
 
 @Component({
   selector: 'app-terrain',
@@ -3593,6 +3601,8 @@ export class Terrain {
   protected readonly terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };
   protected readonly center = AREA_CENTER;
   protected readonly bearing = 120;
+  protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
+  protected readonly frame = trafficFrames();
 }
 ```
 
@@ -3603,11 +3613,13 @@ export class Terrain {
   [tiles]="tiles"
   [extras]="extras"
   [terrain]="terrain"
-  label="Hills round the city, shaded and raised, seen from the north-west"
+  label="Traffic in the city's valley, the hills beyond raised, seen from the north-west"
   [center]="center"
-  [zoom]="13.8"
+  [zoom]="16.5"
   [pitch]="60"
   [bearing]="bearing"
+  [frame]="frame()"
+  [models]="models"
   interactive
 />
 ```
@@ -3649,6 +3661,220 @@ export const AREA_BOUNDS: NeatMapBounds = {
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
 export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
+ */
+
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
+
+/** The loop measured: its points, and how far along it each one is, m. */
+class Track {
+  private readonly lonLat: Float64Array;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the loop's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
+  bearing(distance: number): number {
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
 ```
 
 `map.example.css`
@@ -3843,7 +4069,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
-  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn.
+  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn.
 
 - **`buildings`** `NeatMapBuildings`, default `'solid'`
 

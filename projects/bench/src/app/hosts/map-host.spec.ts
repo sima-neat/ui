@@ -10,6 +10,7 @@ import {
   MapHost,
   type MapBenchResult,
   basemapOf,
+  terrainOf,
   tiltOf,
 } from './map-host';
 import { MAP_LOAD } from '../synth/map-load';
@@ -102,6 +103,37 @@ describe('MapHost', () => {
     }
     expect([...pitches]).toEqual([45]);
     expect((window.benchMap as MapBenchResult).tilt).toBe(45);
+    fixture.destroy();
+  });
+
+  it('draws the showcase’s terrain where the query says terrain=1', () => {
+    const { fixture, map } = setup({ terrain: '1' });
+    expect(map.terrain()).toEqual({ tiles: 'map/showcase-terrain.pmtiles' });
+    fixture.destroy();
+  });
+
+  it('draws no terrain without terrain=1', () => {
+    const { fixture, map } = setup();
+    expect(map.terrain()).toBeNull();
+    fixture.destroy();
+    const terrain = (value: string | null) => terrainOf({ get: () => value });
+    expect(terrain('1')).toBe(true);
+    for (const other of [null, '', '0', 'yes', 'true']) expect(terrain(other)).toBe(false);
+  });
+
+  it('publishes that it drew the terrain', async () => {
+    const { fixture, goIdle } = setup({ terrain: '1', tilt: '60' });
+    goIdle();
+    await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
+    expect((window.benchMap as MapBenchResult).terrain).toBe(true);
+    fixture.destroy();
+  });
+
+  it('publishes that it drew none without terrain=1', async () => {
+    const { fixture, goIdle } = setup();
+    goIdle();
+    await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
+    expect((window.benchMap as MapBenchResult).terrain).toBe(false);
     fixture.destroy();
   });
 

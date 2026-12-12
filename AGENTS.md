@@ -808,19 +808,22 @@ those 20 s of frames (`MAP_MEASURE_MS`, the flight's length) and each frame's sc
 publishes `{ error }` there instead, and the harness records that run as failed with the reason,
 goes on, and writes its files in any case. `?basemap=` picks the look. `?tilt=<degrees>` (0 to 60)
 holds the pitch at that tilt at every pose instead of the flight's own, and `benchMap` names it.
-With `?objects=` or `?points=` (the other at the budget's) the map also draws a data load over the
+`?terrain=1` draws the showcase's terrain (`showcase-terrain.pmtiles`, served beside the tiles from
+the showcase's own folder), its mesh while tilted, and `benchMap` says so (`terrain`). With
+`?objects=` or `?points=` (the other at the budget's) the map also draws a data load over the
 flight's area from the start of the measurement (`synth/map-load.ts`, the BEV load in geographic
 coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar returns as a
 `Float64Array` of longitude, latitude pairs jittered in place, seeded, a new `NeatMapFrame` at 20 Hz
 from a timer outside Angular), so the cost of the data is the difference from the same look without
 it; a page with neither query draws the base map alone. `npm run bench:build`, then `node
 projects/bench/harness/map-budget.mjs --out <file.json>` runs `full`, `quiet`, `full + load` (the
-budget's size) and `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws)
-at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target remote --ssh
-<user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium on the board
-instead, at the board's own speed, the bench served from the laptop through the reverse tunnel
-(`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and its
-python server answers no byte ranges). It is not part of the ladders. Run files go to
+budget's size), `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws)
+and `full + load, tilted 60, terrain` (the same with `terrain=1`, so the terrain's cost is the
+difference) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
+remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium
+on the board instead, at the board's own speed, the bench served from the laptop through the reverse
+tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and
+its python server answers no byte ranges). It is not part of the ladders. Run files go to
 `projects/bench/results/`, which is gitignored; each campaign's summary is published as a page. **A
 board campaign is one command shape:** `npm run bench:build`, then `npm run bench:run -- --target
 remote --ssh <user@board> --remote-display bare --serve board --trace ...` (ladder E, the soak, in
@@ -1729,6 +1732,16 @@ and a style language are where a renderer's years go.
   vehicles. A `height` that is no finite number above 0 counts as none, said once a label in dev
   mode, so an object drawn on a flat map never vanishes on a tilted one. A model stands y up with
   its front toward +z, as glTF has it, and the template stands it up, x forward.
+  **Elevation:** an object stands with its bottom at its `elevation` (`SceneObject`, meters,
+  measured in Mercator units at its latitude as its size is), 0 without one. The engine gives it one
+  only while MapLibre holds terrain (`standObjects`): the terrain's elevation at the object's
+  position, `map.queryTerrainElevation`, which has the exaggeration in it, 0 where MapLibre has none
+  and for a position that is no finite number. It asks again for every update, when the terrain
+  changes (on, off, a new exaggeration) and when a tile of the terrain's source loads (MapLibre's
+  `sourcedata` with a tile), so an object rises with the ground under it as the tiles come. Without
+  terrain the 3D layer gets the objects as they are and nothing is asked. An object stands level at
+  the height of its center's ground: on a slope one end sinks into it. The box corners follow the
+  matrix, so the hit test finds an object where it stands.
   **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
   with no depth write, edges in the label's color where faces meet at more than 30°, and the hovered
   object's faces at 0.45. The model's own colors are not used, only the label's, so a class has one
@@ -1783,7 +1796,12 @@ and a style language are where a renderer's years go.
   the clip volume, which would leave half a dot at every seam. Each update (`setPoints`,
   `setObjects`, `setHighlight`, `setFootprintsShown`) changes the layer's `terrainTileRevision`
   before it asks for a frame, so MapLibre draws the tiles again; a zoom alone redraws them once
-  the map stops moving, as MapLibre redraws its own layers' tiles.
+  the map stops moving, as MapLibre redraws its own layers' tiles. So a draped dot is a disc lying
+  on the ground, not one facing the camera as on a flat map: the tilt squashes it, flatter the
+  farther it is, and a tile nearer the camera, enlarged by the perspective, shows its dots larger;
+  on a slope, which the exaggeration steepens, the texture stretches along the slope, so a dot
+  there is longer up the slope than across it, as the roads under it are. The 3D objects are no
+  texture: they stand on the mesh at its elevation (the 3D bullet above).
   `exaggeration` is 1 by default, held to 0 to 5, and a value that is no finite number counts as 1
   (`terrainExaggeration`). The elevation tiles count for `aria-busy` as a base source. While
   `terrain` is set the map credits them in its corner as the other credits,

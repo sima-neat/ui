@@ -544,6 +544,20 @@ describe('the map examples with data', () => {
     fixture.destroy();
   });
 
+  it('drives the loop’s traffic over the terrain, the cars as the sedan', async () => {
+    const fixture = TestBed.createComponent(Terrain);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    expect(map.zoom()).toBe(16.5);
+    expect(map.models()).toEqual({ car: NEAT_MAP_SEDAN });
+    const first = map.frame();
+    expect(objectsOf(first).length).toBe(8);
+    await vi.advanceTimersByTimeAsync(200);
+    fixture.detectChanges();
+    expect(map.frame()).not.toBe(first);
+    fixture.destroy();
+  });
+
   it('drives behind car 1 on a tilted map, turning with it, through moving traffic', async () => {
     const fixture = TestBed.createComponent(DrivingIn3D);
     fixture.detectChanges();
