@@ -397,6 +397,28 @@ describe('MapData', () => {
       );
     });
 
+    it('says once a label an object whose height is no positive number, which is drawn as without one', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const flat = { ...car, height: 0 };
+      const low = { ...bus, height: Number.NaN };
+      update({ frame: { objects: [flat, low, { ...car, height: -1 }] }, models: { car: SEDAN } });
+      update({ frame: { objects: [flat, low] }, models: { car: SEDAN } });
+      // Handed as given: the 3D layer draws it as it draws an object without a height.
+      expect(sink.objects3d.at(-1)).toEqual([scene(flat, 0, BLUE, SEDAN), scene(low, 1, ORANGE)]);
+      expect(warn.mock.calls).toEqual(
+        isDevMode()
+          ? [
+              [
+                'neat-map: an object of "car" has a height that is no positive number (0); drawn at its 3D model’s proportions in 3D',
+              ],
+              [
+                'neat-map: an object of "bus" has a height that is no positive number (NaN); drawn 1.5 m tall in 3D',
+              ],
+            ]
+          : [],
+      );
+    });
+
     it('hands none while frames hold none, and none once after they held some', () => {
       update({ frame: { lines: route().lines } });
       update({ models: { car: SEDAN } });

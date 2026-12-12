@@ -112,7 +112,12 @@ function expectedMatrix(
   aspect: ModelAspect | null,
   origin: [number, number],
 ): number[] {
-  const matrix = objectMatrix(of, objectSize(of, aspect)!, origin, new Float64Array(16))!;
+  const matrix = objectMatrix(
+    of,
+    objectSize(of, aspect, new Float64Array(3))!,
+    origin,
+    new Float64Array(16),
+  )!;
   return Array.from(Float32Array.from(matrix));
 }
 
@@ -326,7 +331,7 @@ describe('Objects3dLayer', () => {
       item({ lon: NaN }),
       item({ length: 0 }),
       item({ bearing: Infinity }),
-      item({ height: -1 }),
+      item({ width: NaN }),
       item({ lon: east(5) }),
     ]);
     render();
@@ -336,6 +341,17 @@ describe('Objects3dLayer', () => {
     expect(Array.from(faces()[0].instanceMatrix.array.slice(0, 16))).toEqual(
       expectedMatrix(item({ lon: east(5) }), null, originOf(item({ length: 0 }))),
     );
+  });
+
+  it('draws an item whose height is no positive number as one without a height', () => {
+    layer.onAdd(map, asWebGL(gl));
+    layer.setObjects([item({ height: 0 }), item({ height: NaN }), item({ height: -1 })]);
+    render();
+    expect(faces()[0].count).toBe(3);
+    const box = expectedMatrix(item(), null, originOf(item()));
+    for (let k = 0; k < 3; k++) {
+      expect(Array.from(faces()[0].instanceMatrix.array.slice(16 * k, 16 * k + 16))).toEqual(box);
+    }
   });
 
   it('draws nothing, and renders nothing, for no items or none it can draw', () => {

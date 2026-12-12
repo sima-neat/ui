@@ -36,17 +36,30 @@ export interface ModelAspect {
 const positive = (value: number): boolean => Number.isFinite(value) && value > 0;
 
 /**
+ * Whether `height` is one the 3D view draws an object at: a finite number above 0. Any other is
+ * taken as none.
+ */
+export const isHeight = (height: number | undefined): height is number =>
+  height !== undefined && positive(height);
+
+/**
  * The object's length, width and height in meters, as drawn: a box `BOX_HEIGHT` tall, a 3D model
  * (`aspect`) as tall as its proportions make it for the object's length, and either stretched to
- * the object's own height where it gives one. Null where a size is no finite number above 0.
+ * the object's own height where it gives one (`isHeight`; any other height is taken as none, so an
+ * object drawn on a flat map never vanishes on a tilted one). Written into `out`; null where the
+ * length or the width is no finite number above 0.
  */
 export function objectSize(
   object: SceneObject,
   aspect: ModelAspect | null,
-): [length: number, width: number, height: number] | null {
-  const { length, width } = object;
-  const height = object.height ?? (aspect ? length / aspect.length : BOX_HEIGHT);
-  return positive(length) && positive(width) && positive(height) ? [length, width, height] : null;
+  out: Float64Array,
+): Float64Array | null {
+  const { length, width, height } = object;
+  if (!positive(length) || !positive(width)) return null;
+  out[0] = length;
+  out[1] = width;
+  out[2] = isHeight(height) ? height : aspect ? length / aspect.length : BOX_HEIGHT;
+  return out;
 }
 
 /**
@@ -61,7 +74,7 @@ export function objectSize(
  */
 export function objectMatrix(
   object: SceneObject,
-  size: readonly [length: number, width: number, height: number],
+  size: ArrayLike<number>,
   origin: readonly [x: number, y: number],
   out: Float64Array,
 ): Float64Array | null {

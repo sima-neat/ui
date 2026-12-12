@@ -4,6 +4,8 @@ import { mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import {
   BOX_HEIGHT,
   boxCorners,
+  isHeight,
+  type ModelAspect,
   objectMatrix,
   objectSize,
   type SceneObject,
@@ -35,38 +37,54 @@ function determinant(m: Float64Array): number {
 }
 
 describe('objectSize', () => {
+  const size = (object: SceneObject, aspect: ModelAspect | null) =>
+    objectSize(object, aspect, new Float64Array(3));
+
   it('stands a box without a height 1.5 m tall', () => {
     expect(BOX_HEIGHT).toBe(1.5);
-    expect(objectSize(car(), null)).toEqual([4, 2, 1.5]);
+    expect(size(car(), null)).toEqual(new Float64Array([4, 2, 1.5]));
   });
 
   it('gives a box its own height', () => {
-    expect(objectSize(car({ height: 3 }), null)).toEqual([4, 2, 3]);
+    expect(size(car({ height: 3 }), null)).toEqual(new Float64Array([4, 2, 3]));
   });
 
   it('keeps a model’s proportion of height to length without a height', () => {
-    const size = objectSize(car({ length: 4.2, width: 1.9 }), { length: 2.8, width: 1.2 });
-    expect(size?.[0]).toBe(4.2);
-    expect(size?.[1]).toBe(1.9);
-    expect(size?.[2]).toBeCloseTo(1.5, 12);
+    const drawn = size(car({ length: 4.2, width: 1.9 }), { length: 2.8, width: 1.2 });
+    expect(drawn?.[0]).toBe(4.2);
+    expect(drawn?.[1]).toBe(1.9);
+    expect(drawn?.[2]).toBeCloseTo(1.5, 12);
   });
 
   it('stretches a model to all three sizes given', () => {
-    expect(objectSize(car({ height: 2.5 }), { length: 2.8, width: 1.2 })).toEqual([4, 2, 2.5]);
+    expect(size(car({ height: 2.5 }), { length: 2.8, width: 1.2 })).toEqual(
+      new Float64Array([4, 2, 2.5]),
+    );
   });
 
-  it('gives null for a size that is no finite number above 0', () => {
+  it('writes into the array it is given and answers it', () => {
+    const out = new Float64Array(3);
+    expect(objectSize(car(), null, out)).toBe(out);
+  });
+
+  it('takes a height that is no finite number above 0 as none', () => {
+    for (const height of [0, -2, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(size(car({ height }), null)).toEqual(new Float64Array([4, 2, BOX_HEIGHT]));
+      expect(size(car({ height }), { length: 2, width: 1 })?.[2]).toBeCloseTo(2, 12);
+      expect(isHeight(height)).toBe(false);
+    }
+    expect(isHeight(0.1)).toBe(true);
+  });
+
+  it('gives null for a length or width that is no finite number above 0', () => {
     for (const over of [
       { length: Number.NaN },
       { length: 0 },
       { width: -1 },
       { width: Number.POSITIVE_INFINITY },
-      { height: 0 },
-      { height: Number.NaN },
-      { height: -2 },
     ]) {
-      expect(objectSize(car(over), null)).toBeNull();
-      expect(objectSize(car(over), { length: 2.8, width: 1.2 })).toBeNull();
+      expect(size(car(over), null)).toBeNull();
+      expect(size(car(over), { length: 2.8, width: 1.2 })).toBeNull();
     }
   });
 });

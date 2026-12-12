@@ -2367,7 +2367,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own proportion of height to length."
+                  "text": "Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own proportion of height to length. A height that is no finite number above 0 counts as none, and dev mode says so once a label."
                 }
               ]
             }

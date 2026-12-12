@@ -1624,8 +1624,10 @@ and a style language are where a renderer's years go.
   **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m
   tall, one default for every label (a car's height), and a model without `height` keeps its own
   proportion of height to length. With `height` a model is stretched to all three, as the
-  Autoware demo fits its vehicles. A model stands y up with its front toward +z, as glTF has it,
-  and the template stands it up, x forward.
+  Autoware demo fits its vehicles. A `height` that is no finite number above 0 counts as none,
+  said once a label in dev mode, so an object drawn on a flat map never vanishes on a tilted one.
+  A model stands y up with its front toward +z, as glTF has it, and the template stands it up, x
+  forward.
   **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
   with no depth write, edges in the label's color where faces meet at more than 30°, and the
   hovered object's faces at 0.45. The model's own colors are not used, only the label's, so a class

@@ -19,6 +19,7 @@ import type { MapEngine, MapGrid, MapSceneObject } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer } from './model';
 import type { MapPointSet } from './points-layer';
 import { sayOnce, unresolvedColor } from './say-once';
+import { BOX_HEIGHT, isHeight } from './scene-geometry';
 
 /** Where the data goes: the engine. */
 export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints' | 'setObjects3d'>;
@@ -173,7 +174,9 @@ export class MapData {
    * Gives the engine the frame's objects for the 3D layer, each with its label's color as numbers,
    * its label’s 3D model (null for a box) and its index and id in the frame, which a hit and the
    * highlight name. An object whose label's color does not resolve to numbers is left out, as a set
-   * of points of it is, and said once in dev mode. Nothing while frames hold none.
+   * of points of it is, and said once in dev mode; one whose height is no positive number is drawn
+   * as one without a height (`objectSize`), said once a label in dev mode. Nothing while frames hold
+   * none.
    */
   private setObjects3d(frame: NeatMapFrame, look: LookOf): void {
     const models = this.models ?? {};
@@ -191,6 +194,14 @@ export class MapData {
       }
       const { lon, lat, bearing, length, width, height } = object;
       const model = Object.hasOwn(models, label) ? models[label] : null;
+      if (height !== undefined && !isHeight(height)) {
+        const drawn = model === null ? `${BOX_HEIGHT} m tall` : 'at its 3D model’s proportions';
+        sayOnce(
+          this.said,
+          `objects height ${label}`,
+          `an object of "${label}" has a height that is no positive number (${height}); drawn ${drawn} in 3D`,
+        );
+      }
       const id = object.id ?? index;
       objects.push({ lon, lat, bearing, length, width, height, rgb, model, index, id });
     });

@@ -124,6 +124,8 @@ export class Objects3dLayer implements CustomLayerInterface {
   private width = 0;
   private height = 0;
   private readonly moved = new Float32Array(16);
+  /** An object's size in meters, as a conversion draws it. */
+  private readonly size = new Float64Array(3);
 
   /**
    * `store` gives the 3D models' templates (the engine makes it, repainting the map as each model
@@ -278,7 +280,7 @@ export class Objects3dLayer implements CustomLayerInterface {
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       const template = this.templateOf(it);
-      const size = objectSize(it, template.aspect);
+      const size = objectSize(it, template.aspect, this.size);
       const slot = this.slot(drawn);
       if (!size || !objectMatrix(it, size, origin, slot.matrix)) continue;
       slot.item = i;

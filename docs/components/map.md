@@ -3823,7 +3823,7 @@ It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`,
 
 - **`height`** `number`, optional
 
-  Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own proportion of height to length.
+  Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own proportion of height to length. A height that is no finite number above 0 counts as none, and dev mode says so once a label.
 
 - **`bearing`** `number`
 

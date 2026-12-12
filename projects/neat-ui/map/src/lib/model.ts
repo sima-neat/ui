@@ -63,7 +63,8 @@ export interface NeatMapObject extends NeatMapPosition {
   readonly width: number;
   /**
    * Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own
-   * proportion of height to length.
+   * proportion of height to length. A height that is no finite number above 0 counts as none, and
+   * dev mode says so once a label.
    */
   readonly height?: number;
   /** Its heading, degrees clockwise from north. */
