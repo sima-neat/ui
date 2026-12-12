@@ -18,6 +18,7 @@ export type {
   NeatMapLayer,
   NeatMapLine,
   NeatMapMarker,
+  NeatMapModels,
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,

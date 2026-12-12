@@ -291,7 +291,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", which frames all the data."
+              "text": ", which frames all the data. Followed with "
+            },
+            {
+              "kind": "code",
+              "text": "followBearing"
+            },
+            {
+              "kind": "text",
+              "text": " on a tilted map, the camera drives along in 3D behind the object."
             }
           ]
         },
@@ -387,6 +395,47 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": " included."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Tilted ("
+            },
+            {
+              "kind": "code",
+              "text": "pitch"
+            },
+            {
+              "kind": "text",
+              "text": " above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " looks stand up, hiding what is behind them. The objects' headings and outline stay on the ground. "
+            },
+            {
+              "kind": "code",
+              "text": "models"
+            },
+            {
+              "kind": "text",
+              "text": " says which model a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first tilt, so a flat map carries none of it."
             }
           ]
         },
@@ -899,6 +948,136 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "models",
+          "type": "NeatMapModels",
+          "default": "{}",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The 3D models of the labels, each a glTF file ("
+                },
+                {
+                  "kind": "code",
+                  "text": ".glb"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": ".gltf"
+                },
+                {
+                  "kind": "text",
+                  "text": "): a label to the file's address, relative to the document or absolute, as "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " is."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "While the map is tilted ("
+                },
+                {
+                  "kind": "code",
+                  "text": "pitch"
+                },
+                {
+                  "kind": "text",
+                  "text": " above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged over the kit's own, a sedan for "
+                },
+                {
+                  "kind": "code",
+                  "text": "car"
+                },
+                {
+                  "kind": "text",
+                  "text": " in the map's assets ("
+                },
+                {
+                  "kind": "code",
+                  "text": "assets"
+                },
+                {
+                  "kind": "text",
+                  "text": "), so cars come as models with no setup, and an entry of "
+                },
+                {
+                  "kind": "code",
+                  "text": "car"
+                },
+                {
+                  "kind": "text",
+                  "text": " here replaces it. A model is loaded once per page, on the first tilt. One that does not load stays a box, said once in dev mode."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A model stands y up with its front toward +z, as glTF has it, and is stretched to its object: its "
+                },
+                {
+                  "kind": "code",
+                  "text": "length"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "width"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and its "
+                },
+                {
+                  "kind": "code",
+                  "text": "height"
+                },
+                {
+                  "kind": "text",
+                  "text": " where the object has one; without "
+                },
+                {
+                  "kind": "code",
+                  "text": "height"
+                },
+                {
+                  "kind": "text",
+                  "text": " the model keeps its own proportion of height to length. A box without "
+                },
+                {
+                  "kind": "code",
+                  "text": "height"
+                },
+                {
+                  "kind": "text",
+                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges. The app serves the files as it serves its assets."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "markers",
           "type": "readonly NeatMapMarker[]",
           "default": "[]",
@@ -1008,6 +1187,23 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Above 0 the map is in 3D: the objects are drawn as models or boxes ("
+                },
+                {
+                  "kind": "code",
+                  "text": "models"
+                },
+                {
+                  "kind": "text",
+                  "text": ") and the buildings stand up. At 0 the map is flat, and nothing of 3D is drawn or loaded."
                 }
               ]
             }
@@ -2052,6 +2248,39 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/map/src/lib/marker-template.ts"
     },
     {
+      "name": "NeatMapModels",
+      "kind": "type",
+      "definition": "Readonly<Record<string, string>>",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The 3D models of the labels: a label (\"car\") to the address of a glTF file ("
+            },
+            {
+              "kind": "code",
+              "text": ".glb"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": ".gltf"
+            },
+            {
+              "kind": "text",
+              "text": "), relative to the document or absolute."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
       "name": "NeatMapObject",
       "kind": "interface",
       "extends": [
@@ -2138,7 +2367,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Meters tall, for the 3D view; the view picks a height where it is missing."
+                  "text": "Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own proportion of height to length."
                 }
               ]
             }

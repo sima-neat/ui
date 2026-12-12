@@ -3139,7 +3139,7 @@ Hovering an object with a mouse or pen, or tapping it, outlines it and reads it 
 </neat-map>
 ```
 
-`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, and so does `fit()`, which frames all the data.
+`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, and so does `fit()`, which frames all the data. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the object.
 
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
@@ -3152,6 +3152,8 @@ The app serves the map's assets: the label fonts and MapLibre's worker, the part
 ```
 
 An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent as anything else, `application/octet-stream` included.
+
+Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what is behind them. The objects' headings and outline stay on the ground. `models` says which model a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first tilt, so a flat map carries none of it.
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 
@@ -3223,6 +3225,14 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin neither is needed.
 
+- **`models`** `NeatMapModels`, default `{}`
+
+  The 3D models of the labels, each a glTF file (`.glb` or `.gltf`): a label to the file's address, relative to the document or absolute, as `tiles` is.
+
+  While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged over the kit's own, a sedan for `car` in the map's assets (`assets`), so cars come as models with no setup, and an entry of `car` here replaces it. A model is loaded once per page, on the first tilt. One that does not load stays a box, said once in dev mode.
+
+  A model stands y up with its front toward +z, as glTF has it, and is stretched to its object: its `length` and `width`, and its `height` where the object has one; without `height` the model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges. The app serves the files as it serves its assets.
+
 - **`markers`** `readonly NeatMapMarker[]`, default `[]`
 
   Places the app marks, each with an id and a position, drawn by the `ng-template[neatMapMarker]` inside the map, over the data. A marker whose position is no finite number is not shown, and of an id that repeats, the first marker is. A marker given anew with the same id keeps its content, moved to its new position.
@@ -3248,6 +3258,8 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`pitch`** `number`, default `0`
 
   How far the camera tilts, in degrees from straight down, up to 85; it follows the user.
+
+  Above 0 the map is in 3D: the objects are drawn as models or boxes (`models`) and the buildings stand up. At 0 the map is flat, and nothing of 3D is drawn or loaded.
 
 - **`hovered`** `NeatMapObjectId | null`, default `null`
 
@@ -3399,7 +3411,7 @@ It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`,
 
 - **`height`** `number`, optional
 
-  Meters tall, for the 3D view; the view picks a height where it is missing.
+  Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own proportion of height to length.
 
 - **`bearing`** `number`
 
@@ -3614,6 +3626,16 @@ Text, buttons and links work in it: a button is clicked and takes the keys as an
 **Template context**
 
 - **`$implicit`** `NeatMapMarker`
+
+### `NeatMapModels`
+
+Type from `@sima-palette/ui/map`.
+
+The 3D models of the labels: a label ("car") to the address of a glTF file (`.glb` or `.gltf`), relative to the document or absolute.
+
+```ts
+type NeatMapModels = Readonly<Record<string, string>>
+```
 
 ### `NeatMapPick`
 

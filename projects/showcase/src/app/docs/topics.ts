@@ -1029,6 +1029,7 @@ export const GROUPS: readonly TopicGroup[] = [
               'NeatMapLayer',
               'NeatMapMarker',
               'NeatMapMarkerTemplate',
+              'NeatMapModels',
               'NeatMapPick',
               'NEAT_MAP_OPENFREEMAP',
             ],

@@ -4783,6 +4783,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "models",
+    "part": "NeatMap",
+    "text": "The 3D models of the labels, each a glTF file (.glb or .gltf): a label to the file's address, relative to the document or absolute, as tiles…"
+  },
+  {
+    "kind": "member",
     "name": "markers",
     "part": "NeatMap",
     "text": "Places the app marks, each with an id and a position, drawn by the ng-template[neatMapMarker] inside the map, over the data."
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "center",
     "part": "NeatMap",
     "text": "The point in the middle of the map, in degrees; it follows the user."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "zoom",
     "part": "NeatMap",
     "text": "The zoom level: 0 shows the world, each step doubles the scale; it follows the user."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "bearing",
@@ -5110,6 +5116,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapModels",
+    "partKind": "type",
+    "text": "The 3D models of the labels: a label (\"car\") to the address of a glTF file (.glb or .gltf), relative to the document or absolute."
+  },
+  {
+    "kind": "part",
     "name": "NeatMapObject",
     "partKind": "interface",
     "text": "An object seen on the map, such as a detection, a track or a vehicle."
@@ -5136,7 +5148,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "height",
     "part": "NeatMapObject",
-    "text": "Meters tall, for the 3D view; the view picks a height where it is missing."
+    "text": "Meters tall, for the 3D view."
   },
   {
     "kind": "member",
@@ -7195,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "snapshot",
     "part": "NeatVideoTile",
     "text": "The metadata queue's counters and lateness window, for the app's lateness notice."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "resetLatenessWindow",
@@ -7207,10 +7222,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "bufferSettleMs",
     "partKind": "function",
     "text": "How long, in ms, to keep the late warning off after the video sync buffer changes."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "fitAllTileWidth",

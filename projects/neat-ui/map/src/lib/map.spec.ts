@@ -28,6 +28,7 @@ import type {
   NeatMapFrame,
   NeatMapLayer,
   NeatMapMarker,
+  NeatMapModels,
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
@@ -58,6 +59,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [foreground]="foreground()"
     [styles]="styles()"
     [assets]="assets()"
+    [models]="models()"
     [label]="label()"
     [center]="center()"
     (centerChange)="wrote('center', $event)"
@@ -94,6 +96,7 @@ class Host {
   readonly foreground = signal<NeatMapLayer | null>(null);
   readonly styles = signal<readonly NeatOverlayClassStyle[]>([]);
   readonly assets = signal('neat-map/');
+  readonly models = signal<NeatMapModels>({});
   readonly label = signal('Stuttgart');
   readonly center = signal<Center>({ lat: 48.78, lon: 9.18 });
   readonly zoom = signal(14);
@@ -1347,6 +1350,65 @@ describe('NeatMap', () => {
     it('removes the map when it is destroyed', () => {
       fixture.destroy();
       expect(map().removed).toBe(true);
+    });
+  });
+
+  describe('the 3D models', () => {
+    let given: (string | null)[][];
+    beforeEach(async () => {
+      vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+      given = [];
+      await create((options) => {
+        const engine = new MapEngine(options, module);
+        const set = engine.setObjects3d.bind(engine);
+        engine.setObjects3d = (objects) => {
+          given.push(objects.map((o) => o.model));
+          set(objects);
+        };
+        return engine;
+      });
+      map().loadStyle();
+    });
+    const frame = { objects: [car, { ...car, label: 'bus' }, { ...car, label: 'bike' }] };
+    const latest = () => given.at(-1);
+
+    it('gives the kit’s sedan to cars, a box to every other label', async () => {
+      host.frame.set(frame);
+      await settle();
+      runFrames();
+      expect(latest()).toEqual(['https://h/ui/neat-map/models/sedan.glb', null, null]);
+    });
+
+    it('merges the app’s models over it, an address resolved against the document', async () => {
+      host.models.set({ bus: 'models/bus.glb', bike: 'https://cdn.x/bike.glb' });
+      host.frame.set(frame);
+      await settle();
+      runFrames();
+      expect(latest()).toEqual([
+        'https://h/ui/neat-map/models/sedan.glb',
+        'https://h/ui/models/bus.glb',
+        'https://cdn.x/bike.glb',
+      ]);
+    });
+
+    it('lets the app’s car replace the sedan', async () => {
+      host.models.set({ car: 'mine.glb' });
+      host.frame.set({ objects: [car] });
+      await settle();
+      runFrames();
+      expect(latest()).toEqual(['https://h/ui/mine.glb']);
+    });
+
+    it('follows the assets folder, and hands the objects over again for new models', async () => {
+      host.frame.set({ objects: [car] });
+      await settle();
+      runFrames();
+      const before = given.length;
+      host.assets.set('static/neat-map');
+      await settle();
+      runFrames();
+      expect(given.length).toBeGreaterThan(before);
+      expect(latest()).toEqual(['https://h/ui/static/neat-map/models/sedan.glb']);
     });
   });
 

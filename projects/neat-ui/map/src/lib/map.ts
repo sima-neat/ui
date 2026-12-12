@@ -63,6 +63,7 @@ import type {
   NeatMapFrame,
   NeatMapLayer,
   NeatMapMarker,
+  NeatMapModels,
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
@@ -109,8 +110,9 @@ function hitIndex(objects: readonly NeatMapObject[], hit: MapHit): number {
   return drawn && (drawn.id ?? hit.index) === hit.id ? hit.index : objectIndex(objects, hit.id);
 }
 
-/** The labels' 3D models: none yet, so a tilted map draws every object as a box. */
-const NO_MODELS: Readonly<Record<string, string>> = {};
+/** The kit's own 3D model, in the map's assets folder: the label it is drawn for, and its file. */
+const DEFAULT_MODEL_LABEL = 'car';
+const DEFAULT_MODEL_PATH = 'models/sedan.glb';
 
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
@@ -205,7 +207,8 @@ function assetsFolder(assets: string, base: string): string {
  *
  * `follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns
  * the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a
- * turn or a tilt) lets go of it, and so does `fit()`, which frames all the data.
+ * turn or a tilt) lets go of it, and so does `fit()`, which frames all the data. Followed with
+ * `followBearing` on a tilted map, the camera drives along in 3D behind the object.
  *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
@@ -223,6 +226,12 @@ function assetsFolder(assets: string, base: string): string {
  * An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the
  * worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent
  * as anything else, `application/octet-stream` included.
+ *
+ * Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes
+ * in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what
+ * is behind them. The objects' headings and outline stay on the ground. `models` says which model
+ * a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first
+ * tilt, so a flat map carries none of it.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
  * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
@@ -363,13 +372,35 @@ export class NeatMap {
    * neither is needed.
    */
   readonly assets = input('neat-map/');
+  /**
+   * The 3D models of the labels, each a glTF file (`.glb` or `.gltf`): a label to the file's
+   * address, relative to the document or absolute, as `tiles` is.
+   *
+   * While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its
+   * label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged
+   * over the kit's own, a sedan for `car` in the map's assets (`assets`), so cars come as models
+   * with no setup, and an entry of `car` here replaces it. A model is loaded once per page, on the
+   * first tilt. One that does not load stays a box, said once in dev mode.
+   *
+   * A model stands y up with its front toward +z, as glTF has it, and is stretched to its object:
+   * its `length` and `width`, and its `height` where the object has one; without `height` the
+   * model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It
+   * is drawn in its label's color, not its own, as a see-through shape with edges. The app serves
+   * the files as it serves its assets.
+   */
+  readonly models = input<NeatMapModels>({});
   /** The point in the middle of the map, in degrees; it follows the user. */
   readonly center = model.required<NeatMapPosition>();
   /** The zoom level: 0 shows the world, each step doubles the scale; it follows the user. */
   readonly zoom = model(14);
   /** Which way is up, in degrees clockwise from north; it follows the user. */
   readonly bearing = model(0);
-  /** How far the camera tilts, in degrees from straight down, up to 85; it follows the user. */
+  /**
+   * How far the camera tilts, in degrees from straight down, up to 85; it follows the user.
+   *
+   * Above 0 the map is in 3D: the objects are drawn as models or boxes (`models`) and the
+   * buildings stand up. At 0 the map is flat, and nothing of 3D is drawn or loaded.
+   */
   readonly pitch = model(0);
   /**
    * The object outlined, by its `id`, or by its index in the frame's `objects` without one.
@@ -473,6 +504,21 @@ export class NeatMap {
   private placed: MapMarkers | null = null;
   private destroyed = false;
 
+  /**
+   * The labels' 3D models as `MapData` takes them: the kit's sedan under the app's `models`, each
+   * address absolute. A new object only when `models` or `assets` change.
+   */
+  private readonly modelAddresses = computed<Readonly<Record<string, string>>>(() => {
+    const base = this.document.baseURI;
+    const merged = {
+      [DEFAULT_MODEL_LABEL]: assetsFolder(this.assets(), base) + DEFAULT_MODEL_PATH,
+      ...this.models(),
+    };
+    return Object.fromEntries(
+      Object.entries(merged).map(([label, address]) => [label, new URL(address, base).href]),
+    );
+  });
+
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
   private readonly style = computed(() => {
     if (!this.made()) return null;
@@ -526,6 +572,7 @@ export class NeatMap {
       this.background();
       this.foreground();
       this.styles();
+      this.modelAddresses();
       untracked(() => this.schedule());
     });
     // An object the app hovers is outlined, and one it follows centered, at the next frame.
@@ -841,7 +888,7 @@ export class NeatMap {
         background: untracked(this.background),
         foreground: untracked(this.foreground),
         styles: untracked(this.styles),
-        models: NO_MODELS,
+        models: untracked(this.modelAddresses),
       },
       performance.now(),
     );

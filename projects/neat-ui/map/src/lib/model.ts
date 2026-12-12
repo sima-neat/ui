@@ -26,6 +26,12 @@ export interface NeatMapBounds {
  */
 export type NeatMapWheel = 'ctrl' | 'capture';
 
+/**
+ * The 3D models of the labels: a label ("car") to the address of a glTF file (`.glb` or `.gltf`),
+ * relative to the document or absolute.
+ */
+export type NeatMapModels = Readonly<Record<string, string>>;
+
 /** A point on the earth, in degrees (WGS84). */
 export interface NeatMapPosition {
   /** Degrees north of the equator. */
@@ -55,7 +61,10 @@ export interface NeatMapObject extends NeatMapPosition {
   readonly length: number;
   /** Meters across its heading. */
   readonly width: number;
-  /** Meters tall, for the 3D view; the view picks a height where it is missing. */
+  /**
+   * Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own
+   * proportion of height to length.
+   */
   readonly height?: number;
   /** Its heading, degrees clockwise from north. */
   readonly bearing: number;

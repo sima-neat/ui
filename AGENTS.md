@@ -324,9 +324,9 @@ look happens in one place. Every rule here protects that.
     for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBounds`, `NeatMapWheel`,
     `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`,
     `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`, `NeatMapGeometry`, `NeatMapFeature`,
-    `NeatMapFeatureCollection`, `NeatMapMarker` and `NeatMapPick`; and `NEAT_MAP_OPENFREEMAP`,
-    OpenFreeMap's address; a 3D view comes in a later phase; how it draws is under "How the map is
-    drawn" below), `diagram`
+    `NeatMapFeatureCollection`, `NeatMapMarker`, `NeatMapModels` and `NeatMapPick`; and
+    `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address; tilted, it is a 3D view; how it draws is under
+    "How the map is drawn" below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
     its legend's `NeatDiagramLegendItem`, its own Fit button's `NeatDiagramFitControl` and its
     Expand button (`expandControl`, with `NeatExpand`'s `expanded` and `region` forwarded as the
@@ -1603,6 +1603,45 @@ and a style language are where a renderer's years go.
   the map's smaller side around it, over 250 ms on the diagram's curve or at once under reduced
   motion, turned and tilted as it is. A single position is centered at the zoom the map has, nothing
   to frame moves nothing, and a fit sets `follow` to null.
+- **3D, while tilted.** At `pitch` above 0 the map is a 3D view, and at 0 nothing of it is drawn
+  or loaded. Its parts are units of the entry: `scene-geometry.ts` (an object's size, its matrix and
+  its box's corners, in Web Mercator relative to an origin), `box-hit.ts` (the hit test),
+  `model-template.ts` (a glTF file as one merged, position-only geometry, with its edges, loaded
+  once per page for each address) and `objects-3d-layer.ts` (the custom layer that draws them).
+  Why three.js, in MapLibre's own WebGL context as a custom layer: the objects then sit in the
+  map's depth and camera, so a building stands in front of a car behind it, with no second canvas to
+  keep in step; the layer makes one `WebGLRenderer` on the context with `autoClear` off, and per
+  frame resets its state, sets the viewport to the drawing buffer and renders, never resizing
+  MapLibre's canvas. Why lazy: three.js and the glTF loader are a dynamic import on the first tilt
+  (`three-modules.ts`), so a flat map and an app that never tilts carry none of it. Until it and a
+  model are there, the objects stay as the 2D layers draw them, a model that is still loading is
+  a box, and one that fails stays a box, said once in dev mode. If three.js cannot make its
+  renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said and a
+  tilted map draws no objects, since their 2D layers are hidden.
+  **Sizes (R47):** `length` and `width` are the object's own; a box without `height` is 1.5 m
+  tall, one default for every label (a car's height), and a model without `height` keeps its own
+  proportion of height to length. With `height` a model is stretched to all three, as the
+  Autoware demo fits its vehicles. A model stands y up with its front toward +z, as glTF has it,
+  and the template stands it up, x forward.
+  **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
+  with no depth write, edges in the label's color where faces meet at more than 30°, and the
+  hovered object's faces at 0.45. The model's own colors are not used, only the label's, so a class
+  has one color on the map, in the view and in every tile; the sedan is Kenney's Car Kit (CC0),
+  shipped in the map's assets as `models/sedan.glb` with its license, and drawn for `car`. `models`
+  merges over it (an app's `car` replaces it), addresses resolved against the document. The
+  objects' 2D fill and outline are hidden while they are drawn in 3D; their headings and the hover
+  outline stay on the ground.
+  **The hit test** is against the boxes as they stand on the screen: the object's box corners are
+  projected and the one under the pointer, else the topmost within 4 px, is taken, as in 2D. A
+  model is picked by its box, not its triangles.
+  **Buildings:** the base map's flat `building` fill and line are hidden and a `building-3d`
+  `fill-extrusion` shows in `full` and `quiet` (never in `none`, which has no source), from the
+  tiles' `render_height` and `render_min_height`, in `--neat-map-building` at 0.8 opacity. It goes
+  over the base map's roads and labels and over the frame's flat layers, under the 3D objects and
+  the foreground. Why that order: MapLibre draws layers in order and a flat layer tests no depth, so
+  a flat layer after the buildings would paint over a building standing in front of it; everything
+  on the ground lies under them, and the objects are three.js's, hidden behind a building by depth.
+  `followBearing` on a tilted map drives along in 3D behind the followed object.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar
 highlighter, when a block's `language` names one of its languages; with `language` null (the
