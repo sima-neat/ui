@@ -35,6 +35,7 @@ import {
 } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import { dataExtent } from './extent';
+import { ASSETS_SCHEME } from './kit-models';
 import { MapData } from './map-data';
 import {
   constrainView,
@@ -110,10 +111,6 @@ function hitIndex(objects: readonly NeatMapObject[], hit: MapHit): number {
   return drawn && (drawn.id ?? hit.index) === hit.id ? hit.index : objectIndex(objects, hit.id);
 }
 
-/** The kit's own 3D model, in the map's assets folder: the label it is drawn for, and its file. */
-const DEFAULT_MODEL_LABEL = 'car';
-const DEFAULT_MODEL_PATH = 'models/sedan.glb';
-
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
 
@@ -155,6 +152,16 @@ const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
 function assetsFolder(assets: string, base: string): string {
   const folder = assets === '' ? './' : assets.endsWith('/') ? assets : `${assets}/`;
   return new URL(folder, base).href;
+}
+
+/**
+ * A 3D model's absolute address: one in the map's assets (`NEAT_MAP_SEDAN`) in `assets`, the
+ * folder's absolute address, and any other resolved against `base`.
+ */
+function modelAddress(address: string, assets: string, base: string): string {
+  return address.startsWith(ASSETS_SCHEME)
+    ? assets + address.slice(ASSETS_SCHEME.length)
+    : new URL(address, base).href;
 }
 
 /**
@@ -229,9 +236,9 @@ function assetsFolder(assets: string, base: string): string {
  *
  * Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes
  * in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what
- * is behind them. The objects' headings and the hover outline stay on the ground. `models` says which model
- * a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first
- * tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs
+ * is behind them. The objects' headings and the hover outline stay on the ground. `models` says
+ * which 3D model a label gets, any other label being a box; the map's assets hold a sedan,
+ * `NEAT_MAP_SEDAN`. The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs
  * WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
  *
  * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
@@ -378,11 +385,11 @@ export class NeatMap {
    * address, relative to the document or absolute, as `tiles` is.
    *
    * While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its
-   * label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged
-   * over the kit's own, a sedan for `car` in the map's assets (`assets`), so cars come as models
-   * with no setup, and an entry of `car` here replaces it. Each map loads a model once, on its
-   * first tilt (three.js itself is loaded once per page). One that does not load stays a box, said
-   * once in dev mode.
+   * label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. No label has a
+   * model unless it is named here: `{ car: NEAT_MAP_SEDAN }` draws cars as the sedan the map's
+   * assets hold, found in the assets folder wherever `assets` says it is. Each map loads a model
+   * once, on its first tilt (three.js itself is loaded once per page). One that does not load stays
+   * a box, said once in dev mode.
    *
    * A model stands y up with its front toward +z, as glTF has it, and is stretched to its object:
    * its `length` and `width`, and its `height` where the object has one; without `height` the
@@ -509,17 +516,17 @@ export class NeatMap {
   private destroyed = false;
 
   /**
-   * The labels' 3D models as `MapData` takes them: the kit's sedan under the app's `models`, each
-   * address absolute. A new object only when `models` or `assets` change.
+   * The labels' 3D models as `MapData` takes them: the app's `models`, each address absolute. A
+   * new object only when `models` or `assets` change.
    */
   private readonly modelAddresses = computed<Readonly<Record<string, string>>>(() => {
     const base = this.document.baseURI;
-    const merged = {
-      [DEFAULT_MODEL_LABEL]: assetsFolder(this.assets(), base) + DEFAULT_MODEL_PATH,
-      ...this.models(),
-    };
+    const assets = assetsFolder(this.assets(), base);
     return Object.fromEntries(
-      Object.entries(merged).map(([label, address]) => [label, new URL(address, base).href]),
+      Object.entries(this.models()).map(([label, address]) => [
+        label,
+        modelAddress(address, assets, base),
+      ]),
     );
   });
 

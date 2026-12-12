@@ -31,6 +31,47 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/map/src/lib/tiles.ts"
     },
     {
+      "name": "NEAT_MAP_SEDAN",
+      "kind": "const",
+      "type": "\"neat-map:models/sedan.glb\"",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The kit's sedan, a 3D model of a car (Kenney's Car Kit, CC0) that the map's assets hold: give it a label in "
+            },
+            {
+              "kind": "code",
+              "text": "models"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "{ car: NEAT_MAP_SEDAN }"
+            },
+            {
+              "kind": "text",
+              "text": ". The map finds it in its assets folder, wherever "
+            },
+            {
+              "kind": "code",
+              "text": "assets"
+            },
+            {
+              "kind": "text",
+              "text": " says that is."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/kit-models.ts"
+    },
+    {
       "name": "NeatMap",
       "kind": "component",
       "selector": "neat-map",
@@ -435,7 +476,16 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " says which model a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode."
+              "text": " says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, "
+            },
+            {
+              "kind": "ref",
+              "text": "NEAT_MAP_SEDAN",
+              "name": "NEAT_MAP_SEDAN"
+            },
+            {
+              "kind": "text",
+              "text": ". The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode."
             }
           ]
         },
@@ -998,15 +1048,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged over the kit's own, a sedan for "
+                  "text": " above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. No label has a model unless it is named here: "
                 },
                 {
                   "kind": "code",
-                  "text": "car"
+                  "text": "{ car: NEAT_MAP_SEDAN }"
                 },
                 {
                   "kind": "text",
-                  "text": " in the map's assets ("
+                  "text": " draws cars as the sedan the map's assets hold, found in the assets folder wherever "
                 },
                 {
                   "kind": "code",
@@ -1014,15 +1064,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "), so cars come as models with no setup, and an entry of "
-                },
-                {
-                  "kind": "code",
-                  "text": "car"
-                },
-                {
-                  "kind": "text",
-                  "text": " here replaces it. Each map loads a model once, on its first tilt (three.js itself is loaded once per page). One that does not load stays a box, said once in dev mode."
+                  "text": " says it is. Each map loads a model once, on its first tilt (three.js itself is loaded once per page). One that does not load stays a box, said once in dev mode."
                 }
               ]
             },

@@ -74,8 +74,8 @@ the Markdown that `neat-markdown` draws with the kit's own parts.
 bundle them. `three` (three.js, which draws the map's 3D view) is MIT licensed and has no
 dependencies; only `@sima-palette/ui/map` uses it too, and an app's bundle gets it as a lazy chunk,
 loaded when a map is first tilted. An app that shows a map copies the package's `assets/neat-map`
-folder (the label fonts, MapLibre's worker and the 3D model, a sedan from Kenney's Car Kit under
-CC0) into its build's assets: `NeatMap`'s doc says how.
+folder (the label fonts, MapLibre's worker and a 3D model, a sedan from Kenney's Car Kit under CC0,
+for `NEAT_MAP_SEDAN`) into its build's assets: `NeatMap`'s doc says how.
 
 ## License
 

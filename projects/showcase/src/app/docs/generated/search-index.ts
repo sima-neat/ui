@@ -4699,6 +4699,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NEAT_MAP_SEDAN",
+    "partKind": "const",
+    "text": "The kit's sedan, a 3D model of a car (Kenney's Car Kit, CC0) that the map's assets hold: give it a label in models, { car: NEAT_MAP_SEDAN }."
+  },
+  {
+    "kind": "part",
     "name": "NeatMap",
     "partKind": "component",
     "text": "A map in the kit's look: a base map drawn from vector tiles in the theme's colors, light or dark as the page is."
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "followBearing",
     "part": "NeatMap",
     "text": "Whether the camera following an object turns with it, the object's bearing up."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "center",
     "part": "NeatMap",
     "text": "The point in the middle of the map, in degrees; it follows the user."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "zoom",
@@ -7201,16 +7207,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "colorOf",
     "part": "NeatVideoTile",
     "text": "The color the overlay draws item of type in, for a swatch beside the video; null while it has none."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "snapshot",
     "part": "NeatVideoTile",
     "text": "The metadata queue's counters and lateness window, for the app's lateness notice."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "resetLatenessWindow",

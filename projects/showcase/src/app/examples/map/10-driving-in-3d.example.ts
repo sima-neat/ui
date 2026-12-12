@@ -1,5 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapObjectId } from '@sima-palette/ui/map';
+import {
+  NEAT_MAP_SEDAN,
+  NeatMap,
+  type NeatMapModels,
+  type NeatMapObjectId,
+} from '@sima-palette/ui/map';
 import { OSTRING, OSTRING_TILES } from './ostring';
 import { trafficFrames } from './traffic';
 
@@ -11,10 +16,10 @@ const CAR: NeatMapObjectId = 'car 1';
  * the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives
  * behind car 1 through the traffic at the Ostring, turning with it (`follow` and `followBearing`).
  *
- * An object labeled `car` is drawn as the kit's sedan, a 3D model stretched to the object's
- * `length` and `width`. Any other label is a box, as tall as the object's `height` (the buses and
- * trucks here give theirs), else 1.5 m. `models` gives a label a 3D model of the app's own, a glTF
- * file, and one for `car` replaces the sedan. Each is drawn see-through in its label's color, with
+ * `models` gives a label a 3D model, a glTF file: here `car` is the sedan the map's assets hold,
+ * `NEAT_MAP_SEDAN`, stretched to each car's `length` and `width`, and a label of the app's own
+ * would name its own file. Every other label is a box, as tall as the object's `height` (the buses
+ * and trucks here give theirs), else 1.5 m. Each is drawn see-through in its label's color, with
  * its edges.
  *
  * At `pitch` 0 the map is flat, and nothing of 3D is drawn or loaded: the first tilt loads it, and
@@ -22,7 +27,7 @@ const CAR: NeatMapObjectId = 'car 1';
  *
  * Hover a vehicle to read it out. On a touch screen, tap it.
  *
- * @animated 2.5s 6fps lossy
+ * @animated 2s 6fps lossy
  */
 @Component({
   selector: 'app-driving-in-3d',
@@ -35,5 +40,6 @@ export class DrivingIn3D {
   protected readonly tiles = OSTRING_TILES;
   protected readonly center = OSTRING;
   protected readonly car = CAR;
+  protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
   protected readonly frame = trafficFrames();
 }

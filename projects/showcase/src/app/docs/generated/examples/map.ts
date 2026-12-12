@@ -1997,7 +1997,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Driving in 3D",
     "component": DrivingIn3D,
     "animated": true,
-    "animation": {"seconds":2.5,"fps":6,"lossy":true},
+    "animation": {"seconds":2,"fps":6,"lossy":true},
     "caption": [
       {
         "kind": "paragraph",
@@ -2036,8 +2036,12 @@ export const EXAMPLES: readonly DocsExample[] = [
         "kind": "paragraph",
         "spans": [
           {
+            "kind": "code",
+            "text": "models"
+          },
+          {
             "kind": "text",
-            "text": "An object labeled "
+            "text": " gives a label a 3D model, a glTF file: here "
           },
           {
             "kind": "code",
@@ -2045,7 +2049,16 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " is drawn as the kit's sedan, a 3D model stretched to the object's "
+            "text": " is the sedan the map's assets hold, "
+          },
+          {
+            "kind": "ref",
+            "text": "NEAT_MAP_SEDAN",
+            "name": "NEAT_MAP_SEDAN"
+          },
+          {
+            "kind": "text",
+            "text": ", stretched to each car's "
           },
           {
             "kind": "code",
@@ -2061,7 +2074,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": ". Any other label is a box, as tall as the object's "
+            "text": ", and a label of the app's own would name its own file. Every other label is a box, as tall as the object's "
           },
           {
             "kind": "code",
@@ -2069,23 +2082,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " (the buses and trucks here give theirs), else 1.5 m. "
-          },
-          {
-            "kind": "code",
-            "text": "models"
-          },
-          {
-            "kind": "text",
-            "text": " gives a label a 3D model of the app's own, a glTF file, and one for "
-          },
-          {
-            "kind": "code",
-            "text": "car"
-          },
-          {
-            "kind": "text",
-            "text": " replaces the sedan. Each is drawn see-through in its label's color, with its edges."
+            "text": " (the buses and trucks here give theirs), else 1.5 m. Each is drawn see-through in its label's color, with its edges."
           }
         ]
       },
@@ -2117,7 +2114,9 @@ export const EXAMPLES: readonly DocsExample[] = [
       }
     ],
     "shows": [
+      "@sima-palette/ui/map#NEAT_MAP_SEDAN",
       "@sima-palette/ui/map#NeatMap",
+      "@sima-palette/ui/map#NeatMapModels",
       "@sima-palette/ui/map#NeatMapObjectId"
     ],
     "files": [
@@ -2125,7 +2124,10 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "10-driving-in-3d.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapObjectId } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," {\n  NEAT_MAP_SEDAN,\n  NeatMap,\n  "],
+          ["keyword","type"],["text"," NeatMapModels,\n  "],
+          ["keyword","type"],["text"," NeatMapObjectId,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n"],
           ["comment","/** The vehicle the camera drives behind: the first car on the loop round the block. */"],["text","\n"],
@@ -2137,13 +2139,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," car = CAR;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," models: NeatMapModels = { car: NEAT_MAP_SEDAN };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n}\n"]
         ]
       },
       {
         "name": "10-driving-in-3d.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Car 1 driving round the Ostring, in 3D\"\n  [center]=\"center\"\n  [zoom]=\"18.5\"\n  [pitch]=\"60\"\n  [frame]=\"frame()\"\n  [follow]=\"car\"\n  followBearing\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Car 1 driving round the Ostring, in 3D\"\n  [center]=\"center\"\n  [zoom]=\"18\"\n  [pitch]=\"60\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  [follow]=\"car\"\n  followBearing\n/>\n"]
         ]
       },
       {

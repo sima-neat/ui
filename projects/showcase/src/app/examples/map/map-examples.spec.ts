@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   NEAT_MAP_OPENFREEMAP,
+  NEAT_MAP_SEDAN,
   NeatMap,
   type NeatMapFrame,
   type NeatMapObject,
@@ -521,8 +522,9 @@ describe('the map examples with data', () => {
     fixture.detectChanges();
     const [map] = maps(fixture);
     expect(map.pitch()).toBe(60);
-    expect(map.zoom()).toBe(18.5);
+    expect(map.zoom()).toBe(18);
     expect(map.basemap()).toBe('quiet');
+    expect(map.models()).toEqual({ car: NEAT_MAP_SEDAN });
     expect(map.follow()).toBe('car 1');
     expect(map.followBearing()).toBe(true);
     const first = map.frame();

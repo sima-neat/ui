@@ -35,6 +35,7 @@ import type {
   NeatMapPosition,
   NeatMapWheel,
 } from './model';
+import { NEAT_MAP_SEDAN } from './kit-models';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import { FakeImageData } from './image-data.testing';
 
@@ -1372,37 +1373,27 @@ describe('NeatMap', () => {
     const frame = { objects: [car, { ...car, label: 'bus' }, { ...car, label: 'bike' }] };
     const latest = () => given.at(-1);
 
-    it('gives the kit’s sedan to cars, a box to every other label', async () => {
+    it('draws every label as a box while `models` names none, cars too', async () => {
       host.frame.set(frame);
       await settle();
       runFrames();
-      expect(latest()).toEqual(['https://h/ui/neat-map/models/sedan.glb', null, null]);
+      expect(latest()).toEqual([null, null, null]);
     });
 
-    it('merges the app’s models over it, an address resolved against the document', async () => {
+    it('takes the app’s models, an address resolved against the document', async () => {
       host.models.set({ bus: 'models/bus.glb', bike: 'https://cdn.x/bike.glb' });
       host.frame.set(frame);
       await settle();
       runFrames();
-      expect(latest()).toEqual([
-        'https://h/ui/neat-map/models/sedan.glb',
-        'https://h/ui/models/bus.glb',
-        'https://cdn.x/bike.glb',
-      ]);
+      expect(latest()).toEqual([null, 'https://h/ui/models/bus.glb', 'https://cdn.x/bike.glb']);
     });
 
-    it('lets the app’s car replace the sedan', async () => {
-      host.models.set({ car: 'mine.glb' });
+    it('finds the kit’s sedan in the assets folder, and follows the folder', async () => {
+      host.models.set({ car: NEAT_MAP_SEDAN });
       host.frame.set({ objects: [car] });
       await settle();
       runFrames();
-      expect(latest()).toEqual(['https://h/ui/mine.glb']);
-    });
-
-    it('follows the assets folder, and hands the objects over again for new models', async () => {
-      host.frame.set({ objects: [car] });
-      await settle();
-      runFrames();
+      expect(latest()).toEqual(['https://h/ui/neat-map/models/sedan.glb']);
       const before = given.length;
       host.assets.set('static/neat-map');
       await settle();

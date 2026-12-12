@@ -1032,6 +1032,7 @@ export const GROUPS: readonly TopicGroup[] = [
               'NeatMapModels',
               'NeatMapPick',
               'NEAT_MAP_OPENFREEMAP',
+              'NEAT_MAP_SEDAN',
             ],
             leads: ['NeatMap'],
             load: async () => {

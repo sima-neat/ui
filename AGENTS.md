@@ -325,8 +325,8 @@ look happens in one place. Every rule here protects that.
     `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`,
     `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`, `NeatMapGeometry`, `NeatMapFeature`,
     `NeatMapFeatureCollection`, `NeatMapMarker`, `NeatMapModels` and `NeatMapPick`; and
-    `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address; tilted, it is a 3D view; how it draws is under
-    "How the map is drawn" below), `diagram`
+    `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
+    is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
     its legend's `NeatDiagramLegendItem`, its own Fit button's `NeatDiagramFitControl` and its
     Expand button (`expandControl`, with `NeatExpand`'s `expanded` and `region` forwarded as the
@@ -1638,8 +1638,11 @@ and a style language are where a renderer's years go.
   with no depth write, edges in the label's color where faces meet at more than 30°, and the
   hovered object's faces at 0.45. The model's own colors are not used, only the label's, so a class
   has one color on the map, in the view and in every tile; the sedan is Kenney's Car Kit (CC0),
-  shipped in the map's assets as `models/sedan.glb` with its license, and drawn for `car`. `models`
-  merges over it (an app's `car` replaces it), addresses resolved against the document. The
+  shipped in the map's assets as `models/sedan.glb` with its license. No label has a model by
+  default, `car` included: `models` names each, and `NEAT_MAP_SEDAN` (`neat-map:models/sedan.glb`)
+  is the sedan, an address the map resolves in its assets folder (`assets`), any other against the
+  document. Why no default: an app may draw anything, the kit may ship more models, and apps bring
+  their own, so no label is special. The
   objects' 2D fill and outline are hidden while they are drawn in 3D; their headings and the hover
   outline stay on the ground.
   **The hit test** is against the boxes as they stand on the screen: the object's box corners are

@@ -22,7 +22,7 @@ A map in the kit's look: a base map drawn from vector tiles in the theme's color
 </picture>
 
 ```ts
-import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP } from '@sima-palette/ui/map';
+import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP, NEAT_MAP_SEDAN } from '@sima-palette/ui/map';
 ```
 
 ## Examples
@@ -3134,7 +3134,7 @@ figcaption {
 
 The map in 3D. Tilted, with `pitch` above 0, it draws each object of the frame standing up, and the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives behind car 1 through the traffic at the Ostring, turning with it (`follow` and `followBearing`).
 
-An object labeled `car` is drawn as the kit's sedan, a 3D model stretched to the object's `length` and `width`. Any other label is a box, as tall as the object's `height` (the buses and trucks here give theirs), else 1.5 m. `models` gives a label a 3D model of the app's own, a glTF file, and one for `car` replaces the sedan. Each is drawn see-through in its label's color, with its edges.
+`models` gives a label a 3D model, a glTF file: here `car` is the sedan the map's assets hold, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan), stretched to each car's `length` and `width`, and a label of the app's own would name its own file. Every other label is a box, as tall as the object's `height` (the buses and trucks here give theirs), else 1.5 m. Each is drawn see-through in its label's color, with its edges.
 
 At `pitch` 0 the map is flat, and nothing of 3D is drawn or loaded: the first tilt loads it, and until it is there the objects lie on the ground as on a flat map.
 
@@ -3154,7 +3154,12 @@ Hover a vehicle to read it out. On a touch screen, tap it.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapObjectId } from '@sima-palette/ui/map';
+import {
+  NEAT_MAP_SEDAN,
+  NeatMap,
+  type NeatMapModels,
+  type NeatMapObjectId,
+} from '@sima-palette/ui/map';
 import { OSTRING, OSTRING_TILES } from './ostring';
 import { trafficFrames } from './traffic';
 
@@ -3172,6 +3177,7 @@ export class DrivingIn3D {
   protected readonly tiles = OSTRING_TILES;
   protected readonly center = OSTRING;
   protected readonly car = CAR;
+  protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
   protected readonly frame = trafficFrames();
 }
 ```
@@ -3184,9 +3190,10 @@ export class DrivingIn3D {
   basemap="quiet"
   label="Car 1 driving round the Ostring, in 3D"
   [center]="center"
-  [zoom]="18.5"
+  [zoom]="18"
   [pitch]="60"
   [frame]="frame()"
+  [models]="models"
   [follow]="car"
   followBearing
 />
@@ -3565,7 +3572,7 @@ The app serves the map's assets: the label fonts and MapLibre's worker, the part
 
 An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent as anything else, `application/octet-stream` included.
 
-Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what is behind them. The objects' headings and the hover outline stay on the ground. `models` says which model a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
+Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what is behind them. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 
@@ -3641,7 +3648,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The 3D models of the labels, each a glTF file (`.glb` or `.gltf`): a label to the file's address, relative to the document or absolute, as `tiles` is.
 
-  While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged over the kit's own, a sedan for `car` in the map's assets (`assets`), so cars come as models with no setup, and an entry of `car` here replaces it. Each map loads a model once, on its first tilt (three.js itself is loaded once per page). One that does not load stays a box, said once in dev mode.
+  While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. No label has a model unless it is named here: `{ car: NEAT_MAP_SEDAN }` draws cars as the sedan the map's assets hold, found in the assets folder wherever `assets` says it is. Each map loads a model once, on its first tilt (three.js itself is loaded once per page). One that does not load stays a box, said once in dev mode.
 
   A model stands y up with its front toward +z, as glTF has it, and is stretched to its object: its `length` and `width`, and its `height` where the object has one; without `height` the model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets.
 
@@ -4077,4 +4084,14 @@ OpenFreeMap's planet tiles, the address to pass as `tiles` for a map of the worl
 
 ```ts
 const NEAT_MAP_OPENFREEMAP: "https://tiles.openfreemap.org/planet"
+```
+
+### `NEAT_MAP_SEDAN`
+
+Constant from `@sima-palette/ui/map`.
+
+The kit's sedan, a 3D model of a car (Kenney's Car Kit, CC0) that the map's assets hold: give it a label in `models`, `{ car: NEAT_MAP_SEDAN }`. The map finds it in its assets folder, wherever `assets` says that is.
+
+```ts
+const NEAT_MAP_SEDAN: "neat-map:models/sedan.glb"
 ```
