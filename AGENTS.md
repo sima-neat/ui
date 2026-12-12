@@ -1610,22 +1610,23 @@ and a style language are where a renderer's years go.
   or loaded. Its parts are units of the entry: `scene-geometry.ts` (an object's size, its matrix and
   its box's corners, in Web Mercator relative to an origin), `box-hit.ts` (the hit test),
   `model-template.ts` (a glTF file as one merged, position-only geometry, with its edges, loaded
-  once per page for each address) and `objects-3d-layer.ts` (the custom layer that draws them).
-  Why three.js, in MapLibre's own WebGL context as a custom layer: the objects then sit in the
-  map's depth and camera, so a building stands in front of a car behind it, with no second canvas to
-  keep in step; the layer makes one `WebGLRenderer` on the context with `autoClear` off, and per
-  frame resets its state, sets the viewport to the drawing buffer and renders, never resizing
-  MapLibre's canvas. Why lazy: three.js and the glTF loader are a dynamic import on the first tilt
-  (`three-modules.ts`), so a flat map and an app that never tilts carry none of it. Until it and a
-  model are there, the objects stay as the 2D layers draw them, a model that is still loading is
-  a box, and one that fails stays a box, said once in dev mode. If three.js cannot make its
-  renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said once and
-  the objects stay as their 2D layers draw and hit them: the engine hides those only while the 3D
-  layer can draw (its `drawable`, true once its `onAdd` made a renderer). Once made, the 3D layer
-  stays on the map; flat, it draws nothing and runs nothing of three.js's, so a tilt again makes
-  and uploads nothing. Why kept: removed at pitch 0, each crossing of it built a renderer anew,
-  compiling three.js's programs again, and in the middle of MapLibre's frame, where three.js's
-  first state (`CULL_FACE` on) went past MapLibre's cache of it.
+  once per map for each address, by each map's own store) and `objects-3d-layer.ts` (the custom
+  layer that draws them).
+  Why three.js, in MapLibre's own WebGL context as a custom layer: the objects then sit in the map's
+  depth and camera, so a building stands in front of a car behind it, with no second canvas to keep
+  in step; the layer makes one `WebGLRenderer` on the context with `autoClear` off, and per frame
+  resets its state, sets the viewport to the drawing buffer and renders, never resizing MapLibre's
+  canvas. Why lazy: three.js and the glTF loader are a dynamic import on the first tilt
+  (`three-modules.ts`), once per page, so a flat map and an app that never tilts carry none of it.
+  Until it and a model are there, the objects stay as the 2D layers draw them, a model that is still
+  loading is a box, and one that fails stays a box, said once in dev mode. If three.js cannot make
+  its renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said once
+  and the objects stay as their 2D layers draw and hit them: the engine hides those only while the
+  3D layer can draw (its `drawable`, true once its `onAdd` made a renderer). Once made, the 3D layer
+  stays on the map; flat, it draws nothing and runs nothing of three.js's, so a tilt again makes and
+  uploads nothing. Why kept: removed at pitch 0, each crossing of it built a renderer anew,
+  compiling three.js's programs again, and in the middle of MapLibre's frame, where three.js's first
+  state (`CULL_FACE` on) went past MapLibre's cache of it.
   **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m
   tall, one default for every label (a car's height), and a model without `height` keeps its own
   proportion of height to length. With `height` a model is stretched to all three, as the

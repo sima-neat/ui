@@ -427,7 +427,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " looks stand up, hiding what is behind them. The objects' headings and outline stay on the ground. "
+              "text": " looks stand up, hiding what is behind them. The objects' headings and the hover outline stay on the ground. "
             },
             {
               "kind": "code",
@@ -1022,7 +1022,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " here replaces it. A model is loaded once per page, on the first tilt. One that does not load stays a box, said once in dev mode."
+                  "text": " here replaces it. Each map loads a model once, on its first tilt (three.js itself is loaded once per page). One that does not load stays a box, said once in dev mode."
                 }
               ]
             },
@@ -1071,7 +1071,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges. The app serves the files as it serves its assets."
+                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets."
                 }
               ]
             }

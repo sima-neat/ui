@@ -229,7 +229,7 @@ function assetsFolder(assets: string, base: string): string {
  *
  * Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes
  * in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what
- * is behind them. The objects' headings and outline stay on the ground. `models` says which model
+ * is behind them. The objects' headings and the hover outline stay on the ground. `models` says which model
  * a label gets; a car is a sedan, which the map's assets hold. The 3D drawing loads on the first
  * tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs
  * WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
@@ -380,14 +380,17 @@ export class NeatMap {
    * While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its
    * label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. These are merged
    * over the kit's own, a sedan for `car` in the map's assets (`assets`), so cars come as models
-   * with no setup, and an entry of `car` here replaces it. A model is loaded once per page, on the
-   * first tilt. One that does not load stays a box, said once in dev mode.
+   * with no setup, and an entry of `car` here replaces it. Each map loads a model once, on its
+   * first tilt (three.js itself is loaded once per page). One that does not load stays a box, said
+   * once in dev mode.
    *
    * A model stands y up with its front toward +z, as glTF has it, and is stretched to its object:
    * its `length` and `width`, and its `height` where the object has one; without `height` the
    * model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It
-   * is drawn in its label's color, not its own, as a see-through shape with edges. The app serves
-   * the files as it serves its assets.
+   * is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned
+   * or animated model as it stands in its bind pose. Its textures are fetched and decoded but never
+   * drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as
+   * it serves its assets.
    */
   readonly models = input<NeatMapModels>({});
   /** The point in the middle of the map, in degrees; it follows the user. */
