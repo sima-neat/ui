@@ -39,6 +39,11 @@
       "input": "src/assets/neat-map",
       "glob": "**/*",
       "output": "assets/neat-map"
+    },
+    {
+      "input": "planetiler",
+      "glob": "neat-map-extras.yml",
+      "output": "planetiler"
     }
   ]
 }

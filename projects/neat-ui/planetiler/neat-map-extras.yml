@@ -1,0 +1,141 @@
+# The extras of @sima-palette/ui/map: the details of OpenStreetMap that the OpenMapTiles schema
+# leaves out, for `NeatMap`'s `extras`. A Planetiler profile (https://github.com/onthegomap/planetiler,
+# its `planetiler-custommap`): one layer, `extras`, whose features each have a `kind` the map's
+# style draws. `NeatMap`'s doc says how to cut tiles with it; for an area, as the base tiles:
+#
+#   planetiler neat-map-extras.yml --osm_local_path=<extract>.osm.pbf --output=<name>-extras.pmtiles \
+#     --bounds=<west>,<south>,<east>,<north> --minzoom=12 --maxzoom=16
+#
+# `planetiler verify neat-map-extras.yml` runs the examples at its end.
+schema_name: neat-map extras
+schema_description: >-
+  The details of OpenStreetMap the OpenMapTiles schema leaves out, for @sima-palette/ui/map:
+  single trees, tree rows, hedges, fences and walls.
+attribution: >-
+  <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap
+  contributors</a>
+args:
+  osm_local_path:
+    description: The OpenStreetMap extract to read (a .osm.pbf file, such as one of Geofabrik's)
+    default: data/extract.osm.pbf
+sources:
+  osm:
+    type: osm
+    local_path: '${ args.osm_local_path }'
+layers:
+  - id: extras
+    features:
+      # A tree's crown is drawn as a circle around its point.
+      - source: osm
+        geometry: point
+        min_zoom: 15
+        include_when:
+          natural: tree
+        attributes:
+          - key: kind
+            value: tree
+      - source: osm
+        geometry: line
+        min_zoom: 15
+        include_when:
+          natural: tree_row
+        attributes:
+          - key: kind
+            value: tree_row
+      - source: osm
+        geometry: line
+        min_zoom: 15
+        include_when:
+          barrier: [hedge, fence, wall, retaining_wall, city_wall]
+        attributes:
+          - key: kind
+            value:
+              hedge:
+                barrier: hedge
+              fence:
+                barrier: fence
+              wall: otherwise
+examples:
+  - name: a tree
+    input:
+      source: osm
+      geometry: point
+      tags:
+        natural: tree
+    output:
+      layer: extras
+      geometry: point
+      min_zoom: 15
+      allow_extra_tags: false
+      tags:
+        kind: tree
+  - name: a tree row
+    input:
+      source: osm
+      geometry: line
+      tags:
+        natural: tree_row
+    output:
+      layer: extras
+      geometry: line
+      min_zoom: 15
+      tags:
+        kind: tree_row
+  - name: a hedge
+    input:
+      source: osm
+      geometry: line
+      tags:
+        barrier: hedge
+    output:
+      layer: extras
+      geometry: line
+      tags:
+        kind: hedge
+  - name: a fence
+    input:
+      source: osm
+      geometry: line
+      tags:
+        barrier: fence
+    output:
+      layer: extras
+      geometry: line
+      tags:
+        kind: fence
+  - name: a retaining wall, drawn as a wall
+    input:
+      source: osm
+      geometry: line
+      tags:
+        barrier: retaining_wall
+    output:
+      layer: extras
+      geometry: line
+      tags:
+        kind: wall
+  - name: a city wall, drawn as a wall
+    input:
+      source: osm
+      geometry: line
+      tags:
+        barrier: city_wall
+    output:
+      layer: extras
+      geometry: line
+      tags:
+        kind: wall
+  - name: a gate, which is no extra
+    input:
+      source: osm
+      geometry: point
+      tags:
+        barrier: gate
+    output: []
+  - name: a wood, which the base tiles hold
+    input:
+      source: osm
+      geometry: polygon
+      tags:
+        natural: wood
+    output: []

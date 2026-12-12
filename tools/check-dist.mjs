@@ -30,6 +30,11 @@ export const MAP_GLYPHS = [...glyphFiles(), 'OFL.txt'];
  * (tools/map-model.mjs) and its CC0 text.
  */
 export const MAP_MODELS = ['sedan.glb', 'License.txt'];
+/**
+ * The Planetiler profile of the map's extras, which an app cuts its own extras with (`NeatMap`'s
+ * doc), outside `assets/` so an app that copies the map's folder does not serve it.
+ */
+export const MAP_EXTRAS_PROFILE = 'planetiler/neat-map-extras.yml';
 /** MapLibre's worker, under `assets/neat-map/`, beside the glyphs. */
 export const MAP_WORKER = 'maplibre-gl-worker.mjs';
 /**
@@ -281,6 +286,8 @@ export function findProblems(dist) {
     const file = join(dist, 'assets', 'neat-map', 'models', name);
     if (!existsSync(file)) problems.push(`${file} is missing`);
   }
+  const profile = join(dist, MAP_EXTRAS_PROFILE);
+  if (!existsSync(profile)) problems.push(`${profile} is missing`);
   const worker = join(dist, 'assets', 'neat-map', MAP_WORKER);
   if (!existsSync(worker)) {
     problems.push(`${worker} is missing; build with \`npm run build\``);
@@ -381,6 +388,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts, worker and models, license and notices present.",
+    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts, worker, models and extras profile, license and notices present.",
   );
 }

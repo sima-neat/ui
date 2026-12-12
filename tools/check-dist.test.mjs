@@ -18,6 +18,7 @@ import {
   INSTALLED_MAP_WORKER,
   LEGAL_FILES,
   MAP_GLYPHS,
+  MAP_EXTRAS_PROFILE,
   MAP_MODELS,
   MAP_WORKER,
   SEAM_NAMES,
@@ -66,6 +67,7 @@ const SHIPPABLE = {
   ...Object.fromEntries(MAP_GLYPHS.map((name) => [`${MAP_FOLDER}/glyphs/${name}`, 'glyphs'])),
   [WORKER]: readFileSync(INSTALLED_MAP_WORKER),
   ...Object.fromEntries(MAP_MODELS.map((name) => [`${MAP_FOLDER}/models/${name}`, 'models'])),
+  [MAP_EXTRAS_PROFILE]: 'profile',
 };
 
 /** The folders beside the primary's `src` that hold an ng-package.json: the kit's secondary entries. */
@@ -160,6 +162,19 @@ test('check-dist fails when a model of the map or its license is missing', () =>
     assert.equal(problems.length, 1, name);
     assert.match(problems[0], new RegExp(`neat-map/models/${name.replace('.', '\\.')} is missing`));
   }
+});
+
+test('check-dist fails when the map’s extras profile is missing, which the package ships', () => {
+  assert.equal(MAP_EXTRAS_PROFILE, 'planetiler/neat-map-extras.yml');
+  assert.ok(
+    existsSync(
+      fileURLToPath(new URL(`../projects/neat-ui/${MAP_EXTRAS_PROFILE}`, import.meta.url)),
+    ),
+  );
+  const { [MAP_EXTRAS_PROFILE]: _profile, ...without } = SHIPPABLE;
+  const problems = findProblems(distWith(without));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /planetiler\/neat-map-extras\.yml is missing/);
 });
 
 test('check-dist fails when MapLibre’s worker is not the installed maplibre-gl’s', () => {
