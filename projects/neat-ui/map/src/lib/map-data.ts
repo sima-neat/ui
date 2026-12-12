@@ -172,11 +172,11 @@ export class MapData {
 
   /**
    * Gives the engine the frame's objects for the 3D layer, each with its label's color as numbers,
-   * its label’s 3D model (null for a box) and its index and id in the frame, which a hit and the
+   * its label's 3D model (null for a box) and its index and id in the frame, which a hit and the
    * highlight name. An object whose label's color does not resolve to numbers is left out, as a set
    * of points of it is, and said once in dev mode; one whose height is no positive number is drawn
-   * as one without a height (`objectSize`), said once a label in dev mode. Nothing while frames hold
-   * none.
+   * as one without a height (`objectSize`), said once a label in dev mode. Nothing while frames
+   * hold none.
    */
   private setObjects3d(frame: NeatMapFrame, look: LookOf): void {
     const models = this.models ?? {};

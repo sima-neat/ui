@@ -26,7 +26,7 @@ import {
   OBJECTS_3D_BEFORE,
   POINTS_BEFORE,
 } from './data-layers';
-import { type MapTilt, tiltedStyle, tiltVisibility } from './map-style';
+import { type MapTilt, tiltedStyle, tiltOpacity, tiltVisibility } from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { ModelStore } from './model-template';
@@ -732,7 +732,8 @@ export class MapEngine {
    * Shows the loaded style as the tilt has it: the 3D layer, once made, just over the frame's
    * highlight for good, drawing while the map is tilted and nothing while it is flat (so a tilt
    * again makes and uploads nothing, and no renderer is made in the middle of MapLibre's frame);
-   * then each layer a tilt switches shown or hidden, as the layer can draw once added.
+   * then each layer a tilt switches shown or hidden, as the layer can draw once added, and the
+   * objects' fill and outlines at their opacity (at 0, not hidden, so they show again at once).
    */
   private syncTilt(): void {
     if (!this.ready()) return;
@@ -740,10 +741,15 @@ export class MapEngine {
       this.place(this.objects3d, OBJECTS_3D_BEFORE);
       this.objects3d.setShown(this.tilted);
     }
-    for (const [id, visibility] of tiltVisibility(this.tilt())) {
+    const tilt = this.tilt();
+    for (const [id, visibility] of tiltVisibility(tilt)) {
       if (!this.map.getLayer(id)) continue;
       if ((this.map.getLayoutProperty(id, 'visibility') ?? 'visible') === visibility) continue;
       this.map.setLayoutProperty(id, 'visibility', visibility);
+    }
+    for (const [id, property, value] of tiltOpacity(tilt)) {
+      if ((this.map.getPaintProperty(id, property) ?? 1) === value) continue;
+      this.map.setPaintProperty(id, property, value);
     }
   }
 

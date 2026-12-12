@@ -11,6 +11,7 @@ import {
   HIGHLIGHT_LAYER,
   highlightFilter,
   OBJECT_LAYERS,
+  OBJECT_OPACITY,
 } from './data-layers';
 import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
@@ -1147,20 +1148,32 @@ describe('MapEngine', () => {
       ) =>
         (layers.find((layer) => layer.id === id)?.layout as { visibility?: string } | undefined)
           ?.visibility ?? 'visible';
-      /** Whether the map draws the objects flat and the buildings flat, by what it shows. */
-      const looks = (layers?: { id: string; layout?: unknown }[]) => ({
-        objects: OBJECT_LAYERS.map((id) => visibilityOf(id, layers)),
+      /** A paint property of a layer, its default (1, every opacity's) where unset. */
+      const paintOf = (
+        id: string,
+        property: string,
+        layers = map().layers as { id: string; paint?: unknown }[],
+      ) =>
+        (layers.find((layer) => layer.id === id)?.paint as Record<string, unknown> | undefined)?.[
+          property
+        ] ?? 1;
+      /**
+       * Whether the map draws the objects flat, by their layers' opacity, and the buildings flat,
+       * by what it shows.
+       */
+      const looks = (layers?: { id: string; layout?: unknown; paint?: unknown }[]) => ({
+        objects: OBJECT_OPACITY.map(([id, property]) => paintOf(id, property, layers)),
         buildings: ['building', 'building-line', 'building-3d'].map((id) =>
           visibilityOf(id, layers),
         ),
       });
       const FLAT = {
-        objects: OBJECT_LAYERS.map(() => 'visible'),
+        objects: OBJECT_OPACITY.map(([, , shown]) => shown),
         buildings: ['visible', 'visible', 'none'],
       };
       const TILTED_2D = { objects: FLAT.objects, buildings: ['none', 'none', 'visible'] };
       const TILTED_3D = {
-        objects: OBJECT_LAYERS.map(() => 'none'),
+        objects: OBJECT_OPACITY.map(() => 0),
         buildings: TILTED_2D.buildings,
       };
       const customAdds = (id: string) =>
@@ -1315,8 +1328,11 @@ describe('MapEngine', () => {
         expect(gltfLoads).toEqual([SEDAN]);
         tilt(0);
         expect(looks()).toEqual(FLAT);
+        // The objects' layers were never hidden: MapLibre kept building them, so they show at once.
+        for (const id of OBJECT_LAYERS) expect(visibilityOf(id), id).toBe('visible');
         tilt(20);
         expect(looks()).toEqual(TILTED_3D);
+        for (const id of OBJECT_LAYERS) expect(visibilityOf(id), id).toBe('visible');
         expect3dInPlace();
         map().drawFrame(camera());
         await settle();

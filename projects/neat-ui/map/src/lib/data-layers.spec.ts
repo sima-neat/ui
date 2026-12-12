@@ -18,6 +18,7 @@ import {
   highlightFilter,
   isDataSource,
   OBJECT_LAYERS,
+  OBJECT_OPACITY,
   OBJECTS_3D_BEFORE,
   POINTS_BEFORE,
 } from './data-layers';
@@ -203,6 +204,16 @@ describe('dataLayers', () => {
     for (const id of OBJECT_LAYERS) {
       expect(JSON.stringify(byId('frame', id).filter), id).toContain(JSON.stringify(POLYGONS));
     }
+  });
+
+  it('names each object layer’s opacity and the value it is drawn at, its fill’s or 1', () => {
+    expect(OBJECT_OPACITY.map(([id]) => id)).toEqual([...OBJECT_LAYERS]);
+    for (const [id, property, shown] of OBJECT_OPACITY) {
+      const layer = byId('frame', id) as { type: string; paint: Record<string, unknown> };
+      expect(property, id).toBe(`${layer.type}-opacity`);
+      expect(layer.paint[property] ?? 1, id).toBe(shown);
+    }
+    expect(OBJECT_OPACITY[0][2]).toBe(0.25);
   });
 });
 

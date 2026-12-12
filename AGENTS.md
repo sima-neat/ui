@@ -1644,8 +1644,10 @@ and a style language are where a renderer's years go.
   is the sedan, an address the map resolves in its assets folder (`assets`), any other against the
   document. Why no default: an app may draw anything, the kit may ship more models, and apps bring
   their own, so no label is special. The
-  objects' 2D fill and outline are hidden while they are drawn in 3D; their headings and the hover
-  outline stay on the ground.
+  objects' 2D fill and outline are hidden while they are drawn in 3D, at opacity 0 rather than by
+  `visibility` (MapLibre builds nothing for a hidden layer, so going flat showed no objects until
+  their source tiled again; at a constant 0 it keeps what it built and skips drawing it); their
+  headings and the hover outline stay on the ground.
   **The hit test** is against the boxes as they stand on the screen: the object's box corners are
   projected and the one under the pointer, else the topmost within 4 px, is taken, as in 2D. A
   model is picked by its box, not its triangles.

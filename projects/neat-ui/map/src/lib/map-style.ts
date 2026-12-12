@@ -15,7 +15,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
+import { dataLayers, dataSources, OBJECT_OPACITY, type ObjectOpacity } from './data-layers';
 import type { NeatMapBasemap } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
@@ -513,14 +513,13 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
 }
 
 /**
- * The layers a tilt switches: the flat buildings, shown on a flat map; the buildings in 3D, shown
- * on a tilted one; and the frame's objects' fill and outlines, shown unless the objects are drawn
- * in 3D (their headings and the highlight stay on the ground).
+ * The layers a tilt shows or hides: the flat buildings, shown on a flat map, and the buildings in
+ * 3D, shown on a tilted one. The frame's objects' fill and outlines are switched by their opacity
+ * instead (`tiltOpacity`).
  */
 export const TILT_LAYERS = {
   flat: ['building', 'building-line'],
   tilted: ['building-3d'],
-  objects: OBJECT_LAYERS,
 } as const;
 
 /**
@@ -538,22 +537,45 @@ export function tiltVisibility(tilt: MapTilt): ReadonlyMap<string, 'visible' | '
   return new Map([
     ...TILT_LAYERS.flat.map((id) => [id, shown(!tilt.tilted)] as const),
     ...TILT_LAYERS.tilted.map((id) => [id, shown(tilt.tilted)] as const),
-    ...TILT_LAYERS.objects.map((id) => [id, shown(!tilt.objectsIn3d)] as const),
   ]);
 }
 
 /**
- * `style` with the layers a tilt switches shown or hidden for `tilt`, the others as they were: the
- * engine gives every style through it, so a new scheme's style keeps the tilt.
+ * The opacity of each of the objects' fill and outlines for `tilt`: 0 while the objects are drawn
+ * in 3D (their headings and the highlight stay on the ground), else their own. Why not hidden:
+ * MapLibre builds nothing for a hidden layer, so on going flat the objects waited a frame or two
+ * for their source to tile again, while a layer at a constant opacity of 0 keeps what it built and
+ * MapLibre skips drawing it.
+ */
+export function tiltOpacity(
+  tilt: MapTilt,
+): readonly (readonly [id: string, property: ObjectOpacity, value: number])[] {
+  return OBJECT_OPACITY.map(([id, property, shown]) => [
+    id,
+    property,
+    tilt.objectsIn3d ? 0 : shown,
+  ]);
+}
+
+/**
+ * `style` with the layers a tilt switches shown or hidden, and the objects' opacity, for `tilt`,
+ * the rest as it was: the engine gives every style through it, so a new scheme's style keeps the
+ * tilt.
  */
 export function tiltedStyle(style: StyleSpecification, tilt: MapTilt): StyleSpecification {
   const visibility = tiltVisibility(tilt);
+  const opacity = new Map(
+    tiltOpacity(tilt).map(([id, property, value]) => [id, { [property]: value }]),
+  );
   return {
     ...style,
     layers: style.layers.map((layer) => {
       const shown = visibility.get(layer.id);
-      return shown
-        ? ({ ...layer, layout: { ...layer.layout, visibility: shown } } as LayerSpecification)
+      if (shown)
+        return { ...layer, layout: { ...layer.layout, visibility: shown } } as LayerSpecification;
+      const paint = opacity.get(layer.id);
+      return paint
+        ? ({ ...layer, paint: { ...layer.paint, ...paint } } as LayerSpecification)
         : layer;
     }),
   };

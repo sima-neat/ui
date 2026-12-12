@@ -1,6 +1,12 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
-import { DATA_SOURCES, dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
+import {
+  DATA_SOURCES,
+  dataLayers,
+  dataSources,
+  OBJECT_LAYERS,
+  OBJECT_OPACITY,
+} from './data-layers';
 import {
   BUILDING_3D_OPACITY,
   MAP_TOKENS,
@@ -301,14 +307,19 @@ describe('tiltedStyle', () => {
         .filter((l) => l.layout?.['visibility'] !== undefined)
         .map((l) => [l.id, l.layout!['visibility']]),
     );
-  const FLAT_OBJECTS = Object.fromEntries(OBJECT_LAYERS.map((id) => [id, 'visible']));
-  const HIDDEN_OBJECTS = Object.fromEntries(OBJECT_LAYERS.map((id) => [id, 'none']));
+  /** Each object layer's opacity in `style`, as MapLibre would read it (1 where unset). */
+  const objectOpacity = (style: StyleSpecification) =>
+    OBJECT_OPACITY.map(([id, property]) => {
+      const layer = layers(style).find((l) => l.id === id) as { paint?: Record<string, unknown> };
+      return layer.paint?.[property] ?? 1;
+    });
+  const SHOWN = OBJECT_OPACITY.map(([, , shown]) => shown);
+  const NONE = OBJECT_OPACITY.map(() => 0);
 
-  it('names the layers a tilt switches: the buildings and the objects’ fill and outlines', () => {
+  it('names the layers a tilt shows or hides: the buildings', () => {
     expect(TILT_LAYERS).toEqual({
       flat: ['building', 'building-line'],
       tilted: ['building-3d'],
-      objects: [...OBJECT_LAYERS],
     });
   });
 
@@ -318,8 +329,8 @@ describe('tiltedStyle', () => {
       building: 'visible',
       'building-line': 'visible',
       'building-3d': 'none',
-      ...FLAT_OBJECTS,
     });
+    expect(objectOpacity(style)).toEqual(SHOWN);
   });
 
   it('extrudes the buildings at a tilt, the objects flat until they are drawn in 3D', () => {
@@ -328,25 +339,36 @@ describe('tiltedStyle', () => {
       building: 'none',
       'building-line': 'none',
       'building-3d': 'visible',
-      ...FLAT_OBJECTS,
     });
+    expect(objectOpacity(tilted)).toEqual(SHOWN);
     const drawn = tiltedStyle(mapStyle(input('quiet')), { tilted: true, objectsIn3d: true });
-    expect(visibility(drawn)).toMatchObject(HIDDEN_OBJECTS);
+    expect(objectOpacity(drawn)).toEqual(NONE);
+  });
+
+  it('hides the objects in 3D by opacity, never by visibility, so MapLibre keeps building them', () => {
+    const drawn = tiltedStyle(mapStyle(input('full')), { tilted: true, objectsIn3d: true });
+    for (const id of OBJECT_LAYERS) expect(visibility(drawn)[id], id).toBeUndefined();
   });
 
   it('switches only the layers a look has, and changes nothing else of the style', () => {
     const none = mapStyle(input('none'));
     const style = tiltedStyle(none, { tilted: true, objectsIn3d: true });
-    expect(visibility(style)).toEqual(HIDDEN_OBJECTS);
+    expect(visibility(style)).toEqual({});
+    expect(objectOpacity(style)).toEqual(NONE);
     expect(style.layers.map((l) => l.id)).toEqual(none.layers.map((l) => l.id));
     expect(style.sources).toBe(none.sources);
+    const opacities = new Set<string>(OBJECT_OPACITY.map(([, property]) => property));
     const strip = (s: StyleSpecification) =>
-      layers(s).map(({ layout, ...rest }) => ({
+      layers(s).map(({ layout, paint, ...rest }) => ({
         ...rest,
         layout: { ...layout, visibility: undefined },
+        paint: Object.fromEntries(
+          Object.entries(paint ?? {}).filter(([name]) => !opacities.has(name)),
+        ),
       }));
     expect(strip(style)).toEqual(strip(none));
     // The style it was given is left as it was.
     expect(visibility(none)).toEqual({});
+    expect(objectOpacity(none)).toEqual(SHOWN);
   });
 });
