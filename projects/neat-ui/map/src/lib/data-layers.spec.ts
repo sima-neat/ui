@@ -2,24 +2,20 @@ import {
   ɵdashOf as dashOf,
   ɵGRID_ALPHA as GRID_ALPHA,
   ɵLINE_WIDTH as LINE_WIDTH,
-  ɵOBJECT_FILL_ALPHA as OBJECT_FILL_ALPHA,
 } from '@sima-palette/ui';
 
 import {
   DATA_SOURCES,
   dataLayers,
   dataSources,
+  FRAME_LAST,
   GRID_BEFORE,
   gridCoordinates,
   gridLayer,
   gridId,
   gridSource,
-  HIGHLIGHT_LAYER,
-  highlightFilter,
   isDataSource,
-  OBJECT_LAYERS,
   OBJECTS_3D_BEFORE,
-  POINTS_BEFORE,
 } from './data-layers';
 
 /** A layer as the specs read it: any property, since the style spec's own types are a union. */
@@ -43,18 +39,16 @@ const AREAS_AND_LINES = (part: string) => [
   `neat-${part}-lines-dashed`,
   `neat-${part}-lines-dotted`,
 ];
-const POLYGONS = ['==', ['geometry-type'], 'Polygon'];
 const STATIC_LAYERS = (part: string) => [...AREAS_AND_LINES(part), `neat-${part}-points`];
 
 describe('the data sources', () => {
-  it('are one GeoJSON source per part and kind, each empty at first; the frame’s points have none', () => {
+  it('are one GeoJSON source per part and kind, each empty at first; the frame’s points and objects have none', () => {
     expect([...DATA_SOURCES]).toEqual([
       'neat-background-areas',
       'neat-background-lines',
       'neat-background-points',
       'neat-frame-areas',
       'neat-frame-lines',
-      'neat-frame-objects',
       'neat-foreground-areas',
       'neat-foreground-lines',
       'neat-foreground-points',
@@ -77,38 +71,24 @@ describe('dataLayers', () => {
     }
   });
 
-  it('stacks the frame’s objects, their headings and the highlight over its areas and lines', () => {
-    // The frame's points are a custom layer of the engine's, between its lines and its objects.
-    expect(layersOf('frame').map((l) => l.id)).toEqual([
-      ...AREAS_AND_LINES('frame'),
-      'neat-frame-objects',
-      'neat-frame-objects-outline-solid',
-      'neat-frame-objects-outline-dashed',
-      'neat-frame-objects-outline-dotted',
-      'neat-frame-headings',
-      'neat-frame-highlight',
-    ]);
-    expect(HIGHLIGHT_LAYER).toBe('neat-frame-highlight');
-    expect(POINTS_BEFORE).toBe('neat-frame-objects');
+  it('stacks the frame’s areas and lines; its points and objects are custom layers over them', () => {
+    expect(layersOf('frame').map((l) => l.id)).toEqual(AREAS_AND_LINES('frame'));
+    expect(FRAME_LAST).toBe('neat-frame-lines-dotted');
+    expect(layersOf('frame').at(-1)!.id).toBe(FRAME_LAST);
   });
 
-  it('puts the objects in 3D (a custom layer) over the frame’s highlight, under the foreground', () => {
+  it('puts the objects in 3D (a custom layer) under the foreground', () => {
     expect(OBJECTS_3D_BEFORE).toBe(layersOf('foreground')[0].id);
-    expect(layersOf('frame').at(-1)!.id).toBe(HIGHLIGHT_LAYER);
   });
 
   it('draws each kind from its own source, in the color and width its features carry', () => {
     for (const part of ['background', 'frame', 'foreground'] as const) {
       for (const layer of layersOf(part)) {
         const kind = layer.id.split('-')[2];
-        expect(layer.source).toBe(
-          kind === 'highlight' || kind === 'headings'
-            ? 'neat-frame-objects'
-            : `neat-${part}-${kind}`,
-        );
+        expect(layer.source).toBe(`neat-${part}-${kind}`);
         const color = layer.paint[`${layer.type}-color`];
         expect(color, layer.id).toEqual(['get', 'color']);
-        if (layer.type === 'line' && layer.id !== HIGHLIGHT_LAYER) {
+        if (layer.type === 'line') {
           expect(layer.paint['line-width']).toEqual(['get', 'width']);
           expect(layer.layout?.['line-join']).toBe('round');
         }
@@ -150,67 +130,6 @@ describe('dataLayers', () => {
     const points = byId('foreground', 'neat-foreground-points');
     expect(points.type).toBe('circle');
     expect(points.paint['circle-radius']).toBe(2.5);
-  });
-
-  it('fills objects lightly and outlines them by their dash, headings solid', () => {
-    expect(byId('frame', 'neat-frame-objects').paint['fill-opacity']).toBe(OBJECT_FILL_ALPHA);
-    for (const dash of ['solid', 'dashed', 'dotted']) {
-      const outline = byId('frame', `neat-frame-objects-outline-${dash}`);
-      expect(outline.type).toBe('line');
-      expect(outline.filter).toEqual(['all', POLYGONS, ['==', ['get', 'dash'], dash]]);
-    }
-    const headings = byId('frame', 'neat-frame-headings');
-    expect(headings.type).toBe('line');
-    expect(headings.paint['line-dasharray']).toBeUndefined();
-  });
-
-  it('draws the objects and their headings from one source, each layer taking its geometry', () => {
-    const layers = layersOf('frame').filter((layer) => layer.source === 'neat-frame-objects');
-    expect(layers.map((layer) => layer.id)).toEqual([
-      'neat-frame-objects',
-      'neat-frame-objects-outline-solid',
-      'neat-frame-objects-outline-dashed',
-      'neat-frame-objects-outline-dotted',
-      'neat-frame-headings',
-      HIGHLIGHT_LAYER,
-    ]);
-    expect(byId('frame', 'neat-frame-objects').filter).toEqual(POLYGONS);
-    expect(byId('frame', 'neat-frame-headings').filter).toEqual([
-      '==',
-      ['geometry-type'],
-      'LineString',
-    ]);
-    expect(byId('frame', HIGHLIGHT_LAYER).filter).toBe(false);
-  });
-
-  it('outlines the highlighted object 2 px wider than its outline, as the bird’s-eye view, and none at first', () => {
-    const highlight = byId('frame', HIGHLIGHT_LAYER);
-    expect(highlight.type).toBe('line');
-    expect(highlight.filter).toBe(false);
-    expect(highlight.paint['line-color']).toEqual(['get', 'color']);
-    expect(highlight.paint['line-width']).toEqual(['+', ['get', 'width'], 2]);
-    expect(highlight.paint['line-dasharray']).toBeUndefined();
-  });
-
-  it('hits objects on their fill and their outlines', () => {
-    expect([...OBJECT_LAYERS]).toEqual([
-      'neat-frame-objects',
-      'neat-frame-objects-outline-solid',
-      'neat-frame-objects-outline-dashed',
-      'neat-frame-objects-outline-dotted',
-    ]);
-    // The source holds the headings too, so a hit's layers take footprints only.
-    for (const id of OBJECT_LAYERS) {
-      expect(JSON.stringify(byId('frame', id).filter), id).toContain(JSON.stringify(POLYGONS));
-    }
-  });
-});
-
-describe('highlightFilter', () => {
-  it('matches the object at an index, so a repeated id outlines one, and nothing without one', () => {
-    expect(highlightFilter(3)).toEqual(['all', POLYGONS, ['==', ['get', 'index'], 3]]);
-    expect(highlightFilter(0)).toEqual(['all', POLYGONS, ['==', ['get', 'index'], 0]]);
-    expect(highlightFilter(null)).toBe(false);
   });
 });
 

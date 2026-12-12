@@ -1,57 +1,8 @@
-import type { CustomRenderMethodInput } from 'maplibre-gl';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { LayerMap } from './layer-map';
 import { matrixAt, mercatorX, mercatorY } from './mercator';
 import { POINT_SIZE, pointRuns, PointsLayer, PositionStore } from './points-layer';
-import { asWebGL, FakeGL } from './webgl.testing';
-
-const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
-
-/** A column-major matrix that maps Mercator to clip space around `center`, north up, no tilt. */
-function cameraMatrix(center: { x: number; y: number }, zoom: number, width = 1000): Float64Array {
-  const world = 512 * 2 ** zoom;
-  const sx = (2 * world) / width;
-  const sy = (-2 * world) / width;
-  const m = new Float64Array(16);
-  m[0] = sx;
-  m[5] = sy;
-  m[10] = 1;
-  m[12] = -sx * center.x;
-  m[13] = -sy * center.y;
-  m[15] = 1;
-  return m;
-}
-
-/** What the layer renders with: the main matrix, as MapLibre's render arguments hold it. */
-const renderArgs = (mainMatrix: Float64Array): CustomRenderMethodInput =>
-  ({ defaultProjectionData: { mainMatrix } }) as unknown as CustomRenderMethodInput;
-
-/**
- * A stand-in map: its center, its canvas 1000 CSS px wide as MapLibre sizes it, the device's pixel
- * ratio, and the repaints asked of it.
- */
-class StubMap implements LayerMap {
-  center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat };
-  readonly canvas = document.createElement('canvas');
-  pixelRatio = 2;
-  repaints = 0;
-  constructor() {
-    this.canvas.style.width = '1000px';
-  }
-  triggerRepaint(): void {
-    this.repaints++;
-  }
-  getCenter() {
-    return this.center;
-  }
-  getCanvas(): HTMLCanvasElement {
-    return this.canvas;
-  }
-  getPixelRatio(): number {
-    return this.pixelRatio;
-  }
-}
+import { asWebGL, cameraMatrix, FakeGL, KARLSRUHE, renderArgs, StubMap } from './webgl.testing';
 
 const RADAR = [0.1, 0.2, 0.9] as const;
 const LIDAR = [1, 0.5, 0] as const;

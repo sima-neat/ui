@@ -13,26 +13,25 @@ import type {
   SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
+import { hitFootprint } from './box-hit';
 import {
+  FRAME_LAST,
   GRID_BEFORE,
   gridCoordinates,
   gridId,
   gridLayer,
   gridSource,
-  HIGHLIGHT_LAYER,
-  highlightFilter,
   isDataSource,
-  OBJECT_LAYERS,
   OBJECTS_3D_BEFORE,
-  POINTS_BEFORE,
-  sourceId,
 } from './data-layers';
+import { footprint } from './footprint';
 import { type MapTilt, tiltedStyle, tiltVisibility } from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { ModelStore } from './model-template';
 import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
-import { type MapPointSet, PointsLayer } from './points-layer';
+import { type MapFlatObject, ObjectsLayer } from './objects-layer';
+import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
 import { loadThree, type ThreeModules } from './three-modules';
 import { isPmtiles, type NeatMapTiles } from './tiles';
 
@@ -67,6 +66,9 @@ export interface MapHit {
  */
 export interface MapSceneObject extends MapSceneItem, MapHit {}
 
+/** One of the frame's objects as both its layers draw it: on the ground and in 3D. */
+export interface MapObject extends MapSceneObject, MapFlatObject {}
+
 /** An element of the app's placed on the map, which follows its position as the view moves. */
 export interface MapMarker {
   /** Moves it to `lon`, `lat`, finite degrees, the latitude held to what the projection reaches. */
@@ -87,7 +89,8 @@ export interface MapFitOptions {
 
 /**
  * Where a following camera goes: the followed object's position, and its bearing while the camera
- * turns with it (null keeps the bearing the map has, so a turn of the user's is not undone).
+ * turns with it (null keeps the bearing the map has, so a turn of the user's in the same frame is
+ * not undone).
  */
 export interface MapFollowTarget {
   readonly center: { readonly lat: number; readonly lon: number };
@@ -360,33 +363,20 @@ export class MapEngine {
   private readonly fed = new WeakMap<object, unknown>();
   /** The frame's points, drawn by a custom layer the engine adds to every style. */
   private readonly points = new PointsLayer((message) => this.report(message));
+  /** The frame's objects on the ground, drawn by a custom layer the engine adds to every style. */
+  private readonly flatObjects = new ObjectsLayer((message) => this.report(message));
   /** Whether the map is tilted, its pitch above 0: then the objects and buildings are in 3D. */
   private tilted: boolean;
-  /**
-   * Whether the map went flat while the 3D layer drew the objects, and the layer still draws them
-   * until their flat layers, shown again, have what they draw: MapLibre builds nothing for a hidden
-   * layer, so those wait for the objects' source to tile again (`onRendered`). Without the handover
-   * the map showed no objects for a frame or two; a 3D object seen from straight above is its
-   * footprint, so the switch does not show.
-   */
-  private handingOver = false;
   /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
   private threeAsked = false;
   /** The frame's objects in 3D, a custom layer made once three.js is there. */
   private objects3d: Objects3dLayer | null = null;
   /** The 3D models' templates, made with the 3D layer and kept for the map's life. */
   private models: ModelStore | null = null;
-  /** The frame's objects as the 3D layer draws them. */
-  private sceneObjects: readonly MapSceneObject[] = [];
-  /**
-   * Whether the frame's objects given last are on their way through MapLibre's worker into its
-   * tiles: what waits for them (the 3D layer's objects, a following camera) then waits.
-   */
-  private objectsDrawing = false;
-  /** The 3D layer's objects that wait for the frame's objects to be drawn. */
-  private waitingScene: readonly MapSceneObject[] | null = null;
-  /** Where a following camera goes once the frame's objects are drawn. */
-  private followTarget: MapFollowTarget | null = null;
+  /** The frame's objects, as both their layers draw them. */
+  private objects: readonly MapObject[] = [];
+  /** The objects' footprints on the screen, 4 corners each, kept for the next hit test. */
+  private screenFootprints: Float64Array[] = [];
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
@@ -430,9 +420,7 @@ export class MapEngine {
     this.map.on('resize', this.onResize);
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
-    this.map.on('sourcedata', this.onSourceData);
     this.map.on('render', this.onDrawn);
-    this.map.on('render', this.onRendered);
     this.map.on('idle', this.onDrawn);
     this.map.on('style.load', this.onStyleLoad);
     this.setBusy(true);
@@ -477,44 +465,23 @@ export class MapEngine {
   }
 
   /**
-   * Sets the frame's objects as the 3D layer draws them on a tilted map, kept until three.js is
-   * there on a flat one.
+   * Sets the frame's objects, drawn with the next frame: on the ground by the objects' layer, and
+   * on a tilted map by the 3D layer once three.js is there.
    */
-  setObjects3d(objects: readonly MapSceneObject[]): void {
-    if (this.objectsDrawing) this.waitingScene = objects;
-    else this.showScene(objects);
+  setObjects(objects: readonly MapObject[]): void {
+    this.objects = objects;
+    this.flatObjects.setObjects(objects);
+    this.objects3d?.setObjects(objects);
+    this.showHighlight();
   }
 
   /**
-   * Moves a following camera to `target` with the frame's objects: at once, or, while the objects
-   * given last are still on their way into MapLibre's tiles, as they are drawn, so the camera and
-   * the object it follows move in one frame (moved at once, the camera ran a frame ahead of the
-   * object drawn, which shook on a map drawing every frame, as it does while turning). The zoom and
-   * the tilt are the map's as it moves, so a move of the user's meanwhile is kept. Told through
-   * `onView`, as a move of the kit's. A gesture of the user's drops a target that waits, and null
-   * does.
+   * Moves a following camera to `target` at once, its zoom and tilt kept, so a zoom or a tilt of
+   * the user's in the same frame stays: the objects' layers draw the frame's objects with the next
+   * frame, so the camera and the object it follows move together. Told through `onView`, as a move
+   * of the kit's.
    */
-  follow(target: MapFollowTarget | null): void {
-    this.followTarget = target;
-    if (!this.objectsDrawing) this.showObjects();
-  }
-
-  private showScene(objects: readonly MapSceneObject[]): void {
-    this.sceneObjects = objects;
-    this.objects3d?.setObjects(objects);
-    this.objects3d?.setHighlight(this.sceneIndex(this.highlight));
-  }
-
-  /** Shows what waited for the frame's objects: the 3D layer's objects and the camera's move. */
-  private showObjects(): void {
-    const scene = this.waitingScene;
-    if (scene) {
-      this.waitingScene = null;
-      this.showScene(scene);
-    }
-    const target = this.followTarget;
-    if (!target) return;
-    this.followTarget = null;
+  follow(target: MapFollowTarget): void {
     this.map.jumpTo(
       {
         center: [target.center.lon, target.center.lat],
@@ -525,28 +492,20 @@ export class MapEngine {
   }
 
   /**
-   * MapLibre's word on a source: the frame objects' last tile loaded with the source loaded (not
-   * the `metadata` step after a `setData`, which says loaded before the worker has the data) means
-   * they are drawn with the next frame.
-   */
-  private readonly onSourceData = (event: MapEventType['sourcedata']): void => {
-    if (this.destroyed || !this.objectsDrawing) return;
-    if (event.sourceId !== sourceId('frame', 'objects') || !event.tile || !event.isSourceLoaded) {
-      return;
-    }
-    this.objectsDrawing = false;
-    this.showObjects();
-  };
-
-  /**
    * Outlines the object at `index` in the frame's objects, on the ground and in 3D; null outlines
    * none.
    */
   setHighlight(index: number | null): void {
     if (index === this.highlight) return;
     this.highlight = index;
-    if (this.ready()) this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(index));
-    this.objects3d?.setHighlight(this.sceneIndex(index));
+    this.showHighlight();
+  }
+
+  /** Outlines the highlighted object among those the layers draw. */
+  private showHighlight(): void {
+    const at = this.drawnIndex(this.highlight);
+    this.flatObjects.setHighlight(at);
+    this.objects3d?.setHighlight(at);
   }
 
   /**
@@ -557,28 +516,27 @@ export class MapEngine {
    */
   hit(x: number, y: number): MapHit | null {
     if (!this.ready()) return null;
-    if (this.tilt().objectsIn3d || this.handingOver) {
-      const at = this.objects3d!.hit(x, y, HIT_TOLERANCE);
-      if (at === null) return null;
-      const { index, id } = this.sceneObjects[at];
-      return { index, id };
-    }
-    const layers = [...OBJECT_LAYERS];
-    const topmost = (at: Parameters<maplibre.Map['queryRenderedFeatures']>[0]) =>
-      this.map.queryRenderedFeatures(at, { layers })[0];
-    const near = HIT_TOLERANCE;
-    const top =
-      topmost([x, y]) ??
-      topmost([
-        [x - near, y - near],
-        [x + near, y + near],
-      ]);
-    const index: unknown = top?.properties['index'];
-    const id: unknown = top?.properties['id'];
-    if (typeof index !== 'number' || (typeof id !== 'string' && typeof id !== 'number')) {
-      return null;
-    }
+    const at = this.tilt().objectsIn3d
+      ? this.objects3d!.hit(x, y, HIT_TOLERANCE)
+      : hitFootprint(this.projectFootprints(), this.objects.length, x, y, HIT_TOLERANCE);
+    if (at === null) return null;
+    const { index, id } = this.objects[at];
     return { index, id };
+  }
+
+  /** The objects' footprints projected to the screen, as `hitFootprint` takes them. */
+  private projectFootprints(): readonly Float64Array[] {
+    const out = this.screenFootprints;
+    this.objects.forEach((object, i) => {
+      const corners = (out[i] ??= new Float64Array(8));
+      const { ring } = footprint(object);
+      for (let k = 0; k < 4; k++) {
+        const { x, y } = this.map.project(ring[k]);
+        corners[2 * k] = x;
+        corners[2 * k + 1] = y;
+      }
+    });
+    return out;
   }
 
   /**
@@ -750,7 +708,6 @@ export class MapEngine {
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     this.frame = null;
     this.map.off('move', this.onMove);
-    this.map.off('sourcedata', this.onSourceData);
     this.map.off('dragstart', this.onDragStart);
     this.map.off('rotatestart', this.onRotateStart);
     this.map.off('movestart', this.onMoveStart);
@@ -758,7 +715,6 @@ export class MapEngine {
     this.map.off('error', this.onMapError);
     this.map.off('dataloading', this.onLoading);
     this.map.off('render', this.onDrawn);
-    this.map.off('render', this.onRendered);
     this.map.off('idle', this.onDrawn);
     this.map.off('style.load', this.onStyleLoad);
     for (const marker of this.markers) marker.remove();
@@ -773,14 +729,13 @@ export class MapEngine {
    * changed. While MapLibre builds a style it has none of them (MapLibre refuses a change then).
    */
   private ready(): boolean {
-    return this.map.getLayer(HIGHLIGHT_LAYER) !== undefined;
+    return this.map.getLayer(FRAME_LAST) !== undefined;
   }
 
   /**
    * `style` with the app's data in it: each data source it has with that source's last data, the
    * grids' sources and layers just over the frame's areas (noted as the map's, for `syncGrids` to
-   * remove once gone), the highlight's filter, and the layers a tilt switches as the tilt shows
-   * them. A style without the data's layers is given as it is, but for the tilt.
+   * remove once gone), and the layers a tilt switches as the tilt shows them. A style without the data's layers is given as it is, but for the tilt.
    */
   private withData(given: StyleSpecification): StyleSpecification {
     const style = tiltedStyle(given, this.tilt());
@@ -789,9 +744,7 @@ export class MapEngine {
       const source = sources[id];
       if (source?.type === 'geojson') sources[id] = { ...source, data };
     }
-    const layers: LayerSpecification[] = style.layers.map((layer) =>
-      layer.id === HIGHLIGHT_LAYER ? { ...layer, filter: highlightFilter(this.highlight) } : layer,
-    );
+    const layers: LayerSpecification[] = [...style.layers];
     const at = layers.findIndex((layer) => layer.id === GRID_BEFORE);
     if (at >= 0) {
       for (const grid of this.grids) {
@@ -806,15 +759,16 @@ export class MapEngine {
 
   /**
    * A style has loaded, or a diff applied: every source not yet given its data gets it, the
-   * points' layer is put in its place, and the tilt's layers are shown as the tilt has them.
+   * points' and the objects' layers are put in their place, over the frame's other layers, and the
+   * tilt's layers are shown as the tilt has them.
    */
   private readonly onStyleLoad = (): void => {
     this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
-    this.place(this.points, POINTS_BEFORE);
-    this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(this.highlight));
+    this.placeAfter(this.points, FRAME_LAST);
+    this.placeAfter(this.flatObjects, POINTS_LAYER);
     this.syncTilt();
   };
 
@@ -830,10 +784,22 @@ export class MapEngine {
     else if (order[at + 1] !== before) this.map.moveLayer(layer.id, before);
   }
 
+  /** Puts a custom layer just over `after`, as `place` puts one under a layer. */
+  private placeAfter(layer: CustomLayerInterface, after: string): void {
+    const order = this.map.getLayersOrder();
+    const at = order.indexOf(layer.id);
+    if (at >= 0 && order[at - 1] === after) return;
+    const others = order.filter((id) => id !== layer.id);
+    // The layer to go under; none puts it on top.
+    const next = others[others.indexOf(after) + 1];
+    if (at < 0) this.map.addLayer(layer, next);
+    else this.map.moveLayer(layer.id, next);
+  }
+
   /**
    * What the map shows of 3D: the buildings in 3D while it is tilted, and the objects too once the
    * 3D layer can draw them (three.js loaded, and its renderer made on the map's context); until
-   * then, or where either failed, they stay flat, drawn and hit by their 2D layers.
+   * then, or where either failed, they stay flat, drawn and hit by the objects' layer.
    */
   private tilt(): MapTilt {
     return { tilted: this.tilted, objectsIn3d: this.tilted && !!this.objects3d?.drawable };
@@ -843,37 +809,26 @@ export class MapEngine {
   private followTilt(): void {
     const tilted = this.map.getPitch() > 0;
     if (tilted === this.tilted) return;
-    this.handingOver = !tilted && this.tilt().objectsIn3d;
     this.tilted = tilted;
     if (tilted) this.startThree();
     this.syncTilt();
   }
 
   /**
-   * A frame of MapLibre's has been drawn: one that ends with the objects' source loaded has drawn
-   * their flat layers, shown again at the handover (a source whose tiles still load again for them
-   * is not loaded), so the 3D layer stops drawing them.
-   */
-  private readonly onRendered = (): void => {
-    if (!this.handingOver || !this.ready()) return;
-    if (!this.map.isSourceLoaded(sourceId('frame', 'objects'))) return;
-    this.handingOver = false;
-    this.objects3d?.setShown(this.tilted);
-  };
-
-  /**
-   * Shows the loaded style as the tilt has it: the 3D layer, once made, just over the frame's
-   * highlight for good, drawing while the map is tilted or hands the objects over and nothing while
-   * it is flat (so a tilt again makes and uploads nothing, and no renderer is made in the middle of
-   * MapLibre's frame);
-   * then each layer a tilt switches shown or hidden, as the layer can draw once added.
+   * Shows the loaded style as the tilt has it: the 3D layer, once made, under the foreground for
+   * good, drawing while the map is tilted and nothing while it is flat (so a tilt again makes and
+   * uploads nothing, and no renderer is made in the middle of MapLibre's frame); the objects'
+   * footprints on the ground but while the 3D layer draws them (their headings and the hover
+   * outline stay); then each layer a tilt switches shown or hidden, as the layer can draw once
+   * added.
    */
   private syncTilt(): void {
     if (!this.ready()) return;
     if (this.objects3d) {
       this.place(this.objects3d, OBJECTS_3D_BEFORE);
-      this.objects3d.setShown(this.tilted || this.handingOver);
+      this.objects3d.setShown(this.tilted);
     }
+    this.flatObjects.setFootprintsShown(!this.tilt().objectsIn3d);
     for (const [id, visibility] of tiltVisibility(this.tilt())) {
       if (!this.map.getLayer(id)) continue;
       if ((this.map.getLayoutProperty(id, 'visibility') ?? 'visible') === visibility) continue;
@@ -918,26 +873,20 @@ export class MapEngine {
       (gl, canvas) => new three.WebGLRenderer({ canvas, context: gl }),
       report,
     );
-    this.objects3d.setObjects(this.sceneObjects);
-    this.objects3d.setHighlight(this.sceneIndex(this.highlight));
+    this.objects3d.setObjects(this.objects);
+    this.objects3d.setHighlight(this.drawnIndex(this.highlight));
   }
 
-  /** The index among the 3D layer's objects of the frame's object at `index`; null for none. */
-  private sceneIndex(index: number | null): number | null {
+  /** The index among the objects drawn of the frame's object at `index`; null for none. */
+  private drawnIndex(index: number | null): number | null {
     if (index === null) return null;
-    const at = this.sceneObjects.findIndex((object) => object.index === index);
+    const at = this.objects.findIndex((object) => object.index === index);
     return at < 0 ? null : at;
   }
 
   private feedData(id: string, data: FeatureCollection): void {
     const source = this.map.getSource<GeoJSONSource>(id);
     if (!source || this.fed.get(source) === data) return;
-    if (id === sourceId('frame', 'objects')) {
-      // What waited for the objects before is shown now, drawn or not, so a worker that falls
-      // behind delays the camera by one frame and never holds it.
-      this.showObjects();
-      this.objectsDrawing = true;
-    }
     source.setData(data);
     this.fed.set(source, data);
   }
@@ -1020,26 +969,20 @@ export class MapEngine {
 
   /** A pan the user starts with a mouse or fingers: MapLibre's drag handlers. */
   private readonly onDragStart = (event: MapEventType['dragstart']): void => {
-    if (!this.destroyed && event.originalEvent) this.gesture('pan');
+    if (!this.destroyed && event.originalEvent) this.options.onGesture?.('pan');
   };
 
   /** A turn the user starts: a right-drag, two fingers or Shift with the arrows. */
   private readonly onRotateStart = (event: MapEventType['rotatestart']): void => {
-    if (!this.destroyed && event.originalEvent) this.gesture('turn');
+    if (!this.destroyed && event.originalEvent) this.options.onGesture?.('turn');
   };
 
   /** A pan by the arrow keys, which MapLibre eases with no drag events: the arrows without Shift. */
   private readonly onMoveStart = (event: MapEventType['movestart']): void => {
     const key = event.originalEvent;
     if (this.destroyed || !(key instanceof KeyboardEvent) || key.shiftKey) return;
-    if (key.key.startsWith('Arrow')) this.gesture('pan');
+    if (key.key.startsWith('Arrow')) this.options.onGesture?.('pan');
   };
-
-  /** A gesture of the user's: a following camera's move that waits would undo it, so it goes. */
-  private gesture(gesture: MapGesture): void {
-    this.followTarget = null;
-    this.options.onGesture?.(gesture);
-  }
 
   /** A new size of the map; MapLibre fires no `move` for it while the camera is moving. */
   private readonly onResize = (): void => {

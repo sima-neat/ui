@@ -1,5 +1,5 @@
 /*
- * The map as the engine's custom layers (the frame's points, the objects in 3D) read it: a module
+ * The map as the engine's custom layers (the frame's points, its objects, the objects in 3D) read it: a module
  * of its own, so that neither layer imports the other.
  */
 
@@ -7,5 +7,6 @@
 export interface LayerMap {
   triggerRepaint(): void;
   getCenter(): { readonly lng: number; readonly lat: number };
+  getZoom(): number;
   getCanvas(): HTMLCanvasElement;
 }

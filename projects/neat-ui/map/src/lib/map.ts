@@ -674,6 +674,9 @@ export class NeatMap {
   private northTurn: { readonly from: number; readonly start: number; readonly ms: number } | null =
     null;
 
+  /** Where the follow step last moved the camera, so it does not move it there again. */
+  private followedTo: MapView | null = null;
+
   /** The object `follow` named before, so a new id is tracked from the start. */
   private followed: NeatMapObjectId | null = null;
 
@@ -926,7 +929,6 @@ export class NeatMap {
     if (!extent || !(side > 0)) return;
     if (this.follow() !== null) this.followState.set('paused');
     this.northTurn = null;
-    engine.follow(null);
     const options = {
       padding: side * FIT_PADDING,
       duration: reducedMotion() ? 0 : FIT_MS,
@@ -964,6 +966,8 @@ export class NeatMap {
    * it.
    */
   private cameraMoved(moved: MapView): void {
+    // The view told now is the camera's: the follow step compares with it again.
+    this.followedTo = null;
     this.adopt(moved);
     this.schedule();
   }
@@ -996,9 +1000,8 @@ export class NeatMap {
 
   /**
    * Centers the camera on the object `follow` names, turned to its bearing while `followBearing`
-   * and `tracking` (or toward north while a turn to north plays), through the engine, which moves
-   * it with the object as drawn and tells the view models; nothing while following is paused or the
-   * frame holds no such object.
+   * and `tracking` (or toward north while a turn to north plays), through the engine, which tells
+   * the view models; nothing while following is paused or the frame holds no such object.
    */
   private keepFollowing(engine: MapEngine, objects: readonly NeatMapObject[]): void {
     const id = untracked(this.follow);
@@ -1007,7 +1010,6 @@ export class NeatMap {
       id === null || state === 'paused' ? undefined : objects[objectIndex(objects, id)];
     if (!object) {
       this.northTurn = null;
-      engine.follow(null);
       return;
     }
     const shown = this.shown;
@@ -1030,7 +1032,9 @@ export class NeatMap {
       shown,
       untracked(this.zoomExtent),
     );
-    if (sameView(view, shown)) return;
+    // The engine tells the move at its next frame: until then `shown` is the view before it.
+    if (sameView(view, shown) || (this.followedTo && sameView(view, this.followedTo))) return;
+    this.followedTo = view;
     engine.follow({ center: view.center, bearing: bearing === null ? null : view.bearing });
   }
 

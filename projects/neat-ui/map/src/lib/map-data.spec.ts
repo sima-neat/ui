@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DATA_SOURCES, sourceId } from './data-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
-import type { MapGrid, MapSceneObject } from './map-engine';
+import type { MapGrid, MapObject } from './map-engine';
 import type { MapPointSet } from './points-layer';
 import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject } from './model';
 
@@ -16,7 +16,7 @@ class FakeSink {
   readonly data: [string, FeatureCollection][] = [];
   readonly grids: (readonly MapGrid[])[] = [];
   readonly points: (readonly MapPointSet[])[] = [];
-  readonly objects3d: (readonly MapSceneObject[])[] = [];
+  readonly objects: (readonly MapObject[])[] = [];
   setData(source: string, data: FeatureCollection): void {
     this.data.push([source, data]);
   }
@@ -26,33 +26,23 @@ class FakeSink {
   setPoints(sets: readonly MapPointSet[]): void {
     this.points.push(sets);
   }
-  setObjects3d(objects: readonly MapSceneObject[]): void {
-    this.objects3d.push(objects);
+  setObjects(objects: readonly MapObject[]): void {
+    this.objects.push(objects);
   }
   /** The sources set, in order. */
   sources(): string[] {
     return this.data.map(([source]) => source);
   }
-  /**
-   * The colors of the features last set on `source`; of the objects' source, its footprints', not
-   * its headings'.
-   */
+  /** The colors of the features last set on `source`. */
   colorsOf(source: string): unknown[] {
     const last = this.data.filter(([id]) => id === source).at(-1)?.[1];
-    return (
-      last?.features
-        .filter(
-          (feature) =>
-            source !== sourceId('frame', 'objects') || feature.geometry.type === 'Polygon',
-        )
-        .map((feature) => feature.properties?.['color']) ?? []
-    );
+    return last?.features.map((feature) => feature.properties?.['color']) ?? [];
   }
   clear(): void {
     this.data.length = 0;
     this.grids.length = 0;
     this.points.length = 0;
-    this.objects3d.length = 0;
+    this.objects.length = 0;
   }
 }
 
@@ -104,8 +94,12 @@ const grid = (over: Partial<NeatMapGrid> = {}): NeatMapGrid => ({
   ...over,
 });
 
-/** The sources a frame of objects alone fills: the others stay empty and are left alone. */
-const OBJECT_SOURCES = [sourceId('frame', 'objects')];
+/** The source a frame of one line fills: the others stay empty and are left alone. */
+const FRAME_LINES = [sourceId('frame', 'lines')];
+/** A frame of one line of `car` at `lat`. */
+const lineFrame = (lat = 48.78): NeatMapFrame => ({
+  lines: [{ label: 'car', lonLat: new Float64Array([9.18, lat, 9.19, lat]) }],
+});
 const BACKGROUND_LINES = sourceId('background', 'lines');
 const NO_STYLES: readonly NeatOverlayClassStyle[] = [];
 const NO_MODELS: Readonly<Record<string, string>> = {};
@@ -151,32 +145,33 @@ describe('MapData', () => {
   });
 
   it('sets each of a new frame’s sources once, and nothing for the same frame again', () => {
-    const frame: NeatMapFrame = { objects: [car] };
+    const frame = lineFrame();
     update({ frame });
-    expect(sink.sources()).toEqual(OBJECT_SOURCES);
-    expect(sink.colorsOf(sourceId('frame', 'objects'))).toEqual(['color-car']);
+    expect(sink.sources()).toEqual(FRAME_LINES);
+    expect(sink.colorsOf(sourceId('frame', 'lines'))).toEqual(['color-car']);
     sink.clear();
     update({ frame });
     update({ frame });
     expect(sink.data).toEqual([]);
-    update({ frame: { objects: [car, car] } });
-    expect(sink.sources()).toEqual(OBJECT_SOURCES);
+    update({ frame: lineFrame(48.79) });
+    expect(sink.sources()).toEqual(FRAME_LINES);
   });
 
   it('leaves a source that stays empty alone, and empties one that held features once', () => {
+    update({ frame: lineFrame() });
+    sink.clear();
+    // Every frame a new line, as a live app gives them: the empty sources are not set again.
+    update({ frame: lineFrame(48.79) });
+    update({ frame: lineFrame(48.8) });
+    expect(sink.sources()).toEqual([...FRAME_LINES, ...FRAME_LINES]);
+    sink.clear();
+    // The frame's objects are no source's, so a frame of objects alone sets none but to empty one.
     update({ frame: { objects: [car] } });
+    expect(sink.sources()).toEqual(FRAME_LINES);
+    expect(sink.data.map(([, data]) => data.features)).toEqual([[]]);
     sink.clear();
-    // Every frame a new object, as a live app gives them: the empty sources are not set again.
     update({ frame: { objects: [{ ...car, lat: 48.79 }] } });
-    update({ frame: { objects: [{ ...car, lat: 48.8 }] } });
-    expect(sink.sources()).toEqual([...OBJECT_SOURCES, ...OBJECT_SOURCES]);
-    sink.clear();
-    update({ frame: { lines: route().lines } });
-    expect(sink.sources()).toEqual([sourceId('frame', 'lines'), ...OBJECT_SOURCES]);
-    expect(sink.data.slice(1).map(([, data]) => data.features)).toEqual([[]]);
-    sink.clear();
-    update({ frame: { lines: route().lines } });
-    expect(sink.sources()).toEqual([sourceId('frame', 'lines')]);
+    expect(sink.sources()).toEqual([]);
   });
 
   it('sets the background’s and the foreground’s sources only when their objects change', () => {
@@ -184,8 +179,8 @@ describe('MapData', () => {
     update({ background });
     expect(sink.sources()).toEqual([BACKGROUND_LINES]);
     sink.clear();
-    update({ frame: { objects: [car] } });
-    expect(sink.sources()).toEqual(OBJECT_SOURCES);
+    update({ frame: lineFrame() });
+    expect(sink.sources()).toEqual(FRAME_LINES);
     sink.clear();
     update({ foreground: route('zone') });
     expect(sink.sources()).toEqual([sourceId('foreground', 'lines')]);
@@ -207,10 +202,10 @@ describe('MapData', () => {
   });
 
   it('clears a part that goes back to null, and then sets it no more', () => {
-    update({ frame: { objects: [car] }, background: route() });
+    update({ frame: lineFrame(), background: route() });
     sink.clear();
     update({ frame: null, background: null });
-    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
+    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...FRAME_LINES]);
     for (const [, collection] of sink.data) expect(collection.features).toEqual([]);
     sink.clear();
     update({ styles: [] });
@@ -218,11 +213,11 @@ describe('MapData', () => {
   });
 
   it('colors every part anew for new style rows, in the rows’ colors', () => {
-    update({ frame: { objects: [car] }, background: route() });
+    update({ frame: lineFrame(), background: route() });
     sink.clear();
     update({ styles: [{ label: 'car', color: '#123456', style: 'dashed', width: 3 }] });
-    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
-    expect(sink.colorsOf(sourceId('frame', 'objects'))).toEqual(['#123456']);
+    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...FRAME_LINES]);
+    expect(sink.colorsOf(sourceId('frame', 'lines'))).toEqual(['#123456']);
     expect(sink.colorsOf(sourceId('background', 'lines'))).toEqual(['color-route']);
   });
 
@@ -246,8 +241,8 @@ describe('MapData', () => {
     sink.clear();
     // Gone for a while, its color was given to another label, and it took another.
     looks.colors.set('route', '#0000ff');
-    update({ frame: { objects: [car] } });
-    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...OBJECT_SOURCES]);
+    update({ frame: lineFrame() });
+    expect(sink.sources()).toEqual([BACKGROUND_LINES, ...FRAME_LINES]);
     expect(sink.colorsOf(sourceId('background', 'lines'))).toEqual(['#0000ff']);
   });
 
@@ -315,7 +310,7 @@ describe('MapData', () => {
     });
   });
 
-  describe('the frame’s objects in 3D', () => {
+  describe('the frame’s objects', () => {
     const BLUE = [0, 0, 1] as const;
     const ORANGE = [1, 0.5, 0] as const;
     const SEDAN = 'https://h/neat-map/models/sedan.glb';
@@ -325,7 +320,8 @@ describe('MapData', () => {
       index: number,
       rgb: readonly [number, number, number],
       model: string | null = null,
-    ): MapSceneObject => ({
+      line: { width: number; dash: MapObject['dash'] } = { width: 2, dash: 'solid' },
+    ): MapObject => ({
       lon: object.lon,
       lat: object.lat,
       bearing: object.bearing,
@@ -334,6 +330,8 @@ describe('MapData', () => {
       height: object.height,
       rgb,
       model,
+      lineWidth: line.width,
+      dash: line.dash,
       index,
       id: object.id ?? index,
     });
@@ -343,9 +341,32 @@ describe('MapData', () => {
       looks.rgbs.set('bus', ORANGE);
     });
 
-    it('hands the engine each object with its label’s color as numbers and 3D model', () => {
+    it('hands the engine each object with its label’s color as numbers, line and 3D model, as no source', () => {
       update({ frame: { objects: [car, bus] }, models: { car: SEDAN } });
-      expect(sink.objects3d).toEqual([[scene(car, 0, BLUE, SEDAN), scene(bus, 1, ORANGE)]]);
+      expect(sink.objects).toEqual([[scene(car, 0, BLUE, SEDAN), scene(bus, 1, ORANGE)]]);
+      expect(sink.data).toEqual([]);
+    });
+
+    it('gives each object its label’s line: a style row’s width and dash', () => {
+      update({
+        frame: { objects: [car] },
+        styles: [{ label: 'car', color: '#123456', style: 'dotted', width: 3 }],
+      });
+      expect(sink.objects.at(-1)).toEqual([
+        scene(car, 0, BLUE, null, { width: 3, dash: 'dotted' }),
+      ]);
+    });
+
+    it('leaves out an object it cannot place, the others keeping their indices', () => {
+      const objects = [
+        { ...car, lat: Number.NaN },
+        { ...car, id: 'b' },
+        { ...car, lon: Infinity },
+        { ...car, bearing: Number.NaN },
+        { ...car, length: Number.NaN },
+      ];
+      update({ frame: { objects } });
+      expect(sink.objects.at(-1)!.map(({ index, id }) => [index, id])).toEqual([[1, 'b']]);
     });
 
     it('hands them for a new frame, and not for the same frame again', () => {
@@ -353,7 +374,7 @@ describe('MapData', () => {
       update({ frame });
       update({ frame });
       update({ frame: { objects: [car] } });
-      expect(sink.objects3d).toHaveLength(2);
+      expect(sink.objects).toHaveLength(2);
     });
 
     it('hands them again for new 3D models, and not for the same ones', () => {
@@ -362,10 +383,7 @@ describe('MapData', () => {
       update({ frame });
       update({ frame, models });
       update({ frame, models });
-      expect(sink.objects3d).toEqual([[scene(car, 0, BLUE)], [scene(car, 0, BLUE, SEDAN)]]);
-      expect(sink.data.filter(([source]) => source === sourceId('frame', 'objects'))).toHaveLength(
-        1,
-      );
+      expect(sink.objects).toEqual([[scene(car, 0, BLUE)], [scene(car, 0, BLUE, SEDAN)]]);
     });
 
     it('hands them again in the new color for new style rows, or a color that changed under them', () => {
@@ -376,7 +394,7 @@ describe('MapData', () => {
       looks.colors.set('car', '#0000ff');
       looks.rgbs.set('car', BLUE);
       update({ frame, styles: [] });
-      expect(sink.objects3d.map((objects) => objects[0].rgb)).toEqual([BLUE, ORANGE, BLUE]);
+      expect(sink.objects.map((objects) => objects[0].rgb)).toEqual([BLUE, ORANGE, BLUE]);
     });
 
     it('leaves out an object whose label’s color does not resolve to numbers, said once a map', () => {
@@ -385,12 +403,12 @@ describe('MapData', () => {
       update({ frame: { objects: [truck, bus] } });
       update({ frame: { objects: [truck, bus] } });
       // The others keep their index in the frame, which the hit and the highlight name.
-      expect(sink.objects3d.at(-1)).toEqual([scene(bus, 1, ORANGE)]);
+      expect(sink.objects.at(-1)).toEqual([scene(bus, 1, ORANGE)]);
       expect(warn.mock.calls).toEqual(
         isDevMode()
           ? [
               [
-                'neat-map: an object of "truck" is left out of the 3D view: its label’s color (color-truck) does not resolve to numbers',
+                'neat-map: an object of "truck" is drawn as nothing: its label’s color (color-truck) does not resolve to numbers',
               ],
             ]
           : [],
@@ -404,7 +422,7 @@ describe('MapData', () => {
       update({ frame: { objects: [flat, low, { ...car, height: -1 }] }, models: { car: SEDAN } });
       update({ frame: { objects: [flat, low] }, models: { car: SEDAN } });
       // Handed as given: the 3D layer draws it as it draws an object without a height.
-      expect(sink.objects3d.at(-1)).toEqual([scene(flat, 0, BLUE, SEDAN), scene(low, 1, ORANGE)]);
+      expect(sink.objects.at(-1)).toEqual([scene(flat, 0, BLUE, SEDAN), scene(low, 1, ORANGE)]);
       expect(warn.mock.calls).toEqual(
         isDevMode()
           ? [
@@ -422,12 +440,12 @@ describe('MapData', () => {
     it('hands none while frames hold none, and none once after they held some', () => {
       update({ frame: { lines: route().lines } });
       update({ models: { car: SEDAN } });
-      expect(sink.objects3d).toEqual([]);
+      expect(sink.objects).toEqual([]);
       update({ frame: { objects: [car] } });
       update({ frame: { lines: route().lines } });
       update({ frame: null });
       update({ models: {} });
-      expect(sink.objects3d.map((objects) => objects.length)).toEqual([1, 0]);
+      expect(sink.objects.map((objects) => objects.length)).toEqual([1, 0]);
     });
   });
 

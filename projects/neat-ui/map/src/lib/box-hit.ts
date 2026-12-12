@@ -1,7 +1,7 @@
 /*
- * Which of the 3D view's objects is under the pointer on a tilted map: each object's box projected
- * to the screen as the camera sees it, its outline the convex hull of its corners. Pure maths, run
- * on a pointer move, allocating nothing.
+ * Which object is under the pointer: on a tilted map each object's box projected to the screen as
+ * the camera sees it (`hitBox`), on a flat one its footprint's corners (`hitFootprint`), its
+ * outline the convex hull of its corners. Pure maths, run on a pointer move, allocating nothing.
  */
 
 /** The 8 corners projected, as x, y pairs in CSS px. */
@@ -40,7 +40,7 @@ export function hitBox(
     const depth = project(clip, boxes[i], width, height);
     // A box no nearer than the one under the point cannot win.
     if (Number.isNaN(depth) || depth >= underDepth) continue;
-    const distance = hullDistance(convexHull(), x, y);
+    const distance = hullDistance(convexHull(8), x, y);
     if (distance === 0) {
       under = i;
       underDepth = depth;
@@ -50,6 +50,35 @@ export function hitBox(
     }
   }
   if (under >= 0) return under;
+  return near >= 0 ? near : null;
+}
+
+/**
+ * The footprint under the point `x`, `y` (CSS px), each footprint its 4 corners already on the
+ * screen (x, y pairs in CSS px): of those whose hull holds the point, the topmost, the last drawn;
+ * else, of those within `tolerance` px of it, the topmost. Null for none, and for a footprint with a
+ * corner that is no finite number.
+ */
+export function hitFootprint(
+  footprints: readonly Float64Array[],
+  count: number,
+  x: number,
+  y: number,
+  tolerance: number,
+): number | null {
+  let near = -1;
+  for (let i = count - 1; i >= 0; i--) {
+    const corners = footprints[i];
+    let finite = true;
+    for (let k = 0; k < 8; k++) {
+      projected[k] = corners[k];
+      if (!Number.isFinite(corners[k])) finite = false;
+    }
+    if (!finite) continue;
+    const distance = hullDistance(convexHull(4), x, y);
+    if (distance === 0) return i;
+    if (near < 0 && distance <= tolerance) near = i;
+  }
   return near >= 0 ? near : null;
 }
 
@@ -92,11 +121,11 @@ const turn = (o: number, a: number, b: number): number =>
   cross(projected[o * 2], projected[o * 2 + 1], a, b);
 
 /**
- * The convex hull of the projected corners into `hull` (Andrew's monotone chain), every turn the
- * same way, the first corner again at the end; gives the number of its corners.
+ * The convex hull of the first `n` projected corners into `hull` (Andrew's monotone chain), every
+ * turn the same way, the first corner again at the end; gives the number of its corners.
  */
-function convexHull(): number {
-  for (let i = 0; i < 8; i++) {
+function convexHull(n: number): number {
+  for (let i = 0; i < n; i++) {
     let j = i - 1;
     while (j >= 0 && before(i, order[j])) {
       order[j + 1] = order[j];
@@ -105,11 +134,11 @@ function convexHull(): number {
     order[j + 1] = i;
   }
   let k = 0;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < n; i++) {
     while (k >= 2 && turn(hull[k - 2], hull[k - 1], order[i]) <= 0) k--;
     hull[k++] = order[i];
   }
-  for (let i = 6, lower = k + 1; i >= 0; i--) {
+  for (let i = n - 2, lower = k + 1; i >= 0; i--) {
     while (k >= lower && turn(hull[k - 2], hull[k - 1], order[i]) <= 0) k--;
     hull[k++] = order[i];
   }

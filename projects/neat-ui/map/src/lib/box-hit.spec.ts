@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hitBox } from './box-hit';
+import { hitBox, hitFootprint } from './box-hit';
 import { mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import { boxCorners, objectMatrix, type SceneObject } from './scene-geometry';
 
@@ -177,5 +177,42 @@ describe('hitBox', () => {
     const meanX = corners.reduce((sum, corner) => sum + corner.x, 0) / 8;
     const meanY = corners.reduce((sum, corner) => sum + corner.y, 0) / 8;
     expect(hitBox(clip, [across.corners], WIDTH, HEIGHT, meanX, meanY, 4)).toBeNull();
+  });
+});
+
+describe('hitFootprint', () => {
+  /** A square footprint of side `size` with its top left at `x`, `y`, turned 45° with `turned`. */
+  const square = (x: number, y: number, size = 10, turned = false): Float64Array => {
+    if (!turned) return Float64Array.of(x, y, x + size, y, x + size, y + size, x, y + size);
+    const h = size / 2;
+    return Float64Array.of(x + h, y, x + 2 * h, y + h, x + h, y + 2 * h, x, y + h);
+  };
+
+  it('takes the topmost footprint under the point, the last drawn', () => {
+    const footprints = [square(0, 0), square(5, 5), square(100, 100)];
+    expect(hitFootprint(footprints, 3, 7, 7, 4)).toBe(1);
+    expect(hitFootprint(footprints, 3, 2, 2, 4)).toBe(0);
+    // Only the first `count` take part.
+    expect(hitFootprint(footprints, 1, 7, 7, 4)).toBe(0);
+  });
+
+  it('takes the topmost within the tolerance when none is under the point', () => {
+    const footprints = [square(0, 0), square(20, 0)];
+    expect(hitFootprint(footprints, 2, 13, 5, 4)).toBe(0);
+    expect(hitFootprint(footprints, 2, 17, 5, 4)).toBe(1);
+    expect(hitFootprint(footprints, 2, 15, 5, 5)).toBe(1);
+    expect(hitFootprint(footprints, 2, 15, 30, 4)).toBeNull();
+  });
+
+  it('follows a turned footprint by its corners, not its extent', () => {
+    // The corner of the diamond's extent lies outside the diamond, more than 1 px from it.
+    expect(hitFootprint([square(0, 0, 20, true)], 1, 2, 2, 1)).toBeNull();
+    expect(hitFootprint([square(0, 0, 20, true)], 1, 10, 10, 0)).toBe(0);
+  });
+
+  it('leaves out a footprint with a corner that is no finite number', () => {
+    const broken = square(0, 0);
+    broken[3] = Number.NaN;
+    expect(hitFootprint([square(0, 0), broken], 2, 5, 5, 4)).toBe(0);
   });
 });

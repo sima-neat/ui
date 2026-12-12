@@ -19,6 +19,7 @@ import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl'
 import { POINT_RADIUS } from './data-layers';
 import type { LayerMap } from './layer-map';
 import { matrixAt, mercatorX, mercatorY, nearestLongitude, nearestWorldCopy } from './mercator';
+import { buildProgram, drawnPixelRatio, type LayerProgram } from './webgl-program';
 
 /** The custom layer's id in the map's style. */
 export const POINTS_LAYER = 'neat-frame-points';
@@ -109,15 +110,6 @@ export function pointRuns(
   return { origin: [ox, oy], positions, runs };
 }
 
-/**
- * The device px per CSS px the map draws at: the device's pixel ratio, unless MapLibre lowered it
- * to keep a large canvas within its largest size (`maxCanvasSize`), as its own layers then draw.
- * Read from the drawing buffer and the canvas's CSS width, which MapLibre sets on the canvas, so
- * reading it lays nothing out.
- */
-const drawnPixelRatio = (gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): number =>
-  gl.drawingBufferWidth / parseFloat(canvas.style.width);
-
 /** The position's place in the vertex: attribute 0. */
 const POSITION = 0;
 
@@ -148,14 +140,9 @@ void main() {
   fragColor = vec4(u_color * alpha, alpha);
 }`;
 
-/** The program and where its uniforms are. */
-interface Program {
-  readonly handle: WebGLProgram;
-  readonly matrix: WebGLUniformLocation | null;
-  readonly size: WebGLUniformLocation | null;
-  readonly centerW: WebGLUniformLocation | null;
-  readonly color: WebGLUniformLocation | null;
-}
+/** The program's uniforms. */
+const UNIFORMS = ['u_matrix', 'u_size', 'u_center_w', 'u_color'] as const;
+type Program = LayerProgram<(typeof UNIFORMS)[number]>;
 
 const NO_POINTS: PointRuns = { origin: [0, 0], positions: new Float32Array(0), runs: [] };
 
@@ -197,7 +184,9 @@ export class PointsLayer implements CustomLayerInterface {
     this.program = null;
     this.buffer = null;
     this.uploaded = false;
-    this.program = this.build(gl);
+    this.program = buildProgram(gl, VERTEX, FRAGMENT, UNIFORMS, (log) =>
+      this.onError(`The map’s points cannot be drawn: ${log}`),
+    );
   }
 
   /** Removed from the map's style (as MapLibre does on a lost context): frees what it built. */
@@ -224,6 +213,7 @@ export class PointsLayer implements CustomLayerInterface {
       gl.bufferData(gl.ARRAY_BUFFER, points.positions, gl.DYNAMIC_DRAW);
       this.uploaded = true;
     }
+    const { uniforms } = program;
     gl.useProgram(program.handle);
     gl.enableVertexAttribArray(POSITION);
     gl.vertexAttribPointer(POSITION, 2, gl.FLOAT, false, 0, 0);
@@ -234,60 +224,16 @@ export class PointsLayer implements CustomLayerInterface {
     const cy = mercatorY(center.lat);
     const [ox, oy] = points.origin;
     gl.uniformMatrix4fv(
-      program.matrix,
+      uniforms.u_matrix,
       false,
       matrixAt(main, nearestWorldCopy(ox, cx), oy, this.matrix),
     );
-    gl.uniform1f(program.size, POINT_SIZE * drawnPixelRatio(gl, map.getCanvas()));
-    gl.uniform1f(program.centerW, main[3] * cx + main[7] * cy + main[15]);
+    gl.uniform1f(uniforms.u_size, POINT_SIZE * drawnPixelRatio(gl, map.getCanvas()));
+    gl.uniform1f(uniforms.u_center_w, main[3] * cx + main[7] * cy + main[15]);
     for (const { first, count, rgb } of points.runs) {
-      gl.uniform3f(program.color, rgb[0], rgb[1], rgb[2]);
+      gl.uniform3f(uniforms.u_color, rgb[0], rgb[1], rgb[2]);
       gl.drawArrays(gl.POINTS, first, count);
     }
     gl.disableVertexAttribArray(POSITION);
-  }
-
-  /** The program, or null where it cannot be built: said, unless the context is lost. */
-  private build(gl: WebGL2RenderingContext): Program | null {
-    const vertex = this.shader(gl, gl.VERTEX_SHADER, VERTEX);
-    const fragment = vertex && this.shader(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-    const handle = fragment && gl.createProgram();
-    if (!vertex || !fragment || !handle) {
-      gl.deleteShader(vertex);
-      gl.deleteShader(fragment);
-      return null;
-    }
-    gl.attachShader(handle, vertex);
-    gl.attachShader(handle, fragment);
-    gl.linkProgram(handle);
-    gl.deleteShader(vertex);
-    gl.deleteShader(fragment);
-    if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
-      this.fail(gl, gl.getProgramInfoLog(handle));
-      gl.deleteProgram(handle);
-      return null;
-    }
-    return {
-      handle,
-      matrix: gl.getUniformLocation(handle, 'u_matrix'),
-      size: gl.getUniformLocation(handle, 'u_size'),
-      centerW: gl.getUniformLocation(handle, 'u_center_w'),
-      color: gl.getUniformLocation(handle, 'u_color'),
-    };
-  }
-
-  private shader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-    this.fail(gl, gl.getShaderInfoLog(shader));
-    gl.deleteShader(shader);
-    return null;
-  }
-
-  private fail(gl: WebGL2RenderingContext, log: string | null): void {
-    if (!gl.isContextLost()) this.onError(`The map’s points cannot be drawn: ${log ?? ''}`);
   }
 }

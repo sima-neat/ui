@@ -21,7 +21,9 @@ const METERS_PER_DEGREE = 111320;
  * held to the Web Mercator limit, and longitudes are continuous (a footprint on the antimeridian
  * has longitudes past 180, never a jump across the world).
  */
-export function footprint(object: NeatMapObject): Footprint {
+export function footprint(
+  object: Pick<NeatMapObject, 'lon' | 'lat' | 'bearing' | 'length' | 'width'>,
+): Footprint {
   const lat0 = holdLatitude(object.lat);
   const dLatPerMeter = 1 / METERS_PER_DEGREE;
   const dLonPerMeter = 1 / (METERS_PER_DEGREE * Math.cos((lat0 * Math.PI) / 180));

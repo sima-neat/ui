@@ -15,7 +15,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
+import { dataLayers, dataSources } from './data-layers';
 import type { NeatMapBasemap, NeatMapBuildings } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
@@ -616,14 +616,12 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
 }
 
 /**
- * The layers a tilt switches: the flat buildings, shown on a flat map; the buildings in 3D, shown
- * on a tilted one; and the frame's objects' fill and outlines, shown unless the objects are drawn
- * in 3D (their headings and the highlight stay on the ground).
+ * The layers a tilt switches: the flat buildings, shown on a flat map, and the buildings in 3D,
+ * shown on a tilted one. The objects' footprints are a custom layer's, which the engine tells.
  */
 export const TILT_LAYERS = {
   flat: ['building', 'building-line'],
   tilted: ['building-3d'],
-  objects: OBJECT_LAYERS,
 } as const;
 
 /**
@@ -641,7 +639,6 @@ export function tiltVisibility(tilt: MapTilt): ReadonlyMap<string, 'visible' | '
   return new Map([
     ...TILT_LAYERS.flat.map((id) => [id, shown(!tilt.tilted)] as const),
     ...TILT_LAYERS.tilted.map((id) => [id, shown(tilt.tilted)] as const),
-    ...TILT_LAYERS.objects.map((id) => [id, shown(!tilt.objectsIn3d)] as const),
   ]);
 }
 

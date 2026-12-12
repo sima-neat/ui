@@ -2,7 +2,7 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 import profile from '../../../planetiler/neat-map-extras.yml' with { loader: 'text' };
 
-import { DATA_SOURCES, dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
+import { DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
   BUILDING_OPACITY,
   EXTRAS_KINDS,
@@ -428,43 +428,37 @@ describe('tiltedStyle', () => {
         .filter((l) => l.layout?.['visibility'] !== undefined)
         .map((l) => [l.id, l.layout!['visibility']]),
     );
-  const FLAT_OBJECTS = Object.fromEntries(OBJECT_LAYERS.map((id) => [id, 'visible']));
-  const HIDDEN_OBJECTS = Object.fromEntries(OBJECT_LAYERS.map((id) => [id, 'none']));
-
-  it('names the layers a tilt switches: the buildings and the objects’ fill and outlines', () => {
+  it('names the layers a tilt switches: the buildings', () => {
     expect(TILT_LAYERS).toEqual({
       flat: ['building', 'building-line'],
       tilted: ['building-3d'],
-      objects: [...OBJECT_LAYERS],
     });
   });
 
-  it('shows the flat buildings and objects on a flat map', () => {
+  it('shows the flat buildings on a flat map', () => {
     const style = tiltedStyle(mapStyle(input('full')), { tilted: false, objectsIn3d: false });
     expect(visibility(style)).toEqual({
       building: 'visible',
       'building-line': 'visible',
       'building-3d': 'none',
-      ...FLAT_OBJECTS,
     });
   });
 
-  it('extrudes the buildings at a tilt, the objects flat until they are drawn in 3D', () => {
-    const tilted = tiltedStyle(mapStyle(input('quiet')), { tilted: true, objectsIn3d: false });
-    expect(visibility(tilted)).toEqual({
-      building: 'none',
-      'building-line': 'none',
-      'building-3d': 'visible',
-      ...FLAT_OBJECTS,
-    });
-    const drawn = tiltedStyle(mapStyle(input('quiet')), { tilted: true, objectsIn3d: true });
-    expect(visibility(drawn)).toMatchObject(HIDDEN_OBJECTS);
+  it('extrudes the buildings at a tilt, whether or not the objects are drawn in 3D', () => {
+    for (const objectsIn3d of [false, true]) {
+      const tilted = tiltedStyle(mapStyle(input('quiet')), { tilted: true, objectsIn3d });
+      expect(visibility(tilted)).toEqual({
+        building: 'none',
+        'building-line': 'none',
+        'building-3d': 'visible',
+      });
+    }
   });
 
   it('switches only the layers a look has, and changes nothing else of the style', () => {
     const none = mapStyle(input('none'));
     const style = tiltedStyle(none, { tilted: true, objectsIn3d: true });
-    expect(visibility(style)).toEqual(HIDDEN_OBJECTS);
+    expect(visibility(style)).toEqual({});
     expect(style.layers.map((l) => l.id)).toEqual(none.layers.map((l) => l.id));
     expect(style.sources).toBe(none.sources);
     const strip = (s: StyleSpecification) =>

@@ -4,18 +4,12 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import {
-  dataLayers,
-  dataSources,
-  gridCoordinates,
-  HIGHLIGHT_LAYER,
-  highlightFilter,
-  OBJECT_LAYERS,
-} from './data-layers';
+import { dataLayers, dataSources, gridCoordinates } from './data-layers';
 import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
 import type { Three } from './model-template';
 import { OBJECTS_3D_LAYER, Objects3dLayer } from './objects-3d-layer';
+import { OBJECTS_LAYER, ObjectsLayer } from './objects-layer';
 import type { ThreeModules } from './three-modules';
 import { FakeRenderer } from './three.testing';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
@@ -27,7 +21,7 @@ import {
   tileSource,
   zoomRange,
   type MapEngineOptions,
-  type MapSceneObject,
+  type MapObject,
   type MapView,
 } from './map-engine';
 import {
@@ -261,7 +255,7 @@ describe('MapEngine', () => {
       expect(busy.mock.calls.at(-1)).toEqual([false]);
       busy.mockClear();
       for (let i = 0; i < 5; i++) {
-        engine.setData('neat-frame-objects', {
+        engine.setData('neat-frame-lines', {
           type: 'FeatureCollection',
           features: [
             {
@@ -275,9 +269,9 @@ describe('MapEngine', () => {
         map().fire('render');
       }
       expect(map().argsOf('setStyle')).toHaveLength(1);
-      expect(
-        (map().getSource('neat-frame-objects') as FakeGeoJSONSource).setDataCalls,
-      ).toHaveLength(5);
+      expect((map().getSource('neat-frame-lines') as FakeGeoJSONSource).setDataCalls).toHaveLength(
+        5,
+      );
       expect(busy).not.toHaveBeenCalled();
     });
 
@@ -744,14 +738,13 @@ describe('MapEngine', () => {
       expect(errors).not.toHaveBeenCalled();
     });
 
-    it('keeps the data, the grids and the highlight through a new style, so nothing blinks out', () => {
+    it('keeps the data, the grids and the objects’ layer through a new style, so nothing blinks out', () => {
       const engine = loaded();
       const data = collection(49);
       const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
-      engine.setData('neat-frame-objects', data);
+      engine.setData('neat-frame-lines', data);
       engine.setGrids([grid]);
-      engine.setHighlight(1);
-      const source = geojson('neat-frame-objects');
+      const source = geojson('neat-frame-lines');
       const gridSource = image('a');
       const order = shown();
       engine.setStyle(dataStyle('land-b'));
@@ -759,25 +752,24 @@ describe('MapEngine', () => {
       expect(map().getLayer('background')).toMatchObject({
         paint: { 'background-color': 'land-b' },
       });
-      expect(geojson('neat-frame-objects')).toBe(source);
+      expect(geojson('neat-frame-lines')).toBe(source);
       expect(source.data).toBe(data);
       expect(source.setDataCalls).toEqual([data]);
       expect(image('a')).toBe(gridSource);
       expect(gridSource.image).toBe(grid.image);
       expect(gridSource.updates).toHaveLength(1);
       expect(shown()).toEqual(order);
-      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter(1) });
+      expect(shown()).toContain(OBJECTS_LAYER);
       expect(errors).not.toHaveBeenCalled();
     });
 
-    it('puts the data, the grids and the highlight into a style built anew', () => {
+    it('puts the data, the grids and the objects’ layer into a style built anew', () => {
       const engine = make();
       engine.setStyle(dataStyle());
       const data = collection(49);
       const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
       engine.setData('neat-foreground-areas', data);
       engine.setGrids([grid]);
-      engine.setHighlight(4);
       // A second style before the first loaded: MapLibre builds it from scratch.
       engine.setStyle(dataStyle('land-b'));
       map().loadStyle();
@@ -785,7 +777,7 @@ describe('MapEngine', () => {
       expect(image('a').image).toBe(grid.image);
       expect(image('a').coordinates).toEqual(gridCoordinates(BOUNDS));
       expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
-      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter(4) });
+      expect(shown()).toContain(OBJECTS_LAYER);
       expect(errors).not.toHaveBeenCalled();
     });
 
@@ -895,102 +887,97 @@ describe('MapEngine', () => {
       expect(image('a').image).toEqual(picture('a'));
     });
 
-    it('highlights the object at an index, and none with null', () => {
-      const engine = make();
-      engine.setHighlight(5);
-      expect(map().argsOf('setFilter')).toEqual([]);
-      engine.setStyle(dataStyle());
-      expect(given().layers.find((layer) => layer.id === HIGHLIGHT_LAYER)).toMatchObject({
-        filter: highlightFilter(5),
+    describe('the frame’s objects', () => {
+      const { lng, lat } = { lng: 9.18, lat: 48.78 };
+      /** Meters to a fake px north to south, as the fake projects a degree. */
+      const METERS_PER_PX = 111320 / FAKE_PIXELS_PER_DEGREE;
+      /**
+       * The frame's object at `index`, centered `dx`, `dy` fake px from the camera's center, `px`
+       * fake px long (north to south) and as wide on the screen.
+       */
+      const object = (index: number, dx = 0, dy = 0, px = 10): MapObject => ({
+        lon: lng + dx / FAKE_PIXELS_PER_DEGREE,
+        lat: lat - dy / FAKE_PIXELS_PER_DEGREE,
+        bearing: 0,
+        length: px * METERS_PER_PX,
+        width: px * METERS_PER_PX * Math.cos((lat * Math.PI) / 180),
+        rgb: [0, 0, 1],
+        model: null,
+        lineWidth: 2,
+        dash: 'solid',
+        index,
+        id: `object-${index}`,
       });
-      map().loadStyle();
-      engine.setHighlight(3);
-      engine.setHighlight(3);
-      engine.setHighlight(null);
-      // Set again on each style load (a no-op for MapLibre when equal), then once per change.
-      expect(map().argsOf('setFilter')).toEqual([
-        [HIGHLIGHT_LAYER, highlightFilter(5)],
-        [HIGHLIGHT_LAYER, highlightFilter(3)],
-        [HIGHLIGHT_LAYER, false],
-      ]);
-      expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: false });
-    });
+      const { x, y } = FAKE_SCREEN_CENTER;
 
-    it('hits the topmost object under a point, on the objects’ fill and outlines', () => {
-      const engine = loaded();
-      map().rendered = [
-        { layer: { id: 'neat-frame-objects-outline-dashed' }, properties: { id: 'b', index: 1 } },
-        { layer: { id: 'neat-frame-objects' }, properties: { id: 'a', index: 0 } },
-      ];
-      expect(engine.hit(10, 20)).toEqual({ index: 1, id: 'b' });
-      expect(map().argsOf('queryRenderedFeatures')).toEqual([
-        [[10, 20], { layers: [...OBJECT_LAYERS] }],
-      ]);
-      map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { id: 0, index: 0 } }];
-      expect(engine.hit(1, 2)).toEqual({ index: 0, id: 0 });
-    });
-
-    it('hits an object within 4 px of the point, as the bird’s-eye view does, and not further', () => {
-      const engine = loaded();
-      map().rendered = [
-        {
-          layer: { id: 'neat-frame-objects' },
-          properties: { id: 'a', index: 0 },
-          covers: [
-            [0, 0],
-            [10, 10],
-          ],
-        },
-      ];
-      expect(engine.hit(13, 5), '3 px off').toEqual({ index: 0, id: 'a' });
-      expect(engine.hit(16, 5), '6 px off').toBeNull();
-    });
-
-    it('prefers the object right under the point to a higher one beside it', () => {
-      const engine = loaded();
-      map().rendered = [
-        {
-          layer: { id: 'neat-frame-objects-outline-solid' },
-          properties: { id: 'beside', index: 1 },
-          covers: [
-            [12, 0],
-            [20, 10],
-          ],
-        },
-        {
-          layer: { id: 'neat-frame-objects' },
-          properties: { id: 'under', index: 0 },
-          covers: [
-            [0, 0],
-            [10, 10],
-          ],
-        },
-      ];
-      expect(engine.hit(9, 5)).toEqual({ index: 0, id: 'under' });
-      expect(engine.hit(11, 5), 'under neither: the topmost near').toEqual({
-        index: 1,
-        id: 'beside',
+      it('hands the objects to their layer, which it adds over the points', () => {
+        const setObjects = vi.spyOn(ObjectsLayer.prototype, 'setObjects');
+        const engine = loaded();
+        const objects = [object(0)];
+        engine.setObjects(objects);
+        expect(setObjects).toHaveBeenLastCalledWith(objects);
+        const at = shown().indexOf(OBJECTS_LAYER);
+        expect(shown().slice(at - 2, at + 1)).toEqual([
+          'neat-frame-lines-dotted',
+          'neat-frame-points',
+          OBJECTS_LAYER,
+        ]);
+        expect(map().getLayer(OBJECTS_LAYER)).toMatchObject({ type: 'custom' });
       });
-    });
 
-    it('hits nothing where no object is, before the style loads, or on a feature it did not make', () => {
-      const engine = make();
-      expect(engine.hit(10, 20)).toBeNull();
-      engine.setStyle(dataStyle());
-      expect(engine.hit(10, 20)).toBeNull();
-      map().loadStyle();
-      expect(engine.hit(10, 20)).toBeNull();
-      map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { id: 'a' } }];
-      expect(engine.hit(10, 20)).toBeNull();
-      map().rendered = [
-        { layer: { id: 'neat-frame-objects' }, properties: { index: 2, id: true } },
-      ];
-      expect(engine.hit(10, 20)).toBeNull();
-      expect(errors).not.toHaveBeenCalled();
+      it('outlines the object at the frame’s index, held through new objects, and none with null', () => {
+        const setHighlight = vi.spyOn(ObjectsLayer.prototype, 'setHighlight');
+        const engine = loaded();
+        engine.setObjects([object(2), object(5)]);
+        engine.setHighlight(5);
+        expect(setHighlight).toHaveBeenLastCalledWith(1);
+        engine.setObjects([object(5), object(7)]);
+        expect(setHighlight).toHaveBeenLastCalledWith(0);
+        engine.setHighlight(9);
+        expect(setHighlight).toHaveBeenLastCalledWith(null);
+        engine.setHighlight(null);
+        expect(setHighlight).toHaveBeenLastCalledWith(null);
+      });
+
+      it('hits the topmost object under a point, by its footprint on the screen', () => {
+        const engine = loaded();
+        engine.setObjects([object(3, 0, 0, 20), object(5, 4, 0, 20)]);
+        expect(engine.hit(x, y)).toEqual({ index: 5, id: 'object-5' });
+        expect(engine.hit(x - 8, y)).toEqual({ index: 3, id: 'object-3' });
+      });
+
+      it('hits an object within 4 px of the point, as the bird’s-eye view does, and not further', () => {
+        const engine = loaded();
+        engine.setObjects([object(0)]);
+        expect(engine.hit(x, y + 5 + 3), '3 px off').toEqual({ index: 0, id: 'object-0' });
+        expect(engine.hit(x, y + 5 + 6), '6 px off').toBeNull();
+      });
+
+      it('prefers the object right under the point to a higher one beside it', () => {
+        const engine = loaded();
+        engine.setObjects([object(0), object(1, 12)]);
+        expect(engine.hit(x + 4, y)).toEqual({ index: 0, id: 'object-0' });
+        expect(engine.hit(x + 6, y), 'under neither: the topmost near').toEqual({
+          index: 1,
+          id: 'object-1',
+        });
+      });
+
+      it('hits nothing where no object is, nor before the style loads', () => {
+        const engine = make();
+        engine.setObjects([object(0)]);
+        expect(engine.hit(x, y)).toBeNull();
+        engine.setStyle(dataStyle());
+        map().loadStyle();
+        expect(engine.hit(x, y)).toEqual({ index: 0, id: 'object-0' });
+        expect(engine.hit(x + 50, y)).toBeNull();
+        engine.setObjects([]);
+        expect(engine.hit(x, y)).toBeNull();
+        expect(errors).not.toHaveBeenCalled();
+      });
     });
 
     describe('a following camera', () => {
-      const OBJECTS = 'neat-frame-objects';
       const target = (lat: number, bearing: number | null = null) => ({
         center: { lat, lon: 9.2 },
         bearing,
@@ -1000,7 +987,7 @@ describe('MapEngine', () => {
           .argsOf('jumpTo')
           .map(([options]) => options);
 
-      it('moves at once while no objects are on their way, keeping the zoom and the tilt', () => {
+      it('moves at once, keeping the zoom and the tilt, told as a move of the kit’s', () => {
         const engine = loaded();
         engine.follow(target(48.7));
         expect(jumps()).toEqual([{ center: [9.2, 48.7] }]);
@@ -1010,51 +997,6 @@ describe('MapEngine', () => {
         runFrames();
         expect(views).toHaveBeenCalledTimes(1);
         expect(views.mock.calls[0][0].center.lat).toBe(48.71);
-      });
-
-      it('moves with the objects given before it once their tiles are loaded, not at the metadata step', () => {
-        const engine = loaded();
-        engine.setData(OBJECTS, collection(48.7));
-        engine.follow(target(48.7));
-        expect(jumps()).toEqual([]);
-        map().fire('sourcedata', { sourceId: OBJECTS, isSourceLoaded: true });
-        map().tilesLoaded('neat-frame-lines');
-        expect(jumps(), 'not for another source, nor a step without a tile').toEqual([]);
-        map().tilesLoaded(OBJECTS);
-        expect(jumps()).toEqual([{ center: [9.2, 48.7] }]);
-        // Drawn, the next move goes at once.
-        engine.follow(target(48.71));
-        expect(jumps()).toHaveLength(2);
-      });
-
-      it('moves to a waiting target when the next objects come, so a slow worker never holds it', () => {
-        const engine = loaded();
-        engine.setData(OBJECTS, collection(48.7));
-        engine.follow(target(48.7));
-        engine.setData(OBJECTS, collection(48.71));
-        expect(jumps()).toEqual([{ center: [9.2, 48.7] }]);
-        engine.follow(target(48.71));
-        expect(jumps()).toHaveLength(1);
-        map().tilesLoaded(OBJECTS);
-        expect(jumps().at(-1)).toEqual({ center: [9.2, 48.71] });
-      });
-
-      it('drops a waiting target on a gesture of the user’s, and on null', () => {
-        const gestures = vi.fn();
-        const engine = make({ onGesture: gestures });
-        engine.setStyle(dataStyle());
-        map().loadStyle();
-        engine.setData(OBJECTS, collection(48.7));
-        engine.follow(target(48.7));
-        map().fire('rotatestart', { originalEvent: new MouseEvent('mousedown') });
-        map().tilesLoaded(OBJECTS);
-        expect(gestures).toHaveBeenCalledWith('turn');
-        expect(jumps()).toEqual([]);
-        engine.setData(OBJECTS, collection(48.71));
-        engine.follow(target(48.71));
-        engine.follow(null);
-        map().tilesLoaded(OBJECTS);
-        expect(jumps()).toEqual([]);
       });
 
       it('tells a pan from a drag or the arrow keys, and a turn; Shift with the arrows is none of them', () => {
@@ -1085,7 +1027,7 @@ describe('MapEngine', () => {
       const expectPointsInPlace = () => {
         const at = shown().indexOf('neat-frame-points');
         expect(shown()[at - 1]).toBe('neat-frame-lines-dotted');
-        expect(shown()[at + 1]).toBe('neat-frame-objects');
+        expect(shown()[at + 1]).toBe(OBJECTS_LAYER);
       };
 
       it('adds its layer once the style has loaded, between the frame’s lines and its objects', () => {
@@ -1129,36 +1071,29 @@ describe('MapEngine', () => {
         });
         expectPointsInPlace();
         map().drawFrame();
-        expect(customAdds()).toHaveLength(1);
-        expect(gl().argsOf('createProgram')).toHaveLength(1);
+        expect(customAdds()).toHaveLength(2);
+        // The points' program and the objects' two.
+        expect(gl().argsOf('createProgram')).toHaveLength(3);
         expect(uploads()).toBe(1);
         expect(gl().draws).toHaveLength(2);
         expect(errors).not.toHaveBeenCalled();
       });
 
-      it('moves its layer back under the objects where a diff put a layer between, and only then', () => {
+      it('puts the layers back over the frame’s lines where they were moved, and only then', () => {
         const engine = loaded();
-        const moves = () =>
-          map()
-            .argsOf('moveLayer')
-            .filter(([id]) => id === 'neat-frame-points');
-        const style = dataStyle('land-b');
-        const objects = style.layers.findIndex((layer) => layer.id === 'neat-frame-objects');
-        style.layers.splice(objects, 0, {
-          id: 'between',
-          type: 'background',
-          paint: { 'background-color': 'x' },
-        });
-        engine.setStyle(style);
-        const at = shown().indexOf('neat-frame-points');
-        expect(shown().slice(at - 1, at + 2)).toEqual([
-          'between',
-          'neat-frame-points',
-          'neat-frame-objects',
+        const moves = () => map().argsOf('moveLayer');
+        // Moved to the top, as nothing of the kit's does: the next style load puts them back.
+        map().moveLayer('neat-frame-points');
+        map().moveLayer(OBJECTS_LAYER);
+        const moved = moves().length;
+        engine.setStyle(dataStyle('land-b'));
+        expectPointsInPlace();
+        expect(moves().slice(moved)).toEqual([
+          ['neat-frame-points', 'neat-foreground-areas'],
+          [OBJECTS_LAYER, 'neat-foreground-areas'],
         ]);
-        expect(moves()).toEqual([['neat-frame-points', 'neat-frame-objects']]);
         engine.setStyle(dataStyle('land-c'));
-        expect(moves()).toHaveLength(1);
+        expect(moves()).toHaveLength(moved + 2);
         expect(errors).not.toHaveBeenCalled();
       });
 
@@ -1171,11 +1106,11 @@ describe('MapEngine', () => {
         map().setStyle(dataStyle('land-b'), { diff: false });
         map().loadStyle();
         expectPointsInPlace();
-        expect(customAdds()).toHaveLength(2);
+        expect(customAdds()).toHaveLength(4);
         map().drawFrame();
         expect(gl().draws).toHaveLength(2);
-        // The same context: the program and the points' buffer are kept.
-        expect(gl().argsOf('createProgram')).toHaveLength(1);
+        // The same context: the programs and the points' buffer are kept.
+        expect(gl().argsOf('createProgram')).toHaveLength(3);
         expect(uploads()).toBe(1);
         expect(errors).not.toHaveBeenCalled();
       });
@@ -1190,7 +1125,7 @@ describe('MapEngine', () => {
         map().loadStyle();
         expectPointsInPlace();
         map().drawFrame();
-        expect(gl().argsOf('createProgram')).toHaveLength(2);
+        expect(gl().argsOf('createProgram')).toHaveLength(6);
         expect(uploads()).toBe(2);
         expect(gl().draws).toHaveLength(2);
         expect(gl().errors).toEqual([]);
@@ -1204,7 +1139,10 @@ describe('MapEngine', () => {
         map().loadStyle();
         map().setStyle(dataStyle('land-b'), { diff: false });
         map().loadStyle();
-        expect(errors.mock.calls).toEqual([['The map’s points cannot be drawn: no points here']]);
+        expect(errors.mock.calls).toEqual([
+          ['The map’s points cannot be drawn: no points here'],
+          ['The map’s objects cannot be drawn: no points here'],
+        ]);
       });
     });
 
@@ -1238,35 +1176,42 @@ describe('MapEngine', () => {
       ) =>
         (layers.find((layer) => layer.id === id)?.layout as { visibility?: string } | undefined)
           ?.visibility ?? 'visible';
-      /** Whether the map draws the objects flat and the buildings flat, by what it shows. */
+      /** Whether the objects' layer was last told to show the footprints. */
+      let footprints: Mock<(shown: boolean) => void>;
+      beforeEach(() => {
+        footprints = vi.spyOn(ObjectsLayer.prototype, 'setFootprintsShown');
+      });
+      /**
+       * Whether the map draws the objects' footprints flat (by what the objects' layer was last
+       * told) and the buildings flat, by what it shows, or by what a style gives.
+       */
       const looks = (layers?: { id: string; layout?: unknown }[]) => ({
-        objects: OBJECT_LAYERS.map((id) => visibilityOf(id, layers)),
+        objects: layers ? 'given' : (footprints.mock.calls.at(-1)?.[0] ?? true) ? 'flat' : 'none',
         buildings: ['building', 'building-line', 'building-3d'].map((id) =>
           visibilityOf(id, layers),
         ),
       });
-      const FLAT = {
-        objects: OBJECT_LAYERS.map(() => 'visible'),
-        buildings: ['visible', 'visible', 'none'],
-      };
-      const TILTED_2D = { objects: FLAT.objects, buildings: ['none', 'none', 'visible'] };
-      const TILTED_3D = {
-        objects: OBJECT_LAYERS.map(() => 'none'),
-        buildings: TILTED_2D.buildings,
-      };
+      const FLAT = { objects: 'flat', buildings: ['visible', 'visible', 'none'] };
+      const TILTED_2D = { objects: 'flat', buildings: ['none', 'none', 'visible'] };
+      const TILTED_3D = { objects: 'none', buildings: TILTED_2D.buildings };
+      /** What a style gives: the buildings alone, since the objects' footprints are a layer's. */
+      const given2d = (tilted: boolean) => ({
+        objects: 'given',
+        buildings: tilted ? TILTED_2D.buildings : FLAT.buildings,
+      });
       const customAdds = (id: string) =>
         map()
           .argsOf('addLayer')
           .filter(([layer]) => (layer as { id: string }).id === id);
       /**
-       * The 3D layer is on the map over the frame, its highlight and the buildings in 3D, and
-       * under the foreground.
+       * The 3D layer is on the map over the frame, its objects on the ground and the buildings in
+       * 3D, and under the foreground.
        */
       const expect3dInPlace = () => {
         const at = shown().indexOf(OBJECTS_3D_LAYER);
         expect(at, 'the 3D layer is on the map').toBeGreaterThan(0);
         expect(shown().slice(at - 2, at + 2)).toEqual([
-          HIGHLIGHT_LAYER,
+          OBJECTS_LAYER,
           'building-3d',
           OBJECTS_3D_LAYER,
           'neat-foreground-areas',
@@ -1323,7 +1268,7 @@ describe('MapEngine', () => {
       const tilt = (pitch: number) => map().userMove({ pitch });
 
       /** A car at the center of the map, the frame's object at `index`. */
-      const car = (index: number, over: Partial<MapSceneObject> = {}): MapSceneObject => ({
+      const car = (index: number, over: Partial<MapObject> = {}): MapObject => ({
         lon: KARLSRUHE.lon,
         lat: KARLSRUHE.lat,
         bearing: 0,
@@ -1331,6 +1276,8 @@ describe('MapEngine', () => {
         width: 2,
         rgb: [0, 0, 1],
         model: null,
+        lineWidth: 2,
+        dash: 'solid',
         index,
         id: `car-${index}`,
         ...over,
@@ -1353,17 +1300,17 @@ describe('MapEngine', () => {
 
       it('loads nothing of 3D on a flat map and draws the objects and buildings flat', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(0)]);
+        engine.setObjects([car(0)]);
         await settle();
         expect(loadThree).not.toHaveBeenCalled();
         expect(shown()).not.toContain(OBJECTS_3D_LAYER);
         expect(looks()).toEqual(FLAT);
-        expect(looks(given().layers)).toEqual(FLAT);
+        expect(looks(given().layers)).toEqual(given2d(false));
       });
 
       it('extrudes the buildings at the tilt, and draws the objects in 3D once three.js is there', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(0)]);
+        engine.setObjects([car(0)]);
         tilt(30);
         // The buildings are MapLibre's own: they show in 3D at once; the objects wait for three.js.
         expect(looks()).toEqual(TILTED_2D);
@@ -1384,37 +1331,21 @@ describe('MapEngine', () => {
         const engine = tiltEngine();
         const setObjects = vi.spyOn(Objects3dLayer.prototype, 'setObjects');
         const objects = [car(0), car(2)];
-        engine.setObjects3d(objects);
+        engine.setObjects(objects);
         tilt(30);
         await settle();
         expect(setObjects).toHaveBeenLastCalledWith(objects);
         const next = [car(1)];
-        engine.setObjects3d(next);
+        engine.setObjects(next);
         expect(setObjects).toHaveBeenLastCalledWith(next);
         map().drawFrame(camera());
         expect(renderers).toHaveLength(1);
         expect(renderers[0].names()).toContain('render');
       });
 
-      it('hands the 3D layer the objects as their flat ones are drawn, so the two move together', async () => {
-        const engine = tiltEngine();
-        const setObjects = vi.spyOn(Objects3dLayer.prototype, 'setObjects');
-        tilt(30);
-        await settle();
-        const first = [car(0)];
-        engine.setObjects3d(first);
-        expect(setObjects).toHaveBeenLastCalledWith(first);
-        engine.setData('neat-frame-objects', collection(49));
-        const next = [car(1)];
-        engine.setObjects3d(next);
-        expect(setObjects).toHaveBeenLastCalledWith(first);
-        map().tilesLoaded('neat-frame-objects');
-        expect(setObjects).toHaveBeenLastCalledWith(next);
-      });
-
       it('goes back to the flat objects and buildings at pitch 0, and a tilt again loads nothing', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(0, { model: SEDAN })]);
+        engine.setObjects([car(0, { model: SEDAN })]);
         tilt(30);
         await settle();
         map().drawFrame(camera());
@@ -1434,19 +1365,18 @@ describe('MapEngine', () => {
 
       it('keeps the 3D layer at pitch 0, drawing nothing: a tilt again adds and makes nothing', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(0)]);
+        engine.setObjects([car(0)]);
         tilt(30);
         await settle();
         map().drawFrame(camera());
         const renders = () => renderers[0].names().filter((name) => name === 'render').length;
         expect(renders()).toBe(1);
         tilt(0);
-        // A frame of MapLibre's with the objects' source loaded ends the handover (below).
-        map().fire('render');
         expect3dInPlace();
         map().drawFrame(camera());
         expect(renders()).toBe(1);
-        expect(engine.hit(200, 150)).toBeNull();
+        // Flat, the objects' layer hits the car, not the 3D layer's box.
+        expect(engine.hit(200, 155)).toBeNull();
         tilt(20);
         map().drawFrame(camera());
         expect(renders()).toBe(2);
@@ -1469,18 +1399,15 @@ describe('MapEngine', () => {
           } as unknown as Three,
         };
         const engine = tiltEngine();
-        engine.setObjects3d([car(0)]);
-        map().rendered = [
-          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
-        ];
+        engine.setObjects([car(0)]);
         tilt(30);
         await settle();
         expect(looks()).toEqual(TILTED_2D);
-        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'car-0' });
         tilt(0);
         tilt(30);
         engine.setStyle(schemeStyle('dark'));
-        expect(looks(given().layers)).toEqual(TILTED_2D);
+        expect(looks(given().layers)).toEqual(given2d(true));
         expect(looks()).toEqual(TILTED_2D);
         expect(errors.mock.calls).toEqual([
           ['The map’s 3D objects cannot be drawn: WebGL 2 is not available'],
@@ -1489,7 +1416,7 @@ describe('MapEngine', () => {
 
       it('asks MapLibre for a frame as each 3D model arrives', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(0, { model: SEDAN })]);
+        engine.setObjects([car(0, { model: SEDAN })]);
         tilt(30);
         await settle();
         map().drawFrame(camera());
@@ -1505,7 +1432,7 @@ describe('MapEngine', () => {
         engine.setStyle(schemeStyle());
         // The objects go to 3D once the 3D layer is added and can draw: as the style loads, before
         // it draws a frame.
-        expect(looks(given().layers)).toEqual(TILTED_2D);
+        expect(looks(given().layers)).toEqual(given2d(true));
         map().loadStyle();
         expect3dInPlace();
         expect(looks()).toEqual(TILTED_3D);
@@ -1540,7 +1467,7 @@ describe('MapEngine', () => {
         map().drawFrame(camera());
         const order = shown();
         engine.setStyle(schemeStyle('dark'));
-        expect(looks(given().layers)).toEqual(TILTED_3D);
+        expect(looks(given().layers)).toEqual(given2d(true));
         expect(map().getLayer('building-3d')).toMatchObject({
           paint: { 'fill-extrusion-color': 'neat-map-building-dark' },
         });
@@ -1567,7 +1494,7 @@ describe('MapEngine', () => {
 
       it('puts the 3D layer back after a lost context, with a renderer on the new context', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(0)]);
+        engine.setObjects([car(0)]);
         tilt(30);
         await settle();
         map().drawFrame(camera());
@@ -1584,89 +1511,34 @@ describe('MapEngine', () => {
 
       it('hits the objects in 3D while it draws them, and the flat ones otherwise', async () => {
         const engine = tiltEngine();
-        engine.setObjects3d([car(3, { id: 'the-car' })]);
-        map().rendered = [
-          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
-        ];
-        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        engine.setObjects([car(3, { id: 'the-car' })]);
+        // The car is about 11 px long in 3D at zoom 18, and a fraction of a pixel in the fake's
+        // flat projection: 5 px from its center hits it only in 3D.
+        const off = [200, 155] as const;
+        expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
+        expect(engine.hit(...off)).toBeNull();
         tilt(30);
         // Until the 3D layer is there, the flat objects are drawn and hit.
-        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        expect(engine.hit(...off)).toBeNull();
         await settle();
         map().drawFrame(camera());
-        const queries = map().argsOf('queryRenderedFeatures').length;
-        expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
+        expect(engine.hit(...off)).toEqual({ index: 3, id: 'the-car' });
         expect(engine.hit(10, 10)).toBeNull();
-        expect(map().argsOf('queryRenderedFeatures')).toHaveLength(queries);
-        tilt(0);
-        map().fire('render');
-        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
-      });
-
-      it('hands the objects over on going flat: in 3D until their flat layers have tiled again', async () => {
-        const engine = tiltEngine();
-        engine.setObjects3d([car(3, { id: 'the-car' })]);
-        map().rendered = [
-          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
-        ];
-        tilt(30);
-        await settle();
-        map().drawFrame(camera());
-        const renders = () => renderers[0].names().filter((name) => name === 'render').length;
-        const source = map().getSource('neat-frame-objects')!;
-        // MapLibre builds nothing for a hidden layer: shown again, the objects' source tiles anew.
-        source.loaded = false;
+        // Flat again, the objects' layer draws and hits them at once: nothing is handed over.
         tilt(0);
         expect(looks()).toEqual(FLAT);
-        map().drawFrame(camera());
-        expect(renders()).toBe(2);
+        expect(engine.hit(...off)).toBeNull();
         expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
-        map().fire('render');
+        const renders = renderers[0].names().filter((name) => name === 'render').length;
         map().drawFrame(camera());
-        expect(renders()).toBe(3);
-        // The first frame that ends with the source loaded has drawn the flat objects.
-        source.loaded = true;
-        map().fire('render');
-        map().drawFrame(camera());
-        expect(renders()).toBe(3);
-        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        expect(renderers[0].names().filter((name) => name === 'render')).toHaveLength(renders);
         expect(errors).not.toHaveBeenCalled();
-      });
-
-      it('keeps drawing in 3D when the map is tilted again during a handover', async () => {
-        const engine = tiltEngine();
-        engine.setObjects3d([car(3, { id: 'the-car' })]);
-        tilt(30);
-        await settle();
-        const source = map().getSource('neat-frame-objects')!;
-        source.loaded = false;
-        tilt(0);
-        tilt(20);
-        expect(looks()).toEqual(TILTED_3D);
-        source.loaded = true;
-        map().fire('render');
-        map().drawFrame(camera());
-        expect(renderers[0].names().filter((name) => name === 'render')).toHaveLength(1);
-        expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
-      });
-
-      it('hands nothing over where the objects were flat on the tilted map', () => {
-        const engine = tiltEngine({ loadThree: () => new Promise<ThreeModules>(() => undefined) });
-        engine.setObjects3d([car(0)]);
-        map().rendered = [
-          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
-        ];
-        tilt(30);
-        map().getSource('neat-frame-objects')!.loaded = false;
-        tilt(0);
-        expect(looks()).toEqual(FLAT);
-        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
       });
 
       it('highlights in 3D the object the frame’s index names, held through new objects', async () => {
         const engine = tiltEngine();
         const setHighlight = vi.spyOn(Objects3dLayer.prototype, 'setHighlight');
-        engine.setObjects3d([car(0), car(2)]);
+        engine.setObjects([car(0), car(2)]);
         engine.setHighlight(2);
         tilt(30);
         await settle();
@@ -1675,10 +1547,8 @@ describe('MapEngine', () => {
         expect(setHighlight).toHaveBeenLastCalledWith(null);
         engine.setHighlight(0);
         expect(setHighlight).toHaveBeenLastCalledWith(0);
-        engine.setObjects3d([car(1), car(0)]);
+        engine.setObjects([car(1), car(0)]);
         expect(setHighlight).toHaveBeenLastCalledWith(1);
-        // The flat highlight stays on the ground.
-        expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter(0) });
       });
 
       it('keeps the objects flat where three.js does not load, said once', async () => {

@@ -1,12 +1,11 @@
 /*
  * The map's own layers, which draw the app's data from GeoJSON sources the engine fills
  * (`features.ts` makes the features). They draw each kind as the bird's-eye view does: areas as a
- * light tint without an outline, lines in their label's color, width and dash, points, and the
- * frame's objects filled lightly and outlined with a heading. The frame's points are no GeoJSON:
- * a custom layer of the engine's draws them from their arrays (`points-layer.ts`), under the
- * objects (`POINTS_BEFORE`); on a tilted map another draws the objects in 3D over the frame
- * (`OBJECTS_3D_BEFORE`). A feature's color, width and dash are its properties; how opaque a
- * fill is belongs to the layer. A part (`background`, `frame`, `foreground`) is a stack of these
+ * light tint without an outline, lines in their label's color, width and dash, and points. The
+ * frame's points and objects are no GeoJSON: custom layers of the engine's draw them from their
+ * arrays (`points-layer.ts`, `objects-layer.ts`), over the frame's other layers (`FRAME_LAST`);
+ * on a tilted map another draws the objects in 3D over the frame (`OBJECTS_3D_BEFORE`). A
+ * feature's color, width and dash are its properties; how opaque a fill is belongs to the layer. A part (`background`, `frame`, `foreground`) is a stack of these
  * layers, which `mapStyle` places in the base map's. A function of nothing but the constants, so
  * the specs read what it makes.
  */
@@ -14,12 +13,9 @@ import {
   ɵdashOf as dashOf,
   ɵGRID_ALPHA as GRID_ALPHA,
   ɵLINE_WIDTH as LINE_WIDTH,
-  ɵOBJECT_FILL_ALPHA as OBJECT_FILL_ALPHA,
 } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 import type {
-  ExpressionSpecification,
-  FilterSpecification,
   GeoJSONSourceSpecification,
   ImageSourceSpecification,
   LayerSpecification,
@@ -33,10 +29,10 @@ import type { NeatMapBounds } from './model';
 export type DataPart = 'background' | 'frame' | 'foreground';
 
 /**
- * The kinds of feature a part holds: only the frame has objects (their footprints and their
- * headings in one source), and its points are the points' layer's, not a source's.
+ * The kinds of feature a part holds: the frame's points (and objects) are its custom layers', not a
+ * source's.
  */
-type DataKind = 'areas' | 'lines' | 'points' | 'objects';
+type DataKind = 'areas' | 'lines' | 'points';
 
 const PARTS: readonly DataPart[] = ['background', 'frame', 'foreground'];
 const DASHES: readonly NeatOverlayLineStyle[] = ['solid', 'dashed', 'dotted'];
@@ -46,7 +42,7 @@ export const sourceId = (part: DataPart, kind: DataKind): string => `neat-${part
 
 /** The kinds each part holds, in the order their sources are listed. */
 const kindsOf = (part: DataPart): readonly DataKind[] =>
-  part === 'frame' ? ['areas', 'lines', 'objects'] : ['areas', 'lines', 'points'];
+  part === 'frame' ? ['areas', 'lines'] : ['areas', 'lines', 'points'];
 
 /** Every data source, a part at a time. */
 export const DATA_SOURCES: readonly string[] = PARTS.flatMap((part) =>
@@ -65,31 +61,21 @@ export function dataSources(): Record<string, GeoJSONSourceSpecification> {
 
 /** A part's areas' layer, the part's first: it takes its source's id. */
 const areasLayer = (part: DataPart): string => sourceId(part, 'areas');
-/** The frame's objects, filled. */
-const OBJECTS = 'neat-frame-objects';
 /**
- * The layer the frame's points (a custom layer, `points-layer.ts`) are drawn under: the objects'
- * first, so the points are over the frame's areas and lines.
+ * The frame's last layer of its own: the custom layers of its points and objects go over it, in
+ * that order, under the buildings in 3D.
  */
-export const POINTS_BEFORE = OBJECTS;
-/** The layer that outlines the hovered object; the engine sets its filter. */
-export const HIGHLIGHT_LAYER = 'neat-frame-highlight';
+export const FRAME_LAST = `${sourceId('frame', 'lines')}-dotted`;
 /**
  * The layer the frame's objects in 3D (a custom layer, `objects-3d-layer.ts`) are drawn under: the
- * foreground's first, so the objects stand over the whole frame, its highlight on the ground
- * included, and over the buildings in 3D, which the style puts between the two.
+ * foreground's first, so the objects stand over the whole frame, the objects' headings and hover
+ * outline on the ground included, and over the buildings in 3D, which the style puts between the
+ * two.
  */
 export const OBJECTS_3D_BEFORE = areasLayer('foreground');
 /** How much wider the highlight is than the object's outline, CSS px: the bird's-eye view's. */
-const HIGHLIGHT_EXTRA = 2;
 /** A point's radius, CSS px: the circle layers' and the frame's points' layer's. */
 export const POINT_RADIUS = 2.5;
-
-/** The objects' outline layer of one dash. */
-const outlineId = (dash: NeatOverlayLineStyle) => `${OBJECTS}-outline-${dash}`;
-
-/** The layers `hit` asks for an object under a point: the objects' fill and outlines. */
-export const OBJECT_LAYERS: readonly string[] = [OBJECTS, ...DASHES.map(outlineId)];
 
 /**
  * The dash of `dash` in MapLibre's unit, the line's width: `dashOf`'s pattern is in CSS px for a
@@ -104,18 +90,13 @@ const dashArray = (dash: NeatOverlayLineStyle): number[] =>
  * draws it; a dashed one has butt caps, as the video overlays dash theirs, since a round cap
  * reaches half the width into each gap and would close a dotted line's.
  */
-function dashLayer(
-  id: string,
-  source: string,
-  dash: NeatOverlayLineStyle,
-  only?: ExpressionSpecification,
-): LineLayerSpecification {
+function dashLayer(id: string, source: string, dash: NeatOverlayLineStyle): LineLayerSpecification {
   const solid = dash === 'solid';
   return {
     id,
     type: 'line',
     source,
-    filter: only ? ['all', only, ['==', ['get', 'dash'], dash]] : ['==', ['get', 'dash'], dash],
+    filter: ['==', ['get', 'dash'], dash],
     layout: { 'line-join': 'round', 'line-cap': solid ? 'round' : 'butt' },
     paint: {
       'line-color': ['get', 'color'],
@@ -123,58 +104,6 @@ function dashLayer(
       ...(!solid && { 'line-dasharray': dashArray(dash) }),
     },
   };
-}
-
-/** The footprints in the objects' source, which holds their headings too. */
-const POLYGONS: ExpressionSpecification = ['==', ['geometry-type'], 'Polygon'];
-
-/** The headings in the objects' source. */
-const LINES: ExpressionSpecification = ['==', ['geometry-type'], 'LineString'];
-
-/**
- * Matches the footprint of the object at `index` in the frame's objects, or nothing for null: by
- * index, not id, so that of objects sharing an id only the one the map chose is outlined. Its
- * heading, which has the index too, is no match.
- */
-export function highlightFilter(index: number | null): FilterSpecification {
-  return index === null ? false : ['all', POLYGONS, ['==', ['get', 'index'], index]];
-}
-
-/**
- * The frame's objects over its other kinds: fills, outlines, headings, then the highlight, all
- * from the one source, each taking its geometry (the headings are its lines, the rest its
- * polygons).
- */
-function objectLayers(): LayerSpecification[] {
-  return [
-    {
-      id: OBJECTS,
-      type: 'fill',
-      source: OBJECTS,
-      filter: POLYGONS,
-      paint: { 'fill-color': ['get', 'color'], 'fill-opacity': OBJECT_FILL_ALPHA },
-    },
-    ...DASHES.map((dash) => dashLayer(outlineId(dash), OBJECTS, dash, POLYGONS)),
-    {
-      id: 'neat-frame-headings',
-      type: 'line',
-      source: OBJECTS,
-      filter: LINES,
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] },
-    },
-    {
-      id: HIGHLIGHT_LAYER,
-      type: 'line',
-      source: OBJECTS,
-      filter: highlightFilter(null),
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: {
-        'line-color': ['get', 'color'],
-        'line-width': ['+', ['get', 'width'], HIGHLIGHT_EXTRA],
-      },
-    },
-  ];
 }
 
 /** A layer's points, as small circles. */
@@ -189,9 +118,9 @@ function pointLayer(part: DataPart): LayerSpecification {
 }
 
 /**
- * A part's layers, bottom up: its areas, its lines by dash, and its points, or for the frame its
- * objects (its points go between, `POINTS_BEFORE`). The grids go between the frame's areas and its
- * lines (`GRID_BEFORE`).
+ * A part's layers, bottom up: its areas, its lines by dash, and its points, but for the frame's,
+ * which are a custom layer's, as are its objects (both just over `FRAME_LAST`). The grids go between
+ * the frame's areas and its lines (`GRID_BEFORE`).
  */
 export function dataLayers(part: DataPart): LayerSpecification[] {
   const areas = sourceId(part, 'areas');
@@ -204,7 +133,7 @@ export function dataLayers(part: DataPart): LayerSpecification[] {
       paint: { 'fill-color': ['get', 'color'], 'fill-opacity': GRID_ALPHA },
     },
     ...DASHES.map((dash) => dashLayer(`${lines}-${dash}`, lines, dash)),
-    ...(part === 'frame' ? objectLayers() : [pointLayer(part)]),
+    ...(part === 'frame' ? [] : [pointLayer(part)]),
   ];
 }
 

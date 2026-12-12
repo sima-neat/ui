@@ -4,20 +4,18 @@
  * layers read with `['get', …]`. How opaque a fill is belongs to its layer, never to the color, so
  * the bird's-eye view's opacities hold. A position that is no finite number is left out, as the
  * markers, the extent and the summary leave it out, since MapLibre would take it as NaN. A function
- * of its input alone; the grids are images (`grid-image.ts`), not features.
+ * of its input alone; the grids are images (`grid-image.ts`) and the frame's points and objects
+ * are drawn from their arrays by custom layers, not features.
  */
 import { type ɵLabelLook as LabelLook, ɵrgbCss as rgbCss } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
 
-import { footprint } from './footprint';
 import type {
   NeatMapFeatureCollection,
-  NeatMapFrame,
   NeatMapGeometry,
   NeatMapLayer,
   NeatMapLine,
-  NeatMapObjectId,
   NeatMapPoints,
 } from './model';
 
@@ -34,14 +32,6 @@ export interface DrawnProperties {
   readonly dash: NeatOverlayLineStyle;
 }
 
-/** What an object's features carry besides: which object they are, for the highlight and a hit. */
-export interface ObjectProperties extends DrawnProperties {
-  /** The object's id, or its index without one. */
-  readonly id: NeatMapObjectId;
-  /** Its index in the frame's `objects`. */
-  readonly index: number;
-}
-
 /** Features to set on one source. */
 export type Drawn<P = DrawnProperties> = FeatureCollection<Geometry, P>;
 
@@ -50,15 +40,6 @@ export interface LayerFeatures {
   readonly points: Drawn;
   readonly lines: Drawn;
   readonly areas: Drawn;
-}
-
-/**
- * What a frame draws as features: its lines and areas, and its objects, each a polygon followed by
- * its heading, a line, in one collection. Its points are no features: the points' layer draws them
- * from their arrays (`points-layer.ts`).
- */
-export interface FrameFeatures extends Omit<LayerFeatures, 'points'> {
-  readonly objects: Drawn<ObjectProperties>;
 }
 
 /** The features of a layer's kinds as they are collected. */
@@ -102,10 +83,6 @@ function positions(lonLat: Float64Array): Position[] {
   }
   return out;
 }
-
-/** Whether every position is finite numbers. */
-const finite = (positions: readonly Position[]): boolean =>
-  positions.every(([lon, lat]) => Number.isFinite(lon) && Number.isFinite(lat));
 
 /** `ring` ending where it starts, as GeoJSON closes a ring and a closed line. */
 function closed(ring: Position[]): Position[] {
@@ -202,29 +179,4 @@ export function layerFeatures(layer: NeatMapLayer, look: LookOf): LayerFeatures 
     lines: collection(out.lines),
     areas: collection(out.areas),
   };
-}
-
-/**
- * What a frame draws as features, in its labels' looks: its lines, and its objects as their
- * footprints, outlined in their label's line, each followed by its solid heading. An object is
- * known by its id, else its index; one whose footprint is not all finite (a position, a size or a
- * bearing that is no finite number) is left out, the others keeping their indices.
- */
-export function frameFeatures(frame: NeatMapFrame, look: LookOf): FrameFeatures {
-  const objects: Feature<Geometry, ObjectProperties>[] = [];
-  (frame.objects ?? []).forEach((object, index) => {
-    const { ring, heading } = footprint(object);
-    if (!finite(ring)) return;
-    const of = look(object.label);
-    const id = object.id ?? index;
-    objects.push(feature({ type: 'Polygon', coordinates: [ring] }, { ...drawn(of), id, index }));
-    objects.push(
-      feature(
-        { type: 'LineString', coordinates: heading },
-        { ...drawn(of), dash: 'solid', id, index },
-      ),
-    );
-  });
-  const { lines, areas } = layerFeatures({ lines: frame.lines }, look);
-  return { lines, areas, objects: collection(objects) };
 }

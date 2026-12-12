@@ -1,16 +1,77 @@
 /*
  * jsdom has no WebGL, so the custom layers' specs stand in a WebGL2 context that records every call
- * and keeps what a draw reads: the program in use, its uniforms' values, the buffer bound to each
- * attribute and the bytes each buffer holds. It fails where WebGL does, as errors a spec reads
- * (`errors`) rather than throws, since WebGL raises none: an object of a lost context, or deleted,
- * used; a draw without a linked program or past the end of its buffer. While the context is lost
- * (`lose`) every call does nothing and the `create` calls give null, as WebGL's do; once restored
- * (`restore`) the objects made before stay invalid, as WebGL invalidates them.
+ * and keeps what a draw reads: the program in use, its uniforms' values, the vertex array bound,
+ * each of its attributes' buffer, layout and divisor, and the bytes each buffer holds. It fails
+ * where WebGL does, as errors a spec reads (`errors`) rather than throws, since WebGL raises none:
+ * an object of a lost context, or deleted, used; a draw without a linked program or that reads past
+ * the end of a buffer. While the context is lost (`lose`) every call does nothing and the `create`
+ * calls give null, as WebGL's do; once restored (`restore`) the objects made before stay invalid,
+ * as WebGL invalidates them. With it, a stand-in map and a camera for a layer to render with.
  */
+
+import type { CustomRenderMethodInput } from 'maplibre-gl';
+
+import type { LayerMap } from './layer-map';
+
+/** The specs' place: Karlsruhe, where the points' specs started. */
+export const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
+
+/** A column-major matrix that maps Mercator to clip space around `center`, north up, no tilt. */
+export function cameraMatrix(
+  center: { x: number; y: number },
+  zoom: number,
+  width = 1000,
+): Float64Array {
+  const world = 512 * 2 ** zoom;
+  const sx = (2 * world) / width;
+  const sy = (-2 * world) / width;
+  const m = new Float64Array(16);
+  m[0] = sx;
+  m[5] = sy;
+  m[10] = 1;
+  m[12] = -sx * center.x;
+  m[13] = -sy * center.y;
+  m[15] = 1;
+  return m;
+}
+
+/** What the layer renders with: the main matrix, as MapLibre's render arguments hold it. */
+export const renderArgs = (mainMatrix: Float64Array): CustomRenderMethodInput =>
+  ({ defaultProjectionData: { mainMatrix } }) as unknown as CustomRenderMethodInput;
+
+/**
+ * A stand-in map for a custom layer: its center and zoom, its canvas 1000 CSS px wide as MapLibre
+ * sizes it, the device's pixel ratio, and the repaints asked of it.
+ */
+export class StubMap implements LayerMap {
+  center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat };
+  readonly canvas = document.createElement('canvas');
+  zoom = 18;
+  pixelRatio = 2;
+  repaints = 0;
+  constructor() {
+    this.canvas.style.width = '1000px';
+  }
+  triggerRepaint(): void {
+    this.repaints++;
+  }
+  getCenter() {
+    return this.center;
+  }
+  getZoom(): number {
+    return this.zoom;
+  }
+  getCanvas(): HTMLCanvasElement {
+    return this.canvas;
+  }
+  getPixelRatio(): number {
+    return this.pixelRatio;
+  }
+}
 
 /** A WebGL object the fake made: its kind, its context's generation and its state. */
 interface FakeObject {
-  readonly kind: 'shader' | 'program' | 'buffer';
+  readonly kind: 'shader' | 'program' | 'buffer' | 'vertex array';
   readonly generation: number;
   deleted: boolean;
   /** A shader's source, a program's link status, a buffer's bytes. */
@@ -25,16 +86,30 @@ interface FakeLocation {
   readonly name: string;
 }
 
-/** One draw, with what it read: the mode, the range of vertices and the program's uniforms. */
+/**
+ * One draw, with what it read: the mode, the range of vertices, the instances (1 for a draw that
+ * is not instanced), the program's uniforms and the vertex array bound.
+ */
 export interface FakeDraw {
   readonly mode: number;
   readonly first: number;
   readonly count: number;
+  readonly instances: number;
   readonly uniforms: Readonly<Record<string, readonly number[]>>;
+  readonly vertexArray: object | null;
+  /** Each enabled attribute's byte offset into its buffer, by its index. */
+  readonly offsets: Readonly<Record<number, number>>;
 }
 
-/** The bytes a vertex of the layer takes: two 32-bit floats. */
-const VERTEX_BYTES = 8;
+/** What an attribute reads: its buffer, whether it is enabled, its layout and its divisor. */
+interface FakeAttribute {
+  buffer: FakeObject | null;
+  on: boolean;
+  size: number;
+  stride: number;
+  offset: number;
+  divisor: number;
+}
 
 export class FakeGL {
   readonly VERTEX_SHADER = 0x8b31;
@@ -47,6 +122,8 @@ export class FakeGL {
   readonly STREAM_DRAW = 0x88e0;
   readonly FLOAT = 0x1406;
   readonly POINTS = 0x0000;
+  readonly TRIANGLES = 0x0004;
+  readonly TRIANGLE_STRIP = 0x0005;
 
   /** Every call, in order, with its arguments (typed arrays copied). */
   readonly calls: { name: string; args: unknown[] }[] = [];
@@ -67,8 +144,10 @@ export class FakeGL {
   private generation = 0;
   private program: FakeObject | null = null;
   private arrayBuffer: FakeObject | null = null;
-  /** The buffer each attribute reads, and whether it is enabled. */
-  private readonly attributes = new Map<number, { buffer: FakeObject | null; on: boolean }>();
+  /** The vertex array bound; null is the default one. */
+  private vertexArray: FakeObject | null = null;
+  /** Each vertex array's attributes, by their index; the default one's under null. */
+  private readonly arrays = new Map<FakeObject | null, Map<number, FakeAttribute>>();
   /** Each program's uniforms' values, by name. */
   private readonly uniforms = new Map<FakeObject, Record<string, number[]>>();
 
@@ -77,7 +156,8 @@ export class FakeGL {
     this.lost = true;
     this.program = null;
     this.arrayBuffer = null;
-    this.attributes.clear();
+    this.vertexArray = null;
+    this.arrays.clear();
   }
 
   /** Restores it: what was made before stays invalid. */
@@ -167,6 +247,18 @@ export class FakeGL {
   deleteBuffer(buffer: FakeObject | null): void {
     this.remove('deleteBuffer', buffer);
   }
+  createVertexArray(): FakeObject | null {
+    return this.make('createVertexArray', [], 'vertex array');
+  }
+  bindVertexArray(array: FakeObject | null): void {
+    if (this.use('bindVertexArray', [array], array)) this.vertexArray = array;
+  }
+  deleteVertexArray(array: FakeObject | null): void {
+    this.remove('deleteVertexArray', array);
+  }
+  vertexAttribDivisor(index: number, divisor: number): void {
+    if (this.use('vertexAttribDivisor', [index, divisor])) this.attribute(index).divisor = divisor;
+  }
   enableVertexAttribArray(index: number): void {
     if (this.use('enableVertexAttribArray', [index])) this.attribute(index).on = true;
   }
@@ -183,7 +275,10 @@ export class FakeGL {
   ): void {
     if (!this.use('vertexAttribPointer', [index, size, type, normalized, stride, offset])) return;
     if (!this.arrayBuffer) this.errors.push('vertexAttribPointer: no buffer is bound');
-    this.attribute(index).buffer = this.arrayBuffer;
+    Object.assign(this.attribute(index), { buffer: this.arrayBuffer, size, stride, offset });
+  }
+  uniform2f(location: FakeLocation | null, x: number, y: number): void {
+    this.uniform('uniform2f', location, [x, y]);
   }
   uniform1f(location: FakeLocation | null, x: number): void {
     this.uniform('uniform1f', location, [x]);
@@ -196,26 +291,70 @@ export class FakeGL {
     this.uniform('uniformMatrix4fv', location, Array.from(value));
   }
   drawArrays(mode: number, first: number, count: number): void {
-    if (!this.use('drawArrays', [mode, first, count])) return;
-    const program = this.program;
-    if (!program?.linked) {
-      this.errors.push('drawArrays: no linked program');
-      return;
-    }
-    const attribute = this.attributes.get(0);
-    const bytes =
-      attribute?.on && attribute.buffer && this.valid(attribute.buffer) && attribute.buffer.bytes;
-    if (!bytes || (first + count) * VERTEX_BYTES > bytes) {
-      this.errors.push('drawArrays: the vertices run past the buffer');
-      return;
-    }
-    const uniforms = this.uniforms.get(program) ?? {};
-    this.draws.push({ mode, first, count, uniforms: structuredClone(uniforms) });
+    if (this.use('drawArrays', [mode, first, count]))
+      this.draw('drawArrays', mode, first, count, 1);
+  }
+  drawArraysInstanced(mode: number, first: number, count: number, instances: number): void {
+    if (!this.use('drawArraysInstanced', [mode, first, count, instances])) return;
+    this.draw('drawArraysInstanced', mode, first, count, instances);
   }
 
-  private attribute(index: number): { buffer: FakeObject | null; on: boolean } {
-    const held = this.attributes.get(index) ?? { buffer: null, on: false };
-    this.attributes.set(index, held);
+  /**
+   * A draw, if it can be made: a linked program in use, an enabled attribute, and every enabled
+   * attribute's reads inside its buffer, a vertex for one without a divisor and an instance for
+   * one with.
+   */
+  private draw(name: string, mode: number, first: number, count: number, instances: number): void {
+    const program = this.program;
+    if (!program?.linked) {
+      this.errors.push(`${name}: no linked program`);
+      return;
+    }
+    const enabled = [...this.attributesOf(this.vertexArray)].filter(([, held]) => held.on);
+    if (enabled.length === 0) {
+      this.errors.push(`${name}: no attribute is enabled`);
+      return;
+    }
+    const offsets: Record<number, number> = {};
+    for (const [index, held] of enabled) {
+      const bytes = held.buffer && this.valid(held.buffer) && held.buffer.bytes;
+      const stride = held.stride || held.size * 4;
+      const last = held.divisor === 0 ? first + count - 1 : instances - 1;
+      if (!bytes || held.offset + last * stride + held.size * 4 > bytes) {
+        this.errors.push(`${name}: attribute ${index} reads past its buffer`);
+        return;
+      }
+      offsets[index] = held.offset;
+    }
+    const uniforms = this.uniforms.get(program) ?? {};
+    this.draws.push({
+      mode,
+      first,
+      count,
+      instances,
+      uniforms: structuredClone(uniforms),
+      vertexArray: this.vertexArray,
+      offsets,
+    });
+  }
+
+  private attributesOf(array: FakeObject | null): Map<number, FakeAttribute> {
+    const held = this.arrays.get(array) ?? new Map<number, FakeAttribute>();
+    this.arrays.set(array, held);
+    return held;
+  }
+
+  private attribute(index: number): FakeAttribute {
+    const attributes = this.attributesOf(this.vertexArray);
+    const held = attributes.get(index) ?? {
+      buffer: null,
+      on: false,
+      size: 2,
+      stride: 0,
+      offset: 0,
+      divisor: 0,
+    };
+    attributes.set(index, held);
     return held;
   }
 

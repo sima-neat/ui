@@ -1553,30 +1553,27 @@ and a style language are where a renderer's years go.
   wider row dashes in longer steps.
 - **How the data reaches MapLibre:** `features.ts` makes GeoJSON features of it, each carrying its
   label's color, width and dash as properties, which the map's own layers (`data-layers.ts`: areas,
-  lines and points for the background and the foreground, areas and lines for the frame, and the
-  frame's objects, their headings and the outline) read with `get` expressions; how opaque a fill is
-  belongs to the layer, never to the color. The frame's objects and their headings are one source
-  (`neat-frame-objects`, a polygon and a line per object), each layer taking its geometry
-  (`['geometry-type']`; the highlight's filter and the hit test's layers are the footprints'), so an
-  update costs MapLibre's worker one round trip, not two. The frame's sources keep MapLibre's
-  default `maxzoom`: at 14 geojson-vt rounds to 0.2 m, up to 0.7 px off at zoom 18. `mapStyle`
-  places the parts in the base map's style. An object's rectangle comes from a local east-north
-  approximation at its latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129
-  (`mercator.ts`, the one place the limit is stated, with the conversion to Web Mercator and the
-  longitude nearest a reference) and longitudes continuous across the antimeridian, never a jump
-  across the world. A position that is no finite number is left out (an object with it, a line or a
-  polygon left too short drawn as nothing), as the markers, the extent and the summary leave it out,
-  since MapLibre would take it as NaN. A grid is an image, a pixel per cell (`grid-image.ts`), on an
-  image source over its bounds. A grid whose cells do not fill it, whose bounds leave the world or
-  whose label's color does not resolve to numbers draws nothing and is said in dev mode once per
-  map, label and kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets
-  each source at most once an animation frame, and only for a part whose input changed: a new
-  object, new style rows, or a label whose class color changed under it, as the view draws again. A
-  source that was empty and stays empty is not set again, and a grid keeps its image (no new
-  texture) while its `cells` are the same array, its size and its color the same, and a grid whose
-  image is the same and whose bounds alone moved (an occupancy grid following a vehicle) is moved
-  with one `setCoordinates`, no new texture, so a live frame costs its GeoJSON and its points'
-  upload and nothing more.
+  lines and points for the background and the foreground, areas and lines for the frame) read with
+  `get` expressions; how opaque a fill is belongs to the layer, never to the color. The frame's
+  points and objects are no GeoJSON (below). The frame's sources keep MapLibre's default `maxzoom`:
+  at 14 geojson-vt rounds to 0.2 m, up to 0.7 px off at zoom 18. `mapStyle` places the parts in the
+  base map's style. An object's rectangle comes from a local east-north approximation at its
+  latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129 (`mercator.ts`, the one
+  place the limit is stated, with the conversion to Web Mercator and the longitude nearest a
+  reference) and longitudes continuous across the antimeridian, never a jump across the world. A
+  position that is no finite number is left out (an object with it, a line or a polygon left too
+  short drawn as nothing), as the markers, the extent and the summary leave it out, since MapLibre
+  would take it as NaN. A grid is an image, a pixel per cell (`grid-image.ts`), on an image source
+  over its bounds. A grid whose cells do not fill it, whose bounds leave the world or whose label's
+  color does not resolve to numbers draws nothing and is said in dev mode once per map, label and
+  kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets each source at
+  most once an animation frame, and only for a part whose input changed: a new object, new style
+  rows, or a label whose class color changed under it, as the view draws again. A source that was
+  empty and stays empty is not set again, and a grid keeps its image (no new texture) while its
+  `cells` are the same array, its size and its color the same, and a grid whose image is the same
+  and whose bounds alone moved (an occupancy grid following a vehicle) is moved with one
+  `setCoordinates`, no new texture, so a live frame costs its GeoJSON and its points' upload and
+  nothing more.
 - **The frame's points are no GeoJSON:** a MapLibre custom layer (`points-layer.ts`, the map's one
   raw WebGL, with its specs on a fake context, `webgl.testing.ts`) draws them straight from their
   arrays, since a live frame of many points through a GeoJSON source cost a copy to MapLibre's
@@ -1596,27 +1593,47 @@ and a style language are where a renderer's years go.
   drawing buffer and the canvas's CSS width), round, the edge fading over the outer device pixel,
   scaled with the map under a tilt. The engine adds the layer after every style load or diff where
   it is not in the style (no style MapLibre builds holds a custom layer, and a lost context removes
-  it) just under the frame's objects (`POINTS_BEFORE`), moves it back there where a diff put a layer
-  between, and otherwise leaves it, so a scheme switch neither moves it nor uploads again. On a lost
-  context MapLibre prints a `console.warn` for every custom layer, that it cannot be restored;
-  nothing keeps it from doing so, and the engine adds the layer again once the restored style loads.
-  `onAdd` builds the program and changes no state MapLibre tracks; added again to the same context
-  it keeps its program and buffer, and after a lost one it builds both anew. A program that does not
-  build is said through `onError`, never thrown. The background's and the foreground's points stay
-  GeoJSON: they change rarely. Points have no hit test, as before.
+  it) just over the frame's lines (`FRAME_LAST`), the objects' layer just over it, moves either back
+  there where it is not, and otherwise leaves them, so a scheme switch neither moves them nor
+  uploads again. On a lost context MapLibre prints a `console.warn` for every custom layer, that it
+  cannot be restored; nothing keeps it from doing so, and the engine adds the layer again once the
+  restored style loads. `onAdd` builds the program and changes no state MapLibre tracks; added again
+  to the same context it keeps its program and buffer, and after a lost one it builds both anew. A
+  program that does not build is said through `onError`, never thrown. The background's and the
+  foreground's points stay GeoJSON: they change rarely. Points have no hit test, as before.
+- **The frame's objects are no GeoJSON either:** a second custom layer (`objects-layer.ts`) draws
+  their fills, outlines, headings and the hover outline straight from the frame, as the GeoJSON
+  layers drew them before 2026-12-12 (the fill at `OBJECT_FILL_ALPHA`, the outline in its label's
+  width and dash, measured in its widths, solid with round caps and joins, dashed with butt ends,
+  the heading solid, the hover outline `HIGHLIGHT_EXTRA`, 2 px, wider). Why: MapLibre tiles GeoJSON
+  in its worker, a frame or two after `setData`, and hands the tiles back one at a time, so a
+  camera that followed an object ran ahead of it (the car shook while the map turned, which draws
+  every frame), and an object across a tile edge was drawn for a frame with one tile new and the
+  other old. Drawn here, an object moves in the frame the camera does, whole; the follow step moves
+  the camera at once (`MapEngine.follow`). A line is one instanced quad per segment, lying on the
+  ground as MapLibre's lines do (its width in pixels at the map's center, so a tilt foreshortens it
+  as it did), and its fragment shader keeps what lies within half the width of the segment or dash,
+  its edge fading over a screen pixel (`fwidth`). It uses vertex arrays of its own, made in its
+  first `render` (MapLibre unbinds its own before a custom layer and sets its state again after
+  `render`, not after `onAdd`), and builds its programs with the points' (`webgl-program.ts`).
+  `MapData` hands it and the 3D layer one list (`setObjects`, `MapObject`), an object whose
+  footprint is not all finite or whose label's color does not resolve to numbers left out, said in
+  dev mode as for points. While the 3D layer draws the objects, it draws their headings and the
+  hover outline only (`setFootprintsShown`).
 - **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
   `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
   while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a
   click or tap that is no drag (`NeatMapPick`: the object or null, its id, the position and the
   event). `pointerMove` is a mouse or pen's position once a frame when it changed, also when the map
   moves under a still pointer, and null when it leaves. The hit test (`MapEngine.hit`) takes the
-  object right under the point, else the topmost within 4 px, the view's tolerance. The pointer acts
-  on the object under it, even where an id repeats; an id the app sets that repeats names the first
-  object (`ɵobjectIndex`). The outline is a layer 2 px wider than the object's line, filtered to its
-  index. A finger reads out by tapping: the tap's place then stands for the pointer, so the map goes
-  on reading out what lies under it, until Escape, the app's own write to `hovered` (a row tapped
-  in a list beside it) or a mouse or pen that comes and leaves, as in the view. `colorOf(label)` is the view's. A still map does all of
-  this.
+  object right under the point, else the topmost within 4 px, the view's tolerance: each footprint's
+  corners projected with MapLibre's `project`, its hull tested (`hitFootprint` in `box-hit.ts`). The
+  pointer acts on the object under it, even where an id repeats; an id the app sets that repeats
+  names the first object (`ɵobjectIndex`). The outline is the object's outline drawn again 2 px
+  wider by the objects' layer. A finger reads out by tapping: the tap's place then stands for the
+  pointer, so the map goes on reading out what lies under it, until Escape, the app's own write to
+  `hovered` (a row tapped in a list beside it) or a mouse or pen that comes and leaves, as in the
+  view. `colorOf(label)` is the view's. A still map does all of this.
 - **The readout and the summary** are the view's parts: the readout (`ɵReadoutBox`, in
   `ɵREADOUT_CLASSES`) beside the object, its swatch, label and `text`, placed through
   `MapEngine.project` and tested again at the pointer every frame; and a visually hidden summary, "3
@@ -1647,67 +1664,54 @@ and a style language are where a renderer's years go.
   button (`followControl`: `auto` or `none`): "Back to <id>" with the kit's `recenter` icon while
   `paused`, "Turn with <id>" with its `heading` icon while `centered`; a press sets `tracking`, and
   the app may set it too. The follow step sets only the center, and the bearing while it turns with
-  the object, so a zoom, a tilt or a turn of the user's in the same frame is kept. **The camera
-  moves with the object as drawn** (`MapEngine.follow`): a 2D object is GeoJSON that MapLibre's
-  worker tiles, a frame or two after `setData`, so a camera moved at once ran ahead of the car
-  drawn, which shook on a map that draws every frame, as while turning. The engine waits for the
-  frame objects' `sourcedata` of a tile with `isSourceLoaded` (not the `metadata` step, which says
-  loaded before the worker has the data), then moves the camera, and hands the 3D layer the frame's
-  objects at the same moment, so a 3D box and its heading line move together; a new `setData` of the
-  objects shows what still waits, so a worker that falls behind delays the camera by a frame and
-  never holds it, and a gesture of the user's drops a move that waits. Left: when the car straddles
-  a tile edge, MapLibre may draw a frame with one tile reloaded and the other not. `fit()` frames
-  all the data (the frame, the layers and the markers, `extent.ts`) with a tenth of the map's
-  smaller side around it, over 250 ms on the diagram's curve or at once under reduced motion, turned
-  and tilted as it is. A single position is centered at the zoom the map has, nothing to frame moves
-  nothing, and a fit pauses following (`followState` `paused`).
-- **3D, while tilted.** At `pitch` above 0 the map is a 3D view, and at 0 nothing of it is drawn
-  or loaded. Its parts are units of the entry: `scene-geometry.ts` (an object's size, its matrix and
+  the object, so a zoom, a tilt or a turn of the user's in the same frame is kept. The camera moves
+  at once (`MapEngine.follow`, a `jumpTo`), in the frame the objects' layers draw the object, so the
+  two move together; it moves no more to where it last sent it until the engine tells a view (a
+  still pointer's ticks would send it there twice). `fit()` frames all the data (the frame, the
+  layers and the markers, `extent.ts`) with a tenth of the map's smaller side around it, over 250 ms
+  on the diagram's curve or at once under reduced motion, turned and tilted as it is. A single
+  position is centered at the zoom the map has, nothing to frame moves nothing, and a fit pauses
+  following (`followState` `paused`).
+- **3D, while tilted.** At `pitch` above 0 the map is a 3D view, and at 0 nothing of it is drawn or
+  loaded. Its parts are units of the entry: `scene-geometry.ts` (an object's size, its matrix and
   its box's corners, in Web Mercator relative to an origin), `box-hit.ts` (the hit test),
   `model-template.ts` (a glTF file as one merged, position-only geometry, with its edges, loaded
   once per map for each address, by each map's own store) and `objects-3d-layer.ts` (the custom
-  layer that draws them).
-  Why three.js, in MapLibre's own WebGL context as a custom layer: the objects then sit in the map's
-  depth and camera, so a building stands in front of a car behind it, with no second canvas to keep
-  in step; the layer makes one `WebGLRenderer` on the context with `autoClear` off, and per frame
-  resets its state, sets the viewport to the drawing buffer and renders, never resizing MapLibre's
-  canvas. Why lazy: three.js and the glTF loader are a dynamic import on the first tilt
-  (`three-modules.ts`), once per page, so a flat map and an app that never tilts carry none of it.
-  Until it and a model are there, the objects stay as the 2D layers draw them, a model that is still
-  loading is a box, and one that fails stays a box, said once in dev mode. If three.js cannot make
-  its renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said once
-  and the objects stay as their 2D layers draw and hit them: the engine hides those only while the
-  3D layer can draw (its `drawable`, true once its `onAdd` made a renderer). Once made, the 3D layer
-  stays on the map; flat, it draws nothing and runs nothing of three.js's, so a tilt again makes and
-  uploads nothing. Why kept: removed at pitch 0, each crossing of it built a renderer anew,
-  compiling three.js's programs again, and in the middle of MapLibre's frame, where three.js's first
-  state (`CULL_FACE` on) went past MapLibre's cache of it.
-  **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m
-  tall, one default for every label (a car's height), and a model without `height` keeps its own
-  proportion of height to length. With `height` a model is stretched to all three, as the
-  Autoware demo fits its vehicles. A `height` that is no finite number above 0 counts as none,
-  said once a label in dev mode, so an object drawn on a flat map never vanishes on a tilted one.
-  A model stands y up with its front toward +z, as glTF has it, and the template stands it up, x
-  forward.
+  layer that draws them). Why three.js, in MapLibre's own WebGL context as a custom layer: the
+  objects then sit in the map's depth and camera, so a building stands in front of a car behind it,
+  with no second canvas to keep in step; the layer makes one `WebGLRenderer` on the context with
+  `autoClear` off, and per frame resets its state, sets the viewport to the drawing buffer and
+  renders, never resizing MapLibre's canvas. Why lazy: three.js and the glTF loader are a dynamic
+  import on the first tilt (`three-modules.ts`), once per page, so a flat map and an app that never
+  tilts carry none of it. Until it and a model are there, the objects stay as the 2D layers draw
+  them, a model that is still loading is a box, and one that fails stays a box, said once in dev
+  mode. If three.js cannot make its renderer on the context (it needs WebGL 2, which MapLibre needs
+  as well), that is said once and the objects stay as their 2D layers draw and hit them: the engine
+  hides those only while the 3D layer can draw (its `drawable`, true once its `onAdd` made a
+  renderer). Once made, the 3D layer stays on the map; flat, it draws nothing and runs nothing of
+  three.js's, so a tilt again makes and uploads nothing. Why kept: removed at pitch 0, each crossing
+  of it built a renderer anew, compiling three.js's programs again, and in the middle of MapLibre's
+  frame, where three.js's first state (`CULL_FACE` on) went past MapLibre's cache of it.
+  **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m tall, one
+  default for every label (a car's height), and a model without `height` keeps its own proportion of
+  height to length. With `height` a model is stretched to all three, as the Autoware demo fits its
+  vehicles. A `height` that is no finite number above 0 counts as none, said once a label in dev
+  mode, so an object drawn on a flat map never vanishes on a tilted one. A model stands y up with
+  its front toward +z, as glTF has it, and the template stands it up, x forward.
   **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
-  with no depth write, edges in the label's color where faces meet at more than 30°, and the
-  hovered object's faces at 0.45. The model's own colors are not used, only the label's, so a class
-  has one color on the map, in the view and in every tile; the sedan is Kenney's Car Kit (CC0),
-  shipped in the map's assets as `models/sedan.glb` with its license. No label has a model by
-  default, `car` included: `models` names each, and `NEAT_MAP_SEDAN` (`neat-map:models/sedan.glb`)
-  is the sedan, an address the map resolves in its assets folder (`assets`), any other against the
-  document. Why no default: an app may draw anything, the kit may ship more models, and apps bring
-  their own, so no label is special. The
-  objects' 2D fill and outline are hidden while they are drawn in 3D; their headings and the hover
-  outline stay on the ground. Going flat, the 3D layer hands the objects over: it goes on drawing
-  them until a frame of MapLibre's ends with the objects' source loaded, since MapLibre builds
-  nothing for a hidden layer and the 2D layers shown again wait for their source to tile again (a
-  frame or two without objects before). Why not keep them at opacity 0 instead: MapLibre then
-  rebuilt them with every update while tilted, about 0.5 to 1 ms a frame with the bench's load at
-  4×.
+  with no depth write, edges in the label's color where faces meet at more than 30°, and the hovered
+  object's faces at 0.45. The model's own colors are not used, only the label's, so a class has one
+  color on the map, in the view and in every tile; the sedan is Kenney's Car Kit (CC0), shipped in
+  the map's assets as `models/sedan.glb` with its license. No label has a model by default, `car`
+  included: `models` names each, and `NEAT_MAP_SEDAN` (`neat-map:models/sedan.glb`) is the sedan, an
+  address the map resolves in its assets folder (`assets`), any other against the document. Why no
+  default: an app may draw anything, the kit may ship more models, and apps bring their own, so no
+  label is special. The objects' footprints on the ground are hidden while they are drawn in 3D;
+  their headings and the hover outline stay on the ground. Going flat, the objects' layer draws the
+  footprints again in the next frame, so nothing is handed over.
   **The hit test** is against the boxes as they stand on the screen: the object's box corners are
-  projected and the one under the pointer, else the topmost within 4 px, is taken, as in 2D. A
-  model is picked by its box, not its triangles.
+  projected and the one under the pointer, else the topmost within 4 px, is taken, as in 2D. A model
+  is picked by its box, not its triangles.
   **Buildings:** the base map's flat `building` fill and line are hidden and a `building-3d`
   `fill-extrusion` shows in `full` and `quiet` (never in `none`, which has no source), from the
   tiles' `render_height` and `render_min_height`, in `--neat-map-building`, opaque by default or at

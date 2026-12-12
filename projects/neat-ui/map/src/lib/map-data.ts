@@ -2,8 +2,8 @@
  * What the map's data becomes for the engine: `neat-map` hands it the app's `frame`, `background`,
  * `foreground` and `styles` each time it draws, and it sets the sources of the parts that changed,
  * once each, in the labels' looks; the frame's points go to the engine as their arrays with their
- * labels' colors, for the points' layer, and its objects with their labels' colors and 3D models,
- * for the 3D layer. A part is drawn again for a new object, for new style
+ * labels' colors, for the points' layer, and its objects with their labels' colors, lines and 3D
+ * models, for the objects' layers on the ground and in 3D. A part is drawn again for a new object, for new style
  * rows, or when the color of one of its labels changed under it; a part that stays is only seen, so
  * its labels keep their colors as the bird's-eye view's do while it draws them. No Angular, no
  * MapLibre: the engine and the label colors are given to it.
@@ -13,16 +13,17 @@ import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import type { FeatureCollection } from 'geojson';
 
 import { type DataPart, sourceId } from './data-layers';
-import { frameFeatures, layerFeatures, type LookOf } from './features';
+import { layerFeatures, type LookOf } from './features';
+import { footprint } from './footprint';
 import { gridImage, type GridPicture } from './grid-image';
-import type { MapEngine, MapGrid, MapSceneObject } from './map-engine';
+import type { MapEngine, MapGrid, MapObject } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer } from './model';
 import type { MapPointSet } from './points-layer';
 import { sayOnce, unresolvedColor } from './say-once';
 import { BOX_HEIGHT, isHeight } from './scene-geometry';
 
 /** Where the data goes: the engine. */
-export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints' | 'setObjects3d'>;
+export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints' | 'setObjects'>;
 
 /** The labels' looks: the page's class colors and the style rows. */
 export type Looks = Pick<LabelColors<NeatOverlayClassStyle>, 'setStyles' | 'begin' | 'of'>;
@@ -45,7 +46,7 @@ interface Part {
 }
 
 const LAYER_KINDS = ['areas', 'lines', 'points'] as const;
-const FRAME_KINDS = ['areas', 'lines', 'objects'] as const;
+const FRAME_KINDS = ['areas', 'lines'] as const;
 
 const part = (name: DataPart): Part => ({ name, given: null, labels: new Map() });
 
@@ -68,8 +69,8 @@ export class MapData {
   private pointSets = 0;
   /** The 3D models the objects were last given; null before the first update. */
   private models: Readonly<Record<string, string>> | null = null;
-  /** How many objects the engine was last given for the 3D layer. */
-  private sceneObjects = 0;
+  /** How many objects the engine was last given. */
+  private objects = 0;
   /** The image each grid was last drawn with, by its id, for the next frame to reuse. */
   private pictures = new Map<string, GridPicture>();
 
@@ -96,9 +97,7 @@ export class MapData {
       if (changed[i] || drifted[i]) this.draw(part, input[part.name]);
       else if (part.name === 'frame' && remodel) {
         // The same frame in the same colors: only the objects' 3D models are new.
-        this.setObjects3d((part.given as NeatMapFrame | null) ?? {}, (label) =>
-          this.looks.of(label),
-        );
+        this.setObjects((part.given as NeatMapFrame | null) ?? {}, (label) => this.looks.of(label));
       }
     });
   }
@@ -128,10 +127,10 @@ export class MapData {
       return;
     }
     const frame: NeatMapFrame = given ?? {};
-    const features = frameFeatures(frame, look);
+    const features = layerFeatures({ lines: frame.lines }, look);
     for (const kind of FRAME_KINDS) this.setData(sourceId('frame', kind), features[kind]);
     this.setPoints(frame, look);
-    this.setObjects3d(frame, look);
+    this.setObjects(frame, look);
     this.setGrids(frame, look);
   }
 
@@ -171,24 +170,26 @@ export class MapData {
   }
 
   /**
-   * Gives the engine the frame's objects for the 3D layer, each with its label's color as numbers,
-   * its label's 3D model (null for a box) and its index and id in the frame, which a hit and the
-   * highlight name. An object whose label's color does not resolve to numbers is left out, as a set
-   * of points of it is, and said once in dev mode; one whose height is no positive number is drawn
-   * as one without a height (`objectSize`), said once a label in dev mode. Nothing while frames
-   * hold none.
+   * Gives the engine the frame's objects, each with its label's color as numbers, its label's line
+   * (width and dash), its label's 3D model (null for a box) and its index and id in the frame,
+   * which a hit and the highlight name. An object whose footprint is not all finite (a position, a
+   * size or a bearing that is no finite number) is left out, the others keeping their indices; one
+   * whose label's color does not resolve to numbers is left out, as a set of points of it is, and
+   * said once in dev mode; one whose height is no positive number is drawn in 3D as one without a
+   * height (`objectSize`), said once a label in dev mode. Nothing while frames hold none.
    */
-  private setObjects3d(frame: NeatMapFrame, look: LookOf): void {
+  private setObjects(frame: NeatMapFrame, look: LookOf): void {
     const models = this.models ?? {};
-    const objects: MapSceneObject[] = [];
+    const objects: MapObject[] = [];
     (frame.objects ?? []).forEach((object, index) => {
       const { label } = object;
-      const { rgb, color } = look(label);
+      if (!footprint(object).ring.flat().every(Number.isFinite)) return;
+      const { rgb, color, width: lineWidth, style } = look(label);
       if (!rgb) {
         sayOnce(
           this.said,
           `objects color ${label}`,
-          `an object of "${label}" is left out of the 3D view: ${unresolvedColor(color)}`,
+          `an object of "${label}" is drawn as nothing: ${unresolvedColor(color)}`,
         );
         return;
       }
@@ -203,11 +204,25 @@ export class MapData {
         );
       }
       const id = object.id ?? index;
-      objects.push({ lon, lat, bearing, length, width, height, rgb, model, index, id });
+      const dash = style ?? 'solid';
+      objects.push({
+        lon,
+        lat,
+        bearing,
+        length,
+        width,
+        height,
+        rgb,
+        model,
+        lineWidth,
+        dash,
+        index,
+        id,
+      });
     });
-    if (objects.length === 0 && this.sceneObjects === 0) return;
-    this.sceneObjects = objects.length;
-    this.sink.setObjects3d(objects);
+    if (objects.length === 0 && this.objects === 0) return;
+    this.objects = objects.length;
+    this.sink.setObjects(objects);
   }
 
   /**

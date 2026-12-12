@@ -60,6 +60,9 @@ class StubMap implements LayerMap {
   getCenter() {
     return this.center;
   }
+  getZoom(): number {
+    return 18;
+  }
   getCanvas(): HTMLCanvasElement {
     return this.canvas;
   }

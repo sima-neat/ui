@@ -3,14 +3,16 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThemeService } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import type { StyleSpecification } from 'maplibre-gl';
+import type { MockInstance } from 'vitest';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import domSheet from './maplibre-dom.css' with { loader: 'text' };
 import { NeatMap } from './map';
 import { NeatMapMarkerTemplate } from './marker-template';
 import { dataExtent } from './extent';
 import { MAP_ENGINE } from './map-engine-token';
-import { MapEngine, type MapEngineOptions } from './map-engine';
-import { HIGHLIGHT_LAYER, highlightFilter, sourceId } from './data-layers';
+import { MapEngine, type MapEngineOptions, type MapObject } from './map-engine';
+import { sourceId } from './data-layers';
+import { ObjectsLayer } from './objects-layer';
 import { MAP_TOKENS, type MapColorToken, QUIET_SHARE } from './map-style';
 import {
   FAKE_MAPLIBRE_VERSION,
@@ -171,9 +173,7 @@ const rgbOfHex = (hex: string): string =>
 const route: NeatMapLayer = {
   lines: [{ label: 'route', lonLat: new Float64Array([9.18, 48.78, 9.19, 48.79]) }],
 };
-const FRAME_SOURCES = (['areas', 'lines', 'objects'] as const).map((kind) =>
-  sourceId('frame', kind),
-);
+const FRAME_SOURCES = (['areas', 'lines'] as const).map((kind) => sourceId('frame', kind));
 
 /** The map's tokens on `neat-map`: each its own blue in light, the same plus one in dark. */
 function tokenSheet(): HTMLStyleElement {
@@ -187,6 +187,10 @@ function tokenSheet(): HTMLStyleElement {
 
 describe('NeatMap', () => {
   let module: FakeModule;
+  /** The objects handed to their layer, each time. */
+  let objectsGiven: MockInstance<ObjectsLayer['setObjects']>;
+  /** The objects' layer's outline, each time it was told. */
+  let highlights: MockInstance<ObjectsLayer['setHighlight']>;
   let frames: FrameRequestCallback[];
   let sheet: HTMLStyleElement;
   let fixture: ComponentFixture<Host>;
@@ -207,21 +211,24 @@ describe('NeatMap', () => {
    * How often each of the frame's sources was set: areas, lines, objects. A frame of
    * objects alone leaves the first two empty, which are then not set.
    */
-  const frameSets = () => FRAME_SOURCES.map((id) => source(id).setDataCalls.length);
+  /**
+   * How often the frame's sources were set (areas, lines) and its objects handed to their layer. A
+   * frame of objects alone leaves the first two empty, which are then not set.
+   */
+  const frameSets = () => [
+    ...FRAME_SOURCES.map((id) => source(id).setDataCalls.length),
+    objectsGiven.mock.calls.length,
+  ];
   /** The colors of the features `id` holds. */
   const colorsIn = (id: string) =>
     (source(id).data as { features: { properties: { color: string } }[] }).features.map(
       (feature) => feature.properties.color,
     );
-  /** The colors of the frame's footprints; its headings, in the same source, are not counted. */
+  /** The colors of the objects last handed to their layer, as `rgb()` in whole bytes. */
   const objectColors = () =>
-    (
-      source(sourceId('frame', 'objects')).data as {
-        features: { geometry: { type: string }; properties: { color: string } }[];
-      }
-    ).features
-      .filter((feature) => feature.geometry.type === 'Polygon')
-      .map((feature) => feature.properties.color);
+    (objectsGiven.mock.calls.at(-1)?.[0] ?? []).map(
+      ({ rgb }) => `rgb(${rgb.map((c) => Math.round(c * 255)).join(' ')})`,
+    );
   const summary = () => element.querySelector('p.sr-only')?.textContent;
   const background = (style: StyleSpecification) =>
     (style.layers[0].paint as Record<string, string>)['background-color'];
@@ -235,6 +242,8 @@ describe('NeatMap', () => {
   }
 
   beforeEach(() => {
+    objectsGiven = vi.spyOn(ObjectsLayer.prototype, 'setObjects');
+    highlights = vi.spyOn(ObjectsLayer.prototype, 'setHighlight');
     module = fakeMaplibre();
     frames = [];
     colorProbe.context = new HexContext() as unknown as CanvasRenderingContext2D;
@@ -739,13 +748,15 @@ describe('NeatMap', () => {
         expect(source(sourceId('background', 'lines')).setDataCalls).toHaveLength(2);
       });
 
-      it('hands MapLibre a color the page could not resolve as the row wrote it', async () => {
+      it('draws nothing of an object whose color the page could not resolve to numbers', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         // The fake canvas resolves only `#rrggbb`, as a browser resolves none of a typo.
         host.styles.set([{ label: 'car', color: 'oklch(0.6 0.2 250)', style: 'solid', width: 3 }]);
-        host.frame.set({ objects: [car] });
+        host.frame.set({ objects: [car, { ...car, label: 'bus' }] });
         await settle();
         runFrames();
-        expect(objectColors()).toEqual(['oklch(0.6 0.2 250)']);
+        const given = objectsGiven.mock.calls.at(-1)?.[0] as readonly MapObject[];
+        expect(given.map((object) => object.index)).toEqual([1]);
       });
 
       it('keeps the data through a scheme switch, which sets it no more', async () => {
@@ -815,7 +826,8 @@ describe('NeatMap', () => {
         const sources = FRAME_SOURCES.map(source);
         fixture.destroy();
         runFrames();
-        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0, 0]);
+        expect(sources.map((s) => s.setDataCalls.length)).toEqual([0, 0]);
+        expect(objectsGiven).not.toHaveBeenCalled();
       });
     });
 
@@ -896,17 +908,11 @@ describe('NeatMap', () => {
       /** 0.001° north of it: 10 px up on the map. */
       const b: NeatMapObject = { ...car, id: 'b', lat: 48.781 };
       const { x, y } = FAKE_SCREEN_CENTER;
-      /** What MapLibre finds under the pointer: the object `index` of the frame, known as `id`. */
-      const under = (index: number, id: NeatMapObjectId) => {
-        map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { index, id } }];
-      };
-      const nothingUnder = () => {
-        map().rendered = [];
-      };
       /** MapLibre's own element, where the map takes the pointer. */
       const surface = () => element.querySelector<HTMLElement>('.map')!;
       const readout = () => element.querySelector<HTMLElement>('.readout')!;
-      const highlight = () => (map().getLayer(HIGHLIGHT_LAYER) as { filter?: unknown }).filter;
+      /** The object the objects' layer outlines, by its place among those drawn; null for none. */
+      const highlight = () => highlights.mock.calls.at(-1)?.[0] ?? null;
       const pointer = (type: string, at: number, down: number, pointerType = 'mouse') => {
         const event = new MouseEvent(type, { bubbles: true, clientX: at, clientY: down });
         Object.defineProperty(event, 'pointerType', { value: pointerType });
@@ -934,11 +940,10 @@ describe('NeatMap', () => {
 
       it('reads out the object a mouse hovers, outlined, beside it, and tells the app its id', async () => {
         expect(readout().hidden).toBe(true);
-        under(0, 'a');
         pointer('pointermove', x + 3, y);
         await flush();
         expect(host.hovered()).toBe('a');
-        expect(highlight()).toEqual(highlightFilter(0));
+        expect(highlight()).toBe(0);
         expect(readout().hidden).toBe(false);
         expect(readout().textContent).toContain('car');
         expect(readout().textContent).toContain('Score 0.9');
@@ -948,7 +953,6 @@ describe('NeatMap', () => {
         const swatch = readout().querySelector<HTMLElement>('neat-swatch')!;
         expect(swatch.style.getPropertyValue('--swatch')).toBe(neatMap().colorOf('car'));
         // An object without text has no text line.
-        under(1, 'b');
         pointer('pointermove', x, y - 10);
         await flush();
         expect(host.hovered()).toBe('b');
@@ -956,16 +960,13 @@ describe('NeatMap', () => {
       });
 
       it('puts it away, the hover back to null, when the pointer leaves the object or the map, or on Escape', async () => {
-        under(0, 'a');
         pointer('pointermove', x, y);
         await flush();
-        nothingUnder();
         pointer('pointermove', x + 50, y);
         await flush();
         expect(readout().hidden).toBe(true);
         expect(host.hovered()).toBeNull();
-        expect(highlight()).toBe(false);
-        under(0, 'a');
+        expect(highlight()).toBeNull();
         pointer('pointermove', x, y);
         await flush();
         pointer('pointerleave', 0, 0);
@@ -983,18 +984,17 @@ describe('NeatMap', () => {
       it('outlines the object the app hovers without a readout, until a pointer comes', async () => {
         host.hovered.set('b');
         await flush();
-        expect(highlight()).toEqual(highlightFilter(1));
+        expect(highlight()).toBe(1);
         expect(readout().hidden).toBe(true);
         host.hovered.set('nobody');
         await flush();
-        expect(highlight()).toBe(false);
+        expect(highlight()).toBeNull();
         host.hovered.set('b');
         await flush();
-        under(0, 'a');
         pointer('pointermove', x, y);
         await flush();
         expect(host.hovered()).toBe('a');
-        expect(highlight()).toEqual(highlightFilter(0));
+        expect(highlight()).toBe(0);
         expect(readout().hidden).toBe(false);
       });
 
@@ -1003,32 +1003,31 @@ describe('NeatMap', () => {
         await flush();
         host.frame.set({ objects: [{ ...b, lat: 48.7811 }, a] });
         await flush();
-        expect(highlight()).toEqual(highlightFilter(0));
+        expect(highlight()).toBe(0);
         host.frame.set({ objects: [a] });
         await flush();
-        expect(highlight()).toBe(false);
+        expect(highlight()).toBeNull();
         expect(host.hovered(), 'the app’s choice stays').toBe('b');
       });
 
       it('keeps the readout beside its object while the view moves, the app’s move or a resize', async () => {
-        under(0, 'a');
         pointer('pointermove', x, y);
         await flush();
-        // The camera 0.001° west: the object shows 10 px further east.
-        host.center.set({ lat: 48.78, lon: 9.179 });
+        // The camera 0.0003° west: the object shows 3 px further east, still under the pointer.
+        host.center.set({ lat: 48.78, lon: 9.1797 });
         await flush();
         const [left, top] = [...readout().style.transform.matchAll(/[\d.]+(?=px)/g)].map(Number);
-        expect(left).toBeCloseTo(x + 10 + 12);
+        expect(left).toBeCloseTo(x + 3 + 12);
         expect(top).toBe(y - 12);
-        // What comes under the pointer as the map moves under it is read out.
-        nothingUnder();
+        // What comes under the pointer as the map moves under it is read out: 10 px further, as
+        // MapLibre moves the camera on a resize, nothing is.
+        map().camera.lng = 9.1787;
         map().resize(true);
         runFrames();
         expect(readout().hidden).toBe(true);
       });
 
       it('reads out by a tap on a touch screen, not by a finger moving', async () => {
-        under(0, 'a');
         pointer('pointermove', x, y, 'touch');
         await flush();
         expect(readout().hidden).toBe(true);
@@ -1042,7 +1041,6 @@ describe('NeatMap', () => {
       });
 
       it('lets the app take hovered back after a tap: its own write releases the tap', async () => {
-        under(0, 'a');
         pointer('pointerdown', x, y, 'touch');
         click(x, y);
         await flush();
@@ -1057,9 +1055,7 @@ describe('NeatMap', () => {
 
       it('tells the app what a click hit, and where, in degrees, on a still map', () => {
         expect(host.interactive()).toBe(false);
-        under(1, 'b');
         click(x, y - 10);
-        nothingUnder();
         click(x + 20, y);
         expect(host.picks).toHaveLength(2);
         expect(host.picks[0]).toMatchObject({ object: b, id: 'b' });
@@ -1071,7 +1067,6 @@ describe('NeatMap', () => {
       });
 
       it('tells no click for a drag, nor for a click outside the map’s own element', () => {
-        under(0, 'a');
         pointer('pointerdown', x - 10, y);
         click(x, y);
         expect(host.picks, 'a drag of 10 px').toEqual([]);
@@ -1109,21 +1104,19 @@ describe('NeatMap', () => {
         host.frame.set({ objects: [first, second, plain, named] });
         await flush();
         // The pointer over the second "a": that one is outlined, read out and picked.
-        under(1, 'a');
         pointer('pointermove', x, y - 10);
         await flush();
         expect(host.hovered()).toBe('a');
-        expect(highlight()).toEqual(highlightFilter(1));
+        expect(highlight()).toBe(1);
         expect(readout().textContent).toContain('Second');
         expect(readout().textContent).not.toContain('First');
         click(x, y - 10);
         expect(host.picks.at(-1)).toMatchObject({ object: second, id: 'a' });
         // The object without an id is known by its index.
-        under(2, 2);
         pointer('pointermove', x, y - 20);
         await flush();
         expect(host.hovered()).toBe(2);
-        expect(highlight()).toEqual(highlightFilter(2));
+        expect(highlight()).toBe(2);
         click(x, y - 20);
         expect(host.picks.at(-1)).toMatchObject({ object: plain, id: 2 });
         pointer('pointerleave', 0, 0);
@@ -1132,24 +1125,23 @@ describe('NeatMap', () => {
         // id.
         host.hovered.set('a');
         await flush();
-        expect(highlight()).toEqual(highlightFilter(0));
+        expect(highlight()).toBe(0);
         host.hovered.set(1);
         await flush();
-        expect(highlight()).toBe(false);
+        expect(highlight()).toBeNull();
         host.hovered.set('c');
         await flush();
-        expect(highlight()).toEqual(highlightFilter(3));
+        expect(highlight()).toBe(3);
       });
 
       it('takes a hit on data drawn from an older frame by its id in the new one', async () => {
-        under(1, 'b');
         // MapLibre still shows the frame before, where "b" was the second object.
         host.frame.set({ objects: [b, a] });
         await flush();
         pointer('pointermove', x, y - 10);
         await flush();
         expect(host.hovered()).toBe('b');
-        expect(highlight()).toEqual(highlightFilter(0));
+        expect(highlight()).toBe(0);
         click(x, y - 10);
         expect(host.picks.at(-1)).toMatchObject({ object: b, id: 'b' });
       });
@@ -1160,7 +1152,6 @@ describe('NeatMap', () => {
         const button = element.querySelector<HTMLButtonElement>('button.stop')!;
         expect(surface().contains(button), 'MapLibre puts markers inside its element').toBe(true);
         // The object "a" lies under the marker.
-        under(0, 'a');
         button.dispatchEvent(
           new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }),
         );
@@ -1270,7 +1261,6 @@ describe('NeatMap', () => {
       const flush = async () => {
         await settle();
         runFrames();
-        map().tilesLoaded('neat-frame-objects');
         // The engine's frame that tells the move is asked for in the frames run here.
         for (let i = 0; i < 3 && frames.length > 0; i++) runFrames();
         await settle();
@@ -1396,6 +1386,19 @@ describe('NeatMap', () => {
         expect(host.followState()).toBe('tracking');
         expect(lastJump()).toMatchObject({ center: [9.2, 48.792] });
         expect(back()).toBeNull();
+      });
+
+      it('takes a parked object back after a pan, to where it last moved the camera', async () => {
+        host.follow.set('b');
+        await flush();
+        const before = jumps().length;
+        gesture('dragstart');
+        map().userMove({ lng: 9.1 });
+        await flush();
+        back()!.click();
+        await flush();
+        expect(jumps()).toHaveLength(before + 1);
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.79] });
       });
 
       it('pans by the arrow keys, which pause, and turns or tilts by Shift with them, which do not', async () => {
@@ -1606,8 +1609,8 @@ describe('NeatMap', () => {
       given = [];
       await create((options) => {
         const engine = new MapEngine(options, module);
-        const set = engine.setObjects3d.bind(engine);
-        engine.setObjects3d = (objects) => {
+        const set = engine.setObjects.bind(engine);
+        engine.setObjects = (objects) => {
           given.push(objects.map((o) => o.model));
           set(objects);
         };
@@ -1744,9 +1747,8 @@ describe('NeatMap', () => {
       const flush = async () => {
         await settle();
         runFrames();
-        // MapLibre's worker has the objects in their tiles, and it draws the frame.
-        map().tilesLoaded('neat-frame-objects');
         runFrames();
+        // MapLibre draws the frame.
         map().fire('render');
       };
       map().loadStyle();
@@ -1757,8 +1759,8 @@ describe('NeatMap', () => {
       const surface = element.querySelector<HTMLElement>('.map')!;
       Object.defineProperty(surface, 'clientWidth', { value: 400 });
       Object.defineProperty(surface, 'clientHeight', { value: 300 });
-      // The followed car is always under the mouse, which stays where it is.
-      map().rendered = [{ layer: { id: 'neat-frame-objects' }, properties: { index: 0, id: 'a' } }];
+      // The followed car is always under the mouse, which stays where it is: the camera keeps it
+      // in the middle.
       const hovers: (NeatMapObjectId | null)[] = [];
       neatMap().hovered.subscribe((id) => hovers.push(id));
       const cells = new Uint8Array([0, 255, 255, 0]);
@@ -1791,7 +1793,7 @@ describe('NeatMap', () => {
         await flush();
         expect(
           frameSets().map((count, k) => count - sets[k]),
-          `frame ${i}: the objects with their headings, once`,
+          `frame ${i}: the objects, once`,
         ).toEqual([0, 0, 1]);
         expect(jumps().length - jumped, `frame ${i}: one move to the car`).toBe(1);
         expect(jumps().at(-1)?.[0]).toMatchObject({ center: [9.18, 48.78 + i / 10_000] });
@@ -1804,7 +1806,7 @@ describe('NeatMap', () => {
       expect(hovers, 'hovered, written once').toEqual(['a']);
       expect(host.follow(), 'follow, kept through the style diff').toBe('a');
       expect(told, 'no word of loading').toEqual([]);
-      expect(map().argsOf('setFilter').at(-1)).toEqual([HIGHLIGHT_LAYER, highlightFilter(0)]);
+      expect(highlights.mock.calls.at(-1)).toEqual([0]);
     });
   });
 
