@@ -2513,7 +2513,7 @@ The camera follows a vehicle: `follow` names it, and the map keeps it in the mid
 
 The vehicle is car 1, the first car on the loop round a block: the one the map keeps in the middle.
 
-The user can zoom and tilt and the map keeps tracking the car. Drag the map, and it pauses: `follow` keeps the car, and `followState`, a model, says `paused`, which the line beside the buttons shows. With Turn with it on, turning the map keeps the car in the middle but stops turning with it (`centered`). The map's own back button, in its top right corner, takes the car back. Fit shows all the traffic with the map's `fit()`, which pauses following too.
+The user can zoom and tilt and the map keeps tracking the car. Drag the map, and it pauses: `follow` keeps the car, and `followState`, a model, says `paused`, which the line beside the buttons shows. With Turn with it on, turning the map keeps the car in the middle but stops turning with it (`centered`). The map's own follow button, in its top right corner, takes the car back: "Back to car 1" after a drag, "Turn with car 1" after a turn. Fit shows all the traffic with the map's `fit()`, which pauses following too.
 
 Turning with the car off turns the map back to north up: the map leaves its bearing where the car last headed, and the app sets `bearing` to 0.
 
@@ -3514,7 +3514,7 @@ Hovering an object with a mouse or pen, or tapping it, outlines it and reads it 
 </neat-map>
 ```
 
-`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a pan pauses following and a turn stops the map turning with it, which `followState` says, and the map's back button ("Back to car 1") takes it back. `fit()`, which frames all the data, pauses it too. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the object.
+`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a pan pauses following and a turn stops the map turning with it, which `followState` says, and the map's follow button takes it back: "Back to car 1" after a pan, "Turn with car 1" after a turn. `fit()`, which frames all the data, pauses it too. The camera moves with the object as the map draws it, in the same frame. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the object.
 
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
@@ -3643,7 +3643,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`followControl`** `NeatMapFollowControl`, default `'auto'`
 
-  Whether the map shows its button back to the object followed, in its top right corner beside the north button, while `followState` is not `tracking`: `auto` (the default) or `none`. A press sets `tracking`.
+  Whether the map shows its follow button, in its top right corner beside the north button, while `followState` is not `tracking`: `auto` (the default) or `none`. It is "Back to car 1" while following is `paused` and "Turn with car 1" while `centered`; a press sets `tracking`.
 
 **Models (two-way)**
 
@@ -3731,7 +3731,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   turnNorth(): void
   ```
 
-  Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the view models follow. The north button calls it; an app may too. Before the map draws, it does nothing.
+  Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the view models follow. While the camera follows an object, it keeps the object in the middle as it turns, and `followState` stays as it is. The north button calls it; an app may too. Before the map draws, it does nothing.
 
 ### `NeatMapTiles`
 
@@ -4087,7 +4087,7 @@ type NeatMapFollowState = 'tracking' | 'centered' | 'paused'
 
 Type from `@sima-palette/ui/map`.
 
-Whether the map shows its button back to the object followed while it does not track it.
+Whether the map shows its follow button while its camera does not track the object followed.
 
 ```ts
 type NeatMapFollowControl = 'auto' | 'none'

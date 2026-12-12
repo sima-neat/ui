@@ -85,6 +85,15 @@ export interface MapFitOptions {
   readonly easing: (t: number) => number;
 }
 
+/**
+ * Where a following camera goes: the followed object's position, and its bearing while the camera
+ * turns with it (null keeps the bearing the map has, so a turn of the user's is not undone).
+ */
+export interface MapFollowTarget {
+  readonly center: { readonly lat: number; readonly lon: number };
+  readonly bearing: number | null;
+}
+
 /** A move of the user's that `onGesture` tells: a pan or a turn. */
 export type MapGesture = 'pan' | 'turn';
 
@@ -147,10 +156,10 @@ export interface MapEngineOptions {
 const HIT_TOLERANCE = 4;
 
 /**
- * What a fit's moves carry, as MapLibre adds an animation's event data to its events: the mark by
- * which the engine tells them as it tells the user's.
+ * What the kit's own moves carry (a fit, a turn to north, a following camera), as MapLibre adds a
+ * move's event data to its events: the mark by which the engine tells them as it tells the user's.
  */
-const FIT_EVENT = { neatFit: true } as const;
+const KIT_EVENT = { neatKit: true } as const;
 
 /** The highest pitch the camera takes, in degrees. */
 const MAX_PITCH = 85;
@@ -369,6 +378,15 @@ export class MapEngine {
   private models: ModelStore | null = null;
   /** The frame's objects as the 3D layer draws them. */
   private sceneObjects: readonly MapSceneObject[] = [];
+  /**
+   * Whether the frame's objects given last are on their way through MapLibre's worker into its
+   * tiles: what waits for them (the 3D layer's objects, a following camera) then waits.
+   */
+  private objectsDrawing = false;
+  /** The 3D layer's objects that wait for the frame's objects to be drawn. */
+  private waitingScene: readonly MapSceneObject[] | null = null;
+  /** Where a following camera goes once the frame's objects are drawn. */
+  private followTarget: MapFollowTarget | null = null;
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
@@ -412,6 +430,7 @@ export class MapEngine {
     this.map.on('resize', this.onResize);
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
+    this.map.on('sourcedata', this.onSourceData);
     this.map.on('render', this.onDrawn);
     this.map.on('render', this.onRendered);
     this.map.on('idle', this.onDrawn);
@@ -462,10 +481,62 @@ export class MapEngine {
    * there on a flat one.
    */
   setObjects3d(objects: readonly MapSceneObject[]): void {
+    if (this.objectsDrawing) this.waitingScene = objects;
+    else this.showScene(objects);
+  }
+
+  /**
+   * Moves a following camera to `target` with the frame's objects: at once, or, while the objects
+   * given last are still on their way into MapLibre's tiles, as they are drawn, so the camera and
+   * the object it follows move in one frame (moved at once, the camera ran a frame ahead of the
+   * object drawn, which shook on a map drawing every frame, as it does while turning). The zoom and
+   * the tilt are the map's as it moves, so a move of the user's meanwhile is kept. Told through
+   * `onView`, as a move of the kit's. A gesture of the user's drops a target that waits, and null
+   * does.
+   */
+  follow(target: MapFollowTarget | null): void {
+    this.followTarget = target;
+    if (!this.objectsDrawing) this.showObjects();
+  }
+
+  private showScene(objects: readonly MapSceneObject[]): void {
     this.sceneObjects = objects;
     this.objects3d?.setObjects(objects);
     this.objects3d?.setHighlight(this.sceneIndex(this.highlight));
   }
+
+  /** Shows what waited for the frame's objects: the 3D layer's objects and the camera's move. */
+  private showObjects(): void {
+    const scene = this.waitingScene;
+    if (scene) {
+      this.waitingScene = null;
+      this.showScene(scene);
+    }
+    const target = this.followTarget;
+    if (!target) return;
+    this.followTarget = null;
+    this.map.jumpTo(
+      {
+        center: [target.center.lon, target.center.lat],
+        ...(target.bearing === null ? {} : { bearing: target.bearing }),
+      },
+      KIT_EVENT,
+    );
+  }
+
+  /**
+   * MapLibre's word on a source: the frame objects' last tile loaded with the source loaded (not
+   * the `metadata` step after a `setData`, which says loaded before the worker has the data) means
+   * they are drawn with the next frame.
+   */
+  private readonly onSourceData = (event: MapEventType['sourcedata']): void => {
+    if (this.destroyed || !this.objectsDrawing) return;
+    if (event.sourceId !== sourceId('frame', 'objects') || !event.tile || !event.isSourceLoaded) {
+      return;
+    }
+    this.objectsDrawing = false;
+    this.showObjects();
+  };
 
   /**
    * Outlines the object at `index` in the frame's objects, on the ground and in 3D; null outlines
@@ -577,7 +648,7 @@ export class MapEngine {
     if (!held) return;
     const { west, south, east, north } = held;
     if (west === east && south === north) {
-      this.map.easeTo({ center: [west, south], duration, easing }, FIT_EVENT);
+      this.map.easeTo({ center: [west, south], duration, easing }, KIT_EVENT);
       return;
     }
     this.map.fitBounds(
@@ -586,7 +657,7 @@ export class MapEngine {
         [east, north],
       ],
       { padding, duration, easing, linear: true, bearing: this.map.getBearing() },
-      FIT_EVENT,
+      KIT_EVENT,
     );
   }
 
@@ -595,15 +666,7 @@ export class MapEngine {
    * `duration` ms (at once for 0). Its moves are told through `onView`.
    */
   turnNorth({ duration, easing }: Omit<MapFitOptions, 'padding'>): void {
-    this.map.easeTo({ bearing: 0, duration, easing }, FIT_EVENT);
-  }
-
-  /**
-   * Whether the user has moved the camera since the last frame that told `onView`: a move the app
-   * hears of only at the next frame, which the app's own moves must not undo meanwhile.
-   */
-  userMovePending(): boolean {
-    return this.userMoveToTell;
+    this.map.easeTo({ bearing: 0, duration, easing }, KIT_EVENT);
   }
 
   /** Moves the camera at once; the app is not told, since it wrote this view. */
@@ -687,6 +750,7 @@ export class MapEngine {
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     this.frame = null;
     this.map.off('move', this.onMove);
+    this.map.off('sourcedata', this.onSourceData);
     this.map.off('dragstart', this.onDragStart);
     this.map.off('rotatestart', this.onRotateStart);
     this.map.off('movestart', this.onMoveStart);
@@ -868,6 +932,12 @@ export class MapEngine {
   private feedData(id: string, data: FeatureCollection): void {
     const source = this.map.getSource<GeoJSONSource>(id);
     if (!source || this.fed.get(source) === data) return;
+    if (id === sourceId('frame', 'objects')) {
+      // What waited for the objects before is shown now, drawn or not, so a worker that falls
+      // behind delays the camera by one frame and never holds it.
+      this.showObjects();
+      this.objectsDrawing = true;
+    }
     source.setData(data);
     this.fed.set(source, data);
   }
@@ -944,26 +1014,32 @@ export class MapEngine {
     if (this.destroyed) return;
     this.followTilt();
     if (event.originalEvent) this.userMoveToTell = true;
-    else if ('neatFit' in event) this.kitMoveToTell = true;
+    else if ('neatKit' in event) this.kitMoveToTell = true;
     this.request();
   };
 
   /** A pan the user starts with a mouse or fingers: MapLibre's drag handlers. */
   private readonly onDragStart = (event: MapEventType['dragstart']): void => {
-    if (!this.destroyed && event.originalEvent) this.options.onGesture?.('pan');
+    if (!this.destroyed && event.originalEvent) this.gesture('pan');
   };
 
   /** A turn the user starts: a right-drag, two fingers or Shift with the arrows. */
   private readonly onRotateStart = (event: MapEventType['rotatestart']): void => {
-    if (!this.destroyed && event.originalEvent) this.options.onGesture?.('turn');
+    if (!this.destroyed && event.originalEvent) this.gesture('turn');
   };
 
   /** A pan by the arrow keys, which MapLibre eases with no drag events: the arrows without Shift. */
   private readonly onMoveStart = (event: MapEventType['movestart']): void => {
     const key = event.originalEvent;
     if (this.destroyed || !(key instanceof KeyboardEvent) || key.shiftKey) return;
-    if (key.key.startsWith('Arrow')) this.options.onGesture?.('pan');
+    if (key.key.startsWith('Arrow')) this.gesture('pan');
   };
+
+  /** A gesture of the user's: a following camera's move that waits would undo it, so it goes. */
+  private gesture(gesture: MapGesture): void {
+    this.followTarget = null;
+    this.options.onGesture?.(gesture);
+  }
 
   /** A new size of the map; MapLibre fires no `move` for it while the camera is moving. */
   private readonly onResize = (): void => {

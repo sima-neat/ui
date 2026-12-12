@@ -50,6 +50,7 @@ export const ICON_GLYPHS: Readonly<Record<NeatIconName, string>> = {
   'fit-all': 'maximize-2',
   north: 'navigation-2',
   recenter: 'locate-fixed',
+  heading: 'navigation',
   upload: 'upload',
   folder: 'folder',
   file: 'file',

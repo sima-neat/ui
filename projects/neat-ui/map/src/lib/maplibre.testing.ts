@@ -697,22 +697,26 @@ export class FakeMap {
       (f) => (!options.layers || options.layers.includes(f.layer.id)) && meets(f, query),
     );
   }
-  jumpTo(options: {
-    center: [number, number];
-    zoom: number;
-    bearing: number;
-    pitch: number;
-  }): this {
+  /** As MapLibre's: what it leaves out stays as it is, and its moves carry `eventData`. */
+  jumpTo(
+    options: {
+      center?: [number, number];
+      zoom?: number;
+      bearing?: number;
+      pitch?: number;
+    },
+    eventData: Record<string, unknown> = {},
+  ): this {
     this.record('jumpTo', [options]);
     this.camera = {
-      lng: options.center[0],
-      lat: options.center[1],
-      zoom: options.zoom,
-      bearing: options.bearing,
-      pitch: options.pitch,
+      lng: options.center?.[0] ?? this.camera.lng,
+      lat: options.center?.[1] ?? this.camera.lat,
+      zoom: options.zoom ?? this.camera.zoom,
+      bearing: options.bearing ?? this.camera.bearing,
+      pitch: options.pitch ?? this.camera.pitch,
     };
-    this.fire('move', {});
-    this.fire('moveend', {});
+    this.fire('move', { ...eventData });
+    this.fire('moveend', { ...eventData });
     return this;
   }
   /**
@@ -854,6 +858,14 @@ export class FakeMap {
   }
 
   /** A move the user made: the camera changes and the event carries the browser's event. */
+  /**
+   * Says a source's tiles are loaded, as MapLibre's `sourcedata` for the last tile of a load does:
+   * the frame's objects drawn, which a following camera waits for.
+   */
+  tilesLoaded(sourceId: string): void {
+    this.fire('sourcedata', { sourceId, tile: {}, isSourceLoaded: true });
+  }
+
   userMove(camera: Partial<FakeMap['camera']>): void {
     Object.assign(this.camera, camera);
     this.fire('move', { originalEvent: new Event('mousemove') });

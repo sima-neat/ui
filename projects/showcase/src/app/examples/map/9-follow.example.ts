@@ -17,8 +17,9 @@ const CAR: NeatMapObjectId = 'car 1';
  * The user can zoom and tilt and the map keeps tracking the car. Drag the map, and it pauses:
  * `follow` keeps the car, and `followState`, a model, says `paused`, which the line beside the
  * buttons shows. With Turn with it on, turning the map keeps the car in the middle but stops
- * turning with it (`centered`). The map's own back button, in its top right corner, takes the car
- * back. Fit shows all the traffic with the map's `fit()`, which pauses following too.
+ * turning with it (`centered`). The map's own follow button, in its top right corner, takes the car
+ * back: "Back to car 1" after a drag, "Turn with car 1" after a turn. Fit shows all the traffic
+ * with the map's `fit()`, which pauses following too.
  *
  * Turning with the car off turns the map back to north up: the map leaves its bearing where the
  * car last headed, and the app sets `bearing` to 0.

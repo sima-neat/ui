@@ -26,7 +26,7 @@ export type NeatMapNorthControl = 'none' | 'auto' | 'always';
  */
 export type NeatMapFollowState = 'tracking' | 'centered' | 'paused';
 
-/** Whether the map shows its button back to the object followed while it does not track it. */
+/** Whether the map shows its follow button while its camera does not track the object followed. */
 export type NeatMapFollowControl = 'auto' | 'none';
 
 /** A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes. */

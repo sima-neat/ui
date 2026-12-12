@@ -349,22 +349,6 @@ describe('MapEngine', () => {
     expect(views).toHaveBeenLastCalledWith(expect.objectContaining({ bearing: 0 }));
   });
 
-  it('says a move of the user’s is pending from its event until its frame tells it', () => {
-    const engine = make();
-    expect(engine.userMovePending()).toBe(false);
-    map().userMove({ zoom: 11 });
-    expect(engine.userMovePending()).toBe(true);
-    runFrames();
-    expect(engine.userMovePending()).toBe(false);
-    // The app's moves and a fit's are no user's.
-    engine.setView({ ...VIEW, zoom: 12 });
-    engine.fitBounds(
-      { west: 9.17, south: 48.77, east: 9.19, north: 48.79 },
-      { padding: 0, duration: 0, easing: (t) => t },
-    );
-    expect(engine.userMovePending()).toBe(false);
-  });
-
   it('does not tell the app of setView or any move without a browser event', () => {
     const engine = make();
     engine.setView({ center: { lat: 1, lon: 2 }, zoom: 4, bearing: 10, pitch: 5 });
@@ -1005,6 +989,89 @@ describe('MapEngine', () => {
       expect(errors).not.toHaveBeenCalled();
     });
 
+    describe('a following camera', () => {
+      const OBJECTS = 'neat-frame-objects';
+      const target = (lat: number, bearing: number | null = null) => ({
+        center: { lat, lon: 9.2 },
+        bearing,
+      });
+      const jumps = () =>
+        map()
+          .argsOf('jumpTo')
+          .map(([options]) => options);
+
+      it('moves at once while no objects are on their way, keeping the zoom and the tilt', () => {
+        const engine = loaded();
+        engine.follow(target(48.7));
+        expect(jumps()).toEqual([{ center: [9.2, 48.7] }]);
+        engine.follow(target(48.71, 40));
+        expect(jumps().at(-1)).toEqual({ center: [9.2, 48.71], bearing: 40 });
+        // Told as a move of the kit's, once a frame.
+        runFrames();
+        expect(views).toHaveBeenCalledTimes(1);
+        expect(views.mock.calls[0][0].center.lat).toBe(48.71);
+      });
+
+      it('moves with the objects given before it once their tiles are loaded, not at the metadata step', () => {
+        const engine = loaded();
+        engine.setData(OBJECTS, collection(48.7));
+        engine.follow(target(48.7));
+        expect(jumps()).toEqual([]);
+        map().fire('sourcedata', { sourceId: OBJECTS, isSourceLoaded: true });
+        map().tilesLoaded('neat-frame-lines');
+        expect(jumps(), 'not for another source, nor a step without a tile').toEqual([]);
+        map().tilesLoaded(OBJECTS);
+        expect(jumps()).toEqual([{ center: [9.2, 48.7] }]);
+        // Drawn, the next move goes at once.
+        engine.follow(target(48.71));
+        expect(jumps()).toHaveLength(2);
+      });
+
+      it('moves to a waiting target when the next objects come, so a slow worker never holds it', () => {
+        const engine = loaded();
+        engine.setData(OBJECTS, collection(48.7));
+        engine.follow(target(48.7));
+        engine.setData(OBJECTS, collection(48.71));
+        expect(jumps()).toEqual([{ center: [9.2, 48.7] }]);
+        engine.follow(target(48.71));
+        expect(jumps()).toHaveLength(1);
+        map().tilesLoaded(OBJECTS);
+        expect(jumps().at(-1)).toEqual({ center: [9.2, 48.71] });
+      });
+
+      it('drops a waiting target on a gesture of the user’s, and on null', () => {
+        const gestures = vi.fn();
+        const engine = make({ onGesture: gestures });
+        engine.setStyle(dataStyle());
+        map().loadStyle();
+        engine.setData(OBJECTS, collection(48.7));
+        engine.follow(target(48.7));
+        map().fire('rotatestart', { originalEvent: new MouseEvent('mousedown') });
+        map().tilesLoaded(OBJECTS);
+        expect(gestures).toHaveBeenCalledWith('turn');
+        expect(jumps()).toEqual([]);
+        engine.setData(OBJECTS, collection(48.71));
+        engine.follow(target(48.71));
+        engine.follow(null);
+        map().tilesLoaded(OBJECTS);
+        expect(jumps()).toEqual([]);
+      });
+
+      it('tells a pan from a drag or the arrow keys, and a turn; Shift with the arrows is none of them', () => {
+        const gestures = vi.fn();
+        make({ onGesture: gestures });
+        const key = (init: KeyboardEventInit) =>
+          map().fire('movestart', { originalEvent: new KeyboardEvent('keydown', init) });
+        map().fire('dragstart', { originalEvent: new MouseEvent('mousedown') });
+        key({ key: 'ArrowLeft' });
+        key({ key: 'ArrowUp', shiftKey: true });
+        key({ key: '+' });
+        map().fire('dragstart', {});
+        map().fire('rotatestart', { originalEvent: new MouseEvent('mousedown') });
+        expect(gestures.mock.calls).toEqual([['pan'], ['pan'], ['turn']]);
+      });
+    });
+
     describe('the frame’s points', () => {
       const RADAR = [0, 0, 1] as const;
       const radar = () => [{ lonLat: new Float64Array([8, 49, 8.001, 49.001]), rgb: RADAR }];
@@ -1327,6 +1394,22 @@ describe('MapEngine', () => {
         map().drawFrame(camera());
         expect(renderers).toHaveLength(1);
         expect(renderers[0].names()).toContain('render');
+      });
+
+      it('hands the 3D layer the objects as their flat ones are drawn, so the two move together', async () => {
+        const engine = tiltEngine();
+        const setObjects = vi.spyOn(Objects3dLayer.prototype, 'setObjects');
+        tilt(30);
+        await settle();
+        const first = [car(0)];
+        engine.setObjects3d(first);
+        expect(setObjects).toHaveBeenLastCalledWith(first);
+        engine.setData('neat-frame-objects', collection(49));
+        const next = [car(1)];
+        engine.setObjects3d(next);
+        expect(setObjects).toHaveBeenLastCalledWith(first);
+        map().tilesLoaded('neat-frame-objects');
+        expect(setObjects).toHaveBeenLastCalledWith(next);
       });
 
       it('goes back to the flat objects and buildings at pitch 0, and a tilt again loads nothing', async () => {

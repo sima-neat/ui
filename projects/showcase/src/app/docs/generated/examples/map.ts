@@ -1716,7 +1716,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": "). The map's own back button, in its top right corner, takes the car back. Fit shows all the traffic with the map's "
+            "text": "). The map's own follow button, in its top right corner, takes the car back: \"Back to car 1\" after a drag, \"Turn with car 1\" after a turn. Fit shows all the traffic with the map's "
           },
           {
             "kind": "code",

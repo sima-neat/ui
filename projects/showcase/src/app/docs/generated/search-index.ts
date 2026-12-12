@@ -4830,7 +4830,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "followControl",
     "part": "NeatMap",
-    "text": "Whether the map shows its button back to the object followed, in its top right corner beside the north button, while followState is not…"
+    "text": "Whether the map shows its follow button, in its top right corner beside the north button, while followState is not tracking: auto (the…"
   },
   {
     "kind": "member",
@@ -4992,7 +4992,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatMapFollowControl",
     "partKind": "type",
-    "text": "Whether the map shows its button back to the object followed while it does not track it."
+    "text": "Whether the map shows its follow button while its camera does not track the object followed."
   },
   {
     "kind": "part",

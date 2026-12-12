@@ -550,7 +550,7 @@ describe('NeatMap', () => {
       expect(options).toMatchObject({ bearing: 0 });
       expect(options).not.toHaveProperty('pitch');
       // A move of the kit's, as a fit's: it lets go of nothing the user holds.
-      expect(by).toEqual({ neatFit: true });
+      expect(by).toEqual({ neatKit: true });
       // The view models take the move at the next frame.
       runFrames();
       await settle();
@@ -1266,10 +1266,14 @@ describe('NeatMap', () => {
       const a: NeatMapObject = { ...car, id: 'a' };
       const b: NeatMapObject = { ...car, id: 'b', lat: 48.79, lon: 9.2, bearing: 40 };
       const lastJump = () => jumps().at(-1)?.[0];
+      /** A frame of the map's, the frame's objects drawn, and the engine's frame that tells it. */
       const flush = async () => {
-        runFrames();
         await settle();
         runFrames();
+        map().tilesLoaded('neat-frame-objects');
+        // The engine's frame that tells the move is asked for in the frames run here.
+        for (let i = 0; i < 3 && frames.length > 0; i++) runFrames();
+        await settle();
       };
 
       beforeEach(async () => {
@@ -1282,11 +1286,13 @@ describe('NeatMap', () => {
         host.bearing.set(10);
         host.follow.set('b');
         await flush();
-        expect(lastJump()).toEqual({ center: [9.2, 48.79], zoom: 16, bearing: 10, pitch: 0 });
+        // The center alone: the zoom, the turn and the tilt stay the map's.
+        expect(lastJump()).toEqual({ center: [9.2, 48.79] });
+        expect(map().camera).toMatchObject({ zoom: 16, bearing: 10, pitch: 0 });
         expect(host.center()).toEqual({ lat: 48.79, lon: 9.2 });
         host.frame.set({ objects: [a, { ...b, lat: 48.791 }] });
         await flush();
-        expect(lastJump()).toEqual({ center: [9.2, 48.791], zoom: 16, bearing: 10, pitch: 0 });
+        expect(lastJump()).toEqual({ center: [9.2, 48.791] });
         expect(host.center()).toEqual({ lat: 48.791, lon: 9.2 });
         // Its own moves are no user's: it goes on following.
         expect(host.follow()).toBe('b');
@@ -1354,7 +1360,7 @@ describe('NeatMap', () => {
       /** The user starts a gesture as MapLibre tells it: a drag's or a turn's start event. */
       const gesture = (type: 'dragstart' | 'rotatestart') =>
         map().fire(type, { originalEvent: new MouseEvent('mousedown') });
-      const back = () => element.querySelector<HTMLButtonElement>('button.back');
+      const back = () => element.querySelector<HTMLButtonElement>('button.follow');
 
       it('keeps tracking through a zoom or a tilt of the user’s', async () => {
         host.follow.set('b');
@@ -1416,11 +1422,38 @@ describe('NeatMap', () => {
         expect(host.followState()).toBe('centered');
         host.frame.set({ objects: [a, { ...b, lat: 48.792, bearing: 80 }] });
         await flush();
-        expect(lastJump()).toMatchObject({ center: [9.2, 48.792], bearing: 10 });
-        expect(back()?.getAttribute('aria-label')).toBe('Back to b');
-        back()!.click();
+        // The center alone: the map's bearing stays the user's.
+        expect(lastJump()).toEqual({ center: [9.2, 48.792] });
+        expect(map().camera.bearing).toBe(10);
+        const button = back()!;
+        expect(button.getAttribute('aria-label')).toBe('Turn with b');
+        expect(button.querySelector('neat-icon')?.getAttribute('data-icon')).toBe('heading');
+        button.click();
         await flush();
         expect(lastJump()).toMatchObject({ bearing: 80 });
+        expect(back()).toBeNull();
+      });
+
+      it('turns to north with the north button while it keeps the object in the middle', async () => {
+        host.interactive.set(true);
+        host.follow.set('b');
+        map().userMove({ bearing: 90 });
+        await flush();
+        const north = element.querySelector<HTMLButtonElement>('button.north')!;
+        let now = performance.now();
+        vi.spyOn(performance, 'now').mockImplementation(() => now);
+        north.click();
+        // The turn plays in the following's frames, never as an ease the next frame would cut.
+        await flush();
+        expect(map().camera.bearing, 'on its way').toBeGreaterThan(0);
+        for (let i = 0; i < 8; i++) {
+          now += 50;
+          await flush();
+        }
+        expect(map().argsOf('easeTo')).toEqual([]);
+        expect(map().camera.bearing).toBe(0);
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.79], bearing: 0 });
+        expect(host.followState()).toBe('tracking');
       });
 
       it('leaves its state alone without an object, and tracks a new one from the start', async () => {
@@ -1709,10 +1742,11 @@ describe('NeatMap', () => {
           ),
       );
       const flush = async () => {
-        runFrames();
         await settle();
         runFrames();
-        // MapLibre draws the frame.
+        // MapLibre's worker has the objects in their tiles, and it draws the frame.
+        map().tilesLoaded('neat-frame-objects');
+        runFrames();
         map().fire('render');
       };
       map().loadStyle();

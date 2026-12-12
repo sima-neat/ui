@@ -227,9 +227,10 @@ function modelAddress(address: string, assets: string, base: string): string {
  * `follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns
  * the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a
  * pan pauses following and a turn stops the map turning with it, which `followState` says, and the
- * map's back button ("Back to car 1") takes it back. `fit()`, which frames all the data, pauses it
- * too. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the
- * object.
+ * map's follow button takes it back: "Back to car 1" after a pan, "Turn with car 1" after a turn.
+ * `fit()`, which frames all the data, pauses it too. The camera moves with the object as the map
+ * draws it, in the same frame. Followed with `followBearing` on a tilted map, the camera drives
+ * along in 3D behind the object.
  *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
@@ -327,22 +328,22 @@ function modelAddress(address: string, assets: string, base: string): string {
     <div #map class="map"></div>
     <!-- Where the markers' views are made; their content goes into the map at once. -->
     <ng-container #markers />
-    @if (backButton() || northButton()) {
+    @if (followButton() || northButton()) {
       <div class="controls">
-        @if (backButton()) {
+        @if (followButton(); as button) {
           <button
             neatButton
-            class="back"
+            class="follow"
             type="button"
             variant="secondary"
             size="small"
             iconOnly
             neatTooltipPosition="left"
-            [attr.aria-label]="backLabel()"
-            [neatTooltip]="backLabel()"
+            [attr.aria-label]="button.label"
+            [neatTooltip]="button.label"
             (click)="followState.set('tracking')"
           >
-            <neat-icon name="recenter" [size]="16" />
+            <neat-icon [name]="button.icon" [size]="16" />
           </button>
         }
         @if (northButton()) {
@@ -561,9 +562,9 @@ export class NeatMap {
    */
   readonly followState = model<NeatMapFollowState>('tracking');
   /**
-   * Whether the map shows its button back to the object followed, in its top right corner beside
-   * the north button, while `followState` is not `tracking`: `auto` (the default) or `none`. A
-   * press sets `tracking`.
+   * Whether the map shows its follow button, in its top right corner beside the north button, while
+   * `followState` is not `tracking`: `auto` (the default) or `none`. It is "Back to car 1" while
+   * following is `paused` and "Turn with car 1" while `centered`; a press sets `tracking`.
    */
   readonly followControl = input<NeatMapFollowControl>('auto');
 
@@ -651,16 +652,27 @@ export class NeatMap {
     () => this.follow() !== null && this.followBearing() && this.followState() === 'tracking',
   );
 
-  /** Whether the button back to the object followed shows: while the camera does not track it. */
-  protected readonly backButton = computed(
-    () =>
-      this.followControl() !== 'none' &&
-      this.follow() !== null &&
-      this.followState() !== 'tracking',
-  );
+  /**
+   * The follow button, while the camera does not track the object followed: "Back to car 1" once
+   * the user panned away, "Turn with car 1" once the user turned the map while it turned with the
+   * object; null while it tracks, or with `followControl` none.
+   */
+  protected readonly followButton = computed(() => {
+    const id = this.follow();
+    const state = this.followState();
+    if (this.followControl() === 'none' || id === null || state === 'tracking') return null;
+    return state === 'paused'
+      ? { label: `Back to ${id}`, icon: 'recenter' as const }
+      : { label: `Turn with ${id}`, icon: 'heading' as const };
+  });
 
-  /** The back button's name: "Back to car 1". */
-  protected readonly backLabel = computed(() => `Back to ${this.follow()}`);
+  /**
+   * A turn to north while the camera follows an object, which the following itself plays, frame by
+   * frame (a MapLibre ease would be cut off by the next frame's following): the bearing it starts
+   * from and when, on the frame clock.
+   */
+  private northTurn: { readonly from: number; readonly start: number; readonly ms: number } | null =
+    null;
 
   /** The object `follow` named before, so a new id is tracked from the start. */
   private followed: NeatMapObjectId | null = null;
@@ -913,6 +925,8 @@ export class NeatMap {
     const side = Math.min(surface.clientWidth, surface.clientHeight);
     if (!extent || !(side > 0)) return;
     if (this.follow() !== null) this.followState.set('paused');
+    this.northTurn = null;
+    engine.follow(null);
     const options = {
       padding: side * FIT_PADDING,
       duration: reducedMotion() ? 0 : FIT_MS,
@@ -923,12 +937,26 @@ export class NeatMap {
 
   /**
    * Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the
-   * fit's curve or at once under reduced motion; the view models follow. The north button calls
-   * it; an app may too. Before the map draws, it does nothing.
+   * fit's curve or at once under reduced motion; the view models follow. While the camera follows
+   * an object, it keeps the object in the middle as it turns, and `followState` stays as it is. The
+   * north button calls it; an app may too. Before the map draws, it does nothing.
    */
   turnNorth(): void {
-    const options = { duration: reducedMotion() ? 0 : FIT_MS, easing: FIT_EASING };
-    this.call((engine) => engine.turnNorth(options));
+    const ms = reducedMotion() ? 0 : FIT_MS;
+    if (this.following()) {
+      this.northTurn = { from: this.shown.bearing, start: performance.now(), ms };
+      this.schedule();
+      return;
+    }
+    this.call((engine) => engine.turnNorth({ duration: ms, easing: FIT_EASING }));
+  }
+
+  /** Whether the camera keeps the object followed in the middle: one followed, in the frame. */
+  private following(): boolean {
+    const id = untracked(this.follow);
+    if (id === null || untracked(this.followState) === 'paused') return false;
+    const objects = untracked(this.frame)?.objects ?? [];
+    return objectIndex(objects, id) >= 0;
   }
 
   /**
@@ -957,6 +985,7 @@ export class NeatMap {
    * with the object keeps it centered but no longer turned with it. Zooms and tilts keep it.
    */
   private userGesture(gesture: MapGesture): void {
+    this.northTurn = null;
     if (this.follow() === null) return;
     const state = this.followState();
     if (gesture === 'pan' && state !== 'paused') this.followState.set('paused');
@@ -967,31 +996,53 @@ export class NeatMap {
 
   /**
    * Centers the camera on the object `follow` names, turned to its bearing while `followBearing`
-   * and `tracking`, and writes the view models; nothing while following is paused or the frame
-   * holds no such object, nor while a move of the user's waits for the engine's frame: moving the
-   * camera then would undo the user's move.
+   * and `tracking` (or toward north while a turn to north plays), through the engine, which moves
+   * it with the object as drawn and tells the view models; nothing while following is paused or the
+   * frame holds no such object.
    */
   private keepFollowing(engine: MapEngine, objects: readonly NeatMapObject[]): void {
     const id = untracked(this.follow);
     const state = untracked(this.followState);
-    if (id === null || state === 'paused' || engine.userMovePending()) return;
-    const object = objects[objectIndex(objects, id)];
-    if (!object) return;
+    const object =
+      id === null || state === 'paused' ? undefined : objects[objectIndex(objects, id)];
+    if (!object) {
+      this.northTurn = null;
+      engine.follow(null);
+      return;
+    }
     const shown = this.shown;
+    let bearing: number | null = null;
+    if (untracked(this.followBearing) && state === 'tracking') {
+      this.northTurn = null;
+      bearing = object.bearing;
+    } else if (this.northTurn) {
+      bearing = this.northBearing(this.northTurn, performance.now());
+      if (bearing === 0) this.northTurn = null;
+      else this.schedule();
+    }
     const view = constrainView(
       {
         center: { lat: object.lat, lon: object.lon },
         zoom: shown.zoom,
-        bearing:
-          untracked(this.followBearing) && state === 'tracking' ? object.bearing : shown.bearing,
+        bearing: bearing ?? shown.bearing,
         pitch: shown.pitch,
       },
       shown,
       untracked(this.zoomExtent),
     );
     if (sameView(view, shown)) return;
-    engine.setView(view);
-    this.zone.run(() => this.adopt(view));
+    engine.follow({ center: view.center, bearing: bearing === null ? null : view.bearing });
+  }
+
+  /**
+   * The bearing a turn to north shows at `now`: the shorter way round, on the fit's curve (below 0
+   * or up to 360 on the way, which the view holds to 0 to 360).
+   */
+  private northBearing(turn: NonNullable<typeof this.northTurn>, now: number): number {
+    const t = turn.ms > 0 ? Math.min((now - turn.start) / turn.ms, 1) : 1;
+    if (t >= 1) return 0;
+    const way = turn.from > 180 ? 360 - turn.from : -turn.from;
+    return turn.from + way * FIT_EASING(t);
   }
 
   /** A frame, unless one is coming, the page is hidden, or there is no engine (any more). */

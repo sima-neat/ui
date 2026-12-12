@@ -356,7 +356,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " says, and the map's back button (\"Back to car 1\") takes it back. "
+              "text": " says, and the map's follow button takes it back: \"Back to car 1\" after a pan, \"Turn with car 1\" after a turn. "
             },
             {
               "kind": "code",
@@ -364,7 +364,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", which frames all the data, pauses it too. Followed with "
+              "text": ", which frames all the data, pauses it too. The camera moves with the object as the map draws it, in the same frame. Followed with "
             },
             {
               "kind": "code",
@@ -1478,7 +1478,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Whether the map shows its button back to the object followed, in its top right corner beside the north button, while "
+                  "text": "Whether the map shows its follow button, in its top right corner beside the north button, while "
                 },
                 {
                   "kind": "code",
@@ -1510,7 +1510,23 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ". A press sets "
+                  "text": ". It is \"Back to car 1\" while following is "
+                },
+                {
+                  "kind": "code",
+                  "text": "paused"
+                },
+                {
+                  "kind": "text",
+                  "text": " and \"Turn with car 1\" while "
+                },
+                {
+                  "kind": "code",
+                  "text": "centered"
+                },
+                {
+                  "kind": "text",
+                  "text": "; a press sets "
                 },
                 {
                   "kind": "code",
@@ -1955,7 +1971,15 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the view models follow. The north button calls it; an app may too. Before the map draws, it does nothing."
+                  "text": "Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the view models follow. While the camera follows an object, it keeps the object in the middle as it turns, and "
+                },
+                {
+                  "kind": "code",
+                  "text": "followState"
+                },
+                {
+                  "kind": "text",
+                  "text": " stays as it is. The north button calls it; an app may too. Before the map draws, it does nothing."
                 }
               ]
             }
@@ -2212,7 +2236,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "Whether the map shows its button back to the object followed while it does not track it."
+              "text": "Whether the map shows its follow button while its camera does not track the object followed."
             }
           ]
         }
