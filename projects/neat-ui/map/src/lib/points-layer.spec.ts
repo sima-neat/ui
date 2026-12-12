@@ -1,16 +1,9 @@
 import type { CustomRenderMethodInput } from 'maplibre-gl';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { mercatorX, mercatorY } from './mercator';
-import {
-  matrixAt,
-  nearestWorldCopy,
-  POINT_SIZE,
-  pointRuns,
-  PointsLayer,
-  type PointsMap,
-  PositionStore,
-} from './points-layer';
+import type { LayerMap } from './layer-map';
+import { matrixAt, mercatorX, mercatorY } from './mercator';
+import { POINT_SIZE, pointRuns, PointsLayer, PositionStore } from './points-layer';
 import { asWebGL, FakeGL } from './webgl.testing';
 
 const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
@@ -38,7 +31,7 @@ const renderArgs = (mainMatrix: Float64Array): CustomRenderMethodInput =>
  * A stand-in map: its center, its canvas 1000 CSS px wide as MapLibre sizes it, the device's pixel
  * ratio, and the repaints asked of it.
  */
-class StubMap implements PointsMap {
+class StubMap implements LayerMap {
   center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat };
   readonly canvas = document.createElement('canvas');
   pixelRatio = 2;
@@ -157,25 +150,6 @@ describe('the points’ conversion', () => {
       worst = Math.max(worst, px(clipX(main, x, y)));
     }
     expect(worst).toBeGreaterThan(2);
-  });
-
-  it('takes an x on the copy of the world nearest the center', () => {
-    expect(nearestWorldCopy(0.3, 0.4)).toBe(0.3);
-    expect(nearestWorldCopy(0.9997, 0.0001)).toBeCloseTo(-0.0003, 12);
-    expect(nearestWorldCopy(0.0001, 0.9997)).toBeCloseTo(1.0001, 12);
-    expect(nearestWorldCopy(0.2, 2.1)).toBeCloseTo(2.2, 12);
-  });
-
-  it('moves a matrix by an origin in 64 bits, its other columns kept', () => {
-    const main = Float64Array.from({ length: 16 }, (_, i) => i + 1);
-    const moved = matrixAt(main, 2, 3, new Float32Array(16));
-    expect(Array.from(moved.slice(0, 12))).toEqual(Array.from(main.slice(0, 12)));
-    expect(Array.from(moved.slice(12))).toEqual([
-      1 * 2 + 5 * 3 + 13,
-      2 * 2 + 6 * 3 + 14,
-      3 * 2 + 7 * 3 + 15,
-      4 * 2 + 8 * 3 + 16,
-    ]);
   });
 });
 

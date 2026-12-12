@@ -648,6 +648,31 @@ export class FakeMap {
     (layer as { filter?: unknown }).filter = filter;
     return this;
   }
+  /** As MapLibre's: a layout property of a layer, undefined where it is the default. */
+  getLayoutProperty(id: string, name: string): unknown {
+    const layer = this.getLayer(id);
+    if (!layer) {
+      this.refuse(`Cannot get style of non-existing layer "${id}".`);
+      return undefined;
+    }
+    return (layer as { layout?: Record<string, unknown> }).layout?.[name];
+  }
+  /**
+   * As MapLibre's: sets a layout property of a layer of the loaded style (it refuses a custom layer
+   * the same way, since its own `visibility` is not the engine's way to hide it).
+   */
+  setLayoutProperty(id: string, name: string, value: unknown): this {
+    this.checkLoaded();
+    const layer = this.getLayer(id);
+    if (!layer || isCustom(layer)) {
+      this.refuse(`Cannot style non-existing layer "${id}".`);
+      return this;
+    }
+    this.record('setLayoutProperty', [id, name, value]);
+    const spec = layer as { layout?: Record<string, unknown> };
+    spec.layout = { ...spec.layout, [name]: value };
+    return this;
+  }
   /** As MapLibre's: nothing without a style, and nothing (with an error) for a layer it lacks. */
   queryRenderedFeatures(
     query: FakeQuery,

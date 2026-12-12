@@ -18,6 +18,7 @@ import {
   highlightFilter,
   isDataSource,
   OBJECT_LAYERS,
+  OBJECTS_3D_BEFORE,
   POINTS_BEFORE,
 } from './data-layers';
 
@@ -89,6 +90,11 @@ describe('dataLayers', () => {
     ]);
     expect(HIGHLIGHT_LAYER).toBe('neat-frame-highlight');
     expect(POINTS_BEFORE).toBe('neat-frame-objects');
+  });
+
+  it('puts the objects in 3D (a custom layer) over the frame’s highlight, under the foreground', () => {
+    expect(OBJECTS_3D_BEFORE).toBe(layersOf('foreground')[0].id);
+    expect(layersOf('frame').at(-1)!.id).toBe(HIGHLIGHT_LAYER);
   });
 
   it('draws each kind from its own source, in the color and width its features carry', () => {

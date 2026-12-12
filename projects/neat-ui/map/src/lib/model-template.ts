@@ -13,7 +13,8 @@ import type { ModelAspect } from './scene-geometry';
 
 /** three.js's module, which the map loads on the first tilt and hands to what needs it. */
 export type Three = typeof import('three');
-type MergeGeometries =
+/** three.js's addon that merges geometries into one. */
+export type MergeGeometries =
   (typeof import('three/addons/utils/BufferGeometryUtils.js'))['mergeGeometries'];
 
 /** The angle between faces, in degrees, above which the edges of a template are drawn. */

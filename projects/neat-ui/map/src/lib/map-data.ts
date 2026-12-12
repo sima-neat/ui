@@ -2,7 +2,8 @@
  * What the map's data becomes for the engine: `neat-map` hands it the app's `frame`, `background`,
  * `foreground` and `styles` each time it draws, and it sets the sources of the parts that changed,
  * once each, in the labels' looks; the frame's points go to the engine as their arrays with their
- * labels' colors, for the points' layer. A part is drawn again for a new object, for new style
+ * labels' colors, for the points' layer, and its objects with their labels' colors and 3D models,
+ * for the 3D layer. A part is drawn again for a new object, for new style
  * rows, or when the color of one of its labels changed under it; a part that stays is only seen, so
  * its labels keep their colors as the bird's-eye view's do while it draws them. No Angular, no
  * MapLibre: the engine and the label colors are given to it.
@@ -14,13 +15,13 @@ import type { FeatureCollection } from 'geojson';
 import { type DataPart, sourceId } from './data-layers';
 import { frameFeatures, layerFeatures, type LookOf } from './features';
 import { gridImage, type GridPicture } from './grid-image';
-import type { MapEngine, MapGrid } from './map-engine';
+import type { MapEngine, MapGrid, MapSceneObject } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer } from './model';
 import type { MapPointSet } from './points-layer';
 import { sayOnce, unresolvedColor } from './say-once';
 
 /** Where the data goes: the engine. */
-export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints'>;
+export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints' | 'setObjects3d'>;
 
 /** The labels' looks: the page's class colors and the style rows. */
 export type Looks = Pick<LabelColors<NeatOverlayClassStyle>, 'setStyles' | 'begin' | 'of'>;
@@ -31,6 +32,8 @@ export interface MapDataInput {
   readonly background: NeatMapLayer | null;
   readonly foreground: NeatMapLayer | null;
   readonly styles: readonly NeatOverlayClassStyle[];
+  /** The 3D model of each label that has one: its absolute address, by the label. */
+  readonly models: Readonly<Record<string, string>>;
 }
 
 /** A part's state: the object it was last drawn from, and each label it drew in its color. */
@@ -62,6 +65,10 @@ export class MapData {
   private grids = 0;
   /** How many sets of points the engine was last given. */
   private pointSets = 0;
+  /** The 3D models the objects were last given; null before the first update. */
+  private models: Readonly<Record<string, string>> | null = null;
+  /** How many objects the engine was last given for the 3D layer. */
+  private sceneObjects = 0;
   /** The image each grid was last drawn with, by its id, for the next frame to reuse. */
   private pictures = new Map<string, GridPicture>();
 
@@ -82,8 +89,16 @@ export class MapData {
     // The parts that stay are seen first, so their labels keep their colors before the new
     // labels of a changed part take one.
     const drifted = this.parts.map((part, i) => !changed[i] && this.drifted(part));
+    const remodel = input.models !== this.models;
+    this.models = input.models;
     this.parts.forEach((part, i) => {
       if (changed[i] || drifted[i]) this.draw(part, input[part.name]);
+      else if (part.name === 'frame' && remodel) {
+        // The same frame in the same colors: only the objects' 3D models are new.
+        this.setObjects3d((part.given as NeatMapFrame | null) ?? {}, (label) =>
+          this.looks.of(label),
+        );
+      }
     });
   }
 
@@ -115,6 +130,7 @@ export class MapData {
     const features = frameFeatures(frame, look);
     for (const kind of FRAME_KINDS) this.setData(sourceId('frame', kind), features[kind]);
     this.setPoints(frame, look);
+    this.setObjects3d(frame, look);
     this.setGrids(frame, look);
   }
 
@@ -151,6 +167,36 @@ export class MapData {
     if (sets.length === 0 && this.pointSets === 0) return;
     this.pointSets = sets.length;
     this.sink.setPoints(sets);
+  }
+
+  /**
+   * Gives the engine the frame's objects for the 3D layer, each with its label's color as numbers,
+   * its label’s 3D model (null for a box) and its index and id in the frame, which a hit and the
+   * highlight name. An object whose label's color does not resolve to numbers is left out, as a set
+   * of points of it is, and said once in dev mode. Nothing while frames hold none.
+   */
+  private setObjects3d(frame: NeatMapFrame, look: LookOf): void {
+    const models = this.models ?? {};
+    const objects: MapSceneObject[] = [];
+    (frame.objects ?? []).forEach((object, index) => {
+      const { label } = object;
+      const { rgb, color } = look(label);
+      if (!rgb) {
+        sayOnce(
+          this.said,
+          `objects color ${label}`,
+          `an object of "${label}" is left out of the 3D view: ${unresolvedColor(color)}`,
+        );
+        return;
+      }
+      const { lon, lat, bearing, length, width, height } = object;
+      const model = Object.hasOwn(models, label) ? models[label] : null;
+      const id = object.id ?? index;
+      objects.push({ lon, lat, bearing, length, width, height, rgb, model, index, id });
+    });
+    if (objects.length === 0 && this.sceneObjects === 0) return;
+    this.sceneObjects = objects.length;
+    this.sink.setObjects3d(objects);
   }
 
   /**

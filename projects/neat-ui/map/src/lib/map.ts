@@ -109,6 +109,9 @@ function hitIndex(objects: readonly NeatMapObject[], hit: MapHit): number {
   return drawn && (drawn.id ?? hit.index) === hit.id ? hit.index : objectIndex(objects, hit.id);
 }
 
+/** The labels' 3D models: none yet, so a tilted map draws every object as a box. */
+const NO_MODELS: Readonly<Record<string, string>> = {};
+
 /** Where the camera starts for a part of the first view that is no finite number. */
 const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
 
@@ -838,6 +841,7 @@ export class NeatMap {
         background: untracked(this.background),
         foreground: untracked(this.foreground),
         styles: untracked(this.styles),
+        models: NO_MODELS,
       },
       performance.now(),
     );

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DATA_SOURCES, sourceId } from './data-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
-import type { MapGrid } from './map-engine';
+import type { MapGrid, MapSceneObject } from './map-engine';
 import type { MapPointSet } from './points-layer';
 import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject } from './model';
 
@@ -16,6 +16,7 @@ class FakeSink {
   readonly data: [string, FeatureCollection][] = [];
   readonly grids: (readonly MapGrid[])[] = [];
   readonly points: (readonly MapPointSet[])[] = [];
+  readonly objects3d: (readonly MapSceneObject[])[] = [];
   setData(source: string, data: FeatureCollection): void {
     this.data.push([source, data]);
   }
@@ -24,6 +25,9 @@ class FakeSink {
   }
   setPoints(sets: readonly MapPointSet[]): void {
     this.points.push(sets);
+  }
+  setObjects3d(objects: readonly MapSceneObject[]): void {
+    this.objects3d.push(objects);
   }
   /** The sources set, in order. */
   sources(): string[] {
@@ -48,6 +52,7 @@ class FakeSink {
     this.data.length = 0;
     this.grids.length = 0;
     this.points.length = 0;
+    this.objects3d.length = 0;
   }
 }
 
@@ -103,6 +108,7 @@ const grid = (over: Partial<NeatMapGrid> = {}): NeatMapGrid => ({
 const OBJECT_SOURCES = [sourceId('frame', 'objects')];
 const BACKGROUND_LINES = sourceId('background', 'lines');
 const NO_STYLES: readonly NeatOverlayClassStyle[] = [];
+const NO_MODELS: Readonly<Record<string, string>> = {};
 
 describe('MapData', () => {
   let sink: FakeSink;
@@ -121,7 +127,13 @@ describe('MapData', () => {
     sink = new FakeSink();
     looks = new FakeLooks();
     data = new MapData(sink, looks);
-    input = { frame: null, background: null, foreground: null, styles: NO_STYLES };
+    input = {
+      frame: null,
+      background: null,
+      foreground: null,
+      styles: NO_STYLES,
+      models: NO_MODELS,
+    };
     now = 0;
     vi.stubGlobal('ImageData', FakeImageData);
   });
@@ -300,6 +312,100 @@ describe('MapData', () => {
       looks.rgbs.set('radar', [1, 0, 0]);
       update({ frame, background: route() });
       expect(sink.points).toEqual([[{ lonLat, rgb: [1, 0, 0] }]]);
+    });
+  });
+
+  describe('the frame’s objects in 3D', () => {
+    const BLUE = [0, 0, 1] as const;
+    const ORANGE = [1, 0.5, 0] as const;
+    const SEDAN = 'https://h/neat-map/models/sedan.glb';
+    const bus: NeatMapObject = { ...car, id: 'b-1', lat: 48.79, height: 3.2, label: 'bus' };
+    const scene = (
+      object: NeatMapObject,
+      index: number,
+      rgb: readonly [number, number, number],
+      model: string | null = null,
+    ): MapSceneObject => ({
+      lon: object.lon,
+      lat: object.lat,
+      bearing: object.bearing,
+      length: object.length,
+      width: object.width,
+      height: object.height,
+      rgb,
+      model,
+      index,
+      id: object.id ?? index,
+    });
+
+    beforeEach(() => {
+      looks.rgbs.set('car', BLUE);
+      looks.rgbs.set('bus', ORANGE);
+    });
+
+    it('hands the engine each object with its label’s color as numbers and 3D model', () => {
+      update({ frame: { objects: [car, bus] }, models: { car: SEDAN } });
+      expect(sink.objects3d).toEqual([[scene(car, 0, BLUE, SEDAN), scene(bus, 1, ORANGE)]]);
+    });
+
+    it('hands them for a new frame, and not for the same frame again', () => {
+      const frame: NeatMapFrame = { objects: [car] };
+      update({ frame });
+      update({ frame });
+      update({ frame: { objects: [car] } });
+      expect(sink.objects3d).toHaveLength(2);
+    });
+
+    it('hands them again for new 3D models, and not for the same ones', () => {
+      const frame: NeatMapFrame = { objects: [car] };
+      const models = { car: SEDAN };
+      update({ frame });
+      update({ frame, models });
+      update({ frame, models });
+      expect(sink.objects3d).toEqual([[scene(car, 0, BLUE)], [scene(car, 0, BLUE, SEDAN)]]);
+      expect(sink.data.filter(([source]) => source === sourceId('frame', 'objects'))).toHaveLength(
+        1,
+      );
+    });
+
+    it('hands them again in the new color for new style rows, or a color that changed under them', () => {
+      const frame: NeatMapFrame = { objects: [car] };
+      update({ frame });
+      looks.rgbs.set('car', ORANGE);
+      update({ frame, styles: [{ label: 'car', color: '#ff8000', style: 'solid', width: 3 }] });
+      looks.colors.set('car', '#0000ff');
+      looks.rgbs.set('car', BLUE);
+      update({ frame, styles: [] });
+      expect(sink.objects3d.map((objects) => objects[0].rgb)).toEqual([BLUE, ORANGE, BLUE]);
+    });
+
+    it('leaves out an object whose label’s color does not resolve to numbers, said once a map', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const truck = { ...car, label: 'truck' };
+      update({ frame: { objects: [truck, bus] } });
+      update({ frame: { objects: [truck, bus] } });
+      // The others keep their index in the frame, which the hit and the highlight name.
+      expect(sink.objects3d.at(-1)).toEqual([scene(bus, 1, ORANGE)]);
+      expect(warn.mock.calls).toEqual(
+        isDevMode()
+          ? [
+              [
+                'neat-map: an object of "truck" is left out of the 3D view: its label’s color (color-truck) does not resolve to numbers',
+              ],
+            ]
+          : [],
+      );
+    });
+
+    it('hands none while frames hold none, and none once after they held some', () => {
+      update({ frame: { lines: route().lines } });
+      update({ models: { car: SEDAN } });
+      expect(sink.objects3d).toEqual([]);
+      update({ frame: { objects: [car] } });
+      update({ frame: { lines: route().lines } });
+      update({ frame: null });
+      update({ models: {} });
+      expect(sink.objects3d.map((objects) => objects.length)).toEqual([1, 0]);
     });
   });
 

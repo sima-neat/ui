@@ -1,7 +1,8 @@
 /*
  * Web Mercator as MapLibre projects it: the one place its latitude limit is stated, the conversion
- * of a position to its coordinates, a meter in its units, and the copy of the world a longitude is
- * taken on.
+ * of a position to its coordinates, a meter in its units, the copy of the world a longitude or an x
+ * is taken on, and the camera's matrix moved to an origin, as the custom layers draw relative to
+ * one.
  */
 
 /** The latitude Web Mercator reaches, north and south: MapLibre's projection ends there. */
@@ -41,3 +42,28 @@ export const mercatorPerMeter = (lat: number): number =>
  */
 export const nearestLongitude = (lon: number, reference: number): number =>
   lon + 360 * Math.round((reference - lon) / 360);
+
+/**
+ * `matrix` (column-major) moved to `x`, `y`, computed in 64 bits and given in 32: it takes a
+ * position relative to `x`, `y` where `matrix` takes it whole. Written into `out`.
+ */
+export function matrixAt(
+  matrix: ArrayLike<number>,
+  x: number,
+  y: number,
+  out: Float32Array,
+): Float32Array {
+  for (let i = 0; i < 12; i++) out[i] = matrix[i];
+  for (let row = 0; row < 4; row++) {
+    out[12 + row] = matrix[row] * x + matrix[4 + row] * y + matrix[12 + row];
+  }
+  return out;
+}
+
+/**
+ * The Mercator x `x` on the copy of the world nearest `centerX`, the x of the map's center: `x`
+ * plus the whole worlds that bring it within half a world of it. A layer that draws relative to an
+ * origin moves the camera's matrix to the origin's copy nearest the center, so what it draws shows
+ * where the camera looks, across the antimeridian too.
+ */
+export const nearestWorldCopy = (x: number, centerX: number): number => x + Math.round(centerX - x);

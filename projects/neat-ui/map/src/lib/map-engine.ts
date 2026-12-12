@@ -2,6 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import * as maplibre from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
 import type {
+  CustomLayerInterface,
   ErrorEvent,
   GeoJSONSource,
   ImageSource,
@@ -22,11 +23,16 @@ import {
   highlightFilter,
   isDataSource,
   OBJECT_LAYERS,
+  OBJECTS_3D_BEFORE,
   POINTS_BEFORE,
 } from './data-layers';
+import { type MapTilt, tiltedStyle, tiltVisibility } from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
-import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
+import { ModelStore } from './model-template';
+import { type MapSceneItem, OBJECTS_3D_LAYER, Objects3dLayer } from './objects-3d-layer';
+import { type MapPointSet, PointsLayer } from './points-layer';
+import { loadThree, type ThreeModules } from './three-modules';
 import { isPmtiles, type NeatMapTiles } from './tiles';
 
 /*
@@ -53,6 +59,12 @@ export interface MapHit {
   readonly index: number;
   readonly id: NeatMapObjectId;
 }
+
+/**
+ * One of the frame's objects as the 3D layer draws it, with what `hit` tells of it: its index in
+ * the frame's objects and its id.
+ */
+export interface MapSceneObject extends MapSceneItem, MapHit {}
 
 /** An element of the app's placed on the map, which follows its position as the view moves. */
 export interface MapMarker {
@@ -109,7 +121,7 @@ export interface MapEngineOptions {
    * once per animation frame, after `onView`, outside Angular.
    */
   readonly onCamera: () => void;
-  /** MapLibre's error messages, and the points' layer's, each distinct one once. */
+  /** MapLibre's error messages, and the custom layers', each distinct one once. */
   readonly onError: (message: string) => void;
   /**
    * Whether the base map is loading: true from the map's start, and from each new load of a style
@@ -118,6 +130,11 @@ export interface MapEngineOptions {
    * load with every frame, never make it busy.
    */
   readonly onBusy: (busy: boolean) => void;
+  /**
+   * Loads three.js for the objects in 3D, on the map's first tilt: the page's one load by default.
+   * Specs give a stand-in.
+   */
+  readonly loadThree?: () => Promise<ThreeModules>;
 }
 
 /** How far around an object the pointer still hits it, CSS px: the bird's-eye view's room. */
@@ -325,6 +342,16 @@ export class MapEngine {
   private readonly fed = new WeakMap<object, unknown>();
   /** The frame's points, drawn by a custom layer the engine adds to every style. */
   private readonly points = new PointsLayer((message) => this.report(message));
+  /** Whether the map is tilted, its pitch above 0: then the objects and buildings are in 3D. */
+  private tilted: boolean;
+  /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
+  private threeAsked = false;
+  /** The frame's objects in 3D, a custom layer made once three.js is there. */
+  private objects3d: Objects3dLayer | null = null;
+  /** The 3D models' templates, made with the 3D layer and kept for the map's life. */
+  private models: ModelStore | null = null;
+  /** The frame's objects as the 3D layer draws them. */
+  private sceneObjects: readonly MapSceneObject[] = [];
 
   /** Throws, with nothing left set up, where the browser cannot create the map (no WebGL). */
   constructor(
@@ -358,6 +385,8 @@ export class MapEngine {
         { cause },
       );
     }
+    this.tilted = this.map.getPitch() > 0;
+    if (this.tilted) this.startThree();
     this.setInteractive(options.interactive);
     this.map.on('move', this.onMove);
     this.map.on('resize', this.onResize);
@@ -407,20 +436,41 @@ export class MapEngine {
     this.points.setPoints(sets);
   }
 
-  /** Outlines the object at `index` in the frame's objects; null outlines none. */
+  /**
+   * Sets the frame's objects as the 3D layer draws them on a tilted map, kept until three.js is
+   * there on a flat one.
+   */
+  setObjects3d(objects: readonly MapSceneObject[]): void {
+    this.sceneObjects = objects;
+    this.objects3d?.setObjects(objects);
+    this.objects3d?.setHighlight(this.sceneIndex(this.highlight));
+  }
+
+  /**
+   * Outlines the object at `index` in the frame's objects, on the ground and in 3D; null outlines
+   * none.
+   */
   setHighlight(index: number | null): void {
     if (index === this.highlight) return;
     this.highlight = index;
     if (this.ready()) this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(index));
+    this.objects3d?.setHighlight(this.sceneIndex(index));
   }
 
   /**
-   * The object drawn at `x`, `y` (CSS px from the map's top left), on its fill or its outline: the
-   * topmost right under the point, else the topmost within `HIT_TOLERANCE` px of it, so a small one
-   * can still be pointed at. Null for none, and before the style has loaded.
+   * The object drawn at `x`, `y` (CSS px from the map's top left), on its fill or its outline, or
+   * in 3D while the map draws it so: the topmost right under the point, else the topmost within
+   * `HIT_TOLERANCE` px of it, so a small one can still be pointed at. Null for none, and before the
+   * style has loaded.
    */
   hit(x: number, y: number): MapHit | null {
     if (!this.ready()) return null;
+    if (this.tilt().objectsIn3d) {
+      const at = this.objects3d!.hit(x, y, HIT_TOLERANCE);
+      if (at === null) return null;
+      const { index, id } = this.sceneObjects[at];
+      return { index, id };
+    }
     const layers = [...OBJECT_LAYERS];
     const topmost = (at: Parameters<maplibre.Map['queryRenderedFeatures']>[0]) =>
       this.map.queryRenderedFeatures(at, { layers })[0];
@@ -593,7 +643,9 @@ export class MapEngine {
     this.map.off('style.load', this.onStyleLoad);
     for (const marker of this.markers) marker.remove();
     this.markers.clear();
+    // MapLibre removes the custom layers with the map, the 3D layer's renderer with it.
     this.map.remove();
+    this.models?.dispose();
   }
 
   /**
@@ -607,9 +659,11 @@ export class MapEngine {
   /**
    * `style` with the app's data in it: each data source it has with that source's last data, the
    * grids' sources and layers just over the frame's areas (noted as the map's, for `syncGrids` to
-   * remove once gone), the highlight's filter. A style without the data's layers is given as it is.
+   * remove once gone), the highlight's filter, and the layers a tilt switches as the tilt shows
+   * them. A style without the data's layers is given as it is, but for the tilt.
    */
-  private withData(style: StyleSpecification): StyleSpecification {
+  private withData(given: StyleSpecification): StyleSpecification {
+    const style = tiltedStyle(given, this.tilt());
     const sources: Record<string, SourceSpecification> = { ...style.sources };
     for (const [id, data] of this.data) {
       const source = sources[id];
@@ -631,28 +685,111 @@ export class MapEngine {
   }
 
   /**
-   * A style has loaded, or a diff applied: every source not yet given its data gets it, and the
-   * points' layer is put in its place.
+   * A style has loaded, or a diff applied: every source not yet given its data gets it, the
+   * points' layer is put in its place, and the tilt's layers are shown as the tilt has them.
    */
   private readonly onStyleLoad = (): void => {
     this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
-    this.placePoints();
+    this.place(this.points, POINTS_BEFORE);
     this.map.setFilter(HIGHLIGHT_LAYER, highlightFilter(this.highlight));
+    this.syncTilt();
   };
 
   /**
-   * Puts the points' layer just under the frame's objects: added to a style MapLibre built anew
-   * (no style it builds holds a custom layer), moved back where a diff put a layer between, and
-   * left as it is otherwise, so a scheme's diff neither moves it nor uploads its points again.
+   * Puts a custom layer just under `before`: added to a style MapLibre built anew (no style it
+   * builds holds a custom layer), moved back where a diff put a layer between, and left as it is
+   * otherwise, so a scheme's diff neither moves it nor makes it upload what it draws again.
    */
-  private placePoints(): void {
+  private place(layer: CustomLayerInterface, before: string): void {
     const order = this.map.getLayersOrder();
-    const at = order.indexOf(POINTS_LAYER);
-    if (at < 0) this.map.addLayer(this.points, POINTS_BEFORE);
-    else if (order[at + 1] !== POINTS_BEFORE) this.map.moveLayer(POINTS_LAYER, POINTS_BEFORE);
+    const at = order.indexOf(layer.id);
+    if (at < 0) this.map.addLayer(layer, before);
+    else if (order[at + 1] !== before) this.map.moveLayer(layer.id, before);
+  }
+
+  /**
+   * What the map shows of 3D: the buildings in 3D while it is tilted, and the objects too once the
+   * 3D layer is made (three.js loaded); until then, or where it failed, they stay flat.
+   */
+  private tilt(): MapTilt {
+    return { tilted: this.tilted, objectsIn3d: this.tilted && this.objects3d !== null };
+  }
+
+  /** The pitch went above 0 or back to it: the first tilt loads three.js, every flip shows it. */
+  private followTilt(): void {
+    const tilted = this.map.getPitch() > 0;
+    if (tilted === this.tilted) return;
+    this.tilted = tilted;
+    if (tilted) this.startThree();
+    this.syncTilt();
+  }
+
+  /**
+   * Shows the loaded style as the tilt has it: the 3D layer just over the frame's highlight while
+   * it draws the objects, else off the map (its renderer freed; its templates kept, so a tilt again
+   * loads nothing), and each layer a tilt switches shown or hidden.
+   */
+  private syncTilt(): void {
+    if (!this.ready()) return;
+    const tilt = this.tilt();
+    if (tilt.objectsIn3d) this.place(this.objects3d!, OBJECTS_3D_BEFORE);
+    else if (this.map.getLayer(OBJECTS_3D_LAYER)) this.map.removeLayer(OBJECTS_3D_LAYER);
+    for (const [id, visibility] of tiltVisibility(tilt)) {
+      if (!this.map.getLayer(id)) continue;
+      if ((this.map.getLayoutProperty(id, 'visibility') ?? 'visible') === visibility) continue;
+      this.map.setLayoutProperty(id, 'visibility', visibility);
+    }
+  }
+
+  /** Loads three.js, once for the map's life; a failure is said and the objects stay flat. */
+  private startThree(): void {
+    if (this.threeAsked) return;
+    this.threeAsked = true;
+    (this.options.loadThree ?? loadThree)().then(
+      (modules) => {
+        if (this.destroyed) return;
+        this.make3d(modules);
+        this.syncTilt();
+      },
+      (error: unknown) => {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.report(`three.js could not be loaded: ${reason}; the map’s objects are drawn flat.`);
+      },
+    );
+  }
+
+  /**
+   * Makes the 3D layer and the store of its 3D models: each model loaded once with three.js's glTF
+   * loader, the map drawn again as one arrives, and a failure said.
+   */
+  private make3d({ three, GLTFLoader, mergeGeometries }: ThreeModules): void {
+    const loader = new GLTFLoader();
+    const report = (message: string) => this.report(message);
+    this.models = new ModelStore(
+      three,
+      mergeGeometries,
+      async (address) => (await loader.loadAsync(address)).scene,
+      () => this.map.triggerRepaint(),
+      report,
+    );
+    this.objects3d = new Objects3dLayer(
+      three,
+      this.models,
+      (gl, canvas) => new three.WebGLRenderer({ canvas, context: gl }),
+      report,
+    );
+    this.objects3d.setObjects(this.sceneObjects);
+    this.objects3d.setHighlight(this.sceneIndex(this.highlight));
+  }
+
+  /** The index among the 3D layer's objects of the frame's object at `index`; null for none. */
+  private sceneIndex(index: number | null): number | null {
+    if (index === null) return null;
+    const at = this.sceneObjects.findIndex((object) => object.index === index);
+    return at < 0 ? null : at;
   }
 
   private feedData(id: string, data: FeatureCollection): void {
@@ -732,6 +869,7 @@ export class MapEngine {
    */
   private readonly onMove = (event: MapEventType['move']): void => {
     if (this.destroyed) return;
+    this.followTilt();
     if (event.originalEvent) this.userMoveToTell = true;
     else if ('neatFit' in event) this.fitMoveToTell = true;
     this.request();

@@ -237,7 +237,11 @@ describe('NeatMap', () => {
   });
 
   describe('with an engine', () => {
-    beforeEach(() => create((options) => new MapEngine(options, module)));
+    // A tilt loads three.js; here it never arrives, so no spec loads it, and the objects stay flat.
+    const noThree = () => new Promise<never>(() => undefined);
+    beforeEach(() =>
+      create((options) => new MapEngine({ ...options, loadThree: noThree }, module)),
+    );
 
     it('is a figure named by its label, its one tab stop the map, only while interactive', async () => {
       expect(element.getAttribute('role')).toBe('figure');

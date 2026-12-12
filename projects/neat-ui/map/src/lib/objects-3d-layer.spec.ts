@@ -3,7 +3,8 @@ import * as three from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { mercatorPerMeter, mercatorX, mercatorY } from './mercator';
+import type { LayerMap } from './layer-map';
+import { matrixAt, mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import { ModelStore, type ModelTemplate } from './model-template';
 import {
   FACE_OPACITY,
@@ -11,7 +12,6 @@ import {
   type MapSceneItem,
   Objects3dLayer,
 } from './objects-3d-layer';
-import { matrixAt, type PointsMap } from './points-layer';
 import { type ModelAspect, objectMatrix, objectSize } from './scene-geometry';
 import { asRenderer, FakeRenderer } from './three.testing';
 import { asWebGL, FakeGL } from './webgl.testing';
@@ -46,7 +46,7 @@ const renderArgs = (mainMatrix: Float64Array): CustomRenderMethodInput =>
   ({ defaultProjectionData: { mainMatrix } }) as unknown as CustomRenderMethodInput;
 
 /** A stand-in map: its center, its canvas as MapLibre sizes it, and the repaints asked of it. */
-class StubMap implements PointsMap {
+class StubMap implements LayerMap {
   center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat };
   readonly canvas = document.createElement('canvas');
   repaints = 0;

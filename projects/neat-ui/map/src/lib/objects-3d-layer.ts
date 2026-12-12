@@ -33,9 +33,9 @@ import type {
 } from 'three';
 
 import { hitBox } from './box-hit';
-import { mercatorX, mercatorY } from './mercator';
+import type { LayerMap } from './layer-map';
+import { matrixAt, mercatorX, mercatorY, nearestWorldCopy } from './mercator';
 import { boxTemplate, type ModelStore, type ModelTemplate, type Three } from './model-template';
-import { matrixAt, nearestWorldCopy, type PointsMap } from './points-layer';
 import { boxCorners, objectMatrix, objectSize, type SceneObject } from './scene-geometry';
 
 /** The custom layer's id in the map's style. */
@@ -86,7 +86,7 @@ export class Objects3dLayer implements CustomLayerInterface {
   readonly type = 'custom';
   readonly renderingMode = '3d';
 
-  private map: PointsMap | null = null;
+  private map: LayerMap | null = null;
   private gl: Context | null = null;
   private renderer: WebGLRenderer | null = null;
 
@@ -186,7 +186,7 @@ export class Objects3dLayer implements CustomLayerInterface {
    * context still (a style built anew, or a context lost and restored, which three.js follows by
    * itself).
    */
-  onAdd(map: PointsMap, gl: Context): void {
+  onAdd(map: LayerMap, gl: Context): void {
     this.map = map;
     if (this.renderer && this.gl === gl) return;
     this.renderer?.dispose();

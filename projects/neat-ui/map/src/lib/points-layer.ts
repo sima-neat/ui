@@ -17,7 +17,8 @@ import type { NeatRgb } from '@sima-palette/ui';
 import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
 
 import { POINT_RADIUS } from './data-layers';
-import { mercatorX, mercatorY, nearestLongitude } from './mercator';
+import type { LayerMap } from './layer-map';
+import { matrixAt, mercatorX, mercatorY, nearestLongitude, nearestWorldCopy } from './mercator';
 
 /** The custom layer's id in the map's style. */
 export const POINTS_LAYER = 'neat-frame-points';
@@ -31,13 +32,6 @@ export interface MapPointSet {
   readonly lonLat: Float64Array;
   /** Its label's color, sRGB from 0 to 1. */
   readonly rgb: NeatRgb;
-}
-
-/** What the layer reads of the map it is on, as MapLibre's map has it. */
-export interface PointsMap {
-  triggerRepaint(): void;
-  getCenter(): { readonly lng: number; readonly lat: number };
-  getCanvas(): HTMLCanvasElement;
 }
 
 /** A set's run of vertices in the buffer. */
@@ -116,31 +110,6 @@ export function pointRuns(
 }
 
 /**
- * `matrix` (column-major) moved to `x`, `y`, computed in 64 bits and given in 32: it takes a
- * position relative to `x`, `y` where `matrix` takes it whole. Written into `out`.
- */
-export function matrixAt(
-  matrix: ArrayLike<number>,
-  x: number,
-  y: number,
-  out: Float32Array,
-): Float32Array {
-  for (let i = 0; i < 12; i++) out[i] = matrix[i];
-  for (let row = 0; row < 4; row++) {
-    out[12 + row] = matrix[row] * x + matrix[4 + row] * y + matrix[12 + row];
-  }
-  return out;
-}
-
-/**
- * The Mercator x `x` on the copy of the world nearest `centerX`, the x of the map's center: `x`
- * plus the whole worlds that bring it within half a world of it. A layer that draws relative to an
- * origin moves the camera's matrix to the origin's copy nearest the center, so what it draws shows
- * where the camera looks, across the antimeridian too.
- */
-export const nearestWorldCopy = (x: number, centerX: number): number => x + Math.round(centerX - x);
-
-/**
  * The device px per CSS px the map draws at: the device's pixel ratio, unless MapLibre lowered it
  * to keep a large canvas within its largest size (`maxCanvasSize`), as its own layers then draw.
  * Read from the drawing buffer and the canvas's CSS width, which MapLibre sets on the canvas, so
@@ -195,7 +164,7 @@ export class PointsLayer implements CustomLayerInterface {
   readonly type = 'custom';
   readonly renderingMode = '2d';
 
-  private map: PointsMap | null = null;
+  private map: LayerMap | null = null;
   private gl: WebGL2RenderingContext | null = null;
   private program: Program | null = null;
   private buffer: WebGLBuffer | null = null;
@@ -221,7 +190,7 @@ export class PointsLayer implements CustomLayerInterface {
    * style built anew without a lost context, which drops the layer without removing it), and drops
    * a buffer of a lost one, so the points are uploaded again.
    */
-  onAdd(map: PointsMap, gl: WebGL2RenderingContext): void {
+  onAdd(map: LayerMap, gl: WebGL2RenderingContext): void {
     this.map = map;
     if (this.gl === gl && this.program && gl.isProgram(this.program.handle)) return;
     this.gl = gl;
@@ -232,7 +201,7 @@ export class PointsLayer implements CustomLayerInterface {
   }
 
   /** Removed from the map's style (as MapLibre does on a lost context): frees what it built. */
-  onRemove(_map: PointsMap, gl: WebGL2RenderingContext): void {
+  onRemove(_map: LayerMap, gl: WebGL2RenderingContext): void {
     if (!gl.isContextLost()) {
       if (this.program) gl.deleteProgram(this.program.handle);
       if (this.buffer) gl.deleteBuffer(this.buffer);

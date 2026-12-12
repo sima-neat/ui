@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   holdLatitude,
+  matrixAt,
   MAX_LATITUDE,
   mercatorPerMeter,
   mercatorX,
   mercatorY,
   nearestLongitude,
+  nearestWorldCopy,
 } from './mercator';
 
 describe('Web Mercator', () => {
@@ -61,5 +63,26 @@ describe('Web Mercator', () => {
   it('measures a meter at a pole as at the Mercator limit, a finite number', () => {
     expect(mercatorPerMeter(90)).toBe(mercatorPerMeter(MAX_LATITUDE));
     expect(Number.isFinite(mercatorPerMeter(-90))).toBe(true);
+  });
+});
+
+describe('the custom layers’ origin', () => {
+  it('takes an x on the copy of the world nearest the center', () => {
+    expect(nearestWorldCopy(0.3, 0.4)).toBe(0.3);
+    expect(nearestWorldCopy(0.9997, 0.0001)).toBeCloseTo(-0.0003, 12);
+    expect(nearestWorldCopy(0.0001, 0.9997)).toBeCloseTo(1.0001, 12);
+    expect(nearestWorldCopy(0.2, 2.1)).toBeCloseTo(2.2, 12);
+  });
+
+  it('moves a matrix by an origin in 64 bits, its other columns kept', () => {
+    const main = Float64Array.from({ length: 16 }, (_, i) => i + 1);
+    const moved = matrixAt(main, 2, 3, new Float32Array(16));
+    expect(Array.from(moved.slice(0, 12))).toEqual(Array.from(main.slice(0, 12)));
+    expect(Array.from(moved.slice(12))).toEqual([
+      1 * 2 + 5 * 3 + 13,
+      2 * 2 + 6 * 3 + 14,
+      3 * 2 + 7 * 3 + 15,
+      4 * 2 + 8 * 3 + 16,
+    ]);
   });
 });

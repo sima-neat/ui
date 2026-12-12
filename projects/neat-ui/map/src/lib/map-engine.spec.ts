@@ -1,5 +1,8 @@
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
+import * as three from 'three';
+import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
   dataLayers,
@@ -9,6 +12,12 @@ import {
   highlightFilter,
   OBJECT_LAYERS,
 } from './data-layers';
+import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
+import { mercatorX, mercatorY } from './mercator';
+import type { Three } from './model-template';
+import { OBJECTS_3D_LAYER, Objects3dLayer } from './objects-3d-layer';
+import type { ThreeModules } from './three-modules';
+import { FakeRenderer } from './three.testing';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import {
   constrainBounds,
@@ -19,6 +28,7 @@ import {
   zoomRange,
   type MapEngineOptions,
   type MapMover,
+  type MapSceneObject,
   type MapView,
 } from './map-engine';
 import {
@@ -1106,6 +1116,370 @@ describe('MapEngine', () => {
         map().setStyle(dataStyle('land-b'), { diff: false });
         map().loadStyle();
         expect(errors.mock.calls).toEqual([['The map’s points cannot be drawn: no points here']]);
+      });
+    });
+
+    describe('the tilt', () => {
+      const KARLSRUHE = { lon: 8.424319, lat: 49.003269 };
+      const FLAT_VIEW = {
+        center: { lat: KARLSRUHE.lat, lon: KARLSRUHE.lon },
+        zoom: 18,
+        bearing: 0,
+        pitch: 0,
+      };
+      const SEDAN = 'https://h/ui/neat-map/models/sedan.glb';
+      /** The map's style in the full look, its colors named after the scheme. */
+      const schemeStyle = (scheme = 'light'): StyleSpecification =>
+        mapStyle({
+          colors: Object.fromEntries(
+            (Object.keys(MAP_TOKENS) as MapColorToken[]).map((name) => [name, `${name}-${scheme}`]),
+          ) as MapColors,
+          basemap: 'full',
+          source: { type: 'vector', url: 'https://tiles.example/planet' },
+          glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
+          attribution: 'OSM',
+        });
+      const shown = () => map().layers.map((layer) => layer.id);
+      const given = (index = -1) => map().argsOf('setStyle').at(index)![0] as StyleSpecification;
+      const visibilityOf = (
+        id: string,
+        layers = map().layers as { id: string; layout?: unknown }[],
+      ) =>
+        (layers.find((layer) => layer.id === id)?.layout as { visibility?: string } | undefined)
+          ?.visibility ?? 'visible';
+      /** Whether the map draws the objects flat and the buildings flat, by what it shows. */
+      const looks = (layers?: { id: string; layout?: unknown }[]) => ({
+        objects: OBJECT_LAYERS.map((id) => visibilityOf(id, layers)),
+        buildings: ['building', 'building-line', 'building-3d'].map((id) =>
+          visibilityOf(id, layers),
+        ),
+      });
+      const FLAT = {
+        objects: OBJECT_LAYERS.map(() => 'visible'),
+        buildings: ['visible', 'visible', 'none'],
+      };
+      const TILTED_2D = { objects: FLAT.objects, buildings: ['none', 'none', 'visible'] };
+      const TILTED_3D = {
+        objects: OBJECT_LAYERS.map(() => 'none'),
+        buildings: TILTED_2D.buildings,
+      };
+      const customAdds = (id: string) =>
+        map()
+          .argsOf('addLayer')
+          .filter(([layer]) => (layer as { id: string }).id === id);
+      /**
+       * The 3D layer is on the map over the frame, its highlight and the buildings in 3D, and
+       * under the foreground.
+       */
+      const expect3dInPlace = () => {
+        const at = shown().indexOf(OBJECTS_3D_LAYER);
+        expect(at, 'the 3D layer is on the map').toBeGreaterThan(0);
+        expect(shown().slice(at - 2, at + 2)).toEqual([
+          HIGHLIGHT_LAYER,
+          'building-3d',
+          OBJECTS_3D_LAYER,
+          'neat-foreground-areas',
+        ]);
+      };
+      /** Lets a load that settled reach the engine. */
+      const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
+
+      let renderers: FakeRenderer[];
+      let gltfLoads: string[];
+      let loadThree: Mock<() => Promise<ThreeModules>>;
+      let modules: ThreeModules;
+
+      beforeEach(() => {
+        renderers = [];
+        gltfLoads = [];
+        modules = {
+          three: {
+            ...three,
+            WebGLRenderer: class {
+              constructor({
+                canvas,
+                context,
+              }: {
+                canvas: HTMLCanvasElement;
+                context: WebGL2RenderingContext;
+              }) {
+                const renderer = new FakeRenderer(context, canvas);
+                renderers.push(renderer);
+                return renderer;
+              }
+            },
+          } as unknown as Three,
+          GLTFLoader: class {
+            loadAsync(address: string) {
+              gltfLoads.push(address);
+              const scene = new three.Group();
+              scene.add(new three.Mesh(new three.BoxGeometry(2, 1, 4)));
+              return Promise.resolve({ scene });
+            }
+          } as unknown as typeof GLTFLoader,
+          mergeGeometries,
+        };
+        loadThree = vi.fn(() => Promise.resolve(modules));
+      });
+      afterEach(() => vi.restoreAllMocks());
+
+      const tiltEngine = (over: Partial<MapEngineOptions> = {}): MapEngine => {
+        const engine = make({ view: FLAT_VIEW, loadThree, ...over });
+        engine.setStyle(schemeStyle());
+        map().loadStyle();
+        return engine;
+      };
+      const tilt = (pitch: number) => map().userMove({ pitch });
+
+      /** A car at the center of the map, the frame's object at `index`. */
+      const car = (index: number, over: Partial<MapSceneObject> = {}): MapSceneObject => ({
+        lon: KARLSRUHE.lon,
+        lat: KARLSRUHE.lat,
+        bearing: 0,
+        length: 4.5,
+        width: 2,
+        rgb: [0, 0, 1],
+        model: null,
+        index,
+        id: `car-${index}`,
+        ...over,
+      });
+
+      /** A camera over the map's center from straight above, at zoom 18: as the fake's canvas. */
+      const camera = (): Float64Array => {
+        const world = 512 * 2 ** 18;
+        const sx = (2 * world) / 400;
+        const sy = (-2 * world) / 300;
+        const m = new Float64Array(16);
+        m[0] = sx;
+        m[5] = sy;
+        m[10] = 1;
+        m[12] = -sx * mercatorX(KARLSRUHE.lon);
+        m[13] = -sy * mercatorY(KARLSRUHE.lat);
+        m[15] = 1;
+        return m;
+      };
+
+      it('loads nothing of 3D on a flat map and draws the objects and buildings flat', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0)]);
+        await settle();
+        expect(loadThree).not.toHaveBeenCalled();
+        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
+        expect(looks()).toEqual(FLAT);
+        expect(looks(given().layers)).toEqual(FLAT);
+      });
+
+      it('extrudes the buildings at the tilt, and draws the objects in 3D once three.js is there', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0)]);
+        tilt(30);
+        // The buildings are MapLibre's own: they show in 3D at once; the objects wait for three.js.
+        expect(looks()).toEqual(TILTED_2D);
+        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        await settle();
+        expect3dInPlace();
+        expect(looks()).toEqual(TILTED_3D);
+        // More tilt is the same 3D: nothing is loaded or added again.
+        tilt(50);
+        await settle();
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(1);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('draws the objects it was given in 3D, each by its frame’s index', async () => {
+        const engine = tiltEngine();
+        const setObjects = vi.spyOn(Objects3dLayer.prototype, 'setObjects');
+        const objects = [car(0), car(2)];
+        engine.setObjects3d(objects);
+        tilt(30);
+        await settle();
+        expect(setObjects).toHaveBeenLastCalledWith(objects);
+        const next = [car(1)];
+        engine.setObjects3d(next);
+        expect(setObjects).toHaveBeenLastCalledWith(next);
+        map().drawFrame(camera());
+        expect(renderers).toHaveLength(1);
+        expect(renderers[0].names()).toContain('render');
+      });
+
+      it('goes back to the flat objects and buildings at pitch 0, and a tilt again loads nothing', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0, { model: SEDAN })]);
+        tilt(30);
+        await settle();
+        map().drawFrame(camera());
+        await settle();
+        expect(gltfLoads).toEqual([SEDAN]);
+        tilt(0);
+        expect(looks()).toEqual(FLAT);
+        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
+        tilt(20);
+        expect(looks()).toEqual(TILTED_3D);
+        expect3dInPlace();
+        map().drawFrame(camera());
+        await settle();
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        expect(gltfLoads).toEqual([SEDAN]);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('asks MapLibre for a frame as each 3D model arrives', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0, { model: SEDAN })]);
+        tilt(30);
+        await settle();
+        map().drawFrame(camera());
+        const repaints = map().argsOf('triggerRepaint').length;
+        await settle();
+        expect(map().argsOf('triggerRepaint').length).toBeGreaterThan(repaints);
+      });
+
+      it('starts tilted: loads three.js at once and draws in 3D once the style has loaded', async () => {
+        const engine = make({ view: { ...FLAT_VIEW, pitch: 45 }, loadThree });
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        await settle();
+        engine.setStyle(schemeStyle());
+        expect(looks(given().layers)).toEqual(TILTED_3D);
+        map().loadStyle();
+        expect3dInPlace();
+        expect(looks()).toEqual(TILTED_3D);
+      });
+
+      it('starts tilted with a style loaded before three.js: the objects stay flat until it is there', async () => {
+        let resolve!: (value: ThreeModules) => void;
+        loadThree.mockImplementation(() => new Promise((yes) => (resolve = yes)));
+        const engine = make({ view: { ...FLAT_VIEW, pitch: 45 }, loadThree });
+        engine.setStyle(schemeStyle());
+        map().loadStyle();
+        expect(looks()).toEqual(TILTED_2D);
+        resolve(modules);
+        await settle();
+        expect3dInPlace();
+        expect(looks()).toEqual(TILTED_3D);
+      });
+
+      it('follows a tilt the app sets', async () => {
+        const engine = tiltEngine();
+        engine.setView({ ...FLAT_VIEW, pitch: 60 });
+        await settle();
+        expect3dInPlace();
+        engine.setView(FLAT_VIEW);
+        expect(looks()).toEqual(FLAT);
+      });
+
+      it('keeps the tilt through a new scheme’s diff: the 3D layer stays, nothing is made again', async () => {
+        const engine = tiltEngine();
+        tilt(30);
+        await settle();
+        map().drawFrame(camera());
+        const order = shown();
+        engine.setStyle(schemeStyle('dark'));
+        expect(looks(given().layers)).toEqual(TILTED_3D);
+        expect(map().getLayer('building-3d')).toMatchObject({
+          paint: { 'fill-extrusion-color': 'neat-map-building-dark' },
+        });
+        expect(shown()).toEqual(order);
+        expect(looks()).toEqual(TILTED_3D);
+        map().drawFrame(camera());
+        expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(1);
+        expect(renderers).toHaveLength(1);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('adds the 3D layer to a style built anew, and tilts its layers', async () => {
+        const engine = tiltEngine();
+        tilt(30);
+        await settle();
+        // MapLibre builds a style anew without its custom layers, and from what it is given.
+        map().setStyle(schemeStyle('dark'), { diff: false });
+        map().loadStyle();
+        expect3dInPlace();
+        expect(looks()).toEqual(TILTED_3D);
+        expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(2);
+        expect(engine).toBeDefined();
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('puts the 3D layer back after a lost context, with a renderer on the new context', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(0)]);
+        tilt(30);
+        await settle();
+        map().drawFrame(camera());
+        map().loseContext();
+        map().restoreContext();
+        map().loadStyle();
+        expect3dInPlace();
+        expect(looks()).toEqual(TILTED_3D);
+        map().drawFrame(camera());
+        expect(renderers).toHaveLength(2);
+        expect(renderers[0].disposed).toBe(true);
+        expect(renderers[1].names()).toContain('render');
+      });
+
+      it('hits the objects in 3D while it draws them, and the flat ones otherwise', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(3, { id: 'the-car' })]);
+        map().rendered = [
+          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
+        ];
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        tilt(30);
+        // Until the 3D layer is there, the flat objects are drawn and hit.
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        await settle();
+        map().drawFrame(camera());
+        const queries = map().argsOf('queryRenderedFeatures').length;
+        expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
+        expect(engine.hit(10, 10)).toBeNull();
+        expect(map().argsOf('queryRenderedFeatures')).toHaveLength(queries);
+        tilt(0);
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+      });
+
+      it('highlights in 3D the object the frame’s index names, held through new objects', async () => {
+        const engine = tiltEngine();
+        const setHighlight = vi.spyOn(Objects3dLayer.prototype, 'setHighlight');
+        engine.setObjects3d([car(0), car(2)]);
+        engine.setHighlight(2);
+        tilt(30);
+        await settle();
+        expect(setHighlight).toHaveBeenLastCalledWith(1);
+        engine.setHighlight(1);
+        expect(setHighlight).toHaveBeenLastCalledWith(null);
+        engine.setHighlight(0);
+        expect(setHighlight).toHaveBeenLastCalledWith(0);
+        engine.setObjects3d([car(1), car(0)]);
+        expect(setHighlight).toHaveBeenLastCalledWith(1);
+        // The flat highlight stays on the ground.
+        expect(map().getLayer(HIGHLIGHT_LAYER)).toMatchObject({ filter: highlightFilter(0) });
+      });
+
+      it('keeps the objects flat where three.js does not load, said once', async () => {
+        loadThree.mockImplementation(() => Promise.reject(new Error('offline')));
+        tiltEngine();
+        tilt(30);
+        await settle();
+        expect(looks()).toEqual(TILTED_2D);
+        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
+        tilt(0);
+        tilt(30);
+        await settle();
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        expect(errors.mock.calls).toEqual([
+          ['three.js could not be loaded: offline; the map’s objects are drawn flat.'],
+        ]);
+      });
+
+      it('adds nothing once destroyed while three.js loads', async () => {
+        const engine = tiltEngine();
+        tilt(30);
+        engine.destroy();
+        await settle();
+        expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(0);
       });
     });
 

@@ -4,7 +4,8 @@
  * light tint without an outline, lines in their label's color, width and dash, points, and the
  * frame's objects filled lightly and outlined with a heading. The frame's points are no GeoJSON:
  * a custom layer of the engine's draws them from their arrays (`points-layer.ts`), under the
- * objects (`POINTS_BEFORE`). A feature's color, width and dash are its properties; how opaque a
+ * objects (`POINTS_BEFORE`); on a tilted map another draws the objects in 3D over the frame
+ * (`OBJECTS_3D_BEFORE`). A feature's color, width and dash are its properties; how opaque a
  * fill is belongs to the layer. A part (`background`, `frame`, `foreground`) is a stack of these
  * layers, which `mapStyle` places in the base map's. A function of nothing but the constants, so
  * the specs read what it makes.
@@ -71,6 +72,12 @@ const OBJECTS = 'neat-frame-objects';
 export const POINTS_BEFORE = OBJECTS;
 /** The layer that outlines the hovered object; the engine sets its filter. */
 export const HIGHLIGHT_LAYER = 'neat-frame-highlight';
+/**
+ * The layer the frame's objects in 3D (a custom layer, `objects-3d-layer.ts`) are drawn under: the
+ * foreground's first, so the objects stand over the whole frame, its highlight on the ground
+ * included, and over the buildings in 3D, which the style puts between the two.
+ */
+export const OBJECTS_3D_BEFORE = sourceId('foreground', 'areas');
 /** How much wider the highlight is than the object's outline, CSS px: the bird's-eye view's. */
 const HIGHLIGHT_EXTRA = 2;
 /** A point's radius, CSS px: the circle layers' and the frame's points' layer's. */

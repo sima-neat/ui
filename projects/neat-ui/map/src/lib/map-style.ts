@@ -15,7 +15,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { dataLayers, dataSources } from './data-layers';
+import { dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
 import type { NeatMapBasemap } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
@@ -64,6 +64,9 @@ export interface MapStyleInput {
 }
 
 const SOURCE = 'openmaptiles';
+
+/** How opaque the buildings are drawn in 3D, on a tilted map: see-through, so the data shows. */
+export const BUILDING_3D_OPACITY = 0.8;
 const REGULAR = ['Noto Sans Regular'];
 const ITALIC = ['Noto Sans Italic'];
 const BOLD = ['Noto Sans Bold'];
@@ -198,6 +201,30 @@ function areas(c: MapColors): LayerSpecification[] {
       13,
     ),
   ];
+}
+
+/**
+ * The buildings in 3D, shown in place of the flat ones while the map is tilted (`tiltedStyle`).
+ * MapLibre draws the layers in order and a flat layer tests no depth, so a flat layer after them
+ * would paint over a building standing in front of it: they go over everything that lies on the
+ * ground (the base map, its labels and the frame), which nothing on the ground can stand in front
+ * of, and under the frame's objects in 3D, which are hidden behind them by depth.
+ */
+function buildings3d(c: MapColors): LayerSpecification {
+  return {
+    id: 'building-3d',
+    type: 'fill-extrusion',
+    source: SOURCE,
+    'source-layer': 'building',
+    minzoom: 13,
+    layout: { visibility: 'none' },
+    paint: {
+      'fill-extrusion-color': c['neat-map-building'],
+      'fill-extrusion-height': ['get', 'render_height'],
+      'fill-extrusion-base': ['get', 'render_min_height'],
+      'fill-extrusion-opacity': BUILDING_3D_OPACITY,
+    },
+  };
 }
 
 /** The roads of one kind: the class filter, its width, its fill's color. */
@@ -441,7 +468,8 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * Every look has the app's data (`data-layers.ts`), its sources empty until the engine fills them:
  * the `background` part over the base map's fills and roads and under its labels, so a lane the app
  * draws does not hide a street's name; the frame and the `foreground` over everything of the base
- * map.
+ * map. The buildings are drawn flat and, hidden until the map is tilted (`tiltedStyle`), in 3D: over
+ * the frame, which lies on the ground, and under the `foreground` (`buildings3d`).
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
   const { colors: c, basemap, source, glyphs, attribution } = input;
@@ -450,13 +478,17 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     type: 'background',
     paint: { 'background-color': c['neat-map-land'] },
   };
-  const over = [...dataLayers('frame'), ...dataLayers('foreground')];
   if (basemap === 'none') {
     return {
       version: 8,
       glyphs,
       sources: dataSources(),
-      layers: [background, ...dataLayers('background'), ...over],
+      layers: [
+        background,
+        ...dataLayers('background'),
+        ...dataLayers('frame'),
+        ...dataLayers('foreground'),
+      ],
     };
   }
   const quiet = basemap === 'quiet';
@@ -465,6 +497,61 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     version: 8,
     glyphs,
     sources: { [SOURCE]: { ...source, attribution }, ...dataSources() },
-    layers: [background, ...drawn, ...dataLayers('background'), ...labels(c, quiet), ...over],
+    layers: [
+      background,
+      ...drawn,
+      ...dataLayers('background'),
+      ...labels(c, quiet),
+      ...dataLayers('frame'),
+      buildings3d(c),
+      ...dataLayers('foreground'),
+    ],
+  };
+}
+
+/**
+ * The layers a tilt switches: the flat buildings, shown on a flat map; the buildings in 3D, shown
+ * on a tilted one; and the frame's objects' fill and outlines, shown unless the objects are drawn
+ * in 3D (their headings and the highlight stay on the ground).
+ */
+export const TILT_LAYERS = {
+  flat: ['building', 'building-line'],
+  tilted: ['building-3d'],
+  objects: OBJECT_LAYERS,
+} as const;
+
+/**
+ * What a tilt shows: whether the map is tilted (its pitch above 0), and whether the objects are
+ * drawn in 3D, which they are only on a tilted map once the 3D layer is on it.
+ */
+export interface MapTilt {
+  readonly tilted: boolean;
+  readonly objectsIn3d: boolean;
+}
+
+/** The visibility of each layer `TILT_LAYERS` names, for `tilt`. */
+export function tiltVisibility(tilt: MapTilt): ReadonlyMap<string, 'visible' | 'none'> {
+  const shown = (on: boolean) => (on ? 'visible' : 'none');
+  return new Map([
+    ...TILT_LAYERS.flat.map((id) => [id, shown(!tilt.tilted)] as const),
+    ...TILT_LAYERS.tilted.map((id) => [id, shown(tilt.tilted)] as const),
+    ...TILT_LAYERS.objects.map((id) => [id, shown(!tilt.objectsIn3d)] as const),
+  ]);
+}
+
+/**
+ * `style` with the layers a tilt switches shown or hidden for `tilt`, the others as they were: the
+ * engine gives every style through it, so a new scheme's style keeps the tilt.
+ */
+export function tiltedStyle(style: StyleSpecification, tilt: MapTilt): StyleSpecification {
+  const visibility = tiltVisibility(tilt);
+  return {
+    ...style,
+    layers: style.layers.map((layer) => {
+      const shown = visibility.get(layer.id);
+      return shown
+        ? ({ ...layer, layout: { ...layer.layout, visibility: shown } } as LayerSpecification)
+        : layer;
+    }),
   };
 }

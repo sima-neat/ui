@@ -1,7 +1,16 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
-import { DATA_SOURCES, dataLayers, dataSources } from './data-layers';
-import { MAP_TOKENS, MapColors, MapColorToken, mapStyle, QUIET_MIXED } from './map-style';
+import { DATA_SOURCES, dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
+import {
+  BUILDING_3D_OPACITY,
+  MAP_TOKENS,
+  MapColors,
+  MapColorToken,
+  mapStyle,
+  QUIET_MIXED,
+  TILT_LAYERS,
+  tiltedStyle,
+} from './map-style';
 import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
@@ -240,10 +249,102 @@ describe('mapStyle, the data’s place', () => {
       const start = all.indexOf(background[0]);
       expect(all.slice(start, start + background.length)).toEqual(background);
       expect(start + background.length).toBe(firstLabel);
-      const lastBase = all.length - ids('frame').length - ids('foreground').length;
+      const lastBase = all.length - ids('frame').length - 1 - ids('foreground').length;
       expect(layers(mapStyle(input(basemap)))[lastBase - 1].type).toBe('symbol');
-      expect(all.slice(lastBase)).toEqual([...ids('frame'), ...ids('foreground')]);
+      // The buildings in 3D stand on the frame (`buildings3d`).
+      expect(all.slice(lastBase)).toEqual([...ids('frame'), 'building-3d', ...ids('foreground')]);
       expect(all.slice(0, start).every((id) => !id.startsWith('neat-'))).toBe(true);
     });
   }
+});
+
+describe('mapStyle, the buildings in 3D', () => {
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`extrudes the ${basemap} buildings over the frame, under the foreground, hidden until a tilt`, () => {
+      const all = layers(mapStyle(input(basemap)));
+      const at = all.findIndex((l) => l.id === 'building-3d');
+      // Over everything on the ground, which a flat layer after them would paint over them.
+      expect(all[at - 1].id).toBe(ids('frame').at(-1));
+      expect(all[at + 1].id).toBe(ids('foreground')[0]);
+      expect(all[at]).toEqual({
+        id: 'building-3d',
+        type: 'fill-extrusion',
+        source: 'openmaptiles',
+        'source-layer': 'building',
+        minzoom: 13,
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-extrusion-color': COLORS['neat-map-building'],
+          'fill-extrusion-height': ['get', 'render_height'],
+          'fill-extrusion-base': ['get', 'render_min_height'],
+          'fill-extrusion-opacity': BUILDING_3D_OPACITY,
+        },
+      });
+    });
+  }
+
+  it('draws the buildings 80 % opaque', () => {
+    expect(BUILDING_3D_OPACITY).toBe(0.8);
+  });
+
+  it('has no buildings in the look without a base map', () => {
+    expect(layers(mapStyle(input('none'))).map((l) => l.id)).not.toContain('building-3d');
+  });
+});
+
+describe('tiltedStyle', () => {
+  const visibility = (style: StyleSpecification) =>
+    Object.fromEntries(
+      layers(style)
+        .filter((l) => l.layout?.['visibility'] !== undefined)
+        .map((l) => [l.id, l.layout!['visibility']]),
+    );
+  const FLAT_OBJECTS = Object.fromEntries(OBJECT_LAYERS.map((id) => [id, 'visible']));
+  const HIDDEN_OBJECTS = Object.fromEntries(OBJECT_LAYERS.map((id) => [id, 'none']));
+
+  it('names the layers a tilt switches: the buildings and the objects’ fill and outlines', () => {
+    expect(TILT_LAYERS).toEqual({
+      flat: ['building', 'building-line'],
+      tilted: ['building-3d'],
+      objects: [...OBJECT_LAYERS],
+    });
+  });
+
+  it('shows the flat buildings and objects on a flat map', () => {
+    const style = tiltedStyle(mapStyle(input('full')), { tilted: false, objectsIn3d: false });
+    expect(visibility(style)).toEqual({
+      building: 'visible',
+      'building-line': 'visible',
+      'building-3d': 'none',
+      ...FLAT_OBJECTS,
+    });
+  });
+
+  it('extrudes the buildings at a tilt, the objects flat until they are drawn in 3D', () => {
+    const tilted = tiltedStyle(mapStyle(input('quiet')), { tilted: true, objectsIn3d: false });
+    expect(visibility(tilted)).toEqual({
+      building: 'none',
+      'building-line': 'none',
+      'building-3d': 'visible',
+      ...FLAT_OBJECTS,
+    });
+    const drawn = tiltedStyle(mapStyle(input('quiet')), { tilted: true, objectsIn3d: true });
+    expect(visibility(drawn)).toMatchObject(HIDDEN_OBJECTS);
+  });
+
+  it('switches only the layers a look has, and changes nothing else of the style', () => {
+    const none = mapStyle(input('none'));
+    const style = tiltedStyle(none, { tilted: true, objectsIn3d: true });
+    expect(visibility(style)).toEqual(HIDDEN_OBJECTS);
+    expect(style.layers.map((l) => l.id)).toEqual(none.layers.map((l) => l.id));
+    expect(style.sources).toBe(none.sources);
+    const strip = (s: StyleSpecification) =>
+      layers(s).map(({ layout, ...rest }) => ({
+        ...rest,
+        layout: { ...layout, visibility: undefined },
+      }));
+    expect(strip(style)).toEqual(strip(none));
+    // The style it was given is left as it was.
+    expect(visibility(none)).toEqual({});
+  });
 });
