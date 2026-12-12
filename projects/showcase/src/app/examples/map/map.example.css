@@ -76,6 +76,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;

@@ -85,11 +85,8 @@ export interface MapFitOptions {
   readonly easing: (t: number) => number;
 }
 
-/**
- * Who made a move `onView` tells: the user (a drag, the wheel, a key, inertia) or the kit itself (a
- * fit, the north button).
- */
-export type MapMover = 'user' | 'fit';
+/** A move of the user's that `onGesture` tells: a pan or a turn. */
+export type MapGesture = 'pan' | 'turn';
 
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
 export interface MapView {
@@ -116,10 +113,10 @@ export interface MapEngineOptions {
   readonly zoomExtent: readonly [number, number];
   readonly panBounds: NeatMapBounds | null;
   /**
-   * After a move the app did not make with `setView`, with who made it: the user's or a fit's (the
-   * user's where both moved in one frame). Once per animation frame, outside Angular.
+   * After a move the app did not make with `setView`: the user's (a drag, the wheel, a key,
+   * inertia) or the kit's own (a fit, a turn to north). Once per animation frame, outside Angular.
    */
-  readonly onView: (view: MapView, by: MapMover) => void;
+  readonly onView: (view: MapView) => void;
   /**
    * After any change of what the camera shows, the user's, the app's or a new size of the map:
    * once per animation frame, after `onView`, outside Angular.
@@ -127,6 +124,11 @@ export interface MapEngineOptions {
   readonly onCamera: () => void;
   /** MapLibre's error messages, and the custom layers', each distinct one once. */
   readonly onError: (message: string) => void;
+  /**
+   * When the user starts a pan (a drag of a mouse or fingers, the arrow keys) or a turn (a
+   * right-drag, two fingers, Shift with the arrows), outside Angular; zooms and tilts are not told.
+   */
+  readonly onGesture?: (gesture: MapGesture) => void;
   /**
    * Whether the base map is loading: true from the map's start, and from each new load of a style
    * built from scratch or of the base map's tiles (their labels' fonts with them), until they have
@@ -313,9 +315,12 @@ export class MapEngine {
   private readonly map: maplibre.Map;
   private readonly reported = new Set<string>();
   private frame: number | null = null;
-  /** Whether a move of the user's, or a fit's, waits for the frame coming, which tells it. */
+  /** Whether a move of the user's waits for the frame coming, which tells it. */
   private userMoveToTell = false;
-  private fitMoveToTell = false;
+  /** Whether a move of the kit's own (a fit, a turn to north) waits for it. */
+  private kitMoveToTell = false;
+  /** Whether the wheel and a pinch zoom about the center (`setZoomAroundCenter`). */
+  private zoomAroundCenter = false;
   /** The markers on the map, which a destroy takes off. */
   private readonly markers = new Set<maplibre.Marker>();
   private destroyed = false;
@@ -401,6 +406,9 @@ export class MapEngine {
     if (this.tilted) this.startThree();
     this.setInteractive(options.interactive);
     this.map.on('move', this.onMove);
+    this.map.on('dragstart', this.onDragStart);
+    this.map.on('rotatestart', this.onRotateStart);
+    this.map.on('movestart', this.onMoveStart);
     this.map.on('resize', this.onResize);
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
@@ -562,7 +570,7 @@ export class MapEngine {
    * and tilt kept, moving by `easing` over `duration` ms (at once for 0). A rectangle of no
    * size, a single position, is centered at the current zoom: fitting it would zoom to the
    * extent's maximum. The latitudes are held to what the projection reaches; bounds with a side
-   * that is no finite number frame nothing. Its moves are told through `onView` as a fit's.
+   * that is no finite number frame nothing. Its moves are told through `onView`.
    */
   fitBounds(bounds: NeatMapBounds, { padding, duration, easing }: MapFitOptions): void {
     const held = constrainBounds(bounds);
@@ -584,7 +592,7 @@ export class MapEngine {
 
   /**
    * Turns the camera to north (bearing 0), its center, zoom and tilt kept, moving by `easing` over
-   * `duration` ms (at once for 0). Its moves are told through `onView` as the kit's, as a fit's.
+   * `duration` ms (at once for 0). Its moves are told through `onView`.
    */
   turnNorth({ duration, easing }: Omit<MapFitOptions, 'padding'>): void {
     this.map.easeTo({ bearing: 0, duration, easing }, FIT_EVENT);
@@ -611,11 +619,34 @@ export class MapEngine {
   /** Turns every way the user moves the camera on or off, the keys with them. */
   setInteractive(on: boolean): void {
     for (const name of HANDLERS) {
-      if (on) this.map[name].enable();
+      if (on) this.enableHandler(name);
       else this.map[name].disable();
     }
     this.interactive = on;
     this.describeCanvas();
+  }
+
+  /**
+   * Whether the wheel and a pinch zoom about the map's center, not the pointer: while the camera
+   * keeps an object in the middle, so a zoom does not move it away to be pulled back.
+   */
+  setZoomAroundCenter(on: boolean): void {
+    if (on === this.zoomAroundCenter) return;
+    this.zoomAroundCenter = on;
+    if (!this.interactive) return;
+    for (const name of ['scrollZoom', 'touchZoomRotate'] as const) {
+      // MapLibre reads the option only as a handler is enabled.
+      this.map[name].disable();
+      this.enableHandler(name);
+    }
+  }
+
+  private enableHandler(name: (typeof HANDLERS)[number]): void {
+    if (name === 'scrollZoom' || name === 'touchZoomRotate') {
+      this.map[name].enable(this.zoomAroundCenter ? { around: 'center' } : undefined);
+    } else {
+      this.map[name].enable();
+    }
   }
 
   /** Names the canvas anew, while it is the map's tab stop. */
@@ -656,6 +687,9 @@ export class MapEngine {
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     this.frame = null;
     this.map.off('move', this.onMove);
+    this.map.off('dragstart', this.onDragStart);
+    this.map.off('rotatestart', this.onRotateStart);
+    this.map.off('movestart', this.onMoveStart);
     this.map.off('resize', this.onResize);
     this.map.off('error', this.onMapError);
     this.map.off('dataloading', this.onLoading);
@@ -910,8 +944,25 @@ export class MapEngine {
     if (this.destroyed) return;
     this.followTilt();
     if (event.originalEvent) this.userMoveToTell = true;
-    else if ('neatFit' in event) this.fitMoveToTell = true;
+    else if ('neatFit' in event) this.kitMoveToTell = true;
     this.request();
+  };
+
+  /** A pan the user starts with a mouse or fingers: MapLibre's drag handlers. */
+  private readonly onDragStart = (event: MapEventType['dragstart']): void => {
+    if (!this.destroyed && event.originalEvent) this.options.onGesture?.('pan');
+  };
+
+  /** A turn the user starts: a right-drag, two fingers or Shift with the arrows. */
+  private readonly onRotateStart = (event: MapEventType['rotatestart']): void => {
+    if (!this.destroyed && event.originalEvent) this.options.onGesture?.('turn');
+  };
+
+  /** A pan by the arrow keys, which MapLibre eases with no drag events: the arrows without Shift. */
+  private readonly onMoveStart = (event: MapEventType['movestart']): void => {
+    const key = event.originalEvent;
+    if (this.destroyed || !(key instanceof KeyboardEvent) || key.shiftKey) return;
+    if (key.key.startsWith('Arrow')) this.options.onGesture?.('pan');
   };
 
   /** A new size of the map; MapLibre fires no `move` for it while the camera is moving. */
@@ -927,20 +978,16 @@ export class MapEngine {
   private readonly onFrame = (): void => {
     this.frame = null;
     if (this.destroyed) return;
-    if (this.userMoveToTell || this.fitMoveToTell) {
-      const by: MapMover = this.userMoveToTell ? 'user' : 'fit';
+    if (this.userMoveToTell || this.kitMoveToTell) {
       this.userMoveToTell = false;
-      this.fitMoveToTell = false;
+      this.kitMoveToTell = false;
       const center = this.map.getCenter();
-      this.options.onView(
-        {
-          center: { lat: center.lat, lon: center.lng },
-          zoom: this.map.getZoom(),
-          bearing: normalBearing(this.map.getBearing()),
-          pitch: this.map.getPitch(),
-        },
-        by,
-      );
+      this.options.onView({
+        center: { lat: center.lat, lon: center.lng },
+        zoom: this.map.getZoom(),
+        bearing: normalBearing(this.map.getBearing()),
+        pitch: this.map.getPitch(),
+      });
     }
     this.options.onCamera();
   };

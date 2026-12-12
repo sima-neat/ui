@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { NeatButton } from '@sima-palette/ui';
-import { NeatMap, type NeatMapObjectId } from '@sima-palette/ui/map';
+import { NeatMap, type NeatMapFollowState, type NeatMapObjectId } from '@sima-palette/ui/map';
 import { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS } from './area';
 import { trafficFrames } from './traffic';
 
@@ -14,9 +14,11 @@ const CAR: NeatMapObjectId = 'car 1';
  * The vehicle is car 1, the first car on the loop round a block: the one the map keeps in the
  * middle.
  *
- * Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since
- * `follow` is a model that the map sets to null. Fit shows all the traffic with the map's `fit()`,
- * which lets go too.
+ * The user can zoom and tilt and the map keeps tracking the car. Drag the map, and it pauses:
+ * `follow` keeps the car, and `followState`, a model, says `paused`, which the line beside the
+ * buttons shows. With Turn with it on, turning the map keeps the car in the middle but stops
+ * turning with it (`centered`). The map's own back button, in its top right corner, takes the car
+ * back. Fit shows all the traffic with the map's `fit()`, which pauses following too.
  *
  * Turning with the car off turns the map back to north up: the map leaves its bearing where the
  * car last headed, and the app sets `bearing` to 0.
@@ -38,7 +40,19 @@ export class Follow {
   protected readonly zoom = signal(17.5);
   protected readonly bearing = signal(0);
   protected readonly follow = signal<NeatMapObjectId | null>(CAR);
+  protected readonly state = signal<NeatMapFollowState>('tracking');
   protected readonly turn = signal(false);
+
+  /** What the camera does about the car, in words. */
+  protected readonly stateText = computed(() => {
+    if (this.follow() === null) return 'Not following';
+    const state = this.state();
+    return state === 'tracking'
+      ? 'Tracking'
+      : state === 'centered'
+        ? 'Centered, not turning'
+        : 'Paused';
+  });
 
   protected toggleFollow(): void {
     this.follow.update((id) => (id === null ? CAR : null));

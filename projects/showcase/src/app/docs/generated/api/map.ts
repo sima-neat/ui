@@ -348,7 +348,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " turns the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, and so does "
+              "text": " turns the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a pan pauses following and a turn stops the map turning with it, which "
+            },
+            {
+              "kind": "code",
+              "text": "followState"
+            },
+            {
+              "kind": "text",
+              "text": " says, and the map's back button (\"Back to car 1\") takes it back. "
             },
             {
               "kind": "code",
@@ -356,7 +364,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", which frames all the data. Followed with "
+              "text": ", which frames all the data, pauses it too. Followed with "
             },
             {
               "kind": "code",
@@ -1459,6 +1467,62 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "followControl",
+          "type": "NeatMapFollowControl",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the map shows its button back to the object followed, in its top right corner beside the north button, while "
+                },
+                {
+                  "kind": "code",
+                  "text": "followState"
+                },
+                {
+                  "kind": "text",
+                  "text": " is not "
+                },
+                {
+                  "kind": "code",
+                  "text": "tracking"
+                },
+                {
+                  "kind": "text",
+                  "text": ": "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default) or "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A press sets "
+                },
+                {
+                  "kind": "code",
+                  "text": "tracking"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
         }
       ],
       "models": [
@@ -1635,7 +1699,31 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " keeps the id, as the object may come back. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, setting "
+                  "text": " keeps the id, as the object may come back. It is the app's: no move of the user's clears it. What the camera does about it is "
+                },
+                {
+                  "kind": "code",
+                  "text": "followState"
+                },
+                {
+                  "kind": "text",
+                  "text": ": the user zooms and tilts and the camera keeps tracking (the wheel and a pinch then zoom about the object), a pan pauses it, and a turn stops it turning with the object. A new id tracks it from the start."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "followState",
+          "type": "NeatMapFollowState",
+          "default": "'tracking'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the camera does about the object "
                 },
                 {
                   "kind": "code",
@@ -1643,7 +1731,39 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " to null, and so does "
+                  "text": " names: "
+                },
+                {
+                  "kind": "code",
+                  "text": "tracking"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default) keeps it in the middle, turned with it under "
+                },
+                {
+                  "kind": "code",
+                  "text": "followBearing"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "centered"
+                },
+                {
+                  "kind": "text",
+                  "text": " keeps it in the middle but no longer turns with it, since the user turned the map; "
+                },
+                {
+                  "kind": "code",
+                  "text": "paused"
+                },
+                {
+                  "kind": "text",
+                  "text": " leaves the camera where the user panned it, or where "
                 },
                 {
                   "kind": "code",
@@ -1651,7 +1771,23 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "."
+                  "text": " framed the data. The map sets it as the user moves; the app may too, and "
+                },
+                {
+                  "kind": "code",
+                  "text": "tracking"
+                },
+                {
+                  "kind": "text",
+                  "text": " takes the object back. Of no meaning while "
+                },
+                {
+                  "kind": "code",
+                  "text": "follow"
+                },
+                {
+                  "kind": "text",
+                  "text": " is null."
                 }
               ]
             }
@@ -1796,15 +1932,15 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It lets go of "
+                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
                 },
                 {
                   "kind": "code",
-                  "text": "follow"
+                  "text": "followState"
                 },
                 {
                   "kind": "text",
-                  "text": ". With nothing to frame, or before the map draws, it does nothing."
+                  "text": "). With nothing to frame, or before the map draws, it does nothing."
                 }
               ]
             }
@@ -2060,6 +2196,80 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": " is assignable to it."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapFollowControl",
+      "kind": "type",
+      "definition": "'auto' | 'none'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Whether the map shows its button back to the object followed while it does not track it."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapFollowState",
+      "kind": "type",
+      "definition": "'tracking' | 'centered' | 'paused'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "What the camera does about the object "
+            },
+            {
+              "kind": "code",
+              "text": "follow"
+            },
+            {
+              "kind": "text",
+              "text": " names: "
+            },
+            {
+              "kind": "code",
+              "text": "tracking"
+            },
+            {
+              "kind": "text",
+              "text": " keeps it in the middle (turned with it under "
+            },
+            {
+              "kind": "code",
+              "text": "followBearing"
+            },
+            {
+              "kind": "text",
+              "text": "); "
+            },
+            {
+              "kind": "code",
+              "text": "centered"
+            },
+            {
+              "kind": "text",
+              "text": " keeps it in the middle but no longer turns with it, since the user turned the map; "
+            },
+            {
+              "kind": "code",
+              "text": "paused"
+            },
+            {
+              "kind": "text",
+              "text": " leaves the camera where the user panned it."
             }
           ]
         }

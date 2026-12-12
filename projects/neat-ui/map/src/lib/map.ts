@@ -43,8 +43,8 @@ import { MapData } from './map-data';
 import {
   constrainView,
   MapEngine,
+  type MapGesture,
   type MapHit,
-  type MapMover,
   type MapView,
   sameBounds,
   sameView,
@@ -64,6 +64,8 @@ import { MapMarkers, onMarker } from './markers';
 import type {
   NeatMapBasemap,
   NeatMapBuildings,
+  NeatMapFollowControl,
+  NeatMapFollowState,
   NeatMapNorthControl,
   NeatMapBounds,
   NeatMapFrame,
@@ -223,9 +225,11 @@ function modelAddress(address: string, assets: string, base: string): string {
  * ```
  *
  * `follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns
- * the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a
- * turn or a tilt) lets go of it, and so does `fit()`, which frames all the data. Followed with
- * `followBearing` on a tilted map, the camera drives along in 3D behind the object.
+ * the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a
+ * pan pauses following and a turn stops the map turning with it, which `followState` says, and the
+ * map's back button ("Back to car 1") takes it back. `fit()`, which frames all the data, pauses it
+ * too. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the
+ * object.
  *
  * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
  * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
@@ -323,23 +327,41 @@ function modelAddress(address: string, assets: string, base: string): string {
     <div #map class="map"></div>
     <!-- Where the markers' views are made; their content goes into the map at once. -->
     <ng-container #markers />
-    @if (northButton()) {
+    @if (backButton() || northButton()) {
       <div class="controls">
-        <button
-          neatButton
-          class="north"
-          type="button"
-          variant="secondary"
-          size="small"
-          iconOnly
-          neatTooltipPosition="left"
-          aria-label="Turn to north"
-          neatTooltip="Turn to north"
-          (click)="turnNorth()"
-        >
-          <!-- The needle points north as the map shows it: turned back by the map's bearing. -->
-          <neat-icon name="north" [size]="16" [style.rotate.deg]="-bearing()" />
-        </button>
+        @if (backButton()) {
+          <button
+            neatButton
+            class="back"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="left"
+            [attr.aria-label]="backLabel()"
+            [neatTooltip]="backLabel()"
+            (click)="followState.set('tracking')"
+          >
+            <neat-icon name="recenter" [size]="16" />
+          </button>
+        }
+        @if (northButton()) {
+          <button
+            neatButton
+            class="north"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="left"
+            aria-label="Turn to north"
+            neatTooltip="Turn to north"
+            (click)="turnNorth()"
+          >
+            <!-- The needle points north as the map shows it: turned back by the map's bearing. -->
+            <neat-icon name="north" [size]="16" [style.rotate.deg]="-bearing()" />
+          </button>
+        }
       </div>
     }
     <!-- What the map shows, for a screen reader: written by the frames, at most once a second. -->
@@ -522,13 +544,28 @@ export class NeatMap {
    *
    * With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`)
    * its turn, and the view models follow. While the frame holds no such object the camera stays
-   * where it is and `follow` keeps the id, as the object may come back. Any move of the user's (a
-   * drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, setting `follow` to null,
-   * and so does `fit()`.
+   * where it is and `follow` keeps the id, as the object may come back. It is the app's: no move of
+   * the user's clears it. What the camera does about it is `followState`: the user zooms and tilts
+   * and the camera keeps tracking (the wheel and a pinch then zoom about the object), a pan pauses
+   * it, and a turn stops it turning with the object. A new id tracks it from the start.
    */
   readonly follow = model<NeatMapObjectId | null>(null);
   /** Whether the camera following an object turns with it, the object's `bearing` up. */
   readonly followBearing = input(false, { transform: booleanAttribute });
+  /**
+   * What the camera does about the object `follow` names: `tracking` (the default) keeps it in the
+   * middle, turned with it under `followBearing`; `centered` keeps it in the middle but no longer
+   * turns with it, since the user turned the map; `paused` leaves the camera where the user panned
+   * it, or where `fit()` framed the data. The map sets it as the user moves; the app may too, and
+   * `tracking` takes the object back. Of no meaning while `follow` is null.
+   */
+  readonly followState = model<NeatMapFollowState>('tracking');
+  /**
+   * Whether the map shows its button back to the object followed, in its top right corner beside
+   * the north button, while `followState` is not `tracking`: `auto` (the default) or `none`. A
+   * press sets `tracking`.
+   */
+  readonly followControl = input<NeatMapFollowControl>('auto');
 
   protected readonly osmAttribution = OSM_ATTRIBUTION;
   protected readonly osmCopyright = OSM_COPYRIGHT;
@@ -603,11 +640,30 @@ export class NeatMap {
   protected readonly northButton = computed(() => {
     const control = this.northControl();
     if (!this.interactive() || control === 'none') return false;
-    if (this.follow() !== null && this.followBearing()) return false;
+    if (this.turnsWithObject()) return false;
     if (control === 'always') return true;
     const turned = ((this.bearing() % 360) + 360) % 360;
     return Math.min(turned, 360 - turned) > NORTH_TOLERANCE;
   });
+
+  /** Whether the camera turns with the object it follows, which no turn of the user's can hold. */
+  private readonly turnsWithObject = computed(
+    () => this.follow() !== null && this.followBearing() && this.followState() === 'tracking',
+  );
+
+  /** Whether the button back to the object followed shows: while the camera does not track it. */
+  protected readonly backButton = computed(
+    () =>
+      this.followControl() !== 'none' &&
+      this.follow() !== null &&
+      this.followState() !== 'tracking',
+  );
+
+  /** The back button's name: "Back to car 1". */
+  protected readonly backLabel = computed(() => `Back to ${this.follow()}`);
+
+  /** The object `follow` named before, so a new id is tracked from the start. */
+  private followed: NeatMapObjectId | null = null;
 
   private readonly modelAddresses = computed<Readonly<Record<string, string>>>(() => {
     const base = this.document.baseURI;
@@ -684,7 +740,22 @@ export class NeatMap {
       this.hovered();
       this.follow();
       this.followBearing();
+      this.followState();
       untracked(() => this.schedule());
+    });
+    // A new object followed is tracked from the start, whatever the user did with the last one.
+    effect(() => {
+      const id = this.follow();
+      untracked(() => {
+        if (id === this.followed) return;
+        this.followed = id;
+        if (id !== null && this.followState() !== 'tracking') this.followState.set('tracking');
+      });
+    });
+    // While the camera keeps an object in the middle, the wheel and a pinch zoom about it.
+    effect(() => {
+      const around = this.follow() !== null && this.followState() !== 'paused';
+      if (this.made()) untracked(() => this.engine?.setZoomAroundCenter(around));
     });
     // The app's write to `hovered` ends a tap's readout, which would take it back at the next frame.
     effect(() => {
@@ -779,7 +850,8 @@ export class NeatMap {
         wheel: untracked(this.wheel),
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),
-        onView: (moved, by) => this.zone.run(() => this.cameraMoved(moved, by)),
+        onView: (moved) => this.zone.run(() => this.cameraMoved(moved)),
+        onGesture: (gesture) => this.zone.run(() => this.userGesture(gesture)),
         onCamera: this.tickNow,
         onBusy: (busy) => this.zone.run(() => this.busy.set(busy)),
         onError: (message) => {
@@ -824,8 +896,8 @@ export class NeatMap {
    * Frames all the data: the frame's objects, points, lines and grids, the layers and the markers,
    * as large as the zoom extent lets the map show them, with a tenth of its smaller side left
    * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
-   * and the view models follow. A single position is centered at the zoom the map has. It lets go
-   * of `follow`. With nothing to frame, or before the map draws, it does nothing.
+   * and the view models follow. A single position is centered at the zoom the map has. It pauses
+   * following (`followState`). With nothing to frame, or before the map draws, it does nothing.
    */
   fit(): void {
     const { engine, surface } = this;
@@ -840,7 +912,7 @@ export class NeatMap {
     );
     const side = Math.min(surface.clientWidth, surface.clientHeight);
     if (!extent || !(side > 0)) return;
-    this.follow.set(null);
+    if (this.follow() !== null) this.followState.set('paused');
     const options = {
       padding: side * FIT_PADDING,
       duration: reducedMotion() ? 0 : FIT_MS,
@@ -861,10 +933,9 @@ export class NeatMap {
 
   /**
    * A move the engine told, the user's or the kit's (a fit, a turn to north): the view models take
-   * it, and the user's lets go of the object followed.
+   * it.
    */
-  private cameraMoved(moved: MapView, by: MapMover): void {
-    if (by === 'user' && this.follow() !== null) this.follow.set(null);
+  private cameraMoved(moved: MapView): void {
     this.adopt(moved);
     this.schedule();
   }
@@ -882,14 +953,28 @@ export class NeatMap {
   }
 
   /**
-   * Centers the camera on the object `follow` names, turned to its bearing with `followBearing`,
-   * and writes the view models; nothing while the frame holds no such object, nor while a move of
-   * the user's waits for the engine's frame, which lets go of the object: moving the camera then
-   * would undo the user's move.
+   * A pan or a turn the user started: a pan pauses following, and a turn while the camera turns
+   * with the object keeps it centered but no longer turned with it. Zooms and tilts keep it.
+   */
+  private userGesture(gesture: MapGesture): void {
+    if (this.follow() === null) return;
+    const state = this.followState();
+    if (gesture === 'pan' && state !== 'paused') this.followState.set('paused');
+    else if (gesture === 'turn' && state === 'tracking' && this.followBearing()) {
+      this.followState.set('centered');
+    }
+  }
+
+  /**
+   * Centers the camera on the object `follow` names, turned to its bearing while `followBearing`
+   * and `tracking`, and writes the view models; nothing while following is paused or the frame
+   * holds no such object, nor while a move of the user's waits for the engine's frame: moving the
+   * camera then would undo the user's move.
    */
   private keepFollowing(engine: MapEngine, objects: readonly NeatMapObject[]): void {
     const id = untracked(this.follow);
-    if (id === null || engine.userMovePending()) return;
+    const state = untracked(this.followState);
+    if (id === null || state === 'paused' || engine.userMovePending()) return;
     const object = objects[objectIndex(objects, id)];
     if (!object) return;
     const shown = this.shown;
@@ -897,7 +982,8 @@ export class NeatMap {
       {
         center: { lat: object.lat, lon: object.lon },
         zoom: shown.zoom,
-        bearing: untracked(this.followBearing) ? object.bearing : shown.bearing,
+        bearing:
+          untracked(this.followBearing) && state === 'tracking' ? object.bearing : shown.bearing,
         pitch: shown.pitch,
       },
       shown,

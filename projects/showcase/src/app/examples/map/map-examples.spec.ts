@@ -593,11 +593,19 @@ describe('the map examples with data', () => {
       expect(map.follow()).toBe('car 1');
     });
 
-    it('shows that a move of the user’s let go', () => {
-      // The map sets `follow` to null on a drag; the example's binding carries it.
-      map.follow.set(null);
+    it('shows what the camera does: tracking, paused by a drag, and back', () => {
+      const state = () => element.querySelector('.state')?.textContent?.trim();
+      expect(state()).toBe('Tracking');
+      // The map sets `followState` on a drag; the example's binding carries it.
+      map.followState.set('paused');
       fixture.detectChanges();
-      expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('false');
+      expect(state()).toBe('Paused');
+      expect(button('Follow car 1').getAttribute('aria-pressed')).toBe('true');
+      map.followState.set('centered');
+      fixture.detectChanges();
+      expect(state()).toBe('Centered, not turning');
+      press('Follow car 1');
+      expect(state()).toBe('Not following');
     });
 
     it('turns the map with the car, and back to north up', () => {

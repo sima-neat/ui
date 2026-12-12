@@ -25,6 +25,8 @@ import {
 import type {
   NeatMapBasemap,
   NeatMapBuildings,
+  NeatMapFollowControl,
+  NeatMapFollowState,
   NeatMapNorthControl,
   NeatMapBounds,
   NeatMapFrame,
@@ -81,6 +83,8 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [markers]="markers()"
     [(follow)]="follow"
     [followBearing]="followBearing()"
+    [(followState)]="followState"
+    [followControl]="followControl()"
   >
     <ng-template neatMapMarker let-marker>
       <button type="button" class="stop" (click)="pressed.push(marker.id)">
@@ -115,6 +119,8 @@ class Host {
   readonly markers = signal<readonly NeatMapMarker[]>([]);
   readonly follow = signal<NeatMapObjectId | null>(null);
   readonly followBearing = signal(false);
+  readonly followState = signal<NeatMapFollowState>('tracking');
+  readonly followControl = signal<NeatMapFollowControl>('auto');
   /** The ids of the markers whose button was clicked. */
   readonly pressed: (string | number)[] = [];
   readonly picks: NeatMapPick[] = [];
@@ -1329,6 +1335,7 @@ describe('NeatMap', () => {
         host.follow.set('b');
         await flush();
         // The user drags, and the map's next frame comes before the engine's frame that tells it.
+        map().fire('dragstart', { originalEvent: new MouseEvent('mousedown') });
         map().userMove({ lng: 9.1 });
         host.frame.set({ objects: [a, { ...b, lat: 48.791 }] });
         await settle();
@@ -1340,21 +1347,118 @@ describe('NeatMap', () => {
         await settle();
         expect(jumps()).toHaveLength(count);
         expect(map().camera.lng).toBe(9.1);
-        expect(host.follow()).toBeNull();
+        expect(host.follow()).toBe('b');
         expect(host.center().lon).toBe(9.1);
       });
 
-      it('lets go when the user moves the map', async () => {
+      /** The user starts a gesture as MapLibre tells it: a drag's or a turn's start event. */
+      const gesture = (type: 'dragstart' | 'rotatestart') =>
+        map().fire(type, { originalEvent: new MouseEvent('mousedown') });
+      const back = () => element.querySelector<HTMLButtonElement>('button.back');
+
+      it('keeps tracking through a zoom or a tilt of the user’s', async () => {
         host.follow.set('b');
         await flush();
+        map().userMove({ zoom: 17, pitch: 30 });
+        await flush();
+        expect(host.follow()).toBe('b');
+        expect(host.followState()).toBe('tracking');
+        host.frame.set({ objects: [a, { ...b, lat: 48.792 }] });
+        await flush();
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.792] });
+        expect(back()).toBeNull();
+      });
+
+      it('pauses on a pan, keeps follow, and the back button takes the object back', async () => {
+        host.follow.set('b');
+        await flush();
+        gesture('dragstart');
         map().userMove({ lng: 9.1 });
         await flush();
-        expect(host.follow()).toBeNull();
+        expect(host.follow()).toBe('b');
+        expect(host.followState()).toBe('paused');
         const count = jumps().length;
         host.frame.set({ objects: [a, { ...b, lat: 48.792 }] });
         await flush();
-        expect(jumps()).toHaveLength(count);
+        expect(jumps(), 'paused: the camera stays').toHaveLength(count);
         expect(host.center()).toEqual({ lat: 48.79, lon: 9.1 });
+        const button = back()!;
+        expect(button.getAttribute('aria-label')).toBe('Back to b');
+        expect(button.querySelector('neat-icon')?.getAttribute('data-icon')).toBe('recenter');
+        button.click();
+        await flush();
+        expect(host.followState()).toBe('tracking');
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.792] });
+        expect(back()).toBeNull();
+      });
+
+      it('pans by the arrow keys, which pause, and turns or tilts by Shift with them, which do not', async () => {
+        host.follow.set('b');
+        await flush();
+        const key = (init: KeyboardEventInit) =>
+          map().fire('movestart', { originalEvent: new KeyboardEvent('keydown', init) });
+        key({ key: 'ArrowUp', shiftKey: true });
+        await flush();
+        expect(host.followState()).toBe('tracking');
+        key({ key: 'ArrowLeft' });
+        await flush();
+        expect(host.followState()).toBe('paused');
+      });
+
+      it('stops turning with the object on a turn of the user’s, and keeps it in the middle', async () => {
+        host.followBearing.set(true);
+        host.follow.set('b');
+        await flush();
+        expect(lastJump()).toMatchObject({ bearing: 40 });
+        gesture('rotatestart');
+        map().userMove({ bearing: 10 });
+        await flush();
+        expect(host.followState()).toBe('centered');
+        host.frame.set({ objects: [a, { ...b, lat: 48.792, bearing: 80 }] });
+        await flush();
+        expect(lastJump()).toMatchObject({ center: [9.2, 48.792], bearing: 10 });
+        expect(back()?.getAttribute('aria-label')).toBe('Back to b');
+        back()!.click();
+        await flush();
+        expect(lastJump()).toMatchObject({ bearing: 80 });
+      });
+
+      it('leaves its state alone without an object, and tracks a new one from the start', async () => {
+        gesture('dragstart');
+        await flush();
+        expect(host.followState()).toBe('tracking');
+        host.follow.set('b');
+        await flush();
+        gesture('dragstart');
+        await flush();
+        expect(host.followState()).toBe('paused');
+        host.follow.set('a');
+        await flush();
+        expect(host.followState()).toBe('tracking');
+      });
+
+      it('shows no back button with followControl none', async () => {
+        host.followControl.set('none');
+        host.follow.set('b');
+        await flush();
+        gesture('dragstart');
+        await flush();
+        expect(host.followState()).toBe('paused');
+        expect(back()).toBeNull();
+      });
+
+      it('zooms about the object while it tracks it, and about the pointer once paused', async () => {
+        host.interactive.set(true);
+        await flush();
+        expect(map().scrollZoom.options).toBeUndefined();
+        host.follow.set('b');
+        await flush();
+        expect(map().scrollZoom.options).toEqual({ around: 'center' });
+        expect(map().touchZoomRotate.options).toEqual({ around: 'center' });
+        gesture('dragstart');
+        await flush();
+        expect(map().scrollZoom.options).toBeUndefined();
+        expect(map().scrollZoom.isEnabled()).toBe(true);
       });
     });
 
@@ -1402,12 +1506,13 @@ describe('NeatMap', () => {
         expect(fits()[0][1]).toMatchObject({ duration: 0 });
       });
 
-      it('writes the view models as the camera fits, and lets go of follow', async () => {
+      it('writes the view models as the camera fits, and pauses following', async () => {
         host.frame.set({ objects: [{ ...car, id: 'a' }] });
         host.follow.set('a');
         await settle();
         neatMap().fit();
-        expect(host.follow()).toBeNull();
+        expect(host.follow()).toBe('a');
+        expect(host.followState()).toBe('paused');
         runFrames();
         await settle();
         expect(host.center().lat).toBeCloseTo(48.78);
@@ -1423,6 +1528,7 @@ describe('NeatMap', () => {
         runFrames();
         await settle();
         expect(host.follow()).toBe('a');
+        expect(host.followState()).toBe('tracking');
       });
 
       it('moves nothing with nothing to frame, nor on a map of no size', () => {

@@ -21,6 +21,7 @@
       Turn with it
     </button>
     <button neatButton type="button" variant="text" size="small" (click)="map.fit()">Fit</button>
+    <span class="state" aria-live="polite">{{ stateText() }}</span>
   </div>
   <neat-map
     #map
@@ -34,6 +35,7 @@
     [panBounds]="area"
     [frame]="frame()"
     [(follow)]="follow"
+    [(followState)]="state"
     [followBearing]="turn()"
     interactive
   />

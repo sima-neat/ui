@@ -19,6 +19,16 @@ export type NeatMapBuildings = 'solid' | 'see-through';
  */
 export type NeatMapNorthControl = 'none' | 'auto' | 'always';
 
+/**
+ * What the camera does about the object `follow` names: `tracking` keeps it in the middle (turned
+ * with it under `followBearing`); `centered` keeps it in the middle but no longer turns with it,
+ * since the user turned the map; `paused` leaves the camera where the user panned it.
+ */
+export type NeatMapFollowState = 'tracking' | 'centered' | 'paused';
+
+/** Whether the map shows its button back to the object followed while it does not track it. */
+export type NeatMapFollowControl = 'auto' | 'none';
+
 /** A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes. */
 export interface NeatMapBounds {
   /** The west edge's longitude. */

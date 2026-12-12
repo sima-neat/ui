@@ -182,6 +182,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;
@@ -363,6 +370,13 @@ figcaption {
 .follow {
   display: grid;
   gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
 }
 
 /* A marker's content: the app's own small card, centered on its place. */
@@ -655,6 +669,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;
@@ -826,6 +847,13 @@ figcaption {
 .follow {
   display: grid;
   gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
 }
 
 /* A marker's content: the app's own small card, centered on its place. */
@@ -1222,6 +1250,13 @@ figcaption {
 .follow {
   display: grid;
   gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
 }
 
 /* A marker's content: the app's own small card, centered on its place. */
@@ -1746,6 +1781,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;
@@ -2247,6 +2289,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;
@@ -2435,6 +2484,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;
@@ -2457,7 +2513,7 @@ The camera follows a vehicle: `follow` names it, and the map keeps it in the mid
 
 The vehicle is car 1, the first car on the loop round a block: the one the map keeps in the middle.
 
-Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since `follow` is a model that the map sets to null. Fit shows all the traffic with the map's `fit()`, which lets go too.
+The user can zoom and tilt and the map keeps tracking the car. Drag the map, and it pauses: `follow` keeps the car, and `followState`, a model, says `paused`, which the line beside the buttons shows. With Turn with it on, turning the map keeps the car in the middle but stops turning with it (`centered`). The map's own back button, in its top right corner, takes the car back. Fit shows all the traffic with the map's `fit()`, which pauses following too.
 
 Turning with the car off turns the map back to north up: the map leaves its bearing where the car last headed, and the app sets `bearing` to 0.
 
@@ -2472,9 +2528,9 @@ Turning with the car off turns the map back to north up: the map leaves its bear
 `9-follow.example.ts`
 
 ```ts
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { NeatButton } from '@sima-palette/ui';
-import { NeatMap, type NeatMapObjectId } from '@sima-palette/ui/map';
+import { NeatMap, type NeatMapFollowState, type NeatMapObjectId } from '@sima-palette/ui/map';
 import { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS } from './area';
 import { trafficFrames } from './traffic';
 
@@ -2498,7 +2554,19 @@ export class Follow {
   protected readonly zoom = signal(17.5);
   protected readonly bearing = signal(0);
   protected readonly follow = signal<NeatMapObjectId | null>(CAR);
+  protected readonly state = signal<NeatMapFollowState>('tracking');
   protected readonly turn = signal(false);
+
+  /** What the camera does about the car, in words. */
+  protected readonly stateText = computed(() => {
+    if (this.follow() === null) return 'Not following';
+    const state = this.state();
+    return state === 'tracking'
+      ? 'Tracking'
+      : state === 'centered'
+        ? 'Centered, not turning'
+        : 'Paused';
+  });
 
   protected toggleFollow(): void {
     this.follow.update((id) => (id === null ? CAR : null));
@@ -2537,6 +2605,7 @@ export class Follow {
       Turn with it
     </button>
     <button neatButton type="button" variant="text" size="small" (click)="map.fit()">Fit</button>
+    <span class="state" aria-live="polite">{{ stateText() }}</span>
   </div>
   <neat-map
     #map
@@ -2550,6 +2619,7 @@ export class Follow {
     [panBounds]="area"
     [frame]="frame()"
     [(follow)]="follow"
+    [(followState)]="state"
     [followBearing]="turn()"
     interactive
   />
@@ -2881,6 +2951,13 @@ figcaption {
 .follow {
   display: grid;
   gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
 }
 
 /* A marker's content: the app's own small card, centered on its place. */
@@ -3385,6 +3462,13 @@ figcaption {
   gap: var(--neat-space-3);
 }
 
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 /* A marker's content: the app's own small card, centered on its place. */
 .place {
   display: block;
@@ -3430,7 +3514,7 @@ Hovering an object with a mouse or pen, or tapping it, outlines it and reads it 
 </neat-map>
 ```
 
-`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, and so does `fit()`, which frames all the data. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the object.
+`follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a pan pauses following and a turn stops the map turning with it, which `followState` says, and the map's back button ("Back to car 1") takes it back. `fit()`, which frames all the data, pauses it too. Followed with `followBearing` on a tilted map, the camera drives along in 3D behind the object.
 
 The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets` looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map draws its background and nothing else.
 
@@ -3557,6 +3641,10 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   Whether the camera following an object turns with it, the object's `bearing` up.
 
+- **`followControl`** `NeatMapFollowControl`, default `'auto'`
+
+  Whether the map shows its button back to the object followed, in its top right corner beside the north button, while `followState` is not `tracking`: `auto` (the default) or `none`. A press sets `tracking`.
+
 **Models (two-way)**
 
 - **`center`** `NeatMapPosition`, required
@@ -3587,7 +3675,11 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The object the camera follows, by its `id`, or by its index in the frame's `objects` without one; of an id that repeats, the first object. Null for none.
 
-  With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`) its turn, and the view models follow. While the frame holds no such object the camera stays where it is and `follow` keeps the id, as the object may come back. Any move of the user's (a drag, a zoom by wheel, pinch or key, a turn or a tilt) lets go of it, setting `follow` to null, and so does `fit()`.
+  With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`) its turn, and the view models follow. While the frame holds no such object the camera stays where it is and `follow` keeps the id, as the object may come back. It is the app's: no move of the user's clears it. What the camera does about it is `followState`: the user zooms and tilts and the camera keeps tracking (the wheel and a pinch then zoom about the object), a pan pauses it, and a turn stops it turning with the object. A new id tracks it from the start.
+
+- **`followState`** `NeatMapFollowState`, default `'tracking'`
+
+  What the camera does about the object `follow` names: `tracking` (the default) keeps it in the middle, turned with it under `followBearing`; `centered` keeps it in the middle but no longer turns with it, since the user turned the map; `paused` leaves the camera where the user panned it, or where `fit()` framed the data. The map sets it as the user moves; the app may too, and `tracking` takes the object back. Of no meaning while `follow` is null.
 
 **Outputs**
 
@@ -3631,7 +3723,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   fit(): void
   ```
 
-  Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It lets go of `follow`. With nothing to frame, or before the map draws, it does nothing.
+  Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following (`followState`). With nothing to frame, or before the map draws, it does nothing.
 
 - **`turnNorth`**
 
@@ -3979,6 +4071,26 @@ When an interactive map shows its north button, which turns it back to north: `a
 
 ```ts
 type NeatMapNorthControl = 'none' | 'auto' | 'always'
+```
+
+### `NeatMapFollowState`
+
+Type from `@sima-palette/ui/map`.
+
+What the camera does about the object `follow` names: `tracking` keeps it in the middle (turned with it under `followBearing`); `centered` keeps it in the middle but no longer turns with it, since the user turned the map; `paused` leaves the camera where the user panned it.
+
+```ts
+type NeatMapFollowState = 'tracking' | 'centered' | 'paused'
+```
+
+### `NeatMapFollowControl`
+
+Type from `@sima-palette/ui/map`.
+
+Whether the map shows its button back to the object followed while it does not track it.
+
+```ts
+type NeatMapFollowControl = 'auto' | 'none'
 ```
 
 ### `NeatMapPick`

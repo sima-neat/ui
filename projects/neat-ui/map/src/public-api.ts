@@ -14,6 +14,8 @@ export type {
   NeatMapBounds,
   NeatMapFeature,
   NeatMapFeatureCollection,
+  NeatMapFollowControl,
+  NeatMapFollowState,
   NeatMapFrame,
   NeatMapGeometry,
   NeatMapGrid,

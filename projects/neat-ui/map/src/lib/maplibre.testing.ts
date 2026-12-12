@@ -29,7 +29,9 @@ import { FakeGL, asWebGL } from './webgl.testing';
 /** One handler of the fake map (drag pan, scroll zoom, ...). */
 export interface FakeHandler {
   enabled: boolean;
-  enable(): void;
+  /** The options it was last enabled with, as MapLibre's zoom handlers take `{ around }`. */
+  options: unknown;
+  enable(options?: unknown): void;
   disable(): void;
   isEnabled(): boolean;
 }
@@ -37,8 +39,10 @@ export interface FakeHandler {
 function handler(enabled = true): FakeHandler {
   const self: FakeHandler = {
     enabled,
-    enable: () => {
+    options: undefined,
+    enable: (options?: unknown) => {
       self.enabled = true;
+      self.options = options;
     },
     disable: () => {
       self.enabled = false;

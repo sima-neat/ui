@@ -1502,11 +1502,11 @@ and a style language are where a renderer's years go.
   more than half a degree, `always` or `none`) is the map's one control of its own, a small
   secondary icon button in its top right corner with the kit's `north` icon, a needle turned back by
   the map's bearing so it points north as the map shows it. A press, or `turnNorth()`, turns the map
-  to north over 250 ms (at once under reduced motion), its tilt kept, as a move of the kit's
-  (`MapMover` `fit`), so it lets go of nothing the user holds. A still map has none, and neither has
-  a map that turns with a followed object (`follow` with `followBearing`). The keyboard's tab stop
-  is MapLibre's canvas, named by `label`, since MapLibre listens for keys there; the kit draws the
-  focus ring on the host.
+  to north over 250 ms (at once under reduced motion), its tilt kept, as a move of the kit's, no
+  gesture of the user's, so it changes nothing of `followState`. A still map has none, and neither
+  has a map that turns with a followed object it tracks (`follow` with `followBearing`). The
+  keyboard's tab stop is MapLibre's canvas, named by `label`, since MapLibre listens for keys there;
+  the kit draws the focus ring on the host.
 - **The map's assets are the kit's, in one folder,** the package's `assets/neat-map`, which an app
   copies to `neat-map/` in its build's assets, where `assets` looks by default, as the showcase's
   `angular.json` does; `NeatMap`'s doc says how. It holds the label fonts, Noto Sans Regular,
@@ -1631,13 +1631,25 @@ and a style language are where a renderer's years go.
   still hear their keys. A drag that starts on a marker still pans.
 - **Follow and fit:** `follow`, a model of an object's id, centers the camera on that object with
   each frame, keeping the zoom, the pitch and, without `followBearing`, the bearing, and the view
-  models follow. While the frame lacks the object the camera stays and `follow` keeps the id. Any
-  move of the user's (a drag, the wheel, a pinch, a key, a turn, a tilt) sets it to null, and a move
-  still waiting for MapLibre's frame keeps the camera from following, so it never snaps back.
-  `fit()` frames all the data (the frame, the layers and the markers, `extent.ts`) with a tenth of
-  the map's smaller side around it, over 250 ms on the diagram's curve or at once under reduced
-  motion, turned and tilted as it is. A single position is centered at the zoom the map has, nothing
-  to frame moves nothing, and a fit sets `follow` to null.
+  models follow. While the frame lacks the object the camera stays and `follow` keeps the id.
+  `follow` is the app's intent and no move of the user's clears it; what the camera does about it is
+  `followState` (`NeatMapFollowState`), a model: `tracking` (centered, and turned with the object
+  under `followBearing`), `centered` (still centered, but the user turned the map, so it no longer
+  turns with the object) or `paused` (the user panned away, or `fit()` framed the data). Why a
+  second model and not `follow` set to null, as before 2026-12-12: a null could not tell "nothing to
+  follow" from "the user panned away", and the app's intent was lost. The engine tells the user's
+  gestures from MapLibre's events (`onGesture`: `dragstart` and the arrow keys without Shift are a
+  pan, `rotatestart` a turn); a zoom or a tilt keeps tracking, and while the camera keeps the object
+  in the middle the wheel and a pinch zoom about the map's center (`setZoomAroundCenter`, MapLibre's
+  `around: 'center'`), so a zoom does not move the object away to be pulled back. A new id starts at
+  `tracking`. While the state is not `tracking`, the map shows its back button (the kit's `recenter`
+  icon, "Back to <id>", beside the north button; `followControl`: `auto` or `none`), which sets
+  `tracking`; the app may set it too. A move still waiting for MapLibre's frame keeps the camera
+  from following, so it never snaps back. `fit()` frames all the data (the frame, the layers and the
+  markers, `extent.ts`) with a tenth of the map's smaller side around it, over 250 ms on the
+  diagram's curve or at once under reduced motion, turned and tilted as it is. A single position is
+  centered at the zoom the map has, nothing to frame moves nothing, and a fit pauses following
+  (`followState` `paused`).
 - **3D, while tilted.** At `pitch` above 0 the map is a 3D view, and at 0 nothing of it is drawn
   or loaded. Its parts are units of the entry: `scene-geometry.ts` (an object's size, its matrix and
   its box's corners, in Web Mercator relative to an origin), `box-hit.ts` (the hit test),

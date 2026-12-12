@@ -27,7 +27,6 @@ import {
   tileSource,
   zoomRange,
   type MapEngineOptions,
-  type MapMover,
   type MapSceneObject,
   type MapView,
 } from './map-engine';
@@ -65,7 +64,7 @@ describe('tileSource', () => {
 describe('MapEngine', () => {
   let module: FakeModule;
   let frames: FrameRequestCallback[];
-  let views: Mock<(view: MapView, by: MapMover) => void>;
+  let views: Mock<(view: MapView) => void>;
   let errors: Mock<(message: string) => void>;
   let busy: Mock<(busy: boolean) => void>;
   let cameras: Mock<() => void>;
@@ -100,7 +99,7 @@ describe('MapEngine', () => {
     module = fakeMaplibre();
     frames = [];
     engines = [];
-    views = vi.fn<(view: MapView, by: MapMover) => void>();
+    views = vi.fn<(view: MapView) => void>();
     errors = vi.fn<(message: string) => void>();
     busy = vi.fn<(busy: boolean) => void>();
     cameras = vi.fn<() => void>();
@@ -339,18 +338,15 @@ describe('MapEngine', () => {
     expect(views).not.toHaveBeenCalled();
     runFrames();
     expect(views).toHaveBeenCalledTimes(1);
-    expect(views).toHaveBeenCalledWith(
-      {
-        center: { lat: 50, lon: 11 },
-        zoom: 12,
-        bearing: 270,
-        pitch: 30,
-      },
-      'user',
-    );
+    expect(views).toHaveBeenCalledWith({
+      center: { lat: 50, lon: 11 },
+      zoom: 12,
+      bearing: 270,
+      pitch: 30,
+    });
     map().userMove({ bearing: 360 });
     runFrames();
-    expect(views).toHaveBeenLastCalledWith(expect.objectContaining({ bearing: 0 }), 'user');
+    expect(views).toHaveBeenLastCalledWith(expect.objectContaining({ bearing: 0 }));
   });
 
   it('says a move of the user’s is pending from its event until its frame tells it', () => {
@@ -437,7 +433,7 @@ describe('MapEngine', () => {
     runFrames();
     expect(cameras).toHaveBeenCalledTimes(1);
     // The user's move is told as before, with the camera as it is now.
-    expect(views).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ zoom: 6 }), 'user');
+    expect(views).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ zoom: 6 }));
     engine.setView({ ...VIEW, zoom: 7 });
     runFrames();
     expect(cameras).toHaveBeenCalledTimes(2);
@@ -620,12 +616,11 @@ describe('MapEngine', () => {
       runFrames();
       expect(views).toHaveBeenCalledTimes(1);
       expect(views.mock.calls[0][0].center.lon).toBeCloseTo(9.18);
-      expect(views.mock.calls[0][1]).toBe('fit');
-      // A user's move in the same frame makes the frame's move the user's.
+      // A user's move in the same frame is told with it, once.
       engine.fitBounds(DEPOT, { padding: 0, duration: 0, easing: linear });
       map().userMove({ zoom: 13 });
       runFrames();
-      expect(views).toHaveBeenLastCalledWith(expect.objectContaining({ zoom: 13 }), 'user');
+      expect(views).toHaveBeenLastCalledWith(expect.objectContaining({ zoom: 13 }));
       views.mockClear();
       // A setView after it is still not told.
       engine.setView(VIEW);

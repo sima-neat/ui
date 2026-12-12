@@ -123,6 +123,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -249,6 +250,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -460,6 +462,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -577,6 +580,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -857,6 +861,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -1180,6 +1185,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -1525,6 +1531,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -1627,6 +1634,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -1676,7 +1684,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since "
+            "text": "The user can zoom and tilt and the map keeps tracking the car. Drag the map, and it pauses: "
           },
           {
             "kind": "code",
@@ -1684,7 +1692,31 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " is a model that the map sets to null. Fit shows all the traffic with the map's "
+            "text": " keeps the car, and "
+          },
+          {
+            "kind": "code",
+            "text": "followState"
+          },
+          {
+            "kind": "text",
+            "text": ", a model, says "
+          },
+          {
+            "kind": "code",
+            "text": "paused"
+          },
+          {
+            "kind": "text",
+            "text": ", which the line beside the buttons shows. With Turn with it on, turning the map keeps the car in the middle but stops turning with it ("
+          },
+          {
+            "kind": "code",
+            "text": "centered"
+          },
+          {
+            "kind": "text",
+            "text": "). The map's own back button, in its top right corner, takes the car back. Fit shows all the traffic with the map's "
           },
           {
             "kind": "code",
@@ -1692,7 +1724,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": ", which lets go too."
+            "text": ", which pauses following too."
           }
         ]
       },
@@ -1717,15 +1749,16 @@ export const EXAMPLES: readonly DocsExample[] = [
     "shows": [
       "@sima-palette/ui#NeatButton",
       "@sima-palette/ui/map#NeatMap",
+      "@sima-palette/ui/map#NeatMapFollowState",
       "@sima-palette/ui/map#NeatMapObjectId"
     ],
     "files": [
       {
         "name": "9-follow.example.ts",
         "code": [
-          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapObjectId } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapFollowState, "],["keyword","type"],["text"," NeatMapObjectId } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n"],
           ["comment","/** The vehicle the example follows: the first car on the loop. */"],["text","\n"],
@@ -1742,7 +1775,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zoom = signal(17.5);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bearing = signal(0);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," follow = signal<NeatMapObjectId | "],["keyword","null"],["text",">(CAR);\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," state = signal<NeatMapFollowState>("],["string","'tracking'"],["text",");\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," turn = signal("],["keyword","false"],["text",");\n\n  "],
+          ["comment","/** What the camera does about the car, in words. */"],["text","\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," stateText = computed(() => {\n    "],
+          ["keyword","if"],["text"," ("],["keyword","this"],["text",".follow() === "],["keyword","null"],["text",") "],["keyword","return"],["text"," "],["string","'Not following'"],["text",";\n    "],
+          ["keyword","const"],["text"," state = "],["keyword","this"],["text",".state();\n    "],
+          ["keyword","return"],["text"," state === "],["string","'tracking'"],["text","\n      ? "],
+          ["string","'Tracking'"],["text","\n      : state === "],
+          ["string","'centered'"],["text","\n        ? "],
+          ["string","'Centered, not turning'"],["text","\n        : "],
+          ["string","'Paused'"],["text",";\n  });\n\n  "],
           ["keyword","protected"],["text"," toggleFollow(): "],["keyword","void"],["text"," {\n    "],
           ["keyword","this"],["text",".follow.update((id) => (id === "],["keyword","null"],["text"," ? CAR : "],["keyword","null"],["text","));\n  }\n\n  "],
           ["keyword","protected"],["text"," toggleTurn(): "],["keyword","void"],["text"," {\n    "],
@@ -1753,7 +1796,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "9-follow.example.html",
         "code": [
-          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the loop\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
+          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n    <span class=\"state\" aria-live=\"polite\">{{ stateText() }}</span>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the loop\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [(followState)]=\"state\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
         ]
       },
       {
@@ -1915,6 +1958,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
@@ -2336,6 +2380,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
           ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
           ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
           ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }

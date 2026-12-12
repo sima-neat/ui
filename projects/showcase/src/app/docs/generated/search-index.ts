@@ -4828,6 +4828,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "followControl",
+    "part": "NeatMap",
+    "text": "Whether the map shows its button back to the object followed, in its top right corner beside the north button, while followState is not…"
+  },
+  {
+    "kind": "member",
     "name": "center",
     "part": "NeatMap",
     "text": "The point in the middle of the map, in degrees; it follows the user."
@@ -4861,6 +4867,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "follow",
     "part": "NeatMap",
     "text": "The object the camera follows, by its id, or by its index in the frame's objects without one; of an id that repeats, the first object."
+  },
+  {
+    "kind": "member",
+    "name": "followState",
+    "part": "NeatMap",
+    "text": "What the camera does about the object follow names: tracking (the default) keeps it in the middle, turned with it under followBearing;…"
   },
   {
     "kind": "member",
@@ -4975,6 +4987,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "features",
     "part": "NeatMapFeatureCollection",
     "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFollowControl",
+    "partKind": "type",
+    "text": "Whether the map shows its button back to the object followed while it does not track it."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFollowState",
+    "partKind": "type",
+    "text": "What the camera does about the object follow names: tracking keeps it in the middle (turned with it under followBearing); centered keeps it…"
   },
   {
     "kind": "part",
@@ -7183,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "mirror",
     "part": "NeatVideoTile",
     "text": "Shows the picture as in a mirror, for a selfie view."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "flipVertical",
@@ -7207,10 +7234,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "region",
     "part": "NeatVideoTile",
     "text": "What the tile covers while expanded (NeatExpandRegion): window (the default), content (the shell's content area), body (the page's body),…"
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "expanded",
