@@ -1,5 +1,5 @@
 import * as three from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boxTemplate, EDGE_THRESHOLD, ModelStore, modelTemplate } from './model-template';
 
@@ -97,16 +97,61 @@ describe('modelTemplate', () => {
   });
 
   it('draws edges only where faces meet at more than the threshold', () => {
-    const cube = new three.Group();
-    cube.add(mesh(new three.BoxGeometry(1, 1, 1)));
-    const t = modelTemplate(three, cube, mergeGeometries);
+    // A round shape: its sides meet at 360° / 32, about 11°, and its caps meet them at 90°.
+    const round = new three.Group();
+    round.add(mesh(new three.CylinderGeometry(1, 1, 2, 32)));
+    const t = modelTemplate(three, round, mergeGeometries);
     expect(EDGE_THRESHOLD).toBe(30);
-    expect(t.edges.getAttribute('position').count).toBe(24);
+    // The two rims' 32 lines each, 2 points a line, and no line down the sides.
+    expect(t.edges.getAttribute('position').count).toBe(2 * 32 * 2);
+    const everyFold = new three.EdgesGeometry(t.faces, 1);
+    expect(everyFold.getAttribute('position').count).toBe(2 * 32 * 2 + 32 * 2);
+  });
+
+  /**
+   * A mesh whose positions are quantized as `KHR_mesh_quantization` stores them (gltfpack's
+   * default): 16-bit integers read as -1 to 1, the node's scale making them its size.
+   */
+  function quantized(width: number, height: number, length: number): three.Mesh {
+    const unit = new three.BoxGeometry(2, 2, 2).toNonIndexed();
+    const floats = unit.getAttribute('position').array;
+    const ints = Int16Array.from(floats, (value) => Math.round(value * 32767));
+    const geometry = new three.BufferGeometry();
+    geometry.setAttribute('position', new three.BufferAttribute(ints, 3, true));
+    const made = mesh(geometry);
+    made.scale.set(width / 2, height / 2, length / 2);
+    return made;
+  }
+
+  it('takes quantized positions as their values, beside a mesh of 32-bit floats', () => {
+    const scene = new three.Group();
+    scene.add(quantized(2, 1, 4));
+    const roof = mesh(new three.BoxGeometry(1, 1, 1));
+    roof.position.set(0, 1, 1);
+    scene.add(roof);
+    const t = modelTemplate(three, scene, mergeGeometries);
+    expect(t.faces.getAttribute('position').array).toBeInstanceOf(Float32Array);
+    // As the body and roof of 32-bit floats: 4 long, 2 wide and 2 tall.
+    expect(t.aspect!.length).toBeCloseTo(2, 4);
+    expect(t.aspect!.width).toBeCloseTo(1, 4);
+    const bounds = boundsOf(t.faces);
+    for (const v of [...bounds.min.toArray(), ...bounds.max.toArray()].map(Math.abs)) {
+      expect(v).toBeCloseTo(0.5, 4);
+    }
+  });
+
+  it('takes a quantized mesh alone', () => {
+    const scene = new three.Group();
+    scene.add(quantized(2, 1, 4));
+    const t = modelTemplate(three, scene, mergeGeometries);
+    expect(t.aspect!.length).toBeCloseTo(4, 4);
+    expect(t.aspect!.width).toBeCloseTo(2, 4);
   });
 });
 
 describe('ModelStore', () => {
   const flush = () => new Promise((resolve) => setTimeout(resolve));
+  afterEach(() => vi.unstubAllGlobals());
 
   it('loads an address once, says it is loaded once, and returns the template after', async () => {
     const load = vi.fn(() => Promise.resolve(carScene()));
@@ -135,9 +180,30 @@ describe('ModelStore', () => {
     expect(load).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith(
-      'The 3D model at x.glb could not be loaded: 404; its label’s objects are drawn as boxes.',
+      "The 3D model at x.glb could not be loaded: 404; its label's objects are drawn as boxes.",
     );
     expect(onLoaded).not.toHaveBeenCalled();
+  });
+
+  it('reports an onLoaded that throws as an error of its own, not as a failed load', async () => {
+    const reported: unknown[] = [];
+    vi.stubGlobal('reportError', (error: unknown) => reported.push(error));
+    const thrown = new Error('repaint failed');
+    const onError = vi.fn();
+    const store = new ModelStore(
+      three,
+      mergeGeometries,
+      () => Promise.resolve(carScene()),
+      () => {
+        throw thrown;
+      },
+      onError,
+    );
+    store.template('a.glb');
+    await flush();
+    expect(reported).toEqual([thrown]);
+    expect(onError).not.toHaveBeenCalled();
+    expect(store.template('a.glb')).not.toBeNull();
   });
 
   it('counts a model that cannot be normalized as a failed load', async () => {

@@ -7,7 +7,7 @@
  * function, so nothing here imports it as a value: the map loads it on the first tilt.
  */
 
-import type { BufferGeometry, Mesh, Object3D } from 'three';
+import type { BufferAttribute, BufferGeometry, Mesh, Object3D } from 'three';
 
 import type { ModelAspect } from './scene-geometry';
 
@@ -41,9 +41,12 @@ export function boxTemplate(three: Three): ModelTemplate {
 /**
  * The template of a loaded glTF scene. A glTF stands y up with its front along +z: the scene is
  * stood up (z up, front along -y) and turned a quarter to front +x. Every mesh's world transform
- * is baked into a copy of its positions (the other attributes are dropped, so meshes that differ
- * in them merge), the copies are merged, centered and scaled to the unit box, and the model's
- * proportions recorded. Throws for a scene without a mesh or without volume.
+ * is baked into a copy of its positions as 32-bit floats (positions stored as normalized or
+ * quantized integers, as `KHR_mesh_quantization` has them, read as their values; the other
+ * attributes are dropped, so meshes that differ in them merge), the copies are merged, centered
+ * and scaled to the unit box, and the model's proportions recorded. A skinned or instanced mesh is
+ * baked once, as it stands in its bind pose: the template is one shape. Throws for a scene without
+ * a mesh or without volume.
  */
 export function modelTemplate(
   three: Three,
@@ -59,7 +62,7 @@ export function modelTemplate(
     const mesh = object as Mesh;
     if (!mesh.isMesh) return;
     const part = new three.BufferGeometry();
-    part.setAttribute('position', mesh.geometry.getAttribute('position').clone());
+    part.setAttribute('position', floatPositions(three, mesh.geometry));
     part.setIndex(mesh.geometry.index?.clone() ?? null);
     const flat = part.index ? part.toNonIndexed() : part;
     if (flat !== part) part.dispose();
@@ -92,6 +95,22 @@ export function modelTemplate(
 }
 
 /**
+ * The geometry's positions as 32-bit floats: read through the attribute, which takes a normalized
+ * integer to its value and an interleaved one out of its buffer, so a transform written back is
+ * neither rounded to integers nor wrapped past their range.
+ */
+function floatPositions(three: Three, geometry: BufferGeometry): BufferAttribute {
+  const given = geometry.getAttribute('position');
+  const floats = new Float32Array(3 * given.count);
+  for (let i = 0; i < given.count; i++) {
+    floats[3 * i] = given.getX(i);
+    floats[3 * i + 1] = given.getY(i);
+    floats[3 * i + 2] = given.getZ(i);
+  }
+  return new three.BufferAttribute(floats, 3);
+}
+
+/**
  * The templates of the 3D models an app names, each address loaded once. `template` starts the
  * load on its first ask and answers null until the model is there and for good after a failure,
  * which `onError` says once and which is never tried again; `onLoaded` is told as each model
@@ -112,7 +131,8 @@ export class ModelStore {
   template(address: string): ModelTemplate | null {
     if (!this.templates.has(address)) {
       this.templates.set(address, null);
-      void this.start(address);
+      // A throwing `onLoaded` is no failed load: it is reported as any uncaught error.
+      this.start(address).catch((error: unknown) => reportError(error));
     }
     return this.templates.get(address) ?? null;
   }
@@ -128,21 +148,23 @@ export class ModelStore {
   }
 
   private async start(address: string): Promise<void> {
+    let template: ModelTemplate;
     try {
-      const template = modelTemplate(this.three, await this.load(address), this.mergeGeometries);
-      if (this.disposed) {
-        template.faces.dispose();
-        template.edges.dispose();
-        return;
-      }
-      this.templates.set(address, template);
-      this.onLoaded();
+      template = modelTemplate(this.three, await this.load(address), this.mergeGeometries);
     } catch (error) {
       if (this.disposed) return;
       const reason = error instanceof Error ? error.message : String(error);
       this.onError(
-        `The 3D model at ${address} could not be loaded: ${reason}; its label’s objects are drawn as boxes.`,
+        `The 3D model at ${address} could not be loaded: ${reason}; its label's objects are drawn as boxes.`,
       );
+      return;
     }
+    if (this.disposed) {
+      template.faces.dispose();
+      template.edges.dispose();
+      return;
+    }
+    this.templates.set(address, template);
+    this.onLoaded();
   }
 }

@@ -221,7 +221,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | readout     | the box beside a hovered or tapped object: its label and the app's text                                                                                                |                                             | tooltip, popup                 |
 | follow      | keeping one object in the middle of the map as it moves, until the user moves the map                                                                                  | `follow`, `followBearing`                   | lock on, chase camera          |
 | marker      | a place the app marks on the map with content of its own, rendered from the app's template at the place and kept there as the view moves                               | `markers`, `NeatMapMarker`, `neatMapMarker` | pin, annotation, POI marker    |
-| 3D model    | a glTF file (`.glb` or `.gltf`) the map draws for a label’s objects while it is tilted, stretched to each object; not a two-way `model()`                              | `models`                                    | mesh, asset                    |
+| 3D model    | a glTF file (`.glb` or `.gltf`) the map draws for a label's objects while it is tilted, stretched to each object; not a two-way `model()`                              | `models`                                    | mesh, asset                    |
 
 ## Video
 
