@@ -64,8 +64,12 @@ function shader(
 /**
  * The device px per CSS px the map draws at: the device's pixel ratio, unless MapLibre lowered it
  * to keep a large canvas within its largest size (`maxCanvasSize`), as its own layers then draw.
- * Read from the drawing buffer and the canvas's CSS width, which MapLibre sets on the canvas, so
- * reading it lays nothing out.
+ * Read from the drawing buffer and the canvas's CSS width, which MapLibre 6 writes on the canvas,
+ * so reading it lays nothing out. Should a MapLibre version stop writing it, the canvas's laid-out
+ * width stands in (it reads the layout), and with no width at all 1, so the points and objects
+ * never take a size that is no number.
  */
-export const drawnPixelRatio = (gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): number =>
-  gl.drawingBufferWidth / parseFloat(canvas.style.width);
+export function drawnPixelRatio(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): number {
+  const width = parseFloat(canvas.style.width) || canvas.clientWidth;
+  return width > 0 ? gl.drawingBufferWidth / width : 1;
+}

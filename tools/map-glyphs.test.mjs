@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { FONT_STACKS, glyphFiles, glyphRanges, OUTPUT_FOLDER } from './map-glyphs.mjs';
+import {
+  extractGlyphs,
+  FONT_STACKS,
+  glyphFiles,
+  glyphRanges,
+  OUTPUT_FOLDER,
+} from './map-glyphs.mjs';
 
 test('the ranges are the Latin, Greek and Cyrillic blocks and the three punctuation and symbol ones', () => {
   assert.deepEqual(glyphRanges(), [
@@ -26,4 +36,33 @@ test('the files are every range of every font stack', () => {
 
 test('the tool writes into one fixed folder of the package source', () => {
   assert.match(OUTPUT_FOLDER, /projects\/neat-ui\/src\/assets\/neat-map\/glyphs\/?$/);
+});
+
+/** A zip in a fresh temporary folder holding `files`, each its own name as bytes, and a license. */
+function fixture(files) {
+  const root = mkdtempSync(join(tmpdir(), 'map-glyphs-'));
+  const source = join(root, 'source');
+  for (const file of files) {
+    mkdirSync(dirname(join(source, file)), { recursive: true });
+    writeFileSync(join(source, file), file);
+  }
+  const zip = join(root, 'fonts.zip');
+  execFileSync('zip', ['-q', '-r', zip, '.'], { cwd: source });
+  const license = join(root, 'OFL.txt');
+  writeFileSync(license, 'SIL Open Font License');
+  return { root, zip, license };
+}
+
+test('extracts every glyph file and the license into the folder it is given', () => {
+  const { root, zip, license } = fixture(glyphFiles());
+  const out = join(root, 'out');
+  extractGlyphs(zip, license, out);
+  for (const file of glyphFiles()) assert.equal(readFileSync(join(out, file), 'utf8'), file);
+  assert.equal(readFileSync(join(out, 'OFL.txt'), 'utf8'), 'SIL Open Font License');
+});
+
+test('throws for a glyph file the zip lacks', () => {
+  const [missing, ...rest] = glyphFiles();
+  const { root, zip, license } = fixture(rest);
+  assert.throws(() => extractGlyphs(zip, license, join(root, 'out')), new RegExp(missing));
 });

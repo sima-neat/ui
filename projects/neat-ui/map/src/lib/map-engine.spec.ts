@@ -500,6 +500,19 @@ describe('MapEngine', () => {
     expect(map().argsOf('setMaxBounds').at(-1)).toEqual([null]);
   });
 
+  it('says pan bounds that are no rectangle once, and pans without bounds', () => {
+    const inverted = { west: 8, south: 49, east: 10, north: 48 };
+    const engine = make({ panBounds: inverted });
+    expect(map().options['maxBounds']).toBeUndefined();
+    engine.setPanBounds(inverted);
+    expect(map().argsOf('setMaxBounds').at(-1)).toEqual([null]);
+    expect(errors.mock.calls).toEqual([
+      [
+        'panBounds (west 8, south 49, east 10, north 48) are no rectangle on the map, so the camera pans without bounds',
+      ],
+    ]);
+  });
+
   it('sets the zoom extent and the pan bounds, and clears the bounds with null', () => {
     const engine = make();
     engine.setZoomExtent([3, 12]);
@@ -1665,5 +1678,16 @@ describe('constrainBounds', () => {
     expect(constrainBounds(null)).toBeNull();
     expect(constrainBounds({ west: 8, south: 48, east: Number.NaN, north: 49 })).toBeNull();
     expect(constrainBounds({ west: 8, south: 48, east: 10, north: Infinity })).toBeNull();
+  });
+
+  it('is no bounds for an inverted pair, or one beyond the projection on one side, but keeps a position', () => {
+    expect(constrainBounds({ west: 8, south: 49, east: 10, north: 48 })).toBeNull();
+    expect(constrainBounds({ west: 8, south: 86, east: 10, north: 89 })).toBeNull();
+    expect(constrainBounds({ west: 8, south: 48, east: 8, north: 48 })).toEqual({
+      west: 8,
+      south: 48,
+      east: 8,
+      north: 48,
+    });
   });
 });

@@ -64,9 +64,6 @@ export class StubMap implements LayerMap {
   getCanvas(): HTMLCanvasElement {
     return this.canvas;
   }
-  getPixelRatio(): number {
-    return this.pixelRatio;
-  }
 }
 
 /** A WebGL object the fake made: its kind, its context's generation and its state. */

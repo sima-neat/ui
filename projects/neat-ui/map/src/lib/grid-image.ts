@@ -51,9 +51,8 @@ function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): [ProblemKind,
 /**
  * `grid`'s image, row 0 at the top (north), in `look`'s color; null where the color does not
  * resolve to numbers or the grid cannot be placed. That is said in dev mode once per label and kind
- * of problem, its
- * first values in the words, so a grid that moves with bad bounds is not said every frame: `said`
- * is the record of one map, which it keeps for its life.
+ * of problem, its first values in the words, so a grid that moves with bad bounds is not said every
+ * frame: `said` is the record of one map, which it keeps for its life.
  *
  * `last`, the image made for the same grid a frame before, is given back while its cells are the
  * same array, its size and its color the same: a frame of a live app is a new object each time,

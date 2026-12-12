@@ -41,16 +41,19 @@ export function glyphFiles() {
   return FONT_STACKS.flatMap((stack) => glyphRanges().map((range) => `${stack}/${range}.pbf`));
 }
 
-/** Writes the glyph files out of the zip, and the license beside them. */
-export function extractGlyphs(zipPath, licensePath) {
+/**
+ * Writes the glyph files out of the zip into `folder` (the package's by default), and the license
+ * beside them. A file empty or missing in the zip throws.
+ */
+export function extractGlyphs(zipPath, licensePath, folder = OUTPUT_FOLDER) {
   for (const file of glyphFiles()) {
     const bytes = execFileSync('unzip', ['-p', zipPath, file], { maxBuffer: 16 * 1024 * 1024 });
     if (bytes.length === 0) throw new Error(`${file} is empty or missing in ${zipPath}`);
-    const target = join(OUTPUT_FOLDER, file);
+    const target = join(folder, file);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, bytes);
   }
-  copyFileSync(licensePath, join(OUTPUT_FOLDER, 'OFL.txt'));
+  copyFileSync(licensePath, join(folder, 'OFL.txt'));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -226,13 +226,17 @@ export function constrainView(
 
 /**
  * `bounds` as MapLibre takes them, so that no app value makes it throw: the latitudes held to what
- * the projection reaches; no bounds where a side is no finite number.
+ * the projection reaches; no bounds where a side is no finite number, where the south lies north of
+ * the north, or where both lie beyond the projection's reach on one side, which would hold them to
+ * one line. A single position (south and north equal as given) stays one.
  */
 export function constrainBounds(bounds: NeatMapBounds | null): NeatMapBounds | null {
   if (!bounds) return null;
   const { west, south, east, north } = bounds;
   if (![west, south, east, north].every(Number.isFinite)) return null;
-  return { west, south: holdLatitude(south), east, north: holdLatitude(north) };
+  const held = { west, south: holdLatitude(south), east, north: holdLatitude(north) };
+  if (held.south > held.north || (held.south === held.north && south !== north)) return null;
+  return held;
 }
 
 /** Whether two rectangles are the same: every side equal by value. */
@@ -398,7 +402,7 @@ export class MapEngine {
         pitch: view.pitch,
         minZoom,
         maxZoom,
-        maxBounds: boundsOf(options.panBounds) ?? undefined,
+        maxBounds: this.panBoundsOf(options.panBounds) ?? undefined,
         maxPitch: MAX_PITCH,
         attributionControl: false,
         fadeDuration: 0,
@@ -698,7 +702,19 @@ export class MapEngine {
   }
 
   setPanBounds(bounds: NeatMapBounds | null): void {
-    this.map.setMaxBounds(boundsOf(bounds));
+    this.map.setMaxBounds(this.panBoundsOf(bounds));
+  }
+
+  /** `bounds` as MapLibre's `maxBounds`; one that is no rectangle is said, and gives none. */
+  private panBoundsOf(bounds: NeatMapBounds | null): [[number, number], [number, number]] | null {
+    const held = boundsOf(bounds);
+    if (bounds && !held) {
+      const { west, south, east, north } = bounds;
+      this.report(
+        `panBounds (west ${west}, south ${south}, east ${east}, north ${north}) are no rectangle on the map, so the camera pans without bounds`,
+      );
+    }
+    return held;
   }
 
   /** Removes the map and its listeners, also before the style has loaded. Safe to call twice. */
