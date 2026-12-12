@@ -385,7 +385,7 @@ figcaption {
 
 A map the user moves, and the view it reports: its `center`, `zoom`, `bearing` and `pitch` are models, which the card beside it reads and its buttons set.
 
-Drag to pan, hold Ctrl or ⌘ while turning the wheel to zoom, and right-drag to turn and tilt. On a touch screen, move the map with two fingers. With the keyboard's focus on the map, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no key that resets the view, as `0` does in the bird's-eye view: Reset view does it here.
+Drag to pan, turn the wheel to zoom, and right-drag to turn and tilt; turned, the map shows its north button, which turns it back. On a touch screen, drag with a finger and pinch to zoom. With the keyboard's focus on the map, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no key that resets the view, as `0` does in the bird's-eye view: Reset view does it here.
 
 The map keeps to the area its tiles cover (`panBounds`) and to the zooms they suit (`zoomExtent`).
 
@@ -677,7 +677,7 @@ The world from OpenFreeMap's tiles, for an app with no tiles of its own: pass [`
 
 It needs no setup, but it needs the network, and OpenFreeMap is a free service with no guarantees: the map is only there while the service is. Its tiles go to zoom 14; closer, the map enlarges them, so small streets and buildings show less detail than in a cut of your own. The attribution names OpenFreeMap beside OpenStreetMap's credit. For a map that works offline, give the address of a `.pmtiles` file instead, as the other examples do.
 
-Drag the map to pan it, and hold Ctrl or ⌘ while turning the wheel to zoom.
+Drag the map to pan it, and turn the wheel to zoom.
 
 <details>
 <summary>Code</summary>
@@ -3461,7 +3461,7 @@ The first run downloads what it needs beside the extract (water polygons, Natura
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 
-The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it, and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view, as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models. `wheel` says whether a plain wheel zooms the map (`capture`) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the map.
+The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it, and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view, as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models. `wheel` says whether a plain wheel zooms the map (`capture`, the default, as the bird's-eye view and the diagram do) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the map. Turned, an interactive map shows a north button in its top right corner, which turns it back to north (`northControl`, and `turnNorth()` for an app's own button).
 
 The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in every look.
 
@@ -3493,9 +3493,13 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys. Still without it.
 
-- **`wheel`** `NeatMapWheel`, default `'ctrl'`
+- **`wheel`** `NeatMapWheel`, default `'capture'`
 
-  What a plain mouse wheel does while the map is interactive: `ctrl` scrolls the page and zooms the map only with Ctrl or ⌘ held; `capture` zooms the map.
+  What a plain mouse wheel does while the map is interactive: `capture` (the default) zooms the map, as the bird's-eye view and the diagram do; `ctrl` scrolls the page and zooms the map only with Ctrl or ⌘ held, for a map in a page that scrolls.
+
+- **`northControl`** `NeatMapNorthControl`, default `'auto'`
+
+  When an interactive map shows its north button, in its top right corner, which turns it back to north (its tilt kept): `auto` (the default) while it is turned, `always`, or `none`. Its needle points north as the map shows it. A still map has none, and neither has a map that turns with a followed object (`follow` with `followBearing`), which could not stay at north.
 
 - **`zoomExtent`** `readonly [min: number, max: number]`, default `[0, 19]`
 
@@ -3628,6 +3632,14 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   ```
 
   Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It lets go of `follow`. With nothing to frame, or before the map draws, it does nothing.
+
+- **`turnNorth`**
+
+  ```ts
+  turnNorth(): void
+  ```
+
+  Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the view models follow. The north button calls it; an app may too. Before the map draws, it does nothing.
 
 ### `NeatMapTiles`
 
@@ -3957,6 +3969,16 @@ The 3D models of the labels: a label ("car") to the address of a glTF file (`.gl
 
 ```ts
 type NeatMapModels = Readonly<Record<string, string>>
+```
+
+### `NeatMapNorthControl`
+
+Type from `@sima-palette/ui/map`.
+
+When an interactive map shows its north button, which turns it back to north: `auto` while it is turned, `always`, or `none`.
+
+```ts
+type NeatMapNorthControl = 'none' | 'auto' | 'always'
 ```
 
 ### `NeatMapPick`

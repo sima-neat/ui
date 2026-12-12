@@ -305,7 +305,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Drag to pan, hold Ctrl or ⌘ while turning the wheel to zoom, and right-drag to turn and tilt. On a touch screen, move the map with two fingers. With the keyboard's focus on the map, the arrow keys pan, "
+            "text": "Drag to pan, turn the wheel to zoom, and right-drag to turn and tilt; turned, the map shows its north button, which turns it back. On a touch screen, drag with a finger and pinch to zoom. With the keyboard's focus on the map, the arrow keys pan, "
           },
           {
             "kind": "code",
@@ -519,7 +519,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Drag the map to pan it, and hold Ctrl or ⌘ while turning the wheel to zoom."
+            "text": "Drag the map to pan it, and turn the wheel to zoom."
           }
         ]
       }

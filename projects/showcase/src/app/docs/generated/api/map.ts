@@ -723,7 +723,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ") or scrolls the page, zooming only with Ctrl or ⌘ held ("
+              "text": ", the default, as the bird's-eye view and the diagram do) or scrolls the page, zooming only with Ctrl or ⌘ held ("
             },
             {
               "kind": "code",
@@ -731,7 +731,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", the default, for a map in a page that scrolls). With "
+              "text": ", for a map in a page that scrolls). With "
             },
             {
               "kind": "code",
@@ -739,7 +739,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " on a touch screen, one finger scrolls the page and two move the map."
+              "text": " on a touch screen, one finger scrolls the page and two move the map. Turned, an interactive map shows a north button in its top right corner, which turns it back to north ("
+            },
+            {
+              "kind": "code",
+              "text": "northControl"
+            },
+            {
+              "kind": "text",
+              "text": ", and "
+            },
+            {
+              "kind": "code",
+              "text": "turnNorth()"
+            },
+            {
+              "kind": "text",
+              "text": " for an app's own button)."
             }
           ]
         },
@@ -994,7 +1010,7 @@ export const API: DocsEntry = {
         {
           "name": "wheel",
           "type": "NeatMapWheel",
-          "default": "'ctrl'",
+          "default": "'capture'",
           "doc": [
             {
               "kind": "paragraph",
@@ -1005,19 +1021,75 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "ctrl"
-                },
-                {
-                  "kind": "text",
-                  "text": " scrolls the page and zooms the map only with Ctrl or ⌘ held; "
-                },
-                {
-                  "kind": "code",
                   "text": "capture"
                 },
                 {
                   "kind": "text",
-                  "text": " zooms the map."
+                  "text": " (the default) zooms the map, as the bird's-eye view and the diagram do; "
+                },
+                {
+                  "kind": "code",
+                  "text": "ctrl"
+                },
+                {
+                  "kind": "text",
+                  "text": " scrolls the page and zooms the map only with Ctrl or ⌘ held, for a map in a page that scrolls."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "northControl",
+          "type": "NeatMapNorthControl",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "When an interactive map shows its north button, in its top right corner, which turns it back to north (its tilt kept): "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default) while it is turned, "
+                },
+                {
+                  "kind": "code",
+                  "text": "always"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Its needle points north as the map shows it. A still map has none, and neither has a map that turns with a followed object ("
+                },
+                {
+                  "kind": "code",
+                  "text": "follow"
+                },
+                {
+                  "kind": "text",
+                  "text": " with "
+                },
+                {
+                  "kind": "code",
+                  "text": "followBearing"
+                },
+                {
+                  "kind": "text",
+                  "text": "), which could not stay at north."
                 }
               ]
             }
@@ -1733,6 +1805,21 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": ". With nothing to frame, or before the map draws, it does nothing."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "turnNorth",
+          "signature": "turnNorth(): void",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the view models follow. The north button calls it; an app may too. Before the map draws, it does nothing."
                 }
               ]
             }
@@ -2569,6 +2656,47 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "), relative to the document or absolute."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapNorthControl",
+      "kind": "type",
+      "definition": "'none' | 'auto' | 'always'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "When an interactive map shows its north button, which turns it back to north: "
+            },
+            {
+              "kind": "code",
+              "text": "auto"
+            },
+            {
+              "kind": "text",
+              "text": " while it is turned, "
+            },
+            {
+              "kind": "code",
+              "text": "always"
+            },
+            {
+              "kind": "text",
+              "text": ", or "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }

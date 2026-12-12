@@ -12,10 +12,11 @@ const TILT = 60;
  * A map the user moves, and the view it reports: its `center`, `zoom`, `bearing` and `pitch` are
  * models, which the card beside it reads and its buttons set.
  *
- * Drag to pan, hold Ctrl or ⌘ while turning the wheel to zoom, and right-drag to turn and tilt. On
- * a touch screen, move the map with two fingers. With the keyboard's focus on the map, the arrow
- * keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no key that
- * resets the view, as `0` does in the bird's-eye view: Reset view does it here.
+ * Drag to pan, turn the wheel to zoom, and right-drag to turn and tilt; turned, the map shows its
+ * north button, which turns it back. On a touch screen, drag with a finger and pinch to zoom. With
+ * the keyboard's focus on the map, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows
+ * turns and tilts. There is no key that resets the view, as `0` does in the bird's-eye view: Reset
+ * view does it here.
  *
  * The map keeps to the area its tiles cover (`panBounds`) and to the zooms they suit
  * (`zoomExtent`).

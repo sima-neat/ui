@@ -12,7 +12,7 @@ import { AREA_CENTER } from './area';
  * attribution names OpenFreeMap beside OpenStreetMap's credit. For a map that works offline, give
  * the address of a `.pmtiles` file instead, as the other examples do.
  *
- * Drag the map to pan it, and hold Ctrl or ⌘ while turning the wheel to zoom.
+ * Drag the map to pan it, and turn the wheel to zoom.
  *
  * @unpictured
  */

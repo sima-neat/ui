@@ -1491,13 +1491,21 @@ and a style language are where a renderer's years go.
   each model it changed once per animation frame, back in Angular's zone, and an app's write equal
   to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is
   held to what it can, as MapLibre holds it, while the model keeps what the app wrote.
-- **Still by default.** `interactive` turns on MapLibre's pan, zoom, turn and tilt and its keys:
-  the arrows pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no `0` to
-  reset as in the bird's-eye view and the diagram; an app resets by setting the models. `wheel`
-  (`NeatMapWheel`) is `ctrl` by default, MapLibre's cooperative gestures: a plain wheel scrolls the
-  page and Ctrl or ⌘ with the wheel zooms, and on a touch screen two fingers move the map. `capture`
-  zooms on every wheel turn, for a map that is the page's main content. The keyboard's tab stop is
-  MapLibre's canvas, named by `label`, since MapLibre listens for keys there; the kit draws the
+- **Still by default.** `interactive` turns on MapLibre's pan, zoom, turn and tilt and its keys: the
+  arrows pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no `0` to reset
+  as in the bird's-eye view and the diagram; an app resets by setting the models. `wheel`
+  (`NeatMapWheel`) is `capture` by default: every wheel turn zooms the map, as the bird's-eye view
+  and the diagram take the wheel (it was `ctrl` until 2026-12-12, when the kit's three were made
+  alike). `ctrl` is MapLibre's cooperative gestures, for a map in a long page: a plain wheel scrolls
+  the page and Ctrl or ⌘ with the wheel zooms, and on a touch screen two fingers move the map. The
+  north button (`northControl`, `NeatMapNorthControl`: `auto` by default, while the map is turned
+  more than half a degree, `always` or `none`) is the map's one control of its own, a small
+  secondary icon button in its top right corner with the kit's `north` icon, a needle turned back by
+  the map's bearing so it points north as the map shows it. A press, or `turnNorth()`, turns the map
+  to north over 250 ms (at once under reduced motion), its tilt kept, as a move of the kit's
+  (`MapMover` `fit`), so it lets go of nothing the user holds. A still map has none, and neither has
+  a map that turns with a followed object (`follow` with `followBearing`). The keyboard's tab stop
+  is MapLibre's canvas, named by `label`, since MapLibre listens for keys there; the kit draws the
   focus ring on the host.
 - **The map's assets are the kit's, in one folder,** the package's `assets/neat-map`, which an app
   copies to `neat-map/` in its build's assets, where `assets` looks by default, as the showcase's

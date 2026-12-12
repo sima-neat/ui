@@ -25,6 +25,7 @@ import {
 import type {
   NeatMapBasemap,
   NeatMapBuildings,
+  NeatMapNorthControl,
   NeatMapBounds,
   NeatMapFrame,
   NeatMapLayer,
@@ -55,6 +56,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [basemap]="basemap()"
     [interactive]="interactive()"
     [wheel]="wheel()"
+    [northControl]="northControl()"
     [zoomExtent]="zoomExtent()"
     [panBounds]="panBounds()"
     [attribution]="attribution()"
@@ -94,6 +96,7 @@ class Host {
   readonly basemap = signal<NeatMapBasemap>('full');
   readonly interactive = signal(false);
   readonly wheel = signal<NeatMapWheel>('ctrl');
+  readonly northControl = signal<NeatMapNorthControl>('auto');
   readonly zoomExtent = signal<readonly [number, number]>([0, 19]);
   readonly panBounds = signal<NeatMapBounds | null>(null);
   readonly attribution = signal<readonly string[]>([]);
@@ -243,6 +246,13 @@ describe('NeatMap', () => {
     TestBed.inject(ThemeService).setScheme('light', { persist: false });
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it('zooms on every wheel turn and shows its north button while turned, unless asked otherwise', () => {
+    const bare = TestBed.createComponent(NeatMap);
+    expect(bare.componentInstance.wheel()).toBe('capture');
+    expect(bare.componentInstance.northControl()).toBe('auto');
+    bare.destroy();
   });
 
   describe('with an engine', () => {
@@ -508,6 +518,55 @@ describe('NeatMap', () => {
       host.zoom.set(25);
       await settle();
       expect(jumps()).toHaveLength(1);
+    });
+
+    it('shows the north button on an interactive map while it is turned, and turns it to north', async () => {
+      const north = () => element.querySelector<HTMLButtonElement>('button.north');
+      host.bearing.set(30);
+      await settle();
+      expect(north(), 'a still map').toBeNull();
+      host.interactive.set(true);
+      host.bearing.set(0);
+      await settle();
+      expect(north(), 'at north').toBeNull();
+      host.bearing.set(-30);
+      await settle();
+      const button = north()!;
+      expect(button.getAttribute('aria-label')).toBe('Turn to north');
+      expect(button.querySelector('neat-icon')?.getAttribute('data-icon')).toBe('north');
+      // The needle points north as the map shows it.
+      expect(button.querySelector<HTMLElement>('neat-icon')!.style.rotate).toBe('30deg');
+      const before = map().argsOf('easeTo').length;
+      button.click();
+      await settle();
+      const [options, by] = map().argsOf('easeTo').at(-1)! as [Record<string, unknown>, unknown];
+      expect(map().argsOf('easeTo')).toHaveLength(before + 1);
+      expect(options).toMatchObject({ bearing: 0 });
+      expect(options).not.toHaveProperty('pitch');
+      // A move of the kit's, as a fit's: it lets go of nothing the user holds.
+      expect(by).toEqual({ neatFit: true });
+      // The view models take the move at the next frame.
+      runFrames();
+      await settle();
+      expect(host.writes.at(-1)).toEqual(['bearing', 0]);
+      expect(north()).toBeNull();
+    });
+
+    it('shows the north button always or never as asked, and never while turning with a car', async () => {
+      const north = () => element.querySelector('button.north');
+      host.interactive.set(true);
+      host.northControl.set('always');
+      await settle();
+      expect(north(), 'always, at north').not.toBeNull();
+      host.northControl.set('none');
+      host.bearing.set(45);
+      await settle();
+      expect(north(), 'none').toBeNull();
+      host.northControl.set('auto');
+      host.follow.set('a');
+      host.followBearing.set(true);
+      await settle();
+      expect(north(), 'turning with a followed object').toBeNull();
     });
 
     it('switches the gestures, the wheel, the zoom extent and the pan bounds', async () => {

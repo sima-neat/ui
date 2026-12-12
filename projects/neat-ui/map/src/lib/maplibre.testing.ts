@@ -746,13 +746,22 @@ export class FakeMap {
    * `eventData`.
    */
   easeTo(
-    options: { center?: [number, number]; zoom?: number } & Record<string, unknown>,
+    options: { center?: [number, number]; zoom?: number; bearing?: number } & Record<
+      string,
+      unknown
+    >,
     eventData: Record<string, unknown> = {},
   ): this {
     this.record('easeTo', [options, eventData]);
     if (options.center) checkLngLat(options.center);
     const [lng, lat] = options.center ?? [this.camera.lng, this.camera.lat];
-    this.camera = { ...this.camera, lng, lat, zoom: options.zoom ?? this.camera.zoom };
+    this.camera = {
+      ...this.camera,
+      lng,
+      lat,
+      zoom: options.zoom ?? this.camera.zoom,
+      bearing: options.bearing ?? this.camera.bearing,
+    };
     this.fire('move', { ...eventData });
     this.fire('moveend', { ...eventData });
     return this;

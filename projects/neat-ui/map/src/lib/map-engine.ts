@@ -85,7 +85,10 @@ export interface MapFitOptions {
   readonly easing: (t: number) => number;
 }
 
-/** Who made a move `onView` tells: the user (a drag, the wheel, a key, inertia) or a fit. */
+/**
+ * Who made a move `onView` tells: the user (a drag, the wheel, a key, inertia) or the kit itself (a
+ * fit, the north button).
+ */
 export type MapMover = 'user' | 'fit';
 
 /** Where the camera is: degrees, the bearing clockwise from north, the pitch from straight down. */
@@ -577,6 +580,14 @@ export class MapEngine {
       { padding, duration, easing, linear: true, bearing: this.map.getBearing() },
       FIT_EVENT,
     );
+  }
+
+  /**
+   * Turns the camera to north (bearing 0), its center, zoom and tilt kept, moving by `easing` over
+   * `duration` ms (at once for 0). Its moves are told through `onView` as the kit's, as a fit's.
+   */
+  turnNorth({ duration, easing }: Omit<MapFitOptions, 'padding'>): void {
+    this.map.easeTo({ bearing: 0, duration, easing }, FIT_EVENT);
   }
 
   /**

@@ -1,7 +1,7 @@
 /*
  * The host takes the size the app gives it and none of its own, as the diagram's does: MapLibre
  * sizes its canvas to the element it draws in, which fills the host. The attribution sits in the
- * bottom right corner over the map, the note in the middle.
+ * bottom right corner over the map, its controls in the top right, the note in the middle.
  */
 :host {
   display: block;
@@ -27,6 +27,15 @@
   text-align: center;
   color: var(--muted-foreground);
   font-size: var(--neat-text-sm);
+}
+
+/* The map's own controls, the north button: in the top right corner, over the map. */
+.controls {
+  position: absolute;
+  top: var(--neat-space-2);
+  right: var(--neat-space-2);
+  display: flex;
+  gap: var(--neat-space-2);
 }
 
 .attribution {

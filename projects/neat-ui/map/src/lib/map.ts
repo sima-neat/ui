@@ -21,7 +21,10 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import {
+  NeatButton,
+  NeatIcon,
   NeatSwatch,
+  NeatTooltip,
   neatThemeColors,
   type NeatRgb,
   NEAT_EASINGS,
@@ -61,6 +64,7 @@ import { MapMarkers, onMarker } from './markers';
 import type {
   NeatMapBasemap,
   NeatMapBuildings,
+  NeatMapNorthControl,
   NeatMapBounds,
   NeatMapFrame,
   NeatMapLayer,
@@ -99,6 +103,9 @@ const CLICK_TOLERANCE = 3;
 /** How long `fit()` moves the camera, ms, unless reduced motion, and how: as the diagram's fit. */
 const FIT_MS = 250;
 const FIT_EASING = NEAT_EASINGS['ease-in-out'];
+/** How far the bearing may be from north, degrees, before `auto` shows the north button. */
+const NORTH_TOLERANCE = 0.5;
+
 /** The room `fit()` leaves around the data on each side: this share of the map's smaller side. */
 const FIT_PADDING = 0.1;
 
@@ -277,9 +284,11 @@ function modelAddress(address: string, assets: string, base: string): string {
  * and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow
  * keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view,
  * as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models.
- * `wheel` says whether a plain wheel zooms the map (`capture`) or scrolls the page, zooming only
- * with Ctrl or ⌘ held (`ctrl`, the default, for a map in a page that scrolls). With `ctrl` on a
- * touch screen, one finger scrolls the page and two move the map.
+ * `wheel` says whether a plain wheel zooms the map (`capture`, the default, as the bird's-eye view
+ * and the diagram do) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, for a map in a
+ * page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the
+ * map. Turned, an interactive map shows a north button in its top right corner, which turns it
+ * back to north (`northControl`, and `turnNorth()` for an app's own button).
  *
  * The host is a `figure` named by `label`. The host fills the box the app gives it and has no
  * height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap
@@ -301,7 +310,7 @@ function modelAddress(address: string, assets: string, base: string): string {
 @Component({
   selector: 'neat-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NeatSwatch],
+  imports: [NeatButton, NeatIcon, NeatSwatch, NeatTooltip],
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
@@ -314,6 +323,25 @@ function modelAddress(address: string, assets: string, base: string): string {
     <div #map class="map"></div>
     <!-- Where the markers' views are made; their content goes into the map at once. -->
     <ng-container #markers />
+    @if (northButton()) {
+      <div class="controls">
+        <button
+          neatButton
+          class="north"
+          type="button"
+          variant="secondary"
+          size="small"
+          iconOnly
+          neatTooltipPosition="left"
+          aria-label="Turn to north"
+          neatTooltip="Turn to north"
+          (click)="turnNorth()"
+        >
+          <!-- The needle points north as the map shows it: turned back by the map's bearing. -->
+          <neat-icon name="north" [size]="16" [style.rotate.deg]="-bearing()" />
+        </button>
+      </div>
+    }
     <!-- What the map shows, for a screen reader: written by the frames, at most once a second. -->
     <p #summary class="sr-only"></p>
     <!-- The object under the pointer; filled and placed by the frames, not by change detection. -->
@@ -374,10 +402,18 @@ export class NeatMap {
   /** Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys. Still without it. */
   readonly interactive = input(false, { transform: booleanAttribute });
   /**
-   * What a plain mouse wheel does while the map is interactive: `ctrl` scrolls the page and zooms
-   * the map only with Ctrl or ⌘ held; `capture` zooms the map.
+   * What a plain mouse wheel does while the map is interactive: `capture` (the default) zooms the
+   * map, as the bird's-eye view and the diagram do; `ctrl` scrolls the page and zooms the map only
+   * with Ctrl or ⌘ held, for a map in a page that scrolls.
    */
-  readonly wheel = input<NeatMapWheel>('ctrl');
+  readonly wheel = input<NeatMapWheel>('capture');
+  /**
+   * When an interactive map shows its north button, in its top right corner, which turns it back
+   * to north (its tilt kept): `auto` (the default) while it is turned, `always`, or `none`. Its
+   * needle points north as the map shows it. A still map has none, and neither has a map that
+   * turns with a followed object (`follow` with `followBearing`), which could not stay at north.
+   */
+  readonly northControl = input<NeatMapNorthControl>('auto');
   /** The lowest and highest zoom the camera takes, from 0 (the world) to 19 by default. */
   readonly zoomExtent = input<readonly [min: number, max: number]>([0, 19]);
   /** A rectangle the center stays within, in degrees; null for none. */
@@ -559,6 +595,20 @@ export class NeatMap {
    * The labels' 3D models as `MapData` takes them: the app's `models`, each address absolute. A
    * new object only when `models` or `assets` change.
    */
+  /**
+   * Whether the north button shows: on an interactive map, by `northControl`, while the map is
+   * turned more than half a degree from north in `auto`; never while it turns with a followed
+   * object.
+   */
+  protected readonly northButton = computed(() => {
+    const control = this.northControl();
+    if (!this.interactive() || control === 'none') return false;
+    if (this.follow() !== null && this.followBearing()) return false;
+    if (control === 'always') return true;
+    const turned = ((this.bearing() % 360) + 360) % 360;
+    return Math.min(turned, 360 - turned) > NORTH_TOLERANCE;
+  });
+
   private readonly modelAddresses = computed<Readonly<Record<string, string>>>(() => {
     const base = this.document.baseURI;
     const assets = assetsFolder(this.assets(), base);
@@ -800,8 +850,18 @@ export class NeatMap {
   }
 
   /**
-   * A move the engine told, the user's or a fit's: the view models take it, and the user's lets go
-   * of the object followed.
+   * Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the
+   * fit's curve or at once under reduced motion; the view models follow. The north button calls
+   * it; an app may too. Before the map draws, it does nothing.
+   */
+  turnNorth(): void {
+    const options = { duration: reducedMotion() ? 0 : FIT_MS, easing: FIT_EASING };
+    this.call((engine) => engine.turnNorth(options));
+  }
+
+  /**
+   * A move the engine told, the user's or the kit's (a fit, a turn to north): the view models take
+   * it, and the user's lets go of the object followed.
    */
   private cameraMoved(moved: MapView, by: MapMover): void {
     if (by === 'user' && this.follow() !== null) this.follow.set(null);

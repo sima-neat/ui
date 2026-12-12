@@ -4743,7 +4743,13 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "wheel",
     "part": "NeatMap",
-    "text": "What a plain mouse wheel does while the map is interactive: ctrl scrolls the page and zooms the map only with Ctrl or ⌘ held; capture zooms…"
+    "text": "What a plain mouse wheel does while the map is interactive: capture (the default) zooms the map, as the bird's-eye view and the diagram do;…"
+  },
+  {
+    "kind": "member",
+    "name": "northControl",
+    "part": "NeatMap",
+    "text": "When an interactive map shows its north button, in its top right corner, which turns it back to north (its tilt kept): auto (the default)…"
   },
   {
     "kind": "member",
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "assets",
     "part": "NeatMap",
     "text": "Where the app serves the package's assets/neat-map folder (the label fonts and MapLibre's worker), relative to the document or absolute;…"
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "models",
     "part": "NeatMap",
     "text": "The 3D models of the labels, each a glTF file (.glb or .gltf): a label to the file's address, relative to the document or absolute, as tiles…"
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "markers",
@@ -4879,6 +4885,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "fit",
     "part": "NeatMap",
     "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show…"
+  },
+  {
+    "kind": "member",
+    "name": "turnNorth",
+    "part": "NeatMap",
+    "text": "Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the…"
   },
   {
     "kind": "part",
@@ -5143,6 +5155,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMapModels",
     "partKind": "type",
     "text": "The 3D models of the labels: a label (\"car\") to the address of a glTF file (.glb or .gltf), relative to the document or absolute."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapNorthControl",
+    "partKind": "type",
+    "text": "When an interactive map shows its north button, which turns it back to north: auto while it is turned, always, or none."
   },
   {
     "kind": "part",
@@ -7189,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "region",
     "part": "NeatVideoTile",
     "text": "What the tile covers while expanded (NeatExpandRegion): window (the default), content (the shell's content area), body (the page's body),…"
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "expanded",
@@ -7207,10 +7228,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "frameStats",
     "part": "NeatVideoTile",
     "text": "The frame-sync counters, once a second while there is a stream or a run of encoded frames."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "videoBox",

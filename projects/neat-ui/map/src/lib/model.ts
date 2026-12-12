@@ -13,6 +13,12 @@ export type NeatMapBasemap = 'full' | 'quiet' | 'none';
  */
 export type NeatMapBuildings = 'solid' | 'see-through';
 
+/**
+ * When an interactive map shows its north button, which turns it back to north: `auto` while it is
+ * turned, `always`, or `none`.
+ */
+export type NeatMapNorthControl = 'none' | 'auto' | 'always';
+
 /** A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes. */
 export interface NeatMapBounds {
   /** The west edge's longitude. */
