@@ -66,8 +66,8 @@ function colorsIn(value: unknown, found: string[] = []): string[] {
 }
 
 describe('MAP_TOKENS', () => {
-  it('names the 19 map tokens as custom properties, as neatThemeColors reads them', () => {
-    expect(NAMES.length).toBe(19);
+  it('names the 22 map tokens as custom properties, as neatThemeColors reads them', () => {
+    expect(NAMES.length).toBe(22);
     for (const name of NAMES) expect(MAP_TOKENS[name]).toBe(`--${name}`);
   });
 });
@@ -351,9 +351,12 @@ describe('mapStyle, the extras', () => {
   it('has its colors mixed toward the land in quiet, as every fill and line', () => {
     expect(QUIET_MIXED.has('neat-map-tree')).toBe(true);
     expect(QUIET_MIXED.has('neat-map-barrier')).toBe(true);
-    for (const name of ['shadow', 'highlight', 'accent']) {
-      expect(QUIET_MIXED.has(`neat-map-hillshade-${name}`), name).toBe(true);
-    }
+    const hillshade = [
+      'neat-map-hillshade-shadow',
+      'neat-map-hillshade-highlight',
+      'neat-map-hillshade-accent',
+    ] as const;
+    for (const name of hillshade) expect(QUIET_MIXED.has(name), name).toBe(true);
   });
 });
 
