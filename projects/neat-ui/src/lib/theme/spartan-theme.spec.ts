@@ -1,5 +1,12 @@
 import generated from './tokens.generated.css' with { loader: 'text' };
-import { composite, contrastRatio, hexToOklch, isInSrgbGamut, mixOklab } from './color';
+import {
+  composite,
+  contrastRatio,
+  relativeLuminance,
+  hexToOklch,
+  isInSrgbGamut,
+  mixOklab,
+} from './color';
 import {
   buildColorScale,
   buildNeutralSurfaceScale,
@@ -1017,6 +1024,13 @@ describe('buildSpartanThemeCss', () => {
         contrastRatio(map('label-water'), map('water')),
         `${scheme}: label-water on water`,
       ).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      // The shadow darkens the land and the highlight lightens it, in both schemes.
+      const luminance = ['hillshade-shadow', 'hillshade-accent', 'land', 'hillshade-highlight'].map(
+        (name) => relativeLuminance(map(name)),
+      );
+      for (let i = 1; i < luminance.length; i++) {
+        expect(luminance[i], `${scheme}: luminance step ${i}`).toBeGreaterThan(luminance[i - 1]);
+      }
       expect(map('label-halo'), scheme).toBe(map('land'));
       expect(
         contrastRatio(map('road-major'), map('land')),

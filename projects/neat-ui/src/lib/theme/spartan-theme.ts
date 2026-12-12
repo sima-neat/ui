@@ -438,18 +438,22 @@ const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4
  */
 const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.63 };
 /**
- * The hillshade's shadow is muted text over the land: the darker side of a slope, as faint as a
- * path so a hill shades the map without hiding what is drawn on it. The shares stop where the muted
- * label still reads at 4.5:1 on a fully shaded slope (0.3 and 0.35 failed it by a little).
+ * The hillshade's shadow darkens the land: muted text over it in light, the page background over it
+ * in dark, where muted text is lighter than the land and would brighten it. Light stops where the
+ * muted label still reads at 4.5:1 on a fully shaded slope (0.3 failed it by a little); dark has no
+ * such limit, since the background only raises the label's contrast, so it is set to show.
  */
-const MAP_HILLSHADE_SHADOW_SHARE: Record<NeatColorScheme, number> = { light: 0.22, dark: 0.2 };
+const MAP_HILLSHADE_SHADOW_SHARE: Record<NeatColorScheme, number> = { light: 0.22, dark: 0.8 };
 /**
- * The hillshade's highlight is white (light) or the road's surface step (dark) over the land: the
- * lit side of a slope.
+ * The hillshade's highlight lightens the land: white in light, the road's surface step in dark,
+ * both over the land.
  */
 const MAP_HILLSHADE_HIGHLIGHT_SHARE: Record<NeatColorScheme, number> = { light: 0.6, dark: 0.4 };
-/** The hillshade's accent, the ridges and the steepest faces, is a fainter muted text than its shadow. */
-const MAP_HILLSHADE_ACCENT_SHARE: Record<NeatColorScheme, number> = { light: 0.15, dark: 0.2 };
+/**
+ * The hillshade's accent is the shadow's own color, fainter: it darkens the land the same way, by
+ * about half the shadow's share, so the steepest faces stand apart from a plain shaded slope.
+ */
+const MAP_HILLSHADE_ACCENT_SHARE: Record<NeatColorScheme, number> = { light: 0.11, dark: 0.4 };
 
 /** What the base map's colors are made from, the theme's own scales and roles. */
 interface MapSources {
@@ -481,6 +485,7 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
   const land = surface[roles.muted];
   const white = surface[0];
   const over = light ? white : land;
+  const shade = light ? mutedText : background;
   const water = mixOklab(seriesOne, MAP_WATER_SHARE[scheme], over);
   const walk = CONTRAST_RULES[scheme].colorWalk;
   return {
@@ -505,13 +510,13 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     // Fences and walls (the extras' barriers) are the muted text itself, stronger than a building's
     // outline, so a wall along a building reads as its own line.
     'neat-map-barrier': mutedText,
-    'neat-map-hillshade-shadow': mixOklab(mutedText, MAP_HILLSHADE_SHADOW_SHARE[scheme], land),
+    'neat-map-hillshade-shadow': mixOklab(shade, MAP_HILLSHADE_SHADOW_SHARE[scheme], land),
     'neat-map-hillshade-highlight': mixOklab(
       light ? white : surface[shifted(roles.accent, -1)],
       MAP_HILLSHADE_HIGHLIGHT_SHARE[scheme],
       land,
     ),
-    'neat-map-hillshade-accent': mixOklab(mutedText, MAP_HILLSHADE_ACCENT_SHARE[scheme], land),
+    'neat-map-hillshade-accent': mixOklab(shade, MAP_HILLSHADE_ACCENT_SHARE[scheme], land),
     'neat-map-label': foreground,
     'neat-map-label-muted': mutedText,
     'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],
