@@ -88,25 +88,8 @@ export const POINT_RADIUS = 2.5;
 /** The objects' outline layer of one dash. */
 const outlineId = (dash: NeatOverlayLineStyle) => `${OBJECTS}-outline-${dash}`;
 
-/** The paint property that is an object layer's opacity. */
-export type ObjectOpacity = 'fill-opacity' | 'line-opacity';
-
-/**
- * The objects' fill and outlines, each with its opacity's paint property and the value it is drawn
- * at (the fill's, the outlines' default). A tilt that draws the objects in 3D sets these to 0
- * rather than hiding the layers (`tiltOpacity`).
- */
-export const OBJECT_OPACITY: readonly (readonly [
-  id: string,
-  property: ObjectOpacity,
-  shown: number,
-])[] = [
-  [OBJECTS, 'fill-opacity', OBJECT_FILL_ALPHA],
-  ...DASHES.map((dash) => [outlineId(dash), 'line-opacity', 1] as const),
-];
-
 /** The layers `hit` asks for an object under a point: the objects' fill and outlines. */
-export const OBJECT_LAYERS: readonly string[] = OBJECT_OPACITY.map(([id]) => id);
+export const OBJECT_LAYERS: readonly string[] = [OBJECTS, ...DASHES.map(outlineId)];
 
 /**
  * The dash of `dash` in MapLibre's unit, the line's width: `dashOf`'s pattern is in CSS px for a

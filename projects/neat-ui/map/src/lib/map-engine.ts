@@ -25,8 +25,9 @@ import {
   OBJECT_LAYERS,
   OBJECTS_3D_BEFORE,
   POINTS_BEFORE,
+  sourceId,
 } from './data-layers';
-import { type MapTilt, tiltedStyle, tiltOpacity, tiltVisibility } from './map-style';
+import { type MapTilt, tiltedStyle, tiltVisibility } from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { ModelStore } from './model-template';
@@ -344,6 +345,14 @@ export class MapEngine {
   private readonly points = new PointsLayer((message) => this.report(message));
   /** Whether the map is tilted, its pitch above 0: then the objects and buildings are in 3D. */
   private tilted: boolean;
+  /**
+   * Whether the map went flat while the 3D layer drew the objects, and the layer still draws them
+   * until their flat layers, shown again, have what they draw: MapLibre builds nothing for a hidden
+   * layer, so those wait for the objects' source to tile again (`onRendered`). Without the handover
+   * the map showed no objects for a frame or two; a 3D object seen from straight above is its
+   * footprint, so the switch does not show.
+   */
+  private handingOver = false;
   /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
   private threeAsked = false;
   /** The frame's objects in 3D, a custom layer made once three.js is there. */
@@ -393,6 +402,7 @@ export class MapEngine {
     this.map.on('error', this.onMapError);
     this.map.on('dataloading', this.onLoading);
     this.map.on('render', this.onDrawn);
+    this.map.on('render', this.onRendered);
     this.map.on('idle', this.onDrawn);
     this.map.on('style.load', this.onStyleLoad);
     this.setBusy(true);
@@ -465,7 +475,7 @@ export class MapEngine {
    */
   hit(x: number, y: number): MapHit | null {
     if (!this.ready()) return null;
-    if (this.tilt().objectsIn3d) {
+    if (this.tilt().objectsIn3d || this.handingOver) {
       const at = this.objects3d!.hit(x, y, HIT_TOLERANCE);
       if (at === null) return null;
       const { index, id } = this.sceneObjects[at];
@@ -639,6 +649,7 @@ export class MapEngine {
     this.map.off('error', this.onMapError);
     this.map.off('dataloading', this.onLoading);
     this.map.off('render', this.onDrawn);
+    this.map.off('render', this.onRendered);
     this.map.off('idle', this.onDrawn);
     this.map.off('style.load', this.onStyleLoad);
     for (const marker of this.markers) marker.remove();
@@ -723,33 +734,41 @@ export class MapEngine {
   private followTilt(): void {
     const tilted = this.map.getPitch() > 0;
     if (tilted === this.tilted) return;
+    this.handingOver = !tilted && this.tilt().objectsIn3d;
     this.tilted = tilted;
     if (tilted) this.startThree();
     this.syncTilt();
   }
 
   /**
+   * A frame of MapLibre's has been drawn: one that ends with the objects' source loaded has drawn
+   * their flat layers, shown again at the handover (a source whose tiles still load again for them
+   * is not loaded), so the 3D layer stops drawing them.
+   */
+  private readonly onRendered = (): void => {
+    if (!this.handingOver || !this.ready()) return;
+    if (!this.map.isSourceLoaded(sourceId('frame', 'objects'))) return;
+    this.handingOver = false;
+    this.objects3d?.setShown(this.tilted);
+  };
+
+  /**
    * Shows the loaded style as the tilt has it: the 3D layer, once made, just over the frame's
-   * highlight for good, drawing while the map is tilted and nothing while it is flat (so a tilt
-   * again makes and uploads nothing, and no renderer is made in the middle of MapLibre's frame);
-   * then each layer a tilt switches shown or hidden, as the layer can draw once added, and the
-   * objects' fill and outlines at their opacity (at 0, not hidden, so they show again at once).
+   * highlight for good, drawing while the map is tilted or hands the objects over and nothing while
+   * it is flat (so a tilt again makes and uploads nothing, and no renderer is made in the middle of
+   * MapLibre's frame);
+   * then each layer a tilt switches shown or hidden, as the layer can draw once added.
    */
   private syncTilt(): void {
     if (!this.ready()) return;
     if (this.objects3d) {
       this.place(this.objects3d, OBJECTS_3D_BEFORE);
-      this.objects3d.setShown(this.tilted);
+      this.objects3d.setShown(this.tilted || this.handingOver);
     }
-    const tilt = this.tilt();
-    for (const [id, visibility] of tiltVisibility(tilt)) {
+    for (const [id, visibility] of tiltVisibility(this.tilt())) {
       if (!this.map.getLayer(id)) continue;
       if ((this.map.getLayoutProperty(id, 'visibility') ?? 'visible') === visibility) continue;
       this.map.setLayoutProperty(id, 'visibility', visibility);
-    }
-    for (const [id, property, value] of tiltOpacity(tilt)) {
-      if ((this.map.getPaintProperty(id, property) ?? 1) === value) continue;
-      this.map.setPaintProperty(id, property, value);
     }
   }
 

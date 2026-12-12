@@ -11,7 +11,6 @@ import {
   HIGHLIGHT_LAYER,
   highlightFilter,
   OBJECT_LAYERS,
-  OBJECT_OPACITY,
 } from './data-layers';
 import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
@@ -1148,32 +1147,20 @@ describe('MapEngine', () => {
       ) =>
         (layers.find((layer) => layer.id === id)?.layout as { visibility?: string } | undefined)
           ?.visibility ?? 'visible';
-      /** A paint property of a layer, its default (1, every opacity's) where unset. */
-      const paintOf = (
-        id: string,
-        property: string,
-        layers = map().layers as { id: string; paint?: unknown }[],
-      ) =>
-        (layers.find((layer) => layer.id === id)?.paint as Record<string, unknown> | undefined)?.[
-          property
-        ] ?? 1;
-      /**
-       * Whether the map draws the objects flat, by their layers' opacity, and the buildings flat,
-       * by what it shows.
-       */
-      const looks = (layers?: { id: string; layout?: unknown; paint?: unknown }[]) => ({
-        objects: OBJECT_OPACITY.map(([id, property]) => paintOf(id, property, layers)),
+      /** Whether the map draws the objects flat and the buildings flat, by what it shows. */
+      const looks = (layers?: { id: string; layout?: unknown }[]) => ({
+        objects: OBJECT_LAYERS.map((id) => visibilityOf(id, layers)),
         buildings: ['building', 'building-line', 'building-3d'].map((id) =>
           visibilityOf(id, layers),
         ),
       });
       const FLAT = {
-        objects: OBJECT_OPACITY.map(([, , shown]) => shown),
+        objects: OBJECT_LAYERS.map(() => 'visible'),
         buildings: ['visible', 'visible', 'none'],
       };
       const TILTED_2D = { objects: FLAT.objects, buildings: ['none', 'none', 'visible'] };
       const TILTED_3D = {
-        objects: OBJECT_OPACITY.map(() => 0),
+        objects: OBJECT_LAYERS.map(() => 'none'),
         buildings: TILTED_2D.buildings,
       };
       const customAdds = (id: string) =>
@@ -1328,11 +1315,8 @@ describe('MapEngine', () => {
         expect(gltfLoads).toEqual([SEDAN]);
         tilt(0);
         expect(looks()).toEqual(FLAT);
-        // The objects' layers were never hidden: MapLibre kept building them, so they show at once.
-        for (const id of OBJECT_LAYERS) expect(visibilityOf(id), id).toBe('visible');
         tilt(20);
         expect(looks()).toEqual(TILTED_3D);
-        for (const id of OBJECT_LAYERS) expect(visibilityOf(id), id).toBe('visible');
         expect3dInPlace();
         map().drawFrame(camera());
         await settle();
@@ -1350,6 +1334,8 @@ describe('MapEngine', () => {
         const renders = () => renderers[0].names().filter((name) => name === 'render').length;
         expect(renders()).toBe(1);
         tilt(0);
+        // A frame of MapLibre's with the objects' source loaded ends the handover (below).
+        map().fire('render');
         expect3dInPlace();
         map().drawFrame(camera());
         expect(renders()).toBe(1);
@@ -1506,6 +1492,67 @@ describe('MapEngine', () => {
         expect(engine.hit(10, 10)).toBeNull();
         expect(map().argsOf('queryRenderedFeatures')).toHaveLength(queries);
         tilt(0);
+        map().fire('render');
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+      });
+
+      it('hands the objects over on going flat: in 3D until their flat layers have tiled again', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(3, { id: 'the-car' })]);
+        map().rendered = [
+          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
+        ];
+        tilt(30);
+        await settle();
+        map().drawFrame(camera());
+        const renders = () => renderers[0].names().filter((name) => name === 'render').length;
+        const source = map().getSource('neat-frame-objects')!;
+        // MapLibre builds nothing for a hidden layer: shown again, the objects' source tiles anew.
+        source.loaded = false;
+        tilt(0);
+        expect(looks()).toEqual(FLAT);
+        map().drawFrame(camera());
+        expect(renders()).toBe(2);
+        expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
+        map().fire('render');
+        map().drawFrame(camera());
+        expect(renders()).toBe(3);
+        // The first frame that ends with the source loaded has drawn the flat objects.
+        source.loaded = true;
+        map().fire('render');
+        map().drawFrame(camera());
+        expect(renders()).toBe(3);
+        expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('keeps drawing in 3D when the map is tilted again during a handover', async () => {
+        const engine = tiltEngine();
+        engine.setObjects3d([car(3, { id: 'the-car' })]);
+        tilt(30);
+        await settle();
+        const source = map().getSource('neat-frame-objects')!;
+        source.loaded = false;
+        tilt(0);
+        tilt(20);
+        expect(looks()).toEqual(TILTED_3D);
+        source.loaded = true;
+        map().fire('render');
+        map().drawFrame(camera());
+        expect(renderers[0].names().filter((name) => name === 'render')).toHaveLength(1);
+        expect(engine.hit(200, 150)).toEqual({ index: 3, id: 'the-car' });
+      });
+
+      it('hands nothing over where the objects were flat on the tilted map', () => {
+        const engine = tiltEngine({ loadThree: () => new Promise<ThreeModules>(() => undefined) });
+        engine.setObjects3d([car(0)]);
+        map().rendered = [
+          { layer: { id: 'neat-frame-objects' }, properties: { id: 'flat', index: 0 } },
+        ];
+        tilt(30);
+        map().getSource('neat-frame-objects')!.loaded = false;
+        tilt(0);
+        expect(looks()).toEqual(FLAT);
         expect(engine.hit(200, 150)).toEqual({ index: 0, id: 'flat' });
       });
 

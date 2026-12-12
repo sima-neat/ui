@@ -673,28 +673,6 @@ export class FakeMap {
     spec.layout = { ...spec.layout, [name]: value };
     return this;
   }
-  /** As MapLibre's: a paint property of a layer, undefined where it is the default. */
-  getPaintProperty(id: string, name: string): unknown {
-    const layer = this.getLayer(id);
-    if (!layer) {
-      this.refuse(`Cannot get style of non-existing layer "${id}".`);
-      return undefined;
-    }
-    return (layer as { paint?: Record<string, unknown> }).paint?.[name];
-  }
-  /** As MapLibre's: sets a paint property of a layer of the loaded style. */
-  setPaintProperty(id: string, name: string, value: unknown): this {
-    this.checkLoaded();
-    const layer = this.getLayer(id);
-    if (!layer || isCustom(layer)) {
-      this.refuse(`Cannot style non-existing layer "${id}".`);
-      return this;
-    }
-    this.record('setPaintProperty', [id, name, value]);
-    const spec = layer as { paint?: Record<string, unknown> };
-    spec.paint = { ...spec.paint, [name]: value };
-    return this;
-  }
   /** As MapLibre's: nothing without a style, and nothing (with an error) for a layer it lacks. */
   queryRenderedFeatures(
     query: FakeQuery,
