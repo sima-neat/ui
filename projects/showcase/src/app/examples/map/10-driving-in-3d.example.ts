@@ -5,7 +5,7 @@ import {
   type NeatMapModels,
   type NeatMapObjectId,
 } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { trafficFrames } from './traffic';
 
 /** The vehicle the camera drives behind: the first car on the loop round the block. */
@@ -14,7 +14,7 @@ const CAR: NeatMapObjectId = 'car 1';
 /**
  * The map in 3D. Tilted, with `pitch` above 0, it draws each object of the frame standing up, and
  * the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives
- * behind car 1 through the traffic at the Ostring, turning with it (`follow` and `followBearing`).
+ * behind car 1 through the traffic round the loop, turning with it (`follow` and `followBearing`).
  *
  * `models` gives a label a 3D model, a glTF file: here `car` is the sedan the map's assets hold,
  * `NEAT_MAP_SEDAN`, stretched to each car's `length` and `width`, and a label of the app's own
@@ -27,7 +27,7 @@ const CAR: NeatMapObjectId = 'car 1';
  *
  * Hover a vehicle to read it out. On a touch screen, tap it.
  *
- * @animated 2s 6fps lossy
+ * @animated 1.8s 5fps lossy
  */
 @Component({
   selector: 'app-driving-in-3d',
@@ -37,8 +37,8 @@ const CAR: NeatMapObjectId = 'car 1';
   styleUrl: './driving-in-3d.example.css',
 })
 export class DrivingIn3D {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly car = CAR;
   protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
   protected readonly frame = trafficFrames();

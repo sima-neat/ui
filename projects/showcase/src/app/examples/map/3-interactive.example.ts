@@ -3,7 +3,7 @@ import { NeatButton } from '@sima-palette/ui';
 import { NeatCard } from '@sima-palette/ui/card';
 import { NeatMap } from '@sima-palette/ui/map';
 import { degreesText } from './geo';
-import { OSTRING, OSTRING_AREA, OSTRING_TILES, OSTRING_ZOOMS as ZOOMS } from './ostring';
+import { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS as ZOOMS } from './area';
 
 /** How far Tilt tilts the map, in degrees from straight down. */
 const TILT = 60;
@@ -28,11 +28,11 @@ const TILT = 60;
   styleUrl: './map.example.css',
 })
 export class Interactive {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly area = OSTRING_AREA;
+  protected readonly tiles = AREA_TILES;
+  protected readonly area = AREA_BOUNDS;
   protected readonly zooms = ZOOMS;
 
-  protected readonly center = signal(OSTRING);
+  protected readonly center = signal(AREA_CENTER);
   protected readonly zoom = signal(17);
   protected readonly bearing = signal(0);
   protected readonly pitch = signal(0);
@@ -58,7 +58,7 @@ export class Interactive {
   }
 
   protected reset(): void {
-    this.center.set(OSTRING);
+    this.center.set(AREA_CENTER);
     this.zoom.set(17);
     this.bearing.set(0);
     this.pitch.set(0);

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { trafficFrames } from './traffic';
 
 /**
- * The app's data on the map: a frame of objects, here 21 vehicles driving along the roads at
- * the Ostring's roundabout, with a new frame 20 times a second.
+ * The app's data on the map: a frame of objects, here eight vehicles driving round a loop of
+ * roads, with a new frame 20 times a second.
  *
  * An object is a box at its `lat` and `lon`, `length` long along its heading `bearing` and `width`
  * wide. The map draws it in its label's color, with a line to its front. Give a new frame object
@@ -25,7 +25,7 @@ import { trafficFrames } from './traffic';
   styleUrl: './map.example.css',
 })
 export class LiveObjects {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly frame = trafficFrames();
 }

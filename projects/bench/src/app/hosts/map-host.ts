@@ -18,7 +18,7 @@ import {
 } from '../measure/frame-measurement';
 import { tierOf, type Tier } from '../measure/stats';
 import { type LoadQuery, loadSizeOf } from '../measure/load-size';
-import { MAP_FLIGHT, MAP_TILES, MAX_PITCH, OSTRING } from '../synth/map-flight';
+import { MAP_FLIGHT, MAP_TILES, MAX_PITCH, AREA_CENTER } from '../synth/map-flight';
 import { MAP_LOAD, MapLoad } from '../synth/map-load';
 
 /** What the page says when the map never finished loading its tiles, fonts and style. */
@@ -102,7 +102,7 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
     <neat-map
       [tiles]="tiles"
       [basemap]="basemap"
-      label="The Ostring in Karlsruhe, flown over"
+      label="The showcase's area, flown over"
       [center]="center()"
       [zoom]="zoom()"
       [bearing]="bearing()"
@@ -118,7 +118,7 @@ export class MapHost {
   protected readonly tiles = MAP_TILES;
   protected readonly basemap = basemapOf(this.query);
   private readonly start = MAP_FLIGHT.viewAt(0);
-  protected readonly center = signal<{ lat: number; lon: number }>({ ...OSTRING });
+  protected readonly center = signal<{ lat: number; lon: number }>({ ...AREA_CENTER });
   protected readonly zoom = signal(this.start.zoom);
   protected readonly bearing = signal(0);
   private readonly tilt = tiltOf(this.query);

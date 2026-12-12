@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { NEAT_MAP_OPENFREEMAP, NeatMap } from '@sima-palette/ui/map';
+import { AREA_CENTER } from './area';
 
 /**
  * The world from OpenFreeMap's tiles, for an app with no tiles of its own: pass
@@ -24,6 +25,6 @@ import { NEAT_MAP_OPENFREEMAP, NeatMap } from '@sima-palette/ui/map';
 })
 export class OnlineTiles {
   protected readonly tiles = NEAT_MAP_OPENFREEMAP;
-  protected readonly center = signal({ lat: 49.0069, lon: 8.4037 });
+  protected readonly center = signal(AREA_CENTER);
   protected readonly zoom = signal(12);
 }

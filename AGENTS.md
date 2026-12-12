@@ -795,10 +795,10 @@ Chrome, headed, with Chrome's fake camera and a fake microphone playing a fake v
 smooth, and a listening run only when its recording decodes to within 300 ms of 3 s. It is not
 part of the ladders.
 **The bench's map page** (`/#/map`, `hosts/map-host.ts`) measures `neat-map` flown along
-`MAP_FLIGHT` (`synth/map-flight.ts`): a fixed 20 s path over the Ostring (a pan at zoom 16 to 17, a
-zoom out to 14 and in to 18, a full turn of the bearing and a tilt to 60° and back, at once), its
-four view models written once per frame, over the showcase's tiles (`karlsruhe-ostring.pmtiles` and
-the `neat-map` folder come from the showcase's and the kit's own files through the bench's
+`MAP_FLIGHT` (`synth/map-flight.ts`): a fixed 20 s path over the showcase's area (a pan at zoom 16
+to 17, a zoom out to 14 and in to 18, a full turn of the bearing and a tilt to 60° and back, at
+once), its four view models written once per frame, over the showcase's tiles (`showcase.pmtiles`
+and the `neat-map` folder come from the showcase's and the kit's own files through the bench's
 `angular.json` assets, no second copy). It first waits until the map is idle (a canvas, no
 `aria-busy`), so the tiles' first load is not measured, then, like the BEV page, warms up for 2 s on
 the flight's first pose, and from the end of the warm-up flies the flight once while it records
@@ -813,22 +813,21 @@ flight's area from the start of the measurement (`synth/map-load.ts`, the BEV lo
 coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar returns as a
 `Float64Array` of longitude, latitude pairs jittered in place, seeded, a new `NeatMapFrame` at 20 Hz
 from a timer outside Angular), so the cost of the data is the difference from the same look without
-it; a page with neither query draws the base map alone. `npm run bench:build`, then
-`node projects/bench/harness/map-budget.mjs --out <file.json>` runs `full`, `quiet`, `full + load`
-(the budget's size) and `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view
-draws) at full CPU and slowed 4× in the installed Google Chrome, headed; with
-`--target remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a
-Chromium on the board instead, at the board's own speed, the bench served from the laptop through
-the reverse tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph folders'
-names and its python server answers no byte ranges). It is not part of the ladders.
-Run files go to `projects/bench/results/`, which is gitignored; each campaign's summary is
-published as a page. **A board campaign is one command shape:** `npm run bench:build`, then
-`npm run bench:run -- --target remote --ssh <user@board> --remote-display bare --serve board
---trace ...` (ladder E, the soak, in its own untraced campaign). Only `bare` runs heal themselves:
-the board's guard puts LightDM back even when the laptop is gone, while a run without it (a
-`--remote-display :0` run, `--serve board` alone) is cleaned up by the laptop's stop and nothing
-else. The harness's specs are `npm run test:tools`; the ones that run board scripts need GNU/Linux
-and skip elsewhere.
+it; a page with neither query draws the base map alone. `npm run bench:build`, then `node
+projects/bench/harness/map-budget.mjs --out <file.json>` runs `full`, `quiet`, `full + load` (the
+budget's size) and `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws)
+at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target remote --ssh
+<user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium on the board
+instead, at the board's own speed, the bench served from the laptop through the reverse tunnel
+(`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and its
+python server answers no byte ranges). It is not part of the ladders. Run files go to
+`projects/bench/results/`, which is gitignored; each campaign's summary is published as a page. **A
+board campaign is one command shape:** `npm run bench:build`, then `npm run bench:run -- --target
+remote --ssh <user@board> --remote-display bare --serve board --trace ...` (ladder E, the soak, in
+its own untraced campaign). Only `bare` runs heal themselves: the board's guard puts LightDM back
+even when the laptop is gone, while a run without it (a `--remote-display :0` run, `--serve board`
+alone) is cleaned up by the laptop's stop and nothing else. The harness's specs are `npm run
+test:tools`; the ones that run board scripts need GNU/Linux and skip elsewhere.
 
 Operations live where the code is, not here: the harness headers (`harness/remote.mjs`,
 `board-x.mjs`, `board-teardown.mjs`, `board-server.mjs`, `signals.mjs`, `trace-check.mjs`,
@@ -1433,9 +1432,11 @@ and a style language are where a renderer's years go.
   with HTTP range requests, so the app's static assets host it with no tile server, and its server
   must answer range requests. A relative address resolves against `document.baseURI`, so it holds
   under a sub-path (the showcase on Pages). Every source follows the OpenMapTiles schema, so one
-  style draws them all. The showcase's own tiles are `projects/showcase/public/map/`, a 3.1 MB cut
-  of 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16, and its extras (below); its README
-  says how they were made, with the flag the 3D buildings need (below).
+  style draws them all. The showcase's own tiles are `projects/showcase/public/map/`, a 2.5 MB cut
+  of 2 km × 2 km of a city, zoom 12 to 16, and its extras (below), named neutrally
+  (`showcase.pmtiles`, `showcase-extras.pmtiles`), as the examples speak of "the showcase's area"
+  and "the loop" and name no place; its README says how they were made, with the flag the 3D
+  buildings need (below).
 - **The extras** are the details the OpenMapTiles schema leaves out: single trees, tree rows,
   hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
   without them fetches nothing), cut with the kit's Planetiler profile,
@@ -1449,10 +1450,10 @@ and a style language are where a renderer's years go.
   the areas and under the roads (a road and the vehicles on it stay clear where crowns reach over
   it): hedges, fences and walls, then tree rows (a band about 3 m wide) and trees (a circle about 2
   m in radius), growing with the ground (`groundSize`, doubling with each zoom; the meters hold at
-  Karlsruhe's latitude and grow toward the equator) and lying flat on a tilted map, in
-  `--neat-map-tree` and `--neat-map-barrier`. The extras' tiles count for `aria-busy` as the base
-  map's do. `NeatMap`'s doc holds the how-to for an app's own tiles (both Planetiler runs). The
-  showcase's extras are `karlsruhe-ostring-extras.pmtiles`, 174 kB.
+  49° latitude and grow toward the equator) and lying flat on a tilted map, in `--neat-map-tree` and
+  `--neat-map-barrier`. The extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s
+  doc holds the how-to for an app's own tiles (both Planetiler runs). The showcase's extras are
+  `showcase-extras.pmtiles`, 80 kB.
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from the
   scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles layers. Its
   units: the land, areas (green, water, other land use), buildings, roads in two layers each (a

@@ -1,5 +1,5 @@
 import type { NeatMapBounds, NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
-import { OSTRING } from './map-flight';
+import { AREA_CENTER } from './map-flight';
 import { mulberry32 } from './prng';
 
 /*
@@ -16,11 +16,11 @@ export interface MapLoadSize {
   readonly points: number;
 }
 
-/** Degrees the load reaches from the roundabout: the flight's figure eight and its margin. */
+/** Degrees the load reaches from the middle: the flight's figure eight and its margin. */
 const REACH = { lon: 0.006, lat: 0.004 };
-/** Meters in a degree of latitude, and of longitude at the roundabout's latitude. */
+/** Meters in a degree of latitude, and of longitude at the middle's latitude. */
 const METERS_PER_LAT = 111_320;
-const METERS_PER_LON = METERS_PER_LAT * Math.cos((OSTRING.lat * Math.PI) / 180);
+const METERS_PER_LON = METERS_PER_LAT * Math.cos((AREA_CENTER.lat * Math.PI) / 180);
 
 export const MAP_LOAD = {
   objects: 100,
@@ -29,10 +29,10 @@ export const MAP_LOAD = {
   hz: 20,
   /** The area the load stays in: the flight's, with a margin. */
   area: {
-    west: OSTRING.lon - REACH.lon,
-    east: OSTRING.lon + REACH.lon,
-    south: OSTRING.lat - REACH.lat,
-    north: OSTRING.lat + REACH.lat,
+    west: AREA_CENTER.lon - REACH.lon,
+    east: AREA_CENTER.lon + REACH.lon,
+    south: AREA_CENTER.lat - REACH.lat,
+    north: AREA_CENTER.lat + REACH.lat,
   } satisfies NeatMapBounds,
 } as const;
 

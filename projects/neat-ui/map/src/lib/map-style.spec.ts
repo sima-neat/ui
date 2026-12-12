@@ -88,6 +88,11 @@ describe('mapStyle, full', () => {
     });
   });
 
+  it('leaves out a waterway in a tunnel, which runs under the ground', () => {
+    const waterway = layers(style).find((l) => l.id === 'waterway')!;
+    expect(waterway.filter).toEqual(['!=', ['get', 'brunnel'], 'tunnel']);
+  });
+
   it('draws no icons', () => {
     for (const l of layers(style)) expect(l.layout?.['icon-image']).toBeUndefined();
   });

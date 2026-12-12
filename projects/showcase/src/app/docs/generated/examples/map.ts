@@ -24,7 +24,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "A street map in the kit's colors: the roundabout on the Ostring in Karlsruhe at zoom 17, light or dark as the page is."
+            "text": "A street map in the kit's colors, at zoom 17, light or dark as the page is."
           }
         ]
       },
@@ -81,37 +81,37 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-basic'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./1-basic.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Basic {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n}\n"]
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n}\n"]
         ]
       },
       {
         "name": "1-basic.example.html",
         "code": [
-          ["text","<neat-map [tiles]=\"tiles\" label=\"The Ostring in Karlsruhe\" [center]=\"center\" [zoom]=\"17\" />\n"]
+          ["text","<neat-map [tiles]=\"tiles\" label=\"A street map\" [center]=\"center\" [zoom]=\"17\" />\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -162,7 +162,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": ", over a park with a lake, homes and schools west of the Ostring."
+            "text": ", over a park with a lake and the streets around it."
           }
         ]
       },
@@ -206,38 +206,38 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapBasemap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-looks'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-looks.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Looks {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 49.0035, lon: 8.417 };\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 48.7799, lon: 9.1828 };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," looks: "],["keyword","readonly"],["text"," NeatMapBasemap[] = ["],["string","'full'"],["text",", "],["string","'quiet'"],["text",", "],["string","'none'"],["text","];\n}\n"]
         ]
       },
       {
         "name": "2-looks.example.html",
         "code": [
-          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'West of the Ostring, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16.5\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
+          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'A park with a lake, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -373,17 +373,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { degreesText } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_AREA, OSTRING_TILES, OSTRING_ZOOMS "],["keyword","as"],["text"," ZOOMS } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS "],["keyword","as"],["text"," ZOOMS } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n"],
           ["comment","/** How far Tilt tilts the map, in degrees from straight down. */"],["text","\n"],
           ["keyword","const"],["text"," TILT = 60;\n\n@Component({\n  selector: "],
           ["string","'app-interactive'"],["text",",\n  imports: [NeatButton, NeatCard, NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-interactive.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Interactive {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = OSTRING_AREA;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = AREA_BOUNDS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = ZOOMS;\n\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = signal(OSTRING);\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = signal(AREA_CENTER);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zoom = signal(17);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bearing = signal(0);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pitch = signal(0);\n\n  "],
@@ -399,7 +399,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," tilt(): "],["keyword","void"],["text"," {\n    "],
           ["keyword","this"],["text",".pitch.update((pitch) => (pitch > 0 ? 0 : TILT));\n  }\n\n  "],
           ["keyword","protected"],["text"," reset(): "],["keyword","void"],["text"," {\n    "],
-          ["keyword","this"],["text",".center.set(OSTRING);\n    "],
+          ["keyword","this"],["text",".center.set(AREA_CENTER);\n    "],
           ["keyword","this"],["text",".zoom.set(17);\n    "],
           ["keyword","this"],["text",".bearing.set(0);\n    "],
           ["keyword","this"],["text",".pitch.set(0);\n  }\n}\n"]
@@ -408,14 +408,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "3-interactive.example.html",
         "code": [
-          ["text","<div class=\"beside\">\n  <neat-map\n    [tiles]=\"tiles\"\n    label=\"The Ostring in Karlsruhe\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [(pitch)]=\"pitch\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    interactive\n  />\n  <neat-card title=\"The view\" subtitle=\"What the map reports, and what the app sets\">\n    <dl class=\"report\">\n      <dt>Center</dt>\n      <dd>{{ centerText() }}</dd>\n      <dt>Zoom</dt>\n      <dd>{{ zoom().toFixed(2) }}</dd>\n      <dt>Bearing</dt>\n      <dd>{{ bearing().toFixed(0) }}°</dd>\n      <dt>Pitch</dt>\n      <dd>{{ pitch().toFixed(0) }}°</dd>\n    </dl>\n    <div class=\"actions\">\n      <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"zoomIn()\">\n        Zoom in\n      </button>\n      <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"zoomOut()\">\n        Zoom out\n      </button>\n      <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"turn()\">\n        Turn 90°\n      </button>\n      <button\n        neatButton\n        type=\"button\"\n        variant=\"outlined\"\n        size=\"small\"\n        [pressed]=\"pitch() > 0\"\n        (click)=\"tilt()\"\n      >\n        Tilt\n      </button>\n      <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"reset()\">\n        Reset view\n      </button>\n    </div>\n  </neat-card>\n</div>\n"]
+          ["text","<div class=\"beside\">\n  <neat-map\n    [tiles]=\"tiles\"\n    label=\"A street map to move\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [(pitch)]=\"pitch\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    interactive\n  />\n  <neat-card title=\"The view\" subtitle=\"What the map reports, and what the app sets\">\n    <dl class=\"report\">\n      <dt>Center</dt>\n      <dd>{{ centerText() }}</dd>\n      <dt>Zoom</dt>\n      <dd>{{ zoom().toFixed(2) }}</dd>\n      <dt>Bearing</dt>\n      <dd>{{ bearing().toFixed(0) }}°</dd>\n      <dt>Pitch</dt>\n      <dd>{{ pitch().toFixed(0) }}°</dd>\n    </dl>\n    <div class=\"actions\">\n      <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"zoomIn()\">\n        Zoom in\n      </button>\n      <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"zoomOut()\">\n        Zoom out\n      </button>\n      <button neatButton type=\"button\" variant=\"outlined\" size=\"small\" (click)=\"turn()\">\n        Turn 90°\n      </button>\n      <button\n        neatButton\n        type=\"button\"\n        variant=\"outlined\"\n        size=\"small\"\n        [pressed]=\"pitch() > 0\"\n        (click)=\"tilt()\"\n      >\n        Tilt\n      </button>\n      <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"reset()\">\n        Reset view\n      </button>\n    </div>\n  </neat-card>\n</div>\n"]
         ]
       },
       {
         "name": "geo.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/*\n * Positions near the Ostring in words and in meters, for the map's examples. The meters come from\n * a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
+          ["comment","/*\n * Positions in the showcase's area in words and in meters, for the map's examples. The meters come\n * from a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
           ["text","\n\n"],
           ["comment","/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," METERS_PER_DEGREE = 111_195;\n\n"],
@@ -426,7 +426,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","function"],["text"," metersBetween(a: NeatMapPosition, b: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","const"],["text"," east = (b.lon - a.lon) * metersPerLonDegree(a.lat);\n  "],
           ["keyword","return"],["text"," Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);\n}\n\n"],
-          ["comment","/** A position in words, to five decimals (about a meter): \"49.00327° N, 8.42432° E\". */"],["text","\n"],
+          ["comment","/** A position in words, to five decimals (about a meter): \"48.77385° N, 9.18742° E\". */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," degreesText({ lat, lon }: NeatMapPosition): "],["keyword","string"],["text"," {\n  "],
           ["keyword","const"],["text"," north = "],["string","`${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`"],["text",";\n  "],
           ["keyword","const"],["text"," east = "],["string","`${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`"],["text",";\n  "],
@@ -434,21 +434,21 @@ export const EXAMPLES: readonly DocsExample[] = [
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -533,20 +533,39 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "4-openfreemap.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NEAT_MAP_OPENFREEMAP, NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NEAT_MAP_OPENFREEMAP, NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-online-tiles'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-openfreemap.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," OnlineTiles {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = NEAT_MAP_OPENFREEMAP;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = signal({ lat: 49.0069, lon: 8.4037 });\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = signal(AREA_CENTER);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zoom = signal(12);\n}\n"]
         ]
       },
       {
         "name": "4-openfreemap.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  label=\"Karlsruhe, from OpenFreeMap's tiles\"\n  [(center)]=\"center\"\n  [(zoom)]=\"zoom\"\n  interactive\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  label=\"The showcase's area, from OpenFreeMap's tiles\"\n  [(center)]=\"center\"\n  [(zoom)]=\"zoom\"\n  interactive\n/>\n"]
+        ]
+      },
+      {
+        "name": "area.ts",
+        "code": [
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
+          ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
+          ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -574,7 +593,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The app's data on the map: a frame of objects, here 21 vehicles driving along the roads at the Ostring's roundabout, with a new frame 20 times a second."
+            "text": "The app's data on the map: a frame of objects, here eight vehicles driving round a loop of roads, with a new frame 20 times a second."
           }
         ]
       },
@@ -662,39 +681,39 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-live-objects'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./5-live-objects.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," LiveObjects {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n}\n"]
         ]
       },
       {
         "name": "5-live-objects.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic at the Ostring's roundabout\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic round the loop\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n/>\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -703,11 +722,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapFrame, NeatMapObject } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
-          ["comment","/*\n * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the\n * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of\n * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same\n * moment draws the same frame, on every load and in every picture. Nothing here comes from a real\n * recording.\n */"],
+          ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
+          ["comment","/*\n * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the\n * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every\n * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws\n * the same frame, on every load and in every picture. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
-          ["comment","/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 17;\n\n"],
+          ["comment","/** Seconds between two vehicles passing the same point; the scene repeats as often. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 10;\n\n"],
           ["comment","/**\n * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's\n * course over that stretch turns smoothly through a corner instead of snapping at each point.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," LOOK = 4;\n\n"],
@@ -721,33 +740,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","const"],["text"," CAR: Kind = { label: "],["string","'car'"],["text",", length: 4.6, width: 1.9 };\n"],
           ["keyword","const"],["text"," BUS: Kind = { label: "],["string","'bus'"],["text",", length: 12, width: 2.55, height: 3.2 };\n"],
           ["keyword","const"],["text"," TRUCK: Kind = { label: "],["string","'truck'"],["text",", length: 9, width: 2.5, height: 3.6 };\n\n"],
-          ["comment","/** A track and the vehicles on it. */"],["text","\n"],
-          ["keyword","interface"],["text"," Fleet {\n  "],
-          ["comment","/** The track: longitude, latitude pairs. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["comment","/** Whether its last point joins its first, so the vehicles go round; else they start again. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
-          ["comment","/** Its vehicles, in order along it. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," kinds: "],["keyword","readonly"],["text"," Kind[];\n  "],
-          ["comment","/**\n   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that\n   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.\n   */"],
-          ["text","\n  "],
-          ["keyword","readonly"],["text"," phase: "],["keyword","number"],["text",";\n}\n\n"],
-          ["keyword","const"],["text"," FLEETS: "],["keyword","readonly"],["text"," Fleet[] = [\n  { lonLat: LOOP, closed: "],
-          ["keyword","true"],["text",", kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },\n  { lonLat: WEST_TO_SOUTH_EAST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },\n  { lonLat: SOUTH_EAST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },\n  { lonLat: SOUTH_WEST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },\n];\n\n"],
-          ["comment","/** A track measured: its points, and how far along it each one is, m. */"],["text","\n"],
+          ["comment","/** The vehicles, in order round the loop. */"],["text","\n"],
+          ["keyword","const"],["text"," KINDS: "],["keyword","readonly"],["text"," Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];\n\n"],
+          ["comment","/** The loop measured: its points, and how far along it each one is, m. */"],["text","\n"],
           ["keyword","class"],["text"," Track {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["keyword","private"],["text"," "],["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," along: Float64Array;\n  "],
-          ["comment","/** Meters per degree of longitude, at the track's latitude. */"],["text","\n  "],
+          ["comment","/** Meters per degree of longitude, at the loop's latitude. */"],["text","\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," perLon: "],["keyword","number"],["text",";\n\n  "],
-          ["keyword","constructor"],["text","(lonLat: Float64Array, closed: "],["keyword","boolean"],["text",") {\n    "],
-          ["comment","// A closed track ends where it starts."],["text","\n    "],
-          ["keyword","this"],["text",".lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;\n    "],
-          ["keyword","this"],["text",".closed = closed;\n    "],
+          ["keyword","constructor"],["text","(lonLat: Float64Array) {\n    "],
+          ["comment","// The loop ends where it starts."],["text","\n    "],
+          ["keyword","this"],["text",".lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);\n    "],
           ["keyword","this"],["text",".perLon = metersPerLonDegree(lonLat[1]);\n    "],
           ["keyword","const"],["text"," count = "],["keyword","this"],["text",".lonLat.length / 2;\n    "],
           ["keyword","this"],["text",".along = "],["keyword","new"],["text"," Float64Array(count);\n    "],
@@ -763,12 +766,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/** The point `distance` m along the track, counted round from its start. */"],["text","\n  at(distance: "],
           ["keyword","number"],["text","): { lat: "],["keyword","number"],["text","; lon: "],["keyword","number"],["text"," } {\n    "],
           ["keyword","return"],["text"," "],["keyword","this"],["text",".point("],["keyword","this"],["text",".onTrack(distance));\n  }\n\n  "],
-          ["comment","/**\n   * The road's heading `distance` m along the track, degrees clockwise from north. On an open\n   * track it looks no further than the track's ends, not round from one end to the other.\n   */"],
-          ["text","\n  bearing(distance: "],
+          ["comment","/** The road's heading `distance` m along the track, degrees clockwise from north. */"],["text","\n  bearing(distance: "],
           ["keyword","number"],["text","): "],["keyword","number"],["text"," {\n    "],
-          ["keyword","const"],["text"," d = "],["keyword","this"],["text",".onTrack(distance);\n    "],
-          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d - LOOK) : "],["keyword","this"],["text",".point(Math.max(d - LOOK, 0));\n    "],
-          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d + LOOK) : "],["keyword","this"],["text",".point(Math.min(d + LOOK, "],["keyword","this"],["text",".length));\n    "],
+          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".at(distance - LOOK);\n    "],
+          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".at(distance + LOOK);\n    "],
           ["keyword","const"],["text"," east = (ahead.lon - behind.lon) * "],["keyword","this"],["text",".perLon;\n    "],
           ["keyword","const"],["text"," north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;\n    "],
           ["keyword","return"],["text"," ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;\n  }\n\n  "],
@@ -787,16 +788,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," track: Track;\n  "],
           ["keyword","readonly"],["text"," start: "],["keyword","number"],["text",";\n  "],
           ["keyword","readonly"],["text"," speed: "],["keyword","number"],["text",";\n}\n\n"],
-          ["comment","/** The vehicles of every fleet, each known by its label and a number (\"car 3\"). */"],["text","\n"],
+          ["comment","/** The vehicles, each known by its label and a number (\"car 3\"), evenly apart round the loop. */"],["text","\n"],
           ["keyword","function"],["text"," vehicles(): Vehicle[] {\n  "],
           ["keyword","const"],["text"," counts = "],["keyword","new"],["text"," Map<"],["keyword","string"],["text",", "],["keyword","number"],["text",">();\n  "],
-          ["keyword","return"],["text"," FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {\n    "],
-          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(lonLat, closed);\n    "],
-          ["keyword","const"],["text"," gap = track.length / kinds.length;\n    "],
-          ["keyword","return"],["text"," kinds.map((kind, i) => {\n      "],
-          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n      counts.set(kind.label, n);\n      "],
-          ["keyword","return"],["text"," {\n        id: "],
-          ["string","`${kind.label} ${n}`"],["text",",\n        kind,\n        track,\n        start: (i + phase) * gap,\n        speed: gap / HEADWAY,\n      };\n    });\n  });\n}\n\n"],
+          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(LOOP);\n  "],
+          ["keyword","const"],["text"," gap = track.length / KINDS.length;\n  "],
+          ["keyword","return"],["text"," KINDS.map((kind, i) => {\n    "],
+          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n    counts.set(kind.label, n);\n    "],
+          ["keyword","return"],["text"," { id: "],["string","`${kind.label} ${n}`"],["text",", kind, track, start: i * gap, speed: gap / HEADWAY };\n  });\n}\n\n"],
           ["comment","/** The traffic at any moment. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Traffic {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," vehicles = vehicles();\n\n  "],
@@ -822,7 +821,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "geo.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/*\n * Positions near the Ostring in words and in meters, for the map's examples. The meters come from\n * a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
+          ["comment","/*\n * Positions in the showcase's area in words and in meters, for the map's examples. The meters come\n * from a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
           ["text","\n\n"],
           ["comment","/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," METERS_PER_DEGREE = 111_195;\n\n"],
@@ -833,7 +832,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","function"],["text"," metersBetween(a: NeatMapPosition, b: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","const"],["text"," east = (b.lon - a.lon) * metersPerLonDegree(a.lat);\n  "],
           ["keyword","return"],["text"," Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);\n}\n\n"],
-          ["comment","/** A position in words, to five decimals (about a meter): \"49.00327° N, 8.42432° E\". */"],["text","\n"],
+          ["comment","/** A position in words, to five decimals (about a meter): \"48.77385° N, 9.18742° E\". */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," degreesText({ lat, lon }: NeatMapPosition): "],["keyword","string"],["text"," {\n  "],
           ["keyword","const"],["text"," north = "],["string","`${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`"],["text",";\n  "],
           ["keyword","const"],["text"," east = "],["string","`${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`"],["text",";\n  "],
@@ -843,17 +842,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "tracks.ts",
         "code": [
-          ["comment","/*\n * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the\n * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a\n * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken\n * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as\n * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.\n * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).\n */"],
+          ["comment","/*\n * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of\n * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road\n * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from\n * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that\n * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open\n * Database License (ODbL).\n */"],
           ["text","\n\n"],
-          ["comment","/**\n * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,\n * east along the side streets of the block, and south down the Wolfartsweierer Straße to the\n * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.\n */"],
-          ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,\n  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,\n  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,\n  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,\n  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,\n]);\n\n"],
-          ["comment","/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," WEST_TO_SOUTH_EAST = "],["keyword","new"],["text"," Float64Array([\n  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,\n  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,\n  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,\n  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,\n  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,\n  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,\n  8.426805, 49.0002,\n]);\n\n"],
-          ["comment","/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_EAST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,\n  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,\n  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n\n"],
-          ["comment","/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_WEST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,\n  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,\n  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,\n  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,\n  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,\n  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n"]
+          ["comment","/** The loop, back to where it starts: the last point joins the first. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,\n  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,\n  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,\n  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,\n  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,\n  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,\n]);\n"]
         ]
       },
       {
@@ -905,7 +897,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Under the traffic are the route of the loop that some of the vehicles drive and a work zone on the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's "
+            "text": "Under the traffic are the route of the loop the vehicles drive and a work zone on one of its roads, given as GeoJSON, as a routing service returns them: a feature's "
           },
           {
             "kind": "code",
@@ -913,7 +905,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " property picks its color. The zone is a polygon, filled as an area, a light tint without an outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything."
+            "text": " property picks its color. The zone is a polygon, filled as an area, a light tint without an outline. Over the traffic is a geofence round the middle of the map, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything."
           }
         ]
       },
@@ -931,7 +923,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle east of the roundabout, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every frame gives the same "
+            "text": "The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle in a park, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every frame gives the same "
           },
           {
             "kind": "code",
@@ -963,7 +955,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatMapPosition,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n"],
           ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
           ["comment","/** A circle of `radius` m around `center`, as longitude, latitude pairs. */"],["text","\n"],
@@ -973,7 +965,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","for"],["text"," ("],["keyword","let"],["text"," i = 0; i < points; i++) {\n    "],
           ["keyword","const"],["text"," angle = (2 * Math.PI * i) / points;\n    lonLat[2 * i] = center.lon + (radius * Math.sin(angle)) / perLon;\n    lonLat[2 * i + 1] = center.lat + (radius * Math.cos(angle)) / METERS_PER_DEGREE;\n  }\n  "],
           ["keyword","return"],["text"," lonLat;\n}\n\n"],
-          ["comment","/**\n * A made-up occupancy grid on the open ground east of the roundabout: 24 × 16 cells of 2 m, two\n * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).\n */"],
+          ["comment","/**\n * A made-up occupancy grid on the open ground of a park south-east of the middle of the map: 24 ×\n * 16 cells of 2 m, two\n * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).\n */"],
           ["text","\n"],
           ["keyword","function"],["text"," occupancy(): NeatMapGrid {\n  "],
           ["keyword","const"],["text"," columns = 24;\n  "],
@@ -986,16 +978,16 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","for"],["text"," ("],["keyword","let"],["text"," column = 0; column < columns; column++) {\n      "],
           ["comment","// How many cells it lies outside the nearest obstacle, 0 inside one."],["text","\n      "],
           ["keyword","const"],["text"," away = Math.min(\n        ...obstacles.map((o) =>\n          Math.max(\n            o.columns[0] - column,\n            column - o.columns[1],\n            o.rows[0] - row,\n            row - o.rows[1],\n            0,\n          ),\n        ),\n      );\n      cells[row * columns + column] = away === 0 ? 255 : away === 1 ? 96 : 0;\n    }\n  }\n  "],
-          ["comment","// Its middle 95 m east of the roundabout and 10 m south."],["text","\n  "],
-          ["keyword","const"],["text"," lon = OSTRING.lon + 95 / metersPerLonDegree(OSTRING.lat);\n  "],
-          ["keyword","const"],["text"," lat = OSTRING.lat - 10 / METERS_PER_DEGREE;\n  "],
-          ["keyword","const"],["text"," halfLon = (columns * size) / 2 / metersPerLonDegree(OSTRING.lat);\n  "],
+          ["comment","// Its middle 95 m east of the middle of the map and 50 m south."],["text","\n  "],
+          ["keyword","const"],["text"," lon = AREA_CENTER.lon + 95 / metersPerLonDegree(AREA_CENTER.lat);\n  "],
+          ["keyword","const"],["text"," lat = AREA_CENTER.lat - 50 / METERS_PER_DEGREE;\n  "],
+          ["keyword","const"],["text"," halfLon = (columns * size) / 2 / metersPerLonDegree(AREA_CENTER.lat);\n  "],
           ["keyword","const"],["text"," halfLat = (rows * size) / 2 / METERS_PER_DEGREE;\n  "],
           ["keyword","return"],["text"," {\n    label: "],
           ["string","'occupancy'"],["text",",\n    cells,\n    columns,\n    rows,\n    bounds: {\n      west: lon - halfLon,\n      south: lat - halfLat,\n      east: lon + halfLon,\n      north: lat + halfLat,\n    },\n  };\n}\n\n"],
           ["comment","/** The grid, made once: the frames share its cells, so the map draws its image once. */"],["text","\n"],
           ["keyword","const"],["text"," OCCUPANCY = occupancy();\n\n"],
-          ["comment","/**\n * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string\n * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.\n */"],
+          ["comment","/**\n * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string\n * with its end at its start, and a work zone on one of its roads, a polygon.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," PLAN: NeatMapLayer = {\n  geojson: {\n    type: "],
           ["string","'FeatureCollection'"],["text",",\n    features: [\n      {\n        type: "],
@@ -1006,16 +998,16 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","return"],["text"," [LOOP[at], LOOP[at + 1]];\n          }),\n        },\n      },\n      {\n        type: "],
           ["string","'Feature'"],["text",",\n        properties: { label: "],
           ["string","'work zone'"],["text"," },\n        geometry: {\n          type: "],
-          ["string","'Polygon'"],["text",",\n          coordinates: [\n            [\n              [8.42317, 49.003674],\n              [8.422521, 49.003819],\n              [8.422459, 49.0037],\n              [8.423108, 49.003555],\n              [8.42317, 49.003674],\n            ],\n          ],\n        },\n      },\n    ],\n  },\n};\n\n"],
-          ["comment","/** A geofence 60 m round the roundabout, dashed. */"],["text","\n"],
+          ["string","'Polygon'"],["text",",\n          coordinates: [\n            [\n              [9.186029, 48.774004],\n              [9.185727, 48.774187],\n              [9.185681, 48.774154],\n              [9.185983, 48.773971],\n              [9.186029, 48.774004],\n            ],\n          ],\n        },\n      },\n    ],\n  },\n};\n\n"],
+          ["comment","/** A geofence 60 m round the middle of the map, dashed. */"],["text","\n"],
           ["keyword","const"],["text"," GEOFENCE: NeatMapLayer = {\n  lines: [{ label: "],
-          ["string","'geofence'"],["text",", closed: "],["keyword","true"],["text",", style: "],["string","'dashed'"],["text",", lonLat: circle(OSTRING, 60) }],\n};\n\n@Component({\n  selector: "],
+          ["string","'geofence'"],["text",", closed: "],["keyword","true"],["text",", style: "],["string","'dashed'"],["text",", lonLat: circle(AREA_CENTER, 60) }],\n};\n\n@Component({\n  selector: "],
           ["string","'app-layers'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./6-layers.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Layers {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," traffic = trafficFrames();\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = computed((): NeatMapFrame => ({\n    ..."],
           ["keyword","this"],["text",".traffic(),\n    grids: [OCCUPANCY],\n  }));\n  "],
@@ -1026,14 +1018,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "6-layers.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic at the Ostring's roundabout, with a route, a work zone, a geofence and an occupancy grid\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n  [background]=\"plan\"\n  [foreground]=\"geofence\"\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Traffic round the loop, with a route, a work zone, a geofence and an occupancy grid\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [frame]=\"frame()\"\n  [background]=\"plan\"\n  [foreground]=\"geofence\"\n/>\n"]
         ]
       },
       {
         "name": "geo.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/*\n * Positions near the Ostring in words and in meters, for the map's examples. The meters come from\n * a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
+          ["comment","/*\n * Positions in the showcase's area in words and in meters, for the map's examples. The meters come\n * from a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
           ["text","\n\n"],
           ["comment","/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," METERS_PER_DEGREE = 111_195;\n\n"],
@@ -1044,7 +1036,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","function"],["text"," metersBetween(a: NeatMapPosition, b: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","const"],["text"," east = (b.lon - a.lon) * metersPerLonDegree(a.lat);\n  "],
           ["keyword","return"],["text"," Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);\n}\n\n"],
-          ["comment","/** A position in words, to five decimals (about a meter): \"49.00327° N, 8.42432° E\". */"],["text","\n"],
+          ["comment","/** A position in words, to five decimals (about a meter): \"48.77385° N, 9.18742° E\". */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," degreesText({ lat, lon }: NeatMapPosition): "],["keyword","string"],["text"," {\n  "],
           ["keyword","const"],["text"," north = "],["string","`${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`"],["text",";\n  "],
           ["keyword","const"],["text"," east = "],["string","`${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`"],["text",";\n  "],
@@ -1052,21 +1044,21 @@ export const EXAMPLES: readonly DocsExample[] = [
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -1075,11 +1067,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapFrame, NeatMapObject } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
-          ["comment","/*\n * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the\n * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of\n * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same\n * moment draws the same frame, on every load and in every picture. Nothing here comes from a real\n * recording.\n */"],
+          ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
+          ["comment","/*\n * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the\n * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every\n * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws\n * the same frame, on every load and in every picture. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
-          ["comment","/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 17;\n\n"],
+          ["comment","/** Seconds between two vehicles passing the same point; the scene repeats as often. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 10;\n\n"],
           ["comment","/**\n * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's\n * course over that stretch turns smoothly through a corner instead of snapping at each point.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," LOOK = 4;\n\n"],
@@ -1093,33 +1085,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","const"],["text"," CAR: Kind = { label: "],["string","'car'"],["text",", length: 4.6, width: 1.9 };\n"],
           ["keyword","const"],["text"," BUS: Kind = { label: "],["string","'bus'"],["text",", length: 12, width: 2.55, height: 3.2 };\n"],
           ["keyword","const"],["text"," TRUCK: Kind = { label: "],["string","'truck'"],["text",", length: 9, width: 2.5, height: 3.6 };\n\n"],
-          ["comment","/** A track and the vehicles on it. */"],["text","\n"],
-          ["keyword","interface"],["text"," Fleet {\n  "],
-          ["comment","/** The track: longitude, latitude pairs. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["comment","/** Whether its last point joins its first, so the vehicles go round; else they start again. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
-          ["comment","/** Its vehicles, in order along it. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," kinds: "],["keyword","readonly"],["text"," Kind[];\n  "],
-          ["comment","/**\n   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that\n   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.\n   */"],
-          ["text","\n  "],
-          ["keyword","readonly"],["text"," phase: "],["keyword","number"],["text",";\n}\n\n"],
-          ["keyword","const"],["text"," FLEETS: "],["keyword","readonly"],["text"," Fleet[] = [\n  { lonLat: LOOP, closed: "],
-          ["keyword","true"],["text",", kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },\n  { lonLat: WEST_TO_SOUTH_EAST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },\n  { lonLat: SOUTH_EAST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },\n  { lonLat: SOUTH_WEST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },\n];\n\n"],
-          ["comment","/** A track measured: its points, and how far along it each one is, m. */"],["text","\n"],
+          ["comment","/** The vehicles, in order round the loop. */"],["text","\n"],
+          ["keyword","const"],["text"," KINDS: "],["keyword","readonly"],["text"," Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];\n\n"],
+          ["comment","/** The loop measured: its points, and how far along it each one is, m. */"],["text","\n"],
           ["keyword","class"],["text"," Track {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["keyword","private"],["text"," "],["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," along: Float64Array;\n  "],
-          ["comment","/** Meters per degree of longitude, at the track's latitude. */"],["text","\n  "],
+          ["comment","/** Meters per degree of longitude, at the loop's latitude. */"],["text","\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," perLon: "],["keyword","number"],["text",";\n\n  "],
-          ["keyword","constructor"],["text","(lonLat: Float64Array, closed: "],["keyword","boolean"],["text",") {\n    "],
-          ["comment","// A closed track ends where it starts."],["text","\n    "],
-          ["keyword","this"],["text",".lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;\n    "],
-          ["keyword","this"],["text",".closed = closed;\n    "],
+          ["keyword","constructor"],["text","(lonLat: Float64Array) {\n    "],
+          ["comment","// The loop ends where it starts."],["text","\n    "],
+          ["keyword","this"],["text",".lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);\n    "],
           ["keyword","this"],["text",".perLon = metersPerLonDegree(lonLat[1]);\n    "],
           ["keyword","const"],["text"," count = "],["keyword","this"],["text",".lonLat.length / 2;\n    "],
           ["keyword","this"],["text",".along = "],["keyword","new"],["text"," Float64Array(count);\n    "],
@@ -1135,12 +1111,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/** The point `distance` m along the track, counted round from its start. */"],["text","\n  at(distance: "],
           ["keyword","number"],["text","): { lat: "],["keyword","number"],["text","; lon: "],["keyword","number"],["text"," } {\n    "],
           ["keyword","return"],["text"," "],["keyword","this"],["text",".point("],["keyword","this"],["text",".onTrack(distance));\n  }\n\n  "],
-          ["comment","/**\n   * The road's heading `distance` m along the track, degrees clockwise from north. On an open\n   * track it looks no further than the track's ends, not round from one end to the other.\n   */"],
-          ["text","\n  bearing(distance: "],
+          ["comment","/** The road's heading `distance` m along the track, degrees clockwise from north. */"],["text","\n  bearing(distance: "],
           ["keyword","number"],["text","): "],["keyword","number"],["text"," {\n    "],
-          ["keyword","const"],["text"," d = "],["keyword","this"],["text",".onTrack(distance);\n    "],
-          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d - LOOK) : "],["keyword","this"],["text",".point(Math.max(d - LOOK, 0));\n    "],
-          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d + LOOK) : "],["keyword","this"],["text",".point(Math.min(d + LOOK, "],["keyword","this"],["text",".length));\n    "],
+          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".at(distance - LOOK);\n    "],
+          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".at(distance + LOOK);\n    "],
           ["keyword","const"],["text"," east = (ahead.lon - behind.lon) * "],["keyword","this"],["text",".perLon;\n    "],
           ["keyword","const"],["text"," north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;\n    "],
           ["keyword","return"],["text"," ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;\n  }\n\n  "],
@@ -1159,16 +1133,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," track: Track;\n  "],
           ["keyword","readonly"],["text"," start: "],["keyword","number"],["text",";\n  "],
           ["keyword","readonly"],["text"," speed: "],["keyword","number"],["text",";\n}\n\n"],
-          ["comment","/** The vehicles of every fleet, each known by its label and a number (\"car 3\"). */"],["text","\n"],
+          ["comment","/** The vehicles, each known by its label and a number (\"car 3\"), evenly apart round the loop. */"],["text","\n"],
           ["keyword","function"],["text"," vehicles(): Vehicle[] {\n  "],
           ["keyword","const"],["text"," counts = "],["keyword","new"],["text"," Map<"],["keyword","string"],["text",", "],["keyword","number"],["text",">();\n  "],
-          ["keyword","return"],["text"," FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {\n    "],
-          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(lonLat, closed);\n    "],
-          ["keyword","const"],["text"," gap = track.length / kinds.length;\n    "],
-          ["keyword","return"],["text"," kinds.map((kind, i) => {\n      "],
-          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n      counts.set(kind.label, n);\n      "],
-          ["keyword","return"],["text"," {\n        id: "],
-          ["string","`${kind.label} ${n}`"],["text",",\n        kind,\n        track,\n        start: (i + phase) * gap,\n        speed: gap / HEADWAY,\n      };\n    });\n  });\n}\n\n"],
+          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(LOOP);\n  "],
+          ["keyword","const"],["text"," gap = track.length / KINDS.length;\n  "],
+          ["keyword","return"],["text"," KINDS.map((kind, i) => {\n    "],
+          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n    counts.set(kind.label, n);\n    "],
+          ["keyword","return"],["text"," { id: "],["string","`${kind.label} ${n}`"],["text",", kind, track, start: i * gap, speed: gap / HEADWAY };\n  });\n}\n\n"],
           ["comment","/** The traffic at any moment. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Traffic {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," vehicles = vehicles();\n\n  "],
@@ -1193,17 +1165,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "tracks.ts",
         "code": [
-          ["comment","/*\n * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the\n * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a\n * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken\n * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as\n * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.\n * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).\n */"],
+          ["comment","/*\n * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of\n * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road\n * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from\n * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that\n * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open\n * Database License (ODbL).\n */"],
           ["text","\n\n"],
-          ["comment","/**\n * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,\n * east along the side streets of the block, and south down the Wolfartsweierer Straße to the\n * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.\n */"],
-          ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,\n  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,\n  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,\n  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,\n  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,\n]);\n\n"],
-          ["comment","/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," WEST_TO_SOUTH_EAST = "],["keyword","new"],["text"," Float64Array([\n  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,\n  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,\n  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,\n  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,\n  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,\n  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,\n  8.426805, 49.0002,\n]);\n\n"],
-          ["comment","/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_EAST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,\n  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,\n  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n\n"],
-          ["comment","/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_WEST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,\n  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,\n  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,\n  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,\n  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,\n  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n"]
+          ["comment","/** The loop, back to where it starts: the last point joins the first. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,\n  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,\n  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,\n  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,\n  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,\n  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,\n]);\n"]
         ]
       },
       {
@@ -1284,7 +1249,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Its list of the vehicles near the roundabout is bound to "
+            "text": "Its list of the vehicles near the middle of the map is bound to "
           },
           {
             "kind": "code",
@@ -1347,16 +1312,16 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatColumn, NeatSelectList } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/select-list'"],["text",";\n"],
           ["keyword","import"],["text"," { degreesText, metersBetween } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { Traffic } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n"],
-          ["comment","/** The moment of the traffic the example shows, s: with nine vehicles near the roundabout. */"],["text","\n"],
+          ["comment","/** The moment of the traffic the example shows, s. */"],["text","\n"],
           ["keyword","const"],["text"," MOMENT = 2;\n"],
-          ["comment","/** How far from the roundabout a vehicle is listed, m. */"],["text","\n"],
+          ["comment","/** How far from the middle of the map a vehicle is listed, m. */"],["text","\n"],
           ["keyword","const"],["text"," NEAR = 150;\n"],
-          ["comment","/** Whole meters from the roundabout to `position`. */"],["text","\n"],
-          ["keyword","function"],["text"," fromRoundabout(position: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
-          ["keyword","return"],["text"," Math.round(metersBetween(OSTRING, position));\n}\n\n"],
-          ["comment","/** A vehicle in the card's list: its id, its label and how far it is from the roundabout. */"],["text","\n"],
+          ["comment","/** Whole meters from the middle of the map to `position`. */"],["text","\n"],
+          ["keyword","function"],["text"," fromCenter(position: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
+          ["keyword","return"],["text"," Math.round(metersBetween(AREA_CENTER, position));\n}\n\n"],
+          ["comment","/** A vehicle in the card's list: its id, its label and how far it is from the middle. */"],["text","\n"],
           ["keyword","interface"],["text"," Vehicle {\n  "],
           ["keyword","readonly"],["text"," id: NeatMapObjectId;\n  "],
           ["keyword","readonly"],["text"," label: "],["keyword","string"],["text",";\n  "],
@@ -1365,17 +1330,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'./7-interaction.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Interaction {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = "],["keyword","new"],["text"," Traffic().frameAt(MOMENT);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," hovered = signal<NeatMapObjectId | "],["keyword","null"],["text",">("],["keyword","null"],["text",");\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," picked = signal<NeatMapPick | "],["keyword","null"],["text",">("],["keyword","null"],["text",");\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pointer = signal<NeatMapPosition | "],["keyword","null"],["text",">("],["keyword","null"],["text",");\n\n  "],
-          ["comment","/** The vehicles near the roundabout, nearest first. */"],["text","\n  "],
+          ["comment","/** The vehicles near the middle of the map, nearest first. */"],["text","\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," near: "],["keyword","readonly"],["text"," Vehicle[] = ("],["keyword","this"],["text",".frame.objects ?? [])\n    .map(("],
           ["keyword","object"],["text",") => ({\n      id: "],
           ["keyword","object"],["text",".id ?? "],["string","''"],["text",",\n      label: "],
-          ["keyword","object"],["text",".label,\n      distance: fromRoundabout("],
+          ["keyword","object"],["text",".label,\n      distance: fromCenter("],
           ["keyword","object"],["text","),\n    }))\n    .filter((vehicle) => vehicle.distance <= NEAR)\n    .sort((a, b) => a.distance - b.distance);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," vehicleId = (vehicle: Vehicle) => vehicle.id;\n\n  "],
           ["comment","/** The row of the vehicle outlined, if it is listed. */"],["text","\n  "],
@@ -1384,7 +1349,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," hoveredText = computed(() => {\n    "],
           ["keyword","const"],["text"," id = "],["keyword","this"],["text",".hovered();\n    "],
           ["keyword","const"],["text"," "],["keyword","object"],["text"," = "],["keyword","this"],["text",".frame.objects?.find((candidate) => candidate.id === id);\n    "],
-          ["keyword","return"],["text"," "],["keyword","object"],["text"," ? "],["string","`${object.id}, ${fromRoundabout(object)} m from the roundabout`"],["text"," : "],["string","'Nothing'"],["text",";\n  });\n\n  "],
+          ["keyword","return"],["text"," "],["keyword","object"],["text"," ? "],["string","`${object.id}, ${fromCenter(object)} m from the middle`"],["text"," : "],["string","'Nothing'"],["text",";\n  });\n\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pickedText = computed(() => {\n    "],
           ["keyword","const"],["text"," pick = "],["keyword","this"],["text",".picked();\n    "],
           ["keyword","if"],["text"," (!pick) "],["keyword","return"],["text"," "],["string","'None yet'"],["text",";\n    "],
@@ -1398,14 +1363,14 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "7-interaction.example.html",
         "code": [
-          ["text","<div class=\"beside\">\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Traffic at the Ostring's roundabout, at one moment\"\n    [center]=\"center\"\n    [zoom]=\"17\"\n    [frame]=\"frame\"\n    [(hovered)]=\"hovered\"\n    (activated)=\"picked.set($event)\"\n    (pointerMove)=\"pointer.set($event)\"\n  />\n  <neat-card title=\"What the map reports\" subtitle=\"And what the app sets\">\n    <dl class=\"report\">\n      <dt>Hovered</dt>\n      <dd>{{ hoveredText() }}</dd>\n      <dt>Last click</dt>\n      <dd>{{ pickedText() }}</dd>\n      <dt>Pointer</dt>\n      <dd>{{ pointerText() }}</dd>\n    </dl>\n    <div class=\"vehicles\">\n      <neat-select-list\n        label=\"Vehicles near the roundabout\"\n        [items]=\"near\"\n        [trackBy]=\"vehicleId\"\n        [selected]=\"selectedVehicle()\"\n        (selectedChange)=\"hovered.set($event?.id ?? null)\"\n      >\n        <ng-template neatColumn=\"vehicle\" header=\"Vehicle\" let-vehicle>\n          <span class=\"vehicle\">\n            @if (map.colorOf(vehicle.label); as color) {\n              <neat-swatch [color]=\"color\" />\n            }\n            {{ vehicle.id }}\n          </span>\n        </ng-template>\n        <ng-template\n          neatColumn=\"distance\"\n          header=\"From the roundabout\"\n          width=\"10rem\"\n          align=\"end\"\n          let-vehicle\n          >{{ vehicle.distance }} m</ng-template\n        >\n      </neat-select-list>\n    </div>\n  </neat-card>\n</div>\n"]
+          ["text","<div class=\"beside\">\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Traffic round the loop, at one moment\"\n    [center]=\"center\"\n    [zoom]=\"17\"\n    [frame]=\"frame\"\n    [(hovered)]=\"hovered\"\n    (activated)=\"picked.set($event)\"\n    (pointerMove)=\"pointer.set($event)\"\n  />\n  <neat-card title=\"What the map reports\" subtitle=\"And what the app sets\">\n    <dl class=\"report\">\n      <dt>Hovered</dt>\n      <dd>{{ hoveredText() }}</dd>\n      <dt>Last click</dt>\n      <dd>{{ pickedText() }}</dd>\n      <dt>Pointer</dt>\n      <dd>{{ pointerText() }}</dd>\n    </dl>\n    <div class=\"vehicles\">\n      <neat-select-list\n        label=\"Vehicles near the middle\"\n        [items]=\"near\"\n        [trackBy]=\"vehicleId\"\n        [selected]=\"selectedVehicle()\"\n        (selectedChange)=\"hovered.set($event?.id ?? null)\"\n      >\n        <ng-template neatColumn=\"vehicle\" header=\"Vehicle\" let-vehicle>\n          <span class=\"vehicle\">\n            @if (map.colorOf(vehicle.label); as color) {\n              <neat-swatch [color]=\"color\" />\n            }\n            {{ vehicle.id }}\n          </span>\n        </ng-template>\n        <ng-template\n          neatColumn=\"distance\"\n          header=\"From the middle\"\n          width=\"10rem\"\n          align=\"end\"\n          let-vehicle\n          >{{ vehicle.distance }} m</ng-template\n        >\n      </neat-select-list>\n    </div>\n  </neat-card>\n</div>\n"]
         ]
       },
       {
         "name": "geo.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/*\n * Positions near the Ostring in words and in meters, for the map's examples. The meters come from\n * a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
+          ["comment","/*\n * Positions in the showcase's area in words and in meters, for the map's examples. The meters come\n * from a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
           ["text","\n\n"],
           ["comment","/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," METERS_PER_DEGREE = 111_195;\n\n"],
@@ -1416,7 +1381,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","function"],["text"," metersBetween(a: NeatMapPosition, b: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","const"],["text"," east = (b.lon - a.lon) * metersPerLonDegree(a.lat);\n  "],
           ["keyword","return"],["text"," Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);\n}\n\n"],
-          ["comment","/** A position in words, to five decimals (about a meter): \"49.00327° N, 8.42432° E\". */"],["text","\n"],
+          ["comment","/** A position in words, to five decimals (about a meter): \"48.77385° N, 9.18742° E\". */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," degreesText({ lat, lon }: NeatMapPosition): "],["keyword","string"],["text"," {\n  "],
           ["keyword","const"],["text"," north = "],["string","`${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`"],["text",";\n  "],
           ["keyword","const"],["text"," east = "],["string","`${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`"],["text",";\n  "],
@@ -1424,21 +1389,21 @@ export const EXAMPLES: readonly DocsExample[] = [
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -1447,11 +1412,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapFrame, NeatMapObject } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
-          ["comment","/*\n * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the\n * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of\n * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same\n * moment draws the same frame, on every load and in every picture. Nothing here comes from a real\n * recording.\n */"],
+          ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
+          ["comment","/*\n * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the\n * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every\n * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws\n * the same frame, on every load and in every picture. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
-          ["comment","/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 17;\n\n"],
+          ["comment","/** Seconds between two vehicles passing the same point; the scene repeats as often. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 10;\n\n"],
           ["comment","/**\n * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's\n * course over that stretch turns smoothly through a corner instead of snapping at each point.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," LOOK = 4;\n\n"],
@@ -1465,33 +1430,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","const"],["text"," CAR: Kind = { label: "],["string","'car'"],["text",", length: 4.6, width: 1.9 };\n"],
           ["keyword","const"],["text"," BUS: Kind = { label: "],["string","'bus'"],["text",", length: 12, width: 2.55, height: 3.2 };\n"],
           ["keyword","const"],["text"," TRUCK: Kind = { label: "],["string","'truck'"],["text",", length: 9, width: 2.5, height: 3.6 };\n\n"],
-          ["comment","/** A track and the vehicles on it. */"],["text","\n"],
-          ["keyword","interface"],["text"," Fleet {\n  "],
-          ["comment","/** The track: longitude, latitude pairs. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["comment","/** Whether its last point joins its first, so the vehicles go round; else they start again. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
-          ["comment","/** Its vehicles, in order along it. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," kinds: "],["keyword","readonly"],["text"," Kind[];\n  "],
-          ["comment","/**\n   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that\n   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.\n   */"],
-          ["text","\n  "],
-          ["keyword","readonly"],["text"," phase: "],["keyword","number"],["text",";\n}\n\n"],
-          ["keyword","const"],["text"," FLEETS: "],["keyword","readonly"],["text"," Fleet[] = [\n  { lonLat: LOOP, closed: "],
-          ["keyword","true"],["text",", kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },\n  { lonLat: WEST_TO_SOUTH_EAST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },\n  { lonLat: SOUTH_EAST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },\n  { lonLat: SOUTH_WEST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },\n];\n\n"],
-          ["comment","/** A track measured: its points, and how far along it each one is, m. */"],["text","\n"],
+          ["comment","/** The vehicles, in order round the loop. */"],["text","\n"],
+          ["keyword","const"],["text"," KINDS: "],["keyword","readonly"],["text"," Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];\n\n"],
+          ["comment","/** The loop measured: its points, and how far along it each one is, m. */"],["text","\n"],
           ["keyword","class"],["text"," Track {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["keyword","private"],["text"," "],["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," along: Float64Array;\n  "],
-          ["comment","/** Meters per degree of longitude, at the track's latitude. */"],["text","\n  "],
+          ["comment","/** Meters per degree of longitude, at the loop's latitude. */"],["text","\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," perLon: "],["keyword","number"],["text",";\n\n  "],
-          ["keyword","constructor"],["text","(lonLat: Float64Array, closed: "],["keyword","boolean"],["text",") {\n    "],
-          ["comment","// A closed track ends where it starts."],["text","\n    "],
-          ["keyword","this"],["text",".lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;\n    "],
-          ["keyword","this"],["text",".closed = closed;\n    "],
+          ["keyword","constructor"],["text","(lonLat: Float64Array) {\n    "],
+          ["comment","// The loop ends where it starts."],["text","\n    "],
+          ["keyword","this"],["text",".lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);\n    "],
           ["keyword","this"],["text",".perLon = metersPerLonDegree(lonLat[1]);\n    "],
           ["keyword","const"],["text"," count = "],["keyword","this"],["text",".lonLat.length / 2;\n    "],
           ["keyword","this"],["text",".along = "],["keyword","new"],["text"," Float64Array(count);\n    "],
@@ -1507,12 +1456,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/** The point `distance` m along the track, counted round from its start. */"],["text","\n  at(distance: "],
           ["keyword","number"],["text","): { lat: "],["keyword","number"],["text","; lon: "],["keyword","number"],["text"," } {\n    "],
           ["keyword","return"],["text"," "],["keyword","this"],["text",".point("],["keyword","this"],["text",".onTrack(distance));\n  }\n\n  "],
-          ["comment","/**\n   * The road's heading `distance` m along the track, degrees clockwise from north. On an open\n   * track it looks no further than the track's ends, not round from one end to the other.\n   */"],
-          ["text","\n  bearing(distance: "],
+          ["comment","/** The road's heading `distance` m along the track, degrees clockwise from north. */"],["text","\n  bearing(distance: "],
           ["keyword","number"],["text","): "],["keyword","number"],["text"," {\n    "],
-          ["keyword","const"],["text"," d = "],["keyword","this"],["text",".onTrack(distance);\n    "],
-          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d - LOOK) : "],["keyword","this"],["text",".point(Math.max(d - LOOK, 0));\n    "],
-          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d + LOOK) : "],["keyword","this"],["text",".point(Math.min(d + LOOK, "],["keyword","this"],["text",".length));\n    "],
+          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".at(distance - LOOK);\n    "],
+          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".at(distance + LOOK);\n    "],
           ["keyword","const"],["text"," east = (ahead.lon - behind.lon) * "],["keyword","this"],["text",".perLon;\n    "],
           ["keyword","const"],["text"," north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;\n    "],
           ["keyword","return"],["text"," ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;\n  }\n\n  "],
@@ -1531,16 +1478,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," track: Track;\n  "],
           ["keyword","readonly"],["text"," start: "],["keyword","number"],["text",";\n  "],
           ["keyword","readonly"],["text"," speed: "],["keyword","number"],["text",";\n}\n\n"],
-          ["comment","/** The vehicles of every fleet, each known by its label and a number (\"car 3\"). */"],["text","\n"],
+          ["comment","/** The vehicles, each known by its label and a number (\"car 3\"), evenly apart round the loop. */"],["text","\n"],
           ["keyword","function"],["text"," vehicles(): Vehicle[] {\n  "],
           ["keyword","const"],["text"," counts = "],["keyword","new"],["text"," Map<"],["keyword","string"],["text",", "],["keyword","number"],["text",">();\n  "],
-          ["keyword","return"],["text"," FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {\n    "],
-          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(lonLat, closed);\n    "],
-          ["keyword","const"],["text"," gap = track.length / kinds.length;\n    "],
-          ["keyword","return"],["text"," kinds.map((kind, i) => {\n      "],
-          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n      counts.set(kind.label, n);\n      "],
-          ["keyword","return"],["text"," {\n        id: "],
-          ["string","`${kind.label} ${n}`"],["text",",\n        kind,\n        track,\n        start: (i + phase) * gap,\n        speed: gap / HEADWAY,\n      };\n    });\n  });\n}\n\n"],
+          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(LOOP);\n  "],
+          ["keyword","const"],["text"," gap = track.length / KINDS.length;\n  "],
+          ["keyword","return"],["text"," KINDS.map((kind, i) => {\n    "],
+          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n    counts.set(kind.label, n);\n    "],
+          ["keyword","return"],["text"," { id: "],["string","`${kind.label} ${n}`"],["text",", kind, track, start: i * gap, speed: gap / HEADWAY };\n  });\n}\n\n"],
           ["comment","/** The traffic at any moment. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Traffic {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," vehicles = vehicles();\n\n  "],
@@ -1565,17 +1510,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "tracks.ts",
         "code": [
-          ["comment","/*\n * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the\n * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a\n * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken\n * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as\n * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.\n * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).\n */"],
+          ["comment","/*\n * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of\n * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road\n * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from\n * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that\n * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open\n * Database License (ODbL).\n */"],
           ["text","\n\n"],
-          ["comment","/**\n * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,\n * east along the side streets of the block, and south down the Wolfartsweierer Straße to the\n * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.\n */"],
-          ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,\n  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,\n  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,\n  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,\n  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,\n]);\n\n"],
-          ["comment","/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," WEST_TO_SOUTH_EAST = "],["keyword","new"],["text"," Float64Array([\n  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,\n  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,\n  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,\n  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,\n  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,\n  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,\n  8.426805, 49.0002,\n]);\n\n"],
-          ["comment","/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_EAST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,\n  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,\n  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n\n"],
-          ["comment","/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_WEST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,\n  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,\n  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,\n  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,\n  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,\n  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n"]
+          ["comment","/** The loop, back to where it starts: the last point joins the first. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,\n  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,\n  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,\n  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,\n  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,\n  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,\n]);\n"]
         ]
       },
       {
@@ -1643,40 +1581,41 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatMapMarker, NeatMap, NeatMapMarkerTemplate } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-markers'"],["text",",\n  imports: [NeatMap, NeatMapMarkerTemplate],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./8-markers.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Markers {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," stops: "],["keyword","readonly"],["text"," NeatMapMarker[] = [\n    { id: "],
-          ["string","'depot'"],["text",", lat: OSTRING.lat + 0.0006, lon: OSTRING.lon - 0.0012, data: "],["string","'Depot'"],["text"," },\n    { id: "],
-          ["string","'charger'"],["text",", lat: OSTRING.lat - 0.0005, lon: OSTRING.lon + 0.0011, data: "],["string","'Charger'"],["text"," },\n  ];\n}\n"]
+          ["string","'depot'"],["text",", lat: AREA_CENTER.lat + 0.0006, lon: AREA_CENTER.lon - 0.0012, data: "],["string","'Depot'"],["text"," },\n    {\n      id: "],
+          ["string","'charger'"],["text",",\n      lat: AREA_CENTER.lat - 0.0005,\n      lon: AREA_CENTER.lon + 0.0011,\n      data: "],
+          ["string","'Charger'"],["text",",\n    },\n  ];\n}\n"]
         ]
       },
       {
         "name": "8-markers.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  label=\"Two places on the Ostring\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [markers]=\"stops\"\n>\n  <ng-template neatMapMarker let-stop>\n    <span class=\"place\">{{ stop.data }}</span>\n  </ng-template>\n</neat-map>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  label=\"Two places on the map\"\n  [center]=\"center\"\n  [zoom]=\"17\"\n  [markers]=\"stops\"\n>\n  <ng-template neatMapMarker let-stop>\n    <span class=\"place\">{{ stop.data }}</span>\n  </ng-template>\n</neat-map>\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -1728,7 +1667,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The vehicle is car 1, the first car on the loop round the block west of the roundabout: the one the map keeps in the middle."
+            "text": "The vehicle is car 1, the first car on the loop round a block: the one the map keeps in the middle."
           }
         ]
       },
@@ -1773,15 +1712,6 @@ export const EXAMPLES: readonly DocsExample[] = [
             "text": " to 0."
           }
         ]
-      },
-      {
-        "kind": "paragraph",
-        "spans": [
-          {
-            "kind": "text",
-            "text": "Only the loop goes round. The other vehicles drive tracks with two ends and start again at the first, so after a fit they vanish at one end and come back at the other."
-          }
-        ]
       }
     ],
     "shows": [
@@ -1796,19 +1726,19 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapObjectId } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_AREA, OSTRING_TILES, OSTRING_ZOOMS } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n"],
-          ["comment","/** The vehicle the example follows: the first on the loop round the roundabout and a block. */"],["text","\n"],
+          ["comment","/** The vehicle the example follows: the first car on the loop. */"],["text","\n"],
           ["keyword","const"],["text"," CAR: NeatMapObjectId = "],["string","'car 1'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-follow'"],["text",",\n  imports: [NeatButton, NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./9-follow.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Follow {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = OSTRING_AREA;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = OSTRING_ZOOMS;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = AREA_BOUNDS;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = AREA_ZOOMS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = signal(OSTRING);\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = signal(AREA_CENTER);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zoom = signal(17.5);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bearing = signal(0);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," follow = signal<NeatMapObjectId | "],["keyword","null"],["text",">(CAR);\n  "],
@@ -1823,25 +1753,25 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "9-follow.example.html",
         "code": [
-          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the Ostring\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
+          ["text","<div class=\"follow\">\n  <div class=\"actions\">\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"follow() !== null\"\n      (click)=\"toggleFollow()\"\n    >\n      Follow car 1\n    </button>\n    <button\n      neatButton\n      type=\"button\"\n      variant=\"outlined\"\n      size=\"small\"\n      [pressed]=\"turn()\"\n      (click)=\"toggleTurn()\"\n    >\n      Turn with it\n    </button>\n    <button neatButton type=\"button\" variant=\"text\" size=\"small\" (click)=\"map.fit()\">Fit</button>\n  </div>\n  <neat-map\n    #map\n    [tiles]=\"tiles\"\n    basemap=\"quiet\"\n    label=\"Car 1 on its way round the loop\"\n    [(center)]=\"center\"\n    [(zoom)]=\"zoom\"\n    [(bearing)]=\"bearing\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"area\"\n    [frame]=\"frame()\"\n    [(follow)]=\"follow\"\n    [followBearing]=\"turn()\"\n    interactive\n  />\n</div>\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -1850,11 +1780,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapFrame, NeatMapObject } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
-          ["comment","/*\n * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the\n * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of\n * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same\n * moment draws the same frame, on every load and in every picture. Nothing here comes from a real\n * recording.\n */"],
+          ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
+          ["comment","/*\n * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the\n * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every\n * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws\n * the same frame, on every load and in every picture. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
-          ["comment","/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 17;\n\n"],
+          ["comment","/** Seconds between two vehicles passing the same point; the scene repeats as often. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 10;\n\n"],
           ["comment","/**\n * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's\n * course over that stretch turns smoothly through a corner instead of snapping at each point.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," LOOK = 4;\n\n"],
@@ -1868,33 +1798,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","const"],["text"," CAR: Kind = { label: "],["string","'car'"],["text",", length: 4.6, width: 1.9 };\n"],
           ["keyword","const"],["text"," BUS: Kind = { label: "],["string","'bus'"],["text",", length: 12, width: 2.55, height: 3.2 };\n"],
           ["keyword","const"],["text"," TRUCK: Kind = { label: "],["string","'truck'"],["text",", length: 9, width: 2.5, height: 3.6 };\n\n"],
-          ["comment","/** A track and the vehicles on it. */"],["text","\n"],
-          ["keyword","interface"],["text"," Fleet {\n  "],
-          ["comment","/** The track: longitude, latitude pairs. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["comment","/** Whether its last point joins its first, so the vehicles go round; else they start again. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
-          ["comment","/** Its vehicles, in order along it. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," kinds: "],["keyword","readonly"],["text"," Kind[];\n  "],
-          ["comment","/**\n   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that\n   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.\n   */"],
-          ["text","\n  "],
-          ["keyword","readonly"],["text"," phase: "],["keyword","number"],["text",";\n}\n\n"],
-          ["keyword","const"],["text"," FLEETS: "],["keyword","readonly"],["text"," Fleet[] = [\n  { lonLat: LOOP, closed: "],
-          ["keyword","true"],["text",", kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },\n  { lonLat: WEST_TO_SOUTH_EAST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },\n  { lonLat: SOUTH_EAST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },\n  { lonLat: SOUTH_WEST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },\n];\n\n"],
-          ["comment","/** A track measured: its points, and how far along it each one is, m. */"],["text","\n"],
+          ["comment","/** The vehicles, in order round the loop. */"],["text","\n"],
+          ["keyword","const"],["text"," KINDS: "],["keyword","readonly"],["text"," Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];\n\n"],
+          ["comment","/** The loop measured: its points, and how far along it each one is, m. */"],["text","\n"],
           ["keyword","class"],["text"," Track {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["keyword","private"],["text"," "],["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," along: Float64Array;\n  "],
-          ["comment","/** Meters per degree of longitude, at the track's latitude. */"],["text","\n  "],
+          ["comment","/** Meters per degree of longitude, at the loop's latitude. */"],["text","\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," perLon: "],["keyword","number"],["text",";\n\n  "],
-          ["keyword","constructor"],["text","(lonLat: Float64Array, closed: "],["keyword","boolean"],["text",") {\n    "],
-          ["comment","// A closed track ends where it starts."],["text","\n    "],
-          ["keyword","this"],["text",".lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;\n    "],
-          ["keyword","this"],["text",".closed = closed;\n    "],
+          ["keyword","constructor"],["text","(lonLat: Float64Array) {\n    "],
+          ["comment","// The loop ends where it starts."],["text","\n    "],
+          ["keyword","this"],["text",".lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);\n    "],
           ["keyword","this"],["text",".perLon = metersPerLonDegree(lonLat[1]);\n    "],
           ["keyword","const"],["text"," count = "],["keyword","this"],["text",".lonLat.length / 2;\n    "],
           ["keyword","this"],["text",".along = "],["keyword","new"],["text"," Float64Array(count);\n    "],
@@ -1910,12 +1824,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/** The point `distance` m along the track, counted round from its start. */"],["text","\n  at(distance: "],
           ["keyword","number"],["text","): { lat: "],["keyword","number"],["text","; lon: "],["keyword","number"],["text"," } {\n    "],
           ["keyword","return"],["text"," "],["keyword","this"],["text",".point("],["keyword","this"],["text",".onTrack(distance));\n  }\n\n  "],
-          ["comment","/**\n   * The road's heading `distance` m along the track, degrees clockwise from north. On an open\n   * track it looks no further than the track's ends, not round from one end to the other.\n   */"],
-          ["text","\n  bearing(distance: "],
+          ["comment","/** The road's heading `distance` m along the track, degrees clockwise from north. */"],["text","\n  bearing(distance: "],
           ["keyword","number"],["text","): "],["keyword","number"],["text"," {\n    "],
-          ["keyword","const"],["text"," d = "],["keyword","this"],["text",".onTrack(distance);\n    "],
-          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d - LOOK) : "],["keyword","this"],["text",".point(Math.max(d - LOOK, 0));\n    "],
-          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d + LOOK) : "],["keyword","this"],["text",".point(Math.min(d + LOOK, "],["keyword","this"],["text",".length));\n    "],
+          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".at(distance - LOOK);\n    "],
+          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".at(distance + LOOK);\n    "],
           ["keyword","const"],["text"," east = (ahead.lon - behind.lon) * "],["keyword","this"],["text",".perLon;\n    "],
           ["keyword","const"],["text"," north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;\n    "],
           ["keyword","return"],["text"," ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;\n  }\n\n  "],
@@ -1934,16 +1846,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," track: Track;\n  "],
           ["keyword","readonly"],["text"," start: "],["keyword","number"],["text",";\n  "],
           ["keyword","readonly"],["text"," speed: "],["keyword","number"],["text",";\n}\n\n"],
-          ["comment","/** The vehicles of every fleet, each known by its label and a number (\"car 3\"). */"],["text","\n"],
+          ["comment","/** The vehicles, each known by its label and a number (\"car 3\"), evenly apart round the loop. */"],["text","\n"],
           ["keyword","function"],["text"," vehicles(): Vehicle[] {\n  "],
           ["keyword","const"],["text"," counts = "],["keyword","new"],["text"," Map<"],["keyword","string"],["text",", "],["keyword","number"],["text",">();\n  "],
-          ["keyword","return"],["text"," FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {\n    "],
-          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(lonLat, closed);\n    "],
-          ["keyword","const"],["text"," gap = track.length / kinds.length;\n    "],
-          ["keyword","return"],["text"," kinds.map((kind, i) => {\n      "],
-          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n      counts.set(kind.label, n);\n      "],
-          ["keyword","return"],["text"," {\n        id: "],
-          ["string","`${kind.label} ${n}`"],["text",",\n        kind,\n        track,\n        start: (i + phase) * gap,\n        speed: gap / HEADWAY,\n      };\n    });\n  });\n}\n\n"],
+          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(LOOP);\n  "],
+          ["keyword","const"],["text"," gap = track.length / KINDS.length;\n  "],
+          ["keyword","return"],["text"," KINDS.map((kind, i) => {\n    "],
+          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n    counts.set(kind.label, n);\n    "],
+          ["keyword","return"],["text"," { id: "],["string","`${kind.label} ${n}`"],["text",", kind, track, start: i * gap, speed: gap / HEADWAY };\n  });\n}\n\n"],
           ["comment","/** The traffic at any moment. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Traffic {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," vehicles = vehicles();\n\n  "],
@@ -1969,7 +1879,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "geo.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/*\n * Positions near the Ostring in words and in meters, for the map's examples. The meters come from\n * a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
+          ["comment","/*\n * Positions in the showcase's area in words and in meters, for the map's examples. The meters come\n * from a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
           ["text","\n\n"],
           ["comment","/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," METERS_PER_DEGREE = 111_195;\n\n"],
@@ -1980,7 +1890,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","function"],["text"," metersBetween(a: NeatMapPosition, b: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","const"],["text"," east = (b.lon - a.lon) * metersPerLonDegree(a.lat);\n  "],
           ["keyword","return"],["text"," Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);\n}\n\n"],
-          ["comment","/** A position in words, to five decimals (about a meter): \"49.00327° N, 8.42432° E\". */"],["text","\n"],
+          ["comment","/** A position in words, to five decimals (about a meter): \"48.77385° N, 9.18742° E\". */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," degreesText({ lat, lon }: NeatMapPosition): "],["keyword","string"],["text"," {\n  "],
           ["keyword","const"],["text"," north = "],["string","`${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`"],["text",";\n  "],
           ["keyword","const"],["text"," east = "],["string","`${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`"],["text",";\n  "],
@@ -1990,17 +1900,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "tracks.ts",
         "code": [
-          ["comment","/*\n * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the\n * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a\n * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken\n * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as\n * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.\n * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).\n */"],
+          ["comment","/*\n * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of\n * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road\n * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from\n * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that\n * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open\n * Database License (ODbL).\n */"],
           ["text","\n\n"],
-          ["comment","/**\n * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,\n * east along the side streets of the block, and south down the Wolfartsweierer Straße to the\n * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.\n */"],
-          ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,\n  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,\n  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,\n  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,\n  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,\n]);\n\n"],
-          ["comment","/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," WEST_TO_SOUTH_EAST = "],["keyword","new"],["text"," Float64Array([\n  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,\n  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,\n  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,\n  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,\n  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,\n  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,\n  8.426805, 49.0002,\n]);\n\n"],
-          ["comment","/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_EAST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,\n  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,\n  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n\n"],
-          ["comment","/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_WEST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,\n  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,\n  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,\n  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,\n  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,\n  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n"]
+          ["comment","/** The loop, back to where it starts: the last point joins the first. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,\n  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,\n  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,\n  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,\n  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,\n  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,\n]);\n"]
         ]
       },
       {
@@ -2022,7 +1925,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "title": "Driving in 3D",
     "component": DrivingIn3D,
     "animated": true,
-    "animation": {"seconds":2,"fps":6,"lossy":true},
+    "animation": {"seconds":1.8,"fps":5,"lossy":true},
     "caption": [
       {
         "kind": "paragraph",
@@ -2037,7 +1940,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " above 0, it draws each object of the frame standing up, and the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives behind car 1 through the traffic at the Ostring, turning with it ("
+            "text": " above 0, it draws each object of the frame standing up, and the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives behind car 1 through the traffic round the loop, turning with it ("
           },
           {
             "kind": "code",
@@ -2153,7 +2056,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatMapModels,\n  "],
           ["keyword","type"],["text"," NeatMapObjectId,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n"],
           ["comment","/** The vehicle the camera drives behind: the first car on the loop round the block. */"],["text","\n"],
           ["keyword","const"],["text"," CAR: NeatMapObjectId = "],["string","'car 1'"],["text",";\n\n@Component({\n  selector: "],
@@ -2161,8 +2064,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'./10-driving-in-3d.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./driving-in-3d.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," DrivingIn3D {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = OSTRING;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," car = CAR;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," models: NeatMapModels = { car: NEAT_MAP_SEDAN };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n}\n"]
@@ -2171,25 +2074,25 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "10-driving-in-3d.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Car 1 driving round the Ostring, in 3D\"\n  [center]=\"center\"\n  [zoom]=\"18\"\n  [pitch]=\"60\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  [follow]=\"car\"\n  followBearing\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"quiet\"\n  label=\"Car 1 driving round the loop, in 3D\"\n  [center]=\"center\"\n  [zoom]=\"18\"\n  [pitch]=\"60\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  [follow]=\"car\"\n  followBearing\n/>\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {
@@ -2198,11 +2101,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { DestroyRef, inject, signal, "],["keyword","type"],["text"," Signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapFrame, NeatMapObject } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { METERS_PER_DEGREE, metersPerLonDegree } "],["keyword","from"],["text"," "],["string","'./geo'"],["text",";\n"],
-          ["keyword","import"],["text"," { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
-          ["comment","/*\n * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the\n * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of\n * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same\n * moment draws the same frame, on every load and in every picture. Nothing here comes from a real\n * recording.\n */"],
+          ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n"],
+          ["comment","/*\n * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the\n * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every\n * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws\n * the same frame, on every load and in every picture. Nothing here comes from a real recording.\n */"],
           ["text","\n\n"],
-          ["comment","/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 17;\n\n"],
+          ["comment","/** Seconds between two vehicles passing the same point; the scene repeats as often. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," HEADWAY = 10;\n\n"],
           ["comment","/**\n * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's\n * course over that stretch turns smoothly through a corner instead of snapping at each point.\n */"],
           ["text","\n"],
           ["keyword","const"],["text"," LOOK = 4;\n\n"],
@@ -2216,33 +2119,17 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","const"],["text"," CAR: Kind = { label: "],["string","'car'"],["text",", length: 4.6, width: 1.9 };\n"],
           ["keyword","const"],["text"," BUS: Kind = { label: "],["string","'bus'"],["text",", length: 12, width: 2.55, height: 3.2 };\n"],
           ["keyword","const"],["text"," TRUCK: Kind = { label: "],["string","'truck'"],["text",", length: 9, width: 2.5, height: 3.6 };\n\n"],
-          ["comment","/** A track and the vehicles on it. */"],["text","\n"],
-          ["keyword","interface"],["text"," Fleet {\n  "],
-          ["comment","/** The track: longitude, latitude pairs. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["comment","/** Whether its last point joins its first, so the vehicles go round; else they start again. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
-          ["comment","/** Its vehicles, in order along it. */"],["text","\n  "],
-          ["keyword","readonly"],["text"," kinds: "],["keyword","readonly"],["text"," Kind[];\n  "],
-          ["comment","/**\n   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that\n   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.\n   */"],
-          ["text","\n  "],
-          ["keyword","readonly"],["text"," phase: "],["keyword","number"],["text",";\n}\n\n"],
-          ["keyword","const"],["text"," FLEETS: "],["keyword","readonly"],["text"," Fleet[] = [\n  { lonLat: LOOP, closed: "],
-          ["keyword","true"],["text",", kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },\n  { lonLat: WEST_TO_SOUTH_EAST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },\n  { lonLat: SOUTH_EAST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },\n  { lonLat: SOUTH_WEST_TO_WEST, closed: "],
-          ["keyword","false"],["text",", kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },\n];\n\n"],
-          ["comment","/** A track measured: its points, and how far along it each one is, m. */"],["text","\n"],
+          ["comment","/** The vehicles, in order round the loop. */"],["text","\n"],
+          ["keyword","const"],["text"," KINDS: "],["keyword","readonly"],["text"," Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];\n\n"],
+          ["comment","/** The loop measured: its points, and how far along it each one is, m. */"],["text","\n"],
           ["keyword","class"],["text"," Track {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," lonLat: Float64Array;\n  "],
-          ["keyword","private"],["text"," "],["keyword","readonly"],["text"," closed: "],["keyword","boolean"],["text",";\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," along: Float64Array;\n  "],
-          ["comment","/** Meters per degree of longitude, at the track's latitude. */"],["text","\n  "],
+          ["comment","/** Meters per degree of longitude, at the loop's latitude. */"],["text","\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," perLon: "],["keyword","number"],["text",";\n\n  "],
-          ["keyword","constructor"],["text","(lonLat: Float64Array, closed: "],["keyword","boolean"],["text",") {\n    "],
-          ["comment","// A closed track ends where it starts."],["text","\n    "],
-          ["keyword","this"],["text",".lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;\n    "],
-          ["keyword","this"],["text",".closed = closed;\n    "],
+          ["keyword","constructor"],["text","(lonLat: Float64Array) {\n    "],
+          ["comment","// The loop ends where it starts."],["text","\n    "],
+          ["keyword","this"],["text",".lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);\n    "],
           ["keyword","this"],["text",".perLon = metersPerLonDegree(lonLat[1]);\n    "],
           ["keyword","const"],["text"," count = "],["keyword","this"],["text",".lonLat.length / 2;\n    "],
           ["keyword","this"],["text",".along = "],["keyword","new"],["text"," Float64Array(count);\n    "],
@@ -2258,12 +2145,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/** The point `distance` m along the track, counted round from its start. */"],["text","\n  at(distance: "],
           ["keyword","number"],["text","): { lat: "],["keyword","number"],["text","; lon: "],["keyword","number"],["text"," } {\n    "],
           ["keyword","return"],["text"," "],["keyword","this"],["text",".point("],["keyword","this"],["text",".onTrack(distance));\n  }\n\n  "],
-          ["comment","/**\n   * The road's heading `distance` m along the track, degrees clockwise from north. On an open\n   * track it looks no further than the track's ends, not round from one end to the other.\n   */"],
-          ["text","\n  bearing(distance: "],
+          ["comment","/** The road's heading `distance` m along the track, degrees clockwise from north. */"],["text","\n  bearing(distance: "],
           ["keyword","number"],["text","): "],["keyword","number"],["text"," {\n    "],
-          ["keyword","const"],["text"," d = "],["keyword","this"],["text",".onTrack(distance);\n    "],
-          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d - LOOK) : "],["keyword","this"],["text",".point(Math.max(d - LOOK, 0));\n    "],
-          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".closed ? "],["keyword","this"],["text",".at(d + LOOK) : "],["keyword","this"],["text",".point(Math.min(d + LOOK, "],["keyword","this"],["text",".length));\n    "],
+          ["keyword","const"],["text"," behind = "],["keyword","this"],["text",".at(distance - LOOK);\n    "],
+          ["keyword","const"],["text"," ahead = "],["keyword","this"],["text",".at(distance + LOOK);\n    "],
           ["keyword","const"],["text"," east = (ahead.lon - behind.lon) * "],["keyword","this"],["text",".perLon;\n    "],
           ["keyword","const"],["text"," north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;\n    "],
           ["keyword","return"],["text"," ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;\n  }\n\n  "],
@@ -2282,16 +2167,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," track: Track;\n  "],
           ["keyword","readonly"],["text"," start: "],["keyword","number"],["text",";\n  "],
           ["keyword","readonly"],["text"," speed: "],["keyword","number"],["text",";\n}\n\n"],
-          ["comment","/** The vehicles of every fleet, each known by its label and a number (\"car 3\"). */"],["text","\n"],
+          ["comment","/** The vehicles, each known by its label and a number (\"car 3\"), evenly apart round the loop. */"],["text","\n"],
           ["keyword","function"],["text"," vehicles(): Vehicle[] {\n  "],
           ["keyword","const"],["text"," counts = "],["keyword","new"],["text"," Map<"],["keyword","string"],["text",", "],["keyword","number"],["text",">();\n  "],
-          ["keyword","return"],["text"," FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {\n    "],
-          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(lonLat, closed);\n    "],
-          ["keyword","const"],["text"," gap = track.length / kinds.length;\n    "],
-          ["keyword","return"],["text"," kinds.map((kind, i) => {\n      "],
-          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n      counts.set(kind.label, n);\n      "],
-          ["keyword","return"],["text"," {\n        id: "],
-          ["string","`${kind.label} ${n}`"],["text",",\n        kind,\n        track,\n        start: (i + phase) * gap,\n        speed: gap / HEADWAY,\n      };\n    });\n  });\n}\n\n"],
+          ["keyword","const"],["text"," track = "],["keyword","new"],["text"," Track(LOOP);\n  "],
+          ["keyword","const"],["text"," gap = track.length / KINDS.length;\n  "],
+          ["keyword","return"],["text"," KINDS.map((kind, i) => {\n    "],
+          ["keyword","const"],["text"," n = (counts.get(kind.label) ?? 0) + 1;\n    counts.set(kind.label, n);\n    "],
+          ["keyword","return"],["text"," { id: "],["string","`${kind.label} ${n}`"],["text",", kind, track, start: i * gap, speed: gap / HEADWAY };\n  });\n}\n\n"],
           ["comment","/** The traffic at any moment. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Traffic {\n  "],
           ["keyword","private"],["text"," "],["keyword","readonly"],["text"," vehicles = vehicles();\n\n  "],
@@ -2317,7 +2200,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "geo.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapPosition } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/*\n * Positions near the Ostring in words and in meters, for the map's examples. The meters come from\n * a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
+          ["comment","/*\n * Positions in the showcase's area in words and in meters, for the map's examples. The meters come\n * from a flat approximation of the earth around a position, close enough for a few kilometers.\n */"],
           ["text","\n\n"],
           ["comment","/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," METERS_PER_DEGREE = 111_195;\n\n"],
@@ -2328,7 +2211,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","function"],["text"," metersBetween(a: NeatMapPosition, b: NeatMapPosition): "],["keyword","number"],["text"," {\n  "],
           ["keyword","const"],["text"," east = (b.lon - a.lon) * metersPerLonDegree(a.lat);\n  "],
           ["keyword","return"],["text"," Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);\n}\n\n"],
-          ["comment","/** A position in words, to five decimals (about a meter): \"49.00327° N, 8.42432° E\". */"],["text","\n"],
+          ["comment","/** A position in words, to five decimals (about a meter): \"48.77385° N, 9.18742° E\". */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," degreesText({ lat, lon }: NeatMapPosition): "],["keyword","string"],["text"," {\n  "],
           ["keyword","const"],["text"," north = "],["string","`${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`"],["text",";\n  "],
           ["keyword","const"],["text"," east = "],["string","`${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`"],["text",";\n  "],
@@ -2338,17 +2221,10 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "tracks.ts",
         "code": [
-          ["comment","/*\n * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the\n * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a\n * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken\n * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as\n * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.\n * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).\n */"],
+          ["comment","/*\n * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of\n * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road\n * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from\n * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that\n * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open\n * Database License (ODbL).\n */"],
           ["text","\n\n"],
-          ["comment","/**\n * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,\n * east along the side streets of the block, and south down the Wolfartsweierer Straße to the\n * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.\n */"],
-          ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,\n  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,\n  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,\n  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,\n  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,\n]);\n\n"],
-          ["comment","/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," WEST_TO_SOUTH_EAST = "],["keyword","new"],["text"," Float64Array([\n  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,\n  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,\n  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,\n  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,\n  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,\n  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,\n  8.426805, 49.0002,\n]);\n\n"],
-          ["comment","/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_EAST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,\n  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,\n  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,\n  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n\n"],
-          ["comment","/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," SOUTH_WEST_TO_WEST = "],["keyword","new"],["text"," Float64Array([\n  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,\n  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,\n  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,\n  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,\n  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,\n  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,\n  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,\n  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,\n  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,\n  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,\n  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,\n]);\n"]
+          ["comment","/** The loop, back to where it starts: the last point joins the first. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,\n  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,\n  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,\n  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,\n  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,\n  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,\n]);\n"]
         ]
       },
       {
@@ -2369,7 +2245,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, "
+            "text": "The map's extras in a park at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, "
           },
           {
             "kind": "code",
@@ -2417,38 +2293,38 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { OSTRING_EXTRAS, OSTRING_TILES } "],["keyword","from"],["text"," "],["string","'./ostring'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { AREA_EXTRAS, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-own-tiles-with-extras'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./11-own-tiles-with-extras.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," OwnTilesWithExtras {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = OSTRING_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," extras = OSTRING_EXTRAS;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 49.00297, lon: 8.41628 };\n}\n"]
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," extras = AREA_EXTRAS;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 48.77753, lon: 9.18298 };\n}\n"]
         ]
       },
       {
         "name": "11-own-tiles-with-extras.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  label=\"Trees, hedges and fences west of the Ostring in Karlsruhe\"\n  [center]=\"center\"\n  [zoom]=\"18\"\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  label=\"Trees, hedges, fences and walls in a park\"\n  [center]=\"center\"\n  [zoom]=\"18\"\n/>\n"]
         ]
       },
       {
-        "name": "ostring.ts",
+        "name": "area.ts",
         "code": [
           ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
-          ["comment","/**\n * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The\n * address is relative, so it holds wherever the app is served from.\n */"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_TILES: NeatMapTiles = "],["string","'map/karlsruhe-ostring.pmtiles'"],["text",";\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
           ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_EXTRAS: NeatMapTiles = "],["string","'map/karlsruhe-ostring-extras.pmtiles'"],["text",";\n\n"],
-          ["comment","/** The Ostring's roundabout, in the middle of the tiles. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING = { lat: 49.003269, lon: 8.424319 };\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_AREA: NeatMapBounds = {\n  west: 8.4106,\n  south: 48.9943,\n  east: 8.438,\n  north: 49.0123,\n};\n\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
           ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," OSTRING_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
         ]
       },
       {

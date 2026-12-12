@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type NeatMapMarker, NeatMap, NeatMapMarkerTemplate } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 
 /**
  * Markers: places the app marks with content of its own. Each marker is an id, a position and the
@@ -18,10 +18,15 @@ import { OSTRING, OSTRING_TILES } from './ostring';
   styleUrl: './map.example.css',
 })
 export class Markers {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly stops: readonly NeatMapMarker[] = [
-    { id: 'depot', lat: OSTRING.lat + 0.0006, lon: OSTRING.lon - 0.0012, data: 'Depot' },
-    { id: 'charger', lat: OSTRING.lat - 0.0005, lon: OSTRING.lon + 0.0011, data: 'Charger' },
+    { id: 'depot', lat: AREA_CENTER.lat + 0.0006, lon: AREA_CENTER.lon - 0.0012, data: 'Depot' },
+    {
+      id: 'charger',
+      lat: AREA_CENTER.lat - 0.0005,
+      lon: AREA_CENTER.lon + 0.0011,
+      data: 'Charger',
+    },
   ];
 }

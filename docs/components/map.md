@@ -29,7 +29,7 @@ import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP, NEAT_MAP_SEDAN } 
 
 ### Basic
 
-A street map in the kit's colors: the roundabout on the Ostring in Karlsruhe at zoom 17, light or dark as the page is.
+A street map in the kit's colors, at zoom 17, light or dark as the page is.
 
 Its tiles are one file the showcase serves beside its pages, a `.pmtiles` cut of about 2 km × 2 km, so the map needs no tile server and no network. The map is still: the app sets its view.
 
@@ -48,7 +48,7 @@ The map's assets, its label fonts and MapLibre's worker, are the kit's: the show
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 
 @Component({
   selector: 'app-basic',
@@ -58,47 +58,47 @@ import { OSTRING, OSTRING_TILES } from './ostring';
   styleUrl: './map.example.css',
 })
 export class Basic {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
 }
 ```
 
 `1-basic.example.html`
 
 ```html
-<neat-map [tiles]="tiles" label="The Ostring in Karlsruhe" [center]="center" [zoom]="17" />
+<neat-map [tiles]="tiles" label="A street map" [center]="center" [zoom]="17" />
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `map.example.css`
@@ -200,7 +200,7 @@ figcaption {
 
 ### Looks
 
-The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a park with a lake, homes and schools west of the Ostring.
+The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a park with a lake and the streets around it.
 
 `full` draws everything the tiles have. `quiet` is paler, with only the major labels and no points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look.
 
@@ -217,7 +217,7 @@ The three looks of the base map, from the same tiles: `full`, `quiet` and `none`
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap, type NeatMapBasemap } from '@sima-palette/ui/map';
-import { OSTRING_TILES } from './ostring';
+import { AREA_TILES } from './area';
 
 @Component({
   selector: 'app-looks',
@@ -227,8 +227,8 @@ import { OSTRING_TILES } from './ostring';
   styleUrl: './map.example.css',
 })
 export class Looks {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = { lat: 49.0035, lon: 8.417 };
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = { lat: 48.7799, lon: 9.1828 };
   protected readonly looks: readonly NeatMapBasemap[] = ['full', 'quiet', 'none'];
 }
 ```
@@ -242,9 +242,9 @@ export class Looks {
       <neat-map
         [tiles]="tiles"
         [basemap]="look"
-        [label]="'West of the Ostring, ' + look"
+        [label]="'A park with a lake, ' + look"
         [center]="center"
-        [zoom]="16.5"
+        [zoom]="16"
       />
       <figcaption>{{ look }}</figcaption>
     </figure>
@@ -252,36 +252,36 @@ export class Looks {
 </div>
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `map.example.css`
@@ -405,7 +405,7 @@ import { NeatButton } from '@sima-palette/ui';
 import { NeatCard } from '@sima-palette/ui/card';
 import { NeatMap } from '@sima-palette/ui/map';
 import { degreesText } from './geo';
-import { OSTRING, OSTRING_AREA, OSTRING_TILES, OSTRING_ZOOMS as ZOOMS } from './ostring';
+import { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS as ZOOMS } from './area';
 
 /** How far Tilt tilts the map, in degrees from straight down. */
 const TILT = 60;
@@ -418,11 +418,11 @@ const TILT = 60;
   styleUrl: './map.example.css',
 })
 export class Interactive {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly area = OSTRING_AREA;
+  protected readonly tiles = AREA_TILES;
+  protected readonly area = AREA_BOUNDS;
   protected readonly zooms = ZOOMS;
 
-  protected readonly center = signal(OSTRING);
+  protected readonly center = signal(AREA_CENTER);
   protected readonly zoom = signal(17);
   protected readonly bearing = signal(0);
   protected readonly pitch = signal(0);
@@ -448,7 +448,7 @@ export class Interactive {
   }
 
   protected reset(): void {
-    this.center.set(OSTRING);
+    this.center.set(AREA_CENTER);
     this.zoom.set(17);
     this.bearing.set(0);
     this.pitch.set(0);
@@ -462,7 +462,7 @@ export class Interactive {
 <div class="beside">
   <neat-map
     [tiles]="tiles"
-    label="The Ostring in Karlsruhe"
+    label="A street map to move"
     [(center)]="center"
     [(zoom)]="zoom"
     [(bearing)]="bearing"
@@ -516,8 +516,8 @@ export class Interactive {
 import type { NeatMapPosition } from '@sima-palette/ui/map';
 
 /*
- * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
- * a flat approximation of the earth around a position, close enough for a few kilometers.
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
  */
 
 /** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
@@ -534,7 +534,7 @@ export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
   return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
 }
 
-/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
 export function degreesText({ lat, lon }: NeatMapPosition): string {
   const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
   const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
@@ -542,36 +542,36 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 }
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `map.example.css`
@@ -687,6 +687,7 @@ Drag the map to pan it, and hold Ctrl or ⌘ while turning the wheel to zoom.
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { NEAT_MAP_OPENFREEMAP, NeatMap } from '@sima-palette/ui/map';
+import { AREA_CENTER } from './area';
 
 @Component({
   selector: 'app-online-tiles',
@@ -697,7 +698,7 @@ import { NEAT_MAP_OPENFREEMAP, NeatMap } from '@sima-palette/ui/map';
 })
 export class OnlineTiles {
   protected readonly tiles = NEAT_MAP_OPENFREEMAP;
-  protected readonly center = signal({ lat: 49.0069, lon: 8.4037 });
+  protected readonly center = signal(AREA_CENTER);
   protected readonly zoom = signal(12);
 }
 ```
@@ -707,11 +708,43 @@ export class OnlineTiles {
 ```html
 <neat-map
   [tiles]="tiles"
-  label="Karlsruhe, from OpenFreeMap's tiles"
+  label="The showcase's area, from OpenFreeMap's tiles"
   [(center)]="center"
   [(zoom)]="zoom"
   interactive
 />
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `map.example.css`
@@ -813,7 +846,7 @@ figcaption {
 
 ### Live objects
 
-The app's data on the map: a frame of objects, here 21 vehicles driving along the roads at the Ostring's roundabout, with a new frame 20 times a second.
+The app's data on the map: a frame of objects, here eight vehicles driving round a loop of roads, with a new frame 20 times a second.
 
 An object is a box at its `lat` and `lon`, `length` long along its heading `bearing` and `width` wide. The map draws it in its label's color, with a line to its front. Give a new frame object for each moment: the map takes the data again only from a new object. The `quiet` look keeps the base map pale, so the vehicles stand out.
 
@@ -834,7 +867,7 @@ Hover a vehicle to read it out: its label and its `text`, here its speed. On a t
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { trafficFrames } from './traffic';
 
 @Component({
@@ -845,8 +878,8 @@ import { trafficFrames } from './traffic';
   styleUrl: './map.example.css',
 })
 export class LiveObjects {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly frame = trafficFrames();
 }
 ```
@@ -857,43 +890,43 @@ export class LiveObjects {
 <neat-map
   [tiles]="tiles"
   basemap="quiet"
-  label="Traffic at the Ostring's roundabout"
+  label="Traffic round the loop"
   [center]="center"
   [zoom]="17"
   [frame]="frame()"
 />
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `traffic.ts`
@@ -902,18 +935,17 @@ export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
 import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } from './tracks';
+import { LOOP } from './tracks';
 
 /*
- * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the
- * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of
- * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same
- * moment draws the same frame, on every load and in every picture. Nothing here comes from a real
- * recording.
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
  */
 
-/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */
-export const HEADWAY = 17;
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
 
 /**
  * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
@@ -936,40 +968,19 @@ const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
 const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
 const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
-/** A track and the vehicles on it. */
-interface Fleet {
-  /** The track: longitude, latitude pairs. */
-  readonly lonLat: Float64Array;
-  /** Whether its last point joins its first, so the vehicles go round; else they start again. */
-  readonly closed: boolean;
-  /** Its vehicles, in order along it. */
-  readonly kinds: readonly Kind[];
-  /**
-   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that
-   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.
-   */
-  readonly phase: number;
-}
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
-const FLEETS: readonly Fleet[] = [
-  { lonLat: LOOP, closed: true, kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },
-  { lonLat: WEST_TO_SOUTH_EAST, closed: false, kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },
-  { lonLat: SOUTH_EAST_TO_WEST, closed: false, kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },
-  { lonLat: SOUTH_WEST_TO_WEST, closed: false, kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },
-];
-
-/** A track measured: its points, and how far along it each one is, m. */
+/** The loop measured: its points, and how far along it each one is, m. */
 class Track {
   private readonly lonLat: Float64Array;
-  private readonly closed: boolean;
   private readonly along: Float64Array;
-  /** Meters per degree of longitude, at the track's latitude. */
+  /** Meters per degree of longitude, at the loop's latitude. */
   private readonly perLon: number;
 
-  constructor(lonLat: Float64Array, closed: boolean) {
-    // A closed track ends where it starts.
-    this.lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;
-    this.closed = closed;
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
     this.perLon = metersPerLonDegree(lonLat[1]);
     const count = this.lonLat.length / 2;
     this.along = new Float64Array(count);
@@ -994,14 +1005,10 @@ class Track {
     return this.point(this.onTrack(distance));
   }
 
-  /**
-   * The road's heading `distance` m along the track, degrees clockwise from north. On an open
-   * track it looks no further than the track's ends, not round from one end to the other.
-   */
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
   bearing(distance: number): number {
-    const d = this.onTrack(distance);
-    const behind = this.closed ? this.at(d - LOOK) : this.point(Math.max(d - LOOK, 0));
-    const ahead = this.closed ? this.at(d + LOOK) : this.point(Math.min(d + LOOK, this.length));
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
@@ -1027,23 +1034,15 @@ interface Vehicle {
   readonly speed: number;
 }
 
-/** The vehicles of every fleet, each known by its label and a number ("car 3"). */
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
 function vehicles(): Vehicle[] {
   const counts = new Map<string, number>();
-  return FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {
-    const track = new Track(lonLat, closed);
-    const gap = track.length / kinds.length;
-    return kinds.map((kind, i) => {
-      const n = (counts.get(kind.label) ?? 0) + 1;
-      counts.set(kind.label, n);
-      return {
-        id: `${kind.label} ${n}`,
-        kind,
-        track,
-        start: (i + phase) * gap,
-        speed: gap / HEADWAY,
-      };
-    });
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
   });
 }
 
@@ -1093,8 +1092,8 @@ export function trafficFrames(): Signal<NeatMapFrame> {
 import type { NeatMapPosition } from '@sima-palette/ui/map';
 
 /*
- * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
- * a flat approximation of the earth around a position, close enough for a few kilometers.
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
  */
 
 /** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
@@ -1111,7 +1110,7 @@ export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
   return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
 }
 
-/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
 export function degreesText({ lat, lon }: NeatMapPosition): string {
   const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
   const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
@@ -1123,69 +1122,24 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 
 ```ts
 /*
- * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the
- * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a
- * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
  *
- * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken
- * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as
- * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.
- * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
  */
 
-/**
- * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,
- * east along the side streets of the block, and south down the Wolfartsweierer Straße to the
- * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.
- */
+/** The loop, back to where it starts: the last point joins the first. */
 export const LOOP = new Float64Array([
-  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,
-  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,
-  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,
-  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,
-  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,
-]);
-
-/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */
-export const WEST_TO_SOUTH_EAST = new Float64Array([
-  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,
-  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,
-  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,
-  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,
-  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,
-  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,
-  8.426805, 49.0002,
-]);
-
-/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */
-export const SOUTH_EAST_TO_WEST = new Float64Array([
-  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,
-  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,
-  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
-]);
-
-/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */
-export const SOUTH_WEST_TO_WEST = new Float64Array([
-  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,
-  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,
-  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,
-  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,
-  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,
-  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
 ]);
 ```
 
@@ -1290,11 +1244,11 @@ figcaption {
 
 What the app draws besides the frame, which changes rarely: `background` under the frame, and `foreground` over it.
 
-Under the traffic are the route of the loop that some of the vehicles drive and a work zone on the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's `label` property picks its color. The zone is a polygon, filled as an area, a light tint without an outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything.
+Under the traffic are the route of the loop the vehicles drive and a work zone on one of its roads, given as GeoJSON, as a routing service returns them: a feature's `label` property picks its color. The zone is a polygon, filled as an area, a light tint without an outline. Over the traffic is a geofence round the middle of the map, a dashed closed line. The background lies over the base map's areas and roads and under its labels; the foreground lies over everything.
 
 Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when one changes.
 
-The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle east of the roundabout, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every frame gives the same `cells` array, so the map makes the grid's image once; give a new array for new cells.
+The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle in a park, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every frame gives the same `cells` array, so the map makes the grid's image once; give a new array for new cells.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/layers.dark.webp">
@@ -1316,7 +1270,7 @@ import {
   type NeatMapPosition,
 } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { trafficFrames } from './traffic';
 import { LOOP } from './tracks';
 
@@ -1333,7 +1287,8 @@ function circle(center: NeatMapPosition, radius: number, points = 48): Float64Ar
 }
 
 /**
- * A made-up occupancy grid on the open ground east of the roundabout: 24 × 16 cells of 2 m, two
+ * A made-up occupancy grid on the open ground of a park south-east of the middle of the map: 24 ×
+ * 16 cells of 2 m, two
  * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).
  */
 function occupancy(): NeatMapGrid {
@@ -1363,10 +1318,10 @@ function occupancy(): NeatMapGrid {
       cells[row * columns + column] = away === 0 ? 255 : away === 1 ? 96 : 0;
     }
   }
-  // Its middle 95 m east of the roundabout and 10 m south.
-  const lon = OSTRING.lon + 95 / metersPerLonDegree(OSTRING.lat);
-  const lat = OSTRING.lat - 10 / METERS_PER_DEGREE;
-  const halfLon = (columns * size) / 2 / metersPerLonDegree(OSTRING.lat);
+  // Its middle 95 m east of the middle of the map and 50 m south.
+  const lon = AREA_CENTER.lon + 95 / metersPerLonDegree(AREA_CENTER.lat);
+  const lat = AREA_CENTER.lat - 50 / METERS_PER_DEGREE;
+  const halfLon = (columns * size) / 2 / metersPerLonDegree(AREA_CENTER.lat);
   const halfLat = (rows * size) / 2 / METERS_PER_DEGREE;
   return {
     label: 'occupancy',
@@ -1387,7 +1342,7 @@ const OCCUPANCY = occupancy();
 
 /**
  * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string
- * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.
+ * with its end at its start, and a work zone on one of its roads, a polygon.
  */
 const PLAN: NeatMapLayer = {
   geojson: {
@@ -1411,11 +1366,11 @@ const PLAN: NeatMapLayer = {
           type: 'Polygon',
           coordinates: [
             [
-              [8.42317, 49.003674],
-              [8.422521, 49.003819],
-              [8.422459, 49.0037],
-              [8.423108, 49.003555],
-              [8.42317, 49.003674],
+              [9.186029, 48.774004],
+              [9.185727, 48.774187],
+              [9.185681, 48.774154],
+              [9.185983, 48.773971],
+              [9.186029, 48.774004],
             ],
           ],
         },
@@ -1424,9 +1379,9 @@ const PLAN: NeatMapLayer = {
   },
 };
 
-/** A geofence 60 m round the roundabout, dashed. */
+/** A geofence 60 m round the middle of the map, dashed. */
 const GEOFENCE: NeatMapLayer = {
-  lines: [{ label: 'geofence', closed: true, style: 'dashed', lonLat: circle(OSTRING, 60) }],
+  lines: [{ label: 'geofence', closed: true, style: 'dashed', lonLat: circle(AREA_CENTER, 60) }],
 };
 
 @Component({
@@ -1437,8 +1392,8 @@ const GEOFENCE: NeatMapLayer = {
   styleUrl: './map.example.css',
 })
 export class Layers {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   private readonly traffic = trafficFrames();
   protected readonly frame = computed((): NeatMapFrame => ({
     ...this.traffic(),
@@ -1455,7 +1410,7 @@ export class Layers {
 <neat-map
   [tiles]="tiles"
   basemap="quiet"
-  label="Traffic at the Ostring's roundabout, with a route, a work zone, a geofence and an occupancy grid"
+  label="Traffic round the loop, with a route, a work zone, a geofence and an occupancy grid"
   [center]="center"
   [zoom]="17"
   [frame]="frame()"
@@ -1470,8 +1425,8 @@ export class Layers {
 import type { NeatMapPosition } from '@sima-palette/ui/map';
 
 /*
- * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
- * a flat approximation of the earth around a position, close enough for a few kilometers.
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
  */
 
 /** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
@@ -1488,7 +1443,7 @@ export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
   return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
 }
 
-/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
 export function degreesText({ lat, lon }: NeatMapPosition): string {
   const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
   const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
@@ -1496,36 +1451,36 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 }
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `traffic.ts`
@@ -1534,18 +1489,17 @@ export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
 import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } from './tracks';
+import { LOOP } from './tracks';
 
 /*
- * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the
- * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of
- * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same
- * moment draws the same frame, on every load and in every picture. Nothing here comes from a real
- * recording.
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
  */
 
-/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */
-export const HEADWAY = 17;
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
 
 /**
  * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
@@ -1568,40 +1522,19 @@ const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
 const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
 const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
-/** A track and the vehicles on it. */
-interface Fleet {
-  /** The track: longitude, latitude pairs. */
-  readonly lonLat: Float64Array;
-  /** Whether its last point joins its first, so the vehicles go round; else they start again. */
-  readonly closed: boolean;
-  /** Its vehicles, in order along it. */
-  readonly kinds: readonly Kind[];
-  /**
-   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that
-   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.
-   */
-  readonly phase: number;
-}
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
-const FLEETS: readonly Fleet[] = [
-  { lonLat: LOOP, closed: true, kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },
-  { lonLat: WEST_TO_SOUTH_EAST, closed: false, kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },
-  { lonLat: SOUTH_EAST_TO_WEST, closed: false, kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },
-  { lonLat: SOUTH_WEST_TO_WEST, closed: false, kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },
-];
-
-/** A track measured: its points, and how far along it each one is, m. */
+/** The loop measured: its points, and how far along it each one is, m. */
 class Track {
   private readonly lonLat: Float64Array;
-  private readonly closed: boolean;
   private readonly along: Float64Array;
-  /** Meters per degree of longitude, at the track's latitude. */
+  /** Meters per degree of longitude, at the loop's latitude. */
   private readonly perLon: number;
 
-  constructor(lonLat: Float64Array, closed: boolean) {
-    // A closed track ends where it starts.
-    this.lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;
-    this.closed = closed;
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
     this.perLon = metersPerLonDegree(lonLat[1]);
     const count = this.lonLat.length / 2;
     this.along = new Float64Array(count);
@@ -1626,14 +1559,10 @@ class Track {
     return this.point(this.onTrack(distance));
   }
 
-  /**
-   * The road's heading `distance` m along the track, degrees clockwise from north. On an open
-   * track it looks no further than the track's ends, not round from one end to the other.
-   */
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
   bearing(distance: number): number {
-    const d = this.onTrack(distance);
-    const behind = this.closed ? this.at(d - LOOK) : this.point(Math.max(d - LOOK, 0));
-    const ahead = this.closed ? this.at(d + LOOK) : this.point(Math.min(d + LOOK, this.length));
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
@@ -1659,23 +1588,15 @@ interface Vehicle {
   readonly speed: number;
 }
 
-/** The vehicles of every fleet, each known by its label and a number ("car 3"). */
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
 function vehicles(): Vehicle[] {
   const counts = new Map<string, number>();
-  return FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {
-    const track = new Track(lonLat, closed);
-    const gap = track.length / kinds.length;
-    return kinds.map((kind, i) => {
-      const n = (counts.get(kind.label) ?? 0) + 1;
-      counts.set(kind.label, n);
-      return {
-        id: `${kind.label} ${n}`,
-        kind,
-        track,
-        start: (i + phase) * gap,
-        speed: gap / HEADWAY,
-      };
-    });
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
   });
 }
 
@@ -1723,69 +1644,24 @@ export function trafficFrames(): Signal<NeatMapFrame> {
 
 ```ts
 /*
- * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the
- * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a
- * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
  *
- * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken
- * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as
- * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.
- * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
  */
 
-/**
- * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,
- * east along the side streets of the block, and south down the Wolfartsweierer Straße to the
- * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.
- */
+/** The loop, back to where it starts: the last point joins the first. */
 export const LOOP = new Float64Array([
-  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,
-  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,
-  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,
-  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,
-  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,
-]);
-
-/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */
-export const WEST_TO_SOUTH_EAST = new Float64Array([
-  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,
-  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,
-  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,
-  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,
-  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,
-  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,
-  8.426805, 49.0002,
-]);
-
-/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */
-export const SOUTH_EAST_TO_WEST = new Float64Array([
-  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,
-  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,
-  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
-]);
-
-/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */
-export const SOUTH_WEST_TO_WEST = new Float64Array([
-  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,
-  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,
-  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,
-  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,
-  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,
-  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
 ]);
 ```
 
@@ -1896,7 +1772,7 @@ The card beside it reads:
 - `activated`, what a click hit, and where;
 - `pointerMove`, where the pointer is, in degrees.
 
-Its list of the vehicles near the roundabout is bound to `hovered` both ways. Hover a vehicle on the map: its row is selected. Select a row, by a click or the arrow keys, and the map outlines its vehicle, until the pointer comes back over the map. On a touch screen, tap a vehicle on the map to read it out.
+Its list of the vehicles near the middle of the map is bound to `hovered` both ways. Hover a vehicle on the map: its row is selected. Select a row, by a click or the arrow keys, and the map outlines its vehicle, until the pointer comes back over the map. On a touch screen, tap a vehicle on the map to read it out.
 
 The traffic stands still here, so that a tap's readout stays on its vehicle: the map reads out what lies under the tap, and a vehicle driving on would leave it.
 
@@ -1919,19 +1795,19 @@ import {
 } from '@sima-palette/ui/map';
 import { NeatColumn, NeatSelectList } from '@sima-palette/ui/select-list';
 import { degreesText, metersBetween } from './geo';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { Traffic } from './traffic';
 
-/** The moment of the traffic the example shows, s: with nine vehicles near the roundabout. */
+/** The moment of the traffic the example shows, s. */
 const MOMENT = 2;
-/** How far from the roundabout a vehicle is listed, m. */
+/** How far from the middle of the map a vehicle is listed, m. */
 const NEAR = 150;
-/** Whole meters from the roundabout to `position`. */
-function fromRoundabout(position: NeatMapPosition): number {
-  return Math.round(metersBetween(OSTRING, position));
+/** Whole meters from the middle of the map to `position`. */
+function fromCenter(position: NeatMapPosition): number {
+  return Math.round(metersBetween(AREA_CENTER, position));
 }
 
-/** A vehicle in the card's list: its id, its label and how far it is from the roundabout. */
+/** A vehicle in the card's list: its id, its label and how far it is from the middle. */
 interface Vehicle {
   readonly id: NeatMapObjectId;
   readonly label: string;
@@ -1946,19 +1822,19 @@ interface Vehicle {
   styleUrl: './map.example.css',
 })
 export class Interaction {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly frame = new Traffic().frameAt(MOMENT);
   protected readonly hovered = signal<NeatMapObjectId | null>(null);
   protected readonly picked = signal<NeatMapPick | null>(null);
   protected readonly pointer = signal<NeatMapPosition | null>(null);
 
-  /** The vehicles near the roundabout, nearest first. */
+  /** The vehicles near the middle of the map, nearest first. */
   protected readonly near: readonly Vehicle[] = (this.frame.objects ?? [])
     .map((object) => ({
       id: object.id ?? '',
       label: object.label,
-      distance: fromRoundabout(object),
+      distance: fromCenter(object),
     }))
     .filter((vehicle) => vehicle.distance <= NEAR)
     .sort((a, b) => a.distance - b.distance);
@@ -1972,7 +1848,7 @@ export class Interaction {
   protected readonly hoveredText = computed(() => {
     const id = this.hovered();
     const object = this.frame.objects?.find((candidate) => candidate.id === id);
-    return object ? `${object.id}, ${fromRoundabout(object)} m from the roundabout` : 'Nothing';
+    return object ? `${object.id}, ${fromCenter(object)} m from the middle` : 'Nothing';
   });
 
   protected readonly pickedText = computed(() => {
@@ -1997,7 +1873,7 @@ export class Interaction {
     #map
     [tiles]="tiles"
     basemap="quiet"
-    label="Traffic at the Ostring's roundabout, at one moment"
+    label="Traffic round the loop, at one moment"
     [center]="center"
     [zoom]="17"
     [frame]="frame"
@@ -2016,7 +1892,7 @@ export class Interaction {
     </dl>
     <div class="vehicles">
       <neat-select-list
-        label="Vehicles near the roundabout"
+        label="Vehicles near the middle"
         [items]="near"
         [trackBy]="vehicleId"
         [selected]="selectedVehicle()"
@@ -2032,7 +1908,7 @@ export class Interaction {
         </ng-template>
         <ng-template
           neatColumn="distance"
-          header="From the roundabout"
+          header="From the middle"
           width="10rem"
           align="end"
           let-vehicle
@@ -2050,8 +1926,8 @@ export class Interaction {
 import type { NeatMapPosition } from '@sima-palette/ui/map';
 
 /*
- * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
- * a flat approximation of the earth around a position, close enough for a few kilometers.
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
  */
 
 /** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
@@ -2068,7 +1944,7 @@ export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
   return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
 }
 
-/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
 export function degreesText({ lat, lon }: NeatMapPosition): string {
   const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
   const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
@@ -2076,36 +1952,36 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 }
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `traffic.ts`
@@ -2114,18 +1990,17 @@ export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
 import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } from './tracks';
+import { LOOP } from './tracks';
 
 /*
- * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the
- * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of
- * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same
- * moment draws the same frame, on every load and in every picture. Nothing here comes from a real
- * recording.
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
  */
 
-/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */
-export const HEADWAY = 17;
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
 
 /**
  * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
@@ -2148,40 +2023,19 @@ const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
 const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
 const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
-/** A track and the vehicles on it. */
-interface Fleet {
-  /** The track: longitude, latitude pairs. */
-  readonly lonLat: Float64Array;
-  /** Whether its last point joins its first, so the vehicles go round; else they start again. */
-  readonly closed: boolean;
-  /** Its vehicles, in order along it. */
-  readonly kinds: readonly Kind[];
-  /**
-   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that
-   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.
-   */
-  readonly phase: number;
-}
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
-const FLEETS: readonly Fleet[] = [
-  { lonLat: LOOP, closed: true, kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },
-  { lonLat: WEST_TO_SOUTH_EAST, closed: false, kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },
-  { lonLat: SOUTH_EAST_TO_WEST, closed: false, kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },
-  { lonLat: SOUTH_WEST_TO_WEST, closed: false, kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },
-];
-
-/** A track measured: its points, and how far along it each one is, m. */
+/** The loop measured: its points, and how far along it each one is, m. */
 class Track {
   private readonly lonLat: Float64Array;
-  private readonly closed: boolean;
   private readonly along: Float64Array;
-  /** Meters per degree of longitude, at the track's latitude. */
+  /** Meters per degree of longitude, at the loop's latitude. */
   private readonly perLon: number;
 
-  constructor(lonLat: Float64Array, closed: boolean) {
-    // A closed track ends where it starts.
-    this.lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;
-    this.closed = closed;
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
     this.perLon = metersPerLonDegree(lonLat[1]);
     const count = this.lonLat.length / 2;
     this.along = new Float64Array(count);
@@ -2206,14 +2060,10 @@ class Track {
     return this.point(this.onTrack(distance));
   }
 
-  /**
-   * The road's heading `distance` m along the track, degrees clockwise from north. On an open
-   * track it looks no further than the track's ends, not round from one end to the other.
-   */
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
   bearing(distance: number): number {
-    const d = this.onTrack(distance);
-    const behind = this.closed ? this.at(d - LOOK) : this.point(Math.max(d - LOOK, 0));
-    const ahead = this.closed ? this.at(d + LOOK) : this.point(Math.min(d + LOOK, this.length));
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
@@ -2239,23 +2089,15 @@ interface Vehicle {
   readonly speed: number;
 }
 
-/** The vehicles of every fleet, each known by its label and a number ("car 3"). */
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
 function vehicles(): Vehicle[] {
   const counts = new Map<string, number>();
-  return FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {
-    const track = new Track(lonLat, closed);
-    const gap = track.length / kinds.length;
-    return kinds.map((kind, i) => {
-      const n = (counts.get(kind.label) ?? 0) + 1;
-      counts.set(kind.label, n);
-      return {
-        id: `${kind.label} ${n}`,
-        kind,
-        track,
-        start: (i + phase) * gap,
-        speed: gap / HEADWAY,
-      };
-    });
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
   });
 }
 
@@ -2303,69 +2145,24 @@ export function trafficFrames(): Signal<NeatMapFrame> {
 
 ```ts
 /*
- * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the
- * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a
- * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
  *
- * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken
- * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as
- * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.
- * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
  */
 
-/**
- * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,
- * east along the side streets of the block, and south down the Wolfartsweierer Straße to the
- * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.
- */
+/** The loop, back to where it starts: the last point joins the first. */
 export const LOOP = new Float64Array([
-  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,
-  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,
-  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,
-  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,
-  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,
-]);
-
-/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */
-export const WEST_TO_SOUTH_EAST = new Float64Array([
-  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,
-  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,
-  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,
-  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,
-  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,
-  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,
-  8.426805, 49.0002,
-]);
-
-/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */
-export const SOUTH_EAST_TO_WEST = new Float64Array([
-  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,
-  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,
-  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
-]);
-
-/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */
-export const SOUTH_WEST_TO_WEST = new Float64Array([
-  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,
-  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,
-  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,
-  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,
-  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,
-  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
 ]);
 ```
 
@@ -2485,7 +2282,7 @@ The content is the app's, styled by its own stylesheet, here a small card with t
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type NeatMapMarker, NeatMap, NeatMapMarkerTemplate } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 
 @Component({
   selector: 'app-markers',
@@ -2495,11 +2292,16 @@ import { OSTRING, OSTRING_TILES } from './ostring';
   styleUrl: './map.example.css',
 })
 export class Markers {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly stops: readonly NeatMapMarker[] = [
-    { id: 'depot', lat: OSTRING.lat + 0.0006, lon: OSTRING.lon - 0.0012, data: 'Depot' },
-    { id: 'charger', lat: OSTRING.lat - 0.0005, lon: OSTRING.lon + 0.0011, data: 'Charger' },
+    { id: 'depot', lat: AREA_CENTER.lat + 0.0006, lon: AREA_CENTER.lon - 0.0012, data: 'Depot' },
+    {
+      id: 'charger',
+      lat: AREA_CENTER.lat - 0.0005,
+      lon: AREA_CENTER.lon + 0.0011,
+      data: 'Charger',
+    },
   ];
 }
 ```
@@ -2509,7 +2311,7 @@ export class Markers {
 ```html
 <neat-map
   [tiles]="tiles"
-  label="Two places on the Ostring"
+  label="Two places on the map"
   [center]="center"
   [zoom]="17"
   [markers]="stops"
@@ -2520,36 +2322,36 @@ export class Markers {
 </neat-map>
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `map.example.css`
@@ -2653,13 +2455,11 @@ figcaption {
 
 The camera follows a vehicle: `follow` names it, and the map keeps it in the middle, frame by frame, at the zoom it shows. With `followBearing` the map also turns with it, its heading up.
 
-The vehicle is car 1, the first car on the loop round the block west of the roundabout: the one the map keeps in the middle.
+The vehicle is car 1, the first car on the loop round a block: the one the map keeps in the middle.
 
 Any move of the user's lets go: drag the map, and Follow car 1 is no longer pressed, since `follow` is a model that the map sets to null. Fit shows all the traffic with the map's `fit()`, which lets go too.
 
 Turning with the car off turns the map back to north up: the map leaves its bearing where the car last headed, and the app sets `bearing` to 0.
-
-Only the loop goes round. The other vehicles drive tracks with two ends and start again at the first, so after a fit they vanish at one end and come back at the other.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/follow.dark.webp">
@@ -2675,10 +2475,10 @@ Only the loop goes round. The other vehicles drive tracks with two ends and star
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { NeatButton } from '@sima-palette/ui';
 import { NeatMap, type NeatMapObjectId } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_AREA, OSTRING_TILES, OSTRING_ZOOMS } from './ostring';
+import { AREA_CENTER, AREA_BOUNDS, AREA_TILES, AREA_ZOOMS } from './area';
 import { trafficFrames } from './traffic';
 
-/** The vehicle the example follows: the first on the loop round the roundabout and a block. */
+/** The vehicle the example follows: the first car on the loop. */
 const CAR: NeatMapObjectId = 'car 1';
 
 @Component({
@@ -2689,12 +2489,12 @@ const CAR: NeatMapObjectId = 'car 1';
   styleUrl: './map.example.css',
 })
 export class Follow {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly area = OSTRING_AREA;
-  protected readonly zooms = OSTRING_ZOOMS;
+  protected readonly tiles = AREA_TILES;
+  protected readonly area = AREA_BOUNDS;
+  protected readonly zooms = AREA_ZOOMS;
   protected readonly frame = trafficFrames();
 
-  protected readonly center = signal(OSTRING);
+  protected readonly center = signal(AREA_CENTER);
   protected readonly zoom = signal(17.5);
   protected readonly bearing = signal(0);
   protected readonly follow = signal<NeatMapObjectId | null>(CAR);
@@ -2742,7 +2542,7 @@ export class Follow {
     #map
     [tiles]="tiles"
     basemap="quiet"
-    label="Car 1 on its way round the Ostring"
+    label="Car 1 on its way round the loop"
     [(center)]="center"
     [(zoom)]="zoom"
     [(bearing)]="bearing"
@@ -2756,36 +2556,36 @@ export class Follow {
 </div>
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `traffic.ts`
@@ -2794,18 +2594,17 @@ export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
 import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } from './tracks';
+import { LOOP } from './tracks';
 
 /*
- * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the
- * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of
- * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same
- * moment draws the same frame, on every load and in every picture. Nothing here comes from a real
- * recording.
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
  */
 
-/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */
-export const HEADWAY = 17;
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
 
 /**
  * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
@@ -2828,40 +2627,19 @@ const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
 const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
 const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
-/** A track and the vehicles on it. */
-interface Fleet {
-  /** The track: longitude, latitude pairs. */
-  readonly lonLat: Float64Array;
-  /** Whether its last point joins its first, so the vehicles go round; else they start again. */
-  readonly closed: boolean;
-  /** Its vehicles, in order along it. */
-  readonly kinds: readonly Kind[];
-  /**
-   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that
-   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.
-   */
-  readonly phase: number;
-}
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
-const FLEETS: readonly Fleet[] = [
-  { lonLat: LOOP, closed: true, kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },
-  { lonLat: WEST_TO_SOUTH_EAST, closed: false, kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },
-  { lonLat: SOUTH_EAST_TO_WEST, closed: false, kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },
-  { lonLat: SOUTH_WEST_TO_WEST, closed: false, kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },
-];
-
-/** A track measured: its points, and how far along it each one is, m. */
+/** The loop measured: its points, and how far along it each one is, m. */
 class Track {
   private readonly lonLat: Float64Array;
-  private readonly closed: boolean;
   private readonly along: Float64Array;
-  /** Meters per degree of longitude, at the track's latitude. */
+  /** Meters per degree of longitude, at the loop's latitude. */
   private readonly perLon: number;
 
-  constructor(lonLat: Float64Array, closed: boolean) {
-    // A closed track ends where it starts.
-    this.lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;
-    this.closed = closed;
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
     this.perLon = metersPerLonDegree(lonLat[1]);
     const count = this.lonLat.length / 2;
     this.along = new Float64Array(count);
@@ -2886,14 +2664,10 @@ class Track {
     return this.point(this.onTrack(distance));
   }
 
-  /**
-   * The road's heading `distance` m along the track, degrees clockwise from north. On an open
-   * track it looks no further than the track's ends, not round from one end to the other.
-   */
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
   bearing(distance: number): number {
-    const d = this.onTrack(distance);
-    const behind = this.closed ? this.at(d - LOOK) : this.point(Math.max(d - LOOK, 0));
-    const ahead = this.closed ? this.at(d + LOOK) : this.point(Math.min(d + LOOK, this.length));
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
@@ -2919,23 +2693,15 @@ interface Vehicle {
   readonly speed: number;
 }
 
-/** The vehicles of every fleet, each known by its label and a number ("car 3"). */
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
 function vehicles(): Vehicle[] {
   const counts = new Map<string, number>();
-  return FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {
-    const track = new Track(lonLat, closed);
-    const gap = track.length / kinds.length;
-    return kinds.map((kind, i) => {
-      const n = (counts.get(kind.label) ?? 0) + 1;
-      counts.set(kind.label, n);
-      return {
-        id: `${kind.label} ${n}`,
-        kind,
-        track,
-        start: (i + phase) * gap,
-        speed: gap / HEADWAY,
-      };
-    });
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
   });
 }
 
@@ -2985,8 +2751,8 @@ export function trafficFrames(): Signal<NeatMapFrame> {
 import type { NeatMapPosition } from '@sima-palette/ui/map';
 
 /*
- * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
- * a flat approximation of the earth around a position, close enough for a few kilometers.
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
  */
 
 /** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
@@ -3003,7 +2769,7 @@ export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
   return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
 }
 
-/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
 export function degreesText({ lat, lon }: NeatMapPosition): string {
   const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
   const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
@@ -3015,69 +2781,24 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 
 ```ts
 /*
- * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the
- * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a
- * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
  *
- * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken
- * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as
- * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.
- * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
  */
 
-/**
- * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,
- * east along the side streets of the block, and south down the Wolfartsweierer Straße to the
- * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.
- */
+/** The loop, back to where it starts: the last point joins the first. */
 export const LOOP = new Float64Array([
-  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,
-  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,
-  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,
-  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,
-  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,
-]);
-
-/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */
-export const WEST_TO_SOUTH_EAST = new Float64Array([
-  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,
-  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,
-  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,
-  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,
-  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,
-  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,
-  8.426805, 49.0002,
-]);
-
-/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */
-export const SOUTH_EAST_TO_WEST = new Float64Array([
-  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,
-  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,
-  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
-]);
-
-/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */
-export const SOUTH_WEST_TO_WEST = new Float64Array([
-  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,
-  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,
-  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,
-  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,
-  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,
-  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
 ]);
 ```
 
@@ -3180,7 +2901,7 @@ figcaption {
 
 ### Driving in 3D
 
-The map in 3D. Tilted, with `pitch` above 0, it draws each object of the frame standing up, and the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives behind car 1 through the traffic at the Ostring, turning with it (`follow` and `followBearing`).
+The map in 3D. Tilted, with `pitch` above 0, it draws each object of the frame standing up, and the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives behind car 1 through the traffic round the loop, turning with it (`follow` and `followBearing`).
 
 `models` gives a label a 3D model, a glTF file: here `car` is the sedan the map's assets hold, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan), stretched to each car's `length` and `width`, and a label of the app's own would name its own file. Every other label is a box, as tall as the object's `height` (the buses and trucks here give theirs), else 1.5 m. Each is drawn see-through in its label's color, with its edges.
 
@@ -3208,7 +2929,7 @@ import {
   type NeatMapModels,
   type NeatMapObjectId,
 } from '@sima-palette/ui/map';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { trafficFrames } from './traffic';
 
 /** The vehicle the camera drives behind: the first car on the loop round the block. */
@@ -3222,8 +2943,8 @@ const CAR: NeatMapObjectId = 'car 1';
   styleUrl: './driving-in-3d.example.css',
 })
 export class DrivingIn3D {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   protected readonly car = CAR;
   protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
   protected readonly frame = trafficFrames();
@@ -3236,7 +2957,7 @@ export class DrivingIn3D {
 <neat-map
   [tiles]="tiles"
   basemap="quiet"
-  label="Car 1 driving round the Ostring, in 3D"
+  label="Car 1 driving round the loop, in 3D"
   [center]="center"
   [zoom]="18"
   [pitch]="60"
@@ -3247,36 +2968,36 @@ export class DrivingIn3D {
 />
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `traffic.ts`
@@ -3285,18 +3006,17 @@ export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
 import { DestroyRef, inject, signal, type Signal } from '@angular/core';
 import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } from './tracks';
+import { LOOP } from './tracks';
 
 /*
- * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the
- * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of
- * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same
- * moment draws the same frame, on every load and in every picture. Nothing here comes from a real
- * recording.
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
  */
 
-/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */
-export const HEADWAY = 17;
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
 
 /**
  * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
@@ -3319,40 +3039,19 @@ const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
 const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
 const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
-/** A track and the vehicles on it. */
-interface Fleet {
-  /** The track: longitude, latitude pairs. */
-  readonly lonLat: Float64Array;
-  /** Whether its last point joins its first, so the vehicles go round; else they start again. */
-  readonly closed: boolean;
-  /** Its vehicles, in order along it. */
-  readonly kinds: readonly Kind[];
-  /**
-   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that
-   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.
-   */
-  readonly phase: number;
-}
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
-const FLEETS: readonly Fleet[] = [
-  { lonLat: LOOP, closed: true, kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },
-  { lonLat: WEST_TO_SOUTH_EAST, closed: false, kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },
-  { lonLat: SOUTH_EAST_TO_WEST, closed: false, kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },
-  { lonLat: SOUTH_WEST_TO_WEST, closed: false, kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },
-];
-
-/** A track measured: its points, and how far along it each one is, m. */
+/** The loop measured: its points, and how far along it each one is, m. */
 class Track {
   private readonly lonLat: Float64Array;
-  private readonly closed: boolean;
   private readonly along: Float64Array;
-  /** Meters per degree of longitude, at the track's latitude. */
+  /** Meters per degree of longitude, at the loop's latitude. */
   private readonly perLon: number;
 
-  constructor(lonLat: Float64Array, closed: boolean) {
-    // A closed track ends where it starts.
-    this.lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;
-    this.closed = closed;
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
     this.perLon = metersPerLonDegree(lonLat[1]);
     const count = this.lonLat.length / 2;
     this.along = new Float64Array(count);
@@ -3377,14 +3076,10 @@ class Track {
     return this.point(this.onTrack(distance));
   }
 
-  /**
-   * The road's heading `distance` m along the track, degrees clockwise from north. On an open
-   * track it looks no further than the track's ends, not round from one end to the other.
-   */
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
   bearing(distance: number): number {
-    const d = this.onTrack(distance);
-    const behind = this.closed ? this.at(d - LOOK) : this.point(Math.max(d - LOOK, 0));
-    const ahead = this.closed ? this.at(d + LOOK) : this.point(Math.min(d + LOOK, this.length));
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
@@ -3410,23 +3105,15 @@ interface Vehicle {
   readonly speed: number;
 }
 
-/** The vehicles of every fleet, each known by its label and a number ("car 3"). */
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
 function vehicles(): Vehicle[] {
   const counts = new Map<string, number>();
-  return FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {
-    const track = new Track(lonLat, closed);
-    const gap = track.length / kinds.length;
-    return kinds.map((kind, i) => {
-      const n = (counts.get(kind.label) ?? 0) + 1;
-      counts.set(kind.label, n);
-      return {
-        id: `${kind.label} ${n}`,
-        kind,
-        track,
-        start: (i + phase) * gap,
-        speed: gap / HEADWAY,
-      };
-    });
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
   });
 }
 
@@ -3476,8 +3163,8 @@ export function trafficFrames(): Signal<NeatMapFrame> {
 import type { NeatMapPosition } from '@sima-palette/ui/map';
 
 /*
- * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
- * a flat approximation of the earth around a position, close enough for a few kilometers.
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
  */
 
 /** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
@@ -3494,7 +3181,7 @@ export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
   return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
 }
 
-/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
 export function degreesText({ lat, lon }: NeatMapPosition): string {
   const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
   const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
@@ -3506,69 +3193,24 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 
 ```ts
 /*
- * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the
- * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a
- * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
  *
- * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken
- * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as
- * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.
- * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
  */
 
-/**
- * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,
- * east along the side streets of the block, and south down the Wolfartsweierer Straße to the
- * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.
- */
+/** The loop, back to where it starts: the last point joins the first. */
 export const LOOP = new Float64Array([
-  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,
-  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,
-  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,
-  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,
-  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,
-]);
-
-/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */
-export const WEST_TO_SOUTH_EAST = new Float64Array([
-  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,
-  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,
-  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,
-  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,
-  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,
-  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,
-  8.426805, 49.0002,
-]);
-
-/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */
-export const SOUTH_EAST_TO_WEST = new Float64Array([
-  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,
-  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,
-  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,
-  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
-]);
-
-/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */
-export const SOUTH_WEST_TO_WEST = new Float64Array([
-  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,
-  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,
-  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,
-  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,
-  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
-  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
-  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,
-  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,
-  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
-  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
-  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
 ]);
 ```
 
@@ -3585,7 +3227,7 @@ neat-map {
 
 ### Own tiles with extras
 
-The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, `extras`.
+The map's extras in a park at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, `extras`.
 
 The showcase cut them from the same OpenStreetMap extract as its base map, with the kit's Planetiler profile (`planetiler/neat-map-extras.yml` in the package); [`NeatMap`](../components/map.md#neatmap) says how.
 
@@ -3602,7 +3244,7 @@ The showcase cut them from the same OpenStreetMap extract as its base map, with 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap } from '@sima-palette/ui/map';
-import { OSTRING_EXTRAS, OSTRING_TILES } from './ostring';
+import { AREA_EXTRAS, AREA_TILES } from './area';
 
 @Component({
   selector: 'app-own-tiles-with-extras',
@@ -3612,9 +3254,9 @@ import { OSTRING_EXTRAS, OSTRING_TILES } from './ostring';
   styleUrl: './map.example.css',
 })
 export class OwnTilesWithExtras {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly extras = OSTRING_EXTRAS;
-  protected readonly center = { lat: 49.00297, lon: 8.41628 };
+  protected readonly tiles = AREA_TILES;
+  protected readonly extras = AREA_EXTRAS;
+  protected readonly center = { lat: 48.77753, lon: 9.18298 };
 }
 ```
 
@@ -3624,42 +3266,42 @@ export class OwnTilesWithExtras {
 <neat-map
   [tiles]="tiles"
   [extras]="extras"
-  label="Trees, hedges and fences west of the Ostring in Karlsruhe"
+  label="Trees, hedges, fences and walls in a park"
   [center]="center"
   [zoom]="18"
 />
 ```
 
-`ostring.ts`
+`area.ts`
 
 ```ts
 import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
- * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
- * address is relative, so it holds wherever the app is served from.
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
  */
-export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
 
 /**
  * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
  * Planetiler profile, zoom 15 and 16.
  */
-export const OSTRING_EXTRAS: NeatMapTiles = 'map/karlsruhe-ostring-extras.pmtiles';
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
-export const OSTRING_AREA: NeatMapBounds = {
-  west: 8.4106,
-  south: 48.9943,
-  east: 8.438,
-  north: 49.0123,
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
 };
 
 /** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
-export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
 ```
 
 `map.example.css`

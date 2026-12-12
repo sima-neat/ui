@@ -1,6 +1,6 @@
 /*
- * The map's measured path: a fixed 20 s flight over the Ostring in Karlsruhe, the area the bench's
- * tiles cover. It is a function of time alone, so every run draws the same views: a pan at zoom 16
+ * The map's measured path: a fixed 20 s flight over the middle of the showcase's area, which the
+ * bench's tiles cover. It is a function of time alone, so every run draws the same views: a pan at zoom 16
  * to 17 (the first 5 s), a zoom out to 14 and in to 18, a full turn of the bearing and a tilt from
  * 0 to 60 degrees and back, all at once, so the map pays for each on top of the others. It ends
  * where it began (the bearing at 360, a full turn), so a page that measures longer than 20 s flies
@@ -8,10 +8,10 @@
  */
 
 /** Where the bench serves its tiles from, relative to the page. */
-export const MAP_TILES = 'map/karlsruhe-ostring.pmtiles';
+export const MAP_TILES = 'map/showcase.pmtiles';
 
-/** The Ostring's roundabout, in the middle of the tiles. */
-export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+/** The middle of the tiles' area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
 
 /** One moment of the flight: the four view models of `neat-map`. */
 export interface MapFlightView {
@@ -22,7 +22,7 @@ export interface MapFlightView {
 }
 
 const DURATION_MS = 20_000;
-/** Degrees the center strays from the roundabout: a figure eight about 600 m wide. */
+/** Degrees the center strays from the middle: a figure eight about 600 m wide. */
 const REACH = { lon: 0.004, lat: 0.0025 };
 /** The zoom at the given seconds, between which it changes linearly. */
 const ZOOMS: readonly (readonly [seconds: number, zoom: number])[] = [
@@ -53,8 +53,8 @@ export const MAP_FLIGHT = {
     const turn = t / DURATION_MS;
     return {
       center: {
-        lat: OSTRING.lat + REACH.lat * Math.sin(4 * Math.PI * turn),
-        lon: OSTRING.lon + REACH.lon * Math.sin(2 * Math.PI * turn),
+        lat: AREA_CENTER.lat + REACH.lat * Math.sin(4 * Math.PI * turn),
+        lon: AREA_CENTER.lon + REACH.lon * Math.sin(2 * Math.PI * turn),
       },
       zoom: zoomAt(t),
       bearing: 360 * turn,

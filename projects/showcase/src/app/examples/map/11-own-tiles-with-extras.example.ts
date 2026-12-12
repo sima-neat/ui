@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap } from '@sima-palette/ui/map';
-import { OSTRING_EXTRAS, OSTRING_TILES } from './ostring';
+import { AREA_EXTRAS, AREA_TILES } from './area';
 
 /**
- * The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn
+ * The map's extras in a park at zoom 18: single trees, hedges, fences and walls, drawn
  * under the roads from tiles of their own, `extras`.
  *
  * The showcase cut them from the same OpenStreetMap extract as its base map, with the kit's
@@ -17,7 +17,7 @@ import { OSTRING_EXTRAS, OSTRING_TILES } from './ostring';
   styleUrl: './map.example.css',
 })
 export class OwnTilesWithExtras {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly extras = OSTRING_EXTRAS;
-  protected readonly center = { lat: 49.00297, lon: 8.41628 };
+  protected readonly tiles = AREA_TILES;
+  protected readonly extras = AREA_EXTRAS;
+  protected readonly center = { lat: 48.77753, lon: 9.18298 };
 }

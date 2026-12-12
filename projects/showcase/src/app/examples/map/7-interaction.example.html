@@ -3,7 +3,7 @@
     #map
     [tiles]="tiles"
     basemap="quiet"
-    label="Traffic at the Ostring's roundabout, at one moment"
+    label="Traffic round the loop, at one moment"
     [center]="center"
     [zoom]="17"
     [frame]="frame"
@@ -22,7 +22,7 @@
     </dl>
     <div class="vehicles">
       <neat-select-list
-        label="Vehicles near the roundabout"
+        label="Vehicles near the middle"
         [items]="near"
         [trackBy]="vehicleId"
         [selected]="selectedVehicle()"
@@ -38,7 +38,7 @@
         </ng-template>
         <ng-template
           neatColumn="distance"
-          header="From the roundabout"
+          header="From the middle"
           width="10rem"
           align="end"
           let-vehicle

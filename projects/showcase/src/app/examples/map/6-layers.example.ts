@@ -7,7 +7,7 @@ import {
   type NeatMapPosition,
 } from '@sima-palette/ui/map';
 import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
-import { OSTRING, OSTRING_TILES } from './ostring';
+import { AREA_CENTER, AREA_TILES } from './area';
 import { trafficFrames } from './traffic';
 import { LOOP } from './tracks';
 
@@ -24,7 +24,8 @@ function circle(center: NeatMapPosition, radius: number, points = 48): Float64Ar
 }
 
 /**
- * A made-up occupancy grid on the open ground east of the roundabout: 24 × 16 cells of 2 m, two
+ * A made-up occupancy grid on the open ground of a park south-east of the middle of the map: 24 ×
+ * 16 cells of 2 m, two
  * obstacles occupied (255), the cells around them uncertain (96), the rest clear (0).
  */
 function occupancy(): NeatMapGrid {
@@ -54,10 +55,10 @@ function occupancy(): NeatMapGrid {
       cells[row * columns + column] = away === 0 ? 255 : away === 1 ? 96 : 0;
     }
   }
-  // Its middle 95 m east of the roundabout and 10 m south.
-  const lon = OSTRING.lon + 95 / metersPerLonDegree(OSTRING.lat);
-  const lat = OSTRING.lat - 10 / METERS_PER_DEGREE;
-  const halfLon = (columns * size) / 2 / metersPerLonDegree(OSTRING.lat);
+  // Its middle 95 m east of the middle of the map and 50 m south.
+  const lon = AREA_CENTER.lon + 95 / metersPerLonDegree(AREA_CENTER.lat);
+  const lat = AREA_CENTER.lat - 50 / METERS_PER_DEGREE;
+  const halfLon = (columns * size) / 2 / metersPerLonDegree(AREA_CENTER.lat);
   const halfLat = (rows * size) / 2 / METERS_PER_DEGREE;
   return {
     label: 'occupancy',
@@ -78,7 +79,7 @@ const OCCUPANCY = occupancy();
 
 /**
  * What a routing service returns, as GeoJSON: the route the loop's vehicles drive, one line string
- * with its end at its start, and a work zone on the Ludwig-Erhard-Allee, a polygon.
+ * with its end at its start, and a work zone on one of its roads, a polygon.
  */
 const PLAN: NeatMapLayer = {
   geojson: {
@@ -102,11 +103,11 @@ const PLAN: NeatMapLayer = {
           type: 'Polygon',
           coordinates: [
             [
-              [8.42317, 49.003674],
-              [8.422521, 49.003819],
-              [8.422459, 49.0037],
-              [8.423108, 49.003555],
-              [8.42317, 49.003674],
+              [9.186029, 48.774004],
+              [9.185727, 48.774187],
+              [9.185681, 48.774154],
+              [9.185983, 48.773971],
+              [9.186029, 48.774004],
             ],
           ],
         },
@@ -115,27 +116,27 @@ const PLAN: NeatMapLayer = {
   },
 };
 
-/** A geofence 60 m round the roundabout, dashed. */
+/** A geofence 60 m round the middle of the map, dashed. */
 const GEOFENCE: NeatMapLayer = {
-  lines: [{ label: 'geofence', closed: true, style: 'dashed', lonLat: circle(OSTRING, 60) }],
+  lines: [{ label: 'geofence', closed: true, style: 'dashed', lonLat: circle(AREA_CENTER, 60) }],
 };
 
 /**
  * What the app draws besides the frame, which changes rarely: `background` under the frame, and
  * `foreground` over it.
  *
- * Under the traffic are the route of the loop that some of the vehicles drive and a work zone on
- * the Ludwig-Erhard-Allee, given as GeoJSON, as a routing service returns them: a feature's `label`
+ * Under the traffic are the route of the loop the vehicles drive and a work zone on one of its
+ * roads, given as GeoJSON, as a routing service returns them: a feature's `label`
  * property picks its color. The zone is a polygon, filled as an area, a light tint without an
- * outline. Over the traffic is a geofence round the roundabout, a dashed closed line. The
+ * outline. Over the traffic is a geofence round the middle of the map, a dashed closed line. The
  * background lies over the base map's areas and roads and under its labels; the foreground lies
  * over everything.
  *
  * Both take lines, polygons and points in their labels' colors, and GeoJSON. Give a new object when
  * one changes.
  *
- * The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle east of the
- * roundabout, a pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every
+ * The frame holds a grid too, as a sensor's occupancy grid: cells over a rectangle in a park, a
+ * pixel each, as opaque as its value in its label's color, a cell of 0 clear. Every
  * frame gives the same `cells` array, so the map makes the grid's image once; give a new array for
  * new cells.
  */
@@ -147,8 +148,8 @@ const GEOFENCE: NeatMapLayer = {
   styleUrl: './map.example.css',
 })
 export class Layers {
-  protected readonly tiles = OSTRING_TILES;
-  protected readonly center = OSTRING;
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
   private readonly traffic = trafficFrames();
   protected readonly frame = computed((): NeatMapFrame => ({
     ...this.traffic(),

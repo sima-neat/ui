@@ -1,4 +1,4 @@
-import { MAP_FLIGHT, MAP_TILES, OSTRING } from './map-flight';
+import { MAP_FLIGHT, MAP_TILES, AREA_CENTER } from './map-flight';
 
 describe('MAP_FLIGHT', () => {
   it('is a path of twenty seconds', () => {
@@ -7,7 +7,7 @@ describe('MAP_FLIGHT', () => {
 
   it('starts and ends at the same view, on its start (a loop)', () => {
     const start = MAP_FLIGHT.viewAt(0);
-    expect(start).toEqual({ center: OSTRING, zoom: 16, bearing: 0, pitch: 0 });
+    expect(start).toEqual({ center: AREA_CENTER, zoom: 16, bearing: 0, pitch: 0 });
     const end = MAP_FLIGHT.viewAt(20_000);
     expect(end.center.lat).toBeCloseTo(start.center.lat, 9);
     expect(end.center.lon).toBeCloseTo(start.center.lon, 9);
@@ -44,6 +44,6 @@ describe('MAP_FLIGHT', () => {
   });
 
   it('flies over the tiles the bench serves', () => {
-    expect(MAP_TILES).toBe('map/karlsruhe-ostring.pmtiles');
+    expect(MAP_TILES).toBe('map/showcase.pmtiles');
   });
 });

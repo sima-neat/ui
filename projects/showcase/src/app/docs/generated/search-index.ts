@@ -8053,14 +8053,14 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Basic",
     "topic": "map",
     "id": "basic",
-    "text": "A street map in the kit's colors: the roundabout on the Ostring in Karlsruhe at zoom 17, light or dark as the page is."
+    "text": "A street map in the kit's colors, at zoom 17, light or dark as the page is."
   },
   {
     "kind": "example",
     "name": "Looks",
     "topic": "map",
     "id": "looks",
-    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a park with a lake, homes and schools west of the Ostring."
+    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a park with a lake and the streets around it."
   },
   {
     "kind": "example",
@@ -8081,7 +8081,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Live objects",
     "topic": "map",
     "id": "live-objects",
-    "text": "The app's data on the map: a frame of objects, here 21 vehicles driving along the roads at the Ostring's roundabout, with a new frame 20…"
+    "text": "The app's data on the map: a frame of objects, here eight vehicles driving round a loop of roads, with a new frame 20 times a second."
   },
   {
     "kind": "example",
@@ -8123,7 +8123,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Own tiles with extras",
     "topic": "map",
     "id": "own-tiles-with-extras",
-    "text": "The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own,…"
+    "text": "The map's extras in a park at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, extras."
   },
   {
     "kind": "example",

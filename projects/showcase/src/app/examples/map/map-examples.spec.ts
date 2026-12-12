@@ -20,7 +20,7 @@ import { Markers } from './8-markers.example';
 import { Follow } from './9-follow.example';
 import { DrivingIn3D } from './10-driving-in-3d.example';
 import { OwnTilesWithExtras } from './11-own-tiles-with-extras.example';
-import { OSTRING, OSTRING_AREA, OSTRING_TILES } from './ostring';
+import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TILES } from './area';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
 
@@ -78,21 +78,21 @@ describe('the map examples', () => {
     });
   }
 
-  it('draws the Ostring from the showcase’s own tiles', async () => {
+  it('draws the showcase’s area from its own tiles', async () => {
     const fixture = await render(Basic);
     const [map] = maps(fixture);
-    expect(map.tiles()).toBe(OSTRING_TILES);
-    expect(map.center()).toEqual(OSTRING);
-    expect(map.label()).toBe('The Ostring in Karlsruhe');
+    expect(map.tiles()).toBe(AREA_TILES);
+    expect(map.center()).toEqual(AREA_CENTER);
+    expect(map.label()).toBe('A street map');
   });
 
   it('shows the three looks, each named by its look', async () => {
     const fixture = await render(Looks);
     expect(maps(fixture).map((map) => map.basemap())).toEqual(['full', 'quiet', 'none']);
     expect(figures(fixture).map((figure) => figure.getAttribute('aria-label'))).toEqual([
-      'West of the Ostring, full',
-      'West of the Ostring, quiet',
-      'West of the Ostring, none',
+      'A park with a lake, full',
+      'A park with a lake, quiet',
+      'A park with a lake, none',
     ]);
   });
 
@@ -101,8 +101,8 @@ describe('the map examples', () => {
     const markers = maps(fixture)[0].markers();
     expect(markers.map((marker) => marker.id)).toEqual(['depot', 'charger']);
     for (const marker of markers) {
-      expect(Math.abs(marker.lat - OSTRING.lat)).toBeLessThan(0.002);
-      expect(Math.abs(marker.lon - OSTRING.lon)).toBeLessThan(0.002);
+      expect(Math.abs(marker.lat - AREA_CENTER.lat)).toBeLessThan(0.002);
+      expect(Math.abs(marker.lon - AREA_CENTER.lon)).toBeLessThan(0.002);
     }
   });
 
@@ -152,7 +152,7 @@ describe('the map examples', () => {
 
     it('reads out the view the map starts with', () => {
       expect(reading()).toEqual({
-        Center: '49.00327° N, 8.42432° E',
+        Center: '48.77385° N, 9.18742° E',
         Zoom: '17.00',
         Bearing: '0°',
         Pitch: '0°',
@@ -161,13 +161,13 @@ describe('the map examples', () => {
 
     it('reads out each move of the user’s, as the map writes its models', () => {
       // The map writes its models as the user moves it; the example's bindings carry them.
-      map.center.set({ lat: 49.0051, lon: 8.4199 });
+      map.center.set({ lat: 48.7751, lon: 9.1899 });
       map.zoom.set(18.25);
       map.bearing.set(330);
       map.pitch.set(42.4);
       fixture.detectChanges();
       expect(reading()).toEqual({
-        Center: '49.00510° N, 8.41990° E',
+        Center: '48.77510° N, 9.18990° E',
         Zoom: '18.25',
         Bearing: '330°',
         Pitch: '42°',
@@ -211,21 +211,21 @@ describe('the map examples', () => {
     });
 
     it('goes back to the start from wherever the user left it', () => {
-      map.center.set({ lat: 49.01, lon: 8.43 });
+      map.center.set({ lat: 48.78, lon: 9.19 });
       map.zoom.set(16.5);
       map.bearing.set(120);
       map.pitch.set(30);
       fixture.detectChanges();
       press('Reset view');
-      expect(map.center()).toEqual(OSTRING);
+      expect(map.center()).toEqual(AREA_CENTER);
       expect([map.zoom(), map.bearing(), map.pitch()]).toEqual([17, 0, 0]);
     });
   });
 });
 
 /**
- * Meters between two positions near the Ostring, on a plane: close enough within a few km. The
- * spec keeps its own rather than take `metersBetween` from `geo.ts`, which the traffic and the
+ * Meters between two positions in the showcase's area, on a plane: close enough within a few km.
+ * The spec keeps its own rather than take `metersBetween` from `geo.ts`, which the traffic and the
  * geofence are made with, so that it checks them independently.
  */
 function meters(a: NeatMapPosition, b: NeatMapPosition): number {
@@ -246,10 +246,10 @@ describe('the traffic of the map examples', () => {
     expect(traffic.frameAt(7.3)).not.toEqual(traffic.frameAt(7.4));
   });
 
-  it('drives 21 vehicles, each known by its label and a number', () => {
+  it('drives 8 vehicles, each known by its label and a number', () => {
     const objects = objectsOf(traffic.frameAt(0));
-    expect(objects.length).toBe(21);
-    expect(new Set(objects.map((object) => object.id)).size).toBe(21);
+    expect(objects.length).toBe(8);
+    expect(new Set(objects.map((object) => object.id)).size).toBe(8);
     expect(new Set(objects.map((object) => object.label))).toEqual(
       new Set(['car', 'bus', 'truck']),
     );
@@ -267,7 +267,7 @@ describe('the traffic of the map examples', () => {
   });
 
   it('keeps every vehicle within the tiles', () => {
-    const { west, south, east, north } = OSTRING_AREA;
+    const { west, south, east, north } = AREA_BOUNDS;
     for (let t = 0; t < 2 * HEADWAY; t += 0.5) {
       for (const { lat, lon } of objectsOf(traffic.frameAt(t))) {
         expect(lon).toBeGreaterThan(west);
@@ -278,7 +278,7 @@ describe('the traffic of the map examples', () => {
     }
   });
 
-  it('keeps vehicles at least 12 m apart, where their roads meet too', () => {
+  it('keeps vehicles at least 12 m apart', () => {
     // The scene repeats every headway: one is all there is to see.
     let closest = Infinity;
     for (let t = 0; t < HEADWAY; t += 0.1) {
@@ -294,7 +294,7 @@ describe('the traffic of the map examples', () => {
 
   it('drives car 1 round its loop without a jump, turning smoothly with the road', () => {
     const car = (t: number) => objectsOf(traffic.frameAt(t)).find((o) => o.id === 'car 1')!;
-    const lap = 6 * HEADWAY;
+    const lap = 8 * HEADWAY;
     let before = car(0);
     for (let t = 0.05; t <= lap + 1; t += 0.05) {
       const now = car(t);
@@ -309,10 +309,10 @@ describe('the traffic of the map examples', () => {
   });
 
   it('heads each vehicle along its road', () => {
-    // Car 1 starts on the Ludwig-Erhard-Allee, heading west-north-west, away from the roundabout.
+    // Car 1 starts where the loop does, heading north-east up its road.
     const car = objectsOf(traffic.frameAt(0)).find((o) => o.id === 'car 1')!;
-    expect(car.bearing).toBeGreaterThan(270);
-    expect(car.bearing).toBeLessThan(300);
+    expect(car.bearing).toBeGreaterThan(40);
+    expect(car.bearing).toBeLessThan(60);
   });
 });
 
@@ -333,7 +333,7 @@ describe('the map examples with data', () => {
     const [map] = maps(fixture);
     expect(map.basemap()).toBe('quiet');
     const first = map.frame();
-    expect(objectsOf(first).length).toBe(21);
+    expect(objectsOf(first).length).toBe(8);
     await vi.advanceTimersByTimeAsync(200);
     fixture.detectChanges();
     expect(map.frame()).not.toBe(first);
@@ -347,7 +347,7 @@ describe('the map examples with data', () => {
     const fixture = TestBed.createComponent(Layers);
     fixture.detectChanges();
     const [map] = maps(fixture);
-    expect(objectsOf(map.frame()).length).toBe(21);
+    expect(objectsOf(map.frame()).length).toBe(8);
 
     const [route, zone] = map.background()?.geojson?.features ?? [];
     expect(route.properties?.['label']).toBe('route');
@@ -357,26 +357,26 @@ describe('the map examples with data', () => {
     expect(coordinates[0]).toEqual([LOOP[0], LOOP[1]]);
     expect(coordinates.at(-1)).toEqual(coordinates[0]);
 
-    // The work zone: a polygon on the Ludwig-Erhard-Allee west of the roundabout, a closed ring.
+    // The work zone: a polygon on the loop's road west of the middle of the map, a closed ring.
     expect(zone.properties?.['label']).toBe('work zone');
     expect(zone.geometry?.type).toBe('Polygon');
     const [ring] = zone.geometry?.coordinates as [number, number][][];
     expect(ring.length).toBeGreaterThanOrEqual(4);
     expect(ring.at(-1)).toEqual(ring[0]);
     for (const [lon, lat] of ring) {
-      expect(lon).toBeLessThan(OSTRING.lon);
-      expect(meters(OSTRING, { lon, lat })).toBeLessThan(150);
+      expect(lon).toBeLessThan(AREA_CENTER.lon);
+      expect(meters(AREA_CENTER, { lon, lat })).toBeLessThan(150);
     }
 
     const [fence] = map.foreground()?.lines ?? [];
     expect(fence).toMatchObject({ label: 'geofence', closed: true, style: 'dashed' });
     for (let i = 0; i < fence.lonLat.length; i += 2) {
-      const distance = meters(OSTRING, { lon: fence.lonLat[i], lat: fence.lonLat[i + 1] });
+      const distance = meters(AREA_CENTER, { lon: fence.lonLat[i], lat: fence.lonLat[i + 1] });
       expect(distance).toBeCloseTo(60, 0);
     }
   });
 
-  it('draws an occupancy grid east of the roundabout, its cells the same array in every frame', async () => {
+  it('draws an occupancy grid south-east of the middle, one cells array in every frame', async () => {
     const fixture = TestBed.createComponent(Layers);
     fixture.detectChanges();
     const [map] = maps(fixture);
@@ -386,9 +386,9 @@ describe('the map examples with data', () => {
     expect(Math.max(...grid.cells)).toBe(255);
     expect(grid.cells.filter((value) => value === 0).length).toBeGreaterThan(0);
     const { west, south, east, north } = grid.bounds;
-    expect(west).toBeGreaterThan(OSTRING.lon);
+    expect(west).toBeGreaterThan(AREA_CENTER.lon);
     const middle = { lon: (west + east) / 2, lat: (south + north) / 2 };
-    expect(meters(OSTRING, middle)).toBeCloseTo(Math.hypot(95, 10), 0);
+    expect(meters(AREA_CENTER, middle)).toBeCloseTo(Math.hypot(95, 50), 0);
     expect(meters({ lon: west, lat: south }, { lon: east, lat: south })).toBeCloseTo(48, 0);
     await vi.advanceTimersByTimeAsync(200);
     fixture.detectChanges();
@@ -441,10 +441,10 @@ describe('the map examples with data', () => {
       expect(map.frame()).toBe(frame);
     });
 
-    it('lists the vehicles near the roundabout, nearest first, each with its distance', () => {
+    it('lists the vehicles near the middle, nearest first, each with its distance', () => {
       const listed = rows().map(cells);
       expect(listed.length).toBeGreaterThan(2);
-      const near = objectsOf(map.frame()).filter((object) => meters(OSTRING, object) <= 150);
+      const near = objectsOf(map.frame()).filter((object) => meters(AREA_CENTER, object) <= 150);
       expect(listed.length).toBe(near.length);
       const distances = listed.map(([, distance]) => Number.parseFloat(distance));
       expect(distances).toEqual([...distances].sort((a, b) => a - b));
@@ -466,7 +466,7 @@ describe('the map examples with data', () => {
       fixture.detectChanges();
       expect(map.hovered()).toBe(id);
       expect(selected()).toEqual([row]);
-      expect(reading()['Hovered']).toMatch(new RegExp(`^${id}, \\d+ m from the roundabout$`));
+      expect(reading()['Hovered']).toMatch(new RegExp(`^${id}, \\d+ m from the middle$`));
     });
 
     it('moves the outline from row to row with the keyboard, as the selection follows focus', () => {
@@ -498,23 +498,23 @@ describe('the map examples with data', () => {
         lon: object.lon,
         event: new MouseEvent('click'),
       });
-      map.pointerMove.emit({ lat: 49.0051, lon: 8.4199 });
+      map.pointerMove.emit({ lat: 48.7751, lon: 9.1899 });
       fixture.detectChanges();
       expect(reading()['Last click']).toBe(
         `${object.id}, at ${object.lat.toFixed(5)}° N, ${object.lon.toFixed(5)}° E`,
       );
-      expect(reading()['Pointer']).toBe('49.00510° N, 8.41990° E');
+      expect(reading()['Pointer']).toBe('48.77510° N, 9.18990° E');
 
       map.activated.emit({
         object: null,
         id: null,
-        lat: 49,
-        lon: 8.42,
+        lat: 48.77,
+        lon: 9.18,
         event: new MouseEvent('click'),
       });
       map.pointerMove.emit(null);
       fixture.detectChanges();
-      expect(reading()['Last click']).toBe('Nothing, at 49.00000° N, 8.42000° E');
+      expect(reading()['Last click']).toBe('Nothing, at 48.77000° N, 9.18000° E');
       expect(reading()['Pointer']).toBe('Not over the map');
     });
   });
@@ -523,8 +523,8 @@ describe('the map examples with data', () => {
     const fixture = TestBed.createComponent(OwnTilesWithExtras);
     fixture.detectChanges();
     const [map] = maps(fixture);
-    expect(map.tiles()).toBe('map/karlsruhe-ostring.pmtiles');
-    expect(map.extras()).toBe('map/karlsruhe-ostring-extras.pmtiles');
+    expect(map.tiles()).toBe(AREA_TILES);
+    expect(map.extras()).toBe(AREA_EXTRAS);
     expect(map.zoom()).toBe(18);
     expect(map.basemap()).toBe('full');
     fixture.destroy();

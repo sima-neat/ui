@@ -203,10 +203,12 @@ function areas(c: MapColors): LayerSpecification[] {
     ),
     fill('park', 'park', c['neat-map-green']),
     fill('water', 'water', c['neat-map-water']),
+    // A stream or canal in a tunnel (a culvert, a sewer) runs under the ground: not drawn, as
+    // OpenStreetMap's own map leaves it out, or it would cross parks and roads as open water.
     line(
       'waterway',
       'waterway',
-      undefined,
+      ['!=', ['get', 'brunnel'], 'tunnel'],
       {
         'line-color': c['neat-map-water'],
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 8, 0.5, 14, 1.5, 18, 5],
@@ -338,10 +340,10 @@ const linearWidth = (...stops: number[]): ExpressionSpecification =>
 /**
  * The extras, all under the roads, so a road and the vehicles on it stay clear where crowns reach
  * over it: hedges (about a meter wide, growing with the ground), fences (a hairline) and walls (a
- * little more); then a tree row as a band about 3 m wide and a single tree as a circle about 2 m
- * in radius, growing with the ground and lying flat on a tilted map. The sizes are px at each zoom,
- * so the meters hold at Karlsruhe's latitude (1.25 px for a crown's radius at zoom 15) and grow
- * toward the equator.
+ * little more); then a tree row as a band about 3 m wide and a single tree as a circle about 2 m in
+ * radius, growing with the ground and lying flat on a tilted map. The sizes are px at each zoom, so
+ * the meters hold at 49° latitude (1.25 px for a crown's radius at zoom 15) and grow toward the
+ * equator.
  */
 function extrasOf(c: MapColors): LayerSpecification[] {
   return [

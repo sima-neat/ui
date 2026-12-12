@@ -69,7 +69,7 @@ describe('MapHost', () => {
   it('shows the map over the bench tiles in the look the query names', () => {
     const { fixture, map } = setup({ basemap: 'quiet' });
     expect(map.basemap()).toBe('quiet');
-    expect(map.tiles()).toBe('map/karlsruhe-ostring.pmtiles');
+    expect(map.tiles()).toBe('map/showcase.pmtiles');
     expect(map.interactive()).toBe(false);
     fixture.destroy();
   });
