@@ -33,25 +33,29 @@ export const terrainTileOf = ({ tileID }: CustomTerrainRenderInput): TerrainTile
 /**
  * The matrix (column-major) that takes a Mercator position relative to `originX`, `originY` to the
  * tile's clip space: the tile, `wrap` worlds east of the first, spans 2 clip units, its north edge at
- * y 1, since Mercator's y grows south and clip space's north. Computed in 64 bits and given in 32,
- * as `matrixAt` moves the camera's. Written into `out`.
+ * y 1, since Mercator's y grows south and clip space's north. `clipScaleX` and `clipScaleY` shrink
+ * that span to the tile's share of a viewport larger than the tile (a margin around it), so the
+ * tile still lands on its framebuffer's pixels. Computed in 64 bits and given in 32, as `matrixAt`
+ * moves the camera's. Written into `out`.
  */
 export function tileMatrix(
   tile: TerrainTile,
   originX: number,
   originY: number,
   out: Float32Array,
+  clipScaleX = 1,
+  clipScaleY = clipScaleX,
 ): Float32Array {
   const tiles = 2 ** tile.z;
   const scale = 2 * tiles;
   const west = (tile.wrap ?? 0) + tile.x / tiles;
   const north = tile.y / tiles;
   out.fill(0);
-  out[0] = scale;
-  out[5] = -scale;
+  out[0] = scale * clipScaleX;
+  out[5] = -scale * clipScaleY;
   out[10] = 1;
-  out[12] = (originX - west) * scale - 1;
-  out[13] = 1 - (originY - north) * scale;
+  out[12] = ((originX - west) * scale - 1) * clipScaleX;
+  out[13] = (1 - (originY - north) * scale) * clipScaleY;
   out[15] = 1;
   return out;
 }

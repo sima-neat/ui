@@ -10,7 +10,8 @@
  * outer device pixel, and scaled with the map under a tilt. While the terrain is on, MapLibre draws
  * them into its terrain tiles instead (`renderToTerrainTile`), which it drapes over the terrain: in
  * the tile's matrix, each dot as many of the tile's pixels across as its CSS px cover at the map's
- * zoom, so it covers as much ground as on a flat map.
+ * zoom, so it covers as much ground as on a flat map, and in a viewport that reaches past the tile,
+ * so a dot across a seam is whole in both tiles.
  *
  * All of its WebGL is here, called only where MapLibre lets a custom layer call it: `onAdd` builds
  * the program (and changes no state MapLibre tracks), `render` and `renderToTerrainTile` bind,
@@ -233,18 +234,30 @@ export class PointsLayer implements CustomLayerInterface {
   /**
    * Draws the sets into a terrain tile, on its copy of the world, each dot as many of its pixels
    * across as `POINT_SIZE` CSS px take at the map's zoom; the tile has no perspective to scale by.
+   * WebGL drops a point whose center lies outside the clip volume, so a dot near the tile's edge
+   * with its center in the neighbor would be missing here, half a dot at every seam: the viewport
+   * reaches past the tile by more than half a dot on every side, and the matrix shrinks the tile
+   * to its share of it, keeping its pixels where they are. What falls outside the framebuffer is
+   * dropped by itself. MapLibre sets its own viewport again after the hook.
    */
   renderToTerrainTile(gl: WebGL2RenderingContext, input: CustomTerrainRenderInput): void {
     const map = this.map;
     if (!map) return;
+    const { width, height } = input;
     const tile = terrainTileOf(input);
     const [ox, oy] = this.points.origin;
-    this.draw(
-      gl,
-      tileMatrix(tile, tileCopyX(ox, tile), oy, this.matrix),
-      POINT_SIZE * tilePixelsPerCssPixel(map.getZoom(), tile.z, input.width),
-      1,
+    const size = POINT_SIZE * tilePixelsPerCssPixel(map.getZoom(), tile.z, width);
+    const margin = Math.ceil(size / 2) + 1;
+    gl.viewport(-margin, -margin, width + 2 * margin, height + 2 * margin);
+    const matrix = tileMatrix(
+      tile,
+      tileCopyX(ox, tile),
+      oy,
+      this.matrix,
+      width / (width + 2 * margin),
+      height / (height + 2 * margin),
     );
+    this.draw(gl, matrix, size, 1);
   }
 
   /**

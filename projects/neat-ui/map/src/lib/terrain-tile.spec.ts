@@ -66,6 +66,19 @@ describe('a terrain tile’s matrix', () => {
     ).toEqual([-0.5, 0]);
   });
 
+  it('shrinks its clip space by a scale per axis, for a viewport with a margin around the tile', () => {
+    const tile = { x: 0, y: 0, z: 0 };
+    const matrix = tileMatrix(tile, 0, 0, new Float32Array(16), 0.8, 0.5);
+    // The tile's corners land at ±0.8 across and ±0.5 up: the margin's part of the viewport stays out.
+    expect(clip(matrix, 0, 1)).toEqual([-0.8, -0.5].map(Math.fround));
+    expect(clip(matrix, 1, 0)).toEqual([0.8, 0.5].map(Math.fround));
+    expect(clip(matrix, 0.5, 0.5)).toEqual([0, 0]);
+    // One scale stands for both axes.
+    expect(clip(tileMatrix(tile, 0, 0, new Float32Array(16), 0.8), 1, 0)).toEqual(
+      [0.8, 0.8].map(Math.fround),
+    );
+  });
+
   it('writes into the array it is given, its third axis kept and no perspective', () => {
     const out = new Float32Array(16).fill(7);
     const matrix = tileMatrix({ x: 1, y: 2, z: 3 }, 0.2, 0.3, out);

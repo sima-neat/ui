@@ -303,6 +303,9 @@ export class FakeGL {
     if (this.use('drawArrays', [mode, first, count]))
       this.draw('drawArrays', mode, first, count, 1);
   }
+  viewport(x: number, y: number, width: number, height: number): void {
+    this.use('viewport', [x, y, width, height]);
+  }
   drawArraysInstanced(mode: number, first: number, count: number, instances: number): void {
     if (!this.use('drawArraysInstanced', [mode, first, count, instances])) return;
     this.draw('drawArraysInstanced', mode, first, count, instances);

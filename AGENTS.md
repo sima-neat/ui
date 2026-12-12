@@ -1777,10 +1777,13 @@ and a style language are where a renderer's years go.
   (`tileMatrix` in `terrain-tile.ts`: Mercator relative to the layer's origin to the tile's clip
   space, on the tile's copy of the world, so a tile's texture does not depend on the camera), a
   line as wide on the ground as on a flat map (its width is in Mercator already) and a dot as many
-  of the tile's pixels across as its CSS px take at the map's zoom (`tilePixelsPerCssPixel`). Each
-  update (`setPoints`, `setObjects`, `setHighlight`, `setFootprintsShown`) changes the layer's
-  `terrainTileRevision` before it asks for a frame, so MapLibre draws the tiles again; a zoom
-  alone redraws them once the map stops moving, as MapLibre redraws its own layers' tiles.
+  of the tile's pixels across as its CSS px take at the map's zoom (`tilePixelsPerCssPixel`). The
+  points draw a tile in a viewport more than half a dot larger on every side, the matrix shrunk to
+  the tile's share of it (`tileMatrix`'s clip scale): WebGL drops a point whose center lies outside
+  the clip volume, which would leave half a dot at every seam. Each update (`setPoints`,
+  `setObjects`, `setHighlight`, `setFootprintsShown`) changes the layer's `terrainTileRevision`
+  before it asks for a frame, so MapLibre draws the tiles again; a zoom alone redraws them once
+  the map stops moving, as MapLibre redraws its own layers' tiles.
   `exaggeration` is 1 by default, held to 0 to 5, and a value that is no finite number counts as 1
   (`terrainExaggeration`). The elevation tiles count for `aria-busy` as a base source. While
   `terrain` is set the map credits them in its corner as the other credits,

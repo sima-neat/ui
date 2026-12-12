@@ -337,6 +337,11 @@ describe('PointsLayer', () => {
       z: 15,
       wrap: 0,
     };
+    /** The share of a viewport with the layer's margin that the tile takes, at `zoom` and `z`. */
+    const inMargin = (width: number, z = tile.z) => {
+      const size = (POINT_SIZE * width) / (512 * 2 ** (map.zoom - z));
+      return width / (width + 2 * (Math.ceil(size / 2) + 1));
+    };
     const drape = (over: Partial<typeof tile> = {}, width = 2048) =>
       layer.renderToTerrainTile(asWebGL(gl), terrainInput({ ...tile, ...over }, width));
 
@@ -351,7 +356,7 @@ describe('PointsLayer', () => {
       expect(gl.draws.map((draw) => draw.uniforms['u_color'])).toEqual([[...RADAR], [...LIDAR]]);
       const [ox, oy] = pointRuns(sets()).origin;
       expect(gl.draws[0].uniforms['u_matrix']).toEqual(
-        Array.from(tileMatrix(tile, ox, oy, new Float32Array(16))),
+        Array.from(tileMatrix(tile, ox, oy, new Float32Array(16), inMargin(2048))),
       );
       // The tile has no perspective: no dot is scaled by its distance.
       expect(gl.draws[0].uniforms['u_center_w']).toEqual([1]);
@@ -377,6 +382,40 @@ describe('PointsLayer', () => {
       expect(gl.draws[0].uniforms['u_size'][0]).toBeCloseTo(size, 9);
     });
 
+    it('draws into a viewport with a margin, so a dot just outside the tile still shows its part', () => {
+      map.zoom = 16.5;
+      layer.onAdd(map, asWebGL(gl));
+      layer.setPoints(sets());
+      drape({}, 2048);
+      const [size] = gl.draws[0].uniforms['u_size'];
+      const margin = Math.ceil(size / 2) + 1;
+      expect(margin).toBe(5);
+      expect(gl.argsOf('viewport')).toEqual([
+        [-margin, -margin, 2048 + 2 * margin, 2048 + 2 * margin],
+      ]);
+      // The viewport keeps the tile's pixel scale: the tile's corners land on its framebuffer's.
+      const span = 2048 + 2 * margin;
+      const matrix = gl.draws[0].uniforms['u_matrix'];
+      const [ox, oy] = pointRuns(sets()).origin;
+      const pixel = (x: number, y: number) => [
+        -margin + ((matrix[0] * (x - ox) + matrix[12] + 1) / 2) * span,
+        -margin + ((matrix[5] * (y - oy) + matrix[13] + 1) / 2) * span,
+      ];
+      const size15 = 1 / 2 ** 15;
+      const [west, north] = [tile.x * size15, tile.y * size15];
+      const [swX, swY] = pixel(west, north + size15);
+      const [neX, neY] = pixel(west + size15, north);
+      expect(swX).toBeCloseTo(0, 2);
+      expect(swY).toBeCloseTo(0, 2);
+      expect(neX).toBeCloseTo(2048, 2);
+      expect(neY).toBeCloseTo(2048, 2);
+      // A dot whose center lies half its size west of the tile is inside the clip volume: drawn.
+      const outside = west - (size / 2) * (size15 / 2048);
+      const clipX = matrix[0] * (outside - ox) + matrix[12];
+      expect(clipX).toBeGreaterThan(-1);
+      expect(clipX).toBeLessThan(-2048 / span);
+    });
+
     it('draws on the tile’s copy of the world, whichever the camera is on', () => {
       const across = [{ lonLat: new Float64Array([179.9, 0]), rgb: RADAR }];
       const [ox, oy] = pointRuns(across).origin;
@@ -386,7 +425,7 @@ describe('PointsLayer', () => {
       const east = { x: 0, y: 0, z: 0, wrap: 1 };
       drape(east);
       expect(gl.draws[0].uniforms['u_matrix']).toEqual(
-        Array.from(tileMatrix(east, ox + 1, oy, new Float32Array(16))),
+        Array.from(tileMatrix(east, ox + 1, oy, new Float32Array(16), inMargin(2048, 0))),
       );
     });
 
