@@ -777,6 +777,43 @@ export const API: DocsEntry = {
           "kind": "paragraph",
           "spans": [
             {
+              "kind": "code",
+              "text": "--terrain"
+            },
+            {
+              "kind": "text",
+              "text": " also cuts the elevation from Mapterhorn into "
+            },
+            {
+              "kind": "code",
+              "text": "<name>-terrain.pmtiles"
+            },
+            {
+              "kind": "text",
+              "text": ", for "
+            },
+            {
+              "kind": "code",
+              "text": "terrain"
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "code",
+              "text": "--terrain-maxzoom"
+            },
+            {
+              "kind": "text",
+              "text": ", 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte ranges, and says how many and how large before it does."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
               "kind": "text",
               "text": "The command cuts the base map with "
             },

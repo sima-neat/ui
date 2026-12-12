@@ -23,6 +23,8 @@ const OPTIONS = {
   maxzoom: { type: 'string' },
   cache: { type: 'string' },
   planetiler: { type: 'string' },
+  terrain: { type: 'boolean' },
+  'terrain-maxzoom': { type: 'string' },
   force: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
 };
@@ -124,6 +126,20 @@ function parseZoom(text, option) {
   return Number(text);
 }
 
+/** The terrain's zooms: Mapterhorn's area archives end at 13 to 18, of which the command reads up to 17. */
+export const TERRAIN_ZOOMS = { min: 13, max: 17, default: 15 };
+
+/** The terrain's highest zoom, a whole number within `TERRAIN_ZOOMS`. */
+function parseTerrainMaxzoom(text) {
+  const { min, max } = TERRAIN_ZOOMS;
+  if (!/^\d+$/.test(text) || Number(text) < min || Number(text) > max) {
+    throw new RegionError(
+      `--terrain-maxzoom takes a whole number from ${min} to ${max}; got "${text}"`,
+    );
+  }
+  return Number(text);
+}
+
 /** The shapes of a named region of the kit's list. */
 function regionShapes(region) {
   return region.boxes.map(([west, south, east, north], index) =>
@@ -139,7 +155,7 @@ function regionShapes(region) {
  * resolve the paths. Throws a `RegionError` for every mistake, before anything runs.
  *
  * Returns `{ help }` alone for `--help`, else `{ name, shapes, osm, out, minzoom, maxzoom, cache,
- * planetiler, force }`: the shapes in the order given (a region's where it stands), the paths
+ * planetiler, terrain, terrainMaxzoom, force }` (`terrainMaxzoom` null without `terrain`): the shapes in the order given (a region's where it stands), the paths
  * absolute, `osm` empty when the extracts are Geofabrik's.
  */
 export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir() }) {
@@ -199,6 +215,21 @@ export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir()
     throw new RegionError(`--minzoom (${minzoom}) must not be above --maxzoom (${maxzoom})`);
   }
 
+  if (values['terrain-maxzoom'] !== undefined && !values.terrain) {
+    throw new RegionError('--terrain-maxzoom needs --terrain');
+  }
+  const terrain = values.terrain ?? false;
+  const terrainMaxzoom = !terrain
+    ? null
+    : values['terrain-maxzoom'] === undefined
+      ? TERRAIN_ZOOMS.default
+      : parseTerrainMaxzoom(values['terrain-maxzoom']);
+  if (terrain && terrainMaxzoom < minzoom) {
+    throw new RegionError(
+      `--terrain-maxzoom (${terrainMaxzoom}) must not be below --minzoom (${minzoom})`,
+    );
+  }
+
   const path = (value) => resolve(cwd, value);
   return {
     name,
@@ -210,6 +241,8 @@ export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir()
     cache:
       values.cache === undefined ? join(home, '.cache', 'neat-map-region') : path(values.cache),
     planetiler: values.planetiler === undefined ? null : path(values.planetiler),
+    terrain,
+    terrainMaxzoom,
     force: values.force ?? false,
   };
 }
@@ -229,8 +262,8 @@ Shapes (repeatable and mixed; the map covers their union):
   <region>                         a named region of the kit's list (below)
 
 Options:
-  --name <name>        names the files: <name>.pmtiles and <name>-extras.pmtiles
-                       (a single region's id when not given)
+  --name <name>        names the files: <name>.pmtiles, <name>-extras.pmtiles
+                       and <name>-terrain.pmtiles (a single region's id when not given)
   --out <dir>          where the files go (default: the current folder)
   --osm <file>         an .osm.pbf extract to read instead of downloading (repeatable);
                        each shape takes a file whose bounds contain it
@@ -239,6 +272,10 @@ Options:
   --cache <dir>        where downloads are kept (default ~/.cache/neat-map-region)
   --planetiler <path>  the Planetiler to run: its executable or planetiler.jar (default:
                        planetiler on the PATH)
+  --terrain            also cut the terrain from Mapterhorn (https://mapterhorn.com, free, online
+                       while the command runs): <name>-terrain.pmtiles, for neat-map's terrain input
+  --terrain-maxzoom <z>  the terrain's highest zoom, 13 to ${TERRAIN_ZOOMS.max} (default ${TERRAIN_ZOOMS.default});
+                       Mapterhorn's terrain ends at 13 to 18 depending on the area
   --force              replace files of the same name in --out
   -h, --help           this text
 

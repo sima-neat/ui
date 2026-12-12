@@ -292,6 +292,12 @@ function modelAddress(address: string, assets: string, base: string): string {
  * `npx neat-map-region --help` lists the options and regions. The app serves both files with its
  * static assets; the map then needs no network.
  *
+ * `--terrain` also cuts the elevation from Mapterhorn into `<name>-terrain.pmtiles`, for `terrain`
+ * (`--terrain-maxzoom`, 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends
+ * at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the
+ * flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte
+ * ranges, and says how many and how large before it does.
+ *
  * The command cuts the base map with `--building_hide_outlines_with_parts`, which matters on a
  * tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where
  * the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in

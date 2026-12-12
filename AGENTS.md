@@ -1469,9 +1469,16 @@ and a style language are where a renderer's years go.
   extracts go into one file by the command's own PMTiles writer (`pmtiles` has none), tile beside
   tile: shapes close enough to share a tile at `--minzoom` are cut from one extract holding them
   all, or refused before anything runs, and the merge refuses a tile two cuts hold, since a vector
-  tile cut from one extract lacks the other's ground. Its parts are small units in
+  tile cut from one extract lacks the other's ground. `--terrain`, opt-in (without it nothing of
+  Mapterhorn is asked and no file written), adds `<name>-terrain.pmtiles`: `terrain.mjs` reads
+  Mapterhorn's list of archives and copies the shapes' tiles byte for byte (Terrarium WebP, by
+  byte ranges, never a whole archive; the planet to zoom 12, area archives above, which end at 13
+  to 18) up to `--terrain-maxzoom` (13 to 17, 15 by default), logging the count and size before
+  reading and each shape's last zoom. The file is written in the temporary folder like the others,
+  so a failed read leaves nothing in `--out`; the command prints `terrain` for the app and the
+  credit, "Terrain: Mapterhorn" (`https://mapterhorn.com/attribution`). Its parts are small units in
   `projects/neat-ui/bin/map-region/` (arguments, geometry, `.poly`, extract choice, the `.osm.pbf`
-  header, downloads, Planetiler, the PMTiles reader and writer, the merge), plain Node ESM with
+  header, downloads, Planetiler, the PMTiles reader and writer, the merge, the terrain), plain Node ESM with
   `pmtiles` its one dependency, which `npm run check:dist` lets it import (no app bundles it) and
   whose files and manifest entry it requires in the package. It deletes nothing but folders it made
   with `mkdtemp` in that run (`temp.mjs`, the guard). Its tests are `tools/map-region-*.test.mjs` in

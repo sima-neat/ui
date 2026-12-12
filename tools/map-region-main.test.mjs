@@ -10,7 +10,15 @@ import { tileIdToZxy } from 'pmtiles';
 import { RegionError } from '../projects/neat-ui/bin/map-region/args.mjs';
 import { EXTRAS_PROFILE, main } from '../projects/neat-ui/bin/map-region/main.mjs';
 import { openArchive } from '../projects/neat-ui/bin/map-region/pmtiles-file.mjs';
-import { fixtureIndex, osmPbf, scratch, stubPlanetiler } from './map-region-fixtures.mjs';
+import { MAPTERHORN_LIST } from '../projects/neat-ui/bin/map-region/terrain.mjs';
+import {
+  fixtureIndex,
+  osmPbf,
+  rangeServer,
+  scratch,
+  stubPlanetiler,
+  terrainArchive,
+} from './map-region-fixtures.mjs';
 
 const folders = scratch();
 let savedTmpdir;
@@ -259,4 +267,120 @@ test('no network says what to do instead', async () => {
     w.run(['--name', 'city', '--around', '9.5,48.5,1000x1000'], { fetch }),
     /cannot download https:\/\/download\.geofabrik\.de\/index-v1\.json \(getaddrinfo ENOTFOUND\); with no network, give the extracts with --osm/,
   );
+});
+
+/** Mapterhorn as a fake server over the Stuttgart shape: the planet (zoom 0 to 12) and one area. */
+async function mapterhorn(w) {
+  const shape = { west: 9.17, south: 48.76, east: 9.2, north: 48.78 };
+  const planet = 'https://download.example/planet.pmtiles';
+  const area = 'https://download.example/6-33-22.pmtiles';
+  const item = (name, url, min_zoom, max_zoom) => ({ name, url, min_zoom, max_zoom });
+  const list = {
+    items: [item('planet.pmtiles', planet, 0, 12), item('6-33-22.pmtiles', area, 13, 15)],
+  };
+  const files = new Map([
+    [MAPTERHORN_LIST, { data: Buffer.from(JSON.stringify(list)) }],
+    [
+      planet,
+      {
+        data: await terrainArchive(join(w.dir, 'planet.pmtiles'), {
+          shapes: [shape],
+          minZoom: 0,
+          maxZoom: 12,
+          label: 'planet',
+        }),
+      },
+    ],
+    [
+      area,
+      {
+        data: await terrainArchive(join(w.dir, 'area.pmtiles'), {
+          shapes: [shape],
+          minZoom: 13,
+          maxZoom: 15,
+          label: 'area',
+        }),
+      },
+    ],
+  ]);
+  return { files, ...rangeServer(files) };
+}
+
+/** A run with a given extract of Stuttgart, as the terrain tests need. */
+function terrainRun(w, extra = [], options = {}) {
+  writeFileSync(
+    join(w.dir, 'a.osm.pbf'),
+    osmPbf({ west: 8.7, south: 48.4, east: 10.6, north: 49.9 }),
+  );
+  return w.run(
+    ['--name', 'a', STUTTGART, '--osm', 'a.osm.pbf', '--out', 'out', '--maxzoom', '14', ...extra],
+    options,
+  );
+}
+
+test('without --terrain nothing of Mapterhorn is asked and no terrain file is written', async () => {
+  const w = world();
+  const asked = [];
+  await terrainRun(w, [], {
+    fetch: async (url) => {
+      asked.push(url);
+      return new Response('no', { status: 500 });
+    },
+  });
+  assert.deepEqual(asked, []);
+  assert.deepEqual(readdirSync(w.out), ['a.pmtiles'], 'zoom 14: no extras either');
+  assert.doesNotMatch(w.lines.join('\n'), /terrain|Mapterhorn/i);
+});
+
+test('--terrain writes a third file through the temporary folder and prints its value and credit', async () => {
+  const w = world();
+  const server = await mapterhorn(w);
+  await terrainRun(w, ['--terrain'], { fetch: server.fetch });
+  assert.deepEqual(readdirSync(w.out).sort(), ['a-terrain.pmtiles', 'a.pmtiles']);
+  const terrain = await contents(join(w.out, 'a-terrain.pmtiles'));
+  assert.equal(terrain.metadata.encoding, 'terrarium');
+  assert.ok(terrain.tiles.some((tile) => tile.startsWith('15/')));
+  assert.deepEqual(readdirSync(join(w.cache, 'tmp')), [], 'the temporary folder is gone');
+  const printed = w.lines.join('\n');
+  assert.match(printed, /a-terrain\.pmtiles {2}\d+ (B|kB), \d+ tiles at zoom \d+ to 15/);
+  assert.match(printed, /const terrain: NeatMapTerrain = \{ tiles: 'a-terrain\.pmtiles' \};/);
+  assert.match(printed, /Terrain: Mapterhorn/);
+  assert.match(printed, /https:\/\/mapterhorn\.com\/attribution/);
+});
+
+test('--terrain-maxzoom limits the zooms of the terrain', async () => {
+  const w = world();
+  const server = await mapterhorn(w);
+  await terrainRun(w, ['--terrain', '--terrain-maxzoom', '13'], { fetch: server.fetch });
+  const { tiles } = await contents(join(w.out, 'a-terrain.pmtiles'));
+  assert.ok(tiles.every((tile) => Number(tile.split('/')[0]) <= 13));
+});
+
+test('--terrain refuses an existing terrain file before anything is read, and --force replaces it', async () => {
+  const w = world();
+  const server = await mapterhorn(w);
+  mkdirSync(w.out);
+  writeFileSync(join(w.out, 'a-terrain.pmtiles'), 'old');
+  await assert.rejects(
+    terrainRun(w, ['--terrain'], { fetch: server.fetch }),
+    /a-terrain\.pmtiles exists; remove it, choose another --name, or pass --force/,
+  );
+  assert.deepEqual(server.asked, []);
+  await terrainRun(w, ['--terrain', '--force'], { fetch: server.fetch });
+  assert.ok((await contents(join(w.out, 'a-terrain.pmtiles'))).tiles.length > 0);
+});
+
+test('a terrain cut that fails midway leaves --out without any of the files', async () => {
+  const w = world();
+  const server = await mapterhorn(w);
+  const failing = async (url, init) => {
+    // The planet answers; the area archive, which holds the highest zooms, breaks.
+    if (url.includes('6-33-22.pmtiles')) {
+      throw new TypeError('fetch failed', { cause: new Error('connection reset') });
+    }
+    return server.fetch(url, init);
+  };
+  await assert.rejects(terrainRun(w, ['--terrain'], { fetch: failing }), RegionError);
+  assert.equal(existsSync(w.out) ? readdirSync(w.out).length : 0, 0, 'nothing in --out');
+  assert.deepEqual(readdirSync(join(w.cache, 'tmp')), [], 'the temporary folder is gone');
 });

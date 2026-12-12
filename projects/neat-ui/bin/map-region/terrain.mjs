@@ -12,6 +12,9 @@ import { writeArchive } from './pmtiles-file.mjs';
 /** Mapterhorn's list of its archives: the planet and the area archives, with their zooms. */
 export const MAPTERHORN_LIST = 'https://download.mapterhorn.com/download_urls.json';
 
+/** Where Mapterhorn asks to be credited. */
+export const MAPTERHORN_ATTRIBUTION = 'https://mapterhorn.com/attribution';
+
 /** The planet archive's name in the list. */
 const PLANET_NAME = 'planet.pmtiles';
 /** An area archive's name in the list: the tile it covers. */

@@ -41,6 +41,8 @@ test('the defaults: the current folder, zoom 12 to 16, the cache under ~/.cache,
     maxzoom: 16,
     cache: '/home/user/.cache/neat-map-region',
     planetiler: null,
+    terrain: false,
+    terrainMaxzoom: null,
     force: false,
   });
 });
@@ -214,4 +216,26 @@ test('the nuScenes boxes are the devkit’s maps: their south-west corners and s
     assert.ok(Math.abs((north - lat) * meters - height) < 0.2, id);
     assert.ok(Math.abs((east - lon) * meters * Math.cos((lat * Math.PI) / 180) - width) < 0.2, id);
   }
+});
+
+test('--terrain is opt-in; --terrain-maxzoom takes 13 to 17 and defaults to 15', () => {
+  const plain = parse(['--name', 'a', '--box', '0,0,1,1']);
+  assert.deepEqual([plain.terrain, plain.terrainMaxzoom], [false, null]);
+  const on = parse(['--name', 'a', '--box', '0,0,1,1', '--terrain']);
+  assert.deepEqual([on.terrain, on.terrainMaxzoom], [true, 15]);
+  const high = parse(['--name', 'a', '--box', '0,0,1,1', '--terrain', '--terrain-maxzoom', '17']);
+  assert.equal(high.terrainMaxzoom, 17);
+  for (const bad of ['12', '18', '1.5', 'x']) {
+    fails(
+      ['--name', 'a', '--box', '0,0,1,1', '--terrain', '--terrain-maxzoom', bad],
+      /--terrain-maxzoom takes a whole number from 13 to 17/,
+    );
+  }
+  fails(['--name', 'a', '--box', '0,0,1,1', '--terrain-maxzoom', '14'], /needs --terrain/);
+  fails(
+    ['--name', 'a', '--box', '0,0,1,1', '--minzoom', '16', '--terrain', '--terrain-maxzoom', '15'],
+    /--terrain-maxzoom \(15\) must not be below --minzoom \(16\)/,
+  );
+  assert.match(helpText(REGIONS), /--terrain\b/);
+  assert.match(helpText(REGIONS), /--terrain-maxzoom/);
 });

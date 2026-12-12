@@ -1,6 +1,7 @@
-// The map region command (`npx neat-map-region`): from shapes to the two `.pmtiles` files an app
-// serves, `<name>.pmtiles` (the base map) and `<name>-extras.pmtiles` (the extras), and the values
-// it gives `neat-map`. Its steps: read the command line; pick the extract of each shape
+// The map region command (`npx neat-map-region`): from shapes to the `.pmtiles` files an app
+// serves, `<name>.pmtiles` (the base map), `<name>-extras.pmtiles` (the extras) and, with
+// `--terrain`, `<name>-terrain.pmtiles` (Mapterhorn's elevation), and the values it gives
+// `neat-map`. Its steps: read the command line; pick the extract of each shape
 // (Geofabrik's, downloaded into the cache, or the `--osm` files); per extract, write its shapes as
 // one `.poly` and run Planetiler twice; merge the cuts of several extracts; move the files into
 // `--out`.
@@ -26,6 +27,7 @@ import {
 } from './planetiler.mjs';
 import { polyText } from './poly.mjs';
 import { makeTempDir, removeTempDir } from './temp.mjs';
+import { cutTerrain, MAPTERHORN_ATTRIBUTION, terrainArchives } from './terrain.mjs';
 
 /** The kit's named regions, from the JSON file beside the command. */
 export const REGIONS_FILE = fileURLToPath(new URL('../map-regions.json', import.meta.url));
@@ -82,12 +84,13 @@ async function describe(path) {
 }
 
 /** What an app gives `neat-map` for the files, as TypeScript it can paste. */
-function appValues({ name, shapes, minzoom, maxzoom, extras }) {
+function appValues({ name, shapes, minzoom, maxzoom, extras, terrain }) {
   const bounds = unionBounds(shapes);
   const center = centerOf(bounds);
   const lines = [
     `  const tiles: NeatMapTiles = '${name}.pmtiles';`,
     ...(extras ? [`  const extras: NeatMapTiles = '${name}-extras.pmtiles';`] : []),
+    ...(terrain ? [`  const terrain: NeatMapTerrain = { tiles: '${name}-terrain.pmtiles' };`] : []),
     `  const panBounds: NeatMapBounds = { west: ${degrees(bounds.west)}, south: ${degrees(bounds.south)}, east: ${degrees(bounds.east)}, north: ${degrees(bounds.north)} };`,
     `  const center: NeatMapPosition = { lat: ${degrees(center.lat)}, lon: ${degrees(center.lon)} };`,
     `  const zoom = ${maxzoom};`,
@@ -126,13 +129,19 @@ export async function main(
     log(helpText(regions));
     return;
   }
-  const { name, shapes, out, minzoom, maxzoom, cache, force } = options;
+  const { name, shapes, out, minzoom, maxzoom, cache, force, terrain, terrainMaxzoom } = options;
   const outputs = {
     base: join(out, `${name}.pmtiles`),
     extras: join(out, `${name}-extras.pmtiles`),
+    terrain: join(out, `${name}-terrain.pmtiles`),
   };
-  // Below the extras' first zoom no extras file is written, so one there is no output of this run.
-  const writes = maxzoom < EXTRAS_MINZOOM ? [outputs.base] : Object.values(outputs);
+  // Below the extras' first zoom no extras file is written, so one there is no output of this run;
+  // nor is a terrain file without `--terrain`.
+  const writes = Object.entries(outputs)
+    .filter(([kind]) =>
+      kind === 'extras' ? maxzoom >= EXTRAS_MINZOOM : kind !== 'terrain' || terrain,
+    )
+    .map(([, path]) => path);
   for (const path of writes) {
     if (!force && existsSync(path)) {
       throw new RegionError(`${path} exists; remove it, choose another --name, or pass --force`);
@@ -214,6 +223,19 @@ export async function main(
     }
 
     const finished = {};
+    if (terrain) {
+      const sources = await terrainArchives({ fetch });
+      finished.terrain = join(temp, 'terrain.pmtiles');
+      await cutTerrain({
+        shapes,
+        minzoom,
+        maxzoom: terrainMaxzoom,
+        sources,
+        fetch,
+        output: finished.terrain,
+        log,
+      });
+    }
     for (const kind of ['base', 'extras']) {
       if (cuts[0][kind] === null) continue;
       if (cuts.length === 1) finished[kind] = cuts[0][kind];
@@ -244,7 +266,21 @@ export async function main(
     }
     log('');
     log("Serve the files with the app's static assets and give neat-map:");
-    log(appValues({ name, shapes, minzoom, maxzoom, extras: Boolean(finished.extras) }));
+    log(
+      appValues({
+        name,
+        shapes,
+        minzoom,
+        maxzoom,
+        extras: Boolean(finished.extras),
+        terrain: Boolean(finished.terrain),
+      }),
+    );
+    if (finished.terrain) {
+      log('');
+      log(`The terrain is Mapterhorn's: neat-map credits it in its corner, "Terrain: Mapterhorn"`);
+      log(`(${MAPTERHORN_ATTRIBUTION}); keep that credit if you show the terrain another way.`);
+    }
   } finally {
     await removeTempDir(temp);
   }
