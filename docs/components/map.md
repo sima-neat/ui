@@ -72,7 +72,7 @@ export class Basic {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -85,6 +85,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -262,7 +269,7 @@ export class Looks {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -275,6 +282,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -559,7 +573,7 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -572,6 +586,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -739,7 +760,7 @@ export class OnlineTiles {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -752,6 +773,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -928,7 +956,7 @@ export class LiveObjects {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -941,6 +969,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -1489,7 +1524,7 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -1502,6 +1537,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -1997,7 +2039,7 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -2010,6 +2052,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -2374,7 +2423,7 @@ export class Markers {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -2387,6 +2436,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -2629,7 +2685,7 @@ export class Follow {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -2642,6 +2698,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -3048,7 +3111,7 @@ export class DrivingIn3D {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -3061,6 +3124,13 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -3352,7 +3422,7 @@ export class OwnTilesWithExtras {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -3365,6 +3435,206 @@ export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
  * Planetiler profile, zoom 15 and 16.
  */
 export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`map.example.css`
+
+```css
+/* The maps' sizes are the app's to set: a map has no height of its own. */
+neat-map {
+  height: 26rem;
+}
+
+/* The looks side by side, one above the other where there is no room. */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--neat-space-4);
+}
+
+.looks figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+.looks neat-map {
+  height: 18rem;
+}
+
+figcaption {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The map beside the card that reports on it; one above the other where there is no room. */
+.beside {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-4);
+  font-size: var(--neat-text-sm);
+}
+
+.report dt {
+  color: var(--muted-foreground);
+}
+
+.report dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+/* A vehicle's swatch before its id, as in a legend. */
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
+/* The buttons above the map they drive. */
+.follow {
+  display: grid;
+  gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+```
+
+</details>
+
+### Terrain
+
+The map with terrain: the hills and the valley under it. `terrain` takes elevation tiles, here the showcase's own, and is null by default, when the map is as it was and fetches nothing of it.
+
+With terrain the map shades the slopes, flat as well as tilted (the hillshade, in the theme's colors), and while it is tilted, as here, the land rises: the city stands on the ground, and the hills beyond it stand above it. `exaggeration` stretches the heights (here twice, to show the slopes of a gentle valley). Drag to turn and tilt the map.
+
+The showcase cut its elevation tiles with the map region command (`npx neat-map-region … --terrain`), which reads them from Mapterhorn once; [`NeatMap`](../components/map.md#neatmap) says how.
+
+<details>
+<summary>Code</summary>
+
+`12-terrain.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NeatMap, type NeatMapTerrain } from '@sima-palette/ui/map';
+import { AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
+
+@Component({
+  selector: 'app-terrain',
+  imports: [NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './12-terrain.example.html',
+  styleUrl: './map.example.css',
+})
+export class Terrain {
+  protected readonly tiles = AREA_TILES;
+  protected readonly extras = AREA_EXTRAS;
+  protected readonly terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };
+  protected readonly center = AREA_CENTER;
+  protected readonly bearing = 120;
+}
+```
+
+`12-terrain.example.html`
+
+```html
+<neat-map
+  [tiles]="tiles"
+  [extras]="extras"
+  [terrain]="terrain"
+  label="Hills round the city, shaded and raised, seen from the north-west"
+  [center]="center"
+  [zoom]="13.8"
+  [pitch]="60"
+  [bearing]="bearing"
+  interactive
+/>
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };

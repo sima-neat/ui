@@ -20,7 +20,8 @@ import { Markers } from './8-markers.example';
 import { Follow } from './9-follow.example';
 import { DrivingIn3D } from './10-driving-in-3d.example';
 import { OwnTilesWithExtras } from './11-own-tiles-with-extras.example';
-import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TILES } from './area';
+import { Terrain } from './12-terrain.example';
+import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
 
@@ -62,6 +63,7 @@ describe('the map examples', () => {
     Follow,
     DrivingIn3D,
     OwnTilesWithExtras,
+    Terrain,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
@@ -527,6 +529,18 @@ describe('the map examples with data', () => {
     expect(map.extras()).toBe(AREA_EXTRAS);
     expect(map.zoom()).toBe(18);
     expect(map.basemap()).toBe('full');
+    fixture.destroy();
+  });
+
+  it('shows the showcase’s terrain on a tilted map, over its base tiles and extras', () => {
+    const fixture = TestBed.createComponent(Terrain);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    expect(map.tiles()).toBe(AREA_TILES);
+    expect(map.extras()).toBe(AREA_EXTRAS);
+    expect(map.terrain()).toEqual({ ...AREA_TERRAIN, exaggeration: 2 });
+    expect(map.pitch()).toBe(60);
+    expect(map.interactive()).toBe(true);
     fixture.destroy();
   });
 

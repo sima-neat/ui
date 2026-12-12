@@ -8199,6 +8199,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Terrain",
+    "topic": "map",
+    "id": "terrain",
+    "text": "The map with terrain: the hills and the valley under it."
+  },
+  {
+    "kind": "example",
     "name": "Reply",
     "topic": "markdown",
     "id": "reply",

@@ -4,7 +4,8 @@
 2 km of a city, at zoom 12 to 16. The examples show it from zoom 16 up, where MapLibre enlarges the
 zoom 16 tiles. `showcase-extras.pmtiles` holds the extras of the same area, the details the
 OpenMapTiles schema leaves out (single trees, tree rows, hedges, fences, walls), at zoom 15 and 16.
-Each is one file that the showcase serves as a static asset, read with HTTP range requests, so the
+`showcase-terrain.pmtiles` holds the terrain, the elevation around the area (4 km × 4 km, zoom 12 to 14,
+Terrarium-encoded 512 px tiles from Mapterhorn). Each is one file that the showcase serves as a static asset, read with HTTP range requests, so the
 docs and their pictures need no tile server and no network.
 
 ## How it was made
@@ -30,12 +31,26 @@ building's outline `hide_3d` where its `building:part`s cover more than half of 
 stands the parts alone; without it, an outline whose parts OpenStreetMap does not tie to it by a
 relation stands with them, and their shared walls flicker in stripes. The extras are 80 kB, in 43
 tiles, hedges mapped as areas among them. Both were cut on 2026-12-12; the command makes them tile
-for tile. A new cut replaces a file whole; keep both under 4 MB together, since git keeps every
+for tile. A new cut replaces a file whole; keep all three under 6 MB together, since git keeps every
 version.
+
+The terrain is cut over a wider box than the base tiles, so the slopes beyond the city show on a
+tilted map, with the kit's map region command, from Mapterhorn over the network (no Planetiler run):
+
+```sh
+npx neat-map-region --name showcase --around 9.187424,48.773854,4000x4000 \
+  --terrain --terrain-maxzoom 14 --osm stuttgart-regbez-latest.osm.pbf
+```
+
+Only its `showcase-terrain.pmtiles` is kept: 1.9 MB, 17 tiles at zoom 12 to 14, cut on 2026-12-12.
+It stops at zoom 14 because zoom 15 made the file 5.9 MB, and a zoom 14 pixel (about 5 m) is finer
+than most of Mapterhorn's sources, which MapLibre enlarges above it.
 
 ## License
 
 The map data is © OpenStreetMap contributors, available under the
 [Open Database License](https://www.openstreetmap.org/copyright) (ODbL). The tiles follow the
 [OpenMapTiles](https://openmaptiles.org/) schema, © OpenMapTiles (CC-BY 4.0). `neat-map` shows both
-credits, linked, on every map.
+credits, linked, on every map. The terrain is © [Mapterhorn](https://mapterhorn.com/attribution),
+which combines open elevation sources, each under its own license (listed on that page); `neat-map`
+shows the credit "Terrain: Mapterhorn", linked there, while `terrain` is set.
