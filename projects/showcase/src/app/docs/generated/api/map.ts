@@ -592,6 +592,52 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Terrain.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "terrain"
+            },
+            {
+              "kind": "text",
+              "text": " adds relief, opt-in: with it null, the default, nothing of it is fetched or drawn. Set, the "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " looks shade the slopes as hillshade, and while the map is tilted the base map stands on a mesh of the elevation, stretched by "
+            },
+            {
+              "kind": "code",
+              "text": "exaggeration"
+            },
+            {
+              "kind": "text",
+              "text": ". The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\", while it is set."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "Own tiles.",
               "strong": true
             },
@@ -1084,6 +1130,63 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "terrain",
+          "type": "NeatMapTerrain | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NEAT_MAP_MAPTERHORN",
+                  "name": "NEAT_MAP_MAPTERHORN"
+                },
+                {
+                  "kind": "text",
+                  "text": " or a "
+                },
+                {
+                  "kind": "code",
+                  "text": ".pmtiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " file, absolute or relative to the document) and an optional "
+                },
+                {
+                  "kind": "code",
+                  "text": "exaggeration"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Shades the relief as hillshade in "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and while the map is tilted raises the base map over it as a mesh. The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn."
                 }
               ]
             }

@@ -1312,6 +1312,128 @@ describe('MapEngine', () => {
         return m;
       };
 
+      describe('the terrain', () => {
+        const DEM = {
+          type: 'raster-dem',
+          url: 'https://tiles.example/dem.json',
+          encoding: 'terrarium',
+          tileSize: 512,
+        } as const;
+        const terrainStyle = (scheme = 'light'): StyleSpecification =>
+          mapStyle({
+            colors: Object.fromEntries(
+              (Object.keys(MAP_TOKENS) as MapColorToken[]).map((name) => [
+                name,
+                `${name}-${scheme}`,
+              ]),
+            ) as MapColors,
+            basemap: 'full',
+            source: { type: 'vector', url: 'https://tiles.example/planet' },
+            glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
+            attribution: 'OSM',
+            extras: null,
+            terrain: DEM,
+            buildings: 'solid',
+          });
+        const calls = () => map().argsOf('setTerrain');
+        const SPEC = { source: 'terrain', exaggeration: 1.5 };
+        /** An engine whose style has the terrain source, loaded and drawn. */
+        const terrainEngine = (): MapEngine => {
+          const engine = make({ view: FLAT_VIEW, loadThree });
+          engine.setStyle(terrainStyle());
+          map().loadStyle();
+          return engine;
+        };
+
+        it('gives MapLibre the terrain while tilted, and none again when flat', () => {
+          const engine = terrainEngine();
+          engine.setTerrain(1.5);
+          expect(calls(), 'flat: no mesh').toEqual([]);
+          tilt(30);
+          expect(calls()).toEqual([[SPEC]]);
+          tilt(50);
+          expect(calls(), 'more tilt changes nothing').toHaveLength(1);
+          tilt(0);
+          expect(calls()).toEqual([[SPEC], [null]]);
+          expect(map().getTerrain()).toBeNull();
+        });
+
+        it('follows a new exaggeration while tilted, and none while tilted', () => {
+          const engine = terrainEngine();
+          tilt(30);
+          engine.setTerrain(2);
+          engine.setTerrain(2);
+          engine.setTerrain(3);
+          expect(calls()).toEqual([
+            [{ source: 'terrain', exaggeration: 2 }],
+            [{ source: 'terrain', exaggeration: 3 }],
+          ]);
+          engine.setTerrain(null);
+          expect(calls().at(-1)).toEqual([null]);
+          expect(calls()).toHaveLength(3);
+        });
+
+        it('never calls MapLibre while terrain was never set', () => {
+          const engine = terrainEngine();
+          tilt(30);
+          tilt(0);
+          engine.setTerrain(null);
+          engine.setStyle(terrainStyle('dark'));
+          expect(calls()).toEqual([]);
+          expect(given().terrain).toBeUndefined();
+        });
+
+        it('carries the terrain in a style given while tilted, so a scheme’s diff keeps it', () => {
+          const engine = terrainEngine();
+          engine.setTerrain(1.5);
+          tilt(30);
+          expect(calls()).toHaveLength(1);
+          engine.setStyle(terrainStyle('dark'));
+          expect(given().terrain).toEqual(SPEC);
+          expect(calls(), 'no extra call').toHaveLength(1);
+          expect(map().getTerrain()).toEqual(SPEC);
+          expect(map().argsOf('removeSource')).toEqual([]);
+          tilt(0);
+          engine.setStyle(terrainStyle('light'));
+          expect(given().terrain, 'flat: none in the style').toBeUndefined();
+        });
+
+        it('waits for the style to have the terrain source', () => {
+          const engine = make({ view: { ...FLAT_VIEW, pitch: 30 }, loadThree });
+          engine.setTerrain(1.5);
+          engine.setStyle(schemeStyle());
+          map().loadStyle();
+          expect(calls()).toEqual([]);
+          expect(map().getTerrain()).toBeNull();
+          engine.setStyle(terrainStyle());
+          expect(given().terrain).toEqual(SPEC);
+          expect(map().getTerrain()).toEqual(SPEC);
+        });
+
+        it('applies terrain set before the style loads once it has', () => {
+          const engine = make({ view: { ...FLAT_VIEW, pitch: 30 }, loadThree });
+          engine.setStyle(terrainStyle());
+          engine.setTerrain(1.5);
+          expect(calls()).toEqual([]);
+          map().loadStyle();
+          expect(map().getTerrain()).toEqual(SPEC);
+        });
+
+        it('counts the elevation tiles for busy, as a base source', () => {
+          terrainEngine();
+          map().fire('render');
+          expect(busy.mock.calls.at(-1)).toEqual([false]);
+          const dem = map().getSource('terrain')!;
+          dem.loaded = false;
+          map().fire('dataloading', { dataType: 'source', sourceId: 'terrain' });
+          map().fire('render');
+          expect(busy.mock.calls.at(-1)).toEqual([true]);
+          dem.loaded = true;
+          map().fire('render');
+          expect(busy.mock.calls.at(-1)).toEqual([false]);
+        });
+      });
+
       it('loads nothing of 3D on a flat map and draws the objects and buildings flat', async () => {
         const engine = tiltEngine();
         engine.setObjects([car(0)]);

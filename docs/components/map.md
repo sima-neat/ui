@@ -3530,6 +3530,8 @@ An app that serves the folder elsewhere gives its address in `assets`. Its serve
 
 Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
+**Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
+
 **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and `<name>-extras.pmtiles` for `extras`. The area is one or more shapes: `--box` (west, south, east, north, in degrees), `--around` (a point and a width and height in meters), or a named region of the kit's list, such as the nuScenes maps.
 
 ```sh
@@ -3566,6 +3568,10 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`basemap`** `NeatMapBasemap`, default `'full'`
 
   How much of the base map shows: `full`, `quiet` or `none`.
+
+- **`terrain`** `NeatMapTerrain | null`, default `null`
+
+  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn.
 
 - **`buildings`** `NeatMapBuildings`, default `'solid'`
 

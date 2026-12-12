@@ -290,6 +290,8 @@ export class FakeMap {
   pendingStyle: StyleSpecification | null = null;
   /** Whether a style has loaded and no newer one waits: what MapLibre's `_checkLoaded` asks. */
   styleLoaded = false;
+  /** The terrain MapLibre holds, as `getTerrain` tells: set by `setTerrain` or by a style's own. */
+  private terrain: unknown = null;
   readonly sources = new Map<string, FakeAnySource>();
   layers: FakeLayer[] = [];
   /** The map's WebGL context, which its custom layers are given. */
@@ -449,6 +451,7 @@ export class FakeMap {
   setStyle(style: StyleSpecification, options?: { diff?: boolean }): this {
     this.record('setStyle', [style, options]);
     if (options?.diff !== false && this.styleLoaded) {
+      this.terrain = style.terrain ?? null;
       this.applyDiff(style);
       return this;
     }
@@ -468,8 +471,20 @@ export class FakeMap {
     for (const [id, spec] of Object.entries(style.sources))
       this.sources.set(id, this.makeSource(id, spec));
     this.layers = style.layers.map((layer) => structuredClone(layer));
+    this.terrain = style.terrain ?? null;
     this.styleLoaded = true;
     this.fire('style.load');
+  }
+
+  /** As MapLibre's: the terrain (its source and exaggeration), or none for null; each call is recorded. */
+  setTerrain(terrain: { source: string; exaggeration?: number } | null): this {
+    this.record('setTerrain', [terrain]);
+    this.terrain = terrain;
+    return this;
+  }
+  /** As MapLibre's: the terrain it holds, or null. */
+  getTerrain(): unknown {
+    return this.terrain;
   }
 
   /** A source of `spec` known as `id`, whose loads this map fires as MapLibre's map does. */

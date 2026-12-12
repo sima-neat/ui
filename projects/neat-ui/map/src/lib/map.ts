@@ -76,10 +76,16 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPosition,
+  NeatMapTerrain,
   NeatMapWheel,
 } from './model';
 import { SUMMARY_MS, summaryText } from './summary';
-import { NEAT_MAP_OPENFREEMAP, type NeatMapTiles } from './tiles';
+import {
+  NEAT_MAP_OPENFREEMAP,
+  type NeatMapTiles,
+  terrainExaggeration,
+  terrainSource,
+} from './tiles';
 
 /*
  * Each "©" is joined to its name by a no-break space (\u00a0), so that a narrow map, whose
@@ -95,6 +101,9 @@ const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
  */
 const OPENMAPTILES_ATTRIBUTION = '©\u00a0OpenMapTiles';
 const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
+/** The credit of the terrain's elevation tiles, shown while `terrain` is set, and where it links. */
+const TERRAIN_ATTRIBUTION = 'Terrain:\u00a0Mapterhorn';
+const TERRAIN_SITE = 'https://mapterhorn.com/attribution';
 
 /**
  * How far a press may move, CSS px, and still be a click (or a tap): MapLibre's own rule for its
@@ -258,6 +267,11 @@ function modelAddress(address: string, assets: string, base: string): string {
  * Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map
  * draws them, said once in dev mode.
  *
+ * **Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or
+ * drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is
+ * tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`. The map
+ * credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
+ *
  * **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which
  * runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its
  * jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and
@@ -399,6 +413,13 @@ function modelAddress(address: string, assets: string, base: string): string {
           ></span
         >
       }
+      @if (terrain()) {
+        <span
+          ><a [href]="terrainSite" target="_blank" rel="noopener noreferrer">{{
+            terrainAttribution
+          }}</a></span
+        >
+      }
       @for (part of attribution(); track $index) {
         <span>{{ part }}</span>
       }
@@ -421,6 +442,15 @@ export class NeatMap {
   readonly extras = input<NeatMapTiles | null>(null);
   /** How much of the base map shows: `full`, `quiet` or `none`. */
   readonly basemap = input<NeatMapBasemap>('full');
+  /**
+   * The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as
+   * `NEAT_MAP_MAPTERHORN` or a `.pmtiles` file, absolute or relative to the document) and an
+   * optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the
+   * map is tilted raises the base map over it as a mesh. The map credits the elevation tiles in its
+   * corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set. Null,
+   * the default, is the map as without terrain: nothing is fetched or drawn.
+   */
+  readonly terrain = input<NeatMapTerrain | null>(null);
   /**
    * How the base map's buildings stand on a tilted map: `solid` (the default), which hides what is
    * behind them, or `see-through`, so a vehicle or a detection behind a building still shows.
@@ -576,6 +606,8 @@ export class NeatMap {
   protected readonly osmCopyright = OSM_COPYRIGHT;
   protected readonly openMapTilesAttribution = OPENMAPTILES_ATTRIBUTION;
   protected readonly openMapTilesSite = OPENMAPTILES_SITE;
+  protected readonly terrainAttribution = TERRAIN_ATTRIBUTION;
+  protected readonly terrainSite = TERRAIN_SITE;
   protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
   /** Whether the browser could not draw the map: the figure says so in its place. */
   protected readonly unavailable = signal(false);
@@ -703,6 +735,7 @@ export class NeatMap {
     if (!colors) return null;
     const base = this.document.baseURI;
     const extras = this.extras();
+    const terrain = this.terrain();
     return mapStyle({
       colors,
       basemap,
@@ -710,7 +743,7 @@ export class NeatMap {
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,
       extras: extras === null ? null : tileSource(extras, base),
-      terrain: null,
+      terrain: terrain === null ? null : terrainSource(terrain, base),
       buildings: this.buildings(),
     });
   });
@@ -719,6 +752,11 @@ export class NeatMap {
     effect(() => {
       const style = this.style();
       if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
+    });
+    effect(() => {
+      const terrain = this.terrain();
+      const exaggeration = terrain === null ? null : terrainExaggeration(terrain);
+      untracked(() => this.call((engine) => engine.setTerrain(exaggeration)));
     });
     // The limits before the view, so that a camera move meets the extent it was held to.
     effect(() => {

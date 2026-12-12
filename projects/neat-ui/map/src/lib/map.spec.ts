@@ -39,6 +39,7 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPosition,
+  NeatMapTerrain,
   NeatMapWheel,
 } from './model';
 import { NEAT_MAP_SEDAN } from './kit-models';
@@ -56,6 +57,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
   template: `<neat-map
     [tiles]="tiles()"
     [extras]="extras()"
+    [terrain]="terrain()"
     [buildings]="buildings()"
     [basemap]="basemap()"
     [interactive]="interactive()"
@@ -98,6 +100,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
 class Host {
   readonly tiles = signal('map/area.pmtiles');
   readonly extras = signal<string | null>(null);
+  readonly terrain = signal<NeatMapTerrain | null>(null);
   readonly buildings = signal<NeatMapBuildings>('solid');
   readonly basemap = signal<NeatMapBasemap>('full');
   readonly interactive = signal(false);
@@ -410,6 +413,59 @@ describe('NeatMap', () => {
       host.assets.set('https://cdn.example/map/');
       await settle();
       expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
+    });
+
+    describe('the terrain', () => {
+      const credit = () =>
+        [...element.querySelectorAll('.attribution a')].find((a) =>
+          a.textContent?.includes('Mapterhorn'),
+        );
+
+      it('is off by default: no source, no hillshade, no engine call, no credit', async () => {
+        const style = styles()[0];
+        expect(style.sources).not.toHaveProperty('terrain');
+        expect(style.layers.map((l) => l.id)).not.toContain('hillshade');
+        expect(style).not.toHaveProperty('terrain');
+        expect(map().argsOf('setTerrain')).toEqual([]);
+        expect(credit()).toBeUndefined();
+      });
+
+      it('adds the elevation source, tells the engine its exaggeration and credits Mapterhorn', async () => {
+        map().loadStyle();
+        host.pitch.set(30);
+        await settle();
+        host.terrain.set({ tiles: 'map/dem.pmtiles', exaggeration: 2 });
+        await settle();
+        const style = styles().at(-1)!;
+        expect(style.sources['terrain']).toMatchObject({
+          type: 'raster-dem',
+          encoding: 'terrarium',
+          tileSize: 512,
+          url: `pmtiles://${new URL('map/dem.pmtiles', document.baseURI).href}`,
+        });
+        expect(style.layers.map((l) => l.id)).toContain('hillshade');
+        expect(map().getTerrain()).toEqual({ source: 'terrain', exaggeration: 2 });
+        expect(credit()?.textContent?.trim()).toBe('Terrain:\u00a0Mapterhorn');
+        expect(credit()?.getAttribute('href')).toBe('https://mapterhorn.com/attribution');
+        expect(credit()?.closest('.attribution > *')?.parentElement).toBe(
+          element.querySelector('.attribution'),
+        );
+        host.terrain.set(null);
+        await settle();
+        expect(styles().at(-1)!.sources).not.toHaveProperty('terrain');
+        expect(map().getTerrain()).toBeNull();
+        expect(credit()).toBeUndefined();
+      });
+
+      it('counts an exaggeration that is no number as 1, and resolves relative tiles on the document', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        host.pitch.set(30);
+        host.terrain.set({ tiles: 'dem.json', exaggeration: NaN });
+        await settle();
+        map().loadStyle();
+        expect(styles().at(-1)!.sources['terrain']).toMatchObject({ url: 'https://h/ui/dem.json' });
+        expect(map().getTerrain()).toEqual({ source: 'terrain', exaggeration: 1 });
+      });
     });
 
     it('draws the extras from their own tiles, a .pmtiles file through the kit’s protocol', async () => {

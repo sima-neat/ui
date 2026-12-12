@@ -1752,6 +1752,24 @@ and a style language are where a renderer's years go.
   flat layer after the buildings would paint over a building standing in front of it; everything on
   the ground lies under them, and the objects are three.js's, hidden behind a building by depth.
   `followBearing` on a tilted map drives along in 3D behind the followed object.
+- **Terrain, opt-in.** `terrain` (`NeatMapTerrain`: `tiles` and `exaggeration`) is null by default,
+  and then the map is as without it: no `terrain` source, no hillshade layer, nothing fetched, no
+  call to MapLibre's `setTerrain`. Set, the style gets a `raster-dem` source named `terrain`
+  (`terrainSource` in `tiles.ts`: Terrarium encoding and 512 px tiles only; a relative address
+  resolves against `document.baseURI`, as `extras`' does) and, in `full` and `quiet` (never `none`),
+  a `hillshade` layer under the water, on a flat map and a tilted one alike. Its colors are the
+  theme's `--neat-map-hillshade-shadow`, `-highlight` and `-accent` (`MAP_TOKENS`, so `quiet` mixes
+  them toward the land as the other fills). The mesh, the relief itself, shows only while the map
+  is tilted, as the 3D buildings do: the engine calls `map.setTerrain` when the tilt flips, the
+  exaggeration changes or the style gains the source (`MapEngine.setTerrain`, `syncTerrain`),
+  never otherwise. A style given while tilted with terrain on carries the style's `terrain` key, so
+  a scheme's diff keeps it and sets nothing again. `exaggeration` is 1 by default, held to 0 to 5,
+  and a value that is no finite number counts as 1 (`terrainExaggeration`). The elevation tiles
+  count for `aria-busy` as a base source. While `terrain` is set the map credits them in its
+  corner as the other credits, "Terrain:\u00a0Mapterhorn" (a no-break space) linked to
+  `https://mapterhorn.com/attribution`; `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free
+  online service with no guarantees, on `NEAT_MAP_OPENFREEMAP`'s terms, which the showcase and its
+  pictures never use.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar
 highlighter, when a block's `language` names one of its languages; with `language` null (the

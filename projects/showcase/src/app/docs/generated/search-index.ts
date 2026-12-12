@@ -4735,6 +4735,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "terrain",
+    "part": "NeatMap",
+    "text": "The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as NEAT_MAP_MAPTERHORN or a .pmtiles file, absolute or…"
+  },
+  {
+    "kind": "member",
     "name": "buildings",
     "part": "NeatMap",
     "text": "How the base map's buildings stand on a tilted map: solid (the default), which hides what is behind them, or see-through, so a vehicle or a…"
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "label",
     "part": "NeatMap",
     "text": "The map's accessible name: what it shows, such as \"The depot\"."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "attribution",
     "part": "NeatMap",
     "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "assets",
@@ -7201,16 +7207,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "status",
     "part": "NeatVideoTile",
     "text": "The bar's status text."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "bars",
     "part": "NeatVideoTile",
     "text": "Whether the bar along the bottom (label, status, chips) and the no-video note show."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "notice",

@@ -25,7 +25,7 @@ import {
   OBJECTS_3D_BEFORE,
 } from './data-layers';
 import { footprint } from './footprint';
-import { type MapTilt, tiltedStyle, tiltVisibility } from './map-style';
+import { type MapTilt, TERRAIN, tiltedStyle, tiltVisibility } from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { ModelStore } from './model-template';
@@ -370,6 +370,12 @@ export class MapEngine {
   private readonly flatObjects = new ObjectsLayer((message) => this.report(message));
   /** Whether the map is tilted, its pitch above 0: then the objects and buildings are in 3D. */
   private tilted: boolean;
+  /** The terrain's exaggeration, or null while the app wants none: the map is then as without it. */
+  private exaggeration: number | null = null;
+  /** Whether the style the engine was given has the terrain's elevation source. */
+  private hasTerrainSource = false;
+  /** The exaggeration the style or MapLibre holds as terrain now, or null for none. */
+  private terrainApplied: number | null = null;
   /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
   private threeAsked = false;
   /** The frame's objects in 3D, a custom layer made once three.js is there. */
@@ -438,7 +444,18 @@ export class MapEngine {
    */
   setStyle(style: StyleSpecification): void {
     this.baseSources = Object.keys(style.sources).filter((id) => !isDataSource(id));
+    this.hasTerrainSource = TERRAIN in style.sources;
     this.map.setStyle(this.withData(style), { diff: true });
+  }
+
+  /**
+   * Sets the terrain's exaggeration, or none (null, which the map starts with). The relief shows as
+   * a mesh while the map is tilted and its style has the elevation source; MapLibre is told only
+   * on a change, never while no terrain was set.
+   */
+  setTerrain(exaggeration: number | null): void {
+    this.exaggeration = exaggeration;
+    this.syncTerrain();
   }
 
   /**
@@ -753,7 +770,12 @@ export class MapEngine {
    * remove once gone), and the layers a tilt switches as the tilt shows them. A style without the data's layers is given as it is, but for the tilt.
    */
   private withData(given: StyleSpecification): StyleSpecification {
-    const style = tiltedStyle(given, this.tilt());
+    const tilted = tiltedStyle(given, this.tilt());
+    // The terrain goes in the style, so a diff of it (a scheme's) keeps it and sets nothing again.
+    const exaggeration = this.terrainWanted();
+    this.terrainApplied = exaggeration;
+    const style =
+      exaggeration === null ? tilted : { ...tilted, terrain: { source: TERRAIN, exaggeration } };
     const sources: Record<string, SourceSpecification> = { ...style.sources };
     for (const [id, data] of this.data) {
       const source = sources[id];
@@ -849,6 +871,21 @@ export class MapEngine {
       if ((this.map.getLayoutProperty(id, 'visibility') ?? 'visible') === visibility) continue;
       this.map.setLayoutProperty(id, 'visibility', visibility);
     }
+    this.syncTerrain();
+  }
+
+  /** The exaggeration the map should hold as terrain now: the mesh only while tilted, with its source. */
+  private terrainWanted(): number | null {
+    return this.tilted && this.hasTerrainSource ? this.exaggeration : null;
+  }
+
+  /** Tells MapLibre the terrain as it should be now, if that is not what it holds. */
+  private syncTerrain(): void {
+    if (!this.ready()) return;
+    const wanted = this.terrainWanted();
+    if (wanted === this.terrainApplied) return;
+    this.terrainApplied = wanted;
+    this.map.setTerrain(wanted === null ? null : { source: TERRAIN, exaggeration: wanted });
   }
 
   /** Loads three.js, once for the map's life; a failure is said and the objects stay flat. */
