@@ -97,13 +97,12 @@ const turn = (o: number, a: number, b: number): number =>
  */
 function convexHull(): number {
   for (let i = 0; i < 8; i++) {
-    const corner = i;
     let j = i - 1;
-    while (j >= 0 && before(corner, order[j])) {
+    while (j >= 0 && before(i, order[j])) {
       order[j + 1] = order[j];
       j--;
     }
-    order[j + 1] = corner;
+    order[j + 1] = i;
   }
   let k = 0;
   for (let i = 0; i < 8; i++) {

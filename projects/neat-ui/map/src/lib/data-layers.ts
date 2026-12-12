@@ -63,6 +63,8 @@ export function dataSources(): Record<string, GeoJSONSourceSpecification> {
   );
 }
 
+/** A part's areas' layer, the part's first: it takes its source's id. */
+const areasLayer = (part: DataPart): string => sourceId(part, 'areas');
 /** The frame's objects, filled. */
 const OBJECTS = 'neat-frame-objects';
 /**
@@ -77,7 +79,7 @@ export const HIGHLIGHT_LAYER = 'neat-frame-highlight';
  * foreground's first, so the objects stand over the whole frame, its highlight on the ground
  * included, and over the buildings in 3D, which the style puts between the two.
  */
-export const OBJECTS_3D_BEFORE = sourceId('foreground', 'areas');
+export const OBJECTS_3D_BEFORE = areasLayer('foreground');
 /** How much wider the highlight is than the object's outline, CSS px: the bird's-eye view's. */
 const HIGHLIGHT_EXTRA = 2;
 /** A point's radius, CSS px: the circle layers' and the frame's points' layer's. */
@@ -196,7 +198,7 @@ export function dataLayers(part: DataPart): LayerSpecification[] {
   const lines = sourceId(part, 'lines');
   return [
     {
-      id: areas,
+      id: areasLayer(part),
       type: 'fill',
       source: areas,
       paint: { 'fill-color': ['get', 'color'], 'fill-opacity': GRID_ALPHA },

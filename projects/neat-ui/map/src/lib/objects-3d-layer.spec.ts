@@ -481,6 +481,21 @@ describe('Objects3dLayer', () => {
     }
   });
 
+  it('updates the scene’s world matrices with each conversion, not with each frame', () => {
+    layer.onAdd(map, asWebGL(gl));
+    layer.setObjects([item(), item({ lon: east(10), rgb: BUS })]);
+    layer.setHighlight(1);
+    render();
+    // three.js's renderer would update them on every frame; the layer does when they change.
+    expect(scene().matrixWorldAutoUpdate).toBe(false);
+    for (const object of [...edges(), ...hover()]) {
+      // As products, the world matrices may hold -0 where the matrices hold 0.
+      expect(object.matrixWorld.toArray().map((v) => v + 0)).toEqual(
+        object.matrix.toArray().map((v) => v + 0),
+      );
+    }
+  });
+
   it('draws on the copy of the world nearest the camera', () => {
     layer.onAdd(map, asWebGL(gl));
     const across = item({ lon: 179.9, lat: 0 });

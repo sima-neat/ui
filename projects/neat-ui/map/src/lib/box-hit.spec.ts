@@ -169,6 +169,13 @@ describe('hitBox', () => {
     const across = box(-30, 0, [60, 10, 30]);
     expect(screen(clip, across.matrix, 0.5, 0, 0).w).toBeGreaterThan(0);
     expect(screen(clip, across.matrix, -0.5, 0, 0).w).toBeLessThan(0);
-    expect(hitBox(clip, [across.corners], WIDTH, HEIGHT, WIDTH / 2, HEIGHT - 10, 4)).toBeNull();
+    // The mean of its corners as a test that forgot the camera's back would put them: inside
+    // their hull, so only the rule for a corner behind the camera keeps the box out.
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+      screen(clip, across.matrix, i & 1 ? 0.5 : -0.5, i & 2 ? 0.5 : -0.5, i & 4 ? 0.5 : -0.5),
+    );
+    const meanX = corners.reduce((sum, corner) => sum + corner.x, 0) / 8;
+    const meanY = corners.reduce((sum, corner) => sum + corner.y, 0) / 8;
+    expect(hitBox(clip, [across.corners], WIDTH, HEIGHT, meanX, meanY, 4)).toBeNull();
   });
 });

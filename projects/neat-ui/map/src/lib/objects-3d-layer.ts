@@ -141,6 +141,8 @@ export class Objects3dLayer implements CustomLayerInterface {
     private readonly onError: (message: string) => void,
   ) {
     this.scene = new three.Scene();
+    // Its objects move only in a conversion, which updates their world matrices once.
+    this.scene.matrixWorldAutoUpdate = false;
     this.camera = new three.Camera();
     this.box = boxTemplate(three);
     this.faceMaterial = this.faceLook(FACE_OPACITY);
@@ -322,6 +324,7 @@ export class Objects3dLayer implements CustomLayerInterface {
       mesh.instanceColor!.needsUpdate = true;
     }
     for (let k = drawn; k < this.lines.length; k++) this.lines[k].visible = false;
+    this.scene.updateMatrixWorld();
   }
 
   /** The item's 3D model where it has one and it is there, else the box. */
