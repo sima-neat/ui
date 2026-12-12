@@ -897,16 +897,20 @@ export const HEADWAY = 17;
  */
 const LOOK = 4;
 
-/** What a vehicle is: its label and its size, m. */
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
 interface Kind {
   readonly label: string;
   readonly length: number;
   readonly width: number;
+  readonly height?: number;
 }
 
 const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
-const BUS: Kind = { label: 'bus', length: 12, width: 2.55 };
-const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
 /** A track and the vehicles on it. */
 interface Fleet {
@@ -1032,6 +1036,7 @@ export class Traffic {
         label: kind.label,
         length: kind.length,
         width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
         ...track.at(distance),
         bearing: track.bearing(distance),
         text: `${Math.round(speed * 3.6)} km/h`,
@@ -1518,16 +1523,20 @@ export const HEADWAY = 17;
  */
 const LOOK = 4;
 
-/** What a vehicle is: its label and its size, m. */
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
 interface Kind {
   readonly label: string;
   readonly length: number;
   readonly width: number;
+  readonly height?: number;
 }
 
 const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
-const BUS: Kind = { label: 'bus', length: 12, width: 2.55 };
-const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
 /** A track and the vehicles on it. */
 interface Fleet {
@@ -1653,6 +1662,7 @@ export class Traffic {
         label: kind.label,
         length: kind.length,
         width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
         ...track.at(distance),
         bearing: track.bearing(distance),
         text: `${Math.round(speed * 3.6)} km/h`,
@@ -2087,16 +2097,20 @@ export const HEADWAY = 17;
  */
 const LOOK = 4;
 
-/** What a vehicle is: its label and its size, m. */
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
 interface Kind {
   readonly label: string;
   readonly length: number;
   readonly width: number;
+  readonly height?: number;
 }
 
 const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
-const BUS: Kind = { label: 'bus', length: 12, width: 2.55 };
-const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
 /** A track and the vehicles on it. */
 interface Fleet {
@@ -2222,6 +2236,7 @@ export class Traffic {
         label: kind.label,
         length: kind.length,
         width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
         ...track.at(distance),
         bearing: track.bearing(distance),
         text: `${Math.round(speed * 3.6)} km/h`,
@@ -2750,16 +2765,20 @@ export const HEADWAY = 17;
  */
 const LOOK = 4;
 
-/** What a vehicle is: its label and its size, m. */
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
 interface Kind {
   readonly label: string;
   readonly length: number;
   readonly width: number;
+  readonly height?: number;
 }
 
 const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
-const BUS: Kind = { label: 'bus', length: 12, width: 2.55 };
-const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
 /** A track and the vehicles on it. */
 interface Fleet {
@@ -2885,6 +2904,7 @@ export class Traffic {
         label: kind.label,
         length: kind.length,
         width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
         ...track.at(distance),
         bearing: track.bearing(distance),
         text: `${Math.round(speed * 3.6)} km/h`,
@@ -3105,6 +3125,398 @@ figcaption {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+```
+
+</details>
+
+### Driving in 3D
+
+The map in 3D. Tilted, with `pitch` above 0, it draws each object of the frame standing up, and the buildings rise to their heights from the tiles. Here the camera is tilted 60° and drives behind car 1 through the traffic at the Ostring, turning with it (`follow` and `followBearing`).
+
+An object labeled `car` is drawn as the kit's sedan, a 3D model stretched to the object's `length` and `width`. Any other label is a box, as tall as the object's `height` (the buses and trucks here give theirs), else 1.5 m. `models` gives a label a 3D model of the app's own, a glTF file, and one for `car` replaces the sedan. Each is drawn see-through in its label's color, with its edges.
+
+At `pitch` 0 the map is flat, and nothing of 3D is drawn or loaded: the first tilt loads it, and until it is there the objects lie on the ground as on a flat map.
+
+Hover a vehicle to read it out. On a touch screen, tap it.
+
+<picture>
+<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../images/map/driving-in-3d.dark.webp">
+<source media="(prefers-reduced-motion: reduce)" srcset="../images/map/driving-in-3d.light.webp">
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/driving-in-3d.dark.animated.webp">
+<img src="../images/map/driving-in-3d.light.animated.webp" alt="Map: Driving in 3D" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`10-driving-in-3d.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NeatMap, type NeatMapObjectId } from '@sima-palette/ui/map';
+import { OSTRING, OSTRING_TILES } from './ostring';
+import { trafficFrames } from './traffic';
+
+/** The vehicle the camera drives behind: the first car on the loop round the block. */
+const CAR: NeatMapObjectId = 'car 1';
+
+@Component({
+  selector: 'app-driving-in-3d',
+  imports: [NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './10-driving-in-3d.example.html',
+  styleUrl: './driving-in-3d.example.css',
+})
+export class DrivingIn3D {
+  protected readonly tiles = OSTRING_TILES;
+  protected readonly center = OSTRING;
+  protected readonly car = CAR;
+  protected readonly frame = trafficFrames();
+}
+```
+
+`10-driving-in-3d.example.html`
+
+```html
+<neat-map
+  [tiles]="tiles"
+  basemap="quiet"
+  label="Car 1 driving round the Ostring, in 3D"
+  [center]="center"
+  [zoom]="18.5"
+  [pitch]="60"
+  [frame]="frame()"
+  [follow]="car"
+  followBearing
+/>
+```
+
+`ostring.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: about 2 km × 2 km around the Ostring in Karlsruhe, zoom 12 to 16. The
+ * address is relative, so it holds wherever the app is served from.
+ */
+export const OSTRING_TILES: NeatMapTiles = 'map/karlsruhe-ostring.pmtiles';
+
+/** The Ostring's roundabout, in the middle of the tiles. */
+export const OSTRING = { lat: 49.003269, lon: 8.424319 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const OSTRING_AREA: NeatMapBounds = {
+  west: 8.4106,
+  south: 48.9943,
+  east: 8.438,
+  north: 49.0123,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const OSTRING_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP, SOUTH_EAST_TO_WEST, SOUTH_WEST_TO_WEST, WEST_TO_SOUTH_EAST } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: 21 vehicles driving along real roads at the
+ * Ostring's roundabout (`tracks.ts`). Each track's vehicles keep evenly apart and pass any point of
+ * it once every `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same
+ * moment draws the same frame, on every load and in every picture. Nothing here comes from a real
+ * recording.
+ */
+
+/** Seconds between two vehicles of a track passing the same point; the scene repeats as often. */
+export const HEADWAY = 17;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** A track and the vehicles on it. */
+interface Fleet {
+  /** The track: longitude, latitude pairs. */
+  readonly lonLat: Float64Array;
+  /** Whether its last point joins its first, so the vehicles go round; else they start again. */
+  readonly closed: boolean;
+  /** Its vehicles, in order along it. */
+  readonly kinds: readonly Kind[];
+  /**
+   * Where the first vehicle is at time 0, as a share of the gap between two. Chosen so that
+   * vehicles of tracks that share a road, or cross, keep at least 12 m apart.
+   */
+  readonly phase: number;
+}
+
+const FLEETS: readonly Fleet[] = [
+  { lonLat: LOOP, closed: true, kinds: [CAR, CAR, TRUCK, CAR, CAR, CAR], phase: 0 },
+  { lonLat: WEST_TO_SOUTH_EAST, closed: false, kinds: [CAR, BUS, CAR, CAR, CAR], phase: 0 },
+  { lonLat: SOUTH_EAST_TO_WEST, closed: false, kinds: [CAR, CAR, CAR, TRUCK, CAR], phase: 0.667 },
+  { lonLat: SOUTH_WEST_TO_WEST, closed: false, kinds: [CAR, CAR, BUS, CAR, CAR], phase: 0 },
+];
+
+/** A track measured: its points, and how far along it each one is, m. */
+class Track {
+  private readonly lonLat: Float64Array;
+  private readonly closed: boolean;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the track's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array, closed: boolean) {
+    // A closed track ends where it starts.
+    this.lonLat = closed ? Float64Array.of(...lonLat, lonLat[0], lonLat[1]) : lonLat;
+    this.closed = closed;
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /**
+   * The road's heading `distance` m along the track, degrees clockwise from north. On an open
+   * track it looks no further than the track's ends, not round from one end to the other.
+   */
+  bearing(distance: number): number {
+    const d = this.onTrack(distance);
+    const behind = this.closed ? this.at(d - LOOK) : this.point(Math.max(d - LOOK, 0));
+    const ahead = this.closed ? this.at(d + LOOK) : this.point(Math.min(d + LOOK, this.length));
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles of every fleet, each known by its label and a number ("car 3"). */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  return FLEETS.flatMap(({ lonLat, closed, kinds, phase }) => {
+    const track = new Track(lonLat, closed);
+    const gap = track.length / kinds.length;
+    return kinds.map((kind, i) => {
+      const n = (counts.get(kind.label) ?? 0) + 1;
+      counts.set(kind.label, n);
+      return {
+        id: `${kind.label} ${n}`,
+        kind,
+        track,
+        start: (i + phase) * gap,
+        speed: gap / HEADWAY,
+      };
+    });
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions near the Ostring in words and in meters, for the map's examples. The meters come from
+ * a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "49.00327° N, 8.42432° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * Four tracks along the roads at the Ostring's roundabout in Karlsruhe, for the traffic of the
+ * map's examples (`traffic.ts`): the lines OpenStreetMap draws the roads along, each way of a
+ * divided road its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * They follow the roads of the showcase's own tiles (`public/map/karlsruhe-ostring.pmtiles`): taken
+ * once from the tiles' `transportation` layer at zoom 16, along the roads' one-way directions as
+ * OpenStreetMap has them, and thinned to the points that keep each line within 0.3 m of the road's.
+ * Map data © OpenStreetMap contributors, under the Open Database License (ODbL).
+ */
+
+/**
+ * A loop, back to where it starts: west along the Ludwig-Erhard-Allee, north into a side street,
+ * east along the side streets of the block, and south down the Wolfartsweierer Straße to the
+ * Ludwig-Erhard-Allee again, just west of the roundabout. The last point joins the first.
+ */
+export const LOOP = new Float64Array([
+  8.421776, 49.003919, 8.421503, 49.003984, 8.42123, 49.004065, 8.420532, 49.004223, 8.419938,
+  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
+  8.419085, 49.004621, 8.418924, 49.004665, 8.418954, 49.004715, 8.419721, 49.005475, 8.419814,
+  49.00542, 8.42041, 49.005155, 8.420919, 49.004896, 8.421151, 49.00479, 8.421447, 49.004699,
+  8.421797, 49.004613, 8.4225, 49.004555, 8.422899, 49.004545, 8.423846, 49.004567, 8.424222,
+  49.004572, 8.42431, 49.004569, 8.424312, 49.004034, 8.424285, 49.003786, 8.424238, 49.003745,
+  8.424223, 49.003718, 8.4242, 49.003622, 8.424175, 49.003547, 8.424148, 49.003508, 8.423947,
+  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036,
+]);
+
+/** From the west along the Ludwig-Erhard-Allee, past the roundabout, on to the south-east. */
+export const WEST_TO_SOUTH_EAST = new Float64Array([
+  8.417975, 49.004571, 8.418596, 49.004431, 8.419018, 49.004313, 8.41924, 49.004262, 8.419791,
+  49.004142, 8.420421, 49.00403, 8.421544, 49.003769, 8.421975, 49.003657, 8.422359, 49.003566,
+  8.423339, 49.003347, 8.423689, 49.003275, 8.42375, 49.003257, 8.423811, 49.003231, 8.423899,
+  49.003184, 8.42405, 49.003068, 8.424102, 49.00304, 8.424152, 49.003019, 8.424298, 49.002979,
+  8.424379, 49.002952, 8.424503, 49.0029, 8.424557, 49.002858, 8.424682, 49.002725, 8.426374,
+  49.000793, 8.426416, 49.000743, 8.426523, 49.00059, 8.426629, 49.000466, 8.426783, 49.000303,
+  8.426805, 49.0002,
+]);
+
+/** From the south-east along the Wolfartsweierer Straße, round the roundabout, on to the west. */
+export const SOUTH_EAST_TO_WEST = new Float64Array([
+  8.427081, 49.00024, 8.426959, 49.000355, 8.426602, 49.000751, 8.42619, 49.001226, 8.425928,
+  49.001536, 8.425488, 49.002084, 8.42478, 49.0029, 8.424734, 49.002988, 8.424717, 49.003076,
+  8.424721, 49.003119, 8.424747, 49.003205, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
+  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
+  8.424464, 49.003516, 8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947,
+  49.003463, 8.423853, 49.003459, 8.423774, 49.003467, 8.423204, 49.0036, 8.421644, 49.003948,
+  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
+  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
+  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+]);
+
+/** From the south-west up the Stuttgarter Straße, round the roundabout, on to the west. */
+export const SOUTH_WEST_TO_WEST = new Float64Array([
+  8.422144, 49.000752, 8.4223, 49.000827, 8.422722, 49.001056, 8.422816, 49.001108, 8.423035,
+  49.001241, 8.423189, 49.001356, 8.423361, 49.001514, 8.423428, 49.001586, 8.42351, 49.001697,
+  8.423583, 49.001807, 8.423708, 49.002024, 8.423857, 49.002335, 8.423927, 49.002502, 8.424031,
+  49.002663, 8.424118, 49.002853, 8.42414, 49.002888, 8.424171, 49.002921, 8.424228, 49.002954,
+  8.424561, 49.003074, 8.424737, 49.003171, 8.424755, 49.003257, 8.424751, 49.003288, 8.424717,
+  49.003366, 8.424698, 49.003392, 8.424674, 49.003418, 8.424604, 49.003467, 8.424537, 49.003496,
+  8.424403, 49.00353, 8.424338, 49.003535, 8.424242, 49.003528, 8.423947, 49.003463, 8.423835,
+  49.00346, 8.423774, 49.003467, 8.423726, 49.003478, 8.423204, 49.0036, 8.421644, 49.003948,
+  8.421417, 49.004007, 8.42123, 49.004065, 8.420888, 49.004145, 8.420532, 49.004223, 8.419938,
+  49.004321, 8.419725, 49.004371, 8.419681, 49.004425, 8.419604, 49.00449, 8.419543, 49.004519,
+  8.419085, 49.004621, 8.418739, 49.00471, 8.418543, 49.004748, 8.418352, 49.004796,
+]);
+```
+
+`driving-in-3d.example.css`
+
+```css
+/* The map has no height of its own: a view from behind a car, wide and low as a windshield. */
+neat-map {
+  height: 20rem;
 }
 ```
 

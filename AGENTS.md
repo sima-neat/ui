@@ -1618,7 +1618,7 @@ and a style language are where a renderer's years go.
   a box, and one that fails stays a box, said once in dev mode. If three.js cannot make its
   renderer on the context (it needs WebGL 2, which MapLibre needs as well), that is said and a
   tilted map draws no objects, since their 2D layers are hidden.
-  **Sizes (R47):** `length` and `width` are the object's own; a box without `height` is 1.5 m
+  **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m
   tall, one default for every label (a car's height), and a model without `height` keeps its own
   proportion of height to length. With `height` a model is stretched to all three, as the
   Autoware demo fits its vehicles. A model stands y up with its front toward +z, as glTF has it,

@@ -17,6 +17,7 @@ import { Layers } from './6-layers.example';
 import { Interaction } from './7-interaction.example';
 import { Markers } from './8-markers.example';
 import { Follow } from './9-follow.example';
+import { DrivingIn3D } from './10-driving-in-3d.example';
 import { OSTRING, OSTRING_AREA, OSTRING_TILES } from './ostring';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
@@ -57,6 +58,7 @@ describe('the map examples', () => {
     Interaction,
     Markers,
     Follow,
+    DrivingIn3D,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
@@ -251,6 +253,13 @@ describe('the traffic of the map examples', () => {
     for (const object of objects) {
       expect(String(object.id)).toMatch(new RegExp(`^${object.label} \\d+$`));
       expect(object.text).toMatch(/^\d+ km\/h$/);
+    }
+  });
+
+  it('gives the buses and trucks their heights, and the cars none, so a car keeps its model’s', () => {
+    for (const object of objectsOf(traffic.frameAt(0))) {
+      if (object.label === 'car') expect(object.height).toBeUndefined();
+      else expect(object.height).toBeGreaterThan(3);
     }
   });
 
@@ -505,6 +514,23 @@ describe('the map examples with data', () => {
       expect(reading()['Last click']).toBe('Nothing, at 49.00000° N, 8.42000° E');
       expect(reading()['Pointer']).toBe('Not over the map');
     });
+  });
+
+  it('drives behind car 1 on a tilted map, turning with it, through moving traffic', async () => {
+    const fixture = TestBed.createComponent(DrivingIn3D);
+    fixture.detectChanges();
+    const [map] = maps(fixture);
+    expect(map.pitch()).toBe(60);
+    expect(map.zoom()).toBe(18.5);
+    expect(map.basemap()).toBe('quiet');
+    expect(map.follow()).toBe('car 1');
+    expect(map.followBearing()).toBe(true);
+    const first = map.frame();
+    expect(objectsOf(first).some((object) => object.id === 'car 1')).toBe(true);
+    await vi.advanceTimersByTimeAsync(200);
+    fixture.detectChanges();
+    expect(map.frame()).not.toBe(first);
+    fixture.destroy();
   });
 
   describe('the follow example', () => {

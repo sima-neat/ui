@@ -8089,6 +8089,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Driving in 3D",
+    "topic": "map",
+    "id": "driving-in-3d",
+    "text": "The map in 3D."
+  },
+  {
+    "kind": "example",
     "name": "Reply",
     "topic": "markdown",
     "id": "reply",

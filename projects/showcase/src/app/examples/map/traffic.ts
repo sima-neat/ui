@@ -20,16 +20,20 @@ export const HEADWAY = 17;
  */
 const LOOK = 4;
 
-/** What a vehicle is: its label and its size, m. */
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
 interface Kind {
   readonly label: string;
   readonly length: number;
   readonly width: number;
+  readonly height?: number;
 }
 
 const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
-const BUS: Kind = { label: 'bus', length: 12, width: 2.55 };
-const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 
 /** A track and the vehicles on it. */
 interface Fleet {
@@ -155,6 +159,7 @@ export class Traffic {
         label: kind.label,
         length: kind.length,
         width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
         ...track.at(distance),
         bearing: track.bearing(distance),
         text: `${Math.round(speed * 3.6)} km/h`,
