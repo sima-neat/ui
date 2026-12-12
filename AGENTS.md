@@ -1646,7 +1646,9 @@ and a style language are where a renderer's years go.
   model is picked by its box, not its triangles.
   **Buildings:** the base map's flat `building` fill and line are hidden and a `building-3d`
   `fill-extrusion` shows in `full` and `quiet` (never in `none`, which has no source), from the
-  tiles' `render_height` and `render_min_height`, in `--neat-map-building` at 0.8 opacity. It goes
+  tiles' `render_height` and `render_min_height`, in `--neat-map-building` at 0.8 opacity, less the
+  outlines OpenMapTiles marks `hide_3d` (the tiles hold their parts too, and both standing, the
+  walls in one another flicker), as OpenMapTiles' own styles leave them out. It goes
   over the base map's roads and labels and over the frame's flat layers, under the 3D objects and
   the foreground. Why that order: MapLibre draws layers in order and a flat layer tests no depth, so
   a flat layer after the buildings would paint over a building standing in front of it; everything

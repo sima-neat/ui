@@ -208,7 +208,9 @@ function areas(c: MapColors): LayerSpecification[] {
  * MapLibre draws the layers in order and a flat layer tests no depth, so a flat layer after them
  * would paint over a building standing in front of it: they go over everything that lies on the
  * ground (the base map, its labels and the frame), which nothing on the ground can stand in front
- * of, and under the frame's objects in 3D, which are hidden behind them by depth.
+ * of, and under the frame's objects in 3D, which are hidden behind them by depth. A building's
+ * outline that OpenMapTiles marks `hide_3d` is left out, as its own styles leave it: the tiles
+ * hold its parts (`building:part`) too, and both standing, their walls in one another flicker.
  */
 function buildings3d(c: MapColors): LayerSpecification {
   return {
@@ -217,6 +219,7 @@ function buildings3d(c: MapColors): LayerSpecification {
     source: SOURCE,
     'source-layer': 'building',
     minzoom: 13,
+    filter: ['!', ['has', 'hide_3d']],
     layout: { visibility: 'none' },
     paint: {
       'fill-extrusion-color': c['neat-map-building'],

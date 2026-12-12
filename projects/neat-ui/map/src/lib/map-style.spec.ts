@@ -272,6 +272,8 @@ describe('mapStyle, the buildings in 3D', () => {
         source: 'openmaptiles',
         'source-layer': 'building',
         minzoom: 13,
+        // Not an outline whose parts the tiles hold too: both would stand, wall in wall.
+        filter: ['!', ['has', 'hide_3d']],
         layout: { visibility: 'none' },
         paint: {
           'fill-extrusion-color': COLORS['neat-map-building'],
