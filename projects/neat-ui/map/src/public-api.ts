@@ -10,6 +10,7 @@ export { NeatMap } from './lib/map';
 export { NeatMapMarkerTemplate } from './lib/marker-template';
 export type {
   NeatMapBasemap,
+  NeatMapBuildings,
   NeatMapBounds,
   NeatMapFeature,
   NeatMapFeatureCollection,

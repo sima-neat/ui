@@ -16,7 +16,7 @@ import type {
 } from 'maplibre-gl';
 
 import { dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
-import type { NeatMapBasemap } from './model';
+import type { NeatMapBasemap, NeatMapBuildings } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 
 /**
@@ -68,6 +68,8 @@ export interface MapStyleInput {
    * for none: drawn in `full` and `quiet`.
    */
   extras: { type: 'vector'; url: string } | null;
+  /** How the buildings stand on a tilted map. */
+  buildings: NeatMapBuildings;
 }
 
 const SOURCE = 'openmaptiles';
@@ -81,8 +83,11 @@ export const EXTRAS_KINDS = ['tree', 'tree_row', 'hedge', 'fence', 'wall'] as co
 /** The zoom the profile's features start at, from which their layers draw. */
 const EXTRAS_FROM = 15;
 
-/** How opaque the buildings are drawn in 3D, on a tilted map: see-through, so the data shows. */
-export const BUILDING_3D_OPACITY = 0.8;
+/** How opaque the buildings are drawn in 3D, on a tilted map, for each `NeatMapBuildings`. */
+export const BUILDING_OPACITY: Readonly<Record<NeatMapBuildings, number>> = {
+  solid: 1,
+  'see-through': 0.8,
+};
 const REGULAR = ['Noto Sans Regular'];
 const ITALIC = ['Noto Sans Italic'];
 const BOLD = ['Noto Sans Bold'];
@@ -228,7 +233,7 @@ function areas(c: MapColors): LayerSpecification[] {
  * outline that OpenMapTiles marks `hide_3d` is left out, as its own styles leave it: the tiles
  * hold its parts (`building:part`) too, and both standing, their walls in one another flicker.
  */
-function buildings3d(c: MapColors): LayerSpecification {
+function buildings3d(c: MapColors, buildings: NeatMapBuildings): LayerSpecification {
   return {
     id: 'building-3d',
     type: 'fill-extrusion',
@@ -241,7 +246,7 @@ function buildings3d(c: MapColors): LayerSpecification {
       'fill-extrusion-color': c['neat-map-building'],
       'fill-extrusion-height': ['get', 'render_height'],
       'fill-extrusion-base': ['get', 'render_min_height'],
-      'fill-extrusion-opacity': BUILDING_3D_OPACITY,
+      'fill-extrusion-opacity': BUILDING_OPACITY[buildings],
     },
   };
 }
@@ -328,9 +333,10 @@ const linearWidth = (...stops: number[]): ExpressionSpecification =>
 /**
  * The extras, all under the roads, so a road and the vehicles on it stay clear where crowns reach
  * over it: hedges (about a meter wide, growing with the ground), fences (a hairline) and walls (a
- * little more); then a tree row as a band and a single tree as a circle, each about 2 m in radius
- * (about 1.25 px at zoom 15 at Karlsruhe's latitude), growing with the ground and lying flat on a
- * tilted map.
+ * little more); then a tree row as a band about 3 m wide and a single tree as a circle about 2 m
+ * in radius, growing with the ground and lying flat on a tilted map. The sizes are px at each zoom,
+ * so the meters hold at Karlsruhe's latitude (1.25 px for a crown's radius at zoom 15) and grow
+ * toward the equator.
  */
 function extrasOf(c: MapColors): LayerSpecification[] {
   return [
@@ -596,7 +602,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       ...dataLayers('background'),
       ...labels(c, quiet),
       ...dataLayers('frame'),
-      buildings3d(c),
+      buildings3d(c, input.buildings),
       ...dataLayers('foreground'),
     ],
   };

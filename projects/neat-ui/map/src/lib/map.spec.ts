@@ -24,6 +24,7 @@ import {
 } from './maplibre.testing';
 import type {
   NeatMapBasemap,
+  NeatMapBuildings,
   NeatMapBounds,
   NeatMapFrame,
   NeatMapLayer,
@@ -50,6 +51,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
   template: `<neat-map
     [tiles]="tiles()"
     [extras]="extras()"
+    [buildings]="buildings()"
     [basemap]="basemap()"
     [interactive]="interactive()"
     [wheel]="wheel()"
@@ -88,6 +90,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
 class Host {
   readonly tiles = signal('map/area.pmtiles');
   readonly extras = signal<string | null>(null);
+  readonly buildings = signal<NeatMapBuildings>('solid');
   readonly basemap = signal<NeatMapBasemap>('full');
   readonly interactive = signal(false);
   readonly wheel = signal<NeatMapWheel>('ctrl');
@@ -395,6 +398,19 @@ describe('NeatMap', () => {
       host.extras.set(null);
       await settle();
       expect(styles()[2].sources).not.toHaveProperty('extras');
+    });
+
+    it('stands the buildings solid by default, and see-through as the app says', async () => {
+      const opacity = (i: number) =>
+        (
+          styles()[i].layers.find((l) => l.id === 'building-3d') as {
+            paint: Record<string, unknown>;
+          }
+        ).paint['fill-extrusion-opacity'];
+      expect(opacity(0)).toBe(1);
+      host.buildings.set('see-through');
+      await settle();
+      expect(opacity(1)).toBe(0.8);
     });
 
     it('writes each view model once for a user move, and moves the camera no more', async () => {

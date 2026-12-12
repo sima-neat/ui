@@ -7,6 +7,12 @@ import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
  */
 export type NeatMapBasemap = 'full' | 'quiet' | 'none';
 
+/**
+ * How the base map's buildings stand on a tilted map: `solid`, which hides what is behind them, or
+ * `see-through`, at 80 % opacity, so a vehicle or a detection behind a building still shows faintly.
+ */
+export type NeatMapBuildings = 'solid' | 'see-through';
+
 /** A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes. */
 export interface NeatMapBounds {
   /** The west edge's longitude. */

@@ -2369,7 +2369,15 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The map's extras: the details the OpenMapTiles schema leaves out, here west of the Ostring at zoom 18. Single trees are their crowns, tree rows and hedges green bands, fences and walls thin lines, all under the roads, so a road and the vehicles on it stay clear."
+            "text": "The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, "
+          },
+          {
+            "kind": "code",
+            "text": "extras"
+          },
+          {
+            "kind": "text",
+            "text": "."
           }
         ]
       },
@@ -2378,31 +2386,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "They come from tiles of their own, "
-          },
-          {
-            "kind": "code",
-            "text": "extras"
-          },
-          {
-            "kind": "text",
-            "text": ", beside the base map's "
-          },
-          {
-            "kind": "code",
-            "text": "tiles"
-          },
-          {
-            "kind": "text",
-            "text": ": a second "
-          },
-          {
-            "kind": "code",
-            "text": ".pmtiles"
-          },
-          {
-            "kind": "text",
-            "text": " file, which the showcase cut from the same OpenStreetMap extract with the kit's Planetiler profile ("
+            "text": "The showcase cut them from the same OpenStreetMap extract as its base map, with the kit's Planetiler profile ("
           },
           {
             "kind": "code",
@@ -2410,7 +2394,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " in the package). "
+            "text": " in the package); "
           },
           {
             "kind": "ref",
@@ -2419,31 +2403,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " says how to cut both. They show in the "
-          },
-          {
-            "kind": "code",
-            "text": "full"
-          },
-          {
-            "kind": "text",
-            "text": " and "
-          },
-          {
-            "kind": "code",
-            "text": "quiet"
-          },
-          {
-            "kind": "text",
-            "text": " looks; without "
-          },
-          {
-            "kind": "code",
-            "text": "extras"
-          },
-          {
-            "kind": "text",
-            "text": " the map fetches none."
+            "text": " says how."
           }
         ]
       }

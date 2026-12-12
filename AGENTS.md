@@ -321,10 +321,11 @@ look happens in one place. Every rule here protects that.
     view is drawn" below), `map` (`NeatMap`, `neat-map`: a map of the world in the kit's look, a
     base map that MapLibre draws from vector tiles in the theme's colors, with the app's data over
     it, as the bird's-eye view draws it; `NeatMapMarkerTemplate` (`ng-template[neatMapMarker]`)
-    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBounds`, `NeatMapWheel`,
-    `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`,
-    `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`, `NeatMapGeometry`, `NeatMapFeature`,
-    `NeatMapFeatureCollection`, `NeatMapMarker`, `NeatMapModels` and `NeatMapPick`; and
+    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBuildings`,
+    `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`,
+    `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
+    `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`,
+    `NeatMapModels` and `NeatMapPick`; and
     `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
     is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
@@ -656,25 +657,26 @@ visible stack (`aria-hidden`, takes no pointer events) and a never-re-shown, vis
 
 **The entry points depend one way.** A secondary entry may import the primary and other secondary
 entries only through the package name (`from '@sima-palette/ui'`, `from '@sima-palette/ui/input'`),
-never by a relative path across the boundary; the primary never imports from a secondary entry.
-Why: ng-packagr builds the primary first and gives each secondary the built package, so a relative
-path would copy the primary into the entry's bundle, and an import the other way is a cycle. Two
-tools guard the two halves: ESLint (`no-restricted-imports` in `projects/neat-ui/eslint.config.js`,
-run by `npm run lint`) fails a relative import from entry code out to a `src` folder or another
-entry, and any import of an entry (relative or `@sima-palette/ui/<name>`) in the primary; `npm run
-check:dist` fails a build that lacks an entry's FESM, or whose primary bundle contains a
-selector of a secondary entry (`neat-video-tile`, `neat-segmented`, ...), which catches entry code
-that reached the primary some other way. Specs are not packaged but stay under the rule, except for
-what they cannot do without and may import by relative path: `src/lib/theme/` (the helpers the
-primary does not export), `src/lib/ui/` (the vendored helm source their drift checks read as text)
-and `src/lib/typography/helm-classes.testing.ts` (what reads helm's classes from that text, and
-the way a drift check compares them: the kit's set is helm's less named departures and plus named
-additions, so a class helm adds and one it drops both fail; the checks written or rewritten for
-0.44 do this, and any new or touched one follows the pattern, while older ones still check only
-that each copied string is in helm, until their part is next touched). The primary's
-`public-api.spec.ts`, which compares it with every entry, is the one file that imports entries by
-relative path. A new export goes into the entry point that owns its code, and only what an app or
-the showcase needs is exported: a helper that only the kit's own code uses stays internal.
+never by a relative path across the boundary; the primary never imports from a secondary entry. Why:
+ng-packagr builds the primary first and gives each secondary the built package, so a relative path
+would copy the primary into the entry's bundle, and an import the other way is a cycle. Two tools
+guard the two halves: ESLint (`no-restricted-imports` in `projects/neat-ui/eslint.config.js`, run by
+`npm run lint`) fails a relative import from entry code out to a `src` folder or another entry, and
+any import of an entry (relative or `@sima-palette/ui/<name>`) in the primary; `npm run check:dist`
+fails a build that lacks an entry's FESM, or whose primary bundle contains a selector of a secondary
+entry (`neat-video-tile`, `neat-segmented`, ...), which catches entry code that reached the primary
+some other way. Specs are not packaged but stay under the rule, except for what they cannot do
+without and may import by relative path: `src/lib/theme/` (the helpers the primary does not export),
+`src/lib/ui/` (the vendored helm source their drift checks read as text) and
+`src/lib/typography/helm-classes.testing.ts` (what reads helm's classes from that text, and the way
+a drift check compares them: the kit's set is helm's less named departures and plus named additions,
+so a class helm adds and one it drops both fail; the checks written or rewritten for 0.44 do this,
+and any new or touched one follows the pattern, while older ones still check only that each copied
+string is in helm, until their part is next touched), and `planetiler/neat-map-extras.yml` (the
+map's extras profile, which the map's style spec reads as text to hold the kinds it draws to it).
+The primary's `public-api.spec.ts`, which compares it with every entry, is the one file that imports
+entries by relative path. A new export goes into the entry point that owns its code, and only what
+an app or the showcase needs is exported: a helper that only the kit's own code uses stays internal.
 
 **d3 belongs to three entries, each to its own packages.** `charts` imports `d3-scale` and
 `d3-shape`, `diagram` and `bev` import `d3-zoom` and `d3-selection` (each by its exact name, no deep
@@ -1438,15 +1440,19 @@ and a style language are where a renderer's years go.
   hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
   without them fetches nothing), cut with the kit's Planetiler profile,
   `projects/neat-ui/planetiler/neat-map-extras.yml`: one layer, `extras`, from zoom 15, each feature
-  with its `kind`. The profile's `examples` are its tests (`planetiler verify`), and the style's
-  spec holds the kinds it draws (`EXTRAS_KINDS`) to the profile's. Why a second tile source and not
-  one merged file: the extras then go with any base tiles, OpenFreeMap's too, and need no tool
-  beyond Planetiler. `full` and `quiet` draw them over the areas and under the roads (a road and the
-  vehicles on it stay clear where crowns reach over it): hedges, fences and walls, then tree rows
-  and trees, a tree a circle of about 2 m in radius, growing with the ground (`groundSize`, doubling
-  with each zoom) and lying flat on a tilted map, in `--neat-map-tree` and `--neat-map-barrier`.
-  `NeatMap`'s doc holds the how-to for an app's own tiles (both Planetiler runs). The showcase's
-  extras are `karlsruhe-ostring-extras.pmtiles`, 174 kB.
+  with its `kind`; hedges, fences and walls are read as lines, so one mapped as an area is left out.
+  The profile's `examples` are its tests, which `planetiler verify` runs: by hand after a change to
+  the profile, since Planetiler is no dependency of the repo and no CI runs it. The style's spec
+  holds the kinds it draws (`EXTRAS_KINDS`) to the kinds the profile's features give and its
+  examples test. Why a second tile source and not one merged file: the extras then go with any base
+  tiles, OpenFreeMap's too, and need no tool beyond Planetiler. `full` and `quiet` draw them over
+  the areas and under the roads (a road and the vehicles on it stay clear where crowns reach over
+  it): hedges, fences and walls, then tree rows (a band about 3 m wide) and trees (a circle about 2
+  m in radius), growing with the ground (`groundSize`, doubling with each zoom; the meters hold at
+  Karlsruhe's latitude and grow toward the equator) and lying flat on a tilted map, in
+  `--neat-map-tree` and `--neat-map-barrier`. The extras' tiles count for `aria-busy` as the base
+  map's do. `NeatMap`'s doc holds the how-to for an app's own tiles (both Planetiler runs). The
+  showcase's extras are `karlsruhe-ostring-extras.pmtiles`, 174 kB.
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from
   the scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles
   layers. Its units: the land, areas (green, water, other land use), buildings, roads in two layers
@@ -1671,16 +1677,19 @@ and a style language are where a renderer's years go.
   model is picked by its box, not its triangles.
   **Buildings:** the base map's flat `building` fill and line are hidden and a `building-3d`
   `fill-extrusion` shows in `full` and `quiet` (never in `none`, which has no source), from the
-  tiles' `render_height` and `render_min_height`, in `--neat-map-building` at 0.8 opacity, less the
-  outlines OpenMapTiles marks `hide_3d` (the tiles hold their parts too, and both standing, the
-  walls in one another flicker), as OpenMapTiles' own styles leave them out. Planetiler marks an
-  outline only when OpenStreetMap ties it to its parts by a relation, which most buildings lack,
-  unless it runs with `--building_hide_outlines_with_parts` (an outline its parts cover more than
-  half of): the showcase's tiles are cut with it, and `NeatMap`'s doc tells apps to cut theirs so. It goes
-  over the base map's roads and labels and over the frame's flat layers, under the 3D objects and
-  the foreground. Why that order: MapLibre draws layers in order and a flat layer tests no depth, so
-  a flat layer after the buildings would paint over a building standing in front of it; everything
-  on the ground lies under them, and the objects are three.js's, hidden behind a building by depth.
+  tiles' `render_height` and `render_min_height`, in `--neat-map-building`, opaque by default or at
+  0.8 opacity with `buildings` set to `see-through` (`NeatMapBuildings`, `BUILDING_OPACITY`: a named
+  choice, not a number, so apps pick from the same two looks; solid hides what is behind a building,
+  see-through lets a vehicle or detection behind it show faintly), less the outlines OpenMapTiles
+  marks `hide_3d` (the tiles hold their parts too, and both standing, the walls in one another
+  flicker), as OpenMapTiles' own styles leave them out. Planetiler marks an outline only when
+  OpenStreetMap ties it to its parts by a relation, which most buildings lack, unless it runs with
+  `--building_hide_outlines_with_parts` (an outline its parts cover more than half of): the
+  showcase's tiles are cut with it, and `NeatMap`'s doc tells apps to cut theirs so. It goes over
+  the base map's roads and labels and over the frame's flat layers, under the 3D objects and the
+  foreground. Why that order: MapLibre draws layers in order and a flat layer tests no depth, so a
+  flat layer after the buildings would paint over a building standing in front of it; everything on
+  the ground lies under them, and the objects are three.js's, hidden behind a building by depth.
   `followBearing` on a tilted map drives along in 3D behind the followed object.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar

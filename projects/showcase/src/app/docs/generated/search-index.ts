@@ -4729,6 +4729,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "buildings",
+    "part": "NeatMap",
+    "text": "How the base map's buildings stand on a tilted map: solid (the default), which hides what is behind them, or see-through, so a vehicle or a…"
+  },
+  {
+    "kind": "member",
     "name": "interactive",
     "part": "NeatMap",
     "text": "Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys."
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "models",
     "part": "NeatMap",
     "text": "The 3D models of the labels, each a glTF file (.glb or .gltf): a label to the file's address, relative to the document or absolute, as tiles…"
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "markers",
     "part": "NeatMap",
     "text": "Places the app marks, each with an id and a position, drawn by the ng-template[neatMapMarker] inside the map, over the data."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "followBearing",
@@ -4909,6 +4915,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "north",
     "part": "NeatMapBounds",
     "text": "The north edge's latitude."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBuildings",
+    "partKind": "type",
+    "text": "How the base map's buildings stand on a tilted map: solid, which hides what is behind them, or see-through, at 80 % opacity, so a vehicle or…"
   },
   {
     "kind": "part",
@@ -7195,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "frameStats",
     "part": "NeatVideoTile",
     "text": "The frame-sync counters, once a second while there is a stream or a run of encoded frames."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "videoBox",
@@ -7207,10 +7222,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "barHeight",
     "part": "NeatVideoTile",
     "text": "The height in CSS pixels of the bar along the bottom as laid out, 0 while bars is off."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "colorOf",
@@ -8111,7 +8123,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Own tiles with extras",
     "topic": "map",
     "id": "own-tiles-with-extras",
-    "text": "The map's extras: the details the OpenMapTiles schema leaves out, here west of the Ostring at zoom 18."
+    "text": "The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own,…"
   },
   {
     "kind": "example",

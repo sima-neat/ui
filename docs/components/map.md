@@ -3585,9 +3585,9 @@ neat-map {
 
 ### Own tiles with extras
 
-The map's extras: the details the OpenMapTiles schema leaves out, here west of the Ostring at zoom 18. Single trees are their crowns, tree rows and hedges green bands, fences and walls thin lines, all under the roads, so a road and the vehicles on it stay clear.
+The map's extras west of the Ostring at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, `extras`.
 
-They come from tiles of their own, `extras`, beside the base map's `tiles`: a second `.pmtiles` file, which the showcase cut from the same OpenStreetMap extract with the kit's Planetiler profile (`planetiler/neat-map-extras.yml` in the package). [`NeatMap`](../components/map.md#neatmap) says how to cut both. They show in the `full` and `quiet` looks; without `extras` the map fetches none.
+The showcase cut them from the same OpenStreetMap extract as its base map, with the kit's Planetiler profile (`planetiler/neat-map-extras.yml` in the package); [`NeatMap`](../components/map.md#neatmap) says how.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/own-tiles-with-extras.dark.webp">
@@ -3802,9 +3802,9 @@ The app serves the map's assets: the label fonts and MapLibre's worker, the part
 
 An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent as anything else, `application/octet-stream` included.
 
-Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, hiding what is behind them. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
+Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
-**Own tiles.** An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub, its native build or its jar with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's, cut to its area by `--bounds` (west, south, east, north, in degrees), and serves the `.pmtiles` files with its static assets: the base map for `tiles`, and the extras for `extras`, with the kit's profile from the package's `planetiler` folder.
+**Own tiles.** An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub; with Homebrew, or its jar as `java -jar planetiler.jar` with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's. Two runs cut the same area (`--bounds`: west, south, east, north, in degrees): the base map for `tiles`, and the extras for `extras`, with the kit's profile from the package's `planetiler` folder. The app serves both `.pmtiles` files with its static assets.
 
 ```sh
 planetiler --osm-path=area.osm.pbf --output=area.pmtiles \
@@ -3815,7 +3815,7 @@ planetiler node_modules/@sima-palette/ui/planetiler/neat-map-extras.yml \
   --bounds=8.41,48.99,8.44,49.01 --minzoom=15 --maxzoom=16
 ```
 
-The flag matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. With it, Planetiler marks an outline its parts mostly cover.
+The first run downloads what it needs beside the extract (water polygons, Natural Earth); the map then needs no network. `--building_hide_outlines_with_parts` matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. With the flag, Planetiler marks an outline its parts mostly cover.
 
 The view is four models, set by the app and following the user: `center`, `zoom`, `bearing` (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that is no number leaves that part of the view as it is.
 
@@ -3825,7 +3825,7 @@ The host is a `figure` named by `label`. The host fills the box the app gives it
 
 A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
 
-While it loads the base map (the style, its tiles and their fonts), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
+While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
 
 It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the map." instead.
 
@@ -3842,6 +3842,10 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`basemap`** `NeatMapBasemap`, default `'full'`
 
   How much of the base map shows: `full`, `quiet` or `none`.
+
+- **`buildings`** `NeatMapBuildings`, default `'solid'`
+
+  How the base map's buildings stand on a tilted map: `solid` (the default), which hides what is behind them, or `see-through`, so a vehicle or a detection behind a building still shows.
 
 - **`interactive`** `boolean`, default `false`, transform `booleanAttribute`
 
@@ -4001,6 +4005,16 @@ How much of the base map the map draws: `full` is the roads, water, buildings an
 
 ```ts
 type NeatMapBasemap = 'full' | 'quiet' | 'none'
+```
+
+### `NeatMapBuildings`
+
+Type from `@sima-palette/ui/map`.
+
+How the base map's buildings stand on a tilted map: `solid`, which hides what is behind them, or `see-through`, at 80 % opacity, so a vehicle or a detection behind a building still shows faintly.
+
+```ts
+type NeatMapBuildings = 'solid' | 'see-through'
 ```
 
 ### `NeatMapBounds`

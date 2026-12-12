@@ -492,7 +492,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " looks stand up, hiding what is behind them. The objects' headings and the hover outline stay on the ground. "
+              "text": " looks stand up, solid by default, hiding what is behind them, or with "
+            },
+            {
+              "kind": "code",
+              "text": "buildings"
+            },
+            {
+              "kind": "text",
+              "text": " set to "
+            },
+            {
+              "kind": "code",
+              "text": "see-through"
+            },
+            {
+              "kind": "text",
+              "text": " letting it show faintly. The objects' headings and the hover outline stay on the ground. "
             },
             {
               "kind": "code",
@@ -523,7 +539,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub, its native build or its jar with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's, cut to its area by "
+              "text": " An app cuts its own tiles with Planetiler (onthegomap/planetiler on GitHub; with Homebrew, or its jar as "
+            },
+            {
+              "kind": "code",
+              "text": "java -jar planetiler.jar"
+            },
+            {
+              "kind": "text",
+              "text": " with Java 25) from an OpenStreetMap extract, such as one of Geofabrik's. Two runs cut the same area ("
             },
             {
               "kind": "code",
@@ -531,15 +555,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " (west, south, east, north, in degrees), and serves the "
-            },
-            {
-              "kind": "code",
-              "text": ".pmtiles"
-            },
-            {
-              "kind": "text",
-              "text": " files with its static assets: the base map for "
+              "text": ": west, south, east, north, in degrees): the base map for "
             },
             {
               "kind": "code",
@@ -563,7 +579,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " folder."
+              "text": " folder. The app serves both "
+            },
+            {
+              "kind": "code",
+              "text": ".pmtiles"
+            },
+            {
+              "kind": "text",
+              "text": " files with its static assets."
             }
           ]
         },
@@ -577,7 +601,15 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "The flag matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
+              "text": "The first run downloads what it needs beside the extract (water polygons, Natural Earth); the map then needs no network. "
+            },
+            {
+              "kind": "code",
+              "text": "--building_hide_outlines_with_parts"
+            },
+            {
+              "kind": "text",
+              "text": " matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline "
             },
             {
               "kind": "code",
@@ -585,7 +617,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", else both stand and the walls they share flicker in stripes. With it, Planetiler marks an outline its parts mostly cover."
+              "text": ", else both stand and the walls they share flicker in stripes. With the flag, Planetiler marks an outline its parts mostly cover."
             }
           ]
         },
@@ -758,7 +790,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "While it loads the base map (the style, its tiles and their fonts), the figure is "
+              "text": "While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is "
             },
             {
               "kind": "code",
@@ -905,6 +937,38 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "buildings",
+          "type": "NeatMapBuildings",
+          "default": "'solid'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the base map's buildings stand on a tilted map: "
+                },
+                {
+                  "kind": "code",
+                  "text": "solid"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default), which hides what is behind them, or "
+                },
+                {
+                  "kind": "code",
+                  "text": "see-through"
+                },
+                {
+                  "kind": "text",
+                  "text": ", so a vehicle or a detection behind a building still shows."
                 }
               ]
             }
@@ -1790,6 +1854,39 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapBuildings",
+      "kind": "type",
+      "definition": "'solid' | 'see-through'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "How the base map's buildings stand on a tilted map: "
+            },
+            {
+              "kind": "code",
+              "text": "solid"
+            },
+            {
+              "kind": "text",
+              "text": ", which hides what is behind them, or "
+            },
+            {
+              "kind": "code",
+              "text": "see-through"
+            },
+            {
+              "kind": "text",
+              "text": ", at 80 % opacity, so a vehicle or a detection behind a building still shows faintly."
             }
           ]
         }

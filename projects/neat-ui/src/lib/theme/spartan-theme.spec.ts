@@ -1012,17 +1012,20 @@ describe('buildSpartanThemeCss', () => {
         contrastRatio(map('road-major'), map('land')),
         `${scheme}: road-major on land`,
       ).toBeGreaterThanOrEqual(1.5);
-      // The extras: a tree's crown shows on the land and on a park, a fence or wall on the land.
-      for (const ground of ['land', 'green']) {
+      // The extras: a tree's crown shows clearly on the land and still on a park, a fence or a
+      // wall on the land as a line does, apart from a building's outline.
+      const floors: [string, string, number][] = [
+        ['tree', 'land', 1.8],
+        ['tree', 'green', 1.5],
+        ['barrier', 'land', 3.5],
+        ['barrier', 'building-line', 1.6],
+      ];
+      for (const [line, ground, floor] of floors) {
         expect(
-          contrastRatio(map('tree'), map(ground)),
-          `${scheme}: tree on ${ground}`,
-        ).toBeGreaterThanOrEqual(1.3);
+          contrastRatio(map(line), map(ground)),
+          `${scheme}: ${line} on ${ground}`,
+        ).toBeGreaterThanOrEqual(floor);
       }
-      expect(
-        contrastRatio(map('barrier'), map('land')),
-        `${scheme}: barrier on land`,
-      ).toBeGreaterThanOrEqual(1.5);
     }
   });
 

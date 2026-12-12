@@ -4,7 +4,7 @@ import profile from '../../../planetiler/neat-map-extras.yml' with { loader: 'te
 
 import { DATA_SOURCES, dataLayers, dataSources, OBJECT_LAYERS } from './data-layers';
 import {
-  BUILDING_3D_OPACITY,
+  BUILDING_OPACITY,
   EXTRAS_KINDS,
   MAP_TOKENS,
   MapColors,
@@ -28,6 +28,7 @@ const input = (basemap: 'full' | 'quiet' | 'none') => ({
   glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
   attribution: '© OpenStreetMap contributors',
   extras: null,
+  buildings: 'solid' as const,
 });
 /** The same, with the extras' tiles. */
 const withExtras = (basemap: 'full' | 'quiet' | 'none') => ({
@@ -241,8 +242,14 @@ describe('mapStyle, the extras', () => {
     layers(style).filter((l) => l.id.startsWith('extras-'));
 
   it('draws the kinds the kit’s Planetiler profile gives its features, each once', () => {
-    const given = new Set([...profile.matchAll(/^ {8}kind: (\w+)$/gm)].map((m) => m[1]));
-    expect([...given].sort()).toEqual([...EXTRAS_KINDS].sort());
+    const [features, examples] = profile.split('\nexamples:\n');
+    // The features' kinds: a constant `value: <kind>`, or the keys of a match under `value:`.
+    const constants = [...features.matchAll(/^ {12}value: (\w+)$/gm)].map((m) => m[1]);
+    const matched = [...features.matchAll(/^ {14}(\w+):(?: otherwise)?$/gm)].map((m) => m[1]);
+    expect([...new Set([...constants, ...matched])].sort()).toEqual([...EXTRAS_KINDS].sort());
+    // Its examples, which `planetiler verify` holds to the features, cover each kind.
+    const tested = new Set([...examples.matchAll(/^ {8}kind: (\w+)$/gm)].map((m) => m[1]));
+    expect([...tested].sort()).toEqual([...EXTRAS_KINDS].sort());
     const drawn = extrasOf(mapStyle(withExtras('full'))).map(
       (l) => (l.filter as [string, unknown, string])[2],
     );
@@ -329,12 +336,9 @@ describe('mapStyle, the extras', () => {
     doubling(extras.find((l) => l.id === 'extras-hedge')!.paint['line-width']);
   });
 
-  it('takes the colors it is given in quiet, which NeatMap mixes toward the land', () => {
+  it('has its colors mixed toward the land in quiet, as every fill and line', () => {
     expect(QUIET_MIXED.has('neat-map-tree')).toBe(true);
     expect(QUIET_MIXED.has('neat-map-barrier')).toBe(true);
-    const quiet = extrasOf(mapStyle(withExtras('quiet')));
-    const given = new Set(Object.values(COLORS));
-    for (const c of colorsIn(quiet.map((l) => l.paint))) expect(given.has(c)).toBe(true);
   });
 });
 
@@ -391,14 +395,20 @@ describe('mapStyle, the buildings in 3D', () => {
           'fill-extrusion-color': COLORS['neat-map-building'],
           'fill-extrusion-height': ['get', 'render_height'],
           'fill-extrusion-base': ['get', 'render_min_height'],
-          'fill-extrusion-opacity': BUILDING_3D_OPACITY,
+          'fill-extrusion-opacity': 1,
         },
       });
     });
   }
 
-  it('draws the buildings 80 % opaque', () => {
-    expect(BUILDING_3D_OPACITY).toBe(0.8);
+  it('draws the buildings solid, or see-through at 80 %, as the map is given', () => {
+    expect(BUILDING_OPACITY).toEqual({ solid: 1, 'see-through': 0.8 });
+    const opacity = (buildings: 'solid' | 'see-through') =>
+      layers(mapStyle({ ...input('full'), buildings })).find((l) => l.id === 'building-3d')!.paint[
+        'fill-extrusion-opacity'
+      ];
+    expect(opacity('solid')).toBe(1);
+    expect(opacity('see-through')).toBe(0.8);
   });
 
   it('has no buildings in the look without a base map', () => {

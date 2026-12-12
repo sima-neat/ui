@@ -229,6 +229,33 @@ describe('MapEngine', () => {
       expect(errors).not.toHaveBeenCalled();
     });
 
+    it('is busy while the extras’ tiles load too, and follows them coming and going', () => {
+      const engine = drawn();
+      const EXTRAS = 'extras';
+      const withExtras = (): StyleSpecification => {
+        const style = baseStyle();
+        return {
+          ...style,
+          sources: { ...style.sources, [EXTRAS]: { type: 'vector', url: 'pmtiles://h/x.pmtiles' } },
+        };
+      };
+      engine.setStyle(withExtras());
+      const extras = map().getSource(EXTRAS)!;
+      extras.loaded = false;
+      map().fire('dataloading', { dataType: 'source', sourceId: EXTRAS });
+      map().fire('render');
+      expect(busy.mock.calls.at(-1), 'the extras’ tiles still load').toEqual([true]);
+      extras.loaded = true;
+      map().fire('render');
+      expect(busy.mock.calls.at(-1)).toEqual([false]);
+      // Without the extras again, the map waits for nothing of theirs.
+      engine.setStyle(baseStyle());
+      expect(map().getSource(EXTRAS)).toBeUndefined();
+      map().fire('render');
+      expect(busy.mock.calls.at(-1)).toEqual([false]);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
     it('is not busy for the app’s data or its grids, which load with every frame', () => {
       const engine = drawn();
       map().fire('idle');
@@ -1139,6 +1166,7 @@ describe('MapEngine', () => {
           glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
           attribution: 'OSM',
           extras: null,
+          buildings: 'solid',
         });
       const shown = () => map().layers.map((layer) => layer.id);
       const given = (index = -1) => map().argsOf('setStyle').at(index)![0] as StyleSpecification;

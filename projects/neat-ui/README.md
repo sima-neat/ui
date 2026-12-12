@@ -75,7 +75,9 @@ bundle them. `three` (three.js, which draws the map's 3D view) is MIT licensed a
 dependencies; only `@sima-palette/ui/map` uses it too, and an app's bundle gets it as a lazy chunk,
 loaded when a map is first tilted. An app that shows a map copies the package's `assets/neat-map`
 folder (the label fonts, MapLibre's worker and a 3D model, a sedan from Kenney's Car Kit under CC0,
-for `NEAT_MAP_SEDAN`) into its build's assets: `NeatMap`'s doc says how.
+for `NEAT_MAP_SEDAN`) into its build's assets: `NeatMap`'s doc says how. The package's `planetiler`
+folder holds a Planetiler profile, `neat-map-extras.yml`, for an app that cuts its own map tiles
+with the details the map draws as `extras`; it is not to be served.
 
 ## License
 

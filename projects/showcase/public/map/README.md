@@ -4,9 +4,9 @@
 2 km × 2 km around the Ostring in Karlsruhe (49.003269, 8.424319), at zoom 12 to 16. The examples
 show it from zoom 16 up, where MapLibre enlarges the zoom 16 tiles.
 `karlsruhe-ostring-extras.pmtiles` holds the extras of the same area, the details the OpenMapTiles
-schema leaves out (single trees, tree rows, hedges, fences, walls), at zoom 15 and 16. Each is one file that the showcase serves as
-a static asset, read with HTTP range requests, so the docs and their pictures need no tile server
-and no network.
+schema leaves out (single trees, tree rows, hedges, fences, walls), at zoom 15 and 16. Each is one
+file that the showcase serves as a static asset, read with HTTP range requests, so the docs and
+their pictures need no tile server and no network.
 
 ## How it was made
 

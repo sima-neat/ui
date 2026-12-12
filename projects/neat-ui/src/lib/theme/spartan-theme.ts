@@ -429,8 +429,8 @@ const MAP_PATH_SHARE: Record<NeatColorScheme, number> = { light: 0.28, dark: 0.2
 /** Rails are muted text over the land, stronger than paths, so a line of track reads as one. */
 const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4 };
 /**
- * Trees (the extras' single trees, tree rows and hedges) are the success color over the land, much
- * stronger than a park's green, so a crown shows on a park too.
+ * Trees (the extras' single trees, tree rows and hedges) are the success color over the land,
+ * clearly stronger than a park's green, so a crown shows on a park too.
  */
 const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.4, dark: 0.35 };
 /**
