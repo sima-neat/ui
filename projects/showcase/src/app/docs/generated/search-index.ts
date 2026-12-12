@@ -8060,7 +8060,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Looks",
     "topic": "map",
     "id": "looks",
-    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a park with a lake and the streets around it."
+    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a city square, its streets and shops."
   },
   {
     "kind": "example",

@@ -90,9 +90,9 @@ describe('the map examples', () => {
     const fixture = await render(Looks);
     expect(maps(fixture).map((map) => map.basemap())).toEqual(['full', 'quiet', 'none']);
     expect(figures(fixture).map((figure) => figure.getAttribute('aria-label'))).toEqual([
-      'A park with a lake, full',
-      'A park with a lake, quiet',
-      'A park with a lake, none',
+      'A city square, full',
+      'A city square, quiet',
+      'A city square, none',
     ]);
   });
 

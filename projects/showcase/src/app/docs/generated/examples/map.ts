@@ -162,7 +162,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": ", over a park with a lake and the streets around it."
+            "text": ", over a city square, its streets and shops."
           }
         ]
       },
@@ -212,14 +212,14 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Looks {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 48.7799, lon: 9.1828 };\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 48.77866, lon: 9.17793 };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," looks: "],["keyword","readonly"],["text"," NeatMapBasemap[] = ["],["string","'full'"],["text",", "],["string","'quiet'"],["text",", "],["string","'none'"],["text","];\n}\n"]
         ]
       },
       {
         "name": "2-looks.example.html",
         "code": [
-          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'A park with a lake, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
+          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'A city square, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
         ]
       },
       {
