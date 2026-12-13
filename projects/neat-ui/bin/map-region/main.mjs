@@ -129,7 +129,18 @@ export async function main(
     log(helpText(regions));
     return;
   }
-  const { name, shapes, out, minzoom, maxzoom, cache, force, terrain, terrainMaxzoom } = options;
+  const {
+    name,
+    shapes,
+    out,
+    minzoom,
+    maxzoom,
+    cache,
+    force,
+    terrain,
+    terrainMaxzoom,
+    terrainSmooth,
+  } = options;
   const outputs = {
     base: join(out, `${name}.pmtiles`),
     extras: join(out, `${name}-extras.pmtiles`),
@@ -232,6 +243,7 @@ export async function main(
         shapes,
         minzoom,
         maxzoom: terrainMaxzoom,
+        smooth: terrainSmooth,
         sources: terrainSources,
         fetch,
         output: finished.terrain,

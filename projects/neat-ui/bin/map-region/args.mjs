@@ -25,6 +25,7 @@ const OPTIONS = {
   planetiler: { type: 'string' },
   terrain: { type: 'boolean' },
   'terrain-maxzoom': { type: 'string' },
+  'terrain-smooth': { type: 'string' },
   force: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
 };
@@ -140,6 +141,23 @@ function parseTerrainMaxzoom(text) {
   return Number(text);
 }
 
+/**
+ * How far the terrain is smoothed, meters on the ground: the standard deviation of the Gaussian
+ * (smooth.mjs), 0 for Mapterhorn's heights as they are. 5 m takes out the curbs, platforms and
+ * walls a tilted map's mesh showed as bumps, and keeps the land's shape.
+ */
+export const TERRAIN_SMOOTH = { max: 50, default: 5 };
+
+/** The terrain's smoothing, a number of meters from 0 to `TERRAIN_SMOOTH.max`. */
+function parseTerrainSmooth(text) {
+  if (!/^\d+(\.\d+)?$/.test(text) || Number(text) > TERRAIN_SMOOTH.max) {
+    throw new RegionError(
+      `--terrain-smooth takes a number of meters from 0 to ${TERRAIN_SMOOTH.max}; got "${text}"`,
+    );
+  }
+  return Number(text);
+}
+
 /** The shapes of a named region of the kit's list. */
 function regionShapes(region) {
   return region.boxes.map(([west, south, east, north], index) =>
@@ -155,7 +173,8 @@ function regionShapes(region) {
  * resolve the paths. Throws a `RegionError` for every mistake, before anything runs.
  *
  * Returns `{ help }` alone for `--help`, else `{ name, shapes, osm, out, minzoom, maxzoom, cache,
- * planetiler, terrain, terrainMaxzoom, force }` (`terrainMaxzoom` null without `terrain`): the shapes in the order given (a region's where it stands), the paths
+ * planetiler, terrain, terrainMaxzoom, terrainSmooth, force }` (`terrainMaxzoom` and
+ * `terrainSmooth` null without `terrain`): the shapes in the order given (a region's where it stands), the paths
  * absolute, `osm` empty when the extracts are Geofabrik's.
  */
 export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir() }) {
@@ -224,6 +243,14 @@ export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir()
     : values['terrain-maxzoom'] === undefined
       ? TERRAIN_ZOOMS.default
       : parseTerrainMaxzoom(values['terrain-maxzoom']);
+  if (values['terrain-smooth'] !== undefined && !values.terrain) {
+    throw new RegionError('--terrain-smooth needs --terrain');
+  }
+  const terrainSmooth = !terrain
+    ? null
+    : values['terrain-smooth'] === undefined
+      ? TERRAIN_SMOOTH.default
+      : parseTerrainSmooth(values['terrain-smooth']);
   if (terrain && terrainMaxzoom < minzoom) {
     throw new RegionError(
       `--terrain-maxzoom (${terrainMaxzoom}) must not be below --minzoom (${minzoom})`,
@@ -243,6 +270,7 @@ export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir()
     planetiler: values.planetiler === undefined ? null : path(values.planetiler),
     terrain,
     terrainMaxzoom,
+    terrainSmooth,
     force: values.force ?? false,
   };
 }
@@ -278,6 +306,9 @@ Options:
                          on a tilted map, so cut it wider than the map's panBounds
   --terrain-maxzoom <z>  the terrain's highest zoom, 13 to ${TERRAIN_ZOOMS.max} (default ${TERRAIN_ZOOMS.default});
                          Mapterhorn's terrain ends at 13 to 18 depending on the area
+  --terrain-smooth <m>   smooths the terrain's heights by a blur of that many meters, 0 to
+                         ${TERRAIN_SMOOTH.max} (default ${TERRAIN_SMOOTH.default}); 0 keeps them as Mapterhorn has them, with
+                         the curbs and walls a tilted map shows as bumps
   --force                replace files of the same name in --out
   -h, --help             this text
 

@@ -718,7 +718,11 @@ compiles without any of these packages. Why: MapLibre is about 1.1 MB minified, 
 app's bundle only on a page that shows a map; and since no app touches MapLibre, the kit can update
 or replace it alone. three is loaded only when a map is first tilted (the dynamic `import()`s of
 `three-modules.ts`), so it reaches an app's bundle as a lazy chunk. Licenses: `maplibre-gl` and
-`pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. `three` is MIT and has
+`pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. The map region command
+(below) also imports `@jsquash/webp` (Apache-2.0; the libwebp it compiles to WebAssembly is
+BSD-3-Clause), whose one dependency, `wasm-feature-detect`, is Apache-2.0; no entry imports it, and
+`npm run check:dist` fails one that names it. It is installed with the package, not bundled, so it
+brings its own license. `three` is MIT and has
 no dependencies; `@types/three` (MIT) is a root dev dependency, and its own dependencies are dev
 only: `@dimforge/rapier3d-compat` (Apache-2.0), `@tweenjs/tween.js`, `@types/stats.js`,
 `@types/webxr`, `fflate` and `meshoptimizer` (all MIT). The package also carries the Kenney sedan,
@@ -1474,20 +1478,33 @@ and a style language are where a renderer's years go.
   all, or refused before anything runs, and the merge refuses a tile two cuts hold, since a vector
   tile cut from one extract lacks the other's ground. `--terrain`, opt-in (without it nothing of
   Mapterhorn is asked and no file written), adds `<name>-terrain.pmtiles`: `terrain.mjs` reads
-  Mapterhorn's list of archives and copies the shapes' tiles byte for byte (Terrarium WebP, by
-  byte ranges, never a whole archive; the planet to zoom 12, area archives above, which end at 13
-  to 18) up to `--terrain-maxzoom` (13 to 17, 15 by default), logging the count and size before
-  reading and each shape's last zoom. The file is written in the temporary folder like the others,
+  Mapterhorn's list of archives and reads the shapes' tiles (Terrarium WebP, by byte ranges, never
+  a whole archive; the planet to zoom 12, area archives above, which end at 13 to 18) up to
+  `--terrain-maxzoom` (13 to 17, 15 by default), logging the count and size before reading and each
+  shape's last zoom. It smooths their heights by a Gaussian of `--terrain-smooth` meters on the
+  ground (0 to 50, 5 by default; `smooth.mjs`), or copies them byte for byte with 0. Why smooth by
+  default: Mapterhorn's heights carry details a few meters across (platforms, curbs, retaining
+  walls), which a tilted map's mesh shows as bumps, so a line on a plain slope (a tram's tracks)
+  wobbled; finer meshes and coarser tiles were tried, and only a blur took the bumps out and kept
+  the land's shape. Each tile is blurred with a margin of its neighbors' heights, so no seam shows
+  between tiles, holding three rows of a zoom decoded at a time; a place with no height (beyond
+  the cut) is left out of the blur rather than taken as 0, and the heights are rounded to 0.1 m,
+  as the blur's fractions cost file size (the showcase's: 2.1 MB smoothed, 1.9 MB as read). The
+  tiles are decoded and encoded (lossless, `method` 4) by libwebp compiled to WebAssembly,
+  `@jsquash/webp` (`webp.mjs`, imported only for a smoothing, its `.wasm` files read from the
+  package by path, which Node needs). The file is written in the temporary folder like the others,
   so a failed read leaves nothing in `--out`; the command prints `terrain` for the app and the
   credit, "Terrain: Mapterhorn" (`https://mapterhorn.com/attribution`). Its parts are small units in
   `projects/neat-ui/bin/map-region/` (arguments, geometry, `.poly`, extract choice, the `.osm.pbf`
-  header, downloads, Planetiler, the PMTiles reader and writer, the merge, the terrain), plain Node ESM with
-  `pmtiles` its one dependency, which `npm run check:dist` lets it import (no app bundles it) and
+  header, downloads, Planetiler, the PMTiles reader and writer, the merge, the terrain, its
+  smoothing, the WebP codec), plain Node ESM with `pmtiles` and `@jsquash/webp` its dependencies,
+  which `npm run check:dist` lets it import (no app bundles it) and
   whose files and manifest entry it requires in the package. It deletes nothing but folders it made
   with `mkdtemp` in that run (`temp.mjs`, the guard). Its tests are `tools/map-region-*.test.mjs` in
   `npm run test:tools`: Planetiler is a stub that records its arguments and writes a small archive,
   Geofabrik a fake `fetch`, and the writer's archives are read back with `pmtiles`; no test
-  downloads anything or runs Planetiler.
+  downloads anything or runs Planetiler. The terrain's tests that smooth use real WebP tiles of
+  64 px (`terrariumTile`), the others text standing in for a tile, which names where it came from.
 - **The style is generated, not written** (`map-style.ts`, a function of its input alone): from the
   scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles layers. Its
   units: the land, areas (green, water, other land use), buildings, roads in two layers each (a

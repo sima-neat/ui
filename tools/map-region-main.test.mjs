@@ -10,14 +10,18 @@ import { tileIdToZxy } from 'pmtiles';
 import { RegionError } from '../projects/neat-ui/bin/map-region/args.mjs';
 import { EXTRAS_PROFILE, main } from '../projects/neat-ui/bin/map-region/main.mjs';
 import { openArchive } from '../projects/neat-ui/bin/map-region/pmtiles-file.mjs';
+import { terrariumHeights } from '../projects/neat-ui/bin/map-region/smooth.mjs';
 import { MAPTERHORN_LIST } from '../projects/neat-ui/bin/map-region/terrain.mjs';
+import { webpCodec } from '../projects/neat-ui/bin/map-region/webp.mjs';
 import {
   fixtureIndex,
   osmPbf,
   rangeServer,
   scratch,
   stubPlanetiler,
+  TERRAIN_TILE_SIZE,
   terrainArchive,
+  terrariumTile,
 } from './map-region-fixtures.mjs';
 
 const folders = scratch();
@@ -269,8 +273,16 @@ test('no network says what to do instead', async () => {
   );
 });
 
-/** Mapterhorn as a fake server over the Stuttgart shape: the planet (zoom 0 to 12) and one area. */
+/** The middle column of a terrain tile in the tests, where its ground steps up. */
+const STEP_AT = TERRAIN_TILE_SIZE / 2;
+
+/**
+ * Mapterhorn as a fake server over the Stuttgart shape: the planet (zoom 0 to 12) and one area.
+ * Its tiles are real ones, as the command smooths them by default: ground at 200 m that steps up
+ * to 210 m in the middle of each tile.
+ */
 async function mapterhorn(w) {
+  const tile = () => terrariumTile((px) => (px < STEP_AT ? 200 : 210));
   const shape = { west: 9.17, south: 48.76, east: 9.2, north: 48.78 };
   const planet = 'https://download.example/planet.pmtiles';
   const area = 'https://download.example/6-33-22.pmtiles';
@@ -288,6 +300,7 @@ async function mapterhorn(w) {
           minZoom: 0,
           maxZoom: 12,
           label: 'planet',
+          tile,
         }),
       },
     ],
@@ -299,6 +312,7 @@ async function mapterhorn(w) {
           minZoom: 13,
           maxZoom: 15,
           label: 'area',
+          tile,
         }),
       },
     ],
@@ -346,6 +360,47 @@ test('--terrain writes a third file through the temporary folder and prints its 
   assert.match(printed, /const terrain: NeatMapTerrain = \{ tiles: 'a-terrain\.pmtiles' \};/);
   assert.match(printed, /Terrain: Mapterhorn/);
   assert.match(printed, /https:\/\/mapterhorn\.com\/attribution/);
+});
+
+/** The heights of a row of the terrain file's tile `zoom/x/y` (the first of the zoom unless given). */
+async function terrainRow(path, zoom, row = 0) {
+  const archive = await openArchive(path);
+  try {
+    for await (const entry of archive.entries()) {
+      if (tileIdToZxy(entry.tileId)[0] !== zoom) continue;
+      const image = await (await webpCodec()).decode(await archive.tile(entry));
+      const heights = terrariumHeights(image.data);
+      return [...heights.subarray(row * image.width, (row + 1) * image.width)];
+    }
+  } finally {
+    await archive.close();
+  }
+  throw new Error(`no tile at zoom ${zoom}`);
+}
+
+test('--terrain smooths the heights by 5 m by default, and says so', async () => {
+  const w = world();
+  const server = await mapterhorn(w);
+  await terrainRun(w, ['--terrain'], { fetch: server.fetch });
+  const row = await terrainRow(join(w.out, 'a-terrain.pmtiles'), 15);
+  // At zoom 15 a test tile's pixel is about 12.6 m, so 5 m is 0.4 px: the step is eased over the
+  // pixels beside it, evenly, and the ground away from it stays where it was.
+  const [before, after] = [row[STEP_AT - 1], row[STEP_AT]];
+  assert.ok(before > 200 && before < 205, `${before} is raised toward the step`);
+  assert.ok(after > 205 && after < 210, `${after} is lowered toward it`);
+  assert.ok(Math.abs(before - 200 - (210 - after)) <= 0.1, 'evenly on both sides');
+  assert.equal(row[STEP_AT - 4], 200);
+  assert.equal(row[STEP_AT + 4], 210);
+  assert.match(w.lines.join('\n'), /Smoothed the terrain at zoom 15 by 5 m: \d+ tiles in/);
+});
+
+test('--terrain-smooth 0 keeps the heights as Mapterhorn has them', async () => {
+  const w = world();
+  const server = await mapterhorn(w);
+  await terrainRun(w, ['--terrain', '--terrain-smooth', '0'], { fetch: server.fetch });
+  const row = await terrainRow(join(w.out, 'a-terrain.pmtiles'), 15);
+  assert.deepEqual([row[STEP_AT - 1], row[STEP_AT]], [200, 210]);
+  assert.doesNotMatch(w.lines.join('\n'), /Smoothed/);
 });
 
 test('--terrain-maxzoom limits the zooms of the terrain', async () => {

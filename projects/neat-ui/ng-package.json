@@ -3,6 +3,7 @@
   "dest": "../../dist/neat-ui",
   "allowedNonPeerDependencies": [
     "@fontsource/roboto",
+    "@jsquash/webp",
     "@lucide/angular",
     "@shikijs/engine-javascript",
     "@shikijs/langs",

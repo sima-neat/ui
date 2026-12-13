@@ -43,6 +43,7 @@ test('the defaults: the current folder, zoom 12 to 16, the cache under ~/.cache,
     planetiler: null,
     terrain: false,
     terrainMaxzoom: null,
+    terrainSmooth: null,
     force: false,
   });
 });
@@ -238,4 +239,20 @@ test('--terrain is opt-in; --terrain-maxzoom takes 13 to 17 and defaults to 15',
   );
   assert.match(helpText(REGIONS), /--terrain\b/);
   assert.match(helpText(REGIONS), /--terrain-maxzoom/);
+});
+
+test('--terrain-smooth takes 0 to 50 meters, 5 by default, and needs --terrain', () => {
+  const box = ['--name', 'a', '--box', '0,0,1,1'];
+  assert.equal(parse([...box, '--terrain']).terrainSmooth, 5);
+  assert.equal(parse([...box, '--terrain', '--terrain-smooth', '0']).terrainSmooth, 0);
+  assert.equal(parse([...box, '--terrain', '--terrain-smooth', '2.5']).terrainSmooth, 2.5);
+  assert.equal(parse([...box, '--terrain', '--terrain-smooth', '50']).terrainSmooth, 50);
+  for (const bad of ['51', '-1', 'x', '', '1e3', '.5']) {
+    fails(
+      [...box, '--terrain', '--terrain-smooth', bad],
+      /--terrain-smooth takes a number of meters from 0 to 50/,
+    );
+  }
+  fails([...box, '--terrain-smooth', '5'], /--terrain-smooth needs --terrain/);
+  assert.match(helpText(REGIONS), /--terrain-smooth <m>/);
 });

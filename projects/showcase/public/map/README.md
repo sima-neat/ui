@@ -46,9 +46,12 @@ npx neat-map-region --name showcase --around 9.187424,48.773854,4000x4000 \
 ```
 
 That run also cuts a base map and extras of the wider box with Planetiler, as every run does; they
-were discarded, and only its `showcase-terrain.pmtiles` is kept: 1.9 MB, 17 tiles at zoom 12 to 14,
-cut on 2026-12-12. It stops at zoom 14 because zoom 15 made the file 5.9 MB, and a zoom 14 pixel
-(about 5 m) is finer than most of Mapterhorn's sources, which MapLibre enlarges above it.
+were discarded, and only its `showcase-terrain.pmtiles` is kept: 2.1 MB, 17 tiles at zoom 12 to 14,
+cut on 2026-12-13. Its heights are smoothed by the command's default blur of 5 m
+(`--terrain-smooth`), which took out the bumps a tram's platforms and walls made on a
+tilted map; as Mapterhorn has them (`--terrain-smooth 0`) the file was 1.9 MB. It stops at zoom 14
+because zoom 15 made the file 5.9 MB, and a zoom 14 pixel (about 5 m) is finer than most of
+Mapterhorn's sources, which MapLibre enlarges above it.
 
 ## License
 

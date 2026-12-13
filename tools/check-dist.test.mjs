@@ -512,6 +512,18 @@ test('check-dist fails another entry or the primary that names MapLibre, pmtiles
   }
 });
 
+test('check-dist fails an entry that names the map region command’s WebP codec', () => {
+  for (const [file, code] of [
+    ['fesm2022/sima-palette-ui-map.mjs', "const c = () => import('@jsquash/webp/decode.js');"],
+    [SEGMENTED, 'import encode from "@jsquash/webp";'],
+    ['types/sima-palette-ui-map.d.ts', "import type { EncodeOptions } from '@jsquash/webp';"],
+  ]) {
+    const problems = findProblems(distWith({ ...SHIPPABLE, [file]: code }));
+    assert.equal(problems.length, 1, code);
+    assert.match(problems[0], /names @jsquash\/webp, which only the map region command imports/);
+  }
+});
+
 test('check-dist leaves alone names that only start with maplibre-gl, pmtiles or three', () => {
   const code =
     'import { x } from "maplibre-gl-draw";\nimport { y } from "pmtiles-extra";\n' +

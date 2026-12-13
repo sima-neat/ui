@@ -9,6 +9,8 @@ import { deflateSync } from 'node:zlib';
 import { zxyToTileId } from 'pmtiles';
 import { tileRange } from '../projects/neat-ui/bin/map-region/geo.mjs';
 import { writeArchive } from '../projects/neat-ui/bin/map-region/pmtiles-file.mjs';
+import { terrariumPixels } from '../projects/neat-ui/bin/map-region/smooth.mjs';
+import { webpCodec } from '../projects/neat-ui/bin/map-region/webp.mjs';
 import { byteRange } from './byte-range.mjs';
 
 /** The system's temporary folder as it was when the tests started, whatever they set later. */
@@ -181,20 +183,49 @@ await writeArchive(option('output'), tiles, {
 /** Bytes that stand for a WebP tile: the RIFF and WEBP marks around `text`, which names it. */
 export const webpTile = (text) => Buffer.from(`RIFF\0\0\0\0WEBP${text}`);
 
+/** The side of a real terrain tile in the tests, px: Mapterhorn's are 512, which takes longer. */
+export const TERRAIN_TILE_SIZE = 64;
+
+/**
+ * A real terrain tile, Terrarium in lossless WebP, `TERRAIN_TILE_SIZE` px square: each pixel's
+ * height is `heightAt(px, py)` meters.
+ */
+export async function terrariumTile(heightAt) {
+  const size = TERRAIN_TILE_SIZE;
+  const heights = new Float64Array(size * size);
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) heights[py * size + px] = heightAt(px, py);
+  }
+  const codec = await webpCodec();
+  return Buffer.from(
+    await codec.encode({ data: terrariumPixels(heights), width: size, height: size }),
+  );
+}
+
 /**
  * Writes an archive of terrain tiles to `path` as Mapterhorn's are (WebP, no tile compression,
  * unless `tileType` says otherwise): the tiles of `shapes` (rectangles in degrees) at each zoom
- * from `minZoom` to `maxZoom`, each tile `webpTile('<z>/<x>/<y> <label>')`. Returns the archive's
- * bytes.
+ * from `minZoom` to `maxZoom`, each tile `tile(zoom, x, y, label)`, by default the fake
+ * `webpTile('<z>/<x>/<y> <label>')`, which names where it comes from. Returns the archive's bytes.
  */
-export async function terrainArchive(path, { shapes, minZoom, maxZoom, label, tileType = 4 }) {
+export async function terrainArchive(
+  path,
+  {
+    shapes,
+    minZoom,
+    maxZoom,
+    label,
+    tileType = 4,
+    tile = (zoom, x, y) => webpTile(`${zoom}/${x}/${y} ${label}`),
+  },
+) {
   const tiles = new Map();
   for (let zoom = minZoom; zoom <= maxZoom; zoom++) {
     for (const shape of shapes) {
       const { x0, y0, x1, y1 } = tileRange(shape, zoom);
       for (let x = x0; x <= x1; x++) {
         for (let y = y0; y <= y1; y++) {
-          tiles.set(zxyToTileId(zoom, x, y), webpTile(`${zoom}/${x}/${y} ${label}`));
+          tiles.set(zxyToTileId(zoom, x, y), await tile(zoom, x, y, label));
         }
       }
     }

@@ -8,6 +8,8 @@ import { RegionError } from './args.mjs';
 import { formatSize } from './download.mjs';
 import { centerOf, tileRange, unionBounds } from './geo.mjs';
 import { writeArchive } from './pmtiles-file.mjs';
+import { smoothTiles } from './smooth.mjs';
+import { webpCodec } from './webp.mjs';
 
 /** Mapterhorn's list of its archives: the planet and the area archives, with their zooms. */
 export const MAPTERHORN_LIST = 'https://download.mapterhorn.com/download_urls.json';
@@ -210,7 +212,9 @@ function shapeTiles(shapes, minzoom, maxzoom) {
  * `maxzoom` out of Mapterhorn's archives `sources` (from `terrainArchives`) and writes it to
  * `output`, a new file: a tile at zoom 12 or lower from the planet, a higher one from the area
  * archive whose tile holds it while its zooms reach that far. It looks up every tile first and
- * logs how many it reads and their size, then reads them. A shape whose terrain ends below
+ * logs how many it reads and their size, then reads them. With `smooth` above 0 (meters) it
+ * smooths their heights before writing them (`smoothTiles`); with 0, the default, it copies them
+ * byte for byte. A shape whose terrain ends below
  * `maxzoom` (no area archive, or one that ends lower) is cut as far as there is terrain, and the
  * log says how far.
  *
@@ -222,6 +226,7 @@ export async function cutTerrain({
   shapes,
   minzoom,
   maxzoom,
+  smooth = 0,
   sources,
   fetch = globalThis.fetch,
   output,
@@ -272,12 +277,20 @@ export async function cutTerrain({
     }
   });
 
-  async function* tiles() {
+  async function* read() {
     for (const { tileId, reader, entry } of found)
       yield { tileId, data: await reader.bytes(entry) };
   }
+  const tiles =
+    smooth > 0
+      ? await smoothTiles(await Array.fromAsync(read()), {
+          meters: smooth,
+          codec: await webpCodec(),
+          log,
+        })
+      : read();
   const bounds = unionBounds(shapes);
-  await writeArchive(output, tiles(), {
+  await writeArchive(output, tiles, {
     metadata: { encoding: 'terrarium', minzoom: lowest, maxzoom: highest },
     tileType: TileType.Webp,
     tileCompression: Compression.None,

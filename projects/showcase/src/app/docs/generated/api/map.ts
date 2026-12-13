@@ -806,7 +806,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte ranges, and says how many and how large before it does. Beyond the elevation tiles the ground lies at 0 m, so a tilted map that looks past their edge shows a wall there: cut the terrain wider than what the map lets the user see (its "
+              "text": ", 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte ranges, and says how many and how large before it does. It smooths the heights by a blur of 5 m, which takes out the curbs and walls a tilted map's ground would show as bumps and keeps the land's shape; "
+            },
+            {
+              "kind": "code",
+              "text": "--terrain-smooth"
+            },
+            {
+              "kind": "text",
+              "text": " sets the meters, 0 keeping them as Mapterhorn has them. Beyond the elevation tiles the ground lies at 0 m, so a tilted map that looks past their edge shows a wall there: cut the terrain wider than what the map lets the user see (its "
             },
             {
               "kind": "code",

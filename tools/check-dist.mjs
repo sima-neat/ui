@@ -244,6 +244,11 @@ const MAP_FILES = /(^|\/)(fesm2022\/sima-palette-ui-map\.mjs|types\/sima-palette
 /** The map region command: a Node program an app runs and never bundles, which reads pmtiles. */
 const MAP_REGION_CODE = /^bin\//;
 /**
+ * The WebP codec the map region command smooths the terrain with (libwebp in WebAssembly): the
+ * command's alone, so no entry's module or type declaration may name it.
+ */
+const REGION_ONLY_SPECIFIER = /['"]@jsquash\/webp(?:\/[^'"]*)?['"]/;
+/**
  * three.js in the map's own module: loaded through `three-modules.ts`'s dynamic `import()`s only,
  * so a flat map carries none of it. A static import or export of it would put it in the bundle of
  * every page with a map.
@@ -388,6 +393,9 @@ export function findProblems(dist) {
         problems.push(
           `${file} names MapLibre, pmtiles or three, which only @sima-palette/ui/map imports`,
         );
+      }
+      if (!MAP_REGION_CODE.test(path) && REGION_ONLY_SPECIFIER.test(source)) {
+        problems.push(`${file} names @jsquash/webp, which only the map region command imports`);
       }
       if (MAP_MODULE.test(path)) {
         for (const [, specifier] of source.matchAll(THREE_STATIC)) {
