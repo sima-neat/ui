@@ -90,12 +90,14 @@ class RangeSource {
 /**
  * An archive on a server, opened for looking up tiles: `entry(tileId)` gives where a tile's content
  * lies (`{ offset, length }` in the file) or null when the archive lacks it, and `bytes(entry)`
- * reads it as stored. Only uncompressed WebP tiles, Mapterhorn's, are taken.
+ * reads it as stored. Only uncompressed WebP tiles, Mapterhorn's, are taken. What the `pmtiles`
+ * package throws for a file that is no archive it reads (a wrong magic number, a broken
+ * directory) becomes a `RegionError` naming the file, as every failure of the command is.
  */
 async function openRemote(url, fetch) {
   const source = new RangeSource(url, fetch);
   const archive = new PMTiles(source);
-  const header = await archive.getHeader();
+  const header = await unlessUnreadable(url, () => archive.getHeader());
   if (header.tileType !== TileType.Webp || header.tileCompression !== Compression.None) {
     throw new RegionError(
       `${url} holds no uncompressed WebP tiles (tile type ${header.tileType}, compression ${header.tileCompression}), which the command reads`,
@@ -103,11 +105,15 @@ async function openRemote(url, fetch) {
   }
   return {
     // The `pmtiles` package's own lookup (`getZxyAttempt`), stopping short of reading the tile.
+    // `archive.cache.getDirectory` is no documented API of the package, which is why `pmtiles` is
+    // pinned to an exact version: a new one is checked against this before it is taken.
     async entry(tileId) {
       let offset = header.rootDirectoryOffset;
       let length = header.rootDirectoryLength;
       for (let depth = 0; depth <= 3; depth++) {
-        const directory = await archive.cache.getDirectory(source, offset, length, header);
+        const directory = await unlessUnreadable(url, () =>
+          archive.cache.getDirectory(source, offset, length, header),
+        );
         const entry = findTile(directory, tileId);
         if (!entry) return null;
         if (entry.runLength > 0) {
@@ -126,6 +132,20 @@ async function openRemote(url, fetch) {
       return new Uint8Array(data);
     },
   };
+}
+
+/**
+ * What `read` gives, or for an error of the `pmtiles` package a `RegionError` saying that `url` is
+ * no archive the command reads; the command's own `RegionError`s (a failed download) pass as they
+ * are.
+ */
+async function unlessUnreadable(url, read) {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof RegionError) throw error;
+    throw new RegionError(`${url} is no PMTiles archive the command reads (${error.message})`);
+  }
 }
 
 /** Whether a list item gives an address and whole zooms. */
@@ -212,7 +232,9 @@ function shapeTiles(shapes, minzoom, maxzoom) {
  * `maxzoom` out of Mapterhorn's archives `sources` (from `terrainArchives`) and writes it to
  * `output`, a new file: a tile at zoom 12 or lower from the planet, a higher one from the area
  * archive whose tile holds it while its zooms reach that far. It looks up every tile first and
- * logs how many it reads and their size, then reads them. With `smooth` above 0 (meters) it
+ * logs how many it reads and their size, then reads them, one request at a time: a few seconds
+ * for a city, and minutes for a region of thousands of tiles, where reading several at once would
+ * pay. With `smooth` above 0 (meters) it
  * smooths their heights before writing them (`smoothTiles`); with 0, the default, it copies them
  * byte for byte. A shape whose terrain ends below
  * `maxzoom` (no area archive, or one that ends lower) is cut as far as there is terrain, and the

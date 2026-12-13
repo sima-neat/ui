@@ -428,7 +428,13 @@ test('--terrain refuses an existing terrain file before anything is read, and --
 test("--terrain asks for Mapterhorn's list before Planetiler runs, and fails at once without it", async () => {
   const w = world();
   const down = async () => new Response('unavailable', { status: 503 });
-  await assert.rejects(terrainRun(w, ['--terrain'], { fetch: down }), RegionError);
+  await assert.rejects(
+    terrainRun(w, ['--terrain'], { fetch: down }),
+    (error) =>
+      error instanceof RegionError &&
+      error.message ===
+        `cannot download ${MAPTERHORN_LIST}: HTTP 503; try again, or leave out --terrain`,
+  );
   assert.deepEqual(w.calls(), [], 'no cut was made');
   assert.equal(existsSync(w.out) ? readdirSync(w.out).length : 0, 0, 'nothing in --out');
 });
@@ -443,7 +449,14 @@ test('a terrain cut that fails midway leaves --out without any of the files', as
     }
     return server.fetch(url, init);
   };
-  await assert.rejects(terrainRun(w, ['--terrain'], { fetch: failing }), RegionError);
+  await assert.rejects(
+    terrainRun(w, ['--terrain'], { fetch: failing }),
+    (error) =>
+      error instanceof RegionError &&
+      /^cannot download https:\/\/download\.example\/6-33-22\.pmtiles \(connection reset\); try again, or leave out --terrain$/.test(
+        error.message,
+      ),
+  );
   assert.equal(existsSync(w.out) ? readdirSync(w.out).length : 0, 0, 'nothing in --out');
   assert.deepEqual(readdirSync(join(w.cache, 'tmp')), [], 'the temporary folder is gone');
 });

@@ -267,6 +267,48 @@ test('a shape with no terrain at these zooms beside one with some is said, and t
   assert.deepEqual(lines.slice(1), [`Mapterhorn has no terrain for ${DESERT.label}`]);
 });
 
+/** Cuts zoom 13 of Stuttgart from `fetch`'s Mapterhorn into `out`, as the refusals need. */
+const cutWith = async (fetch, out) =>
+  cutTerrain({
+    shapes: [STUTTGART],
+    minzoom: 13,
+    maxzoom: 13,
+    sources: await terrainArchives({ fetch }),
+    fetch,
+    output: join(out, 'terrain.pmtiles'),
+    log: () => {},
+  });
+
+test('a file that is no PMTiles archive is refused by its address, not by the package’s words', async () => {
+  const { files, fetch, out } = await mapterhorn();
+  files.get(AREA).data = Buffer.from('<html>Not here</html>'.padEnd(200, ' '));
+  await assert.rejects(cutWith(fetch, out), (error) => {
+    assert.ok(error instanceof RegionError);
+    assert.match(error.message, new RegExp(`^${AREA} is no PMTiles archive the command reads \\(`));
+    return true;
+  });
+  assert.equal(existsSync(join(out, 'terrain.pmtiles')), false);
+});
+
+test('a whole file answered without its length, for a range, is refused as no range answer', async () => {
+  const { fetch: serve, out } = await mapterhorn();
+  const fetch = async (url, init) => {
+    const response = await serve(url, init);
+    if (!url.startsWith(AREA)) return response;
+    // A server that ignores the range and sends the file whole, its length not said.
+    const whole = await serve(url);
+    return new Response(whole.body, { status: 200 });
+  };
+  await assert.rejects(cutWith(fetch, out), (error) => {
+    assert.ok(error instanceof RegionError);
+    assert.equal(
+      error.message,
+      `${AREA} answers no range requests; try again later, or leave out --terrain`,
+    );
+    return true;
+  });
+});
+
 test('an archive of other tiles than uncompressed WebP is refused', async () => {
   const { files, fetch, out } = await mapterhorn();
   files.get(AREA).data = await terrainArchive(join(out, 'png.pmtiles'), {

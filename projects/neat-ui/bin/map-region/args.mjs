@@ -127,7 +127,10 @@ function parseZoom(text, option) {
   return Number(text);
 }
 
-/** The terrain's zooms: Mapterhorn's area archives end at 13 to 18, of which the command reads up to 17. */
+/**
+ * The terrain's zooms: Mapterhorn's area archives end at 13 to 18, of which the command reads up
+ * to 17.
+ */
 export const TERRAIN_ZOOMS = { min: 13, max: 17, default: 15 };
 
 /** The terrain's highest zoom, a whole number within `TERRAIN_ZOOMS`. */
@@ -174,8 +177,8 @@ function regionShapes(region) {
  *
  * Returns `{ help }` alone for `--help`, else `{ name, shapes, osm, out, minzoom, maxzoom, cache,
  * planetiler, terrain, terrainMaxzoom, terrainSmooth, force }` (`terrainMaxzoom` and
- * `terrainSmooth` null without `terrain`): the shapes in the order given (a region's where it stands), the paths
- * absolute, `osm` empty when the extracts are Geofabrik's.
+ * `terrainSmooth` null without `terrain`): the shapes in the order given (a region's where it
+ * stands), the paths absolute, `osm` empty when the extracts are Geofabrik's.
  */
 export function parseArgs(argv, { regions, cwd = process.cwd(), home = homedir() }) {
   let parsed;
