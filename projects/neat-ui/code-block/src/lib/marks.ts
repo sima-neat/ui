@@ -9,7 +9,7 @@ import type { CodeLine, CodeRun } from './lines';
  *
  * - `{ lines: [4, 6] }` marks lines 4 to 6 and `{ line: 9 }` line 9 alone, each with a band
  *   across the block.
- * - `{ line: 9, text: 'model.run' }` marks the first `model.run` on line 9, with a marker behind
+ * - `{ line: 9, text: 'model.run' }` marks the first `model.run` on line 9, with a patch behind
  *   it.
  * - `{ line: 9, from: 12, to: 20 }` marks columns 12 to 20 of line 9, for text that comes more
  *   than once on its line.

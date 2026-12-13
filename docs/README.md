@@ -81,6 +81,7 @@ For how to write for the kit, see [writing.md](writing.md); for its words, [glos
 - [Gauge](components/gauge.md)
 - [Heatmap](components/heatmap.md)
 - [Label timeline](components/label-timeline.md)
+- [Map](components/map.md)
 - [Score bars](components/score-bars.md)
 - [Sparkline](components/sparkline.md)
 - [Stacked chart](components/stacked-chart.md)

@@ -1,0 +1,82 @@
+/*
+ * The host takes the size the app gives it and none of its own, as the diagram's does: MapLibre
+ * sizes its canvas to the element it draws in, which fills the host. The attribution sits in the
+ * bottom right corner over the map, its controls in the top right, the note in the middle.
+ */
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--neat-space-4);
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}
+
+/* The map's own controls, the north button: in the top right corner, over the map. */
+.controls {
+  position: absolute;
+  top: var(--neat-space-2);
+  right: var(--neat-space-2);
+  display: flex;
+  gap: var(--neat-space-2);
+}
+
+.attribution {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--neat-space-2);
+  font-size: var(--neat-text-xs);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--neat-surface) 80%, transparent);
+  border-top-left-radius: var(--radius);
+}
+
+/*
+ * A middle dot between two parts of the attribution; its empty alternative is not read out. Each
+ * part is a span around its link, so the dot is no part of a link: not underlined, not clicked.
+ */
+.attribution > * + *::before {
+  content: '·';
+  content: '·' / '';
+  margin-inline: 0.35em;
+}
+
+.attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/*
+ * The readout: placed by each frame with a transform from the map's top left. Its look is the kit's
+ * readout (the template's classes); hidden, it takes no room whatever its display says.
+ */
+.readout {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.readout[hidden] {
+  display: none;
+}

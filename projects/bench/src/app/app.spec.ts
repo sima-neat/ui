@@ -12,6 +12,7 @@ const VIEWS = [
   { path: '/vflow', view: 'bench-vflow-host', title: 'vflow' },
   { path: '/none', view: 'bench-none-host', title: 'None' },
   { path: '/bev', view: 'bench-bev-host', title: "Bird's-eye view" },
+  { path: '/map', view: 'bench-map-host', title: 'Map' },
   { path: '/results', view: 'bench-results-view', title: 'Results' },
 ];
 
@@ -47,7 +48,7 @@ describe('App', () => {
       a.getAttribute('href'),
     );
     expect(heading()).toBe('neat-ui rendering bench');
-    expect(links).toEqual(['#/kit', '#/vflow', '#/none', '#/bev', '#/results']);
+    expect(links).toEqual(['#/kit', '#/vflow', '#/none', '#/bev', '#/map', '#/results']);
   });
 
   it.each(VIEWS)('routes $path to its own view', async ({ path, view, title }) => {

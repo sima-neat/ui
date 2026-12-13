@@ -16,19 +16,23 @@ import {
   pictureFrame,
   pictureAreaProblem,
   picturePath,
+  REAL_CLOCK_PARTS,
+  runJobs,
   serve,
   stalePictures,
   topicsToCapture,
   trimToContent,
+  usesRealClock,
 } from './docs-capture.mjs';
 
 describe('browserArgs', () => {
-  it('launches Chrome with the fake media flags and a fake voice file', () => {
-    assert.deepEqual(browserArgs('/tmp/fake-voice-x/voice.wav'), [
+  it('launches Chrome with the fake media flags, a fake voice file and a fake camera file', () => {
+    assert.deepEqual(browserArgs('/tmp/fake-voice-x/voice.wav', '/tmp/fake-camera-x/camera.y4m'), [
       '--autoplay-policy=no-user-gesture-required',
       '--use-fake-ui-for-media-stream',
       '--use-fake-device-for-media-stream',
       '--use-file-for-fake-audio-capture=/tmp/fake-voice-x/voice.wav',
+      '--use-file-for-fake-video-capture=/tmp/fake-camera-x/camera.y4m',
     ]);
   });
 });
@@ -64,6 +68,15 @@ describe('parseArgs', () => {
     assert.equal(parseArgs(['--gallery']).gallery, true);
     assert.equal(parseArgs(['--only', 'animations']).only, 'animations');
     assert.equal(parseArgs(['--only', 'stills']).only, 'stills');
+  });
+
+  it('takes how many examples run at once, 6 by default, a whole number from 1', () => {
+    assert.equal(parseArgs([]).jobs, 6);
+    assert.equal(parseArgs(['--jobs', '1']).jobs, 1);
+    assert.equal(parseArgs(['--jobs', '8']).jobs, 8);
+    for (const bad of ['0', '-2', '1.5', 'many']) {
+      assert.throws(() => parseArgs(['--jobs', bad]), /--jobs takes a whole number from 1/);
+    }
   });
 
   it('refuses an unknown option, a missing value and a settle time that is no number', () => {
@@ -326,6 +339,7 @@ describe('serve', () => {
       await mkdir(join(root, 'media'));
       await writeFile(join(root, 'index.html'), '<app-root></app-root>');
       await writeFile(join(root, 'media', 'main.js'), 'run()');
+      await writeFile(join(root, 'media', 'worker.mjs'), 'work()');
       const server = await serve(root);
       try {
         const get = (path) => fetch(`${server.url}${path}`);
@@ -335,8 +349,24 @@ describe('serve', () => {
         const script = await get('/media/main.js');
         assert.equal(script.headers.get('content-type'), 'text/javascript; charset=utf-8');
         assert.equal(await script.text(), 'run()');
+        const worker = await get('/media/worker.mjs?v=1');
+        assert.equal(
+          worker.headers.get('content-type'),
+          'text/javascript; charset=utf-8',
+          'a module worker, as the map starts, refuses any other type',
+        );
         assert.equal((await get('/missing.js')).status, 404);
         assert.equal((await get('/media')).status, 200, 'a folder name is a route');
+        assert.equal(script.headers.get('accept-ranges'), 'bytes');
+        const part = await fetch(`${server.url}/media/main.js`, {
+          headers: { range: 'bytes=1-3' },
+        });
+        assert.equal(part.status, 206, 'a range, as a .pmtiles reader asks');
+        assert.equal(part.headers.get('content-range'), 'bytes 1-3/5');
+        assert.equal(await part.text(), 'un(');
+        const past = await fetch(`${server.url}/media/main.js`, { headers: { range: 'bytes=9-' } });
+        assert.equal(past.status, 416);
+        assert.equal(past.headers.get('content-range'), 'bytes */5');
       } finally {
         await server.close();
       }
@@ -423,5 +453,124 @@ describe('animationEncoding', () => {
       loop: 0,
       delay: [50, 50],
     });
+  });
+});
+
+describe('usesRealClock', () => {
+  it('takes an example that shows a part the list names, push-to-talk', () => {
+    assert.deepEqual(REAL_CLOCK_PARTS, ['@sima-palette/ui/chat#NeatPushToTalk']);
+    assert.equal(
+      usesRealClock({
+        shows: ['@sima-palette/ui#NeatButton', '@sima-palette/ui/chat#NeatPushToTalk'],
+      }),
+      true,
+    );
+  });
+
+  it("leaves every other example to the fake clock, the chat's other parts too", () => {
+    assert.equal(usesRealClock({ shows: ['@sima-palette/ui#NeatButton'] }), false);
+    assert.equal(usesRealClock({ shows: ['@sima-palette/ui/map#NeatMap'] }), false, 'measured');
+    assert.equal(
+      usesRealClock({ shows: ['@sima-palette/ui/chat#NeatMessageBox'] }),
+      false,
+      'measured',
+    );
+    assert.equal(usesRealClock({ shows: ['@sima-palette/ui/chat#NeatPushToTalkX'] }), false);
+    assert.equal(usesRealClock({ shows: [] }), false);
+    assert.equal(usesRealClock({}), false);
+  });
+});
+
+describe('runJobs', () => {
+  /** A job of `label` that takes `ms` and tells `log` when it starts and ends. */
+  const job = (name, { label = 'a', ms = 5, alone = false, log, fail = false }) => ({
+    label,
+    example: { name, alone },
+    run: async () => {
+      log.push(`start ${name}`);
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      log.push(`end ${name}`);
+      if (fail) throw new Error(`${name} failed`);
+      return name;
+    },
+  });
+  const alone = (j) => j.example.alone;
+
+  it('gives the results in the jobs’ order, whatever order they finish in', async () => {
+    const log = [];
+    const jobs = [
+      job('slow', { ms: 30, log }),
+      job('quick', { ms: 1, log }),
+      job('mid', { ms: 10, log }),
+    ];
+    assert.deepEqual(await runJobs(jobs, { width: 3, alone }), ['slow', 'quick', 'mid']);
+    assert.equal(log.indexOf('end quick') < log.indexOf('end slow'), true, 'they ran at once');
+  });
+
+  it('runs at most `width` at once', async () => {
+    const log = [];
+    let running = 0;
+    let most = 0;
+    const jobs = Array.from({ length: 9 }, (_, i) => ({
+      label: 'a',
+      example: {},
+      run: async () => {
+        most = Math.max(most, ++running);
+        await new Promise((resolve) => setTimeout(resolve, 3 + (i % 3)));
+        running--;
+        log.push(i);
+        return i;
+      },
+    }));
+    assert.deepEqual(
+      await runJobs(jobs, { width: 3, alone: () => false }),
+      [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    );
+    assert.equal(most, 3);
+    const one = await runJobs(jobs, { width: 1, alone: () => false });
+    assert.equal(one.length, 9);
+  });
+
+  it('runs the jobs `alone` picks after all the others, one at a time', async () => {
+    const log = [];
+    const jobs = [
+      job('map 1', { alone: true, log }),
+      job('button', { log }),
+      job('map 2', { alone: true, log }),
+      job('slider', { log, ms: 20 }),
+    ];
+    assert.deepEqual(await runJobs(jobs, { width: 4, alone }), [
+      'map 1',
+      'button',
+      'map 2',
+      'slider',
+    ]);
+    assert.deepEqual(log.slice(-4), ['start map 1', 'end map 1', 'start map 2', 'end map 2']);
+  });
+
+  it('tells when the last job of a label is done, with the label’s count', async () => {
+    const log = [];
+    const told = [];
+    const jobs = [
+      job('1', { label: 'light button', log }),
+      job('2', { label: 'light button', log, ms: 15 }),
+      job('3', { label: 'dark button', log }),
+    ];
+    await runJobs(jobs, { width: 2, alone, done: (label, count) => told.push([label, count]) });
+    assert.deepEqual(told.sort(), [
+      ['dark button', 1],
+      ['light button', 2],
+    ]);
+  });
+
+  it('starts no job after one fails, and rejects with that one’s error', async () => {
+    const log = [];
+    const jobs = [
+      job('bad', { log, fail: true, ms: 1 }),
+      job('later', { log, ms: 1 }),
+      job('last', { log, ms: 1, alone: true }),
+    ];
+    await assert.rejects(runJobs(jobs, { width: 1, alone }), /bad failed/);
+    assert.deepEqual(log, ['start bad', 'end bad']);
   });
 });

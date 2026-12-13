@@ -94,7 +94,7 @@ export type NeatCodeOverflow = 'wrap' | 'scroll';
  * readonly marks: NeatCodeMark[] = [{ lines: [4, 6] }, { line: 9, text: 'model.run' }];
  * ```
  *
- * A marked line gets a band across the block, and a marked part a rounded marker behind it, both
+ * A marked line gets a band across the block, and a marked part a rounded patch behind it, both
  * in the theme's mark tint (`--neat-code-mark`). Marked code keeps its colors, each held to 4.5:1
  * on the tint. The rest dims to the muted text color, which still reads at 4.5:1 on the block.
  * `[dim]="false"` leaves the rest as it is.

@@ -1,6 +1,11 @@
 import { BevCanvas, type BevInputs, type BevTheme, packRgb } from './bev-canvas';
 import { calls, type Recorded, type Recording, sets, stubCanvases } from './canvas.testing';
-import { GRID_ALPHA, type LabelColors, type LabelLook, OBJECT_FILL_ALPHA } from './colors';
+import {
+  ɵGRID_ALPHA as GRID_ALPHA,
+  type ɵLabelColors as LabelColors,
+  type ɵLabelLook as LabelLook,
+  ɵOBJECT_FILL_ALPHA as OBJECT_FILL_ALPHA,
+} from '@sima-palette/ui';
 import { bevPlot, type BevView, defaultView, spokeList } from './geometry';
 import type { NeatBevFrame, NeatBevObject } from './model';
 
@@ -542,7 +547,7 @@ describe('BevCanvas', () => {
           .at(-1)?.value;
       expect(alphaAt(fills[0])).toBe(1);
       expect(alphaAt(fills[1])).toBe(GRID_ALPHA);
-      // Closed, though it does not say `closed`, and not outlined: the one stroke is the marker's.
+      // Closed, though it does not say `closed`, and not outlined: the one stroke is the vehicle's.
       expect(calls(log, 'closePath')).toHaveLength(3);
       expect(calls(log, 'stroke')).toHaveLength(1);
     });
@@ -596,7 +601,7 @@ describe('BevCanvas', () => {
         -1,
       );
       expect(sets(main(), 'fillStyle')[0]).toBe('#zone');
-      expect(calls(main(), 'fill').length).toBe(2); // the tint and the vehicle's marker
+      expect(calls(main(), 'fill').length).toBe(2); // the tint and the vehicle
     });
 
     it("lets the label style row win over the line's own style", () => {
@@ -617,7 +622,7 @@ describe('BevCanvas', () => {
       expect(dashes).not.toContainEqual([6, 4]);
     });
 
-    it('draws the vehicle as a marker pointing forward', () => {
+    it('draws the vehicle as a triangle pointing forward', () => {
       draw(null);
       const tip = calls(main(), 'moveTo').at(-1);
       expect(tip?.args).toEqual([200, 191]);

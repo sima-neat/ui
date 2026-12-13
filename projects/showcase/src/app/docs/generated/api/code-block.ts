@@ -194,7 +194,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A marked line gets a band across the block, and a marked part a rounded marker behind it, both in the theme's mark tint ("
+              "text": "A marked line gets a band across the block, and a marked part a rounded patch behind it, both in the theme's mark tint ("
             },
             {
               "kind": "code",
@@ -785,7 +785,7 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": " on line 9, with a marker behind it."
+                "text": " on line 9, with a patch behind it."
               }
             ],
             [

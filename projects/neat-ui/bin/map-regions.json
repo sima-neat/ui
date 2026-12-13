@@ -1,0 +1,45 @@
+{
+  "about": "The named regions of neat-map-region: the map areas of automotive datasets, each with the source its extent comes from and how its box was derived. A box is [west, south, east, north] in degrees. The nuScenes boxes take the maps' sizes as meters on the ground, as the devkit's export_poses.py does; were they Web Mercator meters, as map_api.py's note on the projection might be read, the maps would be smaller and still inside the boxes. nuPlan's maps are not listed: their extents are only in the dataset's map files, which need a registered account to download, and no published source gives them.",
+  "regions": [
+    {
+      "id": "nuscenes-boston-seaport",
+      "name": "Boston Seaport (nuScenes map boston-seaport)",
+      "boxes": [[-71.057854, 42.336849, -71.021645, 42.355877]],
+      "source": [
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/map_expansion/map_api.py#L45-L59",
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/scripts/export_poses.py#L20-L70"
+      ],
+      "derivation": "The map's south-west corner, lat 42.336849169438615, lon -71.05785369873047, and its size, 2979.5 m east by 2118.1 m north, from the devkit's NuScenesMap doc; the north and east edges from export_poses.py's own conversion (a sphere of 6378137 m), rounded outward to 6 decimals."
+    },
+    {
+      "id": "nuscenes-singapore-one-north",
+      "name": "Singapore One North (nuScenes map singapore-onenorth)",
+      "boxes": [[103.784751, 1.28821, 103.799, 1.306401]],
+      "source": [
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/map_expansion/map_api.py#L45-L59",
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/scripts/export_poses.py#L20-L70"
+      ],
+      "derivation": "The map's south-west corner, lat 1.2882100868743724, lon 103.78475189208984, and its size, 1585.6 m east by 2025.0 m north, from the devkit's NuScenesMap doc; the north and east edges from export_poses.py's own conversion (a sphere of 6378137 m), rounded outward to 6 decimals."
+    },
+    {
+      "id": "nuscenes-singapore-queenstown",
+      "name": "Singapore Queenstown (nuScenes map singapore-queenstown)",
+      "boxes": [[103.767414, 1.278256, 103.796425, 1.311379]],
+      "source": [
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/map_expansion/map_api.py#L45-L59",
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/scripts/export_poses.py#L20-L70"
+      ],
+      "derivation": "The map's south-west corner, lat 1.2782562240223188, lon 103.76741409301758, and its size, 3228.6 m east by 3687.1 m north, from the devkit's NuScenesMap doc; the north and east edges from export_poses.py's own conversion (a sphere of 6378137 m), rounded outward to 6 decimals."
+    },
+    {
+      "id": "nuscenes-singapore-holland-village",
+      "name": "Singapore Holland Village (nuScenes map singapore-hollandvillage)",
+      "boxes": [[103.782176, 1.299365, 103.807411, 1.325623]],
+      "source": [
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/map_expansion/map_api.py#L45-L59",
+        "https://github.com/nutonomy/nuscenes-devkit/blob/b40adc467b919192899405d9b77871afee8efa07/python-sdk/nuscenes/scripts/export_poses.py#L20-L70"
+      ],
+      "derivation": "The map's south-west corner, lat 1.2993652317780957, lon 103.78217697143555, and its size, 2808.3 m east by 2922.9 m north, from the devkit's NuScenesMap doc; the north and east edges from export_poses.py's own conversion (a sphere of 6378137 m), rounded outward to 6 decimals."
+    }
+  ]
+}

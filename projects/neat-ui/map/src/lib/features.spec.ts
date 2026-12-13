@@ -1,0 +1,328 @@
+import type { ɵLabelLook as LabelLook } from '@sima-palette/ui';
+
+import { layerFeatures } from './features';
+import type { NeatMapFeatureCollection } from './model';
+
+/** Each label's look: its color is a name, since the features only carry it. */
+const LOOKS: Record<string, LabelLook> = {
+  car: { color: 'color-car', rgb: null, style: null, width: 2 },
+  bus: { color: 'color-bus', rgb: null, style: 'dotted', width: 4 },
+  lane: { color: 'color-lane', rgb: null, style: 'dashed', width: 3 },
+};
+const look = (label: string): LabelLook =>
+  LOOKS[label] ?? { color: `color-${label}`, rgb: null, style: null, width: 2 };
+
+const pairs = (...values: number[]) => new Float64Array(values);
+
+describe('the lines’ features', () => {
+  it('draws a line in its label’s look, its own dash under a style row’s, and closes it when asked', () => {
+    const { lines } = layerFeatures(
+      {
+        lines: [
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49), style: 'dotted' },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49), style: 'dotted' },
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), closed: true },
+        ],
+      },
+      look,
+    );
+    expect(lines.features.map((f) => f.properties)).toEqual([
+      { color: 'color-car', width: 2, dash: 'dotted' },
+      { color: 'color-lane', width: 3, dash: 'dashed' },
+      { color: 'color-car', width: 2, dash: 'solid' },
+    ]);
+    expect(lines.features[2].geometry).toEqual({
+      type: 'LineString',
+      coordinates: [
+        [8, 49],
+        [8.1, 49],
+        [8.1, 49.1],
+        [8, 49],
+      ],
+    });
+  });
+
+  it('leaves out a line of fewer than two points', () => {
+    const { lines } = layerFeatures({ lines: [{ label: 'car', lonLat: pairs(8, 49) }] }, look);
+    expect(lines.features).toEqual([]);
+  });
+
+  it('makes each filled line one closed area of its label, drawn without an outline', () => {
+    const { lines, areas } = layerFeatures(
+      {
+        lines: [
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1, 8, 49), fill: true },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49), fill: true },
+        ],
+      },
+      look,
+    );
+    expect(lines.features).toEqual([]);
+    expect(areas.features).toHaveLength(2);
+    const ring = [
+      [8, 49],
+      [8.1, 49],
+      [8.1, 49.1],
+      [8, 49],
+    ];
+    // An area carries its label's look as every feature does; its layer draws no line.
+    for (const area of areas.features) {
+      expect(area).toEqual({
+        type: 'Feature',
+        geometry: { type: 'Polygon', coordinates: [ring] },
+        properties: { color: 'color-lane', width: 3, dash: 'dashed' },
+      });
+    }
+  });
+});
+
+describe('the colors the features carry', () => {
+  /** A style row's color in a notation MapLibre may not parse, as the page resolved it. */
+  const resolved = (label: string): LabelLook => ({
+    color: 'oklch(0.6 0.2 250)',
+    rgb: [0.2, 0.4, 0.6],
+    style: label === 'lane' ? 'dashed' : null,
+    width: 2,
+  });
+
+  it('give MapLibre a color the page resolved as rgb(), in every kind of feature', () => {
+    const frame = layerFeatures(
+      {
+        lines: [
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, 49) },
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49, 8.1, 49.1), fill: true },
+        ],
+      },
+      resolved,
+    );
+    for (const collection of [frame.lines, frame.areas]) {
+      expect(collection.features).not.toHaveLength(0);
+      for (const feature of collection.features) {
+        expect(feature.properties.color).toBe('rgb(51 102 153)');
+      }
+    }
+    const geojson: NeatMapFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [8, 49] }, properties: null },
+      ],
+    };
+    expect(layerFeatures({ geojson }, resolved).points.features[0].properties.color).toBe(
+      'rgb(51 102 153)',
+    );
+    const points = [{ label: 'bus', lonLat: pairs(8, 49) }];
+    expect(layerFeatures({ points }, resolved).points.features[0].properties.color).toBe(
+      'rgb(51 102 153)',
+    );
+  });
+
+  it('give MapLibre the CSS text as it is where the page could not resolve it', () => {
+    const { lines } = layerFeatures(
+      { lines: [{ label: 'lane', lonLat: pairs(8, 49, 8.1, 49) }] },
+      () => ({
+        color: 'oklch(0.6 0.2 250)',
+        rgb: null,
+        style: null,
+        width: 2,
+      }),
+    );
+    expect(lines.features.map((f) => f.properties.color)).toEqual(['oklch(0.6 0.2 250)']);
+  });
+});
+
+describe('layerFeatures', () => {
+  it('gives each set of points one multi-point, and none for an empty set', () => {
+    const { points } = layerFeatures(
+      {
+        points: [
+          { label: 'car', lonLat: pairs(8, 49, 8.1, 49.1) },
+          { label: 'bus', lonLat: pairs() },
+        ],
+      },
+      look,
+    );
+    expect(points.features).toEqual([
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'MultiPoint',
+          coordinates: [
+            [8, 49],
+            [8.1, 49.1],
+          ],
+        },
+        properties: { color: 'color-car', width: 2, dash: 'solid' },
+      },
+    ]);
+  });
+
+  it('leaves out the positions that are no finite numbers, and a line too short without them', () => {
+    const { points, lines, areas } = layerFeatures(
+      {
+        points: [
+          { label: 'car', lonLat: pairs(8, NaN, 8.1, 49.1, Infinity, 49) },
+          { label: 'bus', lonLat: pairs(NaN, 49) },
+        ],
+        lines: [
+          { label: 'lane', lonLat: pairs(8, 49, NaN, 49.1, 8.2, 49.2) },
+          { label: 'lane', lonLat: pairs(8, 49, 8.1, -Infinity) },
+          { label: 'zone', fill: true, lonLat: pairs(8, 49, 8.1, 49, 8.1, NaN, 8, 49.1) },
+          { label: 'zone', fill: true, lonLat: pairs(8, 49, 8.1, 49, NaN, NaN) },
+        ],
+      },
+      look,
+    );
+    const coordinates = (f: { geometry: unknown }) =>
+      (f.geometry as { coordinates: unknown }).coordinates;
+    expect(points.features.map(coordinates)).toEqual([[[8.1, 49.1]]]);
+    expect(lines.features.map(coordinates)).toEqual([
+      [
+        [8, 49],
+        [8.2, 49.2],
+      ],
+    ]);
+    expect(areas.features.map(coordinates)).toEqual([
+      [
+        [
+          [8, 49],
+          [8.1, 49],
+          [8, 49.1],
+          [8, 49],
+        ],
+      ],
+    ]);
+  });
+
+  it('sorts GeoJSON features by their geometry, each in its `label`’s look', () => {
+    const geojson: NeatMapFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [8, 49] },
+          properties: { label: 'bus' },
+        },
+        {
+          type: 'Feature',
+          geometry: { type: 'MultiPoint', coordinates: [[8, 49]] },
+          properties: { label: 'car' },
+        },
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [8, 49],
+              [8.1, 49],
+            ],
+          },
+          properties: { label: 'lane', name: 'B10' },
+        },
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'MultiLineString',
+            coordinates: [
+              [
+                [8, 49],
+                [8.1, 49],
+              ],
+            ],
+          },
+          properties: { label: 'car' },
+        },
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [8, 49],
+                [8.1, 49],
+                [8, 49.1],
+                [8, 49],
+              ],
+            ],
+          },
+          properties: { label: 'lane' },
+        },
+        {
+          type: 'Feature',
+          geometry: { type: 'MultiPolygon', coordinates: [] },
+          properties: { label: 'car' },
+        },
+      ],
+    };
+    const { points, lines, areas } = layerFeatures({ geojson }, look);
+    expect(points.features.map((f) => [f.geometry.type, f.properties.color])).toEqual([
+      ['Point', 'color-bus'],
+      ['MultiPoint', 'color-car'],
+    ]);
+    expect(lines.features.map((f) => [f.geometry.type, f.properties])).toEqual([
+      ['LineString', { color: 'color-lane', width: 3, dash: 'dashed' }],
+      ['MultiLineString', { color: 'color-car', width: 2, dash: 'solid' }],
+    ]);
+    expect(areas.features.map((f) => [f.geometry.type, f.properties.color])).toEqual([
+      ['Polygon', 'color-lane'],
+      ['MultiPolygon', 'color-car'],
+    ]);
+    // The geometry is the app's, passed on as it is.
+    expect(lines.features[0].geometry).toBe(geojson.features[2].geometry);
+  });
+
+  it('gives a feature without a label, or a label that is no text, the `default` look', () => {
+    const point = { type: 'Point', coordinates: [8, 49] };
+    const { points } = layerFeatures(
+      {
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            { type: 'Feature', geometry: point, properties: null },
+            { type: 'Feature', geometry: point, properties: { label: 3 } },
+          ],
+        },
+      },
+      look,
+    );
+    expect(points.features.map((f) => f.properties.color)).toEqual([
+      'color-default',
+      'color-default',
+    ]);
+  });
+
+  it('splits a geometry collection into its members and leaves out what it cannot draw', () => {
+    const { points, lines, areas } = layerFeatures(
+      {
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'GeometryCollection',
+                geometries: [
+                  { type: 'Point', coordinates: [8, 49] },
+                  {
+                    type: 'LineString',
+                    coordinates: [
+                      [8, 49],
+                      [8.1, 49],
+                    ],
+                  },
+                ],
+              },
+              properties: { label: 'car' },
+            },
+            { type: 'Feature', geometry: null, properties: { label: 'car' } },
+            { type: 'Feature', geometry: { type: 'Circle', coordinates: [8, 49] }, properties: {} },
+          ],
+        },
+      },
+      look,
+    );
+    expect(points.features.map((f) => f.geometry.type)).toEqual(['Point']);
+    expect(lines.features.map((f) => f.geometry.type)).toEqual(['LineString']);
+    expect(areas.features).toEqual([]);
+  });
+});

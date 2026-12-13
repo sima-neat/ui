@@ -78,7 +78,11 @@ function fakeMicrophone() {
 }
 
 describe('ChatHost', () => {
+  // jsdom has no canvas context: null, as a browser without one answers, and no "not implemented"
+  // message from jsdom in the output.
+  beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null));
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     vi.unstubAllGlobals();
     delete (navigator as { mediaDevices?: unknown }).mediaDevices;

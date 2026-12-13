@@ -924,7 +924,7 @@ The block colors Python, C++, C, shell, JSON, YAML, CMake, TypeScript, JavaScrip
 readonly marks: NeatCodeMark[] = [{ lines: [4, 6] }, { line: 9, text: 'model.run' }];
 ```
 
-A marked line gets a band across the block, and a marked part a rounded marker behind it, both in the theme's mark tint (`--neat-code-mark`). Marked code keeps its colors, each held to 4.5:1 on the tint. The rest dims to the muted text color, which still reads at 4.5:1 on the block. `[dim]="false"` leaves the rest as it is.
+A marked line gets a band across the block, and a marked part a rounded patch behind it, both in the theme's mark tint (`--neat-code-mark`). Marked code keeps its colors, each held to 4.5:1 on the tint. The rest dims to the muted text color, which still reads at 4.5:1 on the block. `[dim]="false"` leaves the rest as it is.
 
 A marked part is a `mark` element, which a screen reader announces as highlighted. Marks change nothing of the text: a selection and Copy take the code as given. A mark that names no line, or text its line does not have, throws in dev mode and is left out in production.
 
@@ -1024,7 +1024,7 @@ A mark: lines, or a part of a line, that a code block sets apart while it dims t
 Lines and columns count from 1, as people read them: line 1 is the first line, as `lineNumbers` numbers it, and column 1 its first character (a tab counts as one). Ranges include both ends.
 
 - `{ lines: [4, 6] }` marks lines 4 to 6 and `{ line: 9 }` line 9 alone, each with a band across the block.
-- `{ line: 9, text: 'model.run' }` marks the first `model.run` on line 9, with a marker behind it.
+- `{ line: 9, text: 'model.run' }` marks the first `model.run` on line 9, with a patch behind it.
 - `{ line: 9, from: 12, to: 20 }` marks columns 12 to 20 of line 9, for text that comes more than once on its line.
 
 ```ts

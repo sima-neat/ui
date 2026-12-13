@@ -125,11 +125,20 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   `ɵresolveColor`, `ɵheldColor`, `ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, `ɵclassStyles`,
  *   `ɵstyleFor`: the page's class colors with their identity palette and style rows, which
  *   `video`'s overlays share with `bev`.
- * - `ɵREADOUT_CLASSES`: the readout's look, which `charts` and `bev` share.
+ * - `ɵLabelColors`, `ɵLabelLook`, `ɵLabelRow`, `ɵdashOf`, `ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA`,
+ *   `ɵLINE_WIDTH`: a label's color, line and width over the page's class colors, which `bev` and
+ *   `map` share.
+ * - `ɵREADOUT_CLASSES`: the readout's look, which `charts`, `bev` and `map` share.
+ * - `ɵReadoutBox`: the readout of the object under the pointer, written and placed outside change
+ *   detection, which `bev` and `map` share.
+ * - `ɵobjectIndex`: the object an id names, by its `id` or else its index, which `bev` and `map`
+ *   share.
  * - `ɵbadgeClasses`, `ɵbadgeButtonClasses`: the badge's look, which `badge` and the status chip's
  *   deprecated aliases share with the live badge.
  * - `ɵNeatExpandButton`: the kit's Expand button for a part with `NeatExpand`, which `video`'s
  *   tile, `diagram` and `chat`'s pictures share.
+ * - `ɵrgbCss`: a resolved theme color as CSS `rgb()`, which `bev`, `diagram`'s messages and `map`
+ *   share.
  */
 export {
   BROWSER_CLOCK as ɵBROWSER_CLOCK,
@@ -138,6 +147,7 @@ export {
 export type { FrameClock as ɵFrameClock } from './lib/motion/eased';
 export { ELAPSED_CLOCK as ɵELAPSED_CLOCK } from './lib/elapsed/elapsed';
 export { NeatExpandButton as ɵNeatExpandButton } from './lib/expand/expand-button';
+export { rgbCss as ɵrgbCss } from './lib/theme/theme-colors';
 export {
   FrameLoop as ɵFrameLoop,
   type FrameLoopHost as ɵFrameLoopHost,
@@ -156,7 +166,18 @@ export {
 export { IN_PAGE_TOOLBAR as ɵIN_PAGE_TOOLBAR } from './lib/shell/page-toolbar';
 export { hlmSeparatorClass as ɵSEPARATOR_HELM_CLASSES } from './lib/ui/separator/src';
 export { READOUT_CLASSES as ɵREADOUT_CLASSES } from './lib/readout/readout-classes';
+export { ReadoutBox as ɵReadoutBox } from './lib/readout/readout-box';
+export { objectIndex as ɵobjectIndex } from './lib/object-id/object-index';
 export { OverlayFocus as ɵOverlayFocus } from './lib/overlay/overlay-focus';
+export {
+  dashOf as ɵdashOf,
+  GRID_ALPHA as ɵGRID_ALPHA,
+  LabelColors as ɵLabelColors,
+  type LabelLook as ɵLabelLook,
+  type LabelRow as ɵLabelRow,
+  LINE_WIDTH as ɵLINE_WIDTH,
+  OBJECT_FILL_ALPHA as ɵOBJECT_FILL_ALPHA,
+} from './lib/overlay-colors/label-colors';
 export {
   classStyles as ɵclassStyles,
   styleFor as ɵstyleFor,

@@ -1,12 +1,15 @@
 import { Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ThemeService } from '@sima-palette/ui';
+import {
+  ThemeService,
+  type ɵLabelColors as LabelColors,
+  type ɵLabelRow as LabelRow,
+} from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import { colorProbe } from '../../../src/lib/theme/theme-colors';
 import { NeatBev } from './bev';
 import { BevCanvas, type BevInputs, type BevTheme } from './bev-canvas';
 import { FakeAnimationFrames, resize, stubCanvases, stubResizeObserver } from './canvas.testing';
-import type { LabelColors } from './colors';
 import type { BevView } from './geometry';
 import type {
   NeatBevBounds,
@@ -28,6 +31,7 @@ import type {
     [overflow]="overflow()"
     [spokes]="spokes()"
     [styles]="styles()"
+    [interactive]="interactive()"
     [zoom]="zoom()"
     [panBounds]="panBounds()"
     [zoomExtent]="zoomExtent()"
@@ -42,6 +46,7 @@ class Host {
   readonly shape = signal<NeatBevShape>('round');
   readonly bounds = signal<NeatBevBounds | null>(null);
   readonly overflow = signal<NeatBevOverflow>('clip');
+  readonly interactive = signal(false);
   readonly zoom = signal(false);
   readonly panBounds = signal<NeatBevBounds | null>(null);
   readonly zoomExtent = signal<readonly [number, number]>([1, 4]);
@@ -111,6 +116,38 @@ describe('NeatBev', () => {
     host.zoom.set(true);
     await settle();
     expect(element.tabIndex).toBe(0);
+  });
+
+  it('is a tab stop with `interactive` alone, as with the deprecated `zoom`', async () => {
+    host.interactive.set(true);
+    await settle();
+    expect(element.tabIndex).toBe(0);
+    host.interactive.set(false);
+    await settle();
+    expect(element.hasAttribute('tabindex')).toBe(false);
+    host.zoom.set(true);
+    await settle();
+    expect(element.tabIndex).toBe(0);
+  });
+
+  it('pans and zooms while either `interactive` or `zoom` is on, and stays still with neither', async () => {
+    const wheel = () => {
+      const event = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
+      element.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(wheel()).toBe(false);
+    host.interactive.set(true);
+    await settle();
+    frames.run();
+    expect(wheel()).toBe(true);
+    host.interactive.set(false);
+    await settle();
+    expect(wheel()).toBe(false);
+    host.zoom.set(true);
+    await settle();
+    frames.run();
+    expect(wheel()).toBe(true);
   });
 
   it("takes the shape's proportions for its height", async () => {
@@ -251,6 +288,30 @@ describe('NeatBev', () => {
       );
       frames.run();
       expect(readout().hidden).toBe(false);
+    });
+
+    it('lets the app take hovered back after a tap: its own write releases the tap', async () => {
+      host.frame.set({
+        objects: [
+          { ...car, id: 'a' },
+          { ...car, id: 'b', x: -20 },
+        ],
+      });
+      await settle();
+      frames.run();
+      pointer('pointerdown', 200, 150 - 10 * ppm, 'touch');
+      element.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 150 - 10 * ppm }),
+      );
+      frames.run();
+      await settle();
+      expect(host.hovered()).toBe('a');
+      // A row tapped in the app's list beside the view, say.
+      host.hovered.set('b');
+      await settle();
+      frames.run();
+      await settle();
+      expect(host.hovered()).toBe('b');
     });
 
     it('tells the app which object is hovered, by its id, once while it stays hovered', async () => {
@@ -537,5 +598,11 @@ describe('NeatBev', () => {
     resize(element, 500, 500);
     frames.run();
     expect(draws).toHaveLength(1);
+  });
+});
+
+describe('the style rows the view shares with the label colors', () => {
+  it('are the video overlays’ class rows, so `styles` keeps their type', () => {
+    expectTypeOf<NeatOverlayClassStyle>().toExtend<LabelRow>();
   });
 });

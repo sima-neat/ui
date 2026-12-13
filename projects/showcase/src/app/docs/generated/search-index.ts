@@ -1246,6 +1246,12 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "interactive",
+    "part": "NeatBev",
+    "text": "Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it."
+  },
+  {
+    "kind": "member",
     "name": "zoom",
     "part": "NeatBev",
     "text": "Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it."
@@ -2395,16 +2401,16 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "NEAT_PICTURE_MOTIONS",
     "partKind": "const",
     "text": "Every picture motion, in the order a picker lists them."
-  },
+  }
+];
+
+const CHUNK_1: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatChatDraft",
     "partKind": "interface",
     "text": "What the message box sends: the question's text and its pictures."
-  }
-];
-
-const CHUNK_1: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "text",
@@ -4687,6 +4693,693 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NEAT_MAP_MAPTERHORN",
+    "partKind": "const",
+    "text": "Mapterhorn's elevation tiles, the address to pass as terrain.tiles for terrain with no tile server of your own."
+  },
+  {
+    "kind": "part",
+    "name": "NEAT_MAP_OPENFREEMAP",
+    "partKind": "const",
+    "text": "OpenFreeMap's planet tiles, the address to pass as tiles for a map of the world with no tile server of your own."
+  },
+  {
+    "kind": "part",
+    "name": "NEAT_MAP_SEDAN",
+    "partKind": "const",
+    "text": "The kit's sedan, a 3D model of a car (Kenney's Car Kit, CC0) that the map's assets hold: give it a label in models, { car: NEAT_MAP_SEDAN }."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMap",
+    "partKind": "component",
+    "text": "A map in the kit's look: a base map drawn from vector tiles in the theme's colors, light or dark as the page is."
+  },
+  {
+    "kind": "member",
+    "name": "tiles",
+    "part": "NeatMap",
+    "text": "The tile source: NEAT_MAP_OPENFREEMAP, a TileJSON address, or the address of a .pmtiles file, absolute or relative to the document."
+  },
+  {
+    "kind": "member",
+    "name": "extras",
+    "part": "NeatMap",
+    "text": "The extras' tile source: the address of a .pmtiles file (or a TileJSON) cut with the kit's Planetiler profile,…"
+  },
+  {
+    "kind": "member",
+    "name": "basemap",
+    "part": "NeatMap",
+    "text": "How much of the base map shows: full, quiet or none."
+  },
+  {
+    "kind": "member",
+    "name": "terrain",
+    "part": "NeatMap",
+    "text": "The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as NEAT_MAP_MAPTERHORN or a .pmtiles file, absolute or…"
+  },
+  {
+    "kind": "member",
+    "name": "buildings",
+    "part": "NeatMap",
+    "text": "How the base map's buildings stand on a tilted map: solid (the default), which hides what is behind them, or see-through, so a vehicle or a…"
+  },
+  {
+    "kind": "member",
+    "name": "interactive",
+    "part": "NeatMap",
+    "text": "Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys."
+  },
+  {
+    "kind": "member",
+    "name": "wheel",
+    "part": "NeatMap",
+    "text": "What a plain mouse wheel does while the map is interactive: capture (the default) zooms the map, as the bird's-eye view and the diagram do;…"
+  },
+  {
+    "kind": "member",
+    "name": "northControl",
+    "part": "NeatMap",
+    "text": "When an interactive map shows its north button, in its top right corner, which turns it back to north (its tilt kept): auto (the default)…"
+  },
+  {
+    "kind": "member",
+    "name": "zoomExtent",
+    "part": "NeatMap",
+    "text": "The lowest and highest zoom the camera takes, from 0 (the world) to 19 by default."
+  },
+  {
+    "kind": "member",
+    "name": "panBounds",
+    "part": "NeatMap",
+    "text": "A rectangle the center stays within, in degrees; null for none."
+  },
+  {
+    "kind": "member",
+    "name": "frame",
+    "part": "NeatMap",
+    "text": "What is there now: objects, points, lines and grids, drawn over everything of the base map; null draws none."
+  },
+  {
+    "kind": "member",
+    "name": "background",
+    "part": "NeatMap",
+    "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan."
+  },
+  {
+    "kind": "member",
+    "name": "foreground",
+    "part": "NeatMap",
+    "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
+  },
+  {
+    "kind": "member",
+    "name": "styles",
+    "part": "NeatMap",
+    "text": "A label's color, line and width, as the video overlays' class rows set them for the tiles."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMap",
+    "text": "The map's accessible name: what it shows, such as \"The depot\"."
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
+  {
+    "kind": "member",
+    "name": "attribution",
+    "part": "NeatMap",
+    "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
+  },
+  {
+    "kind": "member",
+    "name": "assets",
+    "part": "NeatMap",
+    "text": "Where the app serves the package's assets/neat-map folder (the label fonts and MapLibre's worker), relative to the document or absolute;…"
+  },
+  {
+    "kind": "member",
+    "name": "models",
+    "part": "NeatMap",
+    "text": "The 3D models of the labels, each a glTF file (.glb or .gltf): a label to the file's address, relative to the document or absolute, as tiles…"
+  },
+  {
+    "kind": "member",
+    "name": "markers",
+    "part": "NeatMap",
+    "text": "Places the app marks, each with an id and a position, drawn by the ng-template[neatMapMarker] inside the map, over the data."
+  },
+  {
+    "kind": "member",
+    "name": "followBearing",
+    "part": "NeatMap",
+    "text": "Whether the camera following an object turns with it, the object's bearing up."
+  },
+  {
+    "kind": "member",
+    "name": "followControl",
+    "part": "NeatMap",
+    "text": "Whether the map shows its follow button, in its top right corner beside the north button, while followState is not tracking: auto (the…"
+  },
+  {
+    "kind": "member",
+    "name": "center",
+    "part": "NeatMap",
+    "text": "The point in the middle of the map, in degrees; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "zoom",
+    "part": "NeatMap",
+    "text": "The zoom level: 0 shows the world, each step doubles the scale; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "bearing",
+    "part": "NeatMap",
+    "text": "Which way is up, in degrees clockwise from north; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "pitch",
+    "part": "NeatMap",
+    "text": "How far the camera tilts, in degrees from straight down, up to 85; it follows the user."
+  },
+  {
+    "kind": "member",
+    "name": "hovered",
+    "part": "NeatMap",
+    "text": "The object outlined, by its id, or by its index in the frame's objects without one."
+  },
+  {
+    "kind": "member",
+    "name": "follow",
+    "part": "NeatMap",
+    "text": "The object the camera follows, by its id, or by its index in the frame's objects without one; of an id that repeats, the first object."
+  },
+  {
+    "kind": "member",
+    "name": "followState",
+    "part": "NeatMap",
+    "text": "What the camera does about the object follow names: tracking (the default) keeps it in the middle, turned with it under followBearing;…"
+  },
+  {
+    "kind": "member",
+    "name": "activated",
+    "part": "NeatMap",
+    "text": "A click or tap on the map that is no drag: the object it hit (or null), that object's id, and the position, in degrees."
+  },
+  {
+    "kind": "member",
+    "name": "pointerMove",
+    "part": "NeatMap",
+    "text": "Where a mouse or pen is over the map, in degrees; null when it leaves."
+  },
+  {
+    "kind": "member",
+    "name": "colorOf",
+    "part": "NeatMap",
+    "text": "The color the map draws label in, for a swatch in a list beside it; null while it has none."
+  },
+  {
+    "kind": "member",
+    "name": "fit",
+    "part": "NeatMap",
+    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show…"
+  },
+  {
+    "kind": "member",
+    "name": "turnNorth",
+    "part": "NeatMap",
+    "text": "Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the fit's curve or at once under reduced motion; the…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBasemap",
+    "partKind": "type",
+    "text": "How much of the base map the map draws: full is the roads, water, buildings and every label, quiet is paler, with major labels only and no…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBounds",
+    "partKind": "interface",
+    "text": "A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes."
+  },
+  {
+    "kind": "member",
+    "name": "west",
+    "part": "NeatMapBounds",
+    "text": "The west edge's longitude."
+  },
+  {
+    "kind": "member",
+    "name": "south",
+    "part": "NeatMapBounds",
+    "text": "The south edge's latitude."
+  },
+  {
+    "kind": "member",
+    "name": "east",
+    "part": "NeatMapBounds",
+    "text": "The east edge's longitude."
+  },
+  {
+    "kind": "member",
+    "name": "north",
+    "part": "NeatMapBounds",
+    "text": "The north edge's latitude."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBuildings",
+    "partKind": "type",
+    "text": "How the base map's buildings stand on a tilted map: solid, which hides what is behind them, or see-through, at 80 % opacity, so a vehicle or…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFeature",
+    "partKind": "interface",
+    "text": "A GeoJSON feature: a geometry and the properties, of which label picks the color."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatMapFeature",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "geometry",
+    "part": "NeatMapFeature",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "properties",
+    "part": "NeatMapFeature",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFeatureCollection",
+    "partKind": "interface",
+    "text": "A GeoJSON feature collection, as a NeatMapLayer takes it."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatMapFeatureCollection",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "features",
+    "part": "NeatMapFeatureCollection",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFollowControl",
+    "partKind": "type",
+    "text": "Whether the map shows its follow button while its camera does not track the object followed."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFollowState",
+    "partKind": "type",
+    "text": "What the camera does about the object follow names: tracking keeps it in the middle (turned with it under followBearing); centered keeps it…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapFrame",
+    "partKind": "interface",
+    "text": "What neat-map draws at one moment."
+  },
+  {
+    "kind": "member",
+    "name": "objects",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "points",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "lines",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "grids",
+    "part": "NeatMapFrame",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapGeometry",
+    "partKind": "interface",
+    "text": "A GeoJSON geometry, as far as the map reads one: its type and its coordinates (or, for a geometry collection, its geometries)."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatMapGeometry",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "coordinates",
+    "part": "NeatMapGeometry",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "geometries",
+    "part": "NeatMapGeometry",
+    "text": ""
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapGrid",
+    "partKind": "interface",
+    "text": "A grid of cells over a rectangle, such as an occupancy or coverage map."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapGrid",
+    "text": "What picks its color."
+  },
+  {
+    "kind": "member",
+    "name": "cells",
+    "part": "NeatMapGrid",
+    "text": "columns × rows values, 0 to 255, row 0 north and column 0 west."
+  },
+  {
+    "kind": "member",
+    "name": "columns",
+    "part": "NeatMapGrid",
+    "text": "How many cells across, west to east: a whole number above 0."
+  },
+  {
+    "kind": "member",
+    "name": "rows",
+    "part": "NeatMapGrid",
+    "text": "How many cells down, north to south: a whole number above 0."
+  },
+  {
+    "kind": "member",
+    "name": "bounds",
+    "part": "NeatMapGrid",
+    "text": "The rectangle the cells cover."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapLayer",
+    "partKind": "interface",
+    "text": "What the app draws besides a frame, under the data (background) or over it (foreground)."
+  },
+  {
+    "kind": "member",
+    "name": "lines",
+    "part": "NeatMapLayer",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "points",
+    "part": "NeatMapLayer",
+    "text": ""
+  },
+  {
+    "kind": "member",
+    "name": "geojson",
+    "part": "NeatMapLayer",
+    "text": "GeoJSON features; each feature's label property picks its color."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapLine",
+    "partKind": "interface",
+    "text": "A polyline in one label's color, such as a planned path, a lane or a boundary."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapLine",
+    "text": "What picks its color."
+  },
+  {
+    "kind": "member",
+    "name": "lonLat",
+    "part": "NeatMapLine",
+    "text": "Longitude, latitude pairs in degrees."
+  },
+  {
+    "kind": "member",
+    "name": "closed",
+    "part": "NeatMapLine",
+    "text": "Whether the last point joins the first."
+  },
+  {
+    "kind": "member",
+    "name": "fill",
+    "part": "NeatMapLine",
+    "text": "Whether it is a polygon filled as an area, without an outline; it is closed."
+  },
+  {
+    "kind": "member",
+    "name": "style",
+    "part": "NeatMapLine",
+    "text": "Its dash, as the video overlays' lines have it; a label's style row wins."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapMarker",
+    "partKind": "interface",
+    "text": "A place the app marks on the map, such as a stop or a charger, with data of its own: shown by the map's ng-template[neatMapMarker], with its…"
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapMarker",
+    "text": "What identifies it, stable across updates."
+  },
+  {
+    "kind": "member",
+    "name": "data",
+    "part": "NeatMapMarker",
+    "text": "The app's own; the map never reads it."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapMarkerTemplate",
+    "partKind": "template",
+    "text": "The content of the map's markers, placed with its middle at each marker's position and kept there as the view moves:"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapModels",
+    "partKind": "type",
+    "text": "The 3D models of the labels: a label (\"car\") to the address of a glTF file (.glb or .gltf), relative to the document or absolute."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapNorthControl",
+    "partKind": "type",
+    "text": "When an interactive map shows its north button, which turns it back to north: auto while it is turned, always, or none."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapObject",
+    "partKind": "interface",
+    "text": "An object seen on the map, such as a detection, a track or a vehicle."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapObject",
+    "text": "What identifies it from frame to frame (a track's id), for hovered and activated."
+  },
+  {
+    "kind": "member",
+    "name": "length",
+    "part": "NeatMapObject",
+    "text": "Meters along its heading."
+  },
+  {
+    "kind": "member",
+    "name": "width",
+    "part": "NeatMapObject",
+    "text": "Meters across its heading."
+  },
+  {
+    "kind": "member",
+    "name": "height",
+    "part": "NeatMapObject",
+    "text": "Meters tall, for the 3D view."
+  },
+  {
+    "kind": "member",
+    "name": "bearing",
+    "part": "NeatMapObject",
+    "text": "Its heading, degrees clockwise from north."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapObject",
+    "text": "Its class (\"car\"): what picks its color, and what the readout names."
+  },
+  {
+    "kind": "member",
+    "name": "text",
+    "part": "NeatMapObject",
+    "text": "More for the readout, after the label (a score, a speed)."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapObjectId",
+    "partKind": "type",
+    "text": "What identifies an object across frames: its id, or its index in objects without one."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPick",
+    "partKind": "interface",
+    "text": "A click or tap on the map (not a drag): what it hit, and where."
+  },
+  {
+    "kind": "member",
+    "name": "object",
+    "part": "NeatMapPick",
+    "text": "The object under it, or null for none."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapPick",
+    "text": "That object's id (its index without one), or null."
+  },
+  {
+    "kind": "member",
+    "name": "event",
+    "part": "NeatMapPick",
+    "text": "The click itself, for its modifier keys."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPoints",
+    "partKind": "interface",
+    "text": "Points in one label's color, such as radar or lidar returns."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapPoints",
+    "text": "What picks the points' color."
+  },
+  {
+    "kind": "member",
+    "name": "lonLat",
+    "part": "NeatMapPoints",
+    "text": "Longitude, latitude pairs in degrees."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPose",
+    "partKind": "interface",
+    "text": "Where a vehicle is on the map and which way it faces: its position and its compass bearing, as GPS or a localization gives them."
+  },
+  {
+    "kind": "member",
+    "name": "bearing",
+    "part": "NeatMapPose",
+    "text": "Degrees clockwise from north, the way the vehicle's forward axis (its x) points."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPosition",
+    "partKind": "interface",
+    "text": "A point on the earth, in degrees (WGS84)."
+  },
+  {
+    "kind": "member",
+    "name": "lat",
+    "part": "NeatMapPosition",
+    "text": "Degrees north of the equator."
+  },
+  {
+    "kind": "member",
+    "name": "lon",
+    "part": "NeatMapPosition",
+    "text": "Degrees east of the prime meridian."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapTerrain",
+    "partKind": "interface",
+    "text": "Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium encoding, drawn as hillshade and, while the map…"
+  },
+  {
+    "kind": "member",
+    "name": "tiles",
+    "part": "NeatMapTerrain",
+    "text": "The elevation tiles: a TileJSON address, such as NEAT_MAP_MAPTERHORN, or the address of a .pmtiles file."
+  },
+  {
+    "kind": "member",
+    "name": "exaggeration",
+    "part": "NeatMapTerrain",
+    "text": "How much the raised ground of a tilted map is stretched: 1 is true height, 0 is flat, up to 5."
+  },
+  {
+    "kind": "member",
+    "name": "objects",
+    "part": "NeatMapTerrain",
+    "text": "How the frame's objects stand on the terrain while the map is tilted: level (the default) at the ground under their middle, so on a slope…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapTiles",
+    "partKind": "type",
+    "text": "Where a map's tiles come from: a TileJSON address, or the address of a .pmtiles file, absolute or relative to the document."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapTransform",
+    "partKind": "type",
+    "text": "A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as [a, b, c, d, e, f]: longitude a·x + c·y + e,…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapWheel",
+    "partKind": "type",
+    "text": "What a plain mouse wheel does over an interactive map: ctrl scrolls the page and zooms the map only with Ctrl or ⌘ held, so a map in a long…"
+  },
+  {
+    "kind": "part",
+    "name": "neatMapObjectsFromBev",
+    "partKind": "function",
+    "text": "A vehicle's objects (the bird's-eye view's NeatBevObject, its detections or tracks in meters around it) on the map, for a vehicle at pose:…"
+  },
+  {
+    "kind": "part",
+    "name": "neatMapTransformFromBev",
+    "partKind": "function",
+    "text": "The transform from a vehicle's frame to the map, for a vehicle at pose: for an app that places on the map more than its objects (a path it…"
+  },
+  {
+    "kind": "part",
     "name": "NEAT_CLOUD_BOX",
     "partKind": "const",
     "text": "The word cloud's box when an app gives none: a band of 240 by 64 px under the newest piece."
@@ -4804,10 +5497,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "maxLength",
     "part": "NeatSpeakableOptions",
     "text": "The longest sentence, in characters; longer ones are cut at a comma, else a space."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatSpeakableSentence",
@@ -6517,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatVideoTile",
     "partKind": "component",
     "text": "Plays a source's video, with its metadata drawn over it as overlays."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "source",
@@ -6761,7 +7454,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "Overflow zoom",
     "topic": "bev",
     "id": "overflow-zoom",
-    "text": "The same two views with zoom, starting closer in, at a 25 m range."
+    "text": "The same two views with interactive, starting closer in, at a 25 m range."
   },
   {
     "kind": "example",
@@ -6775,7 +7468,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "Zoom",
     "topic": "bev",
     "id": "zoom",
-    "text": "With zoom, the view zooms and pans."
+    "text": "With interactive, the view zooms and pans."
   },
   {
     "kind": "example",
@@ -7294,10 +7987,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "topic": "grid",
     "id": "two-columns",
     "text": "Four cards in two equal columns."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "example",
     "name": "Areas",
@@ -7465,6 +8155,97 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "live-dot",
     "id": "badges",
     "text": "A still dot, a pulsing one before \"Recording 0:34\", and one in a live badge (NeatLiveBadge) on the video scrim."
+  },
+  {
+    "kind": "example",
+    "name": "Basic",
+    "topic": "map",
+    "id": "basic",
+    "text": "A street map in the kit's colors, at zoom 17, light or dark as the page is."
+  },
+  {
+    "kind": "example",
+    "name": "Looks",
+    "topic": "map",
+    "id": "looks",
+    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a city square, its streets and shops."
+  },
+  {
+    "kind": "example",
+    "name": "Interactive",
+    "topic": "map",
+    "id": "interactive",
+    "text": "A map the user moves, and the view it reports: its center, zoom, bearing and pitch are models, which the card beside it reads and its…"
+  },
+  {
+    "kind": "example",
+    "name": "Online tiles",
+    "topic": "map",
+    "id": "openfreemap",
+    "text": "The world from OpenFreeMap's tiles, for an app with no tiles of its own: pass NEAT_MAP_OPENFREEMAP as tiles."
+  },
+  {
+    "kind": "example",
+    "name": "Live objects",
+    "topic": "map",
+    "id": "live-objects",
+    "text": "The app's data on the map: a frame of objects, here eight vehicles driving round a loop of roads, with a new frame 20 times a second."
+  },
+  {
+    "kind": "example",
+    "name": "Layers",
+    "topic": "map",
+    "id": "layers",
+    "text": "What the app draws besides the frame, which changes rarely: background under the frame, and foreground over it."
+  },
+  {
+    "kind": "example",
+    "name": "Interaction",
+    "topic": "map",
+    "id": "interaction",
+    "text": "The map tells the app what happens on it, and the app can set what it outlines."
+  },
+  {
+    "kind": "example",
+    "name": "Markers",
+    "topic": "map",
+    "id": "markers",
+    "text": "Markers: places the app marks with content of its own."
+  },
+  {
+    "kind": "example",
+    "name": "Follow",
+    "topic": "map",
+    "id": "follow",
+    "text": "The camera follows a vehicle: follow names it, and the map keeps it in the middle, frame by frame, at the zoom it shows."
+  },
+  {
+    "kind": "example",
+    "name": "Driving in 3D",
+    "topic": "map",
+    "id": "driving-in-3d",
+    "text": "The map in 3D."
+  },
+  {
+    "kind": "example",
+    "name": "Own tiles with extras",
+    "topic": "map",
+    "id": "own-tiles-with-extras",
+    "text": "The map's extras in a park at zoom 18: single trees, hedges, fences and walls, drawn under the roads from tiles of their own, extras."
+  },
+  {
+    "kind": "example",
+    "name": "Terrain",
+    "topic": "map",
+    "id": "terrain",
+    "text": "The map with terrain: the hills and the valley under it."
+  },
+  {
+    "kind": "example",
+    "name": "Vehicle frame",
+    "topic": "map",
+    "id": "vehicle-frame",
+    "text": "A vehicle's detections on the map."
   },
   {
     "kind": "example",

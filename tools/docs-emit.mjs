@@ -1037,15 +1037,20 @@ function kindOf(token, [before, after] = []) {
   return 'keyword';
 }
 
-/** A class name in words: `MessagingPipeline` is "Messaging pipeline", `ROIEditor` "ROI editor". */
+/**
+ * A class name in words: `MessagingPipeline` is "Messaging pipeline", `ROIEditor` "ROI editor",
+ * `DrivingIn3D` "Driving in 3D": capitals after digits are one word with them, kept as written.
+ */
 function titleOf(className) {
   const words = className
-    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+    .replace(/([a-z])(\d+[A-Z]+(?![a-z]))/g, '$1 $2')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/(\d)([A-Z][a-z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .split(' ');
   return words
     .map((word, i) => {
-      if (/^[A-Z]{2,}$/.test(word)) return word;
+      if (/^(?=.*[A-Z])[A-Z\d]{2,}$/.test(word)) return word;
       return i ? word.toLowerCase() : word[0].toUpperCase() + word.slice(1).toLowerCase();
     })
     .join(' ');

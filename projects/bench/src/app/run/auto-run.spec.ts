@@ -107,6 +107,11 @@ class Feeding {
 }
 
 describe('runAuto', () => {
+  // jsdom has no canvas context: null, as a browser without one answers, and no "not implemented"
+  // message from jsdom in the output.
+  beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null));
+  afterEach(() => vi.restoreAllMocks());
+
   it('calibrates on the empty page, shows the host, climbs the steps and compiles the run', async () => {
     const { all, frames, log } = deps();
     const run = await drive(frames, runAuto(all));

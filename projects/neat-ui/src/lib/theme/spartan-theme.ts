@@ -315,6 +315,15 @@ export function spartanThemeTokens(scheme: NeatColorScheme): SpartanTokens {
     ]),
     ...charts,
     ...codeTokens(scheme, surface[roles.muted], mutedText),
+    ...mapTokens(scheme, {
+      surface,
+      roles,
+      mutedText,
+      foreground: text,
+      primary,
+      success: status(scales.success),
+      seriesOne: charts['neat-series-1'],
+    }),
   };
 }
 
@@ -393,6 +402,127 @@ function codeTokens(scheme: NeatColorScheme, fill: string, mutedText: string): S
     'neat-code-property': blue[along(walk, readable(blue), CODE_PROPERTY_OFFSET)],
     'neat-code-tag': colors['tag'],
     'neat-code-mark': mark,
+  };
+}
+
+/**
+ * How much of each color the base map's palette mixes in, in OKLab over the ground named at the
+ * use, per scheme (light, dark). The areas', water's, buildings' and roads' shares are 1.8 times
+ * those of the 2026-12-11 map experiment's palette (the buildings' as far as their source color
+ * goes), so the `full` look reads as a city map; `quiet` stays calm (`QUIET_SHARE` in the map).
+ */
+/** Land with a cast of the border (light) or the hover fill (dark): residential, school, sand. */
+const MAP_LAND_ALT_SHARE: Record<NeatColorScheme, number> = { light: 0.45, dark: 0.63 };
+/** Parks and woods are a tint of the success color over the land, light enough not to read as status. */
+const MAP_GREEN_SHARE = 0.22;
+/**
+ * Water is series 1 over white in light and over the land in dark. Light stops at 0.85, short of
+ * 1.8 times its first share: past it, no step of the info blue reads at 4.5:1 on the water.
+ */
+const MAP_WATER_SHARE: Record<NeatColorScheme, number> = { light: 0.85, dark: 0.45 };
+/** Buildings are the border (light) or the hover fill (dark), whole. */
+const MAP_BUILDING_SHARE: Record<NeatColorScheme, number> = { light: 1, dark: 1 };
+/** A building's outline is muted text mixed into the border (light) or the hover fill (dark), faint. */
+const MAP_BUILDING_LINE_SHARE: Record<NeatColorScheme, number> = { light: 0.63, dark: 0.54 };
+/** Major roads are the primary over white (light) or the land (dark): the strongest road, still tinted. */
+const MAP_ROAD_MAJOR_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.9 };
+/** Medium roads are a paler primary than the major roads, so the two classes stand apart. */
+const MAP_ROAD_MEDIUM_SHARE: Record<NeatColorScheme, number> = { light: 0.32, dark: 0.5 };
+/** Paths are faint muted text over the land: they show, but never compete with roads. */
+const MAP_PATH_SHARE: Record<NeatColorScheme, number> = { light: 0.28, dark: 0.25 };
+/** Rails are muted text over the land, stronger than paths, so a line of track reads as one. */
+const MAP_RAIL_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.4 };
+/**
+ * Trees (the extras' single trees, tree rows and hedges) are the success color over the land,
+ * clearly stronger than a park's green, so a crown shows on a park too.
+ */
+const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.63 };
+/**
+ * The hillshade's shadow darkens the land: muted text over it in light, the page background over it
+ * in dark, where muted text is lighter than the land and would brighten it. Light stops where the
+ * muted label still reads at 4.5:1 on a fully shaded slope (0.3 failed it by a little); dark has no
+ * such limit, since the background only raises the label's contrast, so it is set to show.
+ */
+const MAP_HILLSHADE_SHADOW_SHARE: Record<NeatColorScheme, number> = { light: 0.22, dark: 0.8 };
+/**
+ * The hillshade's highlight lightens the land: white in light, the road's surface step in dark,
+ * both over the land. A label still reads at 4.5:1 on a fully lit slope, as on a shaded one (the
+ * theme spec holds both); in dark, where the labels are light, a stronger highlight is what would
+ * take that from them.
+ */
+const MAP_HILLSHADE_HIGHLIGHT_SHARE: Record<NeatColorScheme, number> = { light: 0.6, dark: 0.4 };
+/**
+ * The hillshade's accent is the shadow's own color, fainter: it darkens the land the same way, by
+ * about half the shadow's share, so the steepest faces stand apart from a plain shaded slope.
+ */
+const MAP_HILLSHADE_ACCENT_SHARE: Record<NeatColorScheme, number> = { light: 0.11, dark: 0.4 };
+
+/** What the base map's colors are made from, the theme's own scales and roles. */
+interface MapSources {
+  readonly surface: SurfaceScale;
+  readonly roles: SurfaceRoles;
+  readonly mutedText: string;
+  readonly foreground: string;
+  readonly primary: string;
+  readonly success: string;
+  /** Series 1, which the water is made from. */
+  readonly seriesOne: string;
+}
+
+/**
+ * The base map's colors (`--neat-map-*`), which the map's style reads at runtime. Quiet by design:
+ * the land is the muted surface and everything else a faint mix over it, so data drawn on the map
+ * stands out. Light draws its roads white over the land; dark has no white to spare, so its roads
+ * are the surface step one lighter than the accent (`--accent` is step 800 there, so 700), with
+ * the page background as casing. Labels are the text colors, on a halo of the land, so they read
+ * on every ground; water's label is the first step of the info blue, along the scheme's color walk,
+ * that reads at 4.5:1 on the water.
+ */
+function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
+  const { surface, roles, mutedText, foreground, primary, success, seriesOne } = from;
+  const light = scheme === 'light';
+  const background = surface[CONTRAST_RULES[scheme].background];
+  const border = surface[roles.border];
+  const accent = surface[roles.accent];
+  const land = surface[roles.muted];
+  const white = surface[0];
+  const over = light ? white : land;
+  const shade = light ? mutedText : background;
+  const water = mixOklab(seriesOne, MAP_WATER_SHARE[scheme], over);
+  const walk = CONTRAST_RULES[scheme].colorWalk;
+  return {
+    'neat-map-land': land,
+    'neat-map-land-alt': mixOklab(light ? border : accent, MAP_LAND_ALT_SHARE[scheme], land),
+    'neat-map-green': mixOklab(success, MAP_GREEN_SHARE, land),
+    'neat-map-water': water,
+    'neat-map-building': mixOklab(light ? border : accent, MAP_BUILDING_SHARE[scheme], land),
+    'neat-map-building-line': mixOklab(
+      mutedText,
+      MAP_BUILDING_LINE_SHARE[scheme],
+      light ? border : accent,
+    ),
+    'neat-map-road': light ? white : surface[shifted(roles.accent, -1)],
+    'neat-map-road-casing': light ? border : background,
+    'neat-map-road-major': mixOklab(primary, MAP_ROAD_MAJOR_SHARE[scheme], over),
+    'neat-map-road-medium': mixOklab(primary, MAP_ROAD_MEDIUM_SHARE[scheme], over),
+    'neat-map-path': mixOklab(mutedText, MAP_PATH_SHARE[scheme], land),
+    'neat-map-rail': mixOklab(mutedText, MAP_RAIL_SHARE[scheme], land),
+    'neat-map-boundary': mutedText,
+    'neat-map-tree': mixOklab(success, MAP_TREE_SHARE[scheme], land),
+    // Fences and walls (the extras' barriers) are the muted text itself, stronger than a building's
+    // outline, so a wall along a building reads as its own line.
+    'neat-map-barrier': mutedText,
+    'neat-map-hillshade-shadow': mixOklab(shade, MAP_HILLSHADE_SHADOW_SHARE[scheme], land),
+    'neat-map-hillshade-highlight': mixOklab(
+      light ? white : surface[shifted(roles.accent, -1)],
+      MAP_HILLSHADE_HIGHLIGHT_SHARE[scheme],
+      land,
+    ),
+    'neat-map-hillshade-accent': mixOklab(shade, MAP_HILLSHADE_ACCENT_SHARE[scheme], land),
+    'neat-map-label': foreground,
+    'neat-map-label-muted': mutedText,
+    'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],
+    'neat-map-label-halo': land,
   };
 }
 
@@ -495,9 +625,13 @@ function lineStep(scale: ColorScale, scheme: NeatColorScheme): keyof ColorScale 
   return rules.colorWalk[firstReadable(scale, rules.colorWalk, backgrounds, MIN_NON_TEXT_CONTRAST)];
 }
 
-/** The step `offset` places down SCALE_STEPS (towards 950) from `step`; negative is lighter. */
-function shifted(step: keyof ColorScale, offset: number): keyof ColorScale {
-  const shiftedStep = SCALE_STEPS[SCALE_STEPS.indexOf(step) + offset];
+/**
+ * The step `offset` places down SCALE_STEPS (towards 950) from `step`; negative is lighter. A step
+ * SCALE_STEPS does not list (0, white) has no neighbors there, and throws.
+ */
+function shifted(step: ColorStep, offset: number): keyof ColorScale {
+  const index = SCALE_STEPS.findIndex((candidate) => candidate === step);
+  const shiftedStep = index < 0 ? undefined : SCALE_STEPS[index + offset];
   if (shiftedStep === undefined) throw new Error(`No step ${offset} places from ${step}`);
   return shiftedStep;
 }

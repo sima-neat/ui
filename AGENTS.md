@@ -318,7 +318,16 @@ look happens in one place. Every rule here protects that.
     `NeatBevFrame`, `NeatBevObject`, `NeatBevPoints`, `NeatBevLine`, `NeatBevGrid`, `NeatBevLayer`,
     `NeatBevSpoke`, `NeatBevShape`, `NeatBevBounds`, `NeatBevOverflow`, `NeatBevGuides`,
     `NeatBevObjectId`, `NeatBevPick` and `NeatBevPoint`; how it draws is under "How the bird's-eye
-    view is drawn" below), `diagram`
+    view is drawn" below), `map` (`NeatMap`, `neat-map`: a map of the world in the kit's look, a
+    base map that MapLibre draws from vector tiles in the theme's colors, with the app's data over
+    it, as the bird's-eye view draws it; `NeatMapMarkerTemplate` (`ng-template[neatMapMarker]`)
+    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBuildings`,
+    `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`,
+    `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
+    `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`,
+    `NeatMapModels` and `NeatMapPick`; and
+    `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
+    is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
     its legend's `NeatDiagramLegendItem`, its own Fit button's `NeatDiagramFitControl` and its
     Expand button (`expandControl`, with `NeatExpand`'s `expanded` and `region` forwarded as the
@@ -516,7 +525,9 @@ CONTRIBUTING.md's release steps say.
   acts on it (a slider) is not one; and `@unpictured`, an example the Markdown docs show with its
   caption and code but no picture, for one whose point is what a widget reports to the app and
   takes from it (the "From the app" examples, the bird's-eye view's Interaction), which a picture
-  cannot show and which the showcase runs; the capture skips it, and it takes no `@gallery`,
+  cannot show and which the showcase runs, and for one whose picture would depend on an online
+  service (the map's OpenFreeMap tiles), which the pictures must not; the capture skips it, and it
+  takes no `@gallery`,
   `@animated` or `@capture` (a doc problem). Why per example: how
   an example shows is a fact of that example, beside the code that needs it, so no stylesheet
   outweighs the card's padding and no topic sends examples that fit a card off to a page. Any
@@ -580,8 +591,27 @@ CONTRIBUTING.md's release steps say.
   timers' time from 0, the date fixed in UTC, `Math.random` seeded, fresh storage). So an example
   that changes on a timer is pictured at the same moment in every run and both schemes, its settle
   time or its `@still` after its construction; a `<video>` alone plays on the browser's clock.
-  Fixed viewport and pixel ratio, reduced motion, the corners transparent; Chrome's canvas encodes,
-  so there is no image library for the stills. An `@animated` example is also taken as an animation,
+  The showcase's test patterns are canvases painted on the fake clock and streamed to the video in
+  real time, which drops a frame that comes within a thirtieth of a second of the last, so a still
+  waits until each such video shows its canvas's last paint (the canvas marked as changed until a
+  new frame comes, then no new frame for 200 ms): its video stills are the same in every run but
+  for a track's trail, which the overlay builds from the frames that reached it. A map's tiles are
+  parsed in MapLibre's worker on the real clock, so a map is pictured once it is no longer
+  `aria-busy`, the fake clock stepping a frame at a time until then, and so is the camera dialog
+  once its preview is no longer busy; the example then runs its settle time again, so what
+  the end of loading starts (Take fading in) ends too. Chrome's fake camera shows the showcase's
+  shelf picture (`tools/fake-camera.mjs`, a Y4M frame), not its moving test pattern. Since each
+  example has a context and a clock of its own, the tool takes several at once (`--jobs`, 6 by
+  default, the knee on an 8-core laptop: the whole capture from 1057 s to about 330 s, about 4 GB
+  of memory at its peak), the light and dark schemes together, and push-to-talk's examples alone
+  after the rest (`REAL_CLOCK_PARTS`), since it records the fake microphone in real time, which
+  load stretches. Which examples go alone was measured, not assumed: taken beside others, the
+  maps' and the chat parts' stills came out byte for byte the same, the video tiles' the same as
+  alone but for a trail, and the chat parts' other animations differ only as two runs alone do. A new part goes on the list when
+  its pictures beside others differ by more than between two runs alone.
+  A map reads its `.pmtiles` file by range requests, which the tool's server answers. Fixed viewport and pixel
+  ratio, reduced motion, the corners transparent; Chrome's canvas encodes, so there is no image
+  library for the stills. An `@animated` example is also taken as an animation,
   `<example>.<scheme>.animated.webp`: 4 s at 10 frames a second, at the stills' pixel ratio and
   framing, in a context without reduced motion on the same fake clock (stepped a frame at a time
   once the example has settled, the page's CSS animations with it), each frame cut losslessly in
@@ -643,25 +673,26 @@ visible stack (`aria-hidden`, takes no pointer events) and a never-re-shown, vis
 
 **The entry points depend one way.** A secondary entry may import the primary and other secondary
 entries only through the package name (`from '@sima-palette/ui'`, `from '@sima-palette/ui/input'`),
-never by a relative path across the boundary; the primary never imports from a secondary entry.
-Why: ng-packagr builds the primary first and gives each secondary the built package, so a relative
-path would copy the primary into the entry's bundle, and an import the other way is a cycle. Two
-tools guard the two halves: ESLint (`no-restricted-imports` in `projects/neat-ui/eslint.config.js`,
-run by `npm run lint`) fails a relative import from entry code out to a `src` folder or another
-entry, and any import of an entry (relative or `@sima-palette/ui/<name>`) in the primary; `npm run
-check:dist` fails a build that lacks an entry's FESM, or whose primary bundle contains a
-selector of a secondary entry (`neat-video-tile`, `neat-segmented`, ...), which catches entry code
-that reached the primary some other way. Specs are not packaged but stay under the rule, except for
-what they cannot do without and may import by relative path: `src/lib/theme/` (the helpers the
-primary does not export), `src/lib/ui/` (the vendored helm source their drift checks read as text)
-and `src/lib/typography/helm-classes.testing.ts` (what reads helm's classes from that text, and
-the way a drift check compares them: the kit's set is helm's less named departures and plus named
-additions, so a class helm adds and one it drops both fail; the checks written or rewritten for
-0.44 do this, and any new or touched one follows the pattern, while older ones still check only
-that each copied string is in helm, until their part is next touched). The primary's
-`public-api.spec.ts`, which compares it with every entry, is the one file that imports entries by
-relative path. A new export goes into the entry point that owns its code, and only what an app or
-the showcase needs is exported: a helper that only the kit's own code uses stays internal.
+never by a relative path across the boundary; the primary never imports from a secondary entry. Why:
+ng-packagr builds the primary first and gives each secondary the built package, so a relative path
+would copy the primary into the entry's bundle, and an import the other way is a cycle. Two tools
+guard the two halves: ESLint (`no-restricted-imports` in `projects/neat-ui/eslint.config.js`, run by
+`npm run lint`) fails a relative import from entry code out to a `src` folder or another entry, and
+any import of an entry (relative or `@sima-palette/ui/<name>`) in the primary; `npm run check:dist`
+fails a build that lacks an entry's FESM, or whose primary bundle contains a selector of a secondary
+entry (`neat-video-tile`, `neat-segmented`, ...), which catches entry code that reached the primary
+some other way. Specs are not packaged but stay under the rule, except for what they cannot do
+without and may import by relative path: `src/lib/theme/` (the helpers the primary does not export),
+`src/lib/ui/` (the vendored helm source their drift checks read as text) and
+`src/lib/typography/helm-classes.testing.ts` (what reads helm's classes from that text, and the way
+a drift check compares them: the kit's set is helm's less named departures and plus named additions,
+so a class helm adds and one it drops both fail; the checks written or rewritten for 0.44 do this,
+and any new or touched one follows the pattern, while older ones still check only that each copied
+string is in helm, until their part is next touched), and `planetiler/neat-map-extras.yml` (the
+map's extras profile, which the map's style spec reads as text to hold the kinds it draws to it).
+The primary's `public-api.spec.ts`, which compares it with every entry, is the one file that imports
+entries by relative path. A new export goes into the entry point that owns its code, and only what
+an app or the showcase needs is exported: a helper that only the kit's own code uses stays internal.
 
 **d3 belongs to three entries, each to its own packages.** `charts` imports `d3-scale` and
 `d3-shape`, `diagram` and `bev` import `d3-zoom` and `d3-selection` (each by its exact name, no deep
@@ -687,6 +718,44 @@ ESLint (`MARKED` in the root `eslint.config.js`) fails an import of `marked` out
 reaches an app's bundle only on a page that shows Markdown. License: `marked` is MIT and has no
 dependencies of its own. A change of its version is reviewed like a dependency added: its license,
 its dependencies, and the Markdown specs, which pin how blocks and half-finished marks lex.
+
+**MapLibre, pmtiles and three belong to the map entry.** `map` draws with `maplibre-gl`, reads a
+`.pmtiles` file with `pmtiles` and draws its 3D view with `three` (exact versions, in
+`allowedNonPeerDependencies`); nothing else imports any of them, and no MapLibre or three type is
+part of the entry's public API. ESLint (`MAPLIBRE` in the root `eslint.config.js`, which also
+catches `three/addons/*` and `three/examples/jsm/*`) fails an import of any of them outside
+`projects/neat-ui/map/`, and inside it (`THREE_TYPES_ONLY`) a static import of three but `import
+type`, its specs and fakes (`*.spec.ts`, `*.testing.ts`) aside; `tools/lint-boundaries.test.mjs`
+proves the rules fire. `npm run check:dist` fails a built module or type declaration of any other
+entry that names one, a static import of three in the map's own module, and the map's own type
+declarations when they import `maplibre-gl`, `three` or GeoJSON's types: the engine and its token
+(`map-engine-token.ts`) stay out of `map.ts`, whose declarations the published types hold, so an app
+compiles without any of these packages. Why: MapLibre is about 1.1 MB minified, and it reaches an
+app's bundle only on a page that shows a map; and since no app touches MapLibre, the kit can update
+or replace it alone. three is loaded only when a map is first tilted (the dynamic `import()`s of
+`three-modules.ts`), so it reaches an app's bundle as a lazy chunk. Licenses: `maplibre-gl` and
+`pmtiles` are BSD-3-Clause, and `pmtiles`' one dependency, `fflate`, is MIT. The map region command
+(below) also imports `@jsquash/webp` (Apache-2.0; the libwebp it compiles to WebAssembly is
+BSD-3-Clause), whose one dependency, `wasm-feature-detect`, is Apache-2.0; no entry imports it, and
+`npm run check:dist` fails one that names it. It is installed with the package, not bundled, so it
+brings its own license. `three` is MIT and has
+no dependencies; `@types/three` (MIT) is a root dev dependency, and its own dependencies are dev
+only: `@dimforge/rapier3d-compat` (Apache-2.0), `@tweenjs/tween.js`, `@types/stats.js`,
+`@types/webxr`, `fflate` and `meshoptimizer` (all MIT). The package also carries the Kenney sedan,
+`assets/neat-map/models/sedan.glb` (Car Kit 3.1, CC0), made by `tools/map-model.mjs` from the
+original with its texture references removed, and its `License.txt`; `npm run check:dist` fails a
+package without both. It carries the extras' Planetiler profile too,
+`planetiler/neat-map-extras.yml` (outside `assets/`, so an app that copies the map's folder does not
+serve it), and `npm run check:dist` fails a package without it. What `maplibre-gl` brings with it is
+MIT, ISC, BSD-2-Clause or BSD-3-Clause, but for `@maplibre/mlt`, which is MIT OR Apache-2.0. The
+package carries a copy of MapLibre's worker (below, under "How the map is drawn"), and with it the
+code of the packages MapLibre bundles into the worker, so THIRD-PARTY-NOTICES.md holds MapLibre's
+license and each of theirs. `npm run notices` (`tools/maplibre-notices.mjs`) writes theirs from the
+installed packages; `npm run test:tools` fails when they are stale, and when MapLibre's worker
+imports a package the tool's list lacks (it walks the worker's imports in MapLibre's source). A
+change of any of their versions is reviewed like a dependency added: its licenses, its
+dependencies', the map's specs, and for MapLibre `npm run notices` and the tool's list checked
+again, since a version can bundle other packages.
 
 **The rendering bench (`projects/bench`) is measured, never published.** It finds how much diagram
 (blocks, edges, notes, moving dots) a machine draws smoothly, with the kit's renderer and with
@@ -745,14 +814,46 @@ Chrome, headed, with Chrome's fake camera and a fake microphone playing a fake v
 `--use-file-for-fake-audio-capture`) and autoplay allowed; a run passes when every phase it has is
 smooth, and a listening run only when its recording decodes to within 300 ms of 3 s. It is not
 part of the ladders.
-Run files go to `projects/bench/results/`, which is gitignored; each campaign's summary is
-published as a page. **A board campaign is one command shape:** `npm run bench:build`, then
-`npm run bench:run -- --target remote --ssh <user@board> --remote-display bare --serve board
---trace ...` (ladder E, the soak, in its own untraced campaign). Only `bare` runs heal themselves:
-the board's guard puts LightDM back even when the laptop is gone, while a run without it (a
-`--remote-display :0` run, `--serve board` alone) is cleaned up by the laptop's stop and nothing
-else. The harness's specs are `npm run test:tools`; the ones that run board scripts need GNU/Linux
-and skip elsewhere.
+**The bench's map page** (`/#/map`, `hosts/map-host.ts`) measures `neat-map` flown along
+`MAP_FLIGHT` (`synth/map-flight.ts`): a fixed 20 s path over the showcase's area (a pan at zoom 16
+to 17, a zoom out to 14 and in to 18, a full turn of the bearing and a tilt to 60° and back, at
+once), its four view models written once per frame, over the showcase's tiles (`showcase.pmtiles`
+and the `neat-map` folder come from the showcase's and the kit's own files through the bench's
+`angular.json` assets, no second copy). It first waits until the map is idle (a canvas, no
+`aria-busy`), so the tiles' first load is not measured, then, like the BEV page, warms up for 2 s on
+the flight's first pose, and from the end of the warm-up flies the flight once while it records
+those 20 s of frames (`MAP_MEASURE_MS`, the flight's length) and each frame's script
+(`measure/frame-measurement.ts`, which the BEV page shares), shown on the page and as
+`window.benchMap` with its tier. A page that cannot measure (the map never idle, too few frames)
+publishes `{ error }` there instead, and the harness records that run as failed with the reason,
+goes on, and writes its files in any case. `?basemap=` picks the look. `?tilt=<degrees>` (0 to 60)
+holds the pitch at that tilt at every pose instead of the flight's own, and `benchMap` names it.
+`?terrain=1` draws the showcase's terrain (`showcase-terrain.pmtiles`, served beside the tiles from
+the showcase's own folder), its mesh while tilted, and `benchMap` says so (`terrain`); with
+`?slope=1` beside it the objects stand tilted to its slope (`terrain.objects` `slope`, `slope` in
+`benchMap`). With
+`?objects=` or `?points=` (the other at the budget's) the map also draws a data load over the
+flight's area from the start of the measurement (`synth/map-load.ts`, the BEV load in geographic
+coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar returns as a
+`Float64Array` of longitude, latitude pairs jittered in place, seeded, a new `NeatMapFrame` at 20 Hz
+from a timer outside Angular), so the cost of the data is the difference from the same look without
+it; a page with neither query draws the base map alone. `npm run bench:build`, then `node
+projects/bench/harness/map-budget.mjs --out <file.json>` runs `full`, `quiet`, `full + load` (the
+budget's size), `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws),
+`full + load, tilted 60, terrain` (the same with `terrain=1`, so the terrain's cost is the
+difference) and `full + load, tilted 60, terrain, slope` (the same with `slope=1`, the slope's
+cost) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
+remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium
+on the board instead, at the board's own speed, the bench served from the laptop through the reverse
+tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and
+its python server answers no byte ranges). It is not part of the ladders. Run files go to
+`projects/bench/results/`, which is gitignored; each campaign's summary is published as a page. **A
+board campaign is one command shape:** `npm run bench:build`, then `npm run bench:run -- --target
+remote --ssh <user@board> --remote-display bare --serve board --trace ...` (ladder E, the soak, in
+its own untraced campaign). Only `bare` runs heal themselves: the board's guard puts LightDM back
+even when the laptop is gone, while a run without it (a `--remote-display :0` run, `--serve board`
+alone) is cleaned up by the laptop's stop and nothing else. The harness's specs are `npm run
+test:tools`; the ones that run board scripts need GNU/Linux and skip elsewhere.
 
 Operations live where the code is, not here: the harness headers (`harness/remote.mjs`,
 `board-x.mjs`, `board-teardown.mjs`, `board-server.mjs`, `signals.mjs`, `trace-check.mjs`,
@@ -1231,16 +1332,25 @@ so it and its figure agree, and the chat's specs step it),
 the rail's and the toolbar's, each merging its own classes over it with `hlm`; the vertical and
 horizontal variants need `data-vertical` or `data-horizontal` on the host, which brain's separator
 does not write, so each divider sets its own), `ɵREADOUT_CLASSES` (the readout's look, which
-`charts` shares with `bev`; its surface is held to the panel surface's), `ɵbadgeClasses` and
+`charts` shares with `bev` and `map`; its surface is held to the panel surface's), `ɵReadoutBox`
+(the readout of the object under the pointer, its lines written and its box placed beside the
+object outside change detection, which `bev` and `map` share), `ɵobjectIndex` (the object an id
+names, by its `id` or else its index, the first of an id that repeats, which `bev` and `map` share
+for the id an app sets in `hovered`), `ɵrgbCss` (a resolved theme color, `NeatRgb`, as CSS `rgb()`
+in whole bytes with an optional alpha, which `bev`, the diagram's message dots and `map` hand to a
+canvas or to MapLibre), `ɵbadgeClasses` and
 `ɵbadgeButtonClasses` (the badge's look by tone and variant, and the badge button's, which `badge`
 shares with the status chip's deprecated aliases; in the primary so that the primary's live badge
 can take it too), `ɵNeatExpandButton` (`neat-expand-button`, the kit's one Expand button for a part
 with `NeatExpand`, which the video tile, the diagram and the chat's pictures share; see
-`NeatExpand` above), and the page's class colors, which `video`'s overlays share with `bev`:
-`ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵresolveColor`, `ɵheldColor` (a color read back for
-`colorOf`), the identity palette (`ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, in
-`lib/theme/identity-palette.ts`) and the style-row lookup (`ɵclassStyles`, `ɵstyleFor`); `video`
-re-exports them to its own code under their old names. They moved to the primary because `bev`
+`NeatExpand` above), and the page's class colors, which `video`'s overlays share with `bev` and
+`map`: `ɵNeatOverlayColors`, `ɵcreateColorAllocator`, `ɵresolveColor`, `ɵheldColor` (a color
+read back for `colorOf`), the identity palette (`ɵOVERLAY_PALETTE`, `ɵOVERLAY_NEUTRAL_COLOR`, in
+`lib/theme/identity-palette.ts`), the style-row lookup (`ɵclassStyles`, `ɵstyleFor`), and a
+label's color, line and width over them (`ɵLabelColors`, with `ɵLabelLook`, `ɵLabelRow`,
+`ɵdashOf` and the fill and line constants `ɵOBJECT_FILL_ALPHA`, `ɵGRID_ALPHA` and
+`ɵLINE_WIDTH`, which `bev` and `map` share). `video` re-exports the class colors, the palette and
+the style-row lookup to its own code under their old names. They moved to the primary because `bev`
 imported from `video` pulled the tile's component into a page with a view and no tile. Angular's
 convention for private API. They are not for apps, may change in any release, and no app file may
 import a `ɵ` name. A shared internal that a second entry needs is exported the same way, never by a
@@ -1270,14 +1380,14 @@ for driving demos such as the FastBEV one.
   change rarely: `background` and `foreground` (`NeatBevLayer`: lines, polygons and points the app
   draws under or over the data, such as a map's lanes, a camera's field of view or a zone; there is
   no sensor type of the view's own), `spokes` (a number spaced from straight ahead, or a list of
-  angles each with an optional origin), `range`, `shape` (`round`,
-  the circle of `range` with rings, as a radar; `rect`, the rectangle `bounds` with a grid, ±`range`
-  without), `outline` (the shape's edge), `overflow` (`clip` cuts the data and the guides at the
-  shape; `visible` lets them run on over the box), `guides` (`over` or `under` the data), `zoom` and
-  `styles`. The shape is fitted into the box with a 12 px inset and sets the scale; the host takes
-  its proportions (`aspect-ratio`) unless the app gives it a height. Give a new `frame` object for
-  each moment and a new grid `cells` array for new cells: the view redraws on a new frame and
-  repaints a grid only for a new array.
+  angles each with an optional origin), `range`, `shape` (`round`, the circle of `range` with rings,
+  as a radar; `rect`, the rectangle `bounds` with a grid, ±`range` without), `outline` (the shape's
+  edge), `overflow` (`clip` cuts the data and the guides at the shape; `visible` lets them run on
+  over the box), `guides` (`over` or `under` the data), `interactive` (`zoom` is its deprecated old
+  name, kept for one release) and `styles`. The shape is fitted into the box with a 12 px inset and
+  sets the scale; the host takes its proportions (`aspect-ratio`) unless the app gives it a height.
+  Give a new `frame` object for each moment and a new grid `cells` array for new cells: the view
+  redraws on a new frame and repaints a grid only for a new array.
 - Labels take their colors from the page's class colors (`ɵNeatOverlayColors`), the allocator
   the video tiles use, so a class has one color in every tile and in the view; `styles` takes the
   overlays' class rows (`NeatOverlayClassStyle`), so the same rows give the same look in both. The
@@ -1300,7 +1410,7 @@ for driving demos such as the FastBEV one.
   over the surface, and overlapping areas still blend; a label's filled lines are one path, each
   polygon wound the same way, filled once by the nonzero rule, so pieces of one area (a road
   network from a map) join without darker seams. Filled lines have no outline. Then the lines, points and objects without allocating per item, clipped to the shape as the
-  view shows it (zoom included) unless overflow is visible; the vehicle's marker goes on top.
+  view shows it (zoom included) unless overflow is visible; the vehicle goes on top.
   Points are squares of whole device pixels written into a buffer that covers only the shape's
   rectangle within the box (the box with `visible`), kept in memory (`willReadFrequently`) and
   put over the plot once per frame: one canvas call per point, or one path of them all, cost
@@ -1309,16 +1419,16 @@ for driving demos such as the FastBEV one.
   their labels sit at least 44 px apart; labels are drawn unclipped, ring labels halfway between
   forward and left (towards the box's middle once the vehicle is panned out of it), grid labels
   along the shape's left and top edges or the box's.
-- Pan and zoom (`zoom.ts`, d3-zoom on the host, as the diagram's), only while `zoom` is on (off by
-  default; `BevZoom` is made when it turns on and destroyed, listeners and all, when it turns off):
-  wheel, pinch, drag and double-click zoom the whole view, the shape with it, within `zoomExtent`
-  (relative to the default view, `[1, 4]` by default, always taking in 1; a min below 1 zooms out
-  beyond the default), and pan only within what the default view shows (the shape's rectangle with
-  `clip`, the box with `visible`) and `panBounds` (meters) when given: a smaller `range` with wider
-  `panBounds` starts zoomed in and still reaches further out. Every wheel over the host is prevented, at the zoom's limits too, where
-  d3-zoom alone lets the page scroll. The host is then a tab stop whose arrows pan, `+`/`=` and `-`
-  zoom about the box's center and `0` resets; a "Reset view" button shows while the view is zoomed
-  or panned. The kit stores nothing.
+- Pan and zoom (`zoom.ts`, d3-zoom on the host, as the diagram's), only while `interactive` is on
+  (off by default; `BevZoom` is made when it turns on and destroyed, listeners and all, when it
+  turns off): wheel, pinch, drag and double-click zoom the whole view, the shape with it, within
+  `zoomExtent` (relative to the default view, `[1, 4]` by default, always taking in 1; a min below 1
+  zooms out beyond the default), and pan only within what the default view shows (the shape's
+  rectangle with `clip`, the box with `visible`) and `panBounds` (meters) when given: a smaller
+  `range` with wider `panBounds` starts zoomed in and still reaches further out. Every wheel over
+  the host is prevented, at the zoom's limits too, where d3-zoom alone lets the page scroll. The
+  host is then a tab stop whose arrows pan, `+`/`=` and `-` zoom about the box's center and `0`
+  resets; a "Reset view" button shows while the view is zoomed or panned. The kit stores nothing.
 - Interaction (the rule "A widget tells the app what happens on it"): `hovered`, a model of the
   outlined object's id (an object's `id`, or its index without one), set by the pointer while it
   is over the view (null when it leaves) and by the app otherwise, changing only when another
@@ -1329,12 +1439,474 @@ for driving demos such as the FastBEV one.
   is the color the view draws a label in (its row in `styles`, else its class color), null until
   the page has drawn the label, for a swatch in the app's list; it follows as the tile's
   `colorOf` does.
-- The readout (`readout.ts`): a mouse or pen hovering an object, or a finger tapping it, outlines it
-  and shows the kit's readout beside it (`ɵREADOUT_CLASSES`): a swatch and its label, its distance,
-  the app's `text`. It is filled and placed by the frames, straight in the DOM, and re-tested at the
-  pointer every frame, only within the shape unless overflow is visible. The host is a figure named
-  by `label`, with a visually hidden summary of the counts per label on the shape (`summary.ts`:
-  "within 60 m", or a rectangle's edges), rewritten at most once a second.
+- The readout: a mouse or pen hovering an object, or a finger tapping it, outlines it and shows the
+  kit's readout beside it (`ɵReadoutBox`, in `ɵREADOUT_CLASSES`): a swatch and its label, its
+  distance (`readout.ts`), the app's `text`. It is filled and placed by the frames, straight in the
+  DOM, and re-tested at the pointer every frame, only within the shape unless overflow is visible.
+  The host is a figure named by `label`, with a visually hidden summary of the counts per label on
+  the shape (`summary.ts`: "within 60 m", or a rectangle's edges), rewritten at most once a second.
+
+**How the map is drawn.** `map` draws a base map with MapLibre GL JS, from vector tiles, in the
+theme's colors, and the app's data over it (`neat-map`). Why MapLibre: raster tiles cannot take the
+kit's colors, and labels (placement, collision, text along a road), smooth zoom between tile levels
+and a style language are where a renderer's years go.
+
+- **The tile source is the app's.** `tiles` is required, with no default, so each app decides on
+  purpose whether it depends on a service and whether it works offline: `NEAT_MAP_OPENFREEMAP`
+  (OpenFreeMap's planet, online, a free service with no guarantees, built to zoom 14), another
+  TileJSON address, or the address of a `.pmtiles` file. A `.pmtiles` file is one static file read
+  with HTTP range requests, so the app's static assets host it with no tile server, and its server
+  must answer range requests. A relative address resolves against `document.baseURI`, so it holds
+  under a sub-path (the showcase on Pages). Every source follows the OpenMapTiles schema, so one
+  style draws them all. The showcase's own tiles are `projects/showcase/public/map/`, a 2.5 MB cut
+  of 2 km × 2 km of a city, zoom 12 to 16, and its extras (below), named neutrally
+  (`showcase.pmtiles`, `showcase-extras.pmtiles`), as the examples speak of "the showcase's area"
+  and "the loop" and name no place; its README says how they were made, with the flag the 3D
+  buildings need (below).
+- **The extras** are the details the OpenMapTiles schema leaves out: single trees, tree rows,
+  hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
+  without them fetches nothing), cut with the kit's Planetiler profile,
+  `projects/neat-ui/planetiler/neat-map-extras.yml`: one layer, `extras`, from zoom 15, each feature
+  with its `kind`; hedges, fences and walls are read as lines, and a hedge mapped as an area
+  (`area=yes`, a wide one) as one, `hedge_area`, filled in the tree color under the hedge lines; a
+  fence or a wall mapped as an area is left out. The profile's `examples` are its tests, which
+  `planetiler verify` runs: by hand after a change to the profile, since Planetiler is no dependency
+  of the repo and no CI runs it. The style's spec holds the kinds it draws (`EXTRAS_KINDS`) to the
+  kinds the profile's features give and its examples test. Why a second tile source and not one
+  merged file: the extras then go with any base tiles, OpenFreeMap's too, and need no tool beyond
+  Planetiler. `full` and `quiet` draw them over the areas and under the roads (a road and the
+  vehicles on it stay clear where crowns reach over it): hedges, fences and walls, then tree rows (a
+  band about 3 m wide) and trees (a circle about 2 m in radius), growing with the ground
+  (`groundSize`, doubling with each zoom; the meters hold at 49° latitude and grow toward the
+  equator) and lying flat on a tilted map, in `--neat-map-tree` and `--neat-map-barrier`. The
+  extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s doc holds the how-to for an
+  app's own tiles (the map region command, below). The showcase's extras are
+  `showcase-extras.pmtiles`, 80 kB.
+- **The map region command** (`npx neat-map-region`, the package's `bin` entry) cuts an app's own
+  tiles in one call: for shapes (`--box` in degrees, `--around` a point with a width and height in
+  meters, or a named region of `bin/map-regions.json`, the map areas of nuScenes, each with the
+  source of its extent), it finds the smallest Geofabrik extract holding each shape in Geofabrik's
+  index, downloads each once into its cache (`~/.cache/neat-map-region`, checked against the
+  `.md5`), or takes the `--osm` files whose header bounds hold them; per extract it writes the
+  shapes as one Osmosis `.poly` and runs Planetiler twice with `--polygon` (which sets the bounds
+  too), the base map with the showcase's flags and the extras with the kit's profile from zoom 15;
+  and it prints what the app sets (`panBounds`, a center, the zooms). Why one command: the two runs
+  must agree on area and flags, and an app should not need to know them. Shapes of different
+  extracts go into one file by the command's own PMTiles writer (`pmtiles` has none), tile beside
+  tile: shapes close enough to share a tile at `--minzoom` are cut from one extract holding them
+  all, or refused before anything runs (a shape counts the tiles it comes within the `.poly` file's
+  rounding of, 1e-7°, so two meeting on a tile edge are found there, whichever side the rounding
+  and floating point put the edge), and the merge refuses a tile two cuts hold, since a vector
+  tile cut from one extract lacks the other's ground. `--terrain`, opt-in (without it nothing of
+  Mapterhorn is asked and no file written), adds `<name>-terrain.pmtiles`: `terrain.mjs` reads
+  Mapterhorn's list of archives and reads the shapes' tiles (Terrarium WebP, by byte ranges, never
+  a whole archive; the planet to zoom 12, area archives above, which end at 13 to 18) up to
+  `--terrain-maxzoom` (13 to 17, 15 by default), logging the count and size before reading and each
+  shape's last zoom. It smooths their heights by a Gaussian of `--terrain-smooth` meters on the
+  ground (0 to 50, 5 by default; `smooth.mjs`), or copies them byte for byte with 0. Why smooth by
+  default: Mapterhorn's heights carry details a few meters across (platforms, curbs, retaining
+  walls), which a tilted map's mesh shows as bumps, so a line on a plain slope (a tram's tracks)
+  wobbled; finer meshes and coarser tiles were tried, and only a blur took the bumps out and kept
+  the land's shape. Each tile is blurred with a margin of its neighbors' heights, so no seam shows
+  between tiles, holding three rows of a zoom decoded at a time; a place with no height (beyond
+  the cut) is left out of the blur rather than taken as 0, and the heights are rounded to 0.1 m,
+  as the blur's fractions cost file size (the showcase's: 2.1 MB smoothed, 1.9 MB as read). The
+  tiles are decoded and encoded (lossless, `method` 4) by libwebp compiled to WebAssembly,
+  `@jsquash/webp` (`webp.mjs`, imported only for a smoothing, its `.wasm` files read from the
+  package by path, which Node needs). The file is written in the temporary folder like the others,
+  so a failed read leaves nothing in `--out`; the command prints `terrain` for the app and the
+  credit, "Terrain: Mapterhorn" (`https://mapterhorn.com/attribution`). Its parts are small units in
+  `projects/neat-ui/bin/map-region/` (arguments, geometry, `.poly`, extract choice, the `.osm.pbf`
+  header, downloads, Planetiler, the PMTiles reader and writer, the merge, the terrain, its
+  smoothing, the WebP codec), plain Node ESM with `pmtiles` and `@jsquash/webp` its dependencies,
+  which `npm run check:dist` lets it import (no app bundles it) and
+  whose files and manifest entry it requires in the package. It deletes nothing but folders it made
+  with `mkdtemp` in that run (`temp.mjs`, the guard). Its tests are `tools/map-region-*.test.mjs` in
+  `npm run test:tools`: Planetiler is a stub that records its arguments and writes a small archive,
+  Geofabrik a fake `fetch`, and the writer's archives are read back with `pmtiles`; no test
+  downloads anything or runs Planetiler. The terrain's tests that smooth use real WebP tiles of
+  64 px (`terrariumTile`), the others text standing in for a tile, which names where it came from.
+- **The style is generated, not written** (`map-style.ts`, a function of its input alone): from the
+  scheme's map colors and the look (`basemap`) to a MapLibre style over the OpenMapTiles layers. Its
+  units: the land, areas (green, water, other land use), buildings, roads in two layers each (a
+  casing under a fill), paths, rail, boundaries and labels. Road widths follow OSM Carto
+  (`road-widths.ts`, about 21 px for a main road at zoom 18): a road starts as a thin line about
+  where the tiles start carrying it (a main road from zoom 5) and has its casing from zoom 12 or
+  later (`CASED_FROM`), as Carto draws roads without one below that. Every road layer has round
+  caps, since OSM ways meet end to end and square caps leave a wedge where two meet at an angle;
+  dashed paths have square caps. Roads and railways are drawn by how they cross (OpenMapTiles'
+  `brunnel`): tunnels under everything on the ground, a tunnel's casing dashed with butt caps and
+  a railway in a tunnel dashed, then the surface, then bridges over all of it, so a street crosses
+  the tunnel beneath it and a bridge the street beneath it, as OSM Carto layers them (it draws a
+  tunnel's fill lighter too, which would need a color mixed in the style; the dashed edge says it).
+  A busway is drawn as a minor street, a guided busway and a race track as a service road; ferries
+  are not drawn. It draws no icons and no road shields. `quiet` shows labels only
+  for major roads and for places from a town up, and no points of interest, and draws its fills and
+  lines in their colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
+  `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
+  `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
+  road's segments overlap where they meet, and a half transparent road showed a darker bead at every
+  join. `none` is the land's color with no source, so it fetches no tile.
+- **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
+  land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium, path,
+  rail, boundary, tree, barrier, label, label-muted, label-water and label-halo. The land is the
+  muted surface and the rest faint mixes over it, so the app's data stands out. The theme spec holds
+  the labels to 4.5:1 on the grounds they sit on and the halo to the land's color. The map reads
+  them with `neatThemeColors` and hands them to MapLibre through `ɵrgbCss`, again when the scheme
+  changes: the style is replaced once per switch, with no color literal outside the theme.
+- **The engine** (`map-engine.ts`) is the one unit that holds MapLibre and the pmtiles reader. It
+  knows no Angular and runs outside change detection; `neat-map` makes it after its first render,
+  hands it the style and binds the view to it. The `pmtiles` protocol is registered and MapLibre's
+  worker address set once per page, with MapLibre's version as `v` as MapLibre's own default has
+  it, so a cached older worker never pairs with a newer main bundle; a later map that asks for
+  another worker address is said once in dev mode, and the first one stays. The figure is
+  `aria-busy` from the map's start and from each load of a style built from scratch or of the base
+  map's tiles, until they are loaded and a frame has drawn them (MapLibre's `render` or `idle`
+  with the style and every base source loaded). The app's data and grids never make it busy: each
+  `setData` is a load in MapLibre, and counting them turned `aria-busy` and change detection on and
+  off with every frame, or kept it on under a steady stream, where `idle` never comes.
+  The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
+  each model it changed once per animation frame, back in Angular's zone, and an app's write equal
+  to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is
+  held to what it can, as MapLibre holds it, while the model keeps what the app wrote.
+- **Still by default.** `interactive` turns on MapLibre's pan, zoom, turn and tilt and its keys: the
+  arrows pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. There is no `0` to reset
+  as in the bird's-eye view and the diagram; an app resets by setting the models. `wheel`
+  (`NeatMapWheel`) is `capture` by default: every wheel turn zooms the map, as the bird's-eye view
+  and the diagram take the wheel (it was `ctrl` until 2026-12-12, when the kit's three were made
+  alike). `ctrl` is MapLibre's cooperative gestures, for a map in a long page: a plain wheel scrolls
+  the page and Ctrl or ⌘ with the wheel zooms, and on a touch screen two fingers move the map. The
+  north button (`northControl`, `NeatMapNorthControl`: `auto` by default, while the map is turned
+  more than half a degree, `always` or `none`) is the map's one control of its own, a small
+  secondary icon button in its top right corner with the kit's `north` icon, a needle turned back by
+  the map's bearing so it points north as the map shows it. A press, or `turnNorth()`, turns the map
+  to north over 250 ms (at once under reduced motion), its tilt kept, as a move of the kit's, no
+  gesture of the user's, so it changes nothing of `followState`; while the camera follows an object
+  the follow step plays the turn frame by frame, since its next move would cut off a MapLibre ease.
+  A still map has none, and neither has a map that turns with a followed object it tracks (`follow`
+  with `followBearing`). The keyboard's tab stop is MapLibre's canvas, named by `label`, since
+  MapLibre listens for keys there; the kit draws the focus ring on the host.
+- **The map's assets are the kit's, in one folder,** the package's `assets/neat-map`, which an app
+  copies to `neat-map/` in its build's assets, where `assets` looks by default, as the showcase's
+  `angular.json` does; `NeatMap`'s doc says how. It holds the label fonts, Noto Sans Regular,
+  Italic and Bold as MapLibre glyph files in `glyphs/` (SIL Open Font License, its text beside
+  them, written by `tools/map-glyphs.mjs`), so a map on the app's own tiles needs no network at
+  all. And it holds MapLibre's worker, `maplibre-gl-worker.mjs`. Why the kit ships the worker:
+  MapLibre 6 starts it from a file of its own, which it looks for beside its module, and an app's
+  build bundles MapLibre into a chunk and serves no such file; an app that copied it from
+  `node_modules/maplibre-gl` would depend on MapLibre, which the kit keeps to itself. The worker is
+  never committed: `npm run build` copies the installed one in (`tools/copy-into-package.mjs`), so
+  it is always of the MapLibre the map's module was built with, and `npm run check:dist` fails a
+  package whose worker is missing or not byte for byte the installed one.
+- **The attribution** stays in the map's corner in every look, `none` included: "© OpenStreetMap
+  contributors" (the data's license, ODbL), linked to OpenStreetMap's copyright page, and "©
+  OpenMapTiles" (the schema's, CC-BY), linked to its site, then "OpenFreeMap" with OpenFreeMap's
+  tiles and the app's own in `attribution`. Each "©" is joined to its name by a no-break space, so
+  a narrow map never ends a line on it. It is the kit's own element, not MapLibre's control, so it
+  takes the kit's look.
+- **Without WebGL** (an old browser, a board without GPU support, jsdom) MapLibre cannot make the
+  map: `neat-map` catches it and the figure says "This browser cannot draw the map." instead, and
+  nothing is tried again. The showcase's example specs run in jsdom and see that note.
+- **The app's data draws over the base map** in every look, `none` included, as the bird's-eye view
+  draws it, in degrees: `frame` (objects, points, lines and grids, what is there now) over
+  everything (on a tilted map but for the labels, as 3D below says), and two layers that change rarely, `background` over the base map's areas and roads
+  and under its labels, so a lane reads under the street names, and `foreground` over everything.
+  Positions are `lat` and `lon` (WGS84), and a coordinate list is a `Float64Array` of longitude,
+  latitude pairs (`lonLat`), GeoJSON's order, 64-bit since a 32-bit float holds a longitude near 8°
+  to only about 0.1 m. Headings are `bearing`, degrees clockwise from north, and sizes are meters.
+  Each type has the bird's-eye view's fields where the view has them, and its doc says what differs.
+  A layer also takes GeoJSON (`NeatMapFeatureCollection`), a feature's `label` property picking its
+  color. The kit declares those GeoJSON types itself, so an app needs no type package, and no type
+  of MapLibre's or of the `geojson` package reaches the entry's declarations (`npm run check:dist`
+  fails one that imports from them, by a statement, an inline `import()` type or a reference).
+- **Colors and lines are the bird's-eye view's:** a label's color is the page's class color
+  (`ɵLabelColors` over `ɵNeatOverlayColors`) unless a `styles` row sets it, so a class has one color
+  on the map, in the view and in every tile. Objects fill at `ɵOBJECT_FILL_ALPHA`, polygons and
+  grids at `ɵGRID_ALPHA`, and lines are `ɵLINE_WIDTH` wide unless the row says otherwise. A color
+  reaches MapLibre as `rgb()` of the numbers the page resolved it to (`ɵrgbCss`), since MapLibre
+  parses fewer notations than the browser (`oklch()`, `color-mix()`). The class colors are the same
+  in both schemes, so a scheme switch sets no data again. Two differences from the view, each said
+  in its doc: a label's polygons that overlap show darker, since MapLibre fills each feature on its
+  own and a union in code would cost much for little, and a dash is measured in line widths, so a
+  wider row dashes in longer steps.
+- **How the data reaches MapLibre:** `features.ts` makes GeoJSON features of it, each carrying its
+  label's color, width and dash as properties, which the map's own layers (`data-layers.ts`: areas,
+  lines and points for the background and the foreground, areas and lines for the frame) read with
+  `get` expressions; how opaque a fill is belongs to the layer, never to the color. The frame's
+  points and objects are no GeoJSON (below). The frame's sources keep MapLibre's default `maxzoom`:
+  at 14 geojson-vt rounds to 0.2 m, up to 0.7 px off at zoom 18. `mapStyle` places the parts in the
+  base map's style. An object's rectangle comes from a local east-north approximation at its
+  latitude (`footprint.ts`), latitudes held to Web Mercator's ±85.051129 (`mercator.ts`, the one
+  place the limit is stated, with the conversion to Web Mercator and the longitude nearest a
+  reference) and longitudes continuous across the antimeridian, never a jump across the world. A
+  position that is no finite number is left out (an object with it, a line or a polygon left too
+  short drawn as nothing), as the markers, the extent and the summary leave it out, since MapLibre
+  would take it as NaN. A grid is an image, a pixel per cell (`grid-image.ts`), on an image source
+  over its bounds. A grid whose cells do not fill it, whose bounds leave the world or whose label's
+  color does not resolve to numbers draws nothing and is said in dev mode once per map, label and
+  kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets each source at
+  most once an animation frame, and only for a part whose input changed: a new object, new style
+  rows, or a label whose class color changed under it, as the view draws again. A source that was
+  empty and stays empty is not set again, and a grid keeps its image (no new texture) while its
+  `cells` are the same array, its size and its color the same, and a grid whose image is the same
+  and whose bounds alone moved (an occupancy grid following a vehicle) is moved with one
+  `setCoordinates`, no new texture, so a live frame costs its GeoJSON and its points' upload and
+  nothing more.
+- **The frame's points are no GeoJSON:** a MapLibre custom layer (`points-layer.ts`, the map's one
+  raw WebGL, with its specs on a fake context, `webgl.testing.ts`) draws them straight from their
+  arrays, since a live frame of many points through a GeoJSON source cost a copy to MapLibre's
+  worker, a new tiling there and the tiles' way back on every update (on the bench's map page,
+  30,000 points at 20 Hz kept MapLibre's worker 81 % busy and, with the CPU slowed 4×, the main
+  thread full). `MapData` hands the engine each set with its label's color as numbers (`setPoints`;
+  a set whose color does not resolve to numbers is left out and said in dev mode, as a grid of it
+  is), and the layer converts the positions once per update to Web Mercator relative to the first
+  finite one, as 32-bit floats in an array kept across updates (it grows where an update needs more,
+  so a live frame of as many points allocates none), a longitude taken on that one's side of the
+  antimeridian; the next frame uploads them in one buffer and draws each set with one call. The
+  camera's matrix is moved to that origin in 64-bit floats on the CPU, so a dot keeps its place at
+  zoom 18, and onto the copy of the world nearest the camera: on a flat map the points are drawn on
+  that one copy, while the rest of the frame, GeoJSON, repeats on every copy MapLibre shows (draped
+  over the terrain's mesh, below, each tile draws them on its own copy, so they show on every copy
+  there). The dots look as MapLibre's circle layer drew them: 2.5 CSS px in radius at the pixel
+  ratio the map draws at (the device's, unless MapLibre lowers it to keep a large canvas within
+  `maxCanvasSize`; read from the drawing buffer and the canvas's CSS width), round, the edge fading
+  over the outer device pixel, scaled with the map under a tilt. The engine adds the layer after
+  every style load or diff where it is not in the style (no style MapLibre builds holds a custom
+  layer, and a lost context removes it) just over the frame's lines (`FRAME_LAST`), the objects'
+  layer just over it, moves either back there where it is not, and otherwise leaves them, so a
+  scheme switch neither moves them nor uploads again. On a lost context MapLibre prints a
+  `console.warn` for every custom layer, that it cannot be restored; nothing keeps it from doing so,
+  and the engine adds the layer again once the restored style loads. `onAdd` builds the program and
+  changes no state MapLibre tracks; added again to the same context it keeps its program and buffer,
+  and after a lost one it builds both anew. A program that does not build is said through `onError`,
+  never thrown. The background's and the foreground's points stay GeoJSON: they change rarely.
+  Points have no hit test, as before.
+- **The frame's objects are no GeoJSON either:** a second custom layer (`objects-layer.ts`) draws
+  their fills, outlines, headings and the hover outline straight from the frame, as the GeoJSON
+  layers drew them before 2026-12-12 (the fill at `OBJECT_FILL_ALPHA`, the outline in its label's
+  width and dash, measured in its widths, solid with round caps and joins, dashed with butt ends,
+  the heading solid, the hover outline `HIGHLIGHT_EXTRA`, 2 px, wider). Why: MapLibre tiles GeoJSON
+  in its worker, a frame or two after `setData`, and hands the tiles back one at a time, so a
+  camera that followed an object ran ahead of it (the car shook while the map turned, which draws
+  every frame), and an object across a tile edge was drawn for a frame with one tile new and the
+  other old. Drawn here, an object moves in the frame the camera does, whole; the follow step moves
+  the camera at once (`MapEngine.follow`). A line is one instanced quad per segment, lying on the
+  ground as MapLibre's lines do (its width in pixels at the map's center, so a tilt foreshortens it
+  as it did), and its fragment shader keeps what lies within half the width of the segment or dash,
+  its edge fading over a screen pixel (`fwidth`). It uses vertex arrays of its own, made in its
+  first `render` (MapLibre unbinds its own before a custom layer and sets its state again after
+  `render`, not after `onAdd`), and builds its programs with the points' (`webgl-program.ts`).
+  `MapData` hands it and the 3D layer one list (`setObjects`, `MapObject`), an object whose
+  footprint is not all finite or whose label's color does not resolve to numbers left out, said in
+  dev mode as for points. While the 3D layer draws the objects, it draws their headings and the
+  hover outline only (`setFootprintsShown`).
+- **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
+  `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
+  while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a
+  click or tap that is no drag (`NeatMapPick`: the object or null, its id, the position and the
+  event). `pointerMove` is a mouse or pen's position once a frame when it changed, also when the map
+  moves under a still pointer, and null when it leaves. The hit test (`MapEngine.hit`) takes the
+  object right under the point, else the topmost within 4 px, the view's tolerance: each footprint's
+  corners projected with MapLibre's `project`, its hull tested (`hitFootprint` in `box-hit.ts`). The
+  pointer acts on the object under it, even where an id repeats; an id the app sets that repeats
+  names the first object (`ɵobjectIndex`). The outline is the object's outline drawn again 2 px
+  wider by the objects' layer. A finger reads out by tapping: the tap's place then stands for the
+  pointer, so the map goes on reading out what lies under it, until Escape, the app's own write to
+  `hovered` (a row tapped in a list beside it) or a mouse or pen that comes and leaves, as in the
+  view. `colorOf(label)` is the view's. A still map does all of this.
+- **The readout and the summary** are the view's parts: the readout (`ɵReadoutBox`, in
+  `ɵREADOUT_CLASSES`) beside the object, its swatch, label and `text`, placed through
+  `MapEngine.project` and tested again at the pointer every frame; and a visually hidden summary, "3
+  car, 1 bus in view" (`summary.ts`), of the objects whose centers lie in the rectangle of
+  longitudes and latitudes around what shows, at most once a second.
+- **Markers** (`markers`, `ng-template[neatMapMarker]`): the app's content, rendered once per id in
+  a `ViewContainerRef` and moved into an element of the kit's (`div.neat-map-marker`) that a
+  MapLibre `Marker` places with its middle at the position (`markers.ts`). A marker given anew with
+  the same id keeps its view and moves. MapLibre puts markers inside the element the map listens on,
+  so the map's pointer handling leaves events on a marker to the app (`onMarker`). A marker stops
+  only the keys MapLibre's keyboard handler acts on (the arrows, `+`, `=` and `-`) and
+  double-clicks: a button in it does not pan or zoom the map, and the page's shortcuts (Ctrl K)
+  still hear their keys. A drag that starts on a marker still pans.
+- **From a vehicle's frame** (`from-bev.ts`): two pure functions turn what the bird's-eye view
+  takes (meters around a vehicle, x forward, y to the left, yaw radians counter-clockwise) into the
+  map's, for a vehicle at a `NeatMapPose` (its position and compass bearing):
+  `neatMapObjectsFromBev` its objects (each placed, its bearing the pose's less its yaw, its id,
+  label, text and size kept, so a view and a map bound to one `hovered` outline the same object),
+  and `neatMapTransformFromBev` the affine transform itself (`NeatMapTransform`, `[a, b, c, d, e,
+f]` as a canvas's and `DOMMatrix`'s), for whatever else an app places, composed with its own
+  first where it needs. Both are the footprints' local east-north approximation
+  (`localTransform` in `footprint.ts`, the one place it is stated), under a centimeter off within
+  a few hundred meters, so the adapter's objects and their outlines agree. Why an adapter and not
+  inputs on the map (decided 2026-12-13): inputs would make the map know one "ego" vehicle, add a
+  second way to feed objects, and not reach a second car; the app gives the result to `frame` and
+  merges several vehicles itself. Why objects only: the map shows where things are, and point
+  clouds, occupancy grids and the like belong in a view of their own (as a driving stack's 3D
+  viewport), so `NeatMapGrid` keeps north-up `bounds`. The view's types are imported as types only,
+  so none of its code (d3) reaches a page with a map. The map topic's "Vehicle frame" example draws
+  the two side by side.
+- **Follow and fit:** `follow`, a model of an object's id, centers the camera on that object with
+  each frame, keeping the zoom, the pitch and, without `followBearing`, the bearing, and the view
+  models follow. While the frame lacks the object the camera stays and `follow` keeps the id.
+  `follow` is the app's intent and no move of the user's clears it; what the camera does about it is
+  `followState` (`NeatMapFollowState`), a model: `tracking` (centered, and turned with the object
+  under `followBearing`), `centered` (still centered, but the user turned the map, so it no longer
+  turns with the object) or `paused` (the user panned away, or `fit()` framed the data). Why a
+  second model and not `follow` set to null, as before 2026-12-12: a null could not tell "nothing to
+  follow" from "the user panned away", and the app's intent was lost. The engine tells the user's
+  gestures from MapLibre's events (`onGesture`: `dragstart` and the arrow keys without Shift are a
+  pan, `rotatestart` a turn); a zoom or a tilt keeps tracking, and while the camera keeps the object
+  in the middle the wheel and a pinch zoom about the map's center (`setZoomAroundCenter`, MapLibre's
+  `around: 'center'`), so a zoom does not move the object away to be pulled back. A new id starts at
+  `tracking`. While the state is not `tracking`, the map shows its follow button beside the north
+  button (`followControl`: `auto` or `none`): "Back to <id>" with the kit's `recenter` icon while
+  `paused`, "Turn with <id>" with its `heading` icon while `centered`; a press sets `tracking`, and
+  the app may set it too. The follow step sets only the center, and the bearing while it turns with
+  the object, so a zoom, a tilt or a turn of the user's in the same frame is kept. The camera moves
+  at once (`MapEngine.follow`, a `jumpTo`), in the frame the objects' layers draw the object, so the
+  two move together; it moves no more to where it last sent it until the engine tells a view (a
+  still pointer's ticks would send it there twice). `fit()` frames all the data (the frame, the
+  layers and the markers, `extent.ts`) with a tenth of the map's smaller side around it, over 250 ms
+  on the diagram's curve or at once under reduced motion, turned and tilted as it is. A single
+  position is centered at the zoom the map has, nothing to frame moves nothing, and a fit pauses
+  following (`followState` `paused`).
+- **3D, while tilted.** At `pitch` above 0 the map is a 3D view, and at 0 nothing of it is drawn or
+  loaded. Its parts are units of the entry: `scene-geometry.ts` (an object's size, its matrix and
+  its box's corners, in Web Mercator relative to an origin), `box-hit.ts` (the hit test),
+  `model-template.ts` (a glTF file as one merged, position-only geometry, with its edges, loaded
+  once per map for each address, by each map's own store) and `objects-3d-layer.ts` (the custom
+  layer that draws them). Why three.js, in MapLibre's own WebGL context as a custom layer: the
+  objects then sit in the map's depth and camera, so a building stands in front of a car behind it,
+  with no second canvas to keep in step; the layer makes one `WebGLRenderer` on the context with
+  `autoClear` off, and per frame resets its state, sets the viewport to the drawing buffer and
+  renders, never resizing MapLibre's canvas. Why lazy: three.js and the glTF loader are a dynamic
+  import on the first tilt (`three-modules.ts`), once per page, so a flat map and an app that never
+  tilts carry none of it. Until it and a model are there, the objects stay as the 2D layers draw
+  them, a model that is still loading is a box, and one that fails stays a box, said once in dev
+  mode. If three.js cannot make its renderer on the context (it needs WebGL 2, which MapLibre needs
+  as well), that is said once and the objects stay as their 2D layers draw and hit them: the engine
+  hides those only while the 3D layer can draw (its `drawable`, true once its `onAdd` made a
+  renderer). Once made, the 3D layer stays on the map; flat, it draws nothing and runs nothing of
+  three.js's, so a tilt again makes and uploads nothing. Why kept: removed at pitch 0, each crossing
+  of it built a renderer anew, compiling three.js's programs again, and in the middle of MapLibre's
+  frame, where three.js's first state (`CULL_FACE` on) went past MapLibre's cache of it.
+  **Sizes:** `length` and `width` are the object's own; a box without `height` is 1.5 m tall, one
+  default for every label (a car's height), and a model without `height` keeps its own proportion of
+  height to length. With `height` a model is stretched to all three, as the Autoware demo fits its
+  vehicles. A `height` that is no finite number above 0 counts as none, said once a label in dev
+  mode, so an object drawn on a flat map never vanishes on a tilted one. A model stands y up with
+  its front toward +z, as glTF has it, and the template stands it up, x forward.
+  **Elevation:** an object stands with its bottom at its `elevation` (`SceneObject`, meters), 0
+  without one, turned into Mercator units by MapLibre's own scale for heights, not by the one its
+  size takes: MapLibre draws the terrain's mesh and takes a custom layer's z by the Earth's mean
+  radius at the view's center (`heightPerMeter` in `mercator.ts`, held to MapLibre's
+  `MercatorCoordinate` by its spec), while sizes are true ground meters (`mercatorPerMeter`, the
+  equatorial circumference Web Mercator is defined by), 0.11 % apart. Measured as its size, a car
+  on ground 500 m up (250 m at the Terrain example's exaggeration of 2) stood 0.55 m in it. The 3D
+  layer reads the scale at the view's center each frame and converts its objects again when it
+  changes while one stands off 0 m. The engine gives it one
+  only while MapLibre holds terrain (`standObjects`): the terrain's elevation at the object's
+  position, `map.queryTerrainElevation`, which has the exaggeration in it, 0 where MapLibre has none
+  and for a position that is no finite number. It asks again for every update, when the terrain
+  changes (on, off, a new exaggeration) and when a tile of the terrain's source loads (MapLibre's
+  `sourcedata` with a tile), so an object rises with the ground under it as the tiles come, and
+  once the map settles after a move (MapLibre's `idle`): a zoom changes which of the terrain's tiles
+  MapLibre draws, and so the ground, with no tile loading, and an object of a frame that does not
+  change would float or sink by a meter or two. Without terrain the 3D layer gets the objects as
+  they are and nothing is asked. By default (`NeatMapTerrain.objects` `level`) an object stands
+  level at the height of its center's ground: on a slope one end sinks into it. With `slope` the
+  engine (`setObjectsOnSlope`, `slopeUnder`) asks four points instead, half the object's length
+  ahead and behind and half its width to its left and right (`objectPoint` in `footprint.ts`, the
+  footprint's own east-north offsets), and gives it a `pitch` and `roll` from their differences
+  over its length and width and an elevation that is their mean, so it rests on a crest or over a
+  hollow rather than floating or sinking at its middle; a point with no elevation takes the
+  middle's, so a missing tile does not tip it. `objectMatrix` turns it by the pitch about its
+  left-right axis, then the roll about its front-back axis, the middle of its bottom on the
+  ground. A lookup took about 1 µs in Chrome; on the bench's map page (`slope=1`, 100 objects at
+  20 Hz, tilted 60° over the terrain) `slope` changed nothing at full CPU and cost about 1 fps
+  slowed 4× (36 to 35). Why opt-in: four lookups instead of one on every update, for a look that matters only
+  close up on steep ground. The box corners follow the matrix, so the hit test finds an object
+  where it stands.
+  **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
+  with no depth write, edges in the label's color where faces meet at more than 30°, and the hovered
+  object's faces at 0.45. The model's own colors are not used, only the label's, so a class has one
+  color on the map, in the view and in every tile; the sedan is Kenney's Car Kit (CC0), shipped in
+  the map's assets as `models/sedan.glb` with its license. No label has a model by default, `car`
+  included: `models` names each, and `NEAT_MAP_SEDAN` (`neat-map:models/sedan.glb`) is the sedan, an
+  address the map resolves in its assets folder (`assets`), any other against the document. Why no
+  default: an app may draw anything, the kit may ship more models, and apps bring their own, so no
+  label is special. The objects' footprints on the ground are hidden while they are drawn in 3D;
+  their headings and the hover outline stay on the ground. Going flat, the objects' layer draws the
+  footprints again in the next frame, so nothing is handed over.
+  **The hit test** is against the boxes as they stand on the screen: the object's box corners are
+  projected and the one under the pointer, else the topmost within 4 px, is taken, as in 2D. A model
+  is picked by its box, not its triangles.
+  **Buildings:** the base map's flat `building` fill and line are hidden and a `building-3d`
+  `fill-extrusion` shows in `full` and `quiet` (never in `none`, which has no source), from the
+  tiles' `render_height` and `render_min_height`, in `--neat-map-building`, opaque by default or at
+  0.8 opacity with `buildings` set to `see-through` (`NeatMapBuildings`, `BUILDING_OPACITY`: a named
+  choice, not a number, so apps pick from the same two looks; solid hides what is behind a building,
+  see-through lets a vehicle or detection behind it show faintly), less the outlines OpenMapTiles
+  marks `hide_3d` (the tiles hold their parts too, and both standing, the walls in one another
+  flicker), as OpenMapTiles' own styles leave them out. Planetiler marks an outline only when
+  OpenStreetMap ties it to its parts by a relation, which most buildings lack, unless it runs with
+  `--building_hide_outlines_with_parts` (an outline its parts cover more than half of): the
+  showcase's tiles are cut with it, and `NeatMap`'s doc tells apps to cut theirs so. It goes over
+  the base map's roads and over the frame's flat layers, under the base map's labels, the 3D objects
+  and the foreground. Why that order: MapLibre draws layers in order and a flat layer tests no
+  depth, so a flat layer after the buildings would paint over a building standing in front of it;
+  everything on the ground lies under them, and the objects are three.js's, hidden behind a
+  building by depth. The labels are the exception: MapLibre hides no label behind a building
+  either, and under the buildings a label was cut by every building in front of it, so the tilt
+  moves them over the buildings (`labelsAfter` in `map-style.ts`, applied by `tiltedStyle` to a
+  given style and by the engine's `placeLabels` when the tilt flips), which puts them over the
+  frame's flat layers too while tilted; flat, they stay under the frame, as before.
+  `followBearing` on a tilted map drives along in 3D behind the followed object.
+- **Terrain, opt-in.** `terrain` (`NeatMapTerrain`: `tiles` and `exaggeration`) is null by default,
+  and then the map is as without it: no `terrain` source, no hillshade layer, nothing fetched, no
+  call to MapLibre's `setTerrain`. Set, the style gets a `raster-dem` source named `terrain`
+  (`terrainSource` in `tiles.ts`: Terrarium encoding and 512 px tiles only; a relative address
+  resolves against `document.baseURI`, as `extras`' does) and, in `full` and `quiet` (never `none`),
+  a `hillshade` layer under the water, on a flat map and a tilted one alike, reading a second
+  `raster-dem` source of the same tiles, `hillshade` (`HILLSHADE_SOURCE`). Why two: MapLibre warns
+  of a hillshade that reads the mesh's source, reloads that source each time the mesh comes on (on
+  every tilt from flat) and shades from the mesh's coarser tiles; the second source costs a tile
+  manager of its own while tilted, its range requests going through the same archive. Its colors are
+  the theme's `--neat-map-hillshade-shadow`, `-highlight` and `-accent` (`MAP_TOKENS`, so `quiet`
+  mixes them toward the land as the other fills). The mesh, the relief itself, shows only while the
+  map is tilted, as the 3D buildings do: the engine calls `map.setTerrain` when the tilt flips, the
+  exaggeration changes or the style gains the source (`MapEngine.setTerrain`, `syncTerrain`), never
+  otherwise. A style given while tilted with terrain on carries the style's `terrain` key, so a
+  scheme's diff keeps it and sets nothing again, and no paint transition (`DRAPED_TRANSITION`):
+  MapLibre draws the layers it drapes into its terrain tiles once per change of the style, so colors
+  that eased to a new scheme stayed in the tiles as the easing began, the ground in the old scheme
+  under buildings in the new. While the mesh shows, the frame's points and objects lie on it: their
+  custom layers implement `renderToTerrainTile`, so MapLibre draws them into its terrain tiles, the
+  textures it drapes over the mesh, and no longer calls their `render` (`isRenderedToTexture` in
+  MapLibre's `render_to_texture.ts`). A layer draws a tile in its matrix (`tileMatrix` in
+  `terrain-tile.ts`: Mercator relative to the layer's origin to the tile's clip space, on the tile's
+  copy of the world, so a tile's texture does not depend on the camera), a line as wide on the
+  ground as on a flat map (its width is in Mercator already) and a dot as many of the tile's pixels
+  across as its CSS px take at the map's zoom (`tilePixelsPerCssPixel`). The points draw a tile in a
+  viewport more than half a dot larger on every side, the matrix shrunk to the tile's share of it
+  (`tileMatrix`'s clip scale): WebGL drops a point whose center lies outside the clip volume, which
+  would leave half a dot at every seam. Each update (`setPoints`, `setObjects`, `setHighlight`,
+  `setFootprintsShown`) changes the layer's `terrainTileRevision` before it asks for a frame, so
+  MapLibre draws the tiles again; a zoom alone redraws them once the map stops moving, as MapLibre
+  redraws its own layers' tiles. So a draped dot is a disc lying on the ground, not one facing the
+  camera as on a flat map: the tilt squashes it, flatter the farther it is, and a tile nearer the
+  camera, enlarged by the perspective, shows its dots larger; on a slope, which the exaggeration
+  steepens, the texture stretches along the slope, so a dot there is longer up the slope than across
+  it, as the roads under it are. The 3D objects are no texture: they stand on the mesh at its
+  elevation (the 3D bullet above). `exaggeration` is 1 by default, held to 0 to 5, and a value that
+  is no finite number counts as 1 (`terrainExaggeration`). The elevation tiles of both sources count
+  for `aria-busy` as base sources. While `terrain` is set the map credits them in its corner as the
+  other credits, in every look, `none` included: "Terrain: Mapterhorn", its space a no-break
+  space, linked to `https://mapterhorn.com/attribution` (`TERRAIN_CREDIT` in `tiles.ts`, which the
+  style's source carries too), whatever the tiles, since those of `NEAT_MAP_MAPTERHORN` and the
+  map region command are Mapterhorn's; an app with elevation from elsewhere credits it in
+  `attribution`, as `NeatMapTerrain.tiles` says. `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free
+  online service with no guarantees, on `NEAT_MAP_OPENFREEMAP`'s terms, which the showcase and its
+  pictures never use.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar
 highlighter, when a block's `language` names one of its languages; with `language` null (the
@@ -1394,7 +1966,7 @@ default) the code is plain.
   part of a line (`{ line, text }`, the first occurrence, or `{ line, from, to }`, columns for text
   that repeats), counted from 1 as people read them and as `lineNumbers` numbers them, both ends
   included. A marked line is `.line[data-marked]`, a band in `--neat-code-mark` reaching into the
-  code box's padding; a marked part is a `mark` element with a rounded marker in the same tint.
+  code box's padding; a marked part is a `mark` element with a rounded patch in the same tint.
   `dim` (on by default while there are marks) turns the rest to `--muted-foreground` without its
   code colors, while marked code keeps them. The theme picks the tint (the highlight hue over
   `--muted`, `CODE_MARK_SHARE`) and then each code color as the first step that reads at 4.5:1 on
@@ -1658,7 +2230,7 @@ owns, the kit draws it.
   `neat-push-to-talk` holds or taps by one rule (a release later than 300 ms after the press ends
   a hold), names itself by its state and says a problem in place (`media-problem.ts`, the camera's
   words beside the microphone's). The camera dialog (`camera/`, internal) asks for 1280 × 720,
-  shows the preview unmirrored, takes the frame as a JPEG and stops the camera however it closes.
+  shows the preview unmirrored (`aria-busy` until its first frame, which Take waits for), takes the frame as a JPEG and stops the camera however it closes.
   **The listening motions** are engines outside change detection on the shared frame loop
   (`ɵFrameLoop`), made while recording and dropped once nothing moves (`listening.ts`): in the
   message box, a ring round push-to-talk's button that swells with the level (`ring.ts`) and a
@@ -2477,6 +3049,7 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 | `npm run docs:pages`     | Write the Markdown docs in `docs/` from the kit and its examples (`-- --check`) |
 | `npm run docs:gallery`   | Write the README's gallery from the `@gallery` examples (`-- --check` checks)   |
 | `npm run helm:add`       | Add a Spartan helm component to `lib/ui/` (`-- <name>`), the only way in        |
+| `npm run notices`        | Write the notices of what MapLibre's worker bundles (`-- --check` checks)       |
 | `npm run build:showcase` | Build the showcase app                                                          |
 | `npm run bench`          | Rendering bench dev server, on port 4300                                        |
 | `npm run bench:build`    | Build the bench for measuring (production, source maps, named chunks, commit)   |

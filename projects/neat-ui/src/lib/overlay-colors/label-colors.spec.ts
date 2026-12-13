@@ -1,10 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ɵcreateColorAllocator as createColorAllocator,
-  ɵNeatOverlayColors as NeatOverlayColors,
-} from '@sima-palette/ui';
-import { colorProbe } from '../../../src/lib/theme/theme-colors';
-import { dashOf, LabelColors, LINE_WIDTH } from './colors';
+import { colorProbe } from '../theme/theme-colors';
+import { createColorAllocator, NeatOverlayColors } from './colors';
+import { dashOf, LabelColors, LINE_WIDTH } from './label-colors';
 
 describe('LabelColors', () => {
   let page: NeatOverlayColors;

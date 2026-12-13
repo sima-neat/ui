@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadComponent: () => import('./hosts/chat-host').then((m) => m.ChatHost),
   },
   {
+    path: 'map',
+    title: 'Map',
+    loadComponent: () => import('./hosts/map-host').then((m) => m.MapHost),
+  },
+  {
     path: 'results',
     title: 'Results',
     loadComponent: () => import('./results/results-view').then((m) => m.ResultsView),

@@ -79,7 +79,12 @@ function reduceMotion(): void {
 }
 
 describe('NeatPushToTalk', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  // jsdom has no canvas: the listening motions' canvases get no context, without its warning.
+  beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it("lists the listening motions in order, the message box's default first", () => {
     expect(NEAT_LISTENING_MOTIONS).toEqual(['in-message-box', 'radial']);

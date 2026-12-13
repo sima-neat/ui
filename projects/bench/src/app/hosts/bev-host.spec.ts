@@ -2,14 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NeatBev } from '@sima-palette/ui/bev';
 import { By } from '@angular/platform-browser';
-import {
-  BEV_MEASURE_MS,
-  BEV_WARMUP_MS,
-  BevHost,
-  NO_FRAMES,
-  describe as describeResult,
-  loadSize,
-} from './bev-host';
+import { NO_FRAMES } from '../measure/frame-measurement';
+import { BEV_MEASURE_MS, BEV_WARMUP_MS, BevHost, loadSize } from './bev-host';
 
 describe('BevHost', () => {
   it('feeds the view the load at 20 Hz', async () => {
@@ -74,27 +68,5 @@ describe('BevHost', () => {
 
   it('warms up for two seconds and measures for ten', () => {
     expect([BEV_WARMUP_MS, BEV_MEASURE_MS]).toEqual([2000, 10_000]);
-  });
-
-  it('says its result in a line', () => {
-    const line = describeResult({
-      hz: 60,
-      frames: {
-        frames: 598,
-        fps: 59.8,
-        p50: 16.7,
-        p95: 17.2,
-        p99: 18,
-        worst: 25,
-        dropped: 2,
-        droppedPct: 0.3,
-        janks: 0,
-        stalls: 0,
-      },
-      script: { p50: 1.24, p95: 2.51, worst: 6 },
-    });
-    expect(line).toBe(
-      '59.8 fps at 60 Hz, frame p95 17.2 ms, 2 dropped, script p50 1.2 / p95 2.5 / worst 6.0 ms',
-    );
   });
 });

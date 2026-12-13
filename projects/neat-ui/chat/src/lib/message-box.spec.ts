@@ -168,8 +168,13 @@ describe('NeatMessageBox', () => {
       createObjectURL: () => `blob:picture-${next++}`,
       revokeObjectURL: (url: string) => revoked.push(url),
     });
+    // jsdom has no canvas: the listening motions' canvases get no context, without its warning.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it('Enter sends the draft and clears it', () => {
     const { host, type, key, area } = render();

@@ -3,7 +3,7 @@ import { NeatBev, type NeatBevBounds } from '@sima-palette/ui/bev';
 import { streetFrames } from './scene';
 
 /**
- * The same two views with `zoom`, starting closer in, at a 25 m range.
+ * The same two views with `interactive`, starting closer in, at a 25 m range.
  *
  * `panBounds` reaches 60 m all around, so dragging reaches the whole street, the far end of the
  * road ahead too. `zoomExtent` lets the view zoom out to half the default, as well as in to four

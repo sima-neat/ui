@@ -92,3 +92,13 @@ export function neatThemeColors<K extends string>(
     return Object.fromEntries(entries) as Record<K, NeatRgb | null>;
   });
 }
+
+/**
+ * A resolved color (`neatThemeColors`, `neatResolveColor`) as CSS `rgb()` in whole bytes, with
+ * `alpha` after a slash below 1: for code that hands a color to a canvas or a renderer as a string.
+ * Internal: the entries share it as `ɵrgbCss`.
+ */
+export function rgbCss([red, green, blue]: NeatRgb, alpha = 1): string {
+  const rgb = `${Math.round(red * 255)} ${Math.round(green * 255)} ${Math.round(blue * 255)}`;
+  return alpha === 1 ? `rgb(${rgb})` : `rgb(${rgb} / ${alpha})`;
+}

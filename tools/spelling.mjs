@@ -60,6 +60,8 @@ export const ALLOWED_IN = new Map([
   ['projects/showcase/src/app/docs/generated/api/diagram.ts', new Set(['colours'])],
   ['projects/showcase/src/app/docs/generated/search-index.ts', new Set(['colours'])],
   ['docs/components/messaging.md', new Set(['colours'])],
+  // The OpenMapTiles schema's `landuse` class value, which the map's style filters on.
+  ['projects/neat-ui/map/src/lib/map-style.ts', new Set(['neighbourhood'])],
   // The rule that names the aliases, and the writing guide's list of what not to write.
   ['AGENTS.md', new Set(['colours'])],
   ['docs/writing.md', new Set(['colour', 'centre', 'grey', 'metres'])],

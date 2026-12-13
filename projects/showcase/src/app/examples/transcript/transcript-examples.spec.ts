@@ -10,7 +10,12 @@ import { NeatChatTranscript } from '@sima-palette/ui/chat';
 import { neatSpeakable } from '@sima-palette/ui/markdown';
 
 describe('the transcript examples', () => {
-  afterEach(() => vi.useRealTimers());
+  // jsdom has no canvas: the chat's motions' canvases get no context, without its warning.
+  beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('the transcript example renders the conversation and finishes the reply', async () => {
     vi.useFakeTimers();

@@ -1,0 +1,283 @@
+import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
+
+/**
+ * How much of the base map the map draws: `full` is the roads, water, buildings and every label,
+ * `quiet` is paler, with major labels only and no points of interest, and `none` draws nothing
+ * but the app's data on the map's background.
+ */
+export type NeatMapBasemap = 'full' | 'quiet' | 'none';
+
+/**
+ * How the base map's buildings stand on a tilted map: `solid`, which hides what is behind them, or
+ * `see-through`, at 80 % opacity, so a vehicle or a detection behind a building still shows faintly.
+ */
+export type NeatMapBuildings = 'solid' | 'see-through';
+
+/**
+ * Where a map's tiles come from: a TileJSON address, or the address of a `.pmtiles` file, absolute
+ * or relative to the document.
+ */
+export type NeatMapTiles = string;
+
+/**
+ * Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium
+ * encoding, drawn as hillshade and, while the map is tilted, as relief under the base map.
+ */
+export interface NeatMapTerrain {
+  /**
+   * The elevation tiles: a TileJSON address, such as `NEAT_MAP_MAPTERHORN`, or the address of a
+   * `.pmtiles` file. They hold Terrarium-encoded 512 px tiles. The map credits Mapterhorn for them,
+   * as the tiles `NEAT_MAP_MAPTERHORN` names and the map region command cuts are its; an app with
+   * elevation from elsewhere gives that source's credit in `attribution`.
+   */
+  readonly tiles: NeatMapTiles;
+  /**
+   * How much the raised ground of a tilted map is stretched: 1 is true height, 0 is flat, up to 5.
+   * Unset, or a value that is no finite number, counts as 1. The hillshade shades the slopes as
+   * they are, whatever it is.
+   */
+  readonly exaggeration?: number;
+  /**
+   * How the frame's objects stand on the terrain while the map is tilted: `level` (the default) at
+   * the ground under their middle, so on a slope one end sinks into it, or `slope`, tilted to the
+   * ground under them, front to back and side to side. `slope` asks the terrain's elevation at
+   * four points of each object instead of one, on every update of the frame.
+   */
+  readonly objects?: 'level' | 'slope';
+}
+
+/**
+ * When an interactive map shows its north button, which turns it back to north: `auto` while it is
+ * turned, `always`, or `none`.
+ */
+export type NeatMapNorthControl = 'none' | 'auto' | 'always';
+
+/**
+ * What the camera does about the object `follow` names: `tracking` keeps it in the middle (turned
+ * with it under `followBearing`); `centered` keeps it in the middle but no longer turns with it,
+ * since the user turned the map; `paused` leaves the camera where the user panned it.
+ */
+export type NeatMapFollowState = 'tracking' | 'centered' | 'paused';
+
+/** Whether the map shows its follow button while its camera does not track the object followed. */
+export type NeatMapFollowControl = 'auto' | 'none';
+
+/** A rectangle on the earth, in degrees: its west and east longitudes, its south and north latitudes. */
+export interface NeatMapBounds {
+  /** The west edge's longitude. */
+  readonly west: number;
+  /** The south edge's latitude. */
+  readonly south: number;
+  /** The east edge's longitude. */
+  readonly east: number;
+  /** The north edge's latitude. */
+  readonly north: number;
+}
+
+/**
+ * What a plain mouse wheel does over an interactive map: `ctrl` scrolls the page and zooms the map
+ * only with Ctrl or ⌘ held, so a map in a long page does not catch the wheel; `capture` zooms the
+ * map on every wheel turn.
+ */
+export type NeatMapWheel = 'ctrl' | 'capture';
+
+/**
+ * The 3D models of the labels: a label ("car") to the address of a glTF file (`.glb` or `.gltf`),
+ * relative to the document or absolute.
+ */
+export type NeatMapModels = Readonly<Record<string, string>>;
+
+/** A point on the earth, in degrees (WGS84). */
+export interface NeatMapPosition {
+  /** Degrees north of the equator. */
+  readonly lat: number;
+  /** Degrees east of the prime meridian. */
+  readonly lon: number;
+}
+
+/** What identifies an object across frames: its `id`, or its index in `objects` without one. */
+export type NeatMapObjectId = string | number;
+
+/**
+ * Where a vehicle is on the map and which way it faces: its position and its compass bearing, as
+ * GPS or a localization gives them. What `neatMapObjectsFromBev` and `neatMapTransformFromBev`
+ * take to place what the vehicle sees around it.
+ */
+export interface NeatMapPose extends NeatMapPosition {
+  /** Degrees clockwise from north, the way the vehicle's forward axis (its x) points. */
+  readonly bearing: number;
+}
+
+/**
+ * A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as
+ * `[a, b, c, d, e, f]`: longitude `a·x + c·y + e`, latitude `b·x + d·y + f`. The six numbers are
+ * laid out as a canvas's, SVG's and `DOMMatrix`'s, so an app can compose them with its own (a
+ * sensor's place on the vehicle) before it applies them.
+ */
+export type NeatMapTransform = readonly [
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+];
+
+/**
+ * An object seen on the map, such as a detection, a track or a vehicle.
+ *
+ * It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`, and `width`
+ * across it. It is drawn as a rotated rectangle, filled and outlined in its label's color. A line
+ * runs from its center to the middle of its front edge. It mirrors `NeatBevObject` in degrees:
+ * `bearing` replaces `yaw`.
+ */
+export interface NeatMapObject extends NeatMapPosition {
+  /**
+   * What identifies it from frame to frame (a track's id), for `hovered` and `activated`. Give
+   * every object an id, or none: without one an object is known by its index in `objects`.
+   */
+  readonly id?: NeatMapObjectId;
+  /** Meters along its heading. */
+  readonly length: number;
+  /** Meters across its heading. */
+  readonly width: number;
+  /**
+   * Meters tall, for the 3D view. Without it a box is 1.5 m tall, and a model keeps its own
+   * proportion of height to length. A height that is no finite number above 0 counts as none, and
+   * dev mode says so once a label.
+   */
+  readonly height?: number;
+  /** Its heading, degrees clockwise from north. */
+  readonly bearing: number;
+  /** Its class ("car"): what picks its color, and what the readout names. */
+  readonly label: string;
+  /** More for the readout, after the label (a score, a speed). */
+  readonly text?: string;
+}
+
+/**
+ * Points in one label's color, such as radar or lidar returns.
+ *
+ * `lonLat` holds longitude, latitude pairs in degrees, in GeoJSON's order. A 64-bit array, since a
+ * 32-bit float holds a longitude near 8° to only about 0.1 m.
+ */
+export interface NeatMapPoints {
+  /** What picks the points' color. */
+  readonly label: string;
+  /** Longitude, latitude pairs in degrees. */
+  readonly lonLat: Float64Array;
+}
+
+/**
+ * A polyline in one label's color, such as a planned path, a lane or a boundary.
+ *
+ * With `fill` it is a polygon, such as a road, a zone or free space from a model: an area, filled
+ * as a grid is, a light tint without an outline. Each polygon is tinted on its own, so where two
+ * polygons overlap the tint shows darker; the bird's-eye view fills a label's polygons as one area.
+ */
+export interface NeatMapLine {
+  /** What picks its color. */
+  readonly label: string;
+  /** Longitude, latitude pairs in degrees. */
+  readonly lonLat: Float64Array;
+  /** Whether the last point joins the first. */
+  readonly closed?: boolean;
+  /** Whether it is a polygon filled as an area, without an outline; it is closed. */
+  readonly fill?: boolean;
+  /**
+   * Its dash, as the video overlays' lines have it; a label's style row wins. Solid by default. The
+   * dash is measured in widths of the line, so a style row's wider line dashes in longer steps.
+   */
+  readonly style?: NeatOverlayLineStyle;
+}
+
+/**
+ * A grid of cells over a rectangle, such as an occupancy or coverage map.
+ *
+ * It is drawn in its label's color. Each cell's value, 0 to 255, scales the grid's opacity, and 0
+ * leaves the cell clear. `cells` is row-major in screen order: row 0 is the north edge and column 0
+ * the west edge. Give a new array for new cells: the map draws the same array as it drew it.
+ */
+export interface NeatMapGrid {
+  /** What picks its color. */
+  readonly label: string;
+  /** `columns` × `rows` values, 0 to 255, row 0 north and column 0 west. */
+  readonly cells: Uint8Array;
+  /** How many cells across, west to east: a whole number above 0. */
+  readonly columns: number;
+  /** How many cells down, north to south: a whole number above 0. */
+  readonly rows: number;
+  /** The rectangle the cells cover. */
+  readonly bounds: NeatMapBounds;
+}
+
+/** What `neat-map` draws at one moment. Every part is optional. */
+export interface NeatMapFrame {
+  readonly objects?: readonly NeatMapObject[];
+  readonly points?: readonly NeatMapPoints[];
+  readonly lines?: readonly NeatMapLine[];
+  readonly grids?: readonly NeatMapGrid[];
+}
+
+/**
+ * A GeoJSON geometry, as far as the map reads one: its `type` and its `coordinates` (or, for a
+ * geometry collection, its `geometries`).
+ *
+ * The kit declares this type itself, so an app needs no GeoJSON type package; a `GeoJSON.Geometry`
+ * is assignable to it.
+ */
+export interface NeatMapGeometry {
+  readonly type: string;
+  readonly coordinates?: unknown;
+  readonly geometries?: readonly NeatMapGeometry[];
+}
+
+/** A GeoJSON feature: a geometry and the properties, of which `label` picks the color. */
+export interface NeatMapFeature {
+  readonly type: 'Feature';
+  readonly geometry: NeatMapGeometry | null;
+  readonly properties: Readonly<Record<string, unknown>> | null;
+}
+
+/**
+ * A GeoJSON feature collection, as a `NeatMapLayer` takes it. A `GeoJSON.FeatureCollection` is
+ * assignable to it.
+ */
+export interface NeatMapFeatureCollection {
+  readonly type: 'FeatureCollection';
+  readonly features: readonly NeatMapFeature[];
+}
+
+/**
+ * What the app draws besides a frame, under the data (`background`) or over it (`foreground`).
+ *
+ * It holds lines, polygons and points in their labels' colors, and GeoJSON. It is for what changes
+ * rarely: a map's lanes, a zone around the vehicle. Give a new object when it changes.
+ */
+export interface NeatMapLayer {
+  readonly lines?: readonly NeatMapLine[];
+  readonly points?: readonly NeatMapPoints[];
+  /** GeoJSON features; each feature's `label` property picks its color. */
+  readonly geojson?: NeatMapFeatureCollection;
+}
+
+/**
+ * A place the app marks on the map, such as a stop or a charger, with data of its own: shown by the
+ * map's `ng-template[neatMapMarker]`, with its middle at the position.
+ */
+export interface NeatMapMarker extends NeatMapPosition {
+  /** What identifies it, stable across updates. */
+  readonly id: string | number;
+  /** The app's own; the map never reads it. */
+  readonly data?: unknown;
+}
+
+/** A click or tap on the map (not a drag): what it hit, and where. */
+export interface NeatMapPick extends NeatMapPosition {
+  /** The object under it, or null for none. */
+  readonly object: NeatMapObject | null;
+  /** That object's id (its index without one), or null. */
+  readonly id: NeatMapObjectId | null;
+  /** The click itself, for its modifier keys. */
+  readonly event: MouseEvent;
+}

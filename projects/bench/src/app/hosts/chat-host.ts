@@ -34,7 +34,7 @@ import { LoafCollector, type LoafSummary } from '../measure/loaf-collector';
 import { type FrameStats, frameStats, percentile, type Tier, tierOf } from '../measure/stats';
 import { type ChatReply, ChatLoad } from '../synth/chat-load';
 import { mulberry32 } from '../synth/prng';
-import { NO_FRAMES } from './bev-host';
+import { NO_FRAMES } from '../measure/frame-measurement';
 
 /** How long the page settles (and calibrates the refresh) before the reply waits. */
 export const CHAT_WARMUP_MS = 2000;

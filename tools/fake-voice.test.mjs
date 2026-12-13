@@ -76,4 +76,11 @@ describe('fakeVoiceWav', () => {
       '--use-file-for-fake-audio-capture=/tmp/x/voice.wav',
     ]);
   });
+
+  it('and a camera file, when given, for the fake camera to show', () => {
+    assert.deepEqual(fakeMediaFlags('/tmp/x/voice.wav', '/tmp/y/camera.y4m').slice(-2), [
+      '--use-file-for-fake-audio-capture=/tmp/x/voice.wav',
+      '--use-file-for-fake-video-capture=/tmp/y/camera.y4m',
+    ]);
+  });
 });

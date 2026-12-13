@@ -90,11 +90,15 @@ export async function writeFakeVoice(seconds = 4) {
   return path;
 }
 
-/** Chrome's flags for a fake camera (its test pattern) and a microphone that plays `wav`. */
-export function fakeMediaFlags(wav) {
+/**
+ * Chrome's flags for a fake camera and a microphone that plays `wav`: the camera shows `camera`, a
+ * Y4M file (`writeFakeCamera` in `fake-camera.mjs`), or without it Chrome's test pattern.
+ */
+export function fakeMediaFlags(wav, camera) {
   return [
     '--use-fake-ui-for-media-stream',
     '--use-fake-device-for-media-stream',
     `--use-file-for-fake-audio-capture=${wav}`,
+    ...(camera ? [`--use-file-for-fake-video-capture=${camera}`] : []),
   ];
 }

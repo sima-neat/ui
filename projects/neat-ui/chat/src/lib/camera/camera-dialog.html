@@ -2,7 +2,7 @@
   @if (words(); as words) {
     <neat-callout tone="warning" [heading]="words.heading">{{ words.help }}</neat-callout>
   } @else {
-    <div class="preview">
+    <div class="preview" [attr.aria-busy]="ready() ? null : 'true'">
       <video
         #video
         autoplay

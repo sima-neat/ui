@@ -1265,12 +1265,14 @@ test('the title is the class name in words, an acronym kept', () => {
     'roi/a.example.ts': component('ROIEditorBasics'),
     'roi/b.example.ts': component('MessagingPipeline'),
     'roi/c.example.ts': component('Grid2x2Layout'),
+    'roi/d.example.ts': component('DrivingIn3D'),
+    'roi/e.example.ts': component('The3DView'),
   });
   const { topics, problems } = extractExamples(kit);
   assert.deepEqual(problems, []);
   assert.deepEqual(
     topics[0].examples.map((e) => e.title),
-    ['ROI editor basics', 'Messaging pipeline', 'Grid2x2 layout'],
+    ['ROI editor basics', 'Messaging pipeline', 'Grid2x2 layout', 'Driving in 3D', 'The 3D view'],
   );
 });
 

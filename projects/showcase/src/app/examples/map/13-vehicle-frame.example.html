@@ -1,0 +1,19 @@
+<div class="vehicle-frame">
+  <neat-bev
+    [frame]="seen"
+    [range]="25"
+    label="What car 1 sees around it, in its own frame"
+    [(hovered)]="hovered"
+  />
+  <neat-map
+    [tiles]="tiles"
+    basemap="quiet"
+    label="Car 1 and what it sees, on the map"
+    [center]="center"
+    [zoom]="18.5"
+    [frame]="onMap()"
+    follow="car 1"
+    [followBearing]="true"
+    [(hovered)]="hovered"
+  />
+</div>

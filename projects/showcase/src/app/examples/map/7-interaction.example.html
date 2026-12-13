@@ -1,0 +1,50 @@
+<div class="beside">
+  <neat-map
+    #map
+    [tiles]="tiles"
+    basemap="quiet"
+    label="Traffic round the loop, at one moment"
+    [center]="center"
+    [zoom]="17"
+    [frame]="frame"
+    [(hovered)]="hovered"
+    (activated)="picked.set($event)"
+    (pointerMove)="pointer.set($event)"
+  />
+  <neat-card title="What the map reports" subtitle="And what the app sets">
+    <dl class="report">
+      <dt>Hovered</dt>
+      <dd>{{ hoveredText() }}</dd>
+      <dt>Last click</dt>
+      <dd>{{ pickedText() }}</dd>
+      <dt>Pointer</dt>
+      <dd>{{ pointerText() }}</dd>
+    </dl>
+    <div class="vehicles">
+      <neat-select-list
+        label="Vehicles near the middle"
+        [items]="near"
+        [trackBy]="vehicleId"
+        [selected]="selectedVehicle()"
+        (selectedChange)="hovered.set($event?.id ?? null)"
+      >
+        <ng-template neatColumn="vehicle" header="Vehicle" let-vehicle>
+          <span class="vehicle">
+            @if (map.colorOf(vehicle.label); as color) {
+              <neat-swatch [color]="color" />
+            }
+            {{ vehicle.id }}
+          </span>
+        </ng-template>
+        <ng-template
+          neatColumn="distance"
+          header="From the middle"
+          width="10rem"
+          align="end"
+          let-vehicle
+          >{{ vehicle.distance }} m</ng-template
+        >
+      </neat-select-list>
+    </div>
+  </neat-card>
+</div>

@@ -1,5 +1,12 @@
 import generated from './tokens.generated.css' with { loader: 'text' };
-import { composite, contrastRatio, hexToOklch, isInSrgbGamut, mixOklab } from './color';
+import {
+  composite,
+  contrastRatio,
+  relativeLuminance,
+  hexToOklch,
+  isInSrgbGamut,
+  mixOklab,
+} from './color';
 import {
   buildColorScale,
   buildNeutralSurfaceScale,
@@ -10,6 +17,7 @@ import {
   along,
   CONTRAST_RULES,
   MIN_CHIP_FILL_CONTRAST,
+  MIN_CONTRAST,
   MIN_FILL_CONTRAST,
   MIN_NON_TEXT_CONTRAST,
 } from './contrast-rules';
@@ -966,6 +974,83 @@ describe('buildSpartanThemeCss', () => {
       '#f48577',
       '#3a3947',
     ]);
+  });
+
+  it("makes the map's labels readable on its land and water, its road, trees and barriers show on the land, and its halo the land", () => {
+    const MAP_TOKENS = [
+      'land',
+      'land-alt',
+      'green',
+      'water',
+      'building',
+      'building-line',
+      'road',
+      'road-casing',
+      'road-major',
+      'road-medium',
+      'path',
+      'rail',
+      'boundary',
+      'tree',
+      'barrier',
+      'hillshade-shadow',
+      'hillshade-highlight',
+      'hillshade-accent',
+      'label',
+      'label-muted',
+      'label-water',
+      'label-halo',
+    ];
+    for (const scheme of ['light', 'dark'] as const) {
+      const tokens = schemes[scheme];
+      const map = (name: string) => tokens.get(`--neat-map-${name}`)!;
+      for (const name of MAP_TOKENS) expect(map(name), `${scheme}: ${name}`).toBeDefined();
+      for (const label of ['label', 'label-muted']) {
+        // A label can sit on a fully shaded or lit slope as well as on a ground.
+        for (const ground of [
+          'land',
+          'land-alt',
+          'green',
+          'hillshade-shadow',
+          'hillshade-highlight',
+        ]) {
+          expect(
+            contrastRatio(map(label), map(ground)),
+            `${scheme}: ${label} on ${ground}`,
+          ).toBeGreaterThanOrEqual(MIN_CONTRAST);
+        }
+      }
+      expect(
+        contrastRatio(map('label-water'), map('water')),
+        `${scheme}: label-water on water`,
+      ).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      // The shadow darkens the land and the highlight lightens it, in both schemes.
+      const luminance = ['hillshade-shadow', 'hillshade-accent', 'land', 'hillshade-highlight'].map(
+        (name) => relativeLuminance(map(name)),
+      );
+      for (let i = 1; i < luminance.length; i++) {
+        expect(luminance[i], `${scheme}: luminance step ${i}`).toBeGreaterThan(luminance[i - 1]);
+      }
+      expect(map('label-halo'), scheme).toBe(map('land'));
+      expect(
+        contrastRatio(map('road-major'), map('land')),
+        `${scheme}: road-major on land`,
+      ).toBeGreaterThanOrEqual(1.5);
+      // The extras: a tree's crown shows clearly on the land and still on a park, a fence or a
+      // wall on the land as a line does, apart from a building's outline.
+      const floors: [string, string, number][] = [
+        ['tree', 'land', 1.8],
+        ['tree', 'green', 1.5],
+        ['barrier', 'land', 3.5],
+        ['barrier', 'building-line', 1.6],
+      ];
+      for (const [line, ground, floor] of floors) {
+        expect(
+          contrastRatio(map(line), map(ground)),
+          `${scheme}: ${line} on ${ground}`,
+        ).toBeGreaterThanOrEqual(floor);
+      }
+    }
   });
 
   it('tokens.generated.css matches buildSpartanThemeCss (run `npm run theme:emit` on failure)', () => {

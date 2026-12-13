@@ -68,8 +68,28 @@ without conditions; C++'s grammar embeds GLSL's, which states no license. Add a 
 `marked` is MIT licensed and has no dependencies. Only `@sima-palette/ui/markdown` uses it, to read
 the Markdown that `neat-markdown` draws with the kit's own parts.
 
+`maplibre-gl` and `pmtiles` are BSD-3-Clause licensed. `pmtiles` depends on `fflate` (MIT); what
+`maplibre-gl` depends on is MIT, ISC, BSD-2-Clause or BSD-3-Clause licensed, but for `@maplibre/mlt`
+(MIT OR Apache-2.0). Only `@sima-palette/ui/map` uses them, so an app that never imports it does not
+bundle them. `three` (three.js, which draws the map's 3D view) is MIT licensed and has no
+dependencies; only `@sima-palette/ui/map` uses it too, and an app's bundle gets it as a lazy chunk,
+loaded when a map is first tilted. An app that shows a map copies the package's `assets/neat-map`
+folder (the label fonts, MapLibre's worker and a 3D model, a sedan from Kenney's Car Kit under CC0,
+for `NEAT_MAP_SEDAN`) into its build's assets: `NeatMap`'s doc says how. The package's `planetiler`
+folder holds a Planetiler profile, `neat-map-extras.yml`, for an app that cuts its own map tiles
+with the details the map draws as `extras`; it is not to be served. The command
+`npx neat-map-region` (the package's `bin` folder) cuts both files for one or more areas with
+Planetiler, from OpenStreetMap extracts it downloads from Geofabrik or that you give it, and
+`npx neat-map-region --help` says how.
+
 ## License
 
 Apache-2.0, in `LICENSE`. The package also contains Spartan UI's helm code and styles compiled from
 Tailwind CSS, tw-animate-css and the Angular CDK, all MIT licensed: their notices are in
 `THIRD-PARTY-NOTICES.md`.
+
+`assets/neat-map` holds a copy of MapLibre GL JS's worker, BSD-3-Clause licensed, with the packages
+it bundles, each under its own license (ISC, MIT, BSD-2-Clause, BSD-3-Clause, or MIT OR
+Apache-2.0); their notices are in `THIRD-PARTY-NOTICES.md` too. It also holds the label fonts, Noto
+Sans Regular, Italic and Bold as MapLibre glyph files, under the SIL Open Font License 1.1, whose
+text is beside them in `assets/neat-map/glyphs/OFL.txt`.

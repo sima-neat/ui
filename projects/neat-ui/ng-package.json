@@ -3,6 +3,7 @@
   "dest": "../../dist/neat-ui",
   "allowedNonPeerDependencies": [
     "@fontsource/roboto",
+    "@jsquash/webp",
     "@lucide/angular",
     "@shikijs/engine-javascript",
     "@shikijs/langs",
@@ -15,8 +16,11 @@
     "d3-shape",
     "d3-zoom",
     "lucide",
+    "maplibre-gl",
     "marked",
-    "tailwind-merge"
+    "pmtiles",
+    "tailwind-merge",
+    "three"
   ],
   "lib": {
     "entryFile": "src/public-api.ts"
@@ -31,6 +35,21 @@
       "input": "src/assets",
       "glob": "favicon.svg",
       "output": "assets"
+    },
+    {
+      "input": "src/assets/neat-map",
+      "glob": "**/*",
+      "output": "assets/neat-map"
+    },
+    {
+      "input": "planetiler",
+      "glob": "neat-map-extras.yml",
+      "output": "planetiler"
+    },
+    {
+      "input": "bin",
+      "glob": "**/*",
+      "output": "bin"
     }
   ]
 }

@@ -1,0 +1,1328 @@
+import {
+  afterNextRender,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  isDevMode,
+  model,
+  NgZone,
+  output,
+  signal,
+  untracked,
+  viewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import {
+  NeatButton,
+  NeatIcon,
+  NeatSwatch,
+  NeatTooltip,
+  neatThemeColors,
+  type NeatRgb,
+  NEAT_EASINGS,
+  ɵLabelColors as LabelColors,
+  ɵNeatOverlayColors as NeatOverlayColors,
+  ɵobjectIndex as objectIndex,
+  ɵREADOUT_CLASSES as READOUT_CLASSES,
+  ɵReadoutBox as ReadoutBox,
+  ɵreducedMotion as reducedMotion,
+  ɵrgbCss as rgbCss,
+} from '@sima-palette/ui';
+import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
+import { dataExtent } from './extent';
+import { ASSETS_SCHEME } from './kit-models';
+import { MapData } from './map-data';
+import {
+  constrainView,
+  MapEngine,
+  type MapGesture,
+  type MapHit,
+  type MapView,
+  sameBounds,
+  sameView,
+  tileSource,
+} from './map-engine';
+import { MAP_ENGINE } from './map-engine-token';
+import {
+  MAP_TOKENS,
+  type MapColors,
+  type MapColorToken,
+  mapStyle,
+  QUIET_MIXED,
+  QUIET_SHARE,
+} from './map-style';
+import { NeatMapMarkerTemplate } from './marker-template';
+import { MapMarkers, onMarker } from './markers';
+import type {
+  NeatMapBasemap,
+  NeatMapBuildings,
+  NeatMapFollowControl,
+  NeatMapFollowState,
+  NeatMapNorthControl,
+  NeatMapBounds,
+  NeatMapFrame,
+  NeatMapLayer,
+  NeatMapMarker,
+  NeatMapModels,
+  NeatMapObject,
+  NeatMapObjectId,
+  NeatMapPick,
+  NeatMapPosition,
+  NeatMapTerrain,
+  NeatMapTiles,
+  NeatMapWheel,
+} from './model';
+import { SUMMARY_MS, summaryText } from './summary';
+import {
+  NEAT_MAP_OPENFREEMAP,
+  TERRAIN_CREDIT,
+  TERRAIN_CREDIT_SITE,
+  terrainExaggeration,
+  terrainSource,
+} from './tiles';
+
+/*
+ * Each "©" is joined to its name by a no-break space (\u00a0), so that a narrow map, whose
+ * attribution wraps, never ends a line on a lone "©".
+ */
+
+/** The attribution OpenStreetMap's license (ODbL) asks for, and where it links. */
+const OSM_ATTRIBUTION = '©\u00a0OpenStreetMap contributors';
+const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+/**
+ * The attribution of the OpenMapTiles schema (CC-BY), which every tile source the style draws
+ * follows, and where it links.
+ */
+const OPENMAPTILES_ATTRIBUTION = '©\u00a0OpenMapTiles';
+const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
+
+/**
+ * How far a press may move, CSS px, and still be a click (or a tap): MapLibre's own rule for its
+ * clicks, which its drags keep to.
+ */
+const CLICK_TOLERANCE = 3;
+
+/** How long `fit()` moves the camera, ms, unless reduced motion, and how: as the diagram's fit. */
+const FIT_MS = 250;
+const FIT_EASING = NEAT_EASINGS['ease-in-out'];
+/** How far the bearing may be from north, degrees, before `auto` shows the north button. */
+const NORTH_TOLERANCE = 0.5;
+
+/** The room `fit()` leaves around the data on each side: this share of the map's smaller side. */
+const FIT_PADDING = 0.1;
+
+/**
+ * The index in `objects` of the object `hit` found: its own while the data MapLibre drew still
+ * matches the frame there, so the pointer acts on the object under it even where an id repeats;
+ * else, for data drawn from an older frame, the object its id names now.
+ */
+function hitIndex(objects: readonly NeatMapObject[], hit: MapHit): number {
+  const drawn = objects[hit.index];
+  return drawn && (drawn.id ?? hit.index) === hit.id ? hit.index : objectIndex(objects, hit.id);
+}
+
+/** Where the camera starts for a part of the first view that is no finite number. */
+const START: MapView = { center: { lat: 0, lon: 0 }, zoom: 0, bearing: 0, pitch: 0 };
+
+/** `color` mixed toward `toward` by `share`, channel by channel. */
+function mix(color: NeatRgb, toward: NeatRgb, share: number): NeatRgb {
+  // In plain sRGB, unlike the theme's own mixes, which are in OKLab.
+  const [red, green, blue] = color.map((channel, i) => channel + (toward[i] - channel) * share);
+  return [red, green, blue];
+}
+
+/**
+ * The map's colors in a look as MapLibre takes them, or null while a token reads no color: the
+ * style then stays as it was rather than draw a part in no color. The `quiet` look's fills and
+ * lines are mixed toward the land (`QUIET_SHARE`).
+ */
+function mapColors(
+  colors: Record<MapColorToken, NeatRgb | null>,
+  basemap: NeatMapBasemap,
+): MapColors | null {
+  const entries = Object.entries(colors) as [MapColorToken, NeatRgb | null][];
+  if (entries.some(([, rgb]) => rgb === null)) return null;
+  const land = colors['neat-map-land'] as NeatRgb;
+  const paler = (name: MapColorToken, rgb: NeatRgb) =>
+    basemap === 'quiet' && QUIET_MIXED.has(name) ? mix(rgb, land, QUIET_SHARE) : rgb;
+  return Object.fromEntries(
+    entries.map(([name, rgb]) => [name, rgbCss(paler(name, rgb as NeatRgb))]),
+  ) as MapColors;
+}
+
+/** MapLibre's worker, in the map's assets folder. */
+const WORKER_FILE = 'maplibre-gl-worker.mjs';
+/** The label fonts' address in the map's assets folder, with MapLibre's placeholders. */
+const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
+
+/**
+ * The assets folder's absolute address, resolved against `base`, with its final `/`. An empty one
+ * is the document's own folder (`./`), not the origin's root.
+ */
+function assetsFolder(assets: string, base: string): string {
+  const folder = assets === '' ? './' : assets.endsWith('/') ? assets : `${assets}/`;
+  return new URL(folder, base).href;
+}
+
+/**
+ * A 3D model's absolute address: one in the map's assets (`NEAT_MAP_SEDAN`) in `assets`, the
+ * folder's absolute address, and any other resolved against `base`.
+ */
+function modelAddress(address: string, assets: string, base: string): string {
+  return address.startsWith(ASSETS_SCHEME)
+    ? assets + address.slice(ASSETS_SCHEME.length)
+    : new URL(address, base).href;
+}
+
+/**
+ * A map in the kit's look: a base map drawn from vector tiles in the theme's colors, light or
+ * dark as the page is.
+ *
+ * ```html
+ * <neat-map
+ *   [tiles]="tiles"
+ *   label="The depot"
+ *   [(center)]="center"
+ *   [(zoom)]="zoom"
+ *   interactive
+ * />
+ * ```
+ *
+ * `tiles`, the tile source, is required: OpenFreeMap's tiles (`NEAT_MAP_OPENFREEMAP`), with no
+ * setup but online and on a free service with no guarantees, or the address of the app's own
+ * `.pmtiles` file, which works offline. The server of the file must answer range requests.
+ *
+ * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
+ * app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the
+ * OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the
+ * app cuts with the kit's profile (below), drawn in `full` and `quiet`.
+ *
+ * Over the base map it draws the app's data, in every look:
+ * - what is there now, `frame`: objects, points, lines and grids, over everything of the base map
+ *   but, on a tilted map, its labels;
+ * - what changes rarely, `background` and `foreground`: lines, points and GeoJSON, the first under
+ *   the base map's labels and the second over everything.
+ *
+ * Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs,
+ * as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays'
+ * classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and
+ * in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
+ *
+ * Hovering an object with a mouse or pen, or tapping it, outlines it and reads it out beside it:
+ * its label and its `text`. `hovered` names that object, and the app may set it to outline one
+ * (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and
+ * where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+ *
+ * `markers` are places the app marks with content of its own: the `ng-template[neatMapMarker]`
+ * inside the map, rendered once for each marker, with its middle at the marker's position, and kept
+ * there as the view moves.
+ *
+ * ```html
+ * <neat-map [tiles]="tiles" label="The depot" [(center)]="center" [markers]="stops">
+ *   <ng-template neatMapMarker let-stop>
+ *     <span class="stop">{{ stop.data }}</span>
+ *   </ng-template>
+ * </neat-map>
+ * ```
+ *
+ * `follow` keeps an object in the middle of the map, frame by frame, and with `followBearing` turns
+ * the map with it, its heading up. The user may zoom and tilt and the camera keeps tracking it; a
+ * pan pauses following and a turn stops the map turning with it, which `followState` says, and the
+ * map's follow button takes it back: "Back to car 1" after a pan, "Turn with car 1" after a turn.
+ * `fit()`, which frames all the data, pauses it too. The camera moves with the object as the map
+ * draws it, in the same frame. Followed with `followBearing` on a tilted map, the camera drives
+ * along in 3D behind the object.
+ *
+ * The app serves the map's assets: the label fonts and MapLibre's worker, the part of MapLibre
+ * that reads the tiles. Copy the package's `assets/neat-map` folder to `neat-map/`, where `assets`
+ * looks by default, with this entry in the build's `assets` in `angular.json`. Without it the map
+ * draws its background and nothing else.
+ *
+ * ```json
+ * {
+ *   "glob": "**",
+ *   "input": "node_modules/@sima-palette/ui/assets/neat-map",
+ *   "output": "neat-map"
+ * }
+ * ```
+ *
+ * An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the
+ * worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent
+ * as anything else, `application/octet-stream` included.
+ *
+ * Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes
+ * in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by
+ * default, hiding what is behind them, or with `buildings` set to `see-through` letting it show
+ * faintly. The base map's labels stand over the buildings, and so over the frame's lines, points
+ * and grids. The objects' headings and the hover outline stay on the ground. `models` says
+ * which 3D model a label gets, any other label being a box; the map's assets hold a sedan,
+ * `NEAT_MAP_SEDAN`. The 3D drawing loads on the first tilt, so a flat map carries none of it.
+ * Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map
+ * draws them, said once in dev mode.
+ *
+ * **Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or
+ * drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is
+ * tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`, and the
+ * frame's objects stand on it, level or, with `objects` set to `slope`, tilted to it. The map
+ * credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
+ *
+ * **From a vehicle's frame.** A vehicle's detections, as the bird's-eye view takes them (meters
+ * around it, x forward, y to the left), go on the map through `neatMapObjectsFromBev` at the
+ * vehicle's pose (`NeatMapPose`, its position and compass bearing), which gives the map's objects,
+ * ids kept. Anything else of the vehicle's frame goes through `neatMapTransformFromBev`, an affine
+ * transform the app applies itself. The map shows where things are; a point cloud or an occupancy
+ * grid belongs in a view of its own.
+ *
+ * **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which
+ * runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its
+ * jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and
+ * `<name>-extras.pmtiles` for `extras`. The area is one or more shapes: `--box` (west, south, east,
+ * north, in degrees), `--around` (a point and a width and height in meters), or a named region of
+ * the kit's list, such as the nuScenes maps.
+ *
+ * ```sh
+ * npx neat-map-region --name area --around 8.4247,49.0012,2000x2000
+ * npx neat-map-region nuscenes-singapore-one-north
+ * ```
+ *
+ * For each shape it downloads the smallest OpenStreetMap extract of Geofabrik's that holds it,
+ * once, into `~/.cache/neat-map-region` (`--osm <file>` reads one you have instead), cuts zoom 12
+ * to 16 (`--minzoom`, `--maxzoom`) and prints what the app sets: `panBounds`, a `center` and the
+ * zooms. Shapes far apart go into one file, even from different extracts; shapes of different
+ * extracts close enough to share a tile are cut from one extract that holds both, or refused.
+ * `npx neat-map-region --help` lists the options and regions. The app serves both files with its
+ * static assets; the map then needs no network.
+ *
+ * `--terrain` also cuts the elevation from Mapterhorn into `<name>-terrain.pmtiles`, for `terrain`
+ * (`--terrain-maxzoom`, 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends
+ * at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the
+ * flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte
+ * ranges, and says how many and how large before it does. It smooths the heights by a blur of
+ * 5 m, which takes out the curbs and walls a tilted map's ground would show as bumps and keeps the
+ * land's shape; `--terrain-smooth` sets the meters, 0 keeping them as Mapterhorn has them. Beyond
+ * the elevation tiles the ground
+ * lies at 0 m, so a tilted map that looks past their edge shows a wall there: cut the terrain wider
+ * than what the map lets the user see (its `panBounds` and `zoomExtent`, and the horizon of a
+ * tilted view from them), with a run of its own over a larger shape.
+ *
+ * The command cuts the base map with `--building_hide_outlines_with_parts`, which matters on a
+ * tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where
+ * the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in
+ * stripes. With the flag, Planetiler marks an outline its parts mostly cover.
+ *
+ * The view is four models, set by the app and following the user: `center`, `zoom`, `bearing`
+ * (degrees clockwise from north) and `pitch` (degrees from straight down). A value the camera
+ * cannot take is held to what it can, as MapLibre holds it, while the model keeps what the app
+ * wrote: a zoom outside `zoomExtent`, a latitude beyond ±85.051129, a pitch above 85. A value that
+ * is no number leaves that part of the view as it is.
+ *
+ * The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it,
+ * and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow
+ * keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view,
+ * as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models.
+ * `wheel` says whether a plain wheel zooms the map (`capture`, the default, as the bird's-eye view
+ * and the diagram do) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, for a map in a
+ * page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the
+ * map. Turned, an interactive map shows a north button in its top right corner, which turns it
+ * back to north (`northControl`, and `turnNorth()` for an app's own button).
+ *
+ * The host is a `figure` named by `label`. The host fills the box the app gives it and has no
+ * height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap
+ * contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in
+ * its corner in every look.
+ *
+ * A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the
+ * objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on
+ * a turned or tilted map it counts a little more than shows, toward the horizon most. The summary
+ * changes at most once a second.
+ *
+ * While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the
+ * figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so
+ * frames at 20 Hz leave it as it is.
+ *
+ * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
+ * map." instead.
+ */
+@Component({
+  selector: 'neat-map',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NeatButton, NeatIcon, NeatSwatch, NeatTooltip],
+  host: {
+    role: 'figure',
+    '[attr.aria-label]': 'label()',
+    // The grab cursor's: MapLibre marks its own element interactive once and never unmarks it.
+    '[attr.data-interactive]': 'interactive() ? "" : null',
+    '[attr.aria-busy]': 'busy() ? "true" : null',
+  },
+  template: `
+    <!-- MapLibre's own: it puts its canvas here, and the markers over it. -->
+    <div #map class="map"></div>
+    <!-- Where the markers' views are made; their content goes into the map at once. -->
+    <ng-container #markers />
+    @if (followButton() || northButton()) {
+      <div class="controls">
+        @if (followButton(); as button) {
+          <button
+            neatButton
+            class="follow"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="left"
+            [attr.aria-label]="button.label"
+            [neatTooltip]="button.label"
+            (click)="followState.set('tracking')"
+          >
+            <neat-icon [name]="button.icon" [size]="16" />
+          </button>
+        }
+        @if (northButton()) {
+          <button
+            neatButton
+            class="north"
+            type="button"
+            variant="secondary"
+            size="small"
+            iconOnly
+            neatTooltipPosition="left"
+            aria-label="Turn to north"
+            neatTooltip="Turn to north"
+            (click)="turnNorth()"
+          >
+            <!-- The needle points north as the map shows it: turned back by the map's bearing. -->
+            <neat-icon name="north" [size]="16" [style.rotate.deg]="-bearing()" />
+          </button>
+        }
+      </div>
+    }
+    <!-- What the map shows, for a screen reader: written by the frames, at most once a second. -->
+    <p #summary class="sr-only"></p>
+    <!-- The object under the pointer; filled and placed by the frames, not by change detection. -->
+    <div #readout class="readout" aria-hidden="true" hidden [class]="readoutClasses.box">
+      <span [class]="readoutClasses.row"
+        ><neat-swatch [color]="readoutColor()" /><span #name></span
+      ></span>
+      <span #text></span>
+    </div>
+    @if (unavailable()) {
+      <p class="note">This browser cannot draw the map.</p>
+    }
+    <p class="attribution">
+      <span
+        ><a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{
+          osmAttribution
+        }}</a></span
+      >
+      <span
+        ><a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
+          openMapTilesAttribution
+        }}</a></span
+      >
+      @if (openFreeMap()) {
+        <span
+          ><a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer"
+            >OpenFreeMap</a
+          ></span
+        >
+      }
+      @if (terrain()) {
+        <span
+          ><a [href]="terrainSite" target="_blank" rel="noopener noreferrer">{{
+            terrainAttribution
+          }}</a></span
+        >
+      }
+      @for (part of attribution(); track $index) {
+        <span>{{ part }}</span>
+      }
+    </p>
+  `,
+  styleUrl: './map.css',
+})
+export class NeatMap {
+  /**
+   * The tile source: `NEAT_MAP_OPENFREEMAP`, a TileJSON address, or the address of a `.pmtiles`
+   * file, absolute or relative to the document.
+   */
+  readonly tiles = input.required<NeatMapTiles>();
+  /**
+   * The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's
+   * Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to
+   * the document, as `tiles` is. Drawn in `full` and `quiet`, over the areas and under the roads,
+   * so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing.
+   */
+  readonly extras = input<NeatMapTiles | null>(null);
+  /** How much of the base map shows: `full`, `quiet` or `none`. */
+  readonly basemap = input<NeatMapBasemap>('full');
+  /**
+   * The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as
+   * `NEAT_MAP_MAPTERHORN` or a `.pmtiles` file, absolute or relative to the document) and an
+   * optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the
+   * map is tilted raises the base map over it as a mesh, with the frame's points, lines and
+   * objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles
+   * in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set,
+   * whatever the tiles; an app with elevation from elsewhere credits it in `attribution`.
+   * Null, the default, is the map as without terrain: nothing is fetched or drawn.
+   */
+  readonly terrain = input<NeatMapTerrain | null>(null);
+  /**
+   * How the base map's buildings stand on a tilted map: `solid` (the default), which hides what is
+   * behind them, or `see-through`, so a vehicle or a detection behind a building still shows.
+   */
+  readonly buildings = input<NeatMapBuildings>('solid');
+  /** Whether the user moves the map: drag, wheel, pinch, turn, tilt and keys. Still without it. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /**
+   * What a plain mouse wheel does while the map is interactive: `capture` (the default) zooms the
+   * map, as the bird's-eye view and the diagram do; `ctrl` scrolls the page and zooms the map only
+   * with Ctrl or ⌘ held, for a map in a page that scrolls.
+   */
+  readonly wheel = input<NeatMapWheel>('capture');
+  /**
+   * When an interactive map shows its north button, in its top right corner, which turns it back
+   * to north (its tilt kept): `auto` (the default) while it is turned, `always`, or `none`. Its
+   * needle points north as the map shows it. A still map has none, and neither has a map that
+   * turns with a followed object (`follow` with `followBearing`), which could not stay at north.
+   */
+  readonly northControl = input<NeatMapNorthControl>('auto');
+  /** The lowest and highest zoom the camera takes, from 0 (the world) to 19 by default. */
+  readonly zoomExtent = input<readonly [min: number, max: number]>([0, 19]);
+  /** A rectangle the center stays within, in degrees; null for none. */
+  readonly panBounds = input<NeatMapBounds | null>(null);
+  /**
+   * What is there now: objects, points, lines and grids, drawn over everything of the base map;
+   * null draws none. Give a new object for each moment: the map takes the data again only from a
+   * new object, as the bird's-eye view does.
+   */
+  readonly frame = input<NeatMapFrame | null>(null);
+  /**
+   * Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan.
+   * They lie over the base map's areas and roads and under its labels. Give a new object when it
+   * changes.
+   */
+  readonly background = input<NeatMapLayer | null>(null);
+  /** The same, drawn over the frame and over everything of the base map: a zone, say. */
+  readonly foreground = input<NeatMapLayer | null>(null);
+  /**
+   * A label's color, line and width, as the video overlays' class rows set them for the tiles.
+   *
+   * A row's dash is measured in line widths, so a wider row's dashes are longer than the bird's-eye
+   * view's.
+   */
+  readonly styles = input<readonly NeatOverlayClassStyle[]>([]);
+  /** The map's accessible name: what it shows, such as "The depot". */
+  readonly label = input.required<string>();
+  /** More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles. */
+  readonly attribution = input<readonly string[]>([]);
+  /**
+   * Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's
+   * worker), relative to the document or absolute; empty is the document's own folder. The worker
+   * is the first map's of the page.
+   *
+   * On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are
+   * fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content
+   * Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin
+   * neither is needed.
+   */
+  readonly assets = input('neat-map/');
+  /**
+   * The 3D models of the labels, each a glTF file (`.glb` or `.gltf`): a label to the file's
+   * address, relative to the document or absolute, as `tiles` is.
+   *
+   * While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its
+   * label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. No label has a
+   * model unless it is named here: `{ car: NEAT_MAP_SEDAN }` draws cars as the sedan the map's
+   * assets hold, found in the assets folder wherever `assets` says it is. Each map loads a model
+   * once, on its first tilt (three.js itself is loaded once per page). One that does not load stays
+   * a box, said once in dev mode.
+   *
+   * A model stands y up with its front toward +z, as glTF has it, and is stretched to its object:
+   * its `length` and `width`, and its `height` where the object has one; without `height` the
+   * model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It
+   * is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned
+   * or animated model as it stands in its bind pose. Its textures are fetched and decoded but never
+   * drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as
+   * it serves its assets.
+   */
+  readonly models = input<NeatMapModels>({});
+  /** The point in the middle of the map, in degrees; it follows the user. */
+  readonly center = model.required<NeatMapPosition>();
+  /** The zoom level: 0 shows the world, each step doubles the scale; it follows the user. */
+  readonly zoom = model(14);
+  /** Which way is up, in degrees clockwise from north; it follows the user. */
+  readonly bearing = model(0);
+  /**
+   * How far the camera tilts, in degrees from straight down, up to 85; it follows the user.
+   *
+   * Above 0 the map is in 3D: the objects are drawn as models or boxes (`models`) and the
+   * buildings stand up. At 0 the map is flat, and nothing of 3D is drawn or loaded.
+   */
+  readonly pitch = model(0);
+  /**
+   * The object outlined, by its `id`, or by its index in the frame's `objects` without one.
+   *
+   * While a mouse or pen is over the map, it is the object under the pointer, read out beside it,
+   * and null once the pointer leaves. Otherwise it is the one the app sets, outlined without a
+   * readout. It changes when another object comes under the pointer, not with every frame. The
+   * pointer acts on the object under it; an id the app sets that repeats names the first object
+   * that has it.
+   */
+  readonly hovered = model<NeatMapObjectId | null>(null);
+  /**
+   * A click or tap on the map that is no drag: the object it hit (or null), that object's id, and
+   * the position, in degrees.
+   */
+  readonly activated = output<NeatMapPick>();
+  /**
+   * Where a mouse or pen is over the map, in degrees; null when it leaves.
+   *
+   * It emits at most once a frame, and only when the position changed. The map moving under a
+   * pointer that stays moves it too.
+   */
+  readonly pointerMove = output<NeatMapPosition | null>();
+  /**
+   * Places the app marks, each with an id and a position, drawn by the `ng-template[neatMapMarker]`
+   * inside the map, over the data. A marker whose position is no finite number is not shown, and of
+   * an id that repeats, the first marker is. A marker given anew with the same id keeps its
+   * content, moved to its new position.
+   */
+  readonly markers = input<readonly NeatMapMarker[]>([]);
+  /**
+   * The object the camera follows, by its `id`, or by its index in the frame's `objects` without
+   * one; of an id that repeats, the first object. Null for none.
+   *
+   * With each frame the camera centers on it, keeping its zoom, tilt and (without `followBearing`)
+   * its turn, and the view models follow. While the frame holds no such object the camera stays
+   * where it is and `follow` keeps the id, as the object may come back. It is the app's: no move of
+   * the user's clears it. What the camera does about it is `followState`: the user zooms and tilts
+   * and the camera keeps tracking (the wheel and a pinch then zoom about the object), a pan pauses
+   * it, and a turn stops it turning with the object. A new id tracks it from the start.
+   */
+  readonly follow = model<NeatMapObjectId | null>(null);
+  /** Whether the camera following an object turns with it, the object's `bearing` up. */
+  readonly followBearing = input(false, { transform: booleanAttribute });
+  /**
+   * What the camera does about the object `follow` names: `tracking` (the default) keeps it in the
+   * middle, turned with it under `followBearing`; `centered` keeps it in the middle but no longer
+   * turns with it, since the user turned the map; `paused` leaves the camera where the user panned
+   * it, or where `fit()` framed the data. The map sets it as the user moves; the app may too, and
+   * `tracking` takes the object back. Of no meaning while `follow` is null.
+   */
+  readonly followState = model<NeatMapFollowState>('tracking');
+  /**
+   * Whether the map shows its follow button, in its top right corner beside the north button, while
+   * `followState` is not `tracking`: `auto` (the default) or `none`. It is "Back to car 1" while
+   * following is `paused` and "Turn with car 1" while `centered`; a press sets `tracking`.
+   */
+  readonly followControl = input<NeatMapFollowControl>('auto');
+
+  protected readonly osmAttribution = OSM_ATTRIBUTION;
+  protected readonly osmCopyright = OSM_COPYRIGHT;
+  protected readonly openMapTilesAttribution = OPENMAPTILES_ATTRIBUTION;
+  protected readonly openMapTilesSite = OPENMAPTILES_SITE;
+  protected readonly terrainAttribution = TERRAIN_CREDIT;
+  protected readonly terrainSite = TERRAIN_CREDIT_SITE;
+  protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
+  /** Whether the browser could not draw the map: the figure says so in its place. */
+  protected readonly unavailable = signal(false);
+  /** Whether the map is loading what it shows, until everything is loaded and drawn. */
+  protected readonly busy = signal(false);
+  protected readonly readoutClasses = READOUT_CLASSES;
+  /** The color of the object read out, for its swatch: it changes only with another object. */
+  protected readonly readoutColor = signal('');
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly document = inject(DOCUMENT);
+  private readonly zone = inject(NgZone);
+  private readonly makeEngine = inject(MAP_ENGINE);
+  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly summaryElement = viewChild.required<ElementRef<HTMLElement>>('summary');
+  private readonly readoutBox = viewChild.required<ElementRef<HTMLElement>>('readout');
+  private readonly readoutName = viewChild.required<ElementRef<HTMLElement>>('name');
+  private readonly readoutText = viewChild.required<ElementRef<HTMLElement>>('text');
+  private readonly markerTemplate = contentChild(NeatMapMarkerTemplate);
+  private readonly markerViews = viewChild.required('markers', { read: ViewContainerRef });
+  private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
+  private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
+
+  /** Whether the engine is made: the style is made from then on, with the host in its place. */
+  private readonly made = signal(false);
+  private engine: MapEngine | null = null;
+  /** What the app's data becomes for the engine, from when the engine is made. */
+  private data: MapData | null = null;
+  /** The view the camera shows: the last one given to it, or the user's last move. */
+  private shown: MapView = START;
+  /** The animation frame coming, or 0. */
+  private request = 0;
+  /** The summary written, the frame and view it was made from, when, and the one waiting. */
+  private summary = '';
+  private summaryOf: { frame: NeatMapFrame | null; shown: NeatMapBounds } | null = null;
+  private summaryAt = -Infinity;
+  private summaryTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The readout, from when the engine is made. */
+  private readout: ReadoutBox<'name' | 'text'> | null = null;
+  /** MapLibre's own element, where the map takes the pointer: from when the engine is made. */
+  private surface: HTMLElement | null = null;
+  /** Where the pointer is over the map (CSS px), or the last tap; null for neither. */
+  private pointer: { x: number; y: number } | null = null;
+  /** Whether `pointer` is a mouse or pen over the map, not a tap: what `pointerMove` reports. */
+  private hovering = false;
+  /** What the map last wrote to `hovered`: a value other than it is the app's, which ends a tap. */
+  private wroteHovered: NeatMapObjectId | null = null;
+  /** Whether the pointer has left, or the readout was put away: the hover goes back to null. */
+  private released = false;
+  /** The position `pointerMove` last reported. */
+  private reported: NeatMapPosition | null = null;
+  /** The last press: its kind (a finger reads out by a tap) and where, for the click after it. */
+  private pressed: { by: string; x: number; y: number } | null = null;
+  /** The app's markers on the map, from when the engine is made. */
+  private placed: MapMarkers | null = null;
+  private destroyed = false;
+
+  /**
+   * The labels' 3D models as `MapData` takes them: the app's `models`, each address absolute. A
+   * new object only when `models` or `assets` change.
+   */
+  /**
+   * Whether the north button shows: on an interactive map, by `northControl`, while the map is
+   * turned more than half a degree from north in `auto`; never while it turns with a followed
+   * object.
+   */
+  protected readonly northButton = computed(() => {
+    const control = this.northControl();
+    if (!this.interactive() || control === 'none') return false;
+    if (this.turnsWithObject()) return false;
+    if (control === 'always') return true;
+    const turned = ((this.bearing() % 360) + 360) % 360;
+    return Math.min(turned, 360 - turned) > NORTH_TOLERANCE;
+  });
+
+  /** Whether the camera turns with the object it follows, which no turn of the user's can hold. */
+  private readonly turnsWithObject = computed(
+    () => this.follow() !== null && this.followBearing() && this.followState() === 'tracking',
+  );
+
+  /**
+   * The follow button, while the camera does not track the object followed: "Back to car 1" once
+   * the user panned away, "Turn with car 1" once the user turned the map while it turned with the
+   * object; null while it tracks, or with `followControl` none.
+   */
+  protected readonly followButton = computed(() => {
+    const id = this.follow();
+    const state = this.followState();
+    if (this.followControl() === 'none' || id === null || state === 'tracking') return null;
+    return state === 'paused'
+      ? { label: `Back to ${id}`, icon: 'recenter' as const }
+      : { label: `Turn with ${id}`, icon: 'heading' as const };
+  });
+
+  /**
+   * A turn to north while the camera follows an object, which the following itself plays, frame by
+   * frame (a MapLibre ease would be cut off by the next frame's following): the bearing it starts
+   * from and when, on the frame clock.
+   */
+  private northTurn: { readonly from: number; readonly start: number; readonly ms: number } | null =
+    null;
+
+  /** Where the follow step last moved the camera, so it does not move it there again. */
+  private followedTo: MapView | null = null;
+
+  /** The object `follow` named before, so a new id is tracked from the start. */
+  private followed: NeatMapObjectId | null = null;
+
+  private readonly modelAddresses = computed<Readonly<Record<string, string>>>(() => {
+    const base = this.document.baseURI;
+    const assets = assetsFolder(this.assets(), base);
+    return Object.fromEntries(
+      Object.entries(this.models()).map(([label, address]) => [
+        label,
+        modelAddress(address, assets, base),
+      ]),
+    );
+  });
+
+  /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
+  private readonly style = computed(() => {
+    if (!this.made()) return null;
+    const basemap = this.basemap();
+    const colors = mapColors(this.themeColors(), basemap);
+    if (!colors) return null;
+    const base = this.document.baseURI;
+    const extras = this.extras();
+    const terrain = this.terrain();
+    return mapStyle({
+      colors,
+      basemap,
+      source: tileSource(this.tiles(), base),
+      glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
+      attribution: OSM_ATTRIBUTION,
+      extras: extras === null ? null : tileSource(extras, base),
+      terrain: terrain === null ? null : terrainSource(terrain, base),
+      buildings: this.buildings(),
+    });
+  });
+
+  constructor() {
+    effect(() => {
+      const style = this.style();
+      if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
+    });
+    // As the style: from the engine's making on, so terrain given from the start reaches it.
+    effect(() => {
+      if (!this.made()) return;
+      const terrain = this.terrain();
+      const exaggeration = terrain === null ? null : terrainExaggeration(terrain);
+      const onSlope = terrain?.objects === 'slope';
+      untracked(() =>
+        this.call((engine) => {
+          engine.setTerrain(exaggeration);
+          engine.setObjectsOnSlope(onSlope);
+        }),
+      );
+    });
+    // The limits before the view, so that a camera move meets the extent it was held to.
+    effect(() => {
+      const extent = this.zoomExtent();
+      untracked(() => this.call((engine) => engine.setZoomExtent(extent)));
+    });
+    effect(() => {
+      const bounds = this.panBounds();
+      untracked(() => this.call((engine) => engine.setPanBounds(bounds)));
+    });
+    effect(() => {
+      const view = this.view();
+      const extent = this.zoomExtent();
+      untracked(() => this.show(view, extent));
+    });
+    effect(() => {
+      const on = this.interactive();
+      untracked(() => this.call((engine) => engine.setInteractive(on)));
+    });
+    effect(() => {
+      const label = this.label();
+      untracked(() => this.call((engine) => engine.setLabel(label)));
+    });
+    effect(() => {
+      const wheel = this.wheel();
+      untracked(() => this.call((engine) => engine.setWheel(wheel)));
+    });
+    // New data reaches the engine at the next animation frame, once however many inputs changed.
+    effect(() => {
+      this.frame();
+      this.background();
+      this.foreground();
+      this.styles();
+      this.modelAddresses();
+      untracked(() => this.schedule());
+    });
+    // An object the app hovers is outlined, and one it follows centered, at the next frame.
+    effect(() => {
+      this.hovered();
+      this.follow();
+      this.followBearing();
+      this.followState();
+      untracked(() => this.schedule());
+    });
+    // A new object followed is tracked from the start, whatever the user did with the last one.
+    effect(() => {
+      const id = this.follow();
+      untracked(() => {
+        if (id === this.followed) return;
+        this.followed = id;
+        if (id !== null && this.followState() !== 'tracking') this.followState.set('tracking');
+      });
+    });
+    // While the camera keeps an object in the middle, the wheel and a pinch zoom about it.
+    effect(() => {
+      const around = this.follow() !== null && this.followState() !== 'paused';
+      if (this.made()) untracked(() => this.engine?.setZoomAroundCenter(around));
+    });
+    // The app's write to `hovered` ends a tap's readout, which would take it back at the next frame.
+    effect(() => {
+      const hovered = this.hovered();
+      untracked(() => {
+        if (hovered !== this.wroteHovered && !this.hovering) this.pointer = null;
+      });
+    });
+    // The markers, once the engine is made to place them.
+    effect(() => {
+      if (!this.made()) return;
+      const markers = this.markers();
+      const template = this.markerTemplate();
+      untracked(() => this.placed?.place(markers, template?.template));
+    });
+    afterNextRender(() =>
+      this.zone.runOutsideAngular(() => {
+        if (this.destroyed) return;
+        this.make();
+      }),
+    );
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      if (this.request !== 0) cancelAnimationFrame(this.request);
+      this.request = 0;
+      clearTimeout(this.summaryTimer);
+      this.document.removeEventListener('visibilitychange', this.visibility);
+      this.surface?.removeEventListener('pointermove', this.moved);
+      this.surface?.removeEventListener('pointerleave', this.left);
+      this.surface?.removeEventListener('pointerdown', this.pointerDown);
+      this.surface?.removeEventListener('click', this.click);
+      this.surface?.removeEventListener('keydown', this.escape);
+      this.engine?.destroy();
+      this.engine = null;
+    });
+  }
+
+  /**
+   * The color the map draws `label` in, for a swatch in a list beside it; null while it has none.
+   *
+   * ```html
+   * <neat-map #map [tiles]="tiles" label="The depot" [(center)]="center" [frame]="frame()" />
+   * @if (map.colorOf('car'); as color) {
+   *   <neat-swatch [color]="color" />
+   * }
+   * car
+   * ```
+   *
+   * It is the label's row in `styles`, else its class color. A class has the same color in every
+   * video tile and bird's-eye view of the page, so this is the color a tile's `colorOf` gives a
+   * detection of that label without a style row.
+   *
+   * It is null for a label the page has not drawn yet, or no longer holds a color for: a class
+   * gone for about 5 s may give its color to another. A style row's color it gives at once.
+   *
+   * It reads signals, so a template or a `computed` that calls it updates when a class color is
+   * given or taken back, and when `styles` change. Asking records no draw, so it keeps no color
+   * alive.
+   */
+  colorOf(label: string): string | null {
+    return this.colors.heldColorOf(label, this.styles());
+  }
+
+  /** The view the models ask for. */
+  private view(): MapView {
+    return {
+      center: this.center(),
+      zoom: this.zoom(),
+      bearing: this.bearing(),
+      pitch: this.pitch(),
+    };
+  }
+
+  /**
+   * Makes the engine with the inputs as they are now; later changes reach it through the effects.
+   * Where the browser cannot draw (no WebGL), the figure says so and nothing is tried again.
+   */
+  private make(): void {
+    const extent = untracked(this.zoomExtent);
+    const view = constrainView(
+      untracked(() => this.view()),
+      START,
+      extent,
+    );
+    try {
+      this.engine = this.makeEngine({
+        container: this.container().nativeElement,
+        view,
+        interactive: untracked(this.interactive),
+        label: untracked(this.label),
+        worker: assetsFolder(untracked(this.assets), this.document.baseURI) + WORKER_FILE,
+        wheel: untracked(this.wheel),
+        zoomExtent: extent,
+        panBounds: untracked(this.panBounds),
+        onView: (moved) => this.zone.run(() => this.cameraMoved(moved)),
+        onGesture: (gesture) => this.zone.run(() => this.userGesture(gesture)),
+        onCamera: this.tickNow,
+        onBusy: (busy) => this.zone.run(() => this.busy.set(busy)),
+        onError: (message) => {
+          if (isDevMode()) console.warn(`neat-map "${untracked(this.label)}": ${message}`);
+        },
+      });
+    } catch {
+      this.unavailable.set(true);
+      return;
+    }
+    this.shown = view;
+    this.data = new MapData(this.engine, this.colors);
+    this.placed = new MapMarkers(this.markerViews(), this.engine, this.document, this.zone);
+    this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
+      name: this.readoutName().nativeElement,
+      text: this.readoutText().nativeElement,
+    });
+    this.made.set(true);
+    this.document.addEventListener('visibilitychange', this.visibility);
+    // On MapLibre's own element, so the attribution over it is no part of the map.
+    const surface = (this.surface = this.container().nativeElement);
+    surface.addEventListener('pointermove', this.moved);
+    surface.addEventListener('pointerleave', this.left);
+    surface.addEventListener('pointerdown', this.pointerDown);
+    surface.addEventListener('click', this.click);
+    surface.addEventListener('keydown', this.escape);
+    this.schedule();
+  }
+
+  /** Moves the camera to what the models ask, unless the camera shows that already. */
+  private show(wanted: MapView, extent: readonly [number, number]): void {
+    if (!this.engine) return;
+    const view = constrainView(wanted, this.shown, extent);
+    if (sameView(view, this.shown)) return;
+    this.shown = view;
+    this.call((engine) => engine.setView(view));
+    // The view shows other objects: the summary may say so.
+    this.schedule();
+  }
+
+  /**
+   * Frames all the data: the frame's objects, points, lines and grids, the layers and the markers,
+   * as large as the zoom extent lets the map show them, with a tenth of its smaller side left
+   * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
+   * and the view models follow. A single position is centered at the zoom the map has. It pauses
+   * following (`followState`). With nothing to frame, or before the map draws, it does nothing.
+   */
+  fit(): void {
+    const { engine, surface } = this;
+    if (!engine || !surface) return;
+    const extent = untracked(() =>
+      dataExtent({
+        frame: this.frame(),
+        background: this.background(),
+        foreground: this.foreground(),
+        markers: this.markers(),
+      }),
+    );
+    const side = Math.min(surface.clientWidth, surface.clientHeight);
+    if (!extent || !(side > 0)) return;
+    if (this.follow() !== null) this.followState.set('paused');
+    this.northTurn = null;
+    const options = {
+      padding: side * FIT_PADDING,
+      duration: reducedMotion() ? 0 : FIT_MS,
+      easing: FIT_EASING,
+    };
+    this.call((engine) => engine.fitBounds(extent, options));
+  }
+
+  /**
+   * Turns the map back to north (bearing 0), its center, zoom and tilt kept, over 250 ms on the
+   * fit's curve or at once under reduced motion; the view models follow. While the camera follows
+   * an object, it keeps the object in the middle as it turns, and `followState` stays as it is. The
+   * north button calls it; an app may too. Before the map draws, it does nothing.
+   */
+  turnNorth(): void {
+    const ms = reducedMotion() ? 0 : FIT_MS;
+    if (this.following()) {
+      this.northTurn = { from: this.shown.bearing, start: performance.now(), ms };
+      this.schedule();
+      return;
+    }
+    this.call((engine) => engine.turnNorth({ duration: ms, easing: FIT_EASING }));
+  }
+
+  /** Whether the camera keeps the object followed in the middle: one followed, in the frame. */
+  private following(): boolean {
+    const id = untracked(this.follow);
+    if (id === null || untracked(this.followState) === 'paused') return false;
+    const objects = untracked(this.frame)?.objects ?? [];
+    return objectIndex(objects, id) >= 0;
+  }
+
+  /**
+   * A move the engine told, the user's or the kit's (a fit, a turn to north): the view models take
+   * it.
+   */
+  private cameraMoved(moved: MapView): void {
+    // The view told now is the camera's: the follow step compares with it again.
+    this.followedTo = null;
+    this.adopt(moved);
+    this.schedule();
+  }
+
+  /** The camera shows `view`: each view model that it changed is written, once. */
+  private adopt(view: MapView): void {
+    this.shown = view;
+    const center = this.center();
+    if (center.lat !== view.center.lat || center.lon !== view.center.lon) {
+      this.center.set({ lat: view.center.lat, lon: view.center.lon });
+    }
+    if (this.zoom() !== view.zoom) this.zoom.set(view.zoom);
+    if (this.bearing() !== view.bearing) this.bearing.set(view.bearing);
+    if (this.pitch() !== view.pitch) this.pitch.set(view.pitch);
+  }
+
+  /**
+   * A pan or a turn the user started: a pan pauses following, and a turn while the camera turns
+   * with the object keeps it centered but no longer turned with it. Zooms and tilts keep it.
+   */
+  private userGesture(gesture: MapGesture): void {
+    this.northTurn = null;
+    if (this.follow() === null) return;
+    const state = this.followState();
+    if (gesture === 'pan' && state !== 'paused') this.followState.set('paused');
+    else if (gesture === 'turn' && state === 'tracking' && this.followBearing()) {
+      this.followState.set('centered');
+    }
+  }
+
+  /**
+   * Centers the camera on the object `follow` names, turned to its bearing while `followBearing`
+   * and `tracking` (or toward north while a turn to north plays), through the engine, which tells
+   * the view models; nothing while following is paused or the frame holds no such object.
+   */
+  private keepFollowing(engine: MapEngine, objects: readonly NeatMapObject[]): void {
+    const id = untracked(this.follow);
+    const state = untracked(this.followState);
+    const object =
+      id === null || state === 'paused' ? undefined : objects[objectIndex(objects, id)];
+    if (!object) {
+      this.northTurn = null;
+      return;
+    }
+    const shown = this.shown;
+    let bearing: number | null = null;
+    if (untracked(this.followBearing) && state === 'tracking') {
+      this.northTurn = null;
+      bearing = object.bearing;
+    } else if (this.northTurn) {
+      bearing = this.northBearing(this.northTurn, performance.now());
+      if (bearing === 0) this.northTurn = null;
+      else this.schedule();
+    }
+    const view = constrainView(
+      {
+        center: { lat: object.lat, lon: object.lon },
+        zoom: shown.zoom,
+        bearing: bearing ?? shown.bearing,
+        pitch: shown.pitch,
+      },
+      shown,
+      untracked(this.zoomExtent),
+    );
+    // The engine tells the move at its next frame: until then `shown` is the view before it.
+    if (sameView(view, shown) || (this.followedTo && sameView(view, this.followedTo))) return;
+    this.followedTo = view;
+    engine.follow({ center: view.center, bearing: bearing === null ? null : view.bearing });
+  }
+
+  /**
+   * The bearing a turn to north shows at `now`: the shorter way round, on the fit's curve (below 0
+   * or up to 360 on the way, which the view holds to 0 to 360).
+   */
+  private northBearing(turn: NonNullable<typeof this.northTurn>, now: number): number {
+    const t = turn.ms > 0 ? Math.min((now - turn.start) / turn.ms, 1) : 1;
+    if (t >= 1) return 0;
+    const way = turn.from > 180 ? 360 - turn.from : -turn.from;
+    return turn.from + way * FIT_EASING(t);
+  }
+
+  /** A frame, unless one is coming, the page is hidden, or there is no engine (any more). */
+  private schedule(): void {
+    if (this.request !== 0 || this.destroyed || !this.engine || this.document.hidden) return;
+    this.request = this.zone.runOutsideAngular(() => requestAnimationFrame(this.tick));
+  }
+
+  private readonly visibility = (): void => {
+    if (!this.document.hidden) this.schedule();
+  };
+
+  /**
+   * Ticks at once, in place of a frame that may be coming: from the engine's frame after the camera
+   * moved, so the readout and the summary follow the view in that frame, not in the next.
+   */
+  private readonly tickNow = (): void => {
+    if (this.request !== 0) cancelAnimationFrame(this.request);
+    this.tick();
+  };
+
+  /** Where `event` is over the map, CSS px: over MapLibre's own element, which heard it. */
+  private pointOf(event: MouseEvent): { x: number; y: number } {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  /**
+   * A mouse or pen over the map reads out what it hovers; a finger does by tapping. Over a marker
+   * the pointer is over the app's content, as if it had left the map.
+   */
+  private readonly moved = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') return;
+    if (onMarker(event)) {
+      if (this.pointer !== null) this.release();
+      return;
+    }
+    this.pointer = this.pointOf(event);
+    this.hovering = true;
+    this.schedule();
+  };
+
+  private readonly left = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') return;
+    this.release();
+  };
+
+  /** No pointer any more: the hover goes back to null at the next frame. */
+  private release(): void {
+    this.pointer = null;
+    this.hovering = false;
+    this.released = true;
+    this.schedule();
+  }
+
+  private readonly pointerDown = (event: PointerEvent): void => {
+    this.pressed = { by: event.pointerType, ...this.pointOf(event) };
+  };
+
+  /**
+   * A click or tap that is no drag: the app hears what it hit and where; a tap also reads out what
+   * it lands on, or puts the readout away. One on a marker is the app's alone.
+   */
+  private readonly click = (event: MouseEvent): void => {
+    const { engine, pressed } = this;
+    this.pressed = null;
+    if (!engine || onMarker(event)) return;
+    const at = this.pointOf(event);
+    if (pressed && Math.hypot(at.x - pressed.x, at.y - pressed.y) >= CLICK_TOLERANCE) return;
+    if (pressed?.by === 'touch') {
+      this.pointer = at;
+      this.hovering = false;
+      this.schedule();
+    }
+    const objects = untracked(this.frame)?.objects ?? [];
+    const hit = engine.hit(at.x, at.y);
+    const index = hit ? hitIndex(objects, hit) : -1;
+    const object = index >= 0 ? objects[index] : null;
+    const id = object && hit ? hit.id : null;
+    const { lat, lon } = engine.unproject(at.x, at.y);
+    this.zone.run(() => this.activated.emit({ object, id, lat, lon, event }));
+  };
+
+  private readonly escape = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || this.pointer === null) return;
+    this.release();
+  };
+
+  /**
+   * Gives the engine the data that changed, centers the object followed, and says what the view
+   * shows; outside Angular.
+   */
+  private readonly tick = (): void => {
+    this.request = 0;
+    const { engine, data } = this;
+    if (this.destroyed || !engine || !data) return;
+    const frame = untracked(this.frame);
+    data.update(
+      {
+        frame,
+        background: untracked(this.background),
+        foreground: untracked(this.foreground),
+        styles: untracked(this.styles),
+        models: untracked(this.modelAddresses),
+      },
+      performance.now(),
+    );
+    const objects = frame?.objects ?? [];
+    this.keepFollowing(engine, objects);
+    this.summarize(frame, engine.bounds());
+    this.interact(engine, objects);
+  };
+
+  /**
+   * Outlines the hovered object, reads it out beside it while a pointer is over the map or a tap
+   * landed on it, and says where a mouse or pen is.
+   */
+  private interact(engine: MapEngine, objects: readonly NeatMapObject[]): void {
+    const index = this.hover(engine, objects);
+    engine.setHighlight(index >= 0 ? index : null);
+    this.report(engine);
+    const object = this.pointer && index >= 0 ? objects[index] : undefined;
+    const at = object ? engine.project(object.lon, object.lat) : null;
+    const { readout, surface } = this;
+    if (!readout || !surface) return;
+    if (!object || !at) {
+      readout.hide();
+      return;
+    }
+    this.readoutColor.set(this.colors.of(object.label).color);
+    readout.line('name', object.label);
+    readout.line('text', object.text ?? '');
+    readout.show(at.x, at.y, surface.clientWidth, surface.clientHeight);
+  }
+
+  /**
+   * The index of the object to outline. While a pointer is over the map, the one under it, and
+   * `hovered` follows when that is another object; otherwise the one `hovered` names, as the app
+   * may have set it (null once the pointer has left), the first of an id that repeats.
+   */
+  private hover(engine: MapEngine, objects: readonly NeatMapObject[]): number {
+    if (this.pointer) {
+      const hit = engine.hit(this.pointer.x, this.pointer.y);
+      const index = hit ? hitIndex(objects, hit) : -1;
+      this.setHovered(hit && index >= 0 ? hit.id : null);
+      return index;
+    }
+    if (this.released) {
+      this.released = false;
+      this.setHovered(null);
+    }
+    return objectIndex(objects, untracked(this.hovered));
+  }
+
+  /** Sets `hovered` when it changes, in the zone, so that an app's listener runs as any other. */
+  private setHovered(id: NeatMapObjectId | null): void {
+    this.wroteHovered = id;
+    if (untracked(this.hovered) === id) return;
+    this.zone.run(() => this.hovered.set(id));
+  }
+
+  /** Reports where a mouse or pen is, in degrees, when that changed; null once it has gone. */
+  private report(engine: MapEngine): void {
+    const pointer = this.hovering ? this.pointer : null;
+    const point = pointer ? engine.unproject(pointer.x, pointer.y) : null;
+    const last = this.reported;
+    if (point === last || (point && last && point.lat === last.lat && point.lon === last.lon)) {
+      return;
+    }
+    this.reported = point;
+    this.zone.run(() => this.pointerMove.emit(point));
+  }
+
+  /**
+   * Says what a new frame or view shows, at most once every `SUMMARY_MS`: one sooner waits for its
+   * turn, and the newest frame and view by then are the ones summed up.
+   */
+  private summarize(frame: NeatMapFrame | null, shown: NeatMapBounds): void {
+    const of = this.summaryOf;
+    if (of?.frame === frame && sameBounds(of.shown, shown)) return;
+    if (this.summaryTimer !== undefined) return;
+    const wait = this.summaryAt + SUMMARY_MS - performance.now();
+    if (wait > 0) {
+      this.summaryTimer = setTimeout(() => {
+        this.summaryTimer = undefined;
+        if (!this.destroyed && this.engine) {
+          this.summarize(untracked(this.frame), this.engine.bounds());
+        }
+      }, wait);
+      return;
+    }
+    this.summaryOf = { frame, shown };
+    this.summaryAt = performance.now();
+    const text = summaryText(frame?.objects, shown);
+    if (text === this.summary) return;
+    this.summary = text;
+    this.summaryElement().nativeElement.textContent = text;
+  }
+
+  /** Calls the engine outside Angular, where MapLibre's frames cause no change detection. */
+  private call(action: (engine: MapEngine) => void): void {
+    const engine = this.engine;
+    if (engine) this.zone.runOutsideAngular(() => action(engine));
+  }
+}

@@ -25,13 +25,17 @@ import {
   NeatSwatch,
   NeatTooltip,
   ThemeService,
+  ɵLabelColors as LabelColors,
   ɵNeatOverlayColors as NeatOverlayColors,
+  ɵobjectIndex as objectIndex,
   ɵREADOUT_CLASSES as READOUT_CLASSES,
+  ɵReadoutBox as ReadoutBox,
+  ɵrgbCss as rgbCss,
 } from '@sima-palette/ui';
 import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
 import { BevCanvas, type BevInputs, type BevTheme } from './bev-canvas';
-import { GUIDE_ALPHA, LabelColors, OUTLINE_ALPHA } from './colors';
+import { GUIDE_ALPHA, OUTLINE_ALPHA } from './colors';
 import {
   type BevPlot,
   bevPlot,
@@ -53,7 +57,6 @@ import type {
   NeatBevFrame,
   NeatBevGuides,
   NeatBevLayer,
-  NeatBevObject,
   NeatBevObjectId,
   NeatBevPick,
   NeatBevPoint,
@@ -61,7 +64,7 @@ import type {
   NeatBevShape,
   NeatBevSpoke,
 } from './model';
-import { BevReadout } from './readout';
+import { distanceText } from './readout';
 import { SUMMARY_MS, summaryText } from './summary';
 import { BevZoom, isDefault } from './zoom';
 
@@ -83,7 +86,7 @@ const TOKENS = {
  * A bird's-eye view: what a vehicle sees around it, drawn from above.
  *
  * ```html
- * <neat-bev [frame]="frame()" [background]="map" [range]="60" zoom />
+ * <neat-bev [frame]="frame()" [background]="map" [range]="60" interactive />
  * ```
  *
  * It draws three things:
@@ -104,10 +107,10 @@ const TOKENS = {
  * Hovering an object, or tapping it, reads it out beside it: its label, its distance from the
  * vehicle and its `text`.
  *
- * With `zoom`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The zoom
- * stays within `zoomExtent`, up to four times the default view unless it says otherwise. Panning
- * stays within what the default view shows and `panBounds`. With focus, the arrow keys pan, `+` and
- * `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
+ * With `interactive`, the wheel, a pinch and a drag zoom and pan the view, the shape and all. The
+ * zoom stays within `zoomExtent`, up to four times the default view unless it says otherwise.
+ * Panning stays within what the default view shows and `panBounds`. With focus, the arrow keys pan,
+ * `+` and `-` zoom, and `0` resets, as the reset button does while the view is zoomed.
  *
  * A screen reader hears the view as a figure named by `label`, with a summary of what it shows:
  * "18 car, 51 pedestrian within 60 m". The summary changes at most once a second.
@@ -122,7 +125,7 @@ const TOKENS = {
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
-    '[attr.tabindex]': 'zoom() ? 0 : null',
+    '[attr.tabindex]': 'moves() ? 0 : null',
     '[style.aspect-ratio]': 'aspect()',
   },
   template: `
@@ -191,7 +194,15 @@ export class NeatBev {
   /** Whether rings or grid lines, spokes and the outline lie over the data. */
   readonly guides = input<NeatBevGuides>('over');
   /** Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /**
+   * Whether wheel, pinch, drag and keys zoom and pan the view; off, the page scrolls over it.
+   *
+   * @deprecated Use `interactive`; `zoom` goes in the release after 0.50.
+   */
   readonly zoom = input(false, { transform: booleanAttribute });
+  /** Whether the view pans and zooms: `interactive`, or the deprecated `zoom`. */
+  protected readonly moves = computed(() => this.interactive() || this.zoom());
   /**
    * A rectangle in meters the view may also pan over, besides what the default view shows.
    *
@@ -239,7 +250,7 @@ export class NeatBev {
     const colors = this.themeColors();
     const style = getComputedStyle(this.host);
     const fallback = style.color;
-    const css = (rgb: NeatRgb | null, alpha = 1): string => (rgb ? cssColor(rgb, alpha) : fallback);
+    const css = (rgb: NeatRgb | null, alpha = 1): string => (rgb ? rgbCss(rgb, alpha) : fallback);
     return {
       line: css(colors.vehicle, GUIDE_ALPHA),
       strong: css(colors.vehicle, OUTLINE_ALPHA),
@@ -277,11 +288,13 @@ export class NeatBev {
   protected readonly zoomed = signal(false);
 
   private canvas: BevCanvas | null = null;
-  private readout: BevReadout | null = null;
+  private readout: ReadoutBox<'name' | 'distance' | 'text'> | null = null;
   /** Where the pointer is over the box (CSS px), or the last tap; null for neither. */
   private pointer: { x: number; y: number } | null = null;
   /** Whether `pointer` is a mouse or pen over the box, not a tap: what `pointerMove` reports. */
   private hovering = false;
+  /** What the view last wrote to `hovered`: a value other than it is the app's, which ends a tap. */
+  private wroteHovered: NeatBevObjectId | null = null;
   /** Whether the pointer has left, or the readout was put away: the hover goes back to null. */
   private released = false;
   /** The point `pointerMove` last reported. */
@@ -297,7 +310,7 @@ export class NeatBev {
   private summaryTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly vehiclePoint = { x: 0, y: 0 };
   private readonly screenPoint = { x: 0, y: 0 };
-  /** The pan and zoom, while `zoom` is on and the view is rendered. */
+  /** The pan and zoom, while `interactive` is on and the view is rendered. */
   private zoomer: BevZoom | null = null;
   /** Whether the view has rendered: the zoom is made from then on. */
   private rendered = false;
@@ -328,9 +341,16 @@ export class NeatBev {
         this.schedule();
       });
     });
+    // The app's write to `hovered` ends a tap's readout, which would take it back at the next frame.
+    effect(() => {
+      const hovered = this.hovered();
+      untracked(() => {
+        if (hovered !== this.wroteHovered && !this.hovering) this.pointer = null;
+      });
+    });
     // The zoom is made while it is on, and goes with its listeners when it turns off.
     effect(() => {
-      const on = this.zoom();
+      const on = this.moves();
       untracked(() => this.syncZoom(on));
     });
     let observer: ResizeObserver | null = null;
@@ -338,19 +358,18 @@ export class NeatBev {
       this.zone.runOutsideAngular(() => {
         if (this.destroyed) return;
         this.canvas = new BevCanvas(this.canvasElement().nativeElement);
-        this.readout = new BevReadout(
-          this.readoutBox().nativeElement,
-          this.readoutName().nativeElement,
-          this.readoutDistance().nativeElement,
-          this.readoutText().nativeElement,
-        );
+        this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
+          name: this.readoutName().nativeElement,
+          distance: this.readoutDistance().nativeElement,
+          text: this.readoutText().nativeElement,
+        });
         this.host.addEventListener('pointermove', this.moved);
         this.host.addEventListener('pointerleave', this.left);
         this.host.addEventListener('pointerdown', this.pointerDown);
         this.host.addEventListener('click', this.click);
         this.host.addEventListener('keydown', this.escape);
         this.rendered = true;
-        this.syncZoom(untracked(this.zoom));
+        this.syncZoom(untracked(this.moves));
         observer = new ResizeObserver((entries) => {
           const box = entries.at(-1)?.borderBoxSize?.[0];
           if (!box) return;
@@ -552,7 +571,13 @@ export class NeatBev {
       const at = toScreen(view, object.x, object.y, this.screenPoint);
       const color = this.colors.of(object.label).color;
       this.readoutColor.set(color);
-      this.readout?.show(object, at.x, at.y, this.width, this.height);
+      const readout = this.readout;
+      if (readout) {
+        readout.line('name', object.label);
+        readout.line('distance', distanceText(object));
+        readout.line('text', object.text ?? '');
+        readout.show(at.x, at.y, this.width, this.height);
+      }
     } else {
       this.readout?.hide();
     }
@@ -599,7 +624,7 @@ export class NeatBev {
       this.setHovered(null);
     }
     // One the app names is outlined only where the view shows it.
-    const index = indexOf(objects, untracked(this.hovered));
+    const index = objectIndex(objects, untracked(this.hovered));
     const object = objects[index];
     if (!object || (inputs.overflow === 'clip' && !onPlot(inputs.plot, object.x, object.y))) {
       return -1;
@@ -609,6 +634,7 @@ export class NeatBev {
 
   /** Sets `hovered` when it changes, in the zone, so that an app's listener runs as any other. */
   private setHovered(id: NeatBevObjectId | null): void {
+    this.wroteHovered = id;
     if (untracked(this.hovered) === id) return;
     this.zone.run(() => this.hovered.set(id));
   }
@@ -642,14 +668,6 @@ export class NeatBev {
   }
 }
 
-/** The index of the object `id` names: by its `id`, or by its index for objects without one. */
-function indexOf(objects: readonly NeatBevObject[], id: NeatBevObjectId | null): number {
-  if (id === null) return -1;
-  const byId = objects.findIndex((object) => object.id === id);
-  if (byId >= 0) return byId;
-  return typeof id === 'number' && objects[id]?.id === undefined && id in objects ? id : -1;
-}
-
 function sameBounds(
   given: { width: number; height: number; pan: ScreenRect } | null,
   width: number,
@@ -659,10 +677,4 @@ function sameBounds(
   if (!given || given.width !== width || given.height !== height) return false;
   const [[a0, b0], [a1, b1]] = given.pan;
   return a0 === x0 && b0 === y0 && a1 === x1 && b1 === y1;
-}
-
-/** A color from 0..1 channels as CSS, opaque or see-through by `alpha`. */
-function cssColor([red, green, blue]: NeatRgb, alpha = 1): string {
-  const rgb = `${Math.round(red * 255)} ${Math.round(green * 255)} ${Math.round(blue * 255)}`;
-  return alpha === 1 ? `rgb(${rgb})` : `rgb(${rgb} / ${alpha})`;
 }

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { resolveRequest, serveDist } from './serve.mjs';
+import { assertBuilt, resolveRequest, serveDist } from './serve.mjs';
 
 let root;
 let dist;
@@ -18,6 +18,8 @@ before(async () => {
   writeFileSync(join(dist, 'chunk-A.js.map'), '{"version":3}');
   writeFileSync(join(dist, 'styles.css'), 'body{}');
   writeFileSync(join(dist, 'shelf.webp'), 'RIFF');
+  writeFileSync(join(dist, 'tiles.pmtiles'), '0123456789');
+  writeFileSync(join(dist, 'worker.mjs'), 'export {};');
   writeFileSync(join(root, 'secret.txt'), 'not for the browser');
   server = await serveDist(dist);
 });
@@ -63,4 +65,36 @@ test('answers 404 for a file that is not there and for one outside the folder', 
 test('listens on this machine only, on a port the system chose', () => {
   assert.match(server.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
   assert.ok(![4200, 9900, 4300].includes(server.port));
+});
+
+test('serves a byte range as a map reads its tiles, and says it can', async () => {
+  const get = (headers) => fetch(`${server.url}tiles.pmtiles`, { headers });
+  const whole = await get({});
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers.get('accept-ranges'), 'bytes');
+  assert.equal(await whole.text(), '0123456789');
+  const part = await get({ range: 'bytes=2-4' });
+  assert.equal(part.status, 206);
+  assert.equal(part.headers.get('content-range'), 'bytes 2-4/10');
+  assert.equal(await part.text(), '234');
+  const tail = await get({ range: 'bytes=-3' });
+  assert.equal(await tail.text(), '789');
+  const past = await get({ range: 'bytes=10-' });
+  assert.equal(past.status, 416);
+  assert.equal(past.headers.get('content-range'), 'bytes */10');
+});
+
+test("serves a module script as JavaScript, as a map's worker needs", async () => {
+  assert.match(
+    (await fetch(`${server.url}worker.mjs`)).headers.get('content-type'),
+    /text\/javascript/,
+  );
+});
+
+test('says to build the bench first where the folder holds no built bench', async () => {
+  await assertBuilt(dist);
+  await assert.rejects(
+    assertBuilt(join(root, 'not-built')),
+    /no built bench in .*not-built: run `npm run bench:build` first \(or pass --url\)/,
+  );
 });
