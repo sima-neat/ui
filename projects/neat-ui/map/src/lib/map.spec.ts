@@ -424,6 +424,7 @@ describe('NeatMap', () => {
       it('is off by default: no source, no hillshade, no engine call, no credit', async () => {
         const style = styles()[0];
         expect(style.sources).not.toHaveProperty('terrain');
+        expect(style.sources).not.toHaveProperty('hillshade');
         expect(style.layers.map((l) => l.id)).not.toContain('hillshade');
         expect(style).not.toHaveProperty('terrain');
         expect(map().argsOf('setTerrain')).toEqual([]);
@@ -443,6 +444,7 @@ describe('NeatMap', () => {
           tileSize: 512,
           url: `pmtiles://${new URL('map/dem.pmtiles', document.baseURI).href}`,
         });
+        expect(style.sources['hillshade']).toEqual(style.sources['terrain']);
         expect(style.layers.map((l) => l.id)).toContain('hillshade');
         expect(map().getTerrain()).toEqual({ source: 'terrain', exaggeration: 2 });
         expect(credit()?.textContent?.trim()).toBe('Terrain:\u00a0Mapterhorn');
@@ -453,6 +455,7 @@ describe('NeatMap', () => {
         host.terrain.set(null);
         await settle();
         expect(styles().at(-1)!.sources).not.toHaveProperty('terrain');
+        expect(styles().at(-1)!.sources).not.toHaveProperty('hillshade');
         expect(map().getTerrain()).toBeNull();
         expect(credit()).toBeUndefined();
       });

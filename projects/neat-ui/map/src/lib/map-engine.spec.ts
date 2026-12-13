@@ -1507,19 +1507,21 @@ describe('MapEngine', () => {
           });
         });
 
-        it('counts the elevation tiles for busy, as a base source', () => {
-          terrainEngine();
-          map().fire('render');
-          expect(busy.mock.calls.at(-1)).toEqual([false]);
-          const dem = map().getSource('terrain')!;
-          dem.loaded = false;
-          map().fire('dataloading', { dataType: 'source', sourceId: 'terrain' });
-          map().fire('render');
-          expect(busy.mock.calls.at(-1)).toEqual([true]);
-          dem.loaded = true;
-          map().fire('render');
-          expect(busy.mock.calls.at(-1)).toEqual([false]);
-        });
+        for (const id of ['terrain', 'hillshade']) {
+          it(`counts the elevation tiles of the ${id} source for busy, as a base source`, () => {
+            terrainEngine();
+            map().fire('render');
+            expect(busy.mock.calls.at(-1)).toEqual([false]);
+            const dem = map().getSource(id)!;
+            dem.loaded = false;
+            map().fire('dataloading', { dataType: 'source', sourceId: id });
+            map().fire('render');
+            expect(busy.mock.calls.at(-1)).toEqual([true]);
+            dem.loaded = true;
+            map().fire('render');
+            expect(busy.mock.calls.at(-1)).toEqual([false]);
+          });
+        }
       });
 
       it('loads nothing of 3D on a flat map and draws the objects and buildings flat', async () => {

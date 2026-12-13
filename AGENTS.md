@@ -1777,37 +1777,41 @@ and a style language are where a renderer's years go.
   call to MapLibre's `setTerrain`. Set, the style gets a `raster-dem` source named `terrain`
   (`terrainSource` in `tiles.ts`: Terrarium encoding and 512 px tiles only; a relative address
   resolves against `document.baseURI`, as `extras`' does) and, in `full` and `quiet` (never `none`),
-  a `hillshade` layer under the water, on a flat map and a tilted one alike. Its colors are the
-  theme's `--neat-map-hillshade-shadow`, `-highlight` and `-accent` (`MAP_TOKENS`, so `quiet` mixes
-  them toward the land as the other fills). The mesh, the relief itself, shows only while the map
-  is tilted, as the 3D buildings do: the engine calls `map.setTerrain` when the tilt flips, the
-  exaggeration changes or the style gains the source (`MapEngine.setTerrain`, `syncTerrain`),
-  never otherwise. A style given while tilted with terrain on carries the style's `terrain` key, so
-  a scheme's diff keeps it and sets nothing again. While the mesh shows, the frame's points and
+  a `hillshade` layer under the water, on a flat map and a tilted one alike, reading a second
+  `raster-dem` source of the same tiles, `hillshade` (`HILLSHADE_SOURCE`). Why two: MapLibre warns
+  of a hillshade that reads the mesh's source, reloads that source each time the mesh comes on (on
+  every tilt from flat) and shades from the mesh's coarser tiles; the second source costs a tile
+  manager of its own while tilted, its range requests going through the same archive. Its colors are
+  the theme's `--neat-map-hillshade-shadow`, `-highlight` and `-accent` (`MAP_TOKENS`, so `quiet`
+  mixes them toward the land as the other fills). The mesh, the relief itself, shows only while the
+  map is tilted, as the 3D buildings do: the engine calls `map.setTerrain` when the tilt flips, the
+  exaggeration changes or the style gains the source (`MapEngine.setTerrain`, `syncTerrain`), never
+  otherwise. A style given while tilted with terrain on carries the style's `terrain` key, so a
+  scheme's diff keeps it and sets nothing again. While the mesh shows, the frame's points and
   objects lie on it: their custom layers implement `renderToTerrainTile`, so MapLibre draws them
   into its terrain tiles, the textures it drapes over the mesh, and no longer calls their `render`
   (`isRenderedToTexture` in MapLibre's `render_to_texture.ts`). A layer draws a tile in its matrix
   (`tileMatrix` in `terrain-tile.ts`: Mercator relative to the layer's origin to the tile's clip
-  space, on the tile's copy of the world, so a tile's texture does not depend on the camera), a
-  line as wide on the ground as on a flat map (its width is in Mercator already) and a dot as many
-  of the tile's pixels across as its CSS px take at the map's zoom (`tilePixelsPerCssPixel`). The
-  points draw a tile in a viewport more than half a dot larger on every side, the matrix shrunk to
-  the tile's share of it (`tileMatrix`'s clip scale): WebGL drops a point whose center lies outside
-  the clip volume, which would leave half a dot at every seam. Each update (`setPoints`,
-  `setObjects`, `setHighlight`, `setFootprintsShown`) changes the layer's `terrainTileRevision`
-  before it asks for a frame, so MapLibre draws the tiles again; a zoom alone redraws them once
-  the map stops moving, as MapLibre redraws its own layers' tiles. So a draped dot is a disc lying
-  on the ground, not one facing the camera as on a flat map: the tilt squashes it, flatter the
-  farther it is, and a tile nearer the camera, enlarged by the perspective, shows its dots larger;
-  on a slope, which the exaggeration steepens, the texture stretches along the slope, so a dot
-  there is longer up the slope than across it, as the roads under it are. The 3D objects are no
-  texture: they stand on the mesh at its elevation (the 3D bullet above).
-  `exaggeration` is 1 by default, held to 0 to 5, and a value that is no finite number counts as 1
-  (`terrainExaggeration`). The elevation tiles count for `aria-busy` as a base source. While
-  `terrain` is set the map credits them in its corner as the other credits,
-  "Terrain:\u00a0Mapterhorn" (a no-break space) linked to `https://mapterhorn.com/attribution`;
-  `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free online service with no guarantees, on
-  `NEAT_MAP_OPENFREEMAP`'s terms, which the showcase and its pictures never use.
+  space, on the tile's copy of the world, so a tile's texture does not depend on the camera), a line
+  as wide on the ground as on a flat map (its width is in Mercator already) and a dot as many of the
+  tile's pixels across as its CSS px take at the map's zoom (`tilePixelsPerCssPixel`). The points
+  draw a tile in a viewport more than half a dot larger on every side, the matrix shrunk to the
+  tile's share of it (`tileMatrix`'s clip scale): WebGL drops a point whose center lies outside the
+  clip volume, which would leave half a dot at every seam. Each update (`setPoints`, `setObjects`,
+  `setHighlight`, `setFootprintsShown`) changes the layer's `terrainTileRevision` before it asks for
+  a frame, so MapLibre draws the tiles again; a zoom alone redraws them once the map stops moving,
+  as MapLibre redraws its own layers' tiles. So a draped dot is a disc lying on the ground, not one
+  facing the camera as on a flat map: the tilt squashes it, flatter the farther it is, and a tile
+  nearer the camera, enlarged by the perspective, shows its dots larger; on a slope, which the
+  exaggeration steepens, the texture stretches along the slope, so a dot there is longer up the
+  slope than across it, as the roads under it are. The 3D objects are no texture: they stand on the
+  mesh at its elevation (the 3D bullet above). `exaggeration` is 1 by default, held to 0 to 5, and a
+  value that is no finite number counts as 1 (`terrainExaggeration`). The elevation tiles of both
+  sources count for `aria-busy` as base sources. While `terrain` is set the map credits them in its
+  corner as the other credits, "Terrain:\u00a0Mapterhorn" (a no-break space) linked to
+  `https://mapterhorn.com/attribution`; `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free
+  online service with no guarantees, on `NEAT_MAP_OPENFREEMAP`'s terms, which the showcase and its
+  pictures never use.
 
 **How the code block colors code.** `code-block` colors code with Shiki, a TextMate-grammar
 highlighter, when a block's `language` names one of its languages; with `language` null (the

@@ -7,6 +7,7 @@ import {
   BUILDING_OPACITY,
   EXTRAS_KINDS,
   HILLSHADE_EXAGGERATION,
+  HILLSHADE_SOURCE,
   MAP_TOKENS,
   MapColors,
   MapColorToken,
@@ -504,20 +505,32 @@ describe('mapStyle, the terrain', () => {
   const hillshade = (style: StyleSpecification) => layers(style).find((l) => l.id === 'hillshade');
 
   for (const basemap of ['full', 'quiet', 'none'] as const) {
-    it(`without terrain has no source and no hillshade in ${basemap}`, () => {
+    it(`without terrain has no elevation source and no hillshade in ${basemap}`, () => {
       const style = mapStyle(input(basemap));
       expect(Object.keys(style.sources)).not.toContain(TERRAIN);
+      expect(Object.keys(style.sources)).not.toContain(HILLSHADE_SOURCE);
       expect(hillshade(style)).toBeUndefined();
       expect(style).not.toHaveProperty('terrain');
     });
 
-    it(`carries the elevation source and no style-level terrain in ${basemap}`, () => {
+    it(`carries the mesh's elevation source and no style-level terrain in ${basemap}`, () => {
       const style = mapStyle(withTerrain(basemap));
       expect(style.sources[TERRAIN]).toEqual({
         ...TERRAIN_SPEC,
         attribution: 'Terrain: Mapterhorn',
       });
       expect(style).not.toHaveProperty('terrain');
+    });
+  }
+
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`gives the hillshade a source of its own over the same tiles in ${basemap}`, () => {
+      const style = mapStyle(withTerrain(basemap));
+      expect(HILLSHADE_SOURCE).not.toBe(TERRAIN);
+      expect(style.sources[HILLSHADE_SOURCE]).toEqual(style.sources[TERRAIN]);
+      expect(hillshade(style)!.source).toBe(HILLSHADE_SOURCE);
+      const readers = layers(style).filter((l) => l.source === TERRAIN);
+      expect(readers, 'no layer reads the mesh’s source').toEqual([]);
     });
   }
 
@@ -529,7 +542,7 @@ describe('mapStyle, the terrain', () => {
       expect(order.indexOf('water')).toBe(order.indexOf('hillshade') + 1);
       const shade = hillshade(style)!;
       expect(shade.type).toBe('hillshade');
-      expect(shade.source).toBe(TERRAIN);
+      expect(shade.source).toBe(HILLSHADE_SOURCE);
       expect(shade.paint).toEqual({
         'hillshade-exaggeration': HILLSHADE_EXAGGERATION,
         'hillshade-shadow-color': COLORS['neat-map-hillshade-shadow'],
@@ -539,8 +552,11 @@ describe('mapStyle, the terrain', () => {
     });
   }
 
-  it('draws no hillshade without a base map, though the source is there', () => {
-    expect(hillshade(mapStyle(withTerrain('none')))).toBeUndefined();
+  it('draws no hillshade without a base map, and has its source only for the mesh', () => {
+    const style = mapStyle(withTerrain('none'));
+    expect(hillshade(style)).toBeUndefined();
+    expect(Object.keys(style.sources)).toContain(TERRAIN);
+    expect(Object.keys(style.sources)).not.toContain(HILLSHADE_SOURCE);
   });
 
   it('changes nothing else of the style', () => {
@@ -548,7 +564,8 @@ describe('mapStyle, the terrain', () => {
       const plain = mapStyle(input(basemap));
       const shaded = mapStyle(withTerrain(basemap));
       expect(layers(shaded).filter((l) => l.id !== 'hillshade')).toEqual(layers(plain));
-      expect(Object.keys(shaded.sources).filter((id) => id !== TERRAIN)).toEqual(
+      const elevation = [TERRAIN, HILLSHADE_SOURCE];
+      expect(Object.keys(shaded.sources).filter((id) => !elevation.includes(id))).toEqual(
         Object.keys(plain.sources),
       );
       for (const id of Object.keys(plain.sources)) {

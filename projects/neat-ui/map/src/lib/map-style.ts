@@ -74,8 +74,9 @@ export interface MapStyleInput {
   extras: { type: 'vector'; url: string } | null;
   /**
    * The elevation source (`terrainSource`'s answer), or null for none: the style then has no
-   * `terrain` source and no hillshade, as before. With it, `full` and `quiet` shade the relief
-   * under the areas' water, and every look carries the source for the engine's mesh.
+   * `terrain` source and no hillshade, as before. With it, every look carries the `terrain` source
+   * for the engine's mesh, and `full` and `quiet` shade the relief under the areas' water from a
+   * second source of the same tiles (`HILLSHADE_SOURCE`).
    */
   terrain: ReturnType<typeof terrainSource> | null;
   /** How the buildings stand on a tilted map. */
@@ -85,6 +86,12 @@ export interface MapStyleInput {
 const SOURCE = 'openmaptiles';
 /** The elevation source's id: the engine's `setTerrain` names it for the mesh. */
 export const TERRAIN = 'terrain';
+/**
+ * The hillshade's elevation source: the same tiles as `TERRAIN`, in a source of its own, since
+ * MapLibre warns of a hillshade that shares the mesh's source, reloads that source each time the
+ * mesh comes on and shades from the mesh's coarser tiles.
+ */
+export const HILLSHADE_SOURCE = 'hillshade';
 /** The elevation source's credit, in the style's source. */
 const TERRAIN_ATTRIBUTION = 'Terrain: Mapterhorn';
 /**
@@ -190,12 +197,12 @@ function line(
   };
 }
 
-/** The relief's shading, from the elevation source, under the water and the layers after it. */
+/** The relief's shading, from its own elevation source, under the water and the layers after it. */
 function hillshade(c: MapColors): LayerSpecification {
   return {
     id: 'hillshade',
     type: 'hillshade',
-    source: TERRAIN,
+    source: HILLSHADE_SOURCE,
     paint: {
       'hillshade-exaggeration': HILLSHADE_EXAGGERATION,
       'hillshade-shadow-color': c['neat-map-hillshade-shadow'],
@@ -620,9 +627,8 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
   const { colors: c, basemap, source, glyphs, attribution, extras, terrain } = input;
-  const terrainSources: StyleSpecification['sources'] = terrain
-    ? { [TERRAIN]: { ...terrain, attribution: TERRAIN_ATTRIBUTION } }
-    : {};
+  const elevation = terrain && { ...terrain, attribution: TERRAIN_ATTRIBUTION };
+  const terrainSources: StyleSpecification['sources'] = elevation ? { [TERRAIN]: elevation } : {};
   const background: LayerSpecification = {
     id: 'background',
     type: 'background',
@@ -650,6 +656,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       [SOURCE]: { ...source, attribution },
       ...(extras && { [EXTRAS]: { ...extras, attribution } }),
       ...terrainSources,
+      ...(elevation && { [HILLSHADE_SOURCE]: elevation }),
       ...dataSources(),
     },
     layers: [
