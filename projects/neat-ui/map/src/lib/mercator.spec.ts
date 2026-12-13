@@ -2,6 +2,7 @@ import { MercatorCoordinate } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
 
 import {
+  heightPerMeter,
   holdLatitude,
   matrixAt,
   MAX_LATITUDE,
@@ -58,6 +59,14 @@ describe('Web Mercator', () => {
       const theirs = MercatorCoordinate.fromLngLat([8, lat]).meterInMercatorCoordinateUnits();
       expect(mercatorPerMeter(lat) / theirs).toBeCloseTo(6371008.8 / 6378137, 12);
     }
+  });
+
+  it('measures a meter of height as MapLibre does, by the mean radius, so the ground and an object agree', () => {
+    for (const lat of [0, 49, -60, 85]) {
+      const theirs = MercatorCoordinate.fromLngLat([8, lat], 1).z;
+      expect(heightPerMeter(lat) / theirs).toBeCloseTo(1, 12);
+    }
+    expect(Number.isFinite(heightPerMeter(90))).toBe(true);
   });
 
   it('measures a meter at a pole as at the Mercator limit, a finite number', () => {

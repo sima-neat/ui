@@ -1751,8 +1751,15 @@ and a style language are where a renderer's years go.
   vehicles. A `height` that is no finite number above 0 counts as none, said once a label in dev
   mode, so an object drawn on a flat map never vanishes on a tilted one. A model stands y up with
   its front toward +z, as glTF has it, and the template stands it up, x forward.
-  **Elevation:** an object stands with its bottom at its `elevation` (`SceneObject`, meters,
-  measured in Mercator units at its latitude as its size is), 0 without one. The engine gives it one
+  **Elevation:** an object stands with its bottom at its `elevation` (`SceneObject`, meters), 0
+  without one, turned into Mercator units by MapLibre's own scale for heights, not by the one its
+  size takes: MapLibre draws the terrain's mesh and takes a custom layer's z by the Earth's mean
+  radius at the view's center (`heightPerMeter` in `mercator.ts`, held to MapLibre's
+  `MercatorCoordinate` by its spec), while sizes are true ground meters (`mercatorPerMeter`, the
+  equatorial circumference Web Mercator is defined by), 0.11 % apart. Measured as its size, a car
+  on ground 500 m up (250 m at the Terrain example's exaggeration of 2) stood 0.55 m in it. The 3D
+  layer reads the scale at the view's center each frame and converts its objects again when it
+  changes while one stands off 0 m. The engine gives it one
   only while MapLibre holds terrain (`standObjects`): the terrain's elevation at the object's
   position, `map.queryTerrainElevation`, which has the exaggeration in it, 0 where MapLibre has none
   and for a position that is no finite number. It asks again for every update, when the terrain

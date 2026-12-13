@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mercatorPerMeter, mercatorX, mercatorY } from './mercator';
+import { heightPerMeter, mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import {
   BOX_HEIGHT,
   boxCorners,
@@ -35,6 +35,9 @@ function determinant(m: Float64Array): number {
     m[8] * (m[1] * m[6] - m[5] * m[2])
   );
 }
+
+/** MapLibre's scale of the ground's height at a view centered at 49°. */
+const GROUND = heightPerMeter(49);
 
 describe('objectSize', () => {
   const size = (object: SceneObject, aspect: ModelAspect | null) =>
@@ -93,7 +96,7 @@ describe('objectMatrix', () => {
   const origin = [mercatorX(8.4), mercatorY(49)] as const;
   const perMeter = mercatorPerMeter(49);
   const place = (over: Partial<SceneObject> = {}, size: [number, number, number] = [4, 2, 1.5]) =>
-    objectMatrix(car(over), size, origin, new Float64Array(16));
+    objectMatrix(car(over), size, origin, new Float64Array(16), GROUND);
 
   it('puts the front north of the center at bearing 0, by half the length', () => {
     const matrix = place();
@@ -120,11 +123,11 @@ describe('objectMatrix', () => {
     expect(apply(matrix, 0, 0, 0.5)[2] / perMeter).toBeCloseTo(3, 9);
   });
 
-  it('stands the object on the ground at its elevation, in Mercator units at its latitude', () => {
+  it('stands the object at its elevation by the ground’s scale, its own size by its latitude’s', () => {
     const matrix = place({ lat: 49.001, elevation: 250 }, [4, 2, 3])!;
-    const perMeterThere = mercatorPerMeter(49.001);
-    expect(apply(matrix, 0, 0, -0.5)[2] / perMeterThere).toBeCloseTo(250, 9);
-    expect(apply(matrix, 0, 0, 0.5)[2] / perMeterThere).toBeCloseTo(253, 9);
+    const foot = apply(matrix, 0, 0, -0.5)[2];
+    expect(foot / GROUND).toBeCloseTo(250, 9);
+    expect((apply(matrix, 0, 0, 0.5)[2] - foot) / mercatorPerMeter(49.001)).toBeCloseTo(3, 9);
   });
 
   describe('on a slope', () => {
@@ -135,17 +138,19 @@ describe('objectMatrix', () => {
 
     it('raises its front by its pitch, the back as much lower, the middle of its bottom in place', () => {
       const matrix = place({ elevation: 200, pitch: grade }, [4, 2, 3])!;
+      // The ground's 200 m, in the meters of the object's size.
+      const ground = (200 * GROUND) / perMeter;
       const front = meters(apply(matrix, 0.5, 0, -0.5));
       const back = meters(apply(matrix, -0.5, 0, -0.5));
       expect(front[2] - back[2]).toBeCloseTo(4 * Math.sin(grade), 9);
-      expect((front[2] + back[2]) / 2).toBeCloseTo(200, 9);
+      expect((front[2] + back[2]) / 2).toBeCloseTo(ground, 9);
       const [x, y, z] = bottom(matrix);
       expect([x, y]).toEqual([expect.closeTo(0, 9), expect.closeTo(0, 9)]);
-      expect(z).toBeCloseTo(200, 9);
+      expect(z).toBeCloseTo(ground, 9);
       // Its top leans back over the slope, square to it.
       const top = meters(apply(matrix, 0, 0, 0.5));
       expect(top[1]).toBeCloseTo(3 * Math.sin(grade), 9);
-      expect(top[2] - 200).toBeCloseTo(3 * Math.cos(grade), 9);
+      expect(top[2] - ground).toBeCloseTo(3 * Math.cos(grade), 9);
     });
 
     it('raises its left side by its roll, after its bearing', () => {
@@ -190,7 +195,7 @@ describe('objectMatrix', () => {
     for (const elevation of [Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(apply(place({ elevation }, [4, 2, 3])!, 0, 0, -0.5)[2]).toBeCloseTo(0, 15);
     }
-    expect(apply(place({ elevation: -20 })!, 0, 0, -0.5)[2] / perMeter).toBeCloseTo(-20, 9);
+    expect(apply(place({ elevation: -20 })!, 0, 0, -0.5)[2] / GROUND).toBeCloseTo(-20, 9);
   });
 
   it('places the center relative to the origin', () => {
@@ -219,13 +224,14 @@ describe('objectMatrix', () => {
       [4, 2, 1.5],
       across,
       new Float64Array(16),
+      GROUND,
     )!;
     expect(apply(matrix, 0, 0, 0)[0]).toBeCloseTo(0.02 / 360, 12);
   });
 
   it('writes into the array it is given', () => {
     const out = new Float64Array(16);
-    expect(objectMatrix(car(), [4, 2, 1.5], origin, out)).toBe(out);
+    expect(objectMatrix(car(), [4, 2, 1.5], origin, out, GROUND)).toBe(out);
     expect(out[15]).toBe(1);
   });
 
@@ -243,7 +249,7 @@ describe('objectMatrix', () => {
 describe('boxCorners', () => {
   it('gives the unit cube’s 8 corners through the matrix', () => {
     const origin = [mercatorX(8.4), mercatorY(49)] as const;
-    const matrix = objectMatrix(car(), [4, 2, 1.5], origin, new Float64Array(16))!;
+    const matrix = objectMatrix(car(), [4, 2, 1.5], origin, new Float64Array(16), GROUND)!;
     const corners = boxCorners(matrix, new Float64Array(24));
     expect(corners.length).toBe(24);
     const seen = new Set<string>();
@@ -266,17 +272,18 @@ describe('boxCorners', () => {
       [4, 2, 1.5],
       origin,
       new Float64Array(16),
+      GROUND,
     )!;
     const corners = boxCorners(matrix, new Float64Array(24));
-    const ups = Array.from({ length: 8 }, (_, i) => corners[i * 3 + 2] / mercatorPerMeter(49));
-    expect(Math.min(...ups)).toBeCloseTo(300, 9);
-    expect(Math.max(...ups)).toBeCloseTo(301.5, 9);
+    const ups = Array.from({ length: 8 }, (_, i) => corners[i * 3 + 2]);
+    expect(Math.min(...ups) / GROUND).toBeCloseTo(300, 9);
+    expect((Math.max(...ups) - Math.min(...ups)) / mercatorPerMeter(49)).toBeCloseTo(1.5, 9);
   });
 
   it('tilts the corners with the object on a slope', () => {
     const origin = [mercatorX(8.4), mercatorY(49)] as const;
     const pitch = Math.atan(0.1);
-    const matrix = objectMatrix(car({ pitch }), [4, 2, 1.5], origin, new Float64Array(16))!;
+    const matrix = objectMatrix(car({ pitch }), [4, 2, 1.5], origin, new Float64Array(16), GROUND)!;
     const corners = boxCorners(matrix, new Float64Array(24));
     // Corner 1 is the front's bottom (x +0.5), corner 0 the back's.
     const rise = (corners[1 * 3 + 2] - corners[0 * 3 + 2]) / mercatorPerMeter(49);

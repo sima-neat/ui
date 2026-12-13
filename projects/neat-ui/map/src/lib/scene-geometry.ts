@@ -82,7 +82,8 @@ export function objectSize(
  * position in Mercator units): scaled to `size` (meters, measured in Mercator units at the object's
  * latitude), turned to its bearing, then by its `pitch` about its left-right axis and its `roll`
  * about its front-back axis, and standing on the ground: the middle of its bottom at its position
- * and its elevation (in Mercator units at its latitude as its size is; at z 0 without one). Its
+ * and its elevation, in Mercator units by `groundPerMeter`, the scale MapLibre draws the ground's
+ * height by now (`heightPerMeter` at the view's center; at z 0 without an elevation). Its
  * longitude is taken on the copy of the world nearest the origin's. Written into `out`; null for a
  * position or a bearing that is no finite number.
  *
@@ -94,6 +95,7 @@ export function objectMatrix(
   size: ArrayLike<number>,
   origin: readonly [x: number, y: number],
   out: Float64Array,
+  groundPerMeter: number,
 ): Float64Array | null {
   const { lon, lat, bearing, elevation } = object;
   if (!Number.isFinite(lon) || !Number.isFinite(lat) || !Number.isFinite(bearing)) return null;
@@ -101,7 +103,7 @@ export function objectMatrix(
   const length = size[0] * perMeter;
   const width = size[1] * perMeter;
   const height = size[2] * perMeter;
-  const ground = finiteOr0(elevation) * perMeter;
+  const ground = finiteOr0(elevation) * groundPerMeter;
   const turn = (bearing * Math.PI) / 180;
   const sin = Math.sin(turn);
   const cos = Math.cos(turn);

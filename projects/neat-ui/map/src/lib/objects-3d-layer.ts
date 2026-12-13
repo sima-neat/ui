@@ -35,7 +35,7 @@ import type {
 
 import { hitBox } from './box-hit';
 import type { LayerMap } from './layer-map';
-import { matrixAt, mercatorX, mercatorY, nearestWorldCopy } from './mercator';
+import { heightPerMeter, matrixAt, mercatorX, mercatorY, nearestWorldCopy } from './mercator';
 import { boxTemplate, type ModelStore, type ModelTemplate, type Three } from './model-template';
 import { boxCorners, objectMatrix, objectSize, type SceneObject } from './scene-geometry';
 
@@ -111,6 +111,13 @@ export class Objects3dLayer implements CustomLayerInterface {
   private dirty = true;
   /** The 3D models that were not there at the last conversion: drawn as boxes until they are. */
   private readonly waiting = new Set<string>();
+  /**
+   * Mercator units in a meter of the ground's height as MapLibre draws it in the last frame
+   * (`heightPerMeter` at the view's center), by which the items stand on their elevation.
+   */
+  private groundPerMeter = 0;
+  /** Whether an item stands off 0 m, so a new `groundPerMeter` moves it. */
+  private elevated = false;
   /** Mercator, 0 to 1: the first finite position of the items. */
   private readonly origin: [x: number, y: number] = [0, 0];
   private readonly slots: Slot[] = [];
@@ -178,6 +185,7 @@ export class Objects3dLayer implements CustomLayerInterface {
   /** Takes the objects to draw, converted with the next frame, which it asks for. */
   setObjects(items: readonly MapSceneItem[]): void {
     this.items = items;
+    this.elevated = items.some((it) => Number.isFinite(it.elevation) && it.elevation !== 0);
     this.dirty = true;
     this.map?.triggerRepaint();
   }
@@ -257,10 +265,18 @@ export class Objects3dLayer implements CustomLayerInterface {
   render(gl: Context, args: CustomRenderMethodInput): void {
     const { renderer, map } = this;
     if (!renderer || !map || !this.shown) return;
+    const center = map.getCenter();
+    this.centerX = mercatorX(center.lng);
+    // MapLibre draws every height by the scale at the view's center: as it moves north or south,
+    // the ground under an elevated item moves, and the item with it.
+    const groundPerMeter = heightPerMeter(center.lat);
+    if (groundPerMeter !== this.groundPerMeter) {
+      this.groundPerMeter = groundPerMeter;
+      if (this.elevated) this.dirty = true;
+    }
     this.convert();
     const main = args.defaultProjectionData.mainMatrix;
     for (let i = 0; i < 16; i++) this.main[i] = main[i];
-    this.centerX = mercatorX(map.getCenter().lng);
     const canvas = map.getCanvas();
     this.width = parseFloat(canvas.style.width);
     this.height = parseFloat(canvas.style.height);
@@ -307,7 +323,7 @@ export class Objects3dLayer implements CustomLayerInterface {
       const template = this.templateOf(it);
       const size = objectSize(it, template.aspect, this.size);
       const slot = this.slot(drawn);
-      if (!size || !objectMatrix(it, size, origin, slot.matrix)) continue;
+      if (!size || !objectMatrix(it, size, origin, slot.matrix, this.groundPerMeter)) continue;
       slot.item = i;
       slot.template = template;
       this.corners[drawn] = boxCorners(slot.matrix, slot.corners);

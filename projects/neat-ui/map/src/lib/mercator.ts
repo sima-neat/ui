@@ -33,11 +33,24 @@ const EARTH_CIRCUMFERENCE = 40075016.68557849;
 /**
  * Web Mercator units (a world is 1) in a meter at `lat`, along the ground and up: a meter is longer
  * in them the farther from the equator. The latitude is held to what the projection reaches, so a
- * pole gives a finite number. MapLibre measures its own heights (an extruded building's) by the
- * Earth's mean radius, 0.11 % shorter, a few millimeters on a car.
+ * pole gives a finite number. An object's size is measured by it; the ground's height under it by
+ * `heightPerMeter`, MapLibre's.
  */
 export const mercatorPerMeter = (lat: number): number =>
   1 / (EARTH_CIRCUMFERENCE * Math.cos((holdLatitude(lat) * Math.PI) / 180));
+
+/** The Earth's mean radius, meters: MapLibre's `earthRadius`, by which it measures heights. */
+const MEAN_EARTH_RADIUS = 6371008.8;
+
+/**
+ * Web Mercator units in a meter of height as MapLibre draws heights at `lat`: its `MercatorCoordinate`
+ * altitude, by the Earth's mean radius, so 0.11 % more than `mercatorPerMeter`. MapLibre draws the
+ * terrain's mesh, and takes a custom layer's height, by this at the view's center (`pixelsPerMeter`),
+ * so an object stands on the ground drawn under it only with its elevation measured so: by
+ * `mercatorPerMeter`, a car on ground 500 m up stood 0.55 m in it.
+ */
+export const heightPerMeter = (lat: number): number =>
+  1 / (2 * Math.PI * MEAN_EARTH_RADIUS * Math.cos((holdLatitude(lat) * Math.PI) / 180));
 
 /**
  * `lon` on the copy of the world nearest `reference`: `lon` plus the whole turns that bring it

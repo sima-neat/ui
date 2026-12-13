@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { hitBox, hitFootprint } from './box-hit';
-import { mercatorPerMeter, mercatorX, mercatorY } from './mercator';
+import { heightPerMeter, mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import { boxCorners, objectMatrix, type SceneObject } from './scene-geometry';
 
 const WIDTH = 800;
@@ -85,7 +85,13 @@ function box(
     width,
     height,
   };
-  const matrix = objectMatrix(object, [length, width, height], ORIGIN, new Float64Array(16))!;
+  const matrix = objectMatrix(
+    object,
+    [length, width, height],
+    ORIGIN,
+    new Float64Array(16),
+    heightPerMeter(LAT),
+  )!;
   return { matrix, corners: boxCorners(matrix, new Float64Array(24)) };
 }
 

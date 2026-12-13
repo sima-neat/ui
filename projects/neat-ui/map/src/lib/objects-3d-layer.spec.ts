@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { LayerMap } from './layer-map';
-import { matrixAt, mercatorPerMeter, mercatorX, mercatorY } from './mercator';
+import { heightPerMeter, matrixAt, mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import { ModelStore, type ModelTemplate } from './model-template';
 import {
   FACE_OPACITY,
@@ -120,6 +120,7 @@ function expectedMatrix(
     objectSize(of, aspect, new Float64Array(3))!,
     origin,
     new Float64Array(16),
+    heightPerMeter(KARLSRUHE.lat),
   )!;
   return Array.from(Float32Array.from(matrix));
 }
@@ -579,10 +580,35 @@ describe('Objects3dLayer', () => {
     expect(Array.from(box.instanceMatrix.array.slice(0, 16))).toEqual(
       expectedMatrix(raised, null, originOf(raised)),
     );
-    expect(box.instanceMatrix.array[14] / mercatorPerMeter(KARLSRUHE.lat)).toBeCloseTo(50.75, 3);
+    expect(box.instanceMatrix.array[14]).toBeCloseTo(
+      50 * heightPerMeter(KARLSRUHE.lat) + 0.75 * mercatorPerMeter(KARLSRUHE.lat),
+      12,
+    );
     // Its foot is 50 m up: half a clip unit, a quarter of the canvas's height above its center.
     expect(layer.hit(WIDTH / 2, HEIGHT / 2, 4)).toBeNull();
     expect(layer.hit(WIDTH / 2, HEIGHT / 4, 4)).toBe(0);
+  });
+
+  it('moves an elevated item with the ground as the view’s center moves north, as MapLibre draws it', () => {
+    layer.onAdd(map, asWebGL(gl));
+    const raised = item({ elevation: 500 });
+    layer.setObjects([raised]);
+    render();
+    const foot = () => faces()[0].instanceMatrix.array[14] - 0.75 * mercatorPerMeter(KARLSRUHE.lat);
+    expect(foot() / heightPerMeter(KARLSRUHE.lat)).toBeCloseTo(500, 3);
+    map.center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat + 0.02 };
+    render();
+    expect(foot() / heightPerMeter(KARLSRUHE.lat + 0.02)).toBeCloseTo(500, 3);
+  });
+
+  it('converts nothing again as the view moves while no item stands off the ground', () => {
+    layer.onAdd(map, asWebGL(gl));
+    layer.setObjects([item()]);
+    render();
+    const version = faces()[0].instanceMatrix.version;
+    map.center = { lng: KARLSRUHE.lon, lat: KARLSRUHE.lat + 0.02 };
+    render();
+    expect(faces()[0].instanceMatrix.version).toBe(version);
   });
 
   it('answers the hit test for new items with the last frame’s camera', () => {
