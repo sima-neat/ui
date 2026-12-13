@@ -3,8 +3,13 @@
 // shape, each a closed ring of longitude, latitude pairs. Planetiler builds the tiles that touch
 // their union.
 
-/** A coordinate as the file writes it: at most 7 decimals (about a centimeter), no exponent. */
-const coordinate = (value) => String(Number(value.toFixed(7)));
+/** The decimals a coordinate keeps in the file: 7, about a centimeter. */
+const POLY_DECIMALS = 7;
+/** How far the file moves a coordinate at most, and less: its last decimal, in degrees. */
+export const POLY_STEP = 10 ** -POLY_DECIMALS;
+
+/** A coordinate as the file writes it: at most `POLY_DECIMALS` decimals, no exponent. */
+const coordinate = (value) => String(Number(value.toFixed(POLY_DECIMALS)));
 
 /** The `.poly` text of `shapes`, named `name` on its first line. */
 export function polyText(name, shapes) {

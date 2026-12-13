@@ -14,6 +14,7 @@ import {
 } from '../projects/neat-ui/bin/map-region/extracts.mjs';
 import { tileRange } from '../projects/neat-ui/bin/map-region/geo.mjs';
 import { osmPbfBounds } from '../projects/neat-ui/bin/map-region/osm-pbf.mjs';
+import { POLY_STEP } from '../projects/neat-ui/bin/map-region/poly.mjs';
 import { fixtureIndex, osmPbf, scratch } from './map-region-fixtures.mjs';
 
 const folders = scratch();
@@ -123,6 +124,33 @@ test('shapes that share a tile and no extract holds together are refused, naming
           'from --minzoom (12) up: move them apart, raise --minzoom, or give one file.',
   );
   assert.equal(groupShapes(near, files, { ...OPTIONS, minzoom: 16 }).length, 2);
+});
+
+test('shapes of two extracts meeting on a tile edge are refused before anything is cut', () => {
+  // Tile 2059's east edge at zoom 12, where the two files meet.
+  const edge = (2060 * 360) / 4096 - 180;
+  const files = [
+    fileExtract('/d/west.osm.pbf', { west: 0, south: 0, east: edge, north: 1 }),
+    fileExtract('/d/east.osm.pbf', { west: edge, south: 0, east: 2, north: 1 }),
+  ];
+  const a = shape('--box a', 1.03, 0.5, edge, 0.51);
+  const b = shape('--box b', edge, 0.5, 1.08, 0.51);
+  // By their boxes alone they share no tile; Planetiler may build tile 2060 for one or 2059 for
+  // the other, as the .poly's rounding and floating point put the edge.
+  assert.equal(tileRange(a, 12).x1, 2059);
+  assert.equal(tileRange(b, 12).x0, 2060);
+  assert.throws(
+    () => groupShapes([a, b], files, OPTIONS),
+    (error) =>
+      error instanceof RegionError &&
+      /^--box a \(from west\.osm\.pbf\) and --box b \(from east\.osm\.pbf\) share tile 12\/20(59|60)\/\d+, and no extract holds both/.test(
+        error.message,
+      ),
+  );
+  // A few centimeters off the edge on both sides, they are two cuts again.
+  const westOf = shape('--box a', 1.03, 0.5, edge - 3 * POLY_STEP, 0.51);
+  const eastOf = shape('--box b', edge + 3 * POLY_STEP, 0.5, 1.08, 0.51);
+  assert.equal(groupShapes([westOf, eastOf], files, OPTIONS).length, 2);
 });
 
 test('a given file is the extract of the shapes inside its bounds, the smallest first', () => {

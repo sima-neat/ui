@@ -248,6 +248,45 @@ test('archives of different places merge into one with the tiles of both', async
   }
 });
 
+test('an archive whose equal tiles are one entry, a run, merges with each of its tiles', async () => {
+  const dir = folders.dir();
+  const sea = join(dir, 'sea.pmtiles');
+  const land = join(dir, 'land.pmtiles');
+  // Four tiles of consecutive tile ids with one content, as open water is: one entry, a run of 4.
+  const first = zxyToTileId(14, 8600, 5640);
+  const water = [0, 1, 2, 3].map((i) => ({ tileId: first + i, data: gzipSync('water') }));
+  const runTiles = water.map(({ tileId }) => tileIdToZxy(tileId));
+  await writeArchive(sea, water, INFO);
+  await writeArchive(land, [tile(12, 2152, 1410)], INFO);
+  const { archive: written, close: closeWritten } = await reader(sea);
+  try {
+    const header = await written.getHeader();
+    assert.equal(header.numTileEntries, 1, 'the four tiles are one entry');
+  } finally {
+    await closeWritten();
+  }
+  const merged = join(dir, 'merged.pmtiles');
+  const counts = await mergeArchives(
+    [
+      { path: sea, label: 'sea (--box a)' },
+      { path: land, label: 'land (--box b)' },
+    ],
+    merged,
+  );
+  assert.equal(counts.numAddressedTiles, 5);
+  const { archive, close } = await reader(merged);
+  try {
+    for (const [z, x, y] of runTiles) {
+      assert.equal(await tileText(archive, z, x, y), 'water', `${z}/${x}/${y}`);
+    }
+    assert.equal(await tileText(archive, 12, 2152, 1410), '12/2152/1410');
+    const [z, x, y] = tileIdToZxy(first + 4);
+    assert.equal(await tileText(archive, z, x, y), undefined, 'none past the run');
+  } finally {
+    await close();
+  }
+});
+
 test('two archives with the same tile are refused, naming the extracts and shapes of both', async () => {
   const dir = folders.dir();
   const a = join(dir, 'a.pmtiles');

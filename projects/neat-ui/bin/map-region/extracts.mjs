@@ -6,6 +6,7 @@
 import { basename } from 'node:path';
 import { RegionError } from './args.mjs';
 import { boxContains, rangesOverlap, tileRange } from './geo.mjs';
+import { POLY_STEP } from './poly.mjs';
 
 /**
  * An extract: `id`, `name` and `title` (the two together) for messages, `area` (square degrees)
@@ -134,12 +135,30 @@ function smallestContaining(extracts, shapes) {
   return fitting.sort((a, b) => a.area - b.area)[0] ?? null;
 }
 
-/** The first tile at `zoom` that a shape of `a` and a shape of `b` share, or null. */
+/**
+ * The tiles at `zoom` Planetiler may build for `shape`: those of its box grown by `POLY_STEP` on
+ * every side. The `.poly` file rounds the box to that step, and Planetiler's floating point and
+ * this command's can each put an edge lying on a tile edge on either side of it; grown, a shape
+ * that reaches a tile edge counts the tile beyond, so two shapes meeting there are found here,
+ * before anything is downloaded, not by the merge after the cuts.
+ */
+const reach = (shape, zoom) =>
+  tileRange(
+    {
+      west: shape.west - POLY_STEP,
+      south: shape.south - POLY_STEP,
+      east: shape.east + POLY_STEP,
+      north: shape.north + POLY_STEP,
+    },
+    zoom,
+  );
+
+/** The first tile at `zoom` that a shape of `a` and a shape of `b` may share (`reach`), or null. */
 function sharedTile(a, b, zoom) {
   for (const shapeA of a.shapes) {
     for (const shapeB of b.shapes) {
-      const rangeA = tileRange(shapeA, zoom);
-      const rangeB = tileRange(shapeB, zoom);
+      const rangeA = reach(shapeA, zoom);
+      const rangeB = reach(shapeB, zoom);
       if (rangesOverlap(rangeA, rangeB)) {
         const tile = `${zoom}/${Math.max(rangeA.x0, rangeB.x0)}/${Math.max(rangeA.y0, rangeB.y0)}`;
         return { shapeA, shapeB, tile };

@@ -1478,7 +1478,9 @@ and a style language are where a renderer's years go.
   must agree on area and flags, and an app should not need to know them. Shapes of different
   extracts go into one file by the command's own PMTiles writer (`pmtiles` has none), tile beside
   tile: shapes close enough to share a tile at `--minzoom` are cut from one extract holding them
-  all, or refused before anything runs, and the merge refuses a tile two cuts hold, since a vector
+  all, or refused before anything runs (a shape counts the tiles it comes within the `.poly` file's
+  rounding of, 1e-7°, so two meeting on a tile edge are found there, whichever side the rounding
+  and floating point put the edge), and the merge refuses a tile two cuts hold, since a vector
   tile cut from one extract lacks the other's ground. `--terrain`, opt-in (without it nothing of
   Mapterhorn is asked and no file written), adds `<name>-terrain.pmtiles`: `terrain.mjs` reads
   Mapterhorn's list of archives and reads the shapes' tiles (Terrarium WebP, by byte ranges, never
