@@ -197,6 +197,7 @@ uniform float u_ratio;
 uniform float u_extra;
 uniform float u_solid;
 uniform float u_px_per_unit;
+uniform float u_fringe;
 out vec2 v_local;
 flat out float v_length;
 flat out vec3 v_color;
@@ -210,8 +211,8 @@ void main() {
   // A device pixel on the ground at the map's center, in Mercator, as MapLibre widens its lines.
   float pixel = 1.0 / u_px_per_unit;
   float half_width = (a_line.x + u_extra) * u_ratio * 0.5 * pixel;
-  // Half the width and the edge that fades, past the ends for a round cap.
-  float reach = half_width + 2.0 * pixel;
+  // Half the width and the fringe its edge fades in, past the ends for a round cap.
+  float reach = half_width + u_fringe;
   float along = mix(-reach, len + reach, a_corner.x);
   float across = a_corner.y * reach;
   gl_Position = u_matrix * vec4(from + dir * along + normal * across, 0.0, 1.0);
@@ -253,7 +254,16 @@ void main() {
 }`;
 
 const FILL_UNIFORMS = ['u_matrix', 'u_alpha'] as const;
-const LINE_UNIFORMS = ['u_matrix', 'u_ratio', 'u_extra', 'u_solid', 'u_px_per_unit'] as const;
+const LINE_UNIFORMS = [
+  'u_matrix',
+  'u_ratio',
+  'u_extra',
+  'u_solid',
+  'u_px_per_unit',
+  'u_fringe',
+] as const;
+/** The framebuffer pixels a line's quad reaches past its edge, which fades over one of them. */
+const FRINGE_PX = 2;
 
 /** A segment's quad as a triangle strip: start or end (x), and which side (y). */
 const QUAD = new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]);
@@ -379,10 +389,13 @@ export class ObjectsLayer implements CustomLayerInterface {
     if (!map) return;
     const main = args.defaultProjectionData.mainMatrix;
     const [ox, oy] = this.geometry.origin;
+    const ratio = drawnPixelRatio(gl, map.getCanvas());
     this.draw(
       gl,
       map,
       matrixAt(main, nearestWorldCopy(ox, mercatorX(map.getCenter().lng)), oy, this.matrix),
+      // Device pixels on the ground at the map's center, as the widths are.
+      FRINGE_PX / (WORLD_SIZE * 2 ** map.getZoom() * ratio),
     );
   }
 
@@ -392,14 +405,24 @@ export class ObjectsLayer implements CustomLayerInterface {
     if (!map) return;
     const tile = terrainTileOf(input);
     const [ox, oy] = this.geometry.origin;
-    this.draw(gl, map, tileMatrix(tile, tileCopyX(ox, tile), oy, this.matrix));
+    // Pixels of the tile's own framebuffer, `input.width` across the tile's Mercator width: near
+    // the camera a tile's pixel spans several of the screen's, and a fringe of screen pixels
+    // would cut the edge's fade.
+    const fringe = FRINGE_PX / (input.width * 2 ** tile.z);
+    this.draw(gl, map, tileMatrix(tile, tileCopyX(ox, tile), oy, this.matrix), fringe);
   }
 
   /**
    * Draws the fills, the outlines, the headings and the hover outline in `matrix`, uploading them
-   * if new: their widths in pixels of the screen at the map's center, whatever the framebuffer.
+   * if new: their widths in pixels of the screen at the map's center, whatever the framebuffer, and
+   * each line's quad `fringe` (Mercator) past its edge, for the edge's fade.
    */
-  private draw(gl: WebGL2RenderingContext, map: LayerMap, matrix: Float32Array): void {
+  private draw(
+    gl: WebGL2RenderingContext,
+    map: LayerMap,
+    matrix: Float32Array,
+    fringe: number,
+  ): void {
     const { programs, geometry } = this;
     if (!programs || geometry.count === 0) return;
     this.arrays ??= makeArrays(gl);
@@ -429,6 +452,7 @@ export class ObjectsLayer implements CustomLayerInterface {
     gl.uniformMatrix4fv(uniforms.u_matrix, false, matrix);
     gl.uniform1f(uniforms.u_ratio, ratio);
     gl.uniform1f(uniforms.u_px_per_unit, WORLD_SIZE * 2 ** map.getZoom() * ratio);
+    gl.uniform1f(uniforms.u_fringe, fringe);
     gl.bindVertexArray(made.lineArray);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.segmentBuffer);
     const segments = (first: number, instances: number, extra: number, solid: boolean) => {

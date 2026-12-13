@@ -10,6 +10,7 @@ import {
   MapHost,
   type MapBenchResult,
   basemapOf,
+  slopeOf,
   terrainOf,
   tiltOf,
 } from './map-host';
@@ -116,9 +117,23 @@ describe('MapHost', () => {
     const { fixture, map } = setup();
     expect(map.terrain()).toBeNull();
     fixture.destroy();
+  });
+
+  it('takes terrain=1 for the terrain, and nothing else', () => {
     const terrain = (value: string | null) => terrainOf({ get: () => value });
     expect(terrain('1')).toBe(true);
     for (const other of [null, '', '0', 'yes', 'true']) expect(terrain(other)).toBe(false);
+  });
+
+  it('stands the objects on the slope with slope=1 over the terrain, and only there', () => {
+    const { fixture, map } = setup({ terrain: '1', slope: '1' });
+    expect(map.terrain()).toEqual({ tiles: 'map/showcase-terrain.pmtiles', objects: 'slope' });
+    fixture.destroy();
+    const slope = (query: Record<string, string>) =>
+      slopeOf({ get: (name) => query[name] ?? null });
+    expect(slope({ terrain: '1', slope: '1' })).toBe(true);
+    expect(slope({ slope: '1' }), 'no terrain, no slope').toBe(false);
+    for (const other of ['', '0', 'yes']) expect(slope({ terrain: '1', slope: other })).toBe(false);
   });
 
   it('publishes that it drew the terrain', async () => {
@@ -126,6 +141,7 @@ describe('MapHost', () => {
     goIdle();
     await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
     expect((window.benchMap as MapBenchResult).terrain).toBe(true);
+    expect((window.benchMap as MapBenchResult).slope).toBe(false);
     fixture.destroy();
   });
 

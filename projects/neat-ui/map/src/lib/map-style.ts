@@ -279,7 +279,9 @@ function areas(c: MapColors, shade: boolean): LayerSpecification[] {
  * under the base map's labels, which the tilt moves over them (`labelsAfter`), and the frame's
  * objects in 3D, which are hidden behind them by depth. A building's
  * outline that OpenMapTiles marks `hide_3d` is left out, as its own styles leave it: the tiles
- * hold its parts (`building:part`) too, and both standing, their walls in one another flicker.
+ * hold its parts (`building:part`) too, and both standing, their walls in one another flicker. A
+ * building the tiles give no height (`render_height` null) stands at 0, as MapLibre would draw it,
+ * stated in the style so MapLibre does not warn of it on every such building.
  */
 function buildings3d(c: MapColors, buildings: NeatMapBuildings): LayerSpecification {
   return {
@@ -292,8 +294,8 @@ function buildings3d(c: MapColors, buildings: NeatMapBuildings): LayerSpecificat
     layout: { visibility: 'none' },
     paint: {
       'fill-extrusion-color': c['neat-map-building'],
-      'fill-extrusion-height': ['get', 'render_height'],
-      'fill-extrusion-base': ['get', 'render_min_height'],
+      'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
+      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
       'fill-extrusion-opacity': BUILDING_OPACITY[buildings],
     },
   };

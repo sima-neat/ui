@@ -24,25 +24,25 @@ test('the matrix holds both looks, and the full look under the data load, at thr
       `full with the load at ${throttle}`,
     );
   }
-  assert.equal(matrix.length, 10);
-  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 10);
+  assert.equal(matrix.length, 12);
+  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 12);
   assert.ok(matrix.some((run) => run.name === 'basemap full + load'));
   assert.deepEqual(
     mapMatrix({ board: true }).map((run) => run.throttle),
-    [1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1],
   );
 });
 
 test('the load runs name the BEV budget, 100 objects and 30,000 points', () => {
   const load = mapMatrix().filter((run) => run.query.objects);
-  assert.equal(load.length, 6);
+  assert.equal(load.length, 8);
   assert.ok(load.every((run) => run.query.points === '30000'));
   assert.ok(load.every((run) => run.name.includes('+ load')));
 });
 
 test('one run holds the same load at the same tilt over the terrain, at both throttles', () => {
   const tilted = mapMatrix().filter((run) => run.query.tilt === '60' && !run.query.terrain);
-  const terrain = mapMatrix().filter((run) => run.query.terrain);
+  const terrain = mapMatrix().filter((run) => run.query.terrain && !run.query.slope);
   assert.deepEqual(
     terrain.map((run) => [run.name, run.query.terrain, run.throttle]),
     [
@@ -65,7 +65,23 @@ test('one run holds the load at a tilt of 60 degrees, at both throttles', () => 
       ['full + load, tilted 60', 'full', 4],
     ],
   );
-  assert.equal(mapMatrix().filter((run) => run.query.tilt).length, 4);
+  assert.equal(mapMatrix().filter((run) => run.query.tilt).length, 6);
+});
+
+test('one run stands the objects on the slope of the same terrain, at both throttles', () => {
+  const level = mapMatrix().filter((run) => run.query.terrain && !run.query.slope);
+  const slope = mapMatrix().filter((run) => run.query.slope);
+  assert.deepEqual(
+    slope.map((run) => [run.name, run.query.slope, run.throttle]),
+    [
+      ['full + load, tilted 60, terrain, slope', '1', 1],
+      ['full + load, tilted 60, terrain, slope', '1', 4],
+    ],
+  );
+  slope.forEach((run, i) => {
+    const { slope: _slope, ...rest } = run.query;
+    assert.deepEqual(rest, level[i].query, 'the run over the terrain, level');
+  });
 });
 
 test("a run's page address carries its query", () => {

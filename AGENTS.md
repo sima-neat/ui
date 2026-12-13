@@ -813,7 +813,9 @@ publishes `{ error }` there instead, and the harness records that run as failed 
 goes on, and writes its files in any case. `?basemap=` picks the look. `?tilt=<degrees>` (0 to 60)
 holds the pitch at that tilt at every pose instead of the flight's own, and `benchMap` names it.
 `?terrain=1` draws the showcase's terrain (`showcase-terrain.pmtiles`, served beside the tiles from
-the showcase's own folder), its mesh while tilted, and `benchMap` says so (`terrain`). With
+the showcase's own folder), its mesh while tilted, and `benchMap` says so (`terrain`); with
+`?slope=1` beside it the objects stand tilted to its slope (`terrain.objects` `slope`, `slope` in
+`benchMap`). With
 `?objects=` or `?points=` (the other at the budget's) the map also draws a data load over the
 flight's area from the start of the measurement (`synth/map-load.ts`, the BEV load in geographic
 coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar returns as a
@@ -821,9 +823,10 @@ coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar 
 from a timer outside Angular), so the cost of the data is the difference from the same look without
 it; a page with neither query draws the base map alone. `npm run bench:build`, then `node
 projects/bench/harness/map-budget.mjs --out <file.json>` runs `full`, `quiet`, `full + load` (the
-budget's size), `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws)
-and `full + load, tilted 60, terrain` (the same with `terrain=1`, so the terrain's cost is the
-difference) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
+budget's size), `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws),
+`full + load, tilted 60, terrain` (the same with `terrain=1`, so the terrain's cost is the
+difference) and `full + load, tilted 60, terrain, slope` (the same with `slope=1`, the slope's
+cost) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
 remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium
 on the board instead, at the board's own speed, the bench served from the laptop through the reverse
 tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and
@@ -1777,8 +1780,9 @@ and a style language are where a renderer's years go.
   hollow rather than floating or sinking at its middle; a point with no elevation takes the
   middle's, so a missing tile does not tip it. `objectMatrix` turns it by the pitch about its
   left-right axis, then the roll about its front-back axis, the middle of its bottom on the
-  ground. A lookup took about 1 µs in Chrome, so `slope` costs about 0.4 ms an update for 100
-  objects. Why opt-in: four lookups instead of one on every update, for a look that matters only
+  ground. A lookup took about 1 µs in Chrome; on the bench's map page (`slope=1`, 100 objects at
+  20 Hz, tilted 60° over the terrain) `slope` changed nothing at full CPU and cost about 1 fps
+  slowed 4× (36 to 35). Why opt-in: four lookups instead of one on every update, for a look that matters only
   close up on steep ground. The box corners follow the matrix, so the hit test finds an object
   where it stands.
   **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and

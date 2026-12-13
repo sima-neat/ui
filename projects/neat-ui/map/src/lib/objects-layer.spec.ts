@@ -245,6 +245,8 @@ describe('ObjectsLayer', () => {
     expect(uniforms['u_matrix']).toEqual(expected);
     expect(uniforms['u_ratio']).toEqual([2]);
     expect(uniforms['u_px_per_unit']).toEqual([512 * 2 ** 17.5 * 2]);
+    // The quad reaches 2 device px past a line's edge, for its fade.
+    expect(uniforms['u_fringe'][0] * 512 * 2 ** 17.5 * 2).toBeCloseTo(2, 9);
   });
 
   it('uploads each update once, and asks the map to draw again for it', () => {
@@ -403,6 +405,23 @@ describe('ObjectsLayer', () => {
       expect(halfInTilePx).toBeCloseTo((1.5 * 2 * 2048) / tileOnScreen, 6);
       expect(uniforms['u_ratio']).toEqual([2]);
       expect(uniforms['u_px_per_unit']).toEqual([512 * 2 ** 17.5 * 2]);
+    });
+
+    it('reaches 2 of the tile’s own pixels past a line’s edge, however large they show', () => {
+      add();
+      layer.setObjects([car()]);
+      for (const [zoom, width] of [
+        [17.5, 2048],
+        [21, 2048],
+        [17.5, 1024],
+      ] as const) {
+        map.zoom = zoom;
+        drape({}, width);
+        const fringe = lines().at(-1)!.uniforms['u_fringe'][0];
+        // In the tile's pixels: its matrix spans 2 clip units over `width` px.
+        const inTilePx = fringe * lines().at(-1)!.uniforms['u_matrix'][0] * (width / 2);
+        expect(inTilePx, `zoom ${zoom}, ${width} px`).toBeCloseTo(2, 6);
+      }
     });
 
     it('draws on the tile’s copy of the world, whichever the camera is on', () => {

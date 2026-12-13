@@ -429,8 +429,8 @@ describe('mapStyle, the buildings in 3D', () => {
         layout: { visibility: 'none' },
         paint: {
           'fill-extrusion-color': COLORS['neat-map-building'],
-          'fill-extrusion-height': ['get', 'render_height'],
-          'fill-extrusion-base': ['get', 'render_min_height'],
+          'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
+          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity': 1,
         },
       });

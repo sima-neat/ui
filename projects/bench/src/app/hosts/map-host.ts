@@ -45,6 +45,8 @@ export interface MapBenchResult extends FrameResult {
   readonly tilt: number | null;
   /** Whether the map drew the showcase's terrain (`?terrain=1`). */
   readonly terrain: boolean;
+  /** Whether the objects stood tilted to the terrain's slope (`?slope=1` with `?terrain=1`). */
+  readonly slope: boolean;
 }
 
 /** What `benchMap` holds when the page could not measure: why, as the page says it. */
@@ -83,6 +85,14 @@ export function terrainOf(query: { get(name: string): string | null }): boolean 
 }
 
 /**
+ * Whether the query asks for the objects tilted to the terrain's slope (`terrain.objects`
+ * `slope`): `slope=1` with the terrain, and nothing else.
+ */
+export function slopeOf(query: { get(name: string): string | null }): boolean {
+  return terrainOf(query) && query.get('slope') === '1';
+}
+
+/**
  * The data load the query asks for, or null for none: a page whose query names `objects` or
  * `points` draws that load (the other at the budget's, `MAP_LOAD`), a page that names neither draws
  * the base map alone.
@@ -104,7 +114,8 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
  * measurement. The result shows on the page and as `window.benchMap` for
  * the harness (`harness/map-budget.mjs`). `?basemap=` picks the look, `?tilt=` holds the pitch at
  * that many degrees (up to the flight's 60) at every pose, and `?terrain=1` draws the showcase's
- * terrain under it all (its mesh only while tilted, as the map draws it).
+ * terrain under it all (its mesh only while tilted, as the map draws it), its objects tilted to
+ * its slope with `?slope=1`.
  */
 @Component({
   selector: 'bench-map-host',
@@ -132,7 +143,12 @@ export class MapHost {
   protected readonly tiles = MAP_TILES;
   protected readonly basemap = basemapOf(this.query);
   private readonly withTerrain = terrainOf(this.query);
-  protected readonly terrain: NeatMapTerrain | null = this.withTerrain ? MAP_TERRAIN : null;
+  private readonly withSlope = slopeOf(this.query);
+  protected readonly terrain: NeatMapTerrain | null = !this.withTerrain
+    ? null
+    : this.withSlope
+      ? { ...MAP_TERRAIN, objects: 'slope' }
+      : MAP_TERRAIN;
   private readonly start = MAP_FLIGHT.viewAt(0);
   protected readonly center = signal<{ lat: number; lon: number }>({ ...AREA_CENTER });
   protected readonly zoom = signal(this.start.zoom);
@@ -196,6 +212,7 @@ export class MapHost {
               tier: tierOf(result.frames, intervalMs),
               tilt: this.tilt,
               terrain: this.withTerrain,
+              slope: this.withSlope,
             };
             window.benchMap = whole;
             this.result.set(`${describeResult(whole)}, ${whole.tier}`);
