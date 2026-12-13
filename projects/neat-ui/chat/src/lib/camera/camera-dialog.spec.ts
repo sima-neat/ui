@@ -91,7 +91,9 @@ describe('CameraDialog', () => {
     const t = await open();
     expect(dialog()!.textContent).toContain('Take a picture');
     expect(button('Take').getAttribute('aria-disabled')).toBe('true');
+    expect(video().parentElement!.getAttribute('aria-busy')).toBe('true');
     const stream = await t.play();
+    expect(video().parentElement!.hasAttribute('aria-busy')).toBe(false);
     expect((video() as HTMLVideoElement & { srcObject: unknown }).srcObject).toBe(stream.asStream);
     expect(video().muted).toBe(true);
     expect(video().hasAttribute('playsinline')).toBe(true);

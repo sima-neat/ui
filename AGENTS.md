@@ -592,7 +592,10 @@ CONTRIBUTING.md's release steps say.
   that changes on a timer is pictured at the same moment in every run and both schemes, its settle
   time or its `@still` after its construction; a `<video>` alone plays on the browser's clock. A
   map's tiles are parsed in MapLibre's worker on the real clock, so a map is pictured once it is no
-  longer `aria-busy`, the fake clock stepping a frame at a time until then. Since each example has
+  longer `aria-busy`, the fake clock stepping a frame at a time until then, and so is the camera
+  dialog once its preview is no longer busy; the example then runs its settle time again, so what
+  the end of loading starts (Take fading in) ends too. Chrome's fake camera shows the showcase's
+  shelf picture (`tools/fake-camera.mjs`, a Y4M frame), not its moving test pattern. Since each example has
   a context and a clock of its own, the tool takes several at once (`--jobs`, 6 by default, the
   knee on an 8-core laptop: the whole capture from 1057 s to 494 s, about 4 GB of memory at its
   peak), the light and dark schemes together, and the chat's examples alone after the rest
@@ -2221,7 +2224,7 @@ owns, the kit draws it.
   `neat-push-to-talk` holds or taps by one rule (a release later than 300 ms after the press ends
   a hold), names itself by its state and says a problem in place (`media-problem.ts`, the camera's
   words beside the microphone's). The camera dialog (`camera/`, internal) asks for 1280 × 720,
-  shows the preview unmirrored, takes the frame as a JPEG and stops the camera however it closes.
+  shows the preview unmirrored (`aria-busy` until its first frame, which Take waits for), takes the frame as a JPEG and stops the camera however it closes.
   **The listening motions** are engines outside change detection on the shared frame loop
   (`ɵFrameLoop`), made while recording and dropped once nothing moves (`listening.ts`): in the
   message box, a ring round push-to-talk's button that swells with the level (`ring.ts`) and a

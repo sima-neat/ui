@@ -30,7 +30,8 @@ const HELP: Record<MediaProblem, string> = {
 
 /**
  * The camera dialog the message box opens (its `camera`): the camera's live preview and Take,
- * which closes the dialog with a picture of the frame. The preview is not mirrored, so writing
+ * which closes the dialog with a picture of the frame. The preview is `aria-busy` until the camera
+ * gives its first frame, as Take waits for it. The preview is not mirrored, so writing
  * held up to the camera reads as the board will see it. A problem is said in place of the
  * preview, also a camera that goes away while it shows; a picture that fails to encode is said
  * under it, and Take can be tried again. The camera stops however the dialog closes. Internal to the message box.

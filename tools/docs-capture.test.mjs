@@ -26,12 +26,13 @@ import {
 } from './docs-capture.mjs';
 
 describe('browserArgs', () => {
-  it('launches Chrome with the fake media flags and a fake voice file', () => {
-    assert.deepEqual(browserArgs('/tmp/fake-voice-x/voice.wav'), [
+  it('launches Chrome with the fake media flags, a fake voice file and a fake camera file', () => {
+    assert.deepEqual(browserArgs('/tmp/fake-voice-x/voice.wav', '/tmp/fake-camera-x/camera.y4m'), [
       '--autoplay-policy=no-user-gesture-required',
       '--use-fake-ui-for-media-stream',
       '--use-fake-device-for-media-stream',
       '--use-file-for-fake-audio-capture=/tmp/fake-voice-x/voice.wav',
+      '--use-file-for-fake-video-capture=/tmp/fake-camera-x/camera.y4m',
     ]);
   });
 });

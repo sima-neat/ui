@@ -73,6 +73,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { byteRange } from './byte-range.mjs';
 import { pictureFile } from './docs-pages.mjs';
+import { writeFakeCamera } from './fake-camera.mjs';
 import { fakeMediaFlags, writeFakeVoice } from './fake-voice.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -160,10 +161,11 @@ const RUN_STEP_MS = 100;
 const LOAD_TIMEOUT_MS = 30_000;
 /**
  * Parts that finish drawing off the fake clock and say so until they have: a map, whose worker
- * parses its tiles in real time, is `aria-busy` until MapLibre has drawn them. A still waits for
- * them, the clock stepping a frame at a time (`FRAME_MS`) so they can draw what arrived.
+ * parses its tiles in real time, is `aria-busy` until MapLibre has drawn them, and the camera
+ * dialog's preview until the fake camera, which starts in real time, gives its first frame. A still
+ * waits for them, the clock stepping a frame at a time (`FRAME_MS`) so they can draw what arrived.
  */
-const LOADING = 'neat-map[aria-busy="true"]';
+const LOADING = 'neat-map[aria-busy="true"], neat-chat-camera-dialog [aria-busy="true"]';
 const FRAME_MS = 16;
 /** Requests that stay open as long as the page does (a video's media, a stream): not waited for. */
 const STREAMS = new Set(['media', 'eventsource', 'websocket']);
@@ -821,14 +823,23 @@ async function openContext(browser, { scheme, reducedMotion, options, log }) {
   const advance = async (ms, by = RUN_STEP_MS) => {
     for (let left = ms; left > 0; left -= by) await step(Math.min(by, left));
   };
-  /** Steps the clock a frame at a time while a part is still loading (`LOADING`). */
+  const loading = async () => (await page.locator(LOADING).count()) > 0;
+  /**
+   * Steps the clock a frame at a time while a part is still loading (`LOADING`), then, if one was,
+   * for the settle time again, so what its end starts ends too (the camera dialog's Take fades in
+   * as the first frame enables it): an example is pictured as long after its parts are drawn as
+   * after its construction, however long they took on the real clock.
+   */
   const drawn = async () => {
     const until = Date.now() + LOAD_TIMEOUT_MS;
-    while (await page.locator(LOADING).count()) {
-      if (Date.now() > until) {
-        throw new Error(`still loading after ${LOAD_TIMEOUT_MS / 1000} s: ${LOADING}`);
+    while (await loading()) {
+      while (await loading()) {
+        if (Date.now() > until) {
+          throw new Error(`still loading after ${LOAD_TIMEOUT_MS / 1000} s: ${LOADING}`);
+        }
+        await step(FRAME_MS);
       }
-      await step(FRAME_MS);
+      await advance(options.settleMs);
     }
   };
   return { context, page, clock: { step, advance, drawn } };
@@ -1209,13 +1220,16 @@ async function readExamples() {
 }
 
 /**
- * Chrome's flags for the capture: autoplay without a gesture (the video tiles), and a fake camera
- * and a fake microphone that plays `voice`, so push-to-talk records and the camera dialog shows
- * Chrome's test pattern.
+ * Chrome's flags for the capture: autoplay without a gesture (the video tiles), and a fake
+ * microphone that plays `voice` and a fake camera that shows `camera`, so push-to-talk records and
+ * the camera dialog shows the same frame in every run.
  */
-export function browserArgs(voice) {
-  return ['--autoplay-policy=no-user-gesture-required', ...fakeMediaFlags(voice)];
+export function browserArgs(voice, camera) {
+  return ['--autoplay-policy=no-user-gesture-required', ...fakeMediaFlags(voice, camera)];
 }
+
+/** The picture the fake camera shows: the shelf the chat's examples ask about. */
+const CAMERA_PICTURE = join(ROOT, 'projects/showcase/public/examples/shelf.webp');
 
 /** The whole run: serve, capture both schemes, then report the budget and stale pictures. */
 export async function capture(options, log = console.log) {
@@ -1246,7 +1260,7 @@ export async function capture(options, log = console.log) {
   const server = await serve(dist);
   const browser = await chromium.launch({
     channel: options.channel,
-    args: browserArgs(await writeFakeVoice()),
+    args: browserArgs(await writeFakeVoice(), await writeFakeCamera(CAMERA_PICTURE)),
   });
   try {
     const encoder = await browser.newPage();
