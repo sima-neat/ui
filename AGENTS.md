@@ -1516,7 +1516,13 @@ and a style language are where a renderer's years go.
   where the tiles start carrying it (a main road from zoom 5) and has its casing from zoom 12 or
   later (`CASED_FROM`), as Carto draws roads without one below that. Every road layer has round
   caps, since OSM ways meet end to end and square caps leave a wedge where two meet at an angle;
-  dashed paths have square caps. It draws no icons and no road shields. `quiet` shows labels only
+  dashed paths have square caps. Roads and railways are drawn by how they cross (OpenMapTiles'
+  `brunnel`): tunnels under everything on the ground, a tunnel's casing dashed with butt caps and
+  a railway in a tunnel dashed, then the surface, then bridges over all of it, so a street crosses
+  the tunnel beneath it and a bridge the street beneath it, as OSM Carto layers them (it draws a
+  tunnel's fill lighter too, which would need a color mixed in the style; the dashed edge says it).
+  A busway is drawn as a minor street, a guided busway and a race track as a service road; ferries
+  are not drawn. It draws no icons and no road shields. `quiet` shows labels only
   for major roads and for places from a town up, and no points of interest, and draws its fills and
   lines in their colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
   `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by

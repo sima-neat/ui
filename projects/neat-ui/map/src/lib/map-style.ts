@@ -148,6 +148,25 @@ const isRamp: ExpressionSpecification = [
 ];
 const isLine: ExpressionSpecification = ['==', ['geometry-type'], 'LineString'];
 
+/**
+ * How a road or a railway crosses what lies around it, OpenMapTiles' `brunnel`: under the ground
+ * (`tunnel`), over it (`bridge`) or on it (`surface`, which also takes a ford).
+ */
+type Crossing = 'tunnel' | 'surface' | 'bridge';
+const brunnel: ExpressionSpecification = ['coalesce', ['get', 'brunnel'], ''];
+const CROSSING: Record<Crossing, ExpressionSpecification> = {
+  tunnel: ['==', brunnel, 'tunnel'],
+  bridge: ['==', brunnel, 'bridge'],
+  surface: ['!', ['in', brunnel, ['literal', ['tunnel', 'bridge']]]],
+};
+/**
+ * A tunnel's casing as dashes, in the casing's widths (MapLibre's dash unit): about 7 px of dash and
+ * 5 of gap on a main road at zoom 18, as OSM Carto draws a tunnel's edge dashed.
+ */
+const TUNNEL_CASING_DASH = [0.3, 0.2];
+/** A railway in a tunnel as dashes, in its widths: 3 px of dash and gap at zoom 16. */
+const TUNNEL_RAIL_DASH = [2, 2];
+
 /** A width that grows with the zoom through `stops` (`[zoom, px, ...]`), `extra` px added to each. */
 function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification {
   const flat = stops.map((v, i) => (i % 2 ? v + extra : v));
@@ -309,21 +328,25 @@ interface RoadKind {
   color: keyof MapColors;
 }
 
-/** From the lowest in the stack to the highest, so a bigger road crosses a smaller one over it. */
+/**
+ * From the lowest in the stack to the highest, so a bigger road crosses a smaller one over it. A
+ * busway is drawn as a minor street, a guided busway and a race track as a service road, as OSM
+ * Carto draws them about as wide.
+ */
 function roadKinds(): RoadKind[] {
   const notRamp: ExpressionSpecification = ['!', isRamp];
   return [
     {
       id: 'service',
       width: 'service',
-      filter: ['all', isLine, notRamp, classIn(['service', 'track'])],
+      filter: ['all', isLine, notRamp, classIn(['service', 'track', 'bus_guideway', 'raceway'])],
       color: 'neat-map-road',
     },
     { id: 'link', width: 'link', filter: ['all', isLine, isRamp], color: 'neat-map-road' },
     {
       id: 'minor',
       width: 'minor',
-      filter: ['all', isLine, notRamp, classIn(['minor'])],
+      filter: ['all', isLine, notRamp, classIn(['minor', 'busway'])],
       color: 'neat-map-road',
     },
     {
@@ -421,28 +444,37 @@ function extrasOf(c: MapColors): LayerSpecification[] {
   ];
 }
 
-/** The roads: every casing, then every fill, then paths, then rail. */
-function roads(c: MapColors): LayerSpecification[] {
+/**
+ * One crossing's roads, every casing and then every fill: on the surface `road-<kind>-casing` and
+ * `-fill`, else `road-<crossing>-<kind>-…`. A tunnel's casing is dashed, with butt caps, since a
+ * round cap would close the gaps.
+ */
+function crossingRoads(c: MapColors, crossing: Crossing): LayerSpecification[] {
   const kinds = roadKinds();
+  const id = (k: RoadKind, part: string) =>
+    crossing === 'surface' ? `road-${k.id}-${part}` : `road-${crossing}-${k.id}-${part}`;
+  const filter = (k: RoadKind): ExpressionSpecification => ['all', k.filter, CROSSING[crossing]];
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
+  const tunnel = crossing === 'tunnel';
   const casings = kinds.map((k) =>
     line(
-      `road-${k.id}-casing`,
+      id(k, 'casing'),
       'transportation',
-      k.filter,
+      filter(k),
       {
         'line-color': c['neat-map-road-casing'],
         'line-width': zoomWidth(ROAD_WIDTHS[k.width], CASING_EXTRA),
+        ...(tunnel && { 'line-dasharray': TUNNEL_CASING_DASH }),
       },
-      round,
+      tunnel ? { 'line-cap': 'butt', 'line-join': 'round' } : round,
       CASED_FROM[k.width],
     ),
   );
   const fills = kinds.map((k) =>
     line(
-      `road-${k.id}-fill`,
+      id(k, 'fill'),
       'transportation',
-      k.filter,
+      filter(k),
       {
         'line-color': c[k.color],
         'line-width': zoomWidth(ROAD_WIDTHS[k.width]),
@@ -451,9 +483,36 @@ function roads(c: MapColors): LayerSpecification[] {
       startZoom(k.width),
     ),
   );
+  return [...casings, ...fills];
+}
+
+/** The railways of one crossing: in a tunnel dashed, else whole. */
+function rail(c: MapColors, crossing: Crossing): LayerSpecification {
+  return line(
+    crossing === 'surface' ? 'rail' : `rail-${crossing}`,
+    'transportation',
+    ['all', isLine, classIn(['rail', 'transit']), CROSSING[crossing]],
+    {
+      'line-color': c['neat-map-rail'],
+      'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 11, 0.5, 16, 1.5, 19, 3],
+      ...(crossing === 'tunnel' && { 'line-dasharray': TUNNEL_RAIL_DASH }),
+    },
+    {},
+    11,
+  );
+}
+
+/**
+ * The roads, the paths, the railways and the boundaries, by how they cross: tunnels first, under
+ * everything on the ground, then the surface's roads (every casing, then every fill), paths and
+ * railways, then bridges over all of it, so a bridge crosses the street or the track beneath it
+ * and a street crosses the tunnel beneath it.
+ */
+function roads(c: MapColors): LayerSpecification[] {
   return [
-    ...casings,
-    ...fills,
+    ...crossingRoads(c, 'tunnel'),
+    rail(c, 'tunnel'),
+    ...crossingRoads(c, 'surface'),
     line(
       'path',
       'transportation',
@@ -466,17 +525,9 @@ function roads(c: MapColors): LayerSpecification[] {
       { 'line-cap': 'square' },
       startZoom('path'),
     ),
-    line(
-      'rail',
-      'transportation',
-      ['all', isLine, classIn(['rail', 'transit'])],
-      {
-        'line-color': c['neat-map-rail'],
-        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 11, 0.5, 16, 1.5, 19, 3],
-      },
-      {},
-      11,
-    ),
+    rail(c, 'surface'),
+    ...crossingRoads(c, 'bridge'),
+    rail(c, 'bridge'),
     line(
       'boundary',
       'boundary',
@@ -536,7 +587,9 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
   const named: ExpressionSpecification = ['has', 'name'];
   const text = { color: c['neat-map-label'], font: REGULAR };
   const muted = { color: c['neat-map-label-muted'], font: REGULAR };
-  const roadClasses = quiet ? MAJOR : [...MAJOR, ...MEDIUM, 'minor', 'service', 'track', 'path'];
+  const roadClasses = quiet
+    ? MAJOR
+    : [...MAJOR, ...MEDIUM, 'minor', 'busway', 'service', 'track', 'path'];
   const layers: LayerSpecification[] = [
     label(
       'road-name',

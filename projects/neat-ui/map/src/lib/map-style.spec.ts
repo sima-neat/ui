@@ -126,10 +126,81 @@ describe('mapStyle, full', () => {
       if (l.paint?.['line-dasharray']) expect(l.layout?.['line-cap']).toBe('square');
     }
     expect(paths.some((l) => l.paint?.['line-dasharray'])).toBe(true);
-    for (const l of roads.filter((r) => !paths.includes(r) && !r.id.startsWith('rail'))) {
-      expect(l.layout?.['line-cap']).toBe('round');
-      expect(l.layout?.['line-join']).toBe('round');
+    const tunnelCasings = roads.filter((r) => /^road-tunnel-.*-casing$/.test(r.id));
+    for (const l of roads.filter(
+      (r) => !paths.includes(r) && !r.id.startsWith('rail') && !tunnelCasings.includes(r),
+    )) {
+      expect(l.layout?.['line-cap'], l.id).toBe('round');
+      expect(l.layout?.['line-join'], l.id).toBe('round');
     }
+  });
+
+  describe('tunnels and bridges', () => {
+    const KINDS = ['service', 'link', 'minor', 'medium', 'major'];
+    const ids = () => layers(style).map((l) => l.id);
+    const at = (id: string) => ids().indexOf(id);
+    const layer = (id: string) => layers(style).find((l) => l.id === id)!;
+    const crossingOf = (id: string) => (layer(id).filter as unknown[]).at(-1);
+
+    it('draws every kind of road in a tunnel, on the surface and on a bridge, each by brunnel', () => {
+      const brunnel = ['coalesce', ['get', 'brunnel'], ''];
+      for (const kind of KINDS) {
+        for (const part of ['casing', 'fill']) {
+          expect(crossingOf(`road-tunnel-${kind}-${part}`)).toEqual(['==', brunnel, 'tunnel']);
+          expect(crossingOf(`road-bridge-${kind}-${part}`)).toEqual(['==', brunnel, 'bridge']);
+          expect(crossingOf(`road-${kind}-${part}`)).toEqual([
+            '!',
+            ['in', brunnel, ['literal', ['tunnel', 'bridge']]],
+          ]);
+        }
+      }
+      expect(crossingOf('rail-tunnel')).toEqual(['==', brunnel, 'tunnel']);
+      expect(crossingOf('rail-bridge')).toEqual(['==', brunnel, 'bridge']);
+    });
+
+    it('draws tunnels under the surface’s roads, and bridges over its roads, paths and railways', () => {
+      const tunnels = ids()
+        .filter((id) => /^(road|rail)-tunnel/.test(id))
+        .map(at);
+      const surface = ids()
+        .filter((id) => /^road-(?!tunnel|bridge|name)|^path$|^rail$/.test(id))
+        .map(at);
+      const bridges = ids()
+        .filter((id) => /^(road|rail)-bridge/.test(id))
+        .map(at);
+      expect(Math.max(...tunnels)).toBeLessThan(Math.min(...surface));
+      expect(Math.max(...surface)).toBeLessThan(Math.min(...bridges));
+      // Within a crossing, every casing under every fill, as on the surface.
+      for (const crossing of ['tunnel-', 'bridge-', '']) {
+        const casings = KINDS.map((k) => at(`road-${crossing}${k}-casing`));
+        const fills = KINDS.map((k) => at(`road-${crossing}${k}-fill`));
+        expect(Math.max(...casings)).toBeLessThan(Math.min(...fills));
+      }
+    });
+
+    it('dashes a tunnel’s casing with butt caps, and a railway in a tunnel, and nothing else', () => {
+      for (const kind of KINDS) {
+        const tunnel = layer(`road-tunnel-${kind}-casing`);
+        expect(tunnel.paint['line-dasharray']).toEqual([0.3, 0.2]);
+        expect(tunnel.layout?.['line-cap']).toBe('butt');
+        for (const id of [`road-${kind}-casing`, `road-bridge-${kind}-casing`]) {
+          expect(layer(id).paint['line-dasharray'], id).toBeUndefined();
+        }
+        expect(layer(`road-tunnel-${kind}-fill`).paint['line-dasharray']).toBeUndefined();
+      }
+      expect(layer('rail-tunnel').paint['line-dasharray']).toEqual([2, 2]);
+      expect(layer('rail').paint['line-dasharray']).toBeUndefined();
+      expect(layer('rail-bridge').paint['line-dasharray']).toBeUndefined();
+    });
+
+    it('draws a busway as a minor street, a guided busway and a race track as a service road', () => {
+      const classes = (id: string) => JSON.stringify(layer(id).filter);
+      expect(classes('road-minor-fill')).toContain('"busway"');
+      for (const name of ['"bus_guideway"', '"raceway"']) {
+        expect(classes('road-service-fill')).toContain(name);
+      }
+      expect(JSON.stringify(layer('road-name').filter)).toContain('"busway"');
+    });
   });
 
   it('widens the primary road to 21 at zoom 18', () => {
