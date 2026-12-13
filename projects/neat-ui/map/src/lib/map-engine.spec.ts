@@ -1469,6 +1469,36 @@ describe('MapEngine', () => {
             expect(drawn()[0].elevation).toBe(180);
           });
 
+          it('stands the objects anew once the map settles after a move, though the frame stays', async () => {
+            const engine = terrainEngine();
+            engine.setTerrain(2);
+            tilt(30);
+            await settle();
+            engine.setObjects([car(0)]);
+            expect(drawn()[0].elevation).toBe(0);
+            // A zoom changes which of the terrain's tiles MapLibre draws, with no tile loading.
+            map().elevation = () => 64;
+            const asked = queries().length;
+            map().fire('idle');
+            expect(queries(), 'no move: nothing is asked').toHaveLength(asked);
+            map().jumpTo({ zoom: 17 });
+            expect(drawn()[0].elevation, 'not while it moves').toBe(0);
+            map().fire('idle');
+            expect(drawn()[0].elevation).toBe(64);
+            map().fire('idle');
+            expect(queries(), 'once per move').toHaveLength(asked + 1);
+          });
+
+          it('asks nothing on settling without terrain', async () => {
+            const engine = terrainEngine();
+            tilt(30);
+            await settle();
+            engine.setObjects([car(0)]);
+            map().jumpTo({ zoom: 17 });
+            map().fire('idle');
+            expect(queries()).toEqual([]);
+          });
+
           it('stands an object on 0 where MapLibre gives no elevation, and one with no position', async () => {
             const engine = terrainEngine();
             engine.setTerrain(2);

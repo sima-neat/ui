@@ -383,6 +383,8 @@ export class MapEngine {
   private hasTerrainSource = false;
   /** The exaggeration the style or MapLibre holds as terrain now, or null for none. */
   private terrainApplied: number | null = null;
+  /** Whether the camera moved since the 3D objects last stood on the terrain. */
+  private movedSinceStand = false;
   /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
   private threeAsked = false;
   /** The frame's objects in 3D, a custom layer made once three.js is there. */
@@ -440,6 +442,7 @@ export class MapEngine {
     this.map.on('idle', this.onDrawn);
     this.map.on('style.load', this.onStyleLoad);
     this.map.on('sourcedata', this.onSourceData);
+    this.map.on('idle', this.onIdle);
     this.setBusy(true);
   }
 
@@ -507,7 +510,8 @@ export class MapEngine {
    * Gives the 3D layer the frame's objects: as they are without terrain, and while MapLibre holds
    * terrain each standing on its elevation there (`queryTerrainElevation`, the exaggeration in it),
    * 0 where MapLibre has none and for a position that is no finite number. Again whenever the
-   * terrain changes or a tile of it loads, so an object rises with the ground under it.
+   * terrain changes, a tile of it loads or the map settles after a move (`onIdle`), so an object
+   * rises with the ground under it.
    */
   private standObjects(): void {
     if (!this.objects3d) return;
@@ -515,6 +519,7 @@ export class MapEngine {
       this.objects3d.setObjects(this.objects);
       return;
     }
+    this.movedSinceStand = false;
     this.objects3d.setObjects(
       this.objects.map((object) => ({ ...object, elevation: this.elevationAt(object) })),
     );
@@ -781,6 +786,7 @@ export class MapEngine {
     this.map.off('idle', this.onDrawn);
     this.map.off('style.load', this.onStyleLoad);
     this.map.off('sourcedata', this.onSourceData);
+    this.map.off('idle', this.onIdle);
     for (const marker of this.markers) marker.remove();
     this.markers.clear();
     // MapLibre removes the custom layers with the map, the 3D layer's renderer with it.
@@ -935,6 +941,16 @@ export class MapEngine {
     if (event.sourceId === TERRAIN && event.tile) this.standObjects();
   };
 
+  /**
+   * The map settled after a move: the terrain's elevation at a point depends on which of its tiles
+   * MapLibre draws there, which a zoom changes with no tile loading (they may be loaded already), so
+   * the 3D objects of a frame that does not change stand anew, as a new frame would stand them.
+   */
+  private readonly onIdle = (): void => {
+    if (this.destroyed || this.terrainApplied === null || !this.movedSinceStand) return;
+    this.standObjects();
+  };
+
   /** Loads three.js, once for the map's life; a failure is said and the objects stay flat. */
   private startThree(): void {
     if (this.threeAsked) return;
@@ -1060,6 +1076,7 @@ export class MapEngine {
    */
   private readonly onMove = (event: MapEventType['move']): void => {
     if (this.destroyed) return;
+    this.movedSinceStand = true;
     this.followTilt();
     if (event.originalEvent) this.userMoveToTell = true;
     else if ('neatKit' in event) this.kitMoveToTell = true;

@@ -1738,10 +1738,13 @@ and a style language are where a renderer's years go.
   position, `map.queryTerrainElevation`, which has the exaggeration in it, 0 where MapLibre has none
   and for a position that is no finite number. It asks again for every update, when the terrain
   changes (on, off, a new exaggeration) and when a tile of the terrain's source loads (MapLibre's
-  `sourcedata` with a tile), so an object rises with the ground under it as the tiles come. Without
-  terrain the 3D layer gets the objects as they are and nothing is asked. An object stands level at
-  the height of its center's ground: on a slope one end sinks into it. The box corners follow the
-  matrix, so the hit test finds an object where it stands.
+  `sourcedata` with a tile), so an object rises with the ground under it as the tiles come, and
+  once the map settles after a move (MapLibre's `idle`): a zoom changes which of the terrain's tiles
+  MapLibre draws, and so the ground, with no tile loading, and an object of a frame that does not
+  change would float or sink by a meter or two. Without terrain the 3D layer gets the objects as
+  they are and nothing is asked. An object stands level at the height of its center's ground: on a
+  slope one end sinks into it. The box corners follow the matrix, so the hit test finds an object
+  where it stands.
   **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
   with no depth write, edges in the label's color where faces meet at more than 30°, and the hovered
   object's faces at 0.45. The model's own colors are not used, only the label's, so a class has one
