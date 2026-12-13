@@ -3572,6 +3572,11 @@ The app's data goes with the ground: the traffic round the loop lies on it flat,
 
 The showcase cut its elevation tiles with the map region command (`npx neat-map-region … --terrain`), which reads them once from Mapterhorn, a free online service that joins open elevation data of the whole world into one set of tiles; [`NeatMap`](../components/map.md#neatmap) says how.
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/terrain.dark.webp">
+<img src="../images/map/terrain.light.webp" alt="Map: Terrain" width="900">
+</picture>
+
 <details>
 <summary>Code</summary>
 
