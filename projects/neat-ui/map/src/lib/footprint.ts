@@ -1,5 +1,5 @@
 import { holdLatitude } from './mercator';
-import type { NeatMapObject } from './model';
+import type { NeatMapObject, NeatMapTransform } from './model';
 
 /** One position as `[lon, lat]`, in degrees: a GeoJSON position. */
 export type LonLat = [lon: number, lat: number];
@@ -16,27 +16,51 @@ export interface Footprint {
 const METERS_PER_DEGREE = 111320;
 
 /**
+ * The affine transform from meters around a position facing `bearing` (x forward, y to the left)
+ * to longitude and latitude, by a local east-north approximation at its latitude: under a
+ * centimeter off within a few hundred meters. Its latitude is held to the Web Mercator limit, and
+ * longitudes are continuous (past 180 on the antimeridian, never a jump across the world). The one
+ * place this approximation is stated: the footprints, the adapter from a vehicle's frame and the
+ * transform an app takes (`neatMapTransformFromBev`) all use it.
+ */
+export function localTransform(
+  pose: Pick<NeatMapObject, 'lon' | 'lat' | 'bearing'>,
+): NeatMapTransform {
+  const lat0 = holdLatitude(pose.lat);
+  const dLatPerMeter = 1 / METERS_PER_DEGREE;
+  const dLonPerMeter = 1 / (METERS_PER_DEGREE * Math.cos((lat0 * Math.PI) / 180));
+  const bearing = (pose.bearing * Math.PI) / 180;
+  // Forward is (sin, cos) and left (-cos, sin) as east and north components.
+  const sin = Math.sin(bearing);
+  const cos = Math.cos(bearing);
+  return [
+    sin * dLonPerMeter,
+    cos * dLatPerMeter,
+    -cos * dLonPerMeter,
+    sin * dLatPerMeter,
+    pose.lon,
+    lat0,
+  ];
+}
+
+/** `[lon, lat]` of the point x, y through `transform`. */
+export const transformed = (transform: NeatMapTransform, x: number, y: number): LonLat => [
+  transform[0] * x + transform[2] * y + transform[4],
+  transform[1] * x + transform[3] * y + transform[5],
+];
+
+/**
  * The position `forward` meters ahead of an object's center along its bearing and `right` meters
- * to its right, by a local east-north approximation at its latitude, which is exact enough for a
- * box a few meters long. Latitudes are held to the Web Mercator limit, and longitudes are
- * continuous (past 180 on the antimeridian, never a jump across the world).
+ * to its right (`localTransform`), its latitude held to the Web Mercator limit.
  */
 export function objectPoint(
   object: Pick<NeatMapObject, 'lon' | 'lat' | 'bearing'>,
 ): (forward: number, right: number) => LonLat {
-  const lat0 = holdLatitude(object.lat);
-  const dLatPerMeter = 1 / METERS_PER_DEGREE;
-  const dLonPerMeter = 1 / (METERS_PER_DEGREE * Math.cos((lat0 * Math.PI) / 180));
-  const bearing = (object.bearing * Math.PI) / 180;
-  // The heading and its right-hand side as east and north components.
-  const forwardE = Math.sin(bearing);
-  const forwardN = Math.cos(bearing);
-  const rightE = forwardN;
-  const rightN = -forwardE;
-  return (forward, right) => [
-    object.lon + (forward * forwardE + right * rightE) * dLonPerMeter,
-    holdLatitude(lat0 + (forward * forwardN + right * rightN) * dLatPerMeter),
-  ];
+  const transform = localTransform(object);
+  return (forward, right) => {
+    const [lon, lat] = transformed(transform, forward, -right);
+    return [lon, holdLatitude(lat)];
+  };
 }
 
 /** The object's rectangle and heading line in longitude and latitude (`objectPoint`). */

@@ -274,6 +274,13 @@ function modelAddress(address: string, assets: string, base: string): string {
  * frame's objects stand on it, level or, with `objects` set to `slope`, tilted to it. The map
  * credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
  *
+ * **From a vehicle's frame.** A vehicle's detections, as the bird's-eye view takes them (meters
+ * around it, x forward, y to the left), go on the map through `neatMapObjectsFromBev` at the
+ * vehicle's pose (`NeatMapPose`, its position and compass bearing), which gives the map's objects,
+ * ids kept. Anything else of the vehicle's frame goes through `neatMapTransformFromBev`, an affine
+ * transform the app applies itself. The map shows where things are; a point cloud or an occupancy
+ * grid belongs in a view of its own.
+ *
  * **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which
  * runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its
  * jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and

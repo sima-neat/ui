@@ -654,6 +654,47 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "From a vehicle's frame.",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " A vehicle's detections, as the bird's-eye view takes them (meters around it, x forward, y to the left), go on the map through "
+            },
+            {
+              "kind": "ref",
+              "text": "neatMapObjectsFromBev",
+              "name": "neatMapObjectsFromBev"
+            },
+            {
+              "kind": "text",
+              "text": " at the vehicle's pose ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMapPose",
+              "name": "NeatMapPose"
+            },
+            {
+              "kind": "text",
+              "text": ", its position and compass bearing), which gives the map's objects, ids kept. Anything else of the vehicle's frame goes through "
+            },
+            {
+              "kind": "ref",
+              "text": "neatMapTransformFromBev",
+              "name": "neatMapTransformFromBev"
+            },
+            {
+              "kind": "text",
+              "text": ", an affine transform the app applies itself. The map shows where things are; a point cloud or an occupancy grid belongs in a view of its own."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "Own tiles.",
               "strong": true
             },
@@ -3636,6 +3677,60 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/map/src/lib/model.ts"
     },
     {
+      "name": "NeatMapPose",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPosition"
+      ],
+      "members": [
+        {
+          "name": "bearing",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Degrees clockwise from north, the way the vehicle's forward axis (its x) points."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Where a vehicle is on the map and which way it faces: its position and its compass bearing, as GPS or a localization gives them. What "
+            },
+            {
+              "kind": "ref",
+              "text": "neatMapObjectsFromBev",
+              "name": "neatMapObjectsFromBev"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "ref",
+              "text": "neatMapTransformFromBev",
+              "name": "neatMapTransformFromBev"
+            },
+            {
+              "kind": "text",
+              "text": " take to place what the vehicle sees around it."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
       "name": "NeatMapPosition",
       "kind": "interface",
       "members": [
@@ -3832,6 +3927,55 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/map/src/lib/model.ts"
     },
     {
+      "name": "NeatMapTransform",
+      "kind": "type",
+      "definition": "readonly [\n  a: number,\n  b: number,\n  c: number,\n  d: number,\n  e: number,\n  f: number,\n]",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as "
+            },
+            {
+              "kind": "code",
+              "text": "[a, b, c, d, e, f]"
+            },
+            {
+              "kind": "text",
+              "text": ": longitude "
+            },
+            {
+              "kind": "code",
+              "text": "a·x + c·y + e"
+            },
+            {
+              "kind": "text",
+              "text": ", latitude "
+            },
+            {
+              "kind": "code",
+              "text": "b·x + d·y + f"
+            },
+            {
+              "kind": "text",
+              "text": ". The six numbers are laid out as a canvas's, SVG's and "
+            },
+            {
+              "kind": "code",
+              "text": "DOMMatrix"
+            },
+            {
+              "kind": "text",
+              "text": "'s, so an app can compose them with its own (a sensor's place on the vehicle) before it applies them."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
       "name": "NeatMapWheel",
       "kind": "type",
       "definition": "'ctrl' | 'capture'",
@@ -3863,6 +4007,105 @@ export const API: DocsEntry = {
         }
       ],
       "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "neatMapObjectsFromBev",
+      "kind": "function",
+      "signature": "neatMapObjectsFromBev(objects: readonly NeatBevObject[], pose: NeatMapPose): NeatMapObject[]",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A vehicle's objects (the bird's-eye view's "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatBevObject",
+              "name": "NeatBevObject"
+            },
+            {
+              "kind": "text",
+              "text": ", its detections or tracks in meters around it) on the map, for a vehicle at "
+            },
+            {
+              "kind": "code",
+              "text": "pose"
+            },
+            {
+              "kind": "text",
+              "text": ": each at its place ("
+            },
+            {
+              "kind": "ref",
+              "text": "neatMapTransformFromBev",
+              "name": "neatMapTransformFromBev"
+            },
+            {
+              "kind": "text",
+              "text": "), its heading the pose's bearing less its yaw in degrees, held to 0 to 360, with its id, label, text, length and width as they are. Since the ids stay, a bird's-eye view and a map bound to one "
+            },
+            {
+              "kind": "code",
+              "text": "hovered"
+            },
+            {
+              "kind": "text",
+              "text": " outline the same object. A pose or a value that is no finite number gives a position or bearing that is none, which the map leaves out; nothing throws."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/from-bev.ts"
+    },
+    {
+      "name": "neatMapTransformFromBev",
+      "kind": "function",
+      "signature": "neatMapTransformFromBev(pose: NeatMapPose): NeatMapTransform",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The transform from a vehicle's frame to the map, for a vehicle at "
+            },
+            {
+              "kind": "code",
+              "text": "pose"
+            },
+            {
+              "kind": "text",
+              "text": ": for an app that places on the map more than its objects (a path it plans, a sensor's field of view), composing it with its own transforms first where it needs (a sensor's place on the vehicle)."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "It is the local east-north approximation the map places its objects' outlines by, under a centimeter off within a few hundred meters of the vehicle, so for what the vehicle's sensors see, not for a whole region. It moves positions only: the map's degrees of longitude are shorter than its degrees of latitude, so it stretches a direction. A heading on the map is the pose's bearing less the yaw in degrees, as "
+            },
+            {
+              "kind": "ref",
+              "text": "neatMapObjectsFromBev",
+              "name": "neatMapObjectsFromBev"
+            },
+            {
+              "kind": "text",
+              "text": " turns its objects."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "ts",
+          "code": "const [a, b, c, d, e, f] = neatMapTransformFromBev(pose);\nconst lon = a * x + c * y + e;\nconst lat = b * x + d * y + f;"
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/from-bev.ts"
     }
   ]
 };

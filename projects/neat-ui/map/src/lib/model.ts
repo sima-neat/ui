@@ -99,6 +99,31 @@ export interface NeatMapPosition {
 export type NeatMapObjectId = string | number;
 
 /**
+ * Where a vehicle is on the map and which way it faces: its position and its compass bearing, as
+ * GPS or a localization gives them. What `neatMapObjectsFromBev` and `neatMapTransformFromBev`
+ * take to place what the vehicle sees around it.
+ */
+export interface NeatMapPose extends NeatMapPosition {
+  /** Degrees clockwise from north, the way the vehicle's forward axis (its x) points. */
+  readonly bearing: number;
+}
+
+/**
+ * A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as
+ * `[a, b, c, d, e, f]`: longitude `a·x + c·y + e`, latitude `b·x + d·y + f`. The six numbers are
+ * laid out as a canvas's, SVG's and `DOMMatrix`'s, so an app can compose them with its own (a
+ * sensor's place on the vehicle) before it applies them.
+ */
+export type NeatMapTransform = readonly [
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+];
+
+/**
  * An object seen on the map, such as a detection, a track or a vehicle.
  *
  * It is a box centered on `lat`, `lon`: `length` long along its heading `bearing`, and `width`

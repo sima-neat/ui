@@ -9,6 +9,7 @@ import {
   type NeatMapObject,
   type NeatMapPosition,
 } from '@sima-palette/ui/map';
+import { NeatBev } from '@sima-palette/ui/bev';
 import { Basic } from './1-basic.example';
 import { Looks } from './2-looks.example';
 import { Interactive } from './3-interactive.example';
@@ -21,6 +22,7 @@ import { Follow } from './9-follow.example';
 import { DrivingIn3D } from './10-driving-in-3d.example';
 import { OwnTilesWithExtras } from './11-own-tiles-with-extras.example';
 import { Terrain } from './12-terrain.example';
+import { VehicleFrame } from './13-vehicle-frame.example';
 import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
@@ -58,6 +60,7 @@ describe('the map examples', () => {
     OnlineTiles,
     LiveObjects,
     Layers,
+    VehicleFrame,
     Interaction,
     Markers,
     Follow,
@@ -653,6 +656,39 @@ describe('the map examples with data', () => {
       const fit = vi.spyOn(map, 'fit');
       press('Fit');
       expect(fit).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('Vehicle frame', () => {
+    it('puts the car’s detections and its camera’s view on the map at its pose, sharing the hover', async () => {
+      const fixture = TestBed.createComponent(VehicleFrame);
+      fixture.detectChanges();
+      const [map] = maps(fixture);
+      const bev = fixture.debugElement.query(By.directive(NeatBev)).componentInstance as NeatBev;
+      const frame = map.frame()!;
+      const car = frame.objects![0];
+      expect(car.id).toBe('car 1');
+      expect(frame.objects!.slice(1).map((object) => object.id)).toEqual(
+        bev.frame()!.objects!.map((object) => object.id),
+      );
+      // The car ahead lies 14 m along the car's bearing on the map.
+      const ahead = frame.objects!.find((object) => object.id === 'car ahead')!;
+      const north = (ahead.lat - car.lat) * 111320;
+      const east = (ahead.lon - car.lon) * 111320 * Math.cos((car.lat * Math.PI) / 180);
+      const bearing = (Math.atan2(east, north) * 180) / Math.PI;
+      expect(Math.hypot(east, north)).toBeCloseTo(Math.hypot(14, 0.3), 3);
+      expect(((bearing - car.bearing + 540) % 360) - 180).toBeCloseTo(
+        (-Math.atan2(0.3, 14) * 180) / Math.PI,
+        3,
+      );
+      expect(frame.lines![0]).toMatchObject({ label: 'camera', fill: true });
+      expect(frame.lines![0].lonLat).toHaveLength(6);
+      expect(map.follow()).toBe('car 1');
+      expect(map.followBearing()).toBe(true);
+      bev.hovered.set('cyclist');
+      fixture.detectChanges();
+      expect(map.hovered()).toBe('cyclist');
+      fixture.destroy();
     });
   });
 });

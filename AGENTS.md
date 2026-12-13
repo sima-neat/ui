@@ -1711,6 +1711,23 @@ and a style language are where a renderer's years go.
   only the keys MapLibre's keyboard handler acts on (the arrows, `+`, `=` and `-`) and
   double-clicks: a button in it does not pan or zoom the map, and the page's shortcuts (Ctrl K)
   still hear their keys. A drag that starts on a marker still pans.
+- **From a vehicle's frame** (`from-bev.ts`): two pure functions turn what the bird's-eye view
+  takes (meters around a vehicle, x forward, y to the left, yaw radians counter-clockwise) into the
+  map's, for a vehicle at a `NeatMapPose` (its position and compass bearing):
+  `neatMapObjectsFromBev` its objects (each placed, its bearing the pose's less its yaw, its id,
+  label, text and size kept, so a view and a map bound to one `hovered` outline the same object),
+  and `neatMapTransformFromBev` the affine transform itself (`NeatMapTransform`, `[a, b, c, d, e,
+f]` as a canvas's and `DOMMatrix`'s), for whatever else an app places, composed with its own
+  first where it needs. Both are the footprints' local east-north approximation
+  (`localTransform` in `footprint.ts`, the one place it is stated), under a centimeter off within
+  a few hundred meters, so the adapter's objects and their outlines agree. Why an adapter and not
+  inputs on the map (decided 2026-12-13): inputs would make the map know one "ego" vehicle, add a
+  second way to feed objects, and not reach a second car; the app gives the result to `frame` and
+  merges several vehicles itself. Why objects only: the map shows where things are, and point
+  clouds, occupancy grids and the like belong in a view of their own (as a driving stack's 3D
+  viewport), so `NeatMapGrid` keeps north-up `bounds`. The view's types are imported as types only,
+  so none of its code (d3) reaches a page with a map. The map topic's "Vehicle frame" example draws
+  the two side by side.
 - **Follow and fit:** `follow`, a model of an object's id, centers the camera on that object with
   each frame, keeping the zoom, the pitch and, without `followBearing`, the bearing, and the view
   models follow. While the frame lacks the object the camera stays and `follow` keeps the id.

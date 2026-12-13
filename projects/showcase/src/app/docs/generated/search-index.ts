@@ -5296,6 +5296,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapPose",
+    "partKind": "interface",
+    "text": "Where a vehicle is on the map and which way it faces: its position and its compass bearing, as GPS or a localization gives them."
+  },
+  {
+    "kind": "member",
+    "name": "bearing",
+    "part": "NeatMapPose",
+    "text": "Degrees clockwise from north, the way the vehicle's forward axis (its x) points."
+  },
+  {
+    "kind": "part",
     "name": "NeatMapPosition",
     "partKind": "interface",
     "text": "A point on the earth, in degrees (WGS84)."
@@ -5344,9 +5356,27 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapTransform",
+    "partKind": "type",
+    "text": "A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as [a, b, c, d, e, f]: longitude a·x + c·y + e,…"
+  },
+  {
+    "kind": "part",
     "name": "NeatMapWheel",
     "partKind": "type",
     "text": "What a plain mouse wheel does over an interactive map: ctrl scrolls the page and zooms the map only with Ctrl or ⌘ held, so a map in a long…"
+  },
+  {
+    "kind": "part",
+    "name": "neatMapObjectsFromBev",
+    "partKind": "function",
+    "text": "A vehicle's objects (the bird's-eye view's NeatBevObject, its detections or tracks in meters around it) on the map, for a vehicle at pose:…"
+  },
+  {
+    "kind": "part",
+    "name": "neatMapTransformFromBev",
+    "partKind": "function",
+    "text": "The transform from a vehicle's frame to the map, for a vehicle at pose: for an app that places on the map more than its objects (a path it…"
   },
   {
     "kind": "part",
@@ -7177,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatVideoTile",
     "partKind": "component",
     "text": "Plays a source's video, with its metadata drawn over it as overlays."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "source",
@@ -7207,10 +7240,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "label",
     "part": "NeatVideoTile",
     "text": "The bar's left text, such as the channel number."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "status",
@@ -8209,6 +8239,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "terrain",
     "text": "The map with terrain: the hills and the valley under it."
+  },
+  {
+    "kind": "example",
+    "name": "Vehicle frame",
+    "topic": "map",
+    "id": "vehicle-frame",
+    "text": "A vehicle's detections on the map."
   },
   {
     "kind": "example",

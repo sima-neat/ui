@@ -22,7 +22,7 @@ A map in the kit's look: a base map drawn from vector tiles in the theme's color
 </picture>
 
 ```ts
-import { NeatMap, NeatMapMarkerTemplate, NEAT_MAP_OPENFREEMAP, NEAT_MAP_MAPTERHORN, NEAT_MAP_SEDAN } from '@sima-palette/ui/map';
+import { NeatMap, NeatMapMarkerTemplate, neatMapObjectsFromBev, neatMapTransformFromBev, NEAT_MAP_OPENFREEMAP, NEAT_MAP_MAPTERHORN, NEAT_MAP_SEDAN } from '@sima-palette/ui/map';
 ```
 
 ## Examples
@@ -4006,6 +4006,416 @@ figcaption {
 
 </details>
 
+### Vehicle frame
+
+A vehicle's detections on the map. The bird's-eye view draws them in the vehicle's own frame, as its sensors give them. The map draws them where they are on the earth, through [`neatMapObjectsFromBev`](../components/map.md#neatmapobjectsfrombev) at the vehicle's pose (its position and compass bearing, here from the loop's traffic, in a demo from GPS or localization). Their ids stay, so the two bound to one `hovered` outline the same object: hover one in either.
+
+The map's own frame holds the car too. The map follows it and turns with it, forward up as in the view. Anything else in the vehicle's frame goes through [`neatMapTransformFromBev`](../components/map.md#neatmaptransformfrombev), an affine transform an app applies itself, as the camera's field of view does here. The map is for where things are; a point cloud or an occupancy grid belongs in a view of its own.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/vehicle-frame.dark.webp">
+<img src="../images/map/vehicle-frame.light.webp" alt="Map: Vehicle frame" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`13-vehicle-frame.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  NeatBev,
+  type NeatBevFrame,
+  type NeatBevObject,
+  type NeatBevObjectId,
+} from '@sima-palette/ui/bev';
+import {
+  NeatMap,
+  neatMapObjectsFromBev,
+  neatMapTransformFromBev,
+  type NeatMapFrame,
+  type NeatMapObject,
+  type NeatMapPose,
+} from '@sima-palette/ui/map';
+import { AREA_CENTER, AREA_TILES } from './area';
+import { trafficFrames } from './traffic';
+
+/** The car whose sensors see. */
+const CAR = 'car 1';
+
+/** What it detects around it, in its own frame: meters, x forward and y to the left. */
+const DETECTED: readonly NeatBevObject[] = [
+  { id: 'car ahead', label: 'car', x: 14, y: 0.3, yaw: 0, length: 4.5, width: 1.9, text: '0.94' },
+  { id: 'van behind', label: 'car', x: -11, y: -0.2, yaw: 0, length: 5.2, width: 2, text: '0.88' },
+  {
+    id: 'cyclist',
+    label: 'bicycle',
+    x: 6,
+    y: -3.4,
+    yaw: 0.1,
+    length: 1.8,
+    width: 0.6,
+    text: '0.81',
+  },
+  {
+    id: 'pedestrian',
+    label: 'person',
+    x: 9,
+    y: 6,
+    yaw: -Math.PI / 2,
+    length: 0.6,
+    width: 0.6,
+    text: '0.77',
+  },
+];
+
+/** Its front camera's field of view, 30 m deep, as a polygon in its own frame. */
+const FIELD_OF_VIEW = Float32Array.of(0, 0, 30, 15, 30, -15);
+
+@Component({
+  selector: 'app-vehicle-frame',
+  imports: [NeatBev, NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './13-vehicle-frame.example.html',
+  styleUrl: './vehicle-frame.example.css',
+})
+export class VehicleFrame {
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = AREA_CENTER;
+  private readonly traffic = trafficFrames();
+
+  /** The car as the traffic has it on the map. */
+  private readonly car = computed(
+    () => this.traffic().objects!.find((object) => object.id === CAR) as NeatMapObject,
+  );
+  /** Where the car is and which way it faces: what its localization would say. */
+  private readonly pose = computed<NeatMapPose>(() => {
+    const { lat, lon, bearing } = this.car();
+    return { lat, lon, bearing };
+  });
+
+  protected readonly seen: NeatBevFrame = {
+    objects: DETECTED,
+    lines: [{ label: 'camera', xy: FIELD_OF_VIEW, fill: true }],
+  };
+
+  protected readonly onMap = computed<NeatMapFrame>(() => {
+    const pose = this.pose();
+    const [a, b, c, d, e, f] = neatMapTransformFromBev(pose);
+    const lonLat = new Float64Array(FIELD_OF_VIEW.length);
+    for (let i = 0; i < FIELD_OF_VIEW.length; i += 2) {
+      const [x, y] = [FIELD_OF_VIEW[i], FIELD_OF_VIEW[i + 1]];
+      lonLat[i] = a * x + c * y + e;
+      lonLat[i + 1] = b * x + d * y + f;
+    }
+    return {
+      objects: [this.car(), ...neatMapObjectsFromBev(DETECTED, pose)],
+      lines: [{ label: 'camera', lonLat, fill: true }],
+    };
+  });
+
+  /** The object under the pointer in either, by its id. */
+  protected readonly hovered = signal<NeatBevObjectId | null>(null);
+}
+```
+
+`13-vehicle-frame.example.html`
+
+```html
+<div class="vehicle-frame">
+  <neat-bev
+    [frame]="seen"
+    [range]="25"
+    label="What car 1 sees around it, in its own frame"
+    [(hovered)]="hovered"
+  />
+  <neat-map
+    [tiles]="tiles"
+    basemap="quiet"
+    label="Car 1 and what it sees, on the map"
+    [center]="center"
+    [zoom]="18.5"
+    [frame]="onMap()"
+    follow="car 1"
+    [followBearing]="true"
+    [(hovered)]="hovered"
+  />
+</div>
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
+ */
+
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
+
+/** The loop measured: its points, and how far along it each one is, m. */
+class Track {
+  private readonly lonLat: Float64Array;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the loop's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
+  bearing(distance: number): number {
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
+```
+
+`vehicle-frame.example.css`
+
+```css
+/* The view and the map side by side, one above the other where there is no room. */
+.vehicle-frame {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--neat-space-4);
+}
+
+/* Their sizes are the app's to set: neither has a height of its own. */
+neat-bev,
+neat-map {
+  height: 22rem;
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatMap`
@@ -4052,6 +4462,8 @@ An app that serves the folder elsewhere gives its address in `assets`. Its serve
 Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The base map's labels stand over the buildings, and so over the frame's lines, points and grids. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
 **Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`, and the frame's objects stand on it, level or, with `objects` set to `slope`, tilted to it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
+
+**From a vehicle's frame.** A vehicle's detections, as the bird's-eye view takes them (meters around it, x forward, y to the left), go on the map through [`neatMapObjectsFromBev`](../components/map.md#neatmapobjectsfrombev) at the vehicle's pose ([`NeatMapPose`](../components/map.md#neatmappose), its position and compass bearing), which gives the map's objects, ids kept. Anything else of the vehicle's frame goes through [`neatMapTransformFromBev`](../components/map.md#neatmaptransformfrombev), an affine transform the app applies itself. The map shows where things are; a point cloud or an occupancy grid belongs in a view of its own.
 
 **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and `<name>-extras.pmtiles` for `extras`. The area is one or more shapes: `--box` (west, south, east, north, in degrees), `--around` (a point and a width and height in meters), or a named region of the kit's list, such as the nuScenes maps.
 
@@ -4659,6 +5071,63 @@ A click or tap on the map (not a drag): what it hit, and where.
 - **`event`** `MouseEvent`
 
   The click itself, for its modifier keys.
+
+### `NeatMapPose`
+
+Interface from `@sima-palette/ui/map`.
+
+Where a vehicle is on the map and which way it faces: its position and its compass bearing, as GPS or a localization gives them. What [`neatMapObjectsFromBev`](../components/map.md#neatmapobjectsfrombev) and [`neatMapTransformFromBev`](../components/map.md#neatmaptransformfrombev) take to place what the vehicle sees around it.
+
+**Members**
+
+- **`bearing`** `number`
+
+  Degrees clockwise from north, the way the vehicle's forward axis (its x) points.
+
+### `NeatMapTransform`
+
+Type from `@sima-palette/ui/map`.
+
+A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as `[a, b, c, d, e, f]`: longitude `a·x + c·y + e`, latitude `b·x + d·y + f`. The six numbers are laid out as a canvas's, SVG's and `DOMMatrix`'s, so an app can compose them with its own (a sensor's place on the vehicle) before it applies them.
+
+```ts
+type NeatMapTransform = readonly [
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+]
+```
+
+### `neatMapObjectsFromBev`
+
+Function from `@sima-palette/ui/map`.
+
+A vehicle's objects (the bird's-eye view's [`NeatBevObject`](../components/bev.md#neatbevobject), its detections or tracks in meters around it) on the map, for a vehicle at `pose`: each at its place ([`neatMapTransformFromBev`](../components/map.md#neatmaptransformfrombev)), its heading the pose's bearing less its yaw in degrees, held to 0 to 360, with its id, label, text, length and width as they are. Since the ids stay, a bird's-eye view and a map bound to one `hovered` outline the same object. A pose or a value that is no finite number gives a position or bearing that is none, which the map leaves out; nothing throws.
+
+```ts
+neatMapObjectsFromBev(objects: readonly NeatBevObject[], pose: NeatMapPose): NeatMapObject[]
+```
+
+### `neatMapTransformFromBev`
+
+Function from `@sima-palette/ui/map`.
+
+The transform from a vehicle's frame to the map, for a vehicle at `pose`: for an app that places on the map more than its objects (a path it plans, a sensor's field of view), composing it with its own transforms first where it needs (a sensor's place on the vehicle).
+
+It is the local east-north approximation the map places its objects' outlines by, under a centimeter off within a few hundred meters of the vehicle, so for what the vehicle's sensors see, not for a whole region. It moves positions only: the map's degrees of longitude are shorter than its degrees of latitude, so it stretches a direction. A heading on the map is the pose's bearing less the yaw in degrees, as [`neatMapObjectsFromBev`](../components/map.md#neatmapobjectsfrombev) turns its objects.
+
+```ts
+const [a, b, c, d, e, f] = neatMapTransformFromBev(pose);
+const lon = a * x + c * y + e;
+const lat = b * x + d * y + f;
+```
+
+```ts
+neatMapTransformFromBev(pose: NeatMapPose): NeatMapTransform
+```
 
 ### `NEAT_MAP_OPENFREEMAP`
 

@@ -1,0 +1,12 @@
+/* The view and the map side by side, one above the other where there is no room. */
+.vehicle-frame {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--neat-space-4);
+}
+
+/* Their sizes are the app's to set: neither has a height of its own. */
+neat-bev,
+neat-map {
+  height: 22rem;
+}
