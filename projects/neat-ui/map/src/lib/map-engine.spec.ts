@@ -1382,6 +1382,7 @@ describe('MapEngine', () => {
           engine.setStyle(terrainStyle('dark'));
           expect(calls()).toEqual([]);
           expect(given().terrain).toBeUndefined();
+          expect(given().transition).toBeUndefined();
         });
 
         it('carries the terrain in a style given while tilted, so a scheme’s diff keeps it', () => {
@@ -1391,12 +1392,17 @@ describe('MapEngine', () => {
           expect(calls()).toHaveLength(1);
           engine.setStyle(terrainStyle('dark'));
           expect(given().terrain).toEqual(SPEC);
+          expect(given().transition, 'no easing the draped tiles would keep').toEqual({
+            duration: 0,
+            delay: 0,
+          });
           expect(calls(), 'no extra call').toHaveLength(1);
           expect(map().getTerrain()).toEqual(SPEC);
           expect(map().argsOf('removeSource')).toEqual([]);
           tilt(0);
           engine.setStyle(terrainStyle('light'));
           expect(given().terrain, 'flat: none in the style').toBeUndefined();
+          expect(given().transition, 'flat: the default easing').toBeUndefined();
         });
 
         it('waits for the style to have the terrain source', () => {

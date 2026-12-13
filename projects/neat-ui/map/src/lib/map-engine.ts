@@ -325,6 +325,13 @@ function boundsOf(given: NeatMapBounds | null): [[number, number], [number, numb
   );
 }
 
+/**
+ * The style's paint transition while the terrain's mesh shows: none. MapLibre draws the layers it
+ * drapes into its terrain tiles once when the style changes, so colors that eased to a new scheme
+ * would stay in those tiles as they were when the easing began, the ground in the old scheme.
+ */
+const DRAPED_TRANSITION = { duration: 0, delay: 0 };
+
 /** MapLibre's map, created for one container. */
 export class MapEngine {
   private readonly map: maplibre.Map;
@@ -800,7 +807,9 @@ export class MapEngine {
     const exaggeration = this.terrainWanted();
     this.applyTerrain(exaggeration);
     const style =
-      exaggeration === null ? tilted : { ...tilted, terrain: { source: TERRAIN, exaggeration } };
+      exaggeration === null
+        ? tilted
+        : { ...tilted, terrain: { source: TERRAIN, exaggeration }, transition: DRAPED_TRANSITION };
     const sources: Record<string, SourceSpecification> = { ...style.sources };
     for (const [id, data] of this.data) {
       const source = sources[id];
