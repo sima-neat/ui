@@ -2471,7 +2471,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": "): beyond the elevation tiles the ground lies at 0 m, a wall on a tilted map, so they reach wider than the view can."
+            "text": "): beyond the elevation tiles the ground lies at 0 m, a wall on a tilted map, so they reach wider than the view can. They reach twice as far as the base tiles, so from this view the hills beyond the city show as the land and its shading alone."
           }
         ]
       },
@@ -2564,8 +2564,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'slope'"],["text",",\n  };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = AREA_BOUNDS;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = ZOOMS;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bearing = 120;\n  "],
+          ["comment","/**\n   * From 15.5, half a zoom further out than the area's other maps: the terrain reaches 4 km, twice\n   * the base tiles, and the hills around the valley show from there.\n   */"],
+          ["text","\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = [15.5, ZOOMS[1]] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
+          ["comment","/** Looking north-east across the valley, at the ridge beyond it. */"],["text","\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bearing = 60;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," models: NeatMapModels = { car: NEAT_MAP_SEDAN };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n}\n"]
         ]
@@ -2573,7 +2576,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "12-terrain.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  [terrain]=\"terrain\"\n  label=\"Traffic in the city's valley, the hills beyond raised, seen from the north-west\"\n  [center]=\"center\"\n  [zoom]=\"16.5\"\n  [pitch]=\"60\"\n  [bearing]=\"bearing\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"area\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  interactive\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  [terrain]=\"terrain\"\n  label=\"Traffic in the city's valley, the hills around it raised, seen from the south-west\"\n  [center]=\"center\"\n  [zoom]=\"15.5\"\n  [pitch]=\"72\"\n  [bearing]=\"bearing\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"area\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  interactive\n/>\n"]
         ]
       },
       {

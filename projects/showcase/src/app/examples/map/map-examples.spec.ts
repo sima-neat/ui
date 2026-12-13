@@ -539,7 +539,8 @@ describe('the map examples with data', () => {
     expect(map.tiles()).toBe(AREA_TILES);
     expect(map.extras()).toBe(AREA_EXTRAS);
     expect(map.terrain()).toEqual({ ...AREA_TERRAIN, exaggeration: 2, objects: 'slope' });
-    expect(map.pitch()).toBe(60);
+    expect(map.pitch()).toBe(72);
+    expect(map.zoomExtent()).toEqual([15.5, 19]);
     expect(map.interactive()).toBe(true);
     fixture.destroy();
   });
@@ -548,7 +549,7 @@ describe('the map examples with data', () => {
     const fixture = TestBed.createComponent(Terrain);
     fixture.detectChanges();
     const [map] = maps(fixture);
-    expect(map.zoom()).toBe(16.5);
+    expect(map.zoom()).toBe(15.5);
     expect(map.models()).toEqual({ car: NEAT_MAP_SEDAN });
     const first = map.frame();
     expect(objectsOf(first).length).toBe(8);
