@@ -590,10 +590,15 @@ CONTRIBUTING.md's release steps say.
   the page loads finishes on the real clock in between, and every example starts alike (its
   timers' time from 0, the date fixed in UTC, `Math.random` seeded, fresh storage). So an example
   that changes on a timer is pictured at the same moment in every run and both schemes, its settle
-  time or its `@still` after its construction; a `<video>` alone plays on the browser's clock. A
-  map's tiles are parsed in MapLibre's worker on the real clock, so a map is pictured once it is no
-  longer `aria-busy`, the fake clock stepping a frame at a time until then, and so is the camera
-  dialog once its preview is no longer busy; the example then runs its settle time again, so what
+  time or its `@still` after its construction; a `<video>` alone plays on the browser's clock.
+  The showcase's test patterns are canvases painted on the fake clock and streamed to the video in
+  real time, which drops a frame that comes within a thirtieth of a second of the last, so a still
+  waits until each such video shows its canvas's last paint (the canvas marked as changed until a
+  new frame comes, then no new frame for 200 ms): its video stills are the same in every run but
+  for a track's trail, which the overlay builds from the frames that reached it. A map's tiles are
+  parsed in MapLibre's worker on the real clock, so a map is pictured once it is no longer
+  `aria-busy`, the fake clock stepping a frame at a time until then, and so is the camera dialog
+  once its preview is no longer busy; the example then runs its settle time again, so what
   the end of loading starts (Take fading in) ends too. Chrome's fake camera shows the showcase's
   shelf picture (`tools/fake-camera.mjs`, a Y4M frame), not its moving test pattern. Since each
   example has a context and a clock of its own, the tool takes several at once (`--jobs`, 6 by
@@ -601,8 +606,8 @@ CONTRIBUTING.md's release steps say.
   of memory at its peak), the light and dark schemes together, and push-to-talk's examples alone
   after the rest (`REAL_CLOCK_PARTS`), since it records the fake microphone in real time, which
   load stretches. Which examples go alone was measured, not assumed: taken beside others, the
-  maps' and the chat parts' stills came out byte for byte the same, and the video tiles' and the
-  chat parts' other animations differ only as two runs alone do. A new part goes on the list when
+  maps' and the chat parts' stills came out byte for byte the same, the video tiles' the same as
+  alone but for a trail, and the chat parts' other animations differ only as two runs alone do. A new part goes on the list when
   its pictures beside others differ by more than between two runs alone.
   A map reads its `.pmtiles` file by range requests, which the tool's server answers. Fixed viewport and pixel
   ratio, reduced motion, the corners transparent; Chrome's canvas encodes, so there is no image

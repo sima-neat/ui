@@ -41,7 +41,8 @@
  * construction; timers that start only after a load (a chunk, a grammar) are not pinned to the
  * clock. With `@capture` or `@play`, that moment is when it is acted on, and the picture follows
  * once the action has settled; a `@play wait` waits on the fake clock too. A `<video>` plays on the
- * browser's own clock, so its frame is the one the browser shows. A map's tiles are parsed in
+ * browser's own clock; one of a streamed canvas (the showcase's test patterns) is pictured once it
+ * shows the canvas's last paint (`videosCaughtUp`). A map's tiles are parsed in
  * MapLibre's worker on the real clock, so a map is pictured once it is no longer `aria-busy`, the
  * fake clock stepping a frame at a time until then (`LOADING`).
  *
@@ -168,6 +169,11 @@ const LOAD_TIMEOUT_MS = 30_000;
  */
 const LOADING = 'neat-map[aria-busy="true"], neat-chat-camera-dialog [aria-busy="true"]';
 const FRAME_MS = 16;
+/**
+ * How long, on the real clock, the videos of a streamed canvas (the showcase's test patterns) must
+ * present no new frame before a still (`videosCaughtUp`).
+ */
+const VIDEO_QUIET_MS = 200;
 /** Requests that stay open as long as the page does (a video's media, a stream): not waited for. */
 const STREAMS = new Set(['media', 'eventsource', 'websocket']);
 
@@ -842,8 +848,56 @@ async function openContext(browser, { scheme, reducedMotion, options, log }) {
       }
       await advance(options.settleMs);
     }
+    await videosCaughtUp(page);
   };
   return { context, page, clock: { step, advance, drawn } };
+}
+
+/**
+ * In the page: how many frames the videos of a streamed canvas have presented in all, or null
+ * without such a video. With `touch`, each of their canvases is first marked as changed, one of
+ * its pixels put back as it is, so its stream captures it again as it stands.
+ */
+function canvasVideoFramesInPage(touch) {
+  const videos = [...document.querySelectorAll('video')].filter(
+    (video) =>
+      video.srcObject instanceof MediaStream &&
+      video.srcObject.getVideoTracks().some((track) => 'canvas' in track),
+  );
+  if (!videos.length) return null;
+  if (touch) {
+    for (const video of videos) {
+      for (const { canvas } of video.srcObject.getVideoTracks()) {
+        const context = canvas?.getContext('2d');
+        context?.putImageData(context.getImageData(0, 0, 1, 1), 0, 0);
+      }
+    }
+  }
+  return videos.reduce((sum, video) => sum + video.getVideoPlaybackQuality().totalVideoFrames, 0);
+}
+
+/**
+ * Resolves once the videos of a streamed canvas show their canvas as it is. The canvas is painted
+ * on the fake clock, many times in a moment of real time, and its stream drops a frame that comes
+ * within a thirtieth of a real second of the last, so the last paint often never reached the video
+ * and which one a still showed was chance. Now that the held clock paints nothing, each canvas is
+ * marked as changed, again every `VIDEO_QUIET_MS` until a new frame has come, and the videos are
+ * waited for until they present no new one for `VIDEO_QUIET_MS` on the real clock.
+ */
+async function videosCaughtUp(page) {
+  const until = Date.now() + LOAD_TIMEOUT_MS;
+  const before = await page.evaluate(canvasVideoFramesInPage, true);
+  if (before === null) return;
+  let frames = before;
+  for (;;) {
+    await new Promise((wake) => setTimeout(wake, VIDEO_QUIET_MS));
+    const now = await page.evaluate(canvasVideoFramesInPage, frames === before);
+    if (now === frames && now > before) return;
+    if (Date.now() > until) {
+      throw new Error(`the videos did not show their canvas within ${LOAD_TIMEOUT_MS / 1000} s`);
+    }
+    frames = now;
+  }
 }
 
 /** Runs `use` on a page of a context of its own (`openContext`), and closes the context after. */
@@ -865,8 +919,9 @@ async function inContext(browser, settings, use) {
  * still of the chat parts came out byte for byte the same, the camera dialog's too since the
  * capture waits for its first frame, and their other animations within a fraction of a percent;
  * the maps byte for byte the same (their tiles are parsed on the real clock, but the capture waits
- * for them), and the video tiles and the region editor on them differ only as two runs alone do
- * (the video plays on the browser's clock), so all of them are taken with the rest. A part goes
+ * for them), and the video tiles' and the region editor's stills the same as alone but for a
+ * track's trail, a few pixels longer or shorter (the capture waits for each video to show its
+ * canvas's last paint), so all of them are taken with the rest. A part goes
  * here when its examples' pictures differ beside others by more than between two runs alone.
  */
 export const REAL_CLOCK_PARTS = ['@sima-palette/ui/chat#NeatPushToTalk'];
