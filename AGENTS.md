@@ -1761,8 +1761,18 @@ and a style language are where a renderer's years go.
   once the map settles after a move (MapLibre's `idle`): a zoom changes which of the terrain's tiles
   MapLibre draws, and so the ground, with no tile loading, and an object of a frame that does not
   change would float or sink by a meter or two. Without terrain the 3D layer gets the objects as
-  they are and nothing is asked. An object stands level at the height of its center's ground: on a
-  slope one end sinks into it. The box corners follow the matrix, so the hit test finds an object
+  they are and nothing is asked. By default (`NeatMapTerrain.objects` `level`) an object stands
+  level at the height of its center's ground: on a slope one end sinks into it. With `slope` the
+  engine (`setObjectsOnSlope`, `slopeUnder`) asks four points instead, half the object's length
+  ahead and behind and half its width to its left and right (`objectPoint` in `footprint.ts`, the
+  footprint's own east-north offsets), and gives it a `pitch` and `roll` from their differences
+  over its length and width and an elevation that is their mean, so it rests on a crest or over a
+  hollow rather than floating or sinking at its middle; a point with no elevation takes the
+  middle's, so a missing tile does not tip it. `objectMatrix` turns it by the pitch about its
+  left-right axis, then the roll about its front-back axis, the middle of its bottom on the
+  ground. A lookup took about 1 µs in Chrome, so `slope` costs about 0.4 ms an update for 100
+  objects. Why opt-in: four lookups instead of one on every update, for a look that matters only
+  close up on steep ground. The box corners follow the matrix, so the hit test finds an object
   where it stands.
   **The look** is the demo's: faces in the label's color at 0.22 opacity, unlit, double-sided and
   with no depth write, edges in the label's color where faces meet at more than 30°, and the hovered

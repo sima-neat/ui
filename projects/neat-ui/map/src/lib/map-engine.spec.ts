@@ -1555,6 +1555,87 @@ describe('MapEngine', () => {
             expect(queries()).toHaveLength(asked + 1);
           });
 
+          describe('tilted to the slope', () => {
+            /** A 10 % grade up to the north, 0 m at Karlsruhe, in the footprint's meters. */
+            const northUp = (_lon: number, lat: number) => (lat - KARLSRUHE.lat) * 111320 * 0.1;
+            const grade = Math.atan(0.1);
+            const slopeEngine = async () => {
+              const engine = terrainEngine();
+              engine.setTerrain(1);
+              engine.setObjectsOnSlope(true);
+              map().elevation = northUp;
+              tilt(30);
+              await settle();
+              return engine;
+            };
+
+            it('pitches an object up the slope ahead of it, and rolls one across it', async () => {
+              const engine = await slopeEngine();
+              const asked = queries().length;
+              engine.setObjects([car(0), car(1, { bearing: 90 }), car(2, { bearing: 180 })]);
+              const [north, east, south] = drawn();
+              expect([north.pitch, north.roll]).toEqual([
+                expect.closeTo(grade, 6),
+                expect.closeTo(0, 9),
+              ]);
+              // Facing east, its left side is to the north, up the slope.
+              expect([east.pitch, east.roll]).toEqual([
+                expect.closeTo(0, 9),
+                expect.closeTo(grade, 6),
+              ]);
+              expect(south.pitch).toBeCloseTo(-grade, 6);
+              // On a plane the mean of the four points is the ground under the middle.
+              expect(drawn().map((object) => object.elevation)).toEqual([
+                expect.closeTo(0, 9),
+                expect.closeTo(0, 9),
+                expect.closeTo(0, 9),
+              ]);
+              expect(queries(), 'four points an object').toHaveLength(asked + 12);
+            });
+
+            it('rests an object on the mean of the four points, over a crest or a hollow', async () => {
+              const engine = await slopeEngine();
+              // A ridge along east-west: 1 m higher at the middle than half a length off.
+              map().elevation = (_lon, lat) => (Math.abs(lat - KARLSRUHE.lat) < 1e-7 ? 101 : 100);
+              engine.setObjects([car(0)]);
+              const [object] = drawn();
+              expect(object.pitch).toBeCloseTo(0, 9);
+              // Ahead and behind at 100, left and right on the ridge at 101.
+              expect(object.elevation).toBeCloseTo(100.5, 9);
+            });
+
+            it('takes the middle’s elevation for a point that has none, so a missing tile does not tip it', async () => {
+              const engine = await slopeEngine();
+              map().elevation = (_lon, lat) => (lat > KARLSRUHE.lat + 1e-7 ? null : 50);
+              engine.setObjects([car(0)]);
+              const [object] = drawn();
+              expect([object.pitch, object.roll, object.elevation]).toEqual([0, 0, 50]);
+            });
+
+            it('stands the objects level again, asking one point, when the slope is turned off', async () => {
+              const engine = await slopeEngine();
+              engine.setObjects([car(0)]);
+              expect(drawn()[0].pitch).toBeCloseTo(grade, 6);
+              const asked = queries().length;
+              engine.setObjectsOnSlope(false);
+              expect(drawn()[0]).not.toHaveProperty('pitch');
+              expect(queries()).toHaveLength(asked + 1);
+              engine.setObjectsOnSlope(false);
+              expect(queries(), 'the same again stands nothing').toHaveLength(asked + 1);
+            });
+
+            it('gives the objects as they are without terrain, on the slope or not', async () => {
+              const engine = terrainEngine();
+              engine.setObjectsOnSlope(true);
+              tilt(30);
+              await settle();
+              const objects = [car(0)];
+              engine.setObjects(objects);
+              expect(drawn()).toBe(objects);
+              expect(queries()).toEqual([]);
+            });
+          });
+
           it('stands the objects a new 3D layer is given on the terrain', async () => {
             const engine = terrainEngine();
             engine.setTerrain(2);

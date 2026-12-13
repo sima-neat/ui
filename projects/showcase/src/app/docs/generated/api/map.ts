@@ -629,7 +629,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ". The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\", while it is set."
+              "text": ", and the frame's objects stand on it, level or, with "
+            },
+            {
+              "kind": "code",
+              "text": "objects"
+            },
+            {
+              "kind": "text",
+              "text": " set to "
+            },
+            {
+              "kind": "code",
+              "text": "slope"
+            },
+            {
+              "kind": "text",
+              "text": ", tilted to it. The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\", while it is set."
             }
           ]
         },
@@ -3706,6 +3722,46 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "objects",
+          "type": "'level' | 'slope'",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the frame's objects stand on the terrain while the map is tilted: "
+                },
+                {
+                  "kind": "code",
+                  "text": "level"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default) at the ground under their middle, so on a slope one end sinks into it, or "
+                },
+                {
+                  "kind": "code",
+                  "text": "slope"
+                },
+                {
+                  "kind": "text",
+                  "text": ", tilted to the ground under them, front to back and side to side. "
+                },
+                {
+                  "kind": "code",
+                  "text": "slope"
+                },
+                {
+                  "kind": "text",
+                  "text": " asks the terrain's elevation at four points of each object instead of one, on every update of the frame."
                 }
               ]
             }

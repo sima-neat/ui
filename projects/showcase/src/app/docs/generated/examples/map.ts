@@ -2480,7 +2480,31 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it in 3D while the map is tilted, each vehicle at the height of the ground under it."
+            "text": "The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it in 3D while the map is tilted, each vehicle at the height of the ground under it and, with "
+          },
+          {
+            "kind": "code",
+            "text": "objects"
+          },
+          {
+            "kind": "text",
+            "text": " set to "
+          },
+          {
+            "kind": "code",
+            "text": "slope"
+          },
+          {
+            "kind": "text",
+            "text": ", tilted to it, nose up a hill and leaning across one. By default ("
+          },
+          {
+            "kind": "code",
+            "text": "level"
+          },
+          {
+            "kind": "text",
+            "text": ") a vehicle stands level, one end in the slope."
           }
         ]
       },
@@ -2536,7 +2560,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Terrain {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," extras = AREA_EXTRAS;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," terrain: NeatMapTerrain = {\n    ...AREA_TERRAIN,\n    exaggeration: 2,\n    objects: "],
+          ["string","'slope'"],["text",",\n  };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = AREA_BOUNDS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = ZOOMS;\n  "],

@@ -5331,6 +5331,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "text": "How much the relief is stretched: 1 is true height, 0 is flat, up to 5."
   },
   {
+    "kind": "member",
+    "name": "objects",
+    "part": "NeatMapTerrain",
+    "text": "How the frame's objects stand on the terrain while the map is tilted: level (the default) at the ground under their middle, so on a slope…"
+  },
+  {
     "kind": "part",
     "name": "NeatMapTiles",
     "partKind": "type",
@@ -7201,16 +7207,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "label",
     "part": "NeatVideoTile",
     "text": "The bar's left text, such as the channel number."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "status",
     "part": "NeatVideoTile",
     "text": "The bar's status text."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "bars",

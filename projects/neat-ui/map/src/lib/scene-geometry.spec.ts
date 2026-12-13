@@ -127,6 +127,65 @@ describe('objectMatrix', () => {
     expect(apply(matrix, 0, 0, 0.5)[2] / perMeterThere).toBeCloseTo(253, 9);
   });
 
+  describe('on a slope', () => {
+    // A 10 % grade, and the bottom's middle at the position whatever the turn.
+    const grade = Math.atan(0.1);
+    const meters = (point: number[]) => point.map((value) => value / perMeter);
+    const bottom = (matrix: Float64Array) => meters(apply(matrix, 0, 0, -0.5));
+
+    it('raises its front by its pitch, the back as much lower, the middle of its bottom in place', () => {
+      const matrix = place({ elevation: 200, pitch: grade }, [4, 2, 3])!;
+      const front = meters(apply(matrix, 0.5, 0, -0.5));
+      const back = meters(apply(matrix, -0.5, 0, -0.5));
+      expect(front[2] - back[2]).toBeCloseTo(4 * Math.sin(grade), 9);
+      expect((front[2] + back[2]) / 2).toBeCloseTo(200, 9);
+      const [x, y, z] = bottom(matrix);
+      expect([x, y]).toEqual([expect.closeTo(0, 9), expect.closeTo(0, 9)]);
+      expect(z).toBeCloseTo(200, 9);
+      // Its top leans back over the slope, square to it.
+      const top = meters(apply(matrix, 0, 0, 0.5));
+      expect(top[1]).toBeCloseTo(3 * Math.sin(grade), 9);
+      expect(top[2] - 200).toBeCloseTo(3 * Math.cos(grade), 9);
+    });
+
+    it('raises its left side by its roll, after its bearing', () => {
+      const matrix = place({ bearing: 90, roll: grade }, [4, 2, 1.5])!;
+      const left = meters(apply(matrix, 0, 0.5, -0.5));
+      const right = meters(apply(matrix, 0, -0.5, -0.5));
+      expect(left[2] - right[2]).toBeCloseTo(2 * Math.sin(grade), 9);
+      // Facing east, the left side is north: -y.
+      expect(left[1]).toBeLessThan(right[1]);
+      const front = meters(apply(matrix, 0.5, 0, -0.5));
+      expect(front[2]).toBeCloseTo(0, 9);
+    });
+
+    it('keeps its sizes and its mirror under a pitch and a roll together', () => {
+      const matrix = place({ pitch: grade, roll: -grade / 2, bearing: 33 }, [4, 2, 1.5])!;
+      const column = (at: number) => Math.hypot(matrix[at], matrix[at + 1], matrix[at + 2]);
+      expect([column(0), column(4), column(8)].map((m) => m / perMeter)).toEqual([
+        expect.closeTo(4, 9),
+        expect.closeTo(2, 9),
+        expect.closeTo(1.5, 9),
+      ]);
+      const dot = (a: number, b: number) =>
+        matrix[a] * matrix[b] + matrix[a + 1] * matrix[b + 1] + matrix[a + 2] * matrix[b + 2];
+      expect([dot(0, 4), dot(0, 8), dot(4, 8)].map((d) => d / perMeter ** 2)).toEqual([
+        expect.closeTo(0, 9),
+        expect.closeTo(0, 9),
+        expect.closeTo(0, 9),
+      ]);
+    });
+
+    it('stands level for a pitch or roll that is no finite number', () => {
+      const level = place({}, [4, 2, 1.5])!;
+      for (const angle of [Number.NaN, Number.POSITIVE_INFINITY]) {
+        expect(Array.from(place({ pitch: angle, roll: angle }, [4, 2, 1.5])!)).toEqual(
+          Array.from(level),
+        );
+      }
+    });
+  });
+
   it('takes an elevation that is no finite number as 0, and goes below 0 for one under the sea', () => {
     for (const elevation of [Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(apply(place({ elevation }, [4, 2, 3])!, 0, 0, -0.5)[2]).toBeCloseTo(0, 15);
@@ -212,5 +271,15 @@ describe('boxCorners', () => {
     const ups = Array.from({ length: 8 }, (_, i) => corners[i * 3 + 2] / mercatorPerMeter(49));
     expect(Math.min(...ups)).toBeCloseTo(300, 9);
     expect(Math.max(...ups)).toBeCloseTo(301.5, 9);
+  });
+
+  it('tilts the corners with the object on a slope', () => {
+    const origin = [mercatorX(8.4), mercatorY(49)] as const;
+    const pitch = Math.atan(0.1);
+    const matrix = objectMatrix(car({ pitch }), [4, 2, 1.5], origin, new Float64Array(16))!;
+    const corners = boxCorners(matrix, new Float64Array(24));
+    // Corner 1 is the front's bottom (x +0.5), corner 0 the back's.
+    const rise = (corners[1 * 3 + 2] - corners[0 * 3 + 2]) / mercatorPerMeter(49);
+    expect(rise).toBeCloseTo(4 * Math.sin(pitch), 9);
   });
 });

@@ -271,7 +271,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  *
  * **Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or
  * drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is
- * tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`. The map
+ * tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`, and the
+ * frame's objects stand on it, level or, with `objects` set to `slope`, tilted to it. The map
  * credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
  *
  * **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which
@@ -773,7 +774,13 @@ export class NeatMap {
       if (!this.made()) return;
       const terrain = this.terrain();
       const exaggeration = terrain === null ? null : terrainExaggeration(terrain);
-      untracked(() => this.call((engine) => engine.setTerrain(exaggeration)));
+      const onSlope = terrain?.objects === 'slope';
+      untracked(() =>
+        this.call((engine) => {
+          engine.setTerrain(exaggeration);
+          engine.setObjectsOnSlope(onSlope);
+        }),
+      );
     });
     // The limits before the view, so that a camera move meets the extent it was held to.
     effect(() => {

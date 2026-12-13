@@ -532,13 +532,13 @@ describe('the map examples with data', () => {
     fixture.destroy();
   });
 
-  it('shows the showcase’s terrain on a tilted map, over its base tiles and extras', () => {
+  it('shows the showcase’s terrain on a tilted map, over its base tiles and extras, its cars on the slope', () => {
     const fixture = TestBed.createComponent(Terrain);
     fixture.detectChanges();
     const [map] = maps(fixture);
     expect(map.tiles()).toBe(AREA_TILES);
     expect(map.extras()).toBe(AREA_EXTRAS);
-    expect(map.terrain()).toEqual({ ...AREA_TERRAIN, exaggeration: 2 });
+    expect(map.terrain()).toEqual({ ...AREA_TERRAIN, exaggeration: 2, objects: 'slope' });
     expect(map.pitch()).toBe(60);
     expect(map.interactive()).toBe(true);
     fixture.destroy();

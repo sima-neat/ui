@@ -16,14 +16,14 @@ export interface Footprint {
 const METERS_PER_DEGREE = 111320;
 
 /**
- * The object's rectangle and heading line in longitude and latitude, by a local east-north
- * approximation at its latitude, which is exact enough for a box a few meters long. Latitudes are
- * held to the Web Mercator limit, and longitudes are continuous (a footprint on the antimeridian
- * has longitudes past 180, never a jump across the world).
+ * The position `forward` meters ahead of an object's center along its bearing and `right` meters
+ * to its right, by a local east-north approximation at its latitude, which is exact enough for a
+ * box a few meters long. Latitudes are held to the Web Mercator limit, and longitudes are
+ * continuous (past 180 on the antimeridian, never a jump across the world).
  */
-export function footprint(
-  object: Pick<NeatMapObject, 'lon' | 'lat' | 'bearing' | 'length' | 'width'>,
-): Footprint {
+export function objectPoint(
+  object: Pick<NeatMapObject, 'lon' | 'lat' | 'bearing'>,
+): (forward: number, right: number) => LonLat {
   const lat0 = holdLatitude(object.lat);
   const dLatPerMeter = 1 / METERS_PER_DEGREE;
   const dLonPerMeter = 1 / (METERS_PER_DEGREE * Math.cos((lat0 * Math.PI) / 180));
@@ -33,10 +33,17 @@ export function footprint(
   const forwardN = Math.cos(bearing);
   const rightE = forwardN;
   const rightN = -forwardE;
-  const at = (forward: number, right: number): LonLat => [
+  return (forward, right) => [
     object.lon + (forward * forwardE + right * rightE) * dLonPerMeter,
     holdLatitude(lat0 + (forward * forwardN + right * rightN) * dLatPerMeter),
   ];
+}
+
+/** The object's rectangle and heading line in longitude and latitude (`objectPoint`). */
+export function footprint(
+  object: Pick<NeatMapObject, 'lon' | 'lat' | 'bearing' | 'length' | 'width'>,
+): Footprint {
+  const at = objectPoint(object);
   const halfLength = object.length / 2;
   const halfWidth = object.width / 2;
   const frontLeft = at(halfLength, -halfWidth);

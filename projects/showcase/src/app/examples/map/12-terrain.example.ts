@@ -28,7 +28,9 @@ import { trafficFrames } from './traffic';
  * tilted map, so they reach wider than the view can.
  *
  * The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it
- * in 3D while the map is tilted, each vehicle at the height of the ground under it.
+ * in 3D while the map is tilted, each vehicle at the height of the ground under it and, with
+ * `objects` set to `slope`, tilted to it, nose up a hill and leaning across one. By default
+ * (`level`) a vehicle stands level, one end in the slope.
  *
  * The showcase cut its elevation tiles with the map region command (`npx neat-map-region …
  * --terrain`), which reads them once from Mapterhorn, a free online service that joins open
@@ -44,7 +46,11 @@ import { trafficFrames } from './traffic';
 export class Terrain {
   protected readonly tiles = AREA_TILES;
   protected readonly extras = AREA_EXTRAS;
-  protected readonly terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };
+  protected readonly terrain: NeatMapTerrain = {
+    ...AREA_TERRAIN,
+    exaggeration: 2,
+    objects: 'slope',
+  };
   protected readonly center = AREA_CENTER;
   protected readonly area = AREA_BOUNDS;
   protected readonly zooms = ZOOMS;

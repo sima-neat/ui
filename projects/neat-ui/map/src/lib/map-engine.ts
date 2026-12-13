@@ -24,7 +24,7 @@ import {
   isDataSource,
   OBJECTS_3D_BEFORE,
 } from './data-layers';
-import { footprint } from './footprint';
+import { footprint, objectPoint } from './footprint';
 import {
   isLabel,
   labelsAfter,
@@ -386,6 +386,8 @@ export class MapEngine {
   private tilted: boolean;
   /** The terrain's exaggeration, or null while the app wants none: the map is then as without it. */
   private exaggeration: number | null = null;
+  /** Whether the 3D objects stand tilted to the terrain's slope (`setObjectsOnSlope`). */
+  private onSlope = false;
   /** Whether the style the engine was given has the terrain's elevation source. */
   private hasTerrainSource = false;
   /** The exaggeration the style or MapLibre holds as terrain now, or null for none. */
@@ -477,6 +479,16 @@ export class MapEngine {
   }
 
   /**
+   * Whether the 3D objects stand tilted to the terrain's slope under them, or level at the ground
+   * under their middle (`standObjects`): stands them anew when it changes.
+   */
+  setObjectsOnSlope(onSlope: boolean): void {
+    if (onSlope === this.onSlope) return;
+    this.onSlope = onSlope;
+    this.standObjects();
+  }
+
+  /**
    * Sets a data source's features (`DATA_SOURCES`), at once where the style has loaded and with
    * every style after. The same data again sets nothing.
    */
@@ -518,7 +530,8 @@ export class MapEngine {
    * terrain each standing on its elevation there (`queryTerrainElevation`, the exaggeration in it),
    * 0 where MapLibre has none and for a position that is no finite number. Again whenever the
    * terrain changes, a tile of it loads or the map settles after a move (`onIdle`), so an object
-   * rises with the ground under it.
+   * rises with the ground under it. On a slope (`setObjectsOnSlope`) each is tilted to it
+   * (`onSlope`).
    */
   private standObjects(): void {
     if (!this.objects3d) return;
@@ -528,14 +541,42 @@ export class MapEngine {
     }
     this.movedSinceStand = false;
     this.objects3d.setObjects(
-      this.objects.map((object) => ({ ...object, elevation: this.elevationAt(object) })),
+      this.objects.map((object) =>
+        this.onSlope
+          ? { ...object, ...this.slopeUnder(object) }
+          : { ...object, elevation: this.elevationAt(object.lon, object.lat) ?? 0 },
+      ),
     );
   }
 
-  /** The terrain's elevation at an object's position, in meters; 0 where there is none. */
-  private elevationAt({ lon, lat }: MapObject): number {
-    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return 0;
-    return this.map.queryTerrainElevation([lon, holdLatitude(lat)]) ?? 0;
+  /**
+   * How an object stands tilted to the ground: the terrain's elevation half its length ahead of
+   * and behind its middle and half its width to its left and right, its pitch and roll from their
+   * differences over its length and width, and its elevation their mean, so it rests on the
+   * ground rather than over a hollow or in a crest. A point with no elevation takes its middle's
+   * (0 where that has none too), so a missing tile does not tip it.
+   */
+  private slopeUnder(object: MapObject): { elevation: number; pitch: number; roll: number } {
+    let middle: number | undefined;
+    const atMiddle = () => (middle ??= this.elevationAt(object.lon, object.lat) ?? 0);
+    const at = objectPoint(object);
+    const [ahead, behind, left, right] = [
+      at(object.length / 2, 0),
+      at(-object.length / 2, 0),
+      at(0, -object.width / 2),
+      at(0, object.width / 2),
+    ].map(([lon, lat]) => this.elevationAt(lon, lat) ?? atMiddle());
+    return {
+      elevation: (ahead + behind + left + right) / 4,
+      pitch: Math.atan2(ahead - behind, object.length),
+      roll: Math.atan2(left - right, object.width),
+    };
+  }
+
+  /** The terrain's elevation at a position, in meters; null where there is none. */
+  private elevationAt(lon: number, lat: number): number | null {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+    return this.map.queryTerrainElevation([lon, holdLatitude(lat)]);
   }
 
   /**

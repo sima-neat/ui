@@ -3568,7 +3568,7 @@ The map with terrain: the hills and the valley under it. `terrain` takes elevati
 
 With terrain the map shades the slopes, flat as well as tilted (the hillshade, in the theme's colors), and while it is tilted, as here, the land rises: the city stands on the ground, and the hills beyond it stand above it. `exaggeration` stretches the heights: 1, the default, is true scale; this example sets 2 so that the slopes of a gentle valley show. Drag to pan, turn the wheel to zoom, and right-drag to turn and tilt. The map keeps to the area its tiles cover (`panBounds`, `zoomExtent`): beyond the elevation tiles the ground lies at 0 m, a wall on a tilted map, so they reach wider than the view can.
 
-The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it in 3D while the map is tilted, each vehicle at the height of the ground under it.
+The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it in 3D while the map is tilted, each vehicle at the height of the ground under it and, with `objects` set to `slope`, tilted to it, nose up a hill and leaning across one. By default (`level`) a vehicle stands level, one end in the slope.
 
 The showcase cut its elevation tiles with the map region command (`npx neat-map-region … --terrain`), which reads them once from Mapterhorn, a free online service that joins open elevation data of the whole world into one set of tiles; [`NeatMap`](../components/map.md#neatmap) says how.
 
@@ -3610,7 +3610,11 @@ import { trafficFrames } from './traffic';
 export class Terrain {
   protected readonly tiles = AREA_TILES;
   protected readonly extras = AREA_EXTRAS;
-  protected readonly terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };
+  protected readonly terrain: NeatMapTerrain = {
+    ...AREA_TERRAIN,
+    exaggeration: 2,
+    objects: 'slope',
+  };
   protected readonly center = AREA_CENTER;
   protected readonly area = AREA_BOUNDS;
   protected readonly zooms = ZOOMS;
@@ -4042,7 +4046,7 @@ An app that serves the folder elsewhere gives its address in `assets`. Its serve
 
 Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The base map's labels stand over the buildings, and so over the frame's lines, points and grids. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
-**Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
+**Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`, and the frame's objects stand on it, level or, with `objects` set to `slope`, tilted to it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
 
 **Own tiles.** An app cuts its own tiles with the kit's command, `npx neat-map-region`, which runs Planetiler (onthegomap/planetiler on GitHub: with Homebrew, the single-file launcher, or its jar with Java 25) and writes the two files the map takes: `<name>.pmtiles` for `tiles` and `<name>-extras.pmtiles` for `extras`. The area is one or more shapes: `--box` (west, south, east, north, in degrees), `--around` (a point and a width and height in meters), or a named region of the kit's list, such as the nuScenes maps.
 
@@ -4276,6 +4280,10 @@ Where a map's terrain comes from and how strongly it shows: elevation tiles in t
 - **`exaggeration`** `number`, optional
 
   How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1.
+
+- **`objects`** `'level' | 'slope'`, optional
+
+  How the frame's objects stand on the terrain while the map is tilted: `level` (the default) at the ground under their middle, so on a slope one end sinks into it, or `slope`, tilted to the ground under them, front to back and side to side. `slope` asks the terrain's elevation at four points of each object instead of one, on every update of the frame.
 
 ### `NeatMapBasemap`
 

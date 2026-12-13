@@ -29,6 +29,13 @@ export interface NeatMapTerrain {
    * is no finite number, counts as 1.
    */
   readonly exaggeration?: number;
+  /**
+   * How the frame's objects stand on the terrain while the map is tilted: `level` (the default) at
+   * the ground under their middle, so on a slope one end sinks into it, or `slope`, tilted to the
+   * ground under them, front to back and side to side. `slope` asks the terrain's elevation at
+   * four points of each object instead of one, on every update of the frame.
+   */
+  readonly objects?: 'level' | 'slope';
 }
 
 /**

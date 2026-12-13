@@ -30,6 +30,16 @@ export interface SceneObject {
    * without, and for one that is no finite number.
    */
   readonly elevation?: number;
+  /**
+   * Radians its front stands above its back, up a slope, turning it about its left-right axis; 0
+   * without, and for one that is no finite number.
+   */
+  readonly pitch?: number;
+  /**
+   * Radians its left side stands above its right, turning it about its front-back axis after the
+   * pitch; 0 without, and for one that is no finite number.
+   */
+  readonly roll?: number;
 }
 
 /** A 3D model's length and width, each in its heights: its proportions. */
@@ -70,10 +80,11 @@ export function objectSize(
 /**
  * The column-major matrix that takes the template's frame to the scene, relative to `origin` (a
  * position in Mercator units): scaled to `size` (meters, measured in Mercator units at the object's
- * latitude), turned to its bearing, and standing on the ground (its bottom at its elevation, in
- * Mercator units at its latitude as its size is; at z 0 without one) with its center over its
- * position. Its longitude is taken on the copy of the world nearest the origin's. Written
- * into `out`; null for a position or a bearing that is no finite number.
+ * latitude), turned to its bearing, then by its `pitch` about its left-right axis and its `roll`
+ * about its front-back axis, and standing on the ground: the middle of its bottom at its position
+ * and its elevation (in Mercator units at its latitude as its size is; at z 0 without one). Its
+ * longitude is taken on the copy of the world nearest the origin's. Written into `out`; null for a
+ * position or a bearing that is no finite number.
  *
  * Its determinant is negative, and that is right: the template's frame turns counter-clockwise
  * from x to y seen from above, the scene's (east, then south) clockwise, so the matrix mirrors.
@@ -90,31 +101,46 @@ export function objectMatrix(
   const length = size[0] * perMeter;
   const width = size[1] * perMeter;
   const height = size[2] * perMeter;
-  const ground = elevation !== undefined && Number.isFinite(elevation) ? elevation * perMeter : 0;
+  const ground = finiteOr0(elevation) * perMeter;
   const turn = (bearing * Math.PI) / 180;
   const sin = Math.sin(turn);
   const cos = Math.cos(turn);
+  const pitch = finiteOr0(object.pitch);
+  const roll = finiteOr0(object.roll);
+  const [sinP, cosP, sinR, cosR] = [
+    Math.sin(pitch),
+    Math.cos(pitch),
+    Math.sin(roll),
+    Math.cos(roll),
+  ];
   const originLon = origin[0] * 360 - 180;
-  // Forward, x, goes to the bearing: (sin, -cos), north being -y.
-  out[0] = sin * length;
-  out[1] = -cos * length;
-  out[2] = 0;
+  // Level, forward (x) goes to the bearing, (sin, -cos, 0) with north -y, left (y) to the bearing
+  // less 90°, (-cos, -sin, 0), and up (z) is (0, 0, 1). The pitch turns forward toward up, then the
+  // roll turns left toward the pitched up.
+  out[0] = sin * cosP * length;
+  out[1] = -cos * cosP * length;
+  out[2] = sinP * length;
   out[3] = 0;
-  // Left, y, goes to the bearing less 90°: (-cos, -sin).
-  out[4] = -cos * width;
-  out[5] = -sin * width;
-  out[6] = 0;
+  out[4] = (-cos * cosR - sin * sinP * sinR) * width;
+  out[5] = (-sin * cosR + cos * sinP * sinR) * width;
+  out[6] = cosP * sinR * width;
   out[7] = 0;
-  out[8] = 0;
-  out[9] = 0;
-  out[10] = height;
+  const up = [-sin * sinP * cosR + cos * sinR, cos * sinP * cosR + sin * sinR, cosP * cosR];
+  out[8] = up[0] * height;
+  out[9] = up[1] * height;
+  out[10] = up[2] * height;
   out[11] = 0;
-  out[12] = mercatorX(nearestLongitude(lon, originLon)) - origin[0];
-  out[13] = mercatorY(lat) - origin[1];
-  out[14] = ground + height / 2;
+  // The center is half the height up from the middle of the bottom.
+  out[12] = mercatorX(nearestLongitude(lon, originLon)) - origin[0] + (up[0] * height) / 2;
+  out[13] = mercatorY(lat) - origin[1] + (up[1] * height) / 2;
+  out[14] = ground + (up[2] * height) / 2;
   out[15] = 1;
   return out;
 }
+
+/** A number, or 0 for none or one that is no finite number. */
+const finiteOr0 = (value: number | undefined): number =>
+  value !== undefined && Number.isFinite(value) ? value : 0;
 
 /**
  * The 8 corners of the template's unit box (each coordinate ±0.5) through `matrix`, as x, y, z

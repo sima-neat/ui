@@ -460,6 +460,19 @@ describe('NeatMap', () => {
         expect(credit()).toBeUndefined();
       });
 
+      it('tells the engine whether the objects stand tilted to the slope, level by default', async () => {
+        const onSlope = vi.spyOn(MapEngine.prototype, 'setObjectsOnSlope');
+        host.terrain.set({ tiles: 'map/dem.pmtiles' });
+        await settle();
+        expect(onSlope).toHaveBeenLastCalledWith(false);
+        host.terrain.set({ tiles: 'map/dem.pmtiles', objects: 'slope' });
+        await settle();
+        expect(onSlope).toHaveBeenLastCalledWith(true);
+        host.terrain.set(null);
+        await settle();
+        expect(onSlope).toHaveBeenLastCalledWith(false);
+      });
+
       it('counts an exaggeration that is no number as 1, and resolves relative tiles on the document', async () => {
         vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
         host.pitch.set(30);
