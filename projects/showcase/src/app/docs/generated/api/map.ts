@@ -254,7 +254,7 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": ": objects, points, lines and grids, over everything of the base map;"
+                "text": ": objects, points, lines and grids, over everything of the base map but, on a tilted map, its labels;"
               }
             ],
             [
@@ -566,7 +566,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " letting it show faintly. The objects' headings and the hover outline stay on the ground. "
+              "text": " letting it show faintly. The base map's labels stand over the buildings, and so over the frame's lines, points and grids. The objects' headings and the hover outline stay on the ground. "
             },
             {
               "kind": "code",

@@ -61,6 +61,8 @@ export function dataSources(): Record<string, GeoJSONSourceSpecification> {
 
 /** A part's areas' layer, the part's first: it takes its source's id. */
 const areasLayer = (part: DataPart): string => sourceId(part, 'areas');
+/** The background's last layer, its points: the base map's labels go over it on a flat map. */
+export const BACKGROUND_LAST = sourceId('background', 'points');
 /**
  * The frame's last layer of its own: the custom layers of its points and objects go over it, in
  * that order, under the buildings in 3D.
@@ -69,8 +71,8 @@ export const FRAME_LAST = `${sourceId('frame', 'lines')}-dotted`;
 /**
  * The layer the frame's objects in 3D (a custom layer, `objects-3d-layer.ts`) are drawn under: the
  * foreground's first, so the objects stand over the whole frame, the objects' headings and hover
- * outline on the ground included, and over the buildings in 3D, which the style puts between the
- * two.
+ * outline on the ground included, and over the buildings in 3D and the base map's labels, which
+ * the style puts between the two on a tilted map.
  */
 export const OBJECTS_3D_BEFORE = areasLayer('foreground');
 /** How much wider the highlight is than the object's outline, CSS px: the bird's-eye view's. */

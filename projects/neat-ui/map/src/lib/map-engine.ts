@@ -25,7 +25,14 @@ import {
   OBJECTS_3D_BEFORE,
 } from './data-layers';
 import { footprint } from './footprint';
-import { type MapTilt, TERRAIN, tiltedStyle, tiltVisibility } from './map-style';
+import {
+  isLabel,
+  labelsAfter,
+  type MapTilt,
+  TERRAIN,
+  tiltedStyle,
+  tiltVisibility,
+} from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
 import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
 import { ModelStore } from './model-template';
@@ -863,14 +870,36 @@ export class MapEngine {
 
   /** Puts a custom layer just over `after`, as `place` puts one under a layer. */
   private placeAfter(layer: CustomLayerInterface, after: string): void {
+    if (this.map.getLayer(layer.id)) this.moveAfter(layer.id, after);
+    else this.map.addLayer(layer, this.layerAfter(layer.id, after));
+  }
+
+  /** Moves the layer `id` just over `after`, where it is not there already. */
+  private moveAfter(id: string, after: string): void {
     const order = this.map.getLayersOrder();
-    const at = order.indexOf(layer.id);
-    if (at >= 0 && order[at - 1] === after) return;
-    const others = order.filter((id) => id !== layer.id);
-    // The layer to go under; none puts it on top.
-    const next = others[others.indexOf(after) + 1];
-    if (at < 0) this.map.addLayer(layer, next);
-    else this.map.moveLayer(layer.id, next);
+    if (order[order.indexOf(id) - 1] === after) return;
+    this.map.moveLayer(id, this.layerAfter(id, after));
+  }
+
+  /** The layer just over `after` but `id`, which `id` goes under to be over `after`; none on top. */
+  private layerAfter(id: string, after: string): string | undefined {
+    const others = this.map.getLayersOrder().filter((other) => other !== id);
+    return others[others.indexOf(after) + 1];
+  }
+
+  /**
+   * Moves the base map's labels, in their order, just over the layer the tilt puts them over
+   * (`labelsAfter`), where they are not: a style given since is in that order already
+   * (`tiltedStyle`), so only a flip of the tilt moves them.
+   */
+  private placeLabels(): void {
+    let after = labelsAfter(this.tilted);
+    if (!this.map.getLayer(after)) return;
+    const labels = this.map.getLayersOrder().filter((id) => isLabel(this.map.getLayer(id)!));
+    for (const id of labels) {
+      this.moveAfter(id, after);
+      after = id;
+    }
   }
 
   /**
@@ -897,7 +926,7 @@ export class MapEngine {
    * uploads nothing, and no renderer is made in the middle of MapLibre's frame); the objects'
    * footprints on the ground but while the 3D layer draws them (their headings and the hover
    * outline stay); then each layer a tilt switches shown or hidden, as the layer can draw once
-   * added.
+   * added, and the base map's labels over the buildings in 3D while tilted, under the frame flat.
    */
   private syncTilt(): void {
     if (!this.ready()) return;
@@ -911,6 +940,7 @@ export class MapEngine {
       if ((this.map.getLayoutProperty(id, 'visibility') ?? 'visible') === visibility) continue;
       this.map.setLayoutProperty(id, 'visibility', visibility);
     }
+    this.placeLabels();
     this.syncTerrain();
   }
 

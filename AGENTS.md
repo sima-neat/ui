@@ -1565,7 +1565,7 @@ and a style language are where a renderer's years go.
   nothing is tried again. The showcase's example specs run in jsdom and see that note.
 - **The app's data draws over the base map** in every look, `none` included, as the bird's-eye view
   draws it, in degrees: `frame` (objects, points, lines and grids, what is there now) over
-  everything, and two layers that change rarely, `background` over the base map's areas and roads
+  everything (on a tilted map but for the labels, as 3D below says), and two layers that change rarely, `background` over the base map's areas and roads
   and under its labels, so a lane reads under the street names, and `foreground` over everything.
   Positions are `lat` and `lon` (WGS84), and a coordinate list is a `Float64Array` of longitude,
   latitude pairs (`lonLat`), GeoJSON's order, 64-bit since a 32-bit float holds a longitude near 8°
@@ -1772,10 +1772,15 @@ and a style language are where a renderer's years go.
   OpenStreetMap ties it to its parts by a relation, which most buildings lack, unless it runs with
   `--building_hide_outlines_with_parts` (an outline its parts cover more than half of): the
   showcase's tiles are cut with it, and `NeatMap`'s doc tells apps to cut theirs so. It goes over
-  the base map's roads and labels and over the frame's flat layers, under the 3D objects and the
-  foreground. Why that order: MapLibre draws layers in order and a flat layer tests no depth, so a
-  flat layer after the buildings would paint over a building standing in front of it; everything on
-  the ground lies under them, and the objects are three.js's, hidden behind a building by depth.
+  the base map's roads and over the frame's flat layers, under the base map's labels, the 3D objects
+  and the foreground. Why that order: MapLibre draws layers in order and a flat layer tests no
+  depth, so a flat layer after the buildings would paint over a building standing in front of it;
+  everything on the ground lies under them, and the objects are three.js's, hidden behind a
+  building by depth. The labels are the exception: MapLibre hides no label behind a building
+  either, and under the buildings a label was cut by every building in front of it, so the tilt
+  moves them over the buildings (`labelsAfter` in `map-style.ts`, applied by `tiltedStyle` to a
+  given style and by the engine's `placeLabels` when the tilt flips), which puts them over the
+  frame's flat layers too while tilted; flat, they stay under the frame, as before.
   `followBearing` on a tilted map drives along in 3D behind the followed object.
 - **Terrain, opt-in.** `terrain` (`NeatMapTerrain`: `tiles` and `exaggeration`) is null by default,
   and then the map is as without it: no `terrain` source, no hillshade layer, nothing fetched, no

@@ -4009,7 +4009,7 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 
 Over the base map it draws the app's data, in every look:
 
-- what is there now, `frame`: objects, points, lines and grids, over everything of the base map;
+- what is there now, `frame`: objects, points, lines and grids, over everything of the base map but, on a tilted map, its labels;
 - what changes rarely, `background` and `foreground`: lines, points and GeoJSON, the first under the base map's labels and the second over everything.
 
 Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs, as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays' classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
@@ -4040,7 +4040,7 @@ The app serves the map's assets: the label fonts and MapLibre's worker, the part
 
 An app that serves the folder elsewhere gives its address in `assets`. Its server must serve the worker's `.mjs` file as JavaScript (`text/javascript`): a browser starts no module worker sent as anything else, `application/octet-stream` included.
 
-Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
+Tilted (`pitch` above 0), the map is in 3D: the frame's objects are drawn as 3D models or boxes in their label's color, and the buildings of the `full` and `quiet` looks stand up, solid by default, hiding what is behind them, or with `buildings` set to `see-through` letting it show faintly. The base map's labels stand over the buildings, and so over the frame's lines, points and grids. The objects' headings and the hover outline stay on the ground. `models` says which 3D model a label gets, any other label being a box; the map's assets hold a sedan, [`NEAT_MAP_SEDAN`](../components/map.md#neat_map_sedan). The 3D drawing loads on the first tilt, so a flat map carries none of it. Where it cannot draw on the browser's WebGL (it needs WebGL 2), the objects stay as a flat map draws them, said once in dev mode.
 
 **Terrain.** `terrain` adds relief, opt-in: with it null, the default, nothing of it is fetched or drawn. Set, the `full` and `quiet` looks shade the slopes as hillshade, and while the map is tilted the base map stands on a mesh of the elevation, stretched by `exaggeration`. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn", while it is set.
 

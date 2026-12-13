@@ -2,12 +2,14 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 import profile from '../../../planetiler/neat-map-extras.yml' with { loader: 'text' };
 
-import { DATA_SOURCES, dataLayers, dataSources } from './data-layers';
+import { BACKGROUND_LAST, DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
   BUILDING_OPACITY,
   EXTRAS_KINDS,
   HILLSHADE_EXAGGERATION,
   HILLSHADE_SOURCE,
+  isLabel,
+  labelsAfter,
   MAP_TOKENS,
   MapColors,
   MapColorToken,
@@ -481,6 +483,51 @@ describe('tiltedStyle', () => {
         'building-line': 'none',
         'building-3d': 'visible',
       });
+    }
+  });
+
+  const ids = (style: StyleSpecification) => layers(style).map((l) => l.id);
+  const labelIds = (style: StyleSpecification) =>
+    layers(style)
+      .filter(isLabel)
+      .map((l) => l.id);
+
+  it('takes the symbol layers of the base map for its labels, and nothing else', () => {
+    const style = mapStyle(input('full'));
+    expect(labelIds(style)).toEqual([
+      'road-name',
+      'water-name',
+      'place-region',
+      'place-city',
+      'place-town',
+      'place-small',
+      'poi-name',
+    ]);
+    expect(layers(style).filter((l) => l.type === 'symbol')).toHaveLength(7);
+  });
+
+  it('keeps the labels under the frame on a flat map, as the style places them', () => {
+    const style = mapStyle(input('full'));
+    const flat = tiltedStyle(style, { tilted: false, objectsIn3d: false });
+    expect(ids(flat)).toEqual(ids(style));
+    const at = ids(flat).indexOf(BACKGROUND_LAST);
+    expect(labelsAfter(false)).toBe(BACKGROUND_LAST);
+    expect(ids(flat).slice(at + 1, at + 8)).toEqual(labelIds(style));
+    expect(ids(flat)[at + 8]).toBe('neat-frame-areas');
+  });
+
+  it('puts the labels over the buildings in 3D at a tilt, in their order, under the foreground', () => {
+    for (const basemap of ['full', 'quiet'] as const) {
+      const style = mapStyle(input(basemap));
+      const tilted = tiltedStyle(style, { tilted: true, objectsIn3d: true });
+      const labels = labelIds(style);
+      const at = ids(tilted).indexOf('building-3d');
+      expect(ids(tilted).slice(at + 1, at + 1 + labels.length)).toEqual(labels);
+      expect(ids(tilted)[at + 1 + labels.length]).toBe('neat-foreground-areas');
+      // The rest keeps its order, and back flat the labels are where the style had them.
+      const rest = (s: StyleSpecification) => ids(s).filter((id) => !labels.includes(id));
+      expect(rest(tilted)).toEqual(rest(style));
+      expect(ids(tiltedStyle(tilted, { tilted: false, objectsIn3d: false }))).toEqual(ids(style));
     }
   });
 

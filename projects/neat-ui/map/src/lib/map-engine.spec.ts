@@ -4,8 +4,8 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { dataLayers, dataSources, gridCoordinates } from './data-layers';
-import { MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
+import { BACKGROUND_LAST, dataLayers, dataSources, gridCoordinates } from './data-layers';
+import { isLabel, MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
 import type { Three } from './model-template';
 import { OBJECTS_3D_LAYER, Objects3dLayer } from './objects-3d-layer';
@@ -1222,10 +1222,16 @@ describe('MapEngine', () => {
        * The 3D layer is on the map over the frame, its objects on the ground and the buildings in
        * 3D, and under the foreground.
        */
+      const labels = () =>
+        (map().layers as { id: string; type: string; source?: unknown }[])
+          .filter(isLabel)
+          .map((layer) => layer.id);
       const expect3dInPlace = () => {
-        const at = shown().indexOf(OBJECTS_3D_LAYER);
+        // The labels a tilt moves over the buildings aside (the next spec places them).
+        const order = shown().filter((id) => !labels().includes(id));
+        const at = order.indexOf(OBJECTS_3D_LAYER);
         expect(at, 'the 3D layer is on the map').toBeGreaterThan(0);
-        expect(shown().slice(at - 2, at + 2)).toEqual([
+        expect(order.slice(at - 2, at + 2)).toEqual([
           OBJECTS_LAYER,
           'building-3d',
           OBJECTS_3D_LAYER,
@@ -1603,6 +1609,29 @@ describe('MapEngine', () => {
         await settle();
         expect(loadThree).toHaveBeenCalledTimes(1);
         expect(customAdds(OBJECTS_3D_LAYER)).toHaveLength(1);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('moves the labels over the buildings in 3D while tilted, and back under the frame flat', async () => {
+        tiltEngine();
+        const names = labels();
+        expect(names).toHaveLength(7);
+        /** The layer just under the labels, and the one just over them, if they are together. */
+        const around = () => {
+          const at = shown().indexOf(names[0]);
+          expect(shown().slice(at, at + names.length)).toEqual(names);
+          return [shown()[at - 1], shown()[at + names.length]];
+        };
+        expect(around()).toEqual([BACKGROUND_LAST, 'neat-frame-areas']);
+        tilt(30);
+        expect(around()).toEqual(['building-3d', 'neat-foreground-areas']);
+        await settle();
+        expect(around(), 'under the objects in 3D').toEqual(['building-3d', OBJECTS_3D_LAYER]);
+        const moves = map().argsOf('moveLayer').length;
+        tilt(50);
+        expect(map().argsOf('moveLayer'), 'more tilt moves nothing').toHaveLength(moves);
+        tilt(0);
+        expect(around()).toEqual([BACKGROUND_LAST, 'neat-frame-areas']);
         expect(errors).not.toHaveBeenCalled();
       });
 

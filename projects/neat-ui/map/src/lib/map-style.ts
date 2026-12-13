@@ -15,7 +15,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { dataLayers, dataSources } from './data-layers';
+import { BACKGROUND_LAST, dataLayers, dataSources } from './data-layers';
 import type { NeatMapBasemap, NeatMapBuildings } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 import type { terrainSource } from './tiles';
@@ -277,8 +277,9 @@ function areas(c: MapColors, shade: boolean): LayerSpecification[] {
  * The buildings in 3D, shown in place of the flat ones while the map is tilted (`tiltedStyle`).
  * MapLibre draws the layers in order and a flat layer tests no depth, so a flat layer after them
  * would paint over a building standing in front of it: they go over everything that lies on the
- * ground (the base map, its labels and the frame), which nothing on the ground can stand in front
- * of, and under the frame's objects in 3D, which are hidden behind them by depth. A building's
+ * ground (the base map and the frame), which nothing on the ground can stand in front of, and
+ * under the base map's labels, which the tilt moves over them (`labelsAfter`), and the frame's
+ * objects in 3D, which are hidden behind them by depth. A building's
  * outline that OpenMapTiles marks `hide_3d` is left out, as its own styles leave it: the tiles
  * hold its parts (`building:part`) too, and both standing, their walls in one another flicker.
  */
@@ -622,7 +623,8 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * the `background` part over the base map's fills and roads and under its labels, so a lane the app
  * draws does not hide a street's name; the frame and the `foreground` over everything of the base
  * map. The buildings are drawn flat and, hidden until the map is tilted (`tiltedStyle`), in 3D: over
- * the frame, which lies on the ground, and under the `foreground` (`buildings3d`). With the extras'
+ * the frame, which lies on the ground, and under the `foreground` (`buildings3d`); the tilt moves
+ * the labels over them (`labelsAfter`). With the extras'
  * tiles, `full` and `quiet` draw them too, over the areas and under the roads.
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
@@ -698,19 +700,42 @@ export function tiltVisibility(tilt: MapTilt): ReadonlyMap<string, 'visible' | '
   ]);
 }
 
+/** Whether `layer` is one of the base map's labels: its text, the one kind of symbol it draws. */
+export function isLabel(layer: { readonly type: string; readonly source?: unknown }): boolean {
+  return layer.type === 'symbol' && layer.source === SOURCE;
+}
+
 /**
- * `style` with the layers a tilt switches shown or hidden for `tilt`, the others as they were: the
- * engine gives every style through it, so a new scheme's style keeps the tilt.
+ * The layer the base map's labels go just over, in their order. Flat, the background's last, as
+ * `mapStyle` places them: under the frame, so the app's data covers a street's name. Tilted, the
+ * buildings in 3D: MapLibre hides no label behind a building, so under them a label was cut by
+ * every building standing in front of it. Over them, the labels are also over the frame's flat
+ * layers, which must stay under the buildings, and under the objects in 3D and the foreground.
+ */
+export function labelsAfter(tilted: boolean): string {
+  return tilted ? 'building-3d' : BACKGROUND_LAST;
+}
+
+/**
+ * `style` with the layers a tilt switches shown or hidden for `tilt`, the labels just over the
+ * layer `labelsAfter` names, the others as they were: the engine gives every style through it, so
+ * a new scheme's style keeps the tilt.
  */
 export function tiltedStyle(style: StyleSpecification, tilt: MapTilt): StyleSpecification {
   const visibility = tiltVisibility(tilt);
-  return {
-    ...style,
-    layers: style.layers.map((layer) => {
-      const shown = visibility.get(layer.id);
-      return shown
-        ? ({ ...layer, layout: { ...layer.layout, visibility: shown } } as LayerSpecification)
-        : layer;
-    }),
-  };
+  const layers = style.layers.map((layer) => {
+    const shown = visibility.get(layer.id);
+    return shown
+      ? ({ ...layer, layout: { ...layer.layout, visibility: shown } } as LayerSpecification)
+      : layer;
+  });
+  return { ...style, layers: withLabelsAfter(layers, labelsAfter(tilt.tilted)) };
+}
+
+/** `layers` with the labels, in their order, just over `after`; as they were without it. */
+function withLabelsAfter(layers: LayerSpecification[], after: string): LayerSpecification[] {
+  const rest = layers.filter((layer) => !isLabel(layer));
+  const at = rest.findIndex((layer) => layer.id === after);
+  if (at < 0) return layers;
+  return [...rest.slice(0, at + 1), ...layers.filter(isLabel), ...rest.slice(at + 1)];
 }
