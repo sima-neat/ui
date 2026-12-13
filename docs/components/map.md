@@ -3566,11 +3566,11 @@ figcaption {
 
 The map with terrain: the hills and the valley under it. `terrain` takes elevation tiles, here the showcase's own, and is null by default, when the map is as it was and fetches nothing of it.
 
-With terrain the map shades the slopes, flat as well as tilted (the hillshade, in the theme's colors), and while it is tilted, as here, the land rises: the city stands on the ground, and the hills beyond it stand above it. `exaggeration` stretches the heights (here twice, to show the slopes of a gentle valley). Drag to turn and tilt the map.
+With terrain the map shades the slopes, flat as well as tilted (the hillshade, in the theme's colors), and while it is tilted, as here, the land rises: the city stands on the ground, and the hills beyond it stand above it. `exaggeration` stretches the heights: 1, the default, is true scale; this example sets 2 so that the slopes of a gentle valley show. Drag to pan, turn the wheel to zoom, and right-drag to turn and tilt. The map keeps to the area its tiles cover (`panBounds`, `zoomExtent`): beyond the elevation tiles the ground lies at 0 m, a wall on a tilted map, so they reach wider than the view can.
 
 The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it in 3D while the map is tilted, each vehicle at the height of the ground under it.
 
-The showcase cut its elevation tiles with the map region command (`npx neat-map-region … --terrain`), which reads them from Mapterhorn once; [`NeatMap`](../components/map.md#neatmap) says how.
+The showcase cut its elevation tiles with the map region command (`npx neat-map-region … --terrain`), which reads them once from Mapterhorn, a free online service that joins open elevation data of the whole world into one set of tiles; [`NeatMap`](../components/map.md#neatmap) says how.
 
 <details>
 <summary>Code</summary>
@@ -3585,7 +3585,14 @@ import {
   type NeatMapModels,
   type NeatMapTerrain,
 } from '@sima-palette/ui/map';
-import { AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
+import {
+  AREA_BOUNDS,
+  AREA_CENTER,
+  AREA_EXTRAS,
+  AREA_TERRAIN,
+  AREA_TILES,
+  AREA_ZOOMS as ZOOMS,
+} from './area';
 import { trafficFrames } from './traffic';
 
 @Component({
@@ -3600,6 +3607,8 @@ export class Terrain {
   protected readonly extras = AREA_EXTRAS;
   protected readonly terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };
   protected readonly center = AREA_CENTER;
+  protected readonly area = AREA_BOUNDS;
+  protected readonly zooms = ZOOMS;
   protected readonly bearing = 120;
   protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
   protected readonly frame = trafficFrames();
@@ -3618,6 +3627,8 @@ export class Terrain {
   [zoom]="16.5"
   [pitch]="60"
   [bearing]="bearing"
+  [zoomExtent]="zooms"
+  [panBounds]="area"
   [frame]="frame()"
   [models]="models"
   interactive
@@ -4037,7 +4048,7 @@ npx neat-map-region nuscenes-singapore-one-north
 
 For each shape it downloads the smallest OpenStreetMap extract of Geofabrik's that holds it, once, into `~/.cache/neat-map-region` (`--osm <file>` reads one you have instead), cuts zoom 12 to 16 (`--minzoom`, `--maxzoom`) and prints what the app sets: `panBounds`, a `center` and the zooms. Shapes far apart go into one file, even from different extracts; shapes of different extracts close enough to share a tile are cut from one extract that holds both, or refused. `npx neat-map-region --help` lists the options and regions. The app serves both files with its static assets; the map then needs no network.
 
-`--terrain` also cuts the elevation from Mapterhorn into `<name>-terrain.pmtiles`, for `terrain` (`--terrain-maxzoom`, 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte ranges, and says how many and how large before it does.
+`--terrain` also cuts the elevation from Mapterhorn into `<name>-terrain.pmtiles`, for `terrain` (`--terrain-maxzoom`, 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte ranges, and says how many and how large before it does. Beyond the elevation tiles the ground lies at 0 m, so a tilted map that looks past their edge shows a wall there: cut the terrain wider than what the map lets the user see (its `panBounds` and `zoomExtent`, and the horizon of a tilted view from them), with a run of its own over a larger shape.
 
 The command cuts the base map with `--building_hide_outlines_with_parts`, which matters on a tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where the tiles mark the outline `hide_3d`, else both stand and the walls they share flicker in stripes. With the flag, Planetiler marks an outline its parts mostly cover.
 

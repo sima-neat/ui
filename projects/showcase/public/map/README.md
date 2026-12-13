@@ -4,9 +4,10 @@
 2 km of a city, at zoom 12 to 16. The examples show it from zoom 16 up, where MapLibre enlarges the
 zoom 16 tiles. `showcase-extras.pmtiles` holds the extras of the same area, the details the
 OpenMapTiles schema leaves out (single trees, tree rows, hedges, fences, walls), at zoom 15 and 16.
-`showcase-terrain.pmtiles` holds the terrain, the elevation around the area (4 km × 4 km, zoom 12 to 14,
-Terrarium-encoded 512 px tiles from Mapterhorn). Each is one file that the showcase serves as a static asset, read with HTTP range requests, so the
-docs and their pictures need no tile server and no network.
+`showcase-terrain.pmtiles` holds the terrain, the elevation around the area (4 km × 4 km, zoom 12
+to 14, Terrarium-encoded 512 px tiles from Mapterhorn). Each is one file that the showcase serves as
+a static asset, read with HTTP range requests, so the docs and their pictures need no tile server
+and no network.
 
 ## How it was made
 
@@ -35,16 +36,19 @@ for tile. A new cut replaces a file whole; keep all three under 6 MB together, s
 version.
 
 The terrain is cut over a wider box than the base tiles, so the slopes beyond the city show on a
-tilted map, with the kit's map region command, from Mapterhorn over the network (no Planetiler run):
+tilted map and its edge, where the ground drops to 0 m, stays beyond what the examples let the view
+reach. It was cut with a second run of the kit's map region command, which reads the elevation from
+Mapterhorn over the network:
 
 ```sh
 npx neat-map-region --name showcase --around 9.187424,48.773854,4000x4000 \
   --terrain --terrain-maxzoom 14 --osm stuttgart-regbez-latest.osm.pbf
 ```
 
-Only its `showcase-terrain.pmtiles` is kept: 1.9 MB, 17 tiles at zoom 12 to 14, cut on 2026-12-12.
-It stops at zoom 14 because zoom 15 made the file 5.9 MB, and a zoom 14 pixel (about 5 m) is finer
-than most of Mapterhorn's sources, which MapLibre enlarges above it.
+That run also cuts a base map and extras of the wider box with Planetiler, as every run does; they
+were discarded, and only its `showcase-terrain.pmtiles` is kept: 1.9 MB, 17 tiles at zoom 12 to 14,
+cut on 2026-12-12. It stops at zoom 14 because zoom 15 made the file 5.9 MB, and a zoom 14 pixel
+(about 5 m) is finer than most of Mapterhorn's sources, which MapLibre enlarges above it.
 
 ## License
 

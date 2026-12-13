@@ -296,7 +296,10 @@ function modelAddress(address: string, assets: string, base: string): string {
  * (`--terrain-maxzoom`, 13 to 17, 15 by default, sets its highest zoom; Mapterhorn's terrain ends
  * at 13 to 18 depending on the area, and above it MapLibre enlarges the last zoom). Without the
  * flag the command asks Mapterhorn for nothing. It reads only the tiles of your shapes, by byte
- * ranges, and says how many and how large before it does.
+ * ranges, and says how many and how large before it does. Beyond the elevation tiles the ground
+ * lies at 0 m, so a tilted map that looks past their edge shows a wall there: cut the terrain wider
+ * than what the map lets the user see (its `panBounds` and `zoomExtent`, and the horizon of a
+ * tilted view from them), with a run of its own over a larger shape.
  *
  * The command cuts the base map with `--building_hide_outlines_with_parts`, which matters on a
  * tilted map: a building that OpenStreetMap maps as an outline and parts stands right only where

@@ -5,7 +5,14 @@ import {
   type NeatMapModels,
   type NeatMapTerrain,
 } from '@sima-palette/ui/map';
-import { AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
+import {
+  AREA_BOUNDS,
+  AREA_CENTER,
+  AREA_EXTRAS,
+  AREA_TERRAIN,
+  AREA_TILES,
+  AREA_ZOOMS as ZOOMS,
+} from './area';
 import { trafficFrames } from './traffic';
 
 /**
@@ -14,14 +21,18 @@ import { trafficFrames } from './traffic';
  *
  * With terrain the map shades the slopes, flat as well as tilted (the hillshade, in the theme's
  * colors), and while it is tilted, as here, the land rises: the city stands on the ground, and the
- * hills beyond it stand above it. `exaggeration` stretches the heights (here twice, to show the
- * slopes of a gentle valley). Drag to turn and tilt the map.
+ * hills beyond it stand above it. `exaggeration` stretches the heights: 1, the default, is true
+ * scale; this example sets 2 so that the slopes of a gentle valley show. Drag to pan, turn the
+ * wheel to zoom, and right-drag to turn and tilt. The map keeps to the area its tiles cover
+ * (`panBounds`, `zoomExtent`): beyond the elevation tiles the ground lies at 0 m, a wall on a
+ * tilted map, so they reach wider than the view can.
  *
  * The app's data goes with the ground: the traffic round the loop lies on it flat, and stands on it
  * in 3D while the map is tilted, each vehicle at the height of the ground under it.
  *
  * The showcase cut its elevation tiles with the map region command (`npx neat-map-region …
- * --terrain`), which reads them from Mapterhorn once; `NeatMap` says how.
+ * --terrain`), which reads them once from Mapterhorn, a free online service that joins open
+ * elevation data of the whole world into one set of tiles; `NeatMap` says how.
  */
 @Component({
   selector: 'app-terrain',
@@ -35,6 +46,8 @@ export class Terrain {
   protected readonly extras = AREA_EXTRAS;
   protected readonly terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };
   protected readonly center = AREA_CENTER;
+  protected readonly area = AREA_BOUNDS;
+  protected readonly zooms = ZOOMS;
   protected readonly bearing = 120;
   protected readonly models: NeatMapModels = { car: NEAT_MAP_SEDAN };
   protected readonly frame = trafficFrames();

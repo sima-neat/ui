@@ -2455,7 +2455,23 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " stretches the heights (here twice, to show the slopes of a gentle valley). Drag to turn and tilt the map."
+            "text": " stretches the heights: 1, the default, is true scale; this example sets 2 so that the slopes of a gentle valley show. Drag to pan, turn the wheel to zoom, and right-drag to turn and tilt. The map keeps to the area its tiles cover ("
+          },
+          {
+            "kind": "code",
+            "text": "panBounds"
+          },
+          {
+            "kind": "text",
+            "text": ", "
+          },
+          {
+            "kind": "code",
+            "text": "zoomExtent"
+          },
+          {
+            "kind": "text",
+            "text": "): beyond the elevation tiles the ground lies at 0 m, a wall on a tilted map, so they reach wider than the view can."
           }
         ]
       },
@@ -2481,7 +2497,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": "), which reads them from Mapterhorn once; "
+            "text": "), which reads them once from Mapterhorn, a free online service that joins open elevation data of the whole world into one set of tiles; "
           },
           {
             "kind": "ref",
@@ -2510,7 +2526,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","type"],["text"," NeatMapModels,\n  "],
           ["keyword","type"],["text"," NeatMapTerrain,\n} "],
           ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
+          ["keyword","import"],["text"," {\n  AREA_BOUNDS,\n  AREA_CENTER,\n  AREA_EXTRAS,\n  AREA_TERRAIN,\n  AREA_TILES,\n  AREA_ZOOMS "],
+          ["keyword","as"],["text"," ZOOMS,\n} "],
+          ["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { trafficFrames } "],["keyword","from"],["text"," "],["string","'./traffic'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-terrain'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./12-terrain.example.html'"],["text",",\n  styleUrl: "],
@@ -2520,6 +2538,8 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," extras = AREA_EXTRAS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," terrain: NeatMapTerrain = { ...AREA_TERRAIN, exaggeration: 2 };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," area = AREA_BOUNDS;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = ZOOMS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bearing = 120;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," models: NeatMapModels = { car: NEAT_MAP_SEDAN };\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame = trafficFrames();\n}\n"]
@@ -2528,7 +2548,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "12-terrain.example.html",
         "code": [
-          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  [terrain]=\"terrain\"\n  label=\"Traffic in the city's valley, the hills beyond raised, seen from the north-west\"\n  [center]=\"center\"\n  [zoom]=\"16.5\"\n  [pitch]=\"60\"\n  [bearing]=\"bearing\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  interactive\n/>\n"]
+          ["text","<neat-map\n  [tiles]=\"tiles\"\n  [extras]=\"extras\"\n  [terrain]=\"terrain\"\n  label=\"Traffic in the city's valley, the hills beyond raised, seen from the north-west\"\n  [center]=\"center\"\n  [zoom]=\"16.5\"\n  [pitch]=\"60\"\n  [bearing]=\"bearing\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"area\"\n  [frame]=\"frame()\"\n  [models]=\"models\"\n  interactive\n/>\n"]
         ]
       },
       {
