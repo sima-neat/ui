@@ -446,7 +446,9 @@ const MAP_TREE_SHARE: Record<NeatColorScheme, number> = { light: 0.72, dark: 0.6
 const MAP_HILLSHADE_SHADOW_SHARE: Record<NeatColorScheme, number> = { light: 0.22, dark: 0.8 };
 /**
  * The hillshade's highlight lightens the land: white in light, the road's surface step in dark,
- * both over the land.
+ * both over the land. A label still reads at 4.5:1 on a fully lit slope, as on a shaded one (the
+ * theme spec holds both); in dark, where the labels are light, a stronger highlight is what would
+ * take that from them.
  */
 const MAP_HILLSHADE_HIGHLIGHT_SHARE: Record<NeatColorScheme, number> = { light: 0.6, dark: 0.4 };
 /**

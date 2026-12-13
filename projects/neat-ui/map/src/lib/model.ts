@@ -1,5 +1,4 @@
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
-import type { NeatMapTiles } from './tiles';
 
 /**
  * How much of the base map the map draws: `full` is the roads, water, buildings and every label,
@@ -15,18 +14,27 @@ export type NeatMapBasemap = 'full' | 'quiet' | 'none';
 export type NeatMapBuildings = 'solid' | 'see-through';
 
 /**
+ * Where a map's tiles come from: a TileJSON address, or the address of a `.pmtiles` file, absolute
+ * or relative to the document.
+ */
+export type NeatMapTiles = string;
+
+/**
  * Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium
  * encoding, drawn as hillshade and, while the map is tilted, as relief under the base map.
  */
 export interface NeatMapTerrain {
   /**
    * The elevation tiles: a TileJSON address, such as `NEAT_MAP_MAPTERHORN`, or the address of a
-   * `.pmtiles` file. They hold Terrarium-encoded 512 px tiles.
+   * `.pmtiles` file. They hold Terrarium-encoded 512 px tiles. The map credits Mapterhorn for them,
+   * as the tiles `NEAT_MAP_MAPTERHORN` names and the map region command cuts are its; an app with
+   * elevation from elsewhere gives that source's credit in `attribution`.
    */
   readonly tiles: NeatMapTiles;
   /**
-   * How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that
-   * is no finite number, counts as 1.
+   * How much the raised ground of a tilted map is stretched: 1 is true height, 0 is flat, up to 5.
+   * Unset, or a value that is no finite number, counts as 1. The hillshade shades the slopes as
+   * they are, whatever it is.
    */
   readonly exaggeration?: number;
   /**

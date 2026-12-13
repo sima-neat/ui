@@ -30,7 +30,7 @@ export type {
   NeatMapPoints,
   NeatMapPosition,
   NeatMapTerrain,
+  NeatMapTiles,
   NeatMapWheel,
 } from './lib/model';
 export { NEAT_MAP_MAPTERHORN, NEAT_MAP_OPENFREEMAP } from './lib/tiles';
-export type { NeatMapTiles } from './lib/tiles';

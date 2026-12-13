@@ -5328,7 +5328,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "exaggeration",
     "part": "NeatMapTerrain",
-    "text": "How much the relief is stretched: 1 is true height, 0 is flat, up to 5."
+    "text": "How much the raised ground of a tilted map is stretched: 1 is true height, 0 is flat, up to 5."
   },
   {
     "kind": "member",

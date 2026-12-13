@@ -1263,7 +1263,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn."
+                  "text": ", and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, \"Terrain: Mapterhorn\" linked to Mapterhorn's attribution page, while it is set, whatever the tiles; an app with elevation from elsewhere credits it in "
+                },
+                {
+                  "kind": "code",
+                  "text": "attribution"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Null, the default, is the map as without terrain: nothing is fetched or drawn."
                 }
               ]
             }
@@ -3705,7 +3713,24 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " file. They hold Terrarium-encoded 512 px tiles."
+                  "text": " file. They hold Terrarium-encoded 512 px tiles. The map credits Mapterhorn for them, as the tiles "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NEAT_MAP_MAPTERHORN",
+                  "name": "NEAT_MAP_MAPTERHORN"
+                },
+                {
+                  "kind": "text",
+                  "text": " names and the map region command cuts are its; an app with elevation from elsewhere gives that source's credit in "
+                },
+                {
+                  "kind": "code",
+                  "text": "attribution"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }
@@ -3721,7 +3746,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1."
+                  "text": "How much the raised ground of a tilted map is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1. The hillshade shades the slopes as they are, whatever it is."
                 }
               ]
             }
@@ -3804,7 +3829,7 @@ export const API: DocsEntry = {
           ]
         }
       ],
-      "source": "projects/neat-ui/map/src/lib/tiles.ts"
+      "source": "projects/neat-ui/map/src/lib/model.ts"
     },
     {
       "name": "NeatMapWheel",

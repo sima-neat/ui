@@ -1,10 +1,4 @@
-import type { NeatMapTerrain } from './model';
-
-/**
- * Where a map's tiles come from: a TileJSON address, or the address of a `.pmtiles` file, absolute
- * or relative to the document.
- */
-export type NeatMapTiles = string;
+import type { NeatMapTerrain, NeatMapTiles } from './model';
 
 /**
  * OpenFreeMap's planet tiles, the address to pass as `tiles` for a map of the world with no tile
@@ -25,6 +19,14 @@ export function isPmtiles(tiles: NeatMapTiles): boolean {
  * each of its sources' licenses, which the map credits in its corner while `terrain` is set.
  */
 export const NEAT_MAP_MAPTERHORN = 'https://tiles.mapterhorn.com/tilejson.json';
+
+/**
+ * The credit the map shows in its corner while `terrain` is set, whatever its tiles, its space a
+ * no-break space, and where it links: Mapterhorn's attribution page, which names each of its
+ * sources. Elevation tiles from elsewhere are credited by the app in `attribution`.
+ */
+export const TERRAIN_CREDIT = 'Terrain:\u00a0Mapterhorn';
+export const TERRAIN_CREDIT_SITE = 'https://mapterhorn.com/attribution';
 
 /**
  * The source address for `tiles` resolved against `baseURI`, so a relative address follows the

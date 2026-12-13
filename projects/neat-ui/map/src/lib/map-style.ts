@@ -18,7 +18,7 @@ import type {
 import { BACKGROUND_LAST, dataLayers, dataSources } from './data-layers';
 import type { NeatMapBasemap, NeatMapBuildings } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
-import type { terrainSource } from './tiles';
+import { TERRAIN_CREDIT, type terrainSource } from './tiles';
 
 /**
  * The map's color tokens, for `neatThemeColors`: each token's custom property by its name without
@@ -75,8 +75,8 @@ export interface MapStyleInput {
   /**
    * The elevation source (`terrainSource`'s answer), or null for none: the style then has no
    * `terrain` source and no hillshade, as before. With it, every look carries the `terrain` source
-   * for the engine's mesh, and `full` and `quiet` shade the relief under the areas' water from a
-   * second source of the same tiles (`HILLSHADE_SOURCE`).
+   * for the engine's mesh, and `full` and `quiet` shade the relief from a second source of the same
+   * tiles (`HILLSHADE_SOURCE`), the shading drawn just under the water.
    */
   terrain: ReturnType<typeof terrainSource> | null;
   /** How the buildings stand on a tilted map. */
@@ -92,11 +92,9 @@ export const TERRAIN = 'terrain';
  * mesh comes on and shades from the mesh's coarser tiles.
  */
 export const HILLSHADE_SOURCE = 'hillshade';
-/** The elevation source's credit, in the style's source. */
-const TERRAIN_ATTRIBUTION = 'Terrain: Mapterhorn';
 /**
  * How strongly the hillshade shades: 0.4, enough to show the relief on the land while it stays calm
- * under the app's data.
+ * under the app's data. The terrain's own `exaggeration` stretches the mesh alone, not this.
  */
 export const HILLSHADE_EXAGGERATION = 0.4;
 /** The extras' source, and the one layer of `planetiler/neat-map-extras.yml`. */
@@ -629,7 +627,7 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
   const { colors: c, basemap, source, glyphs, attribution, extras, terrain } = input;
-  const elevation = terrain && { ...terrain, attribution: TERRAIN_ATTRIBUTION };
+  const elevation = terrain && { ...terrain, attribution: TERRAIN_CREDIT };
   const terrainSources: StyleSpecification['sources'] = elevation ? { [TERRAIN]: elevation } : {};
   const background: LayerSpecification = {
     id: 'background',

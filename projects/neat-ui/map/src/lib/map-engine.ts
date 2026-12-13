@@ -34,13 +34,19 @@ import {
   tiltVisibility,
 } from './map-style';
 import { holdLatitude, nearestLongitude } from './mercator';
-import type { NeatMapBounds, NeatMapObjectId, NeatMapPosition, NeatMapWheel } from './model';
+import type {
+  NeatMapBounds,
+  NeatMapObjectId,
+  NeatMapPosition,
+  NeatMapTiles,
+  NeatMapWheel,
+} from './model';
 import { ModelStore } from './model-template';
 import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
 import { loadThree, type ThreeModules } from './three-modules';
-import { resolveTiles, type NeatMapTiles } from './tiles';
+import { resolveTiles } from './tiles';
 
 /*
  * The one unit that holds MapLibre and the pmtiles reader. It knows no Angular and runs outside

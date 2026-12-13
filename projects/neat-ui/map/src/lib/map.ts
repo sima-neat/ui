@@ -77,12 +77,14 @@ import type {
   NeatMapPick,
   NeatMapPosition,
   NeatMapTerrain,
+  NeatMapTiles,
   NeatMapWheel,
 } from './model';
 import { SUMMARY_MS, summaryText } from './summary';
 import {
   NEAT_MAP_OPENFREEMAP,
-  type NeatMapTiles,
+  TERRAIN_CREDIT,
+  TERRAIN_CREDIT_SITE,
   terrainExaggeration,
   terrainSource,
 } from './tiles';
@@ -101,9 +103,6 @@ const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
  */
 const OPENMAPTILES_ATTRIBUTION = '©\u00a0OpenMapTiles';
 const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
-/** The credit of the terrain's elevation tiles, shown while `terrain` is set, and where it links. */
-const TERRAIN_ATTRIBUTION = 'Terrain:\u00a0Mapterhorn';
-const TERRAIN_SITE = 'https://mapterhorn.com/attribution';
 
 /**
  * How far a press may move, CSS px, and still be a click (or a tap): MapLibre's own rule for its
@@ -463,7 +462,8 @@ export class NeatMap {
    * optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the
    * map is tilted raises the base map over it as a mesh, with the frame's points, lines and
    * objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles
-   * in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set.
+   * in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set,
+   * whatever the tiles; an app with elevation from elsewhere credits it in `attribution`.
    * Null, the default, is the map as without terrain: nothing is fetched or drawn.
    */
   readonly terrain = input<NeatMapTerrain | null>(null);
@@ -622,8 +622,8 @@ export class NeatMap {
   protected readonly osmCopyright = OSM_COPYRIGHT;
   protected readonly openMapTilesAttribution = OPENMAPTILES_ATTRIBUTION;
   protected readonly openMapTilesSite = OPENMAPTILES_SITE;
-  protected readonly terrainAttribution = TERRAIN_ATTRIBUTION;
-  protected readonly terrainSite = TERRAIN_SITE;
+  protected readonly terrainAttribution = TERRAIN_CREDIT;
+  protected readonly terrainSite = TERRAIN_CREDIT_SITE;
   protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
   /** Whether the browser could not draw the map: the figure says so in its place. */
   protected readonly unavailable = signal(false);

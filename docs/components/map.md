@@ -4089,7 +4089,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
-  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set. Null, the default, is the map as without terrain: nothing is fetched or drawn.
+  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set, whatever the tiles; an app with elevation from elsewhere credits it in `attribution`. Null, the default, is the map as without terrain: nothing is fetched or drawn.
 
 - **`buildings`** `NeatMapBuildings`, default `'solid'`
 
@@ -4275,11 +4275,11 @@ Where a map's terrain comes from and how strongly it shows: elevation tiles in t
 
 - **`tiles`** `NeatMapTiles`
 
-  The elevation tiles: a TileJSON address, such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn), or the address of a `.pmtiles` file. They hold Terrarium-encoded 512 px tiles.
+  The elevation tiles: a TileJSON address, such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn), or the address of a `.pmtiles` file. They hold Terrarium-encoded 512 px tiles. The map credits Mapterhorn for them, as the tiles [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) names and the map region command cuts are its; an app with elevation from elsewhere gives that source's credit in `attribution`.
 
 - **`exaggeration`** `number`, optional
 
-  How much the relief is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1.
+  How much the raised ground of a tilted map is stretched: 1 is true height, 0 is flat, up to 5. Unset, or a value that is no finite number, counts as 1. The hillshade shades the slopes as they are, whatever it is.
 
 - **`objects`** `'level' | 'slope'`, optional
 

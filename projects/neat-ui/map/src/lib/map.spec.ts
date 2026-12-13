@@ -449,9 +449,9 @@ describe('NeatMap', () => {
         expect(map().getTerrain()).toEqual({ source: 'terrain', exaggeration: 2 });
         expect(credit()?.textContent?.trim()).toBe('Terrain:\u00a0Mapterhorn');
         expect(credit()?.getAttribute('href')).toBe('https://mapterhorn.com/attribution');
-        expect(credit()?.closest('.attribution > *')?.parentElement).toBe(
-          element.querySelector('.attribution'),
-        );
+        // One of the corner's credits, as the others are, not inside another one.
+        const items = [...element.querySelectorAll('.attribution > *')];
+        expect(items.filter((item) => item.contains(credit()!))).toHaveLength(1);
         host.terrain.set(null);
         await settle();
         expect(styles().at(-1)!.sources).not.toHaveProperty('terrain');

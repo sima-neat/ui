@@ -564,7 +564,7 @@ describe('mapStyle, the terrain', () => {
       const style = mapStyle(withTerrain(basemap));
       expect(style.sources[TERRAIN]).toEqual({
         ...TERRAIN_SPEC,
-        attribution: 'Terrain: Mapterhorn',
+        attribution: 'Terrain:\u00a0Mapterhorn',
       });
       expect(style).not.toHaveProperty('terrain');
     });

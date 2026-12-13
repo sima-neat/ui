@@ -1855,8 +1855,11 @@ and a style language are where a renderer's years go.
   elevation (the 3D bullet above). `exaggeration` is 1 by default, held to 0 to 5, and a value that
   is no finite number counts as 1 (`terrainExaggeration`). The elevation tiles of both sources count
   for `aria-busy` as base sources. While `terrain` is set the map credits them in its corner as the
-  other credits, "Terrain: Mapterhorn", its space a no-break space, linked to
-  `https://mapterhorn.com/attribution`; `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free
+  other credits, in every look, `none` included: "Terrain: Mapterhorn", its space a no-break
+  space, linked to `https://mapterhorn.com/attribution` (`TERRAIN_CREDIT` in `tiles.ts`, which the
+  style's source carries too), whatever the tiles, since those of `NEAT_MAP_MAPTERHORN` and the
+  map region command are Mapterhorn's; an app with elevation from elsewhere credits it in
+  `attribution`, as `NeatMapTerrain.tiles` says. `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free
   online service with no guarantees, on `NEAT_MAP_OPENFREEMAP`'s terms, which the showcase and its
   pictures never use.
 
