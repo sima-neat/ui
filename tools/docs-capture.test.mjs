@@ -16,7 +16,7 @@ import {
   pictureFrame,
   pictureAreaProblem,
   picturePath,
-  REAL_CLOCK_ENTRIES,
+  REAL_CLOCK_PARTS,
   runJobs,
   serve,
   stalePictures,
@@ -457,11 +457,8 @@ describe('animationEncoding', () => {
 });
 
 describe('usesRealClock', () => {
-  it('takes an example that imports a part of an entry the list names, the chat', () => {
-    assert.deepEqual(REAL_CLOCK_ENTRIES, ['chat']);
-    for (const entry of REAL_CLOCK_ENTRIES) {
-      assert.equal(usesRealClock({ shows: [`@sima-palette/ui/${entry}#Anything`] }), true, entry);
-    }
+  it('takes an example that shows a part the list names, push-to-talk', () => {
+    assert.deepEqual(REAL_CLOCK_PARTS, ['@sima-palette/ui/chat#NeatPushToTalk']);
     assert.equal(
       usesRealClock({
         shows: ['@sima-palette/ui#NeatButton', '@sima-palette/ui/chat#NeatPushToTalk'],
@@ -470,10 +467,15 @@ describe('usesRealClock', () => {
     );
   });
 
-  it('leaves every other example to the fake clock, a name that only starts alike too', () => {
+  it("leaves every other example to the fake clock, the chat's other parts too", () => {
     assert.equal(usesRealClock({ shows: ['@sima-palette/ui#NeatButton'] }), false);
     assert.equal(usesRealClock({ shows: ['@sima-palette/ui/map#NeatMap'] }), false, 'measured');
-    assert.equal(usesRealClock({ shows: ['@sima-palette/ui/chatter#X'] }), false);
+    assert.equal(
+      usesRealClock({ shows: ['@sima-palette/ui/chat#NeatMessageBox'] }),
+      false,
+      'measured',
+    );
+    assert.equal(usesRealClock({ shows: ['@sima-palette/ui/chat#NeatPushToTalkX'] }), false);
     assert.equal(usesRealClock({ shows: [] }), false);
     assert.equal(usesRealClock({}), false);
   });

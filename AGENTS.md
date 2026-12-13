@@ -595,14 +595,15 @@ CONTRIBUTING.md's release steps say.
   longer `aria-busy`, the fake clock stepping a frame at a time until then, and so is the camera
   dialog once its preview is no longer busy; the example then runs its settle time again, so what
   the end of loading starts (Take fading in) ends too. Chrome's fake camera shows the showcase's
-  shelf picture (`tools/fake-camera.mjs`, a Y4M frame), not its moving test pattern. Since each example has
-  a context and a clock of its own, the tool takes several at once (`--jobs`, 6 by default, the
-  knee on an 8-core laptop: the whole capture from 1057 s to 494 s, about 4 GB of memory at its
-  peak), the light and dark schemes together, and the chat's examples alone after the rest
-  (`REAL_CLOCK_ENTRIES`), since its camera and voice run on the real clock in a way load changes.
-  Which examples go alone was measured, not assumed: taken beside others, the maps' pictures came
-  out byte for byte the same, and the video tiles' differ only as two runs alone do. A new entry
-  goes on the list when its pictures beside others differ by more than between two runs alone.
+  shelf picture (`tools/fake-camera.mjs`, a Y4M frame), not its moving test pattern. Since each
+  example has a context and a clock of its own, the tool takes several at once (`--jobs`, 6 by
+  default, the knee on an 8-core laptop: the whole capture from 1057 s to about 330 s, about 4 GB
+  of memory at its peak), the light and dark schemes together, and push-to-talk's examples alone
+  after the rest (`REAL_CLOCK_PARTS`), since it records the fake microphone in real time, which
+  load stretches. Which examples go alone was measured, not assumed: taken beside others, the
+  maps' and the chat parts' stills came out byte for byte the same, and the video tiles' and the
+  chat parts' other animations differ only as two runs alone do. A new part goes on the list when
+  its pictures beside others differ by more than between two runs alone.
   A map reads its `.pmtiles` file by range requests, which the tool's server answers. Fixed viewport and pixel
   ratio, reduced motion, the corners transparent; Chrome's canvas encodes, so there is no image
   library for the stills. An `@animated` example is also taken as an animation,

@@ -105,7 +105,8 @@ export const DEFAULTS = {
    * that depend on the real clock (`usesRealClock`) are taken one at a time after the rest. 6 was
    * the knee on an 8-core laptop (2026-12-13, the whole capture): 1 took 1057 s, 2 784, 4 693, 6
    * 634, 8 626, 12 614 with the maps, videos and chat alone; with only the chat alone, 6 took
-   * 494 s, and its peak memory was about 4 GB over what was in use before. At 12, a scripted
+   * 494 s, and with only push-to-talk alone about 330 s; its peak memory was about 4 GB over what
+   * was in use before. At 12, a scripted
    * animation came out with its frames merged differently, as at 6 now and then: the steps' CSS
    * transitions run on the browser's clock between the tool's steps.
    */
@@ -216,8 +217,8 @@ showcase first (npm run docs:capture does both).
                      Chrome; chromium after \`npx playwright install chromium\`)
   --settle <ms>      how long each example runs on the fake clock before its picture,
                      unless its @still says (${DEFAULTS.settleMs})
-  --jobs <n>         how many examples are taken at once (${DEFAULTS.jobs}); the chat parts,
-                     whose camera and voice run on the real clock, one at a time after
+  --jobs <n>         how many examples are taken at once (${DEFAULTS.jobs}); those of
+                     push-to-talk, which records in real time, one at a time after
   --help             this text`;
 
 /** The options from the command line's arguments; throws with the reason for one it cannot read. */
@@ -856,23 +857,23 @@ async function inContext(browser, settings, use) {
 }
 
 /**
- * The kit's entries whose examples are taken alone, since what they show depends on the real
- * clock in a way load changes: the chat's camera dialog shows the fake camera once it has started
- * in real time (taken beside others, it showed the camera where alone it had not started yet), and
- * its voice examples record the fake microphone and read aloud in real time. Measured, not
- * assumed (2026-12-13, the pictures of a run beside others against one alone): the maps came out
- * byte for byte the same (their tiles are parsed on the real clock, but the capture waits for
- * them), and the video tiles and the region editor on them differ only as two runs alone do (the
- * video plays on the browser's clock), so they are taken with the rest. A new entry goes here
- * when its pictures differ beside others by more than they do between two runs alone.
+ * The kit parts whose examples are taken alone, since what they show depends on the real clock in
+ * a way load changes: push-to-talk records Chrome's fake microphone in real time, so its animation
+ * shows another level for each frame as load stretches the real time between frames. Measured, not
+ * assumed (2026-12-13, the pictures of a run beside others against two runs alone): push-to-talk's
+ * animation differed beside others in 10 % of its pixels, against 5 % between two runs alone; every
+ * still of the chat parts came out byte for byte the same, the camera dialog's too since the
+ * capture waits for its first frame, and their other animations within a fraction of a percent;
+ * the maps byte for byte the same (their tiles are parsed on the real clock, but the capture waits
+ * for them), and the video tiles and the region editor on them differ only as two runs alone do
+ * (the video plays on the browser's clock), so all of them are taken with the rest. A part goes
+ * here when its examples' pictures differ beside others by more than between two runs alone.
  */
-export const REAL_CLOCK_ENTRIES = ['chat'];
+export const REAL_CLOCK_PARTS = ['@sima-palette/ui/chat#NeatPushToTalk'];
 
-/** Whether an example uses an entry of `REAL_CLOCK_ENTRIES`, by the kit parts it imports. */
+/** Whether an example shows a part of `REAL_CLOCK_PARTS`, by the kit parts it imports. */
 export function usesRealClock(example) {
-  return (example.shows ?? []).some((shown) =>
-    REAL_CLOCK_ENTRIES.some((entry) => shown.startsWith(`@sima-palette/ui/${entry}#`)),
-  );
+  return (example.shows ?? []).some((shown) => REAL_CLOCK_PARTS.includes(shown));
 }
 
 /**
