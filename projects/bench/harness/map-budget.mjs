@@ -1,6 +1,7 @@
 // The map's frame budget: `neat-map` in each look (`full`, `quiet`) flown along the bench's
 // 20 s path on its map page (`/#/map`), `full` also under the data load (100 objects and 30,000
-// points at 20 Hz, the BEV's budget), flat, tilted 60° and tilted over the showcase's terrain, with Chrome's CPU at full speed and slowed 4× (CDP's
+// points at 20 Hz, the BEV's budget) as the flight tilts it, held at 60°, and held at 60° over the
+// showcase's terrain, with Chrome's CPU at full speed and slowed 4× (CDP's
 // `Emulation.setCPUThrottlingRate`; on a board the CPU is the board's own, so only full speed). A
 // run passes when its frames are smooth, the bench's tier: p95 within 1.25 refresh intervals and
 // at most 5 % dropped.

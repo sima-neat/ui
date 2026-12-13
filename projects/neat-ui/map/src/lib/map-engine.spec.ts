@@ -1359,7 +1359,24 @@ describe('MapEngine', () => {
           expect(map().getTerrain()).toBeNull();
         });
 
-        it('follows a new exaggeration while tilted, and none while tilted', () => {
+        it('gives the terrain again on tilting again after flat', () => {
+          const engine = terrainEngine();
+          engine.setTerrain(1.5);
+          tilt(30);
+          tilt(0);
+          tilt(30);
+          expect(calls()).toEqual([[SPEC], [null], [SPEC]]);
+          expect(map().getTerrain()).toEqual(SPEC);
+          tilt(0);
+          engine.setTerrain(2);
+          tilt(45);
+          expect(calls().at(-1), 'with the exaggeration set while flat').toEqual([
+            { source: 'terrain', exaggeration: 2 },
+          ]);
+          expect(calls()).toHaveLength(5);
+        });
+
+        it('follows a new exaggeration while tilted, and drops the mesh when set to none', () => {
           const engine = terrainEngine();
           tilt(30);
           engine.setTerrain(2);

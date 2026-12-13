@@ -262,22 +262,24 @@ Shapes (repeatable and mixed; the map covers their union):
   <region>                         a named region of the kit's list (below)
 
 Options:
-  --name <name>        names the files: <name>.pmtiles, <name>-extras.pmtiles
-                       and <name>-terrain.pmtiles (a single region's id when not given)
-  --out <dir>          where the files go (default: the current folder)
-  --osm <file>         an .osm.pbf extract to read instead of downloading (repeatable);
-                       each shape takes a file whose bounds contain it
-  --minzoom <z>        the lowest zoom (default ${DEFAULT_ZOOMS.minzoom})
-  --maxzoom <z>        the highest zoom, up to ${MAX_ZOOM} (default ${DEFAULT_ZOOMS.maxzoom})
-  --cache <dir>        where downloads are kept (default ~/.cache/neat-map-region)
-  --planetiler <path>  the Planetiler to run: its executable or planetiler.jar (default:
-                       planetiler on the PATH)
-  --terrain            also cut the terrain from Mapterhorn (https://mapterhorn.com, free, online
-                       while the command runs): <name>-terrain.pmtiles, for neat-map's terrain input
+  --name <name>          names the files: <name>.pmtiles, <name>-extras.pmtiles
+                         and <name>-terrain.pmtiles (a single region's id when not given)
+  --out <dir>            where the files go (default: the current folder)
+  --osm <file>           an .osm.pbf extract to read instead of downloading (repeatable);
+                         each shape takes a file whose bounds contain it
+  --minzoom <z>          the lowest zoom (default ${DEFAULT_ZOOMS.minzoom})
+  --maxzoom <z>          the highest zoom, up to ${MAX_ZOOM} (default ${DEFAULT_ZOOMS.maxzoom})
+  --cache <dir>          where downloads are kept (default ~/.cache/neat-map-region)
+  --planetiler <path>    the Planetiler to run: its executable or planetiler.jar (default:
+                         planetiler on the PATH)
+  --terrain              also cut the terrain from Mapterhorn (https://mapterhorn.com, free,
+                         online while the command runs): <name>-terrain.pmtiles, for
+                         neat-map's terrain input; beyond it the ground lies at 0 m, a wall
+                         on a tilted map, so cut it wider than the map's panBounds
   --terrain-maxzoom <z>  the terrain's highest zoom, 13 to ${TERRAIN_ZOOMS.max} (default ${TERRAIN_ZOOMS.default});
-                       Mapterhorn's terrain ends at 13 to 18 depending on the area
-  --force              replace files of the same name in --out
-  -h, --help           this text
+                         Mapterhorn's terrain ends at 13 to 18 depending on the area
+  --force                replace files of the same name in --out
+  -h, --help             this text
 
 Regions:
 ${regions.map((region) => `  ${region.id.padEnd(36)} ${region.name}`).join('\n')}

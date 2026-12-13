@@ -1620,21 +1620,23 @@ and a style language are where a renderer's years go.
   so a live frame of as many points allocates none), a longitude taken on that one's side of the
   antimeridian; the next frame uploads them in one buffer and draws each set with one call. The
   camera's matrix is moved to that origin in 64-bit floats on the CPU, so a dot keeps its place at
-  zoom 18, and onto the copy of the world nearest the camera: the points are drawn on that one copy,
-  while the rest of the frame, GeoJSON, repeats on every copy MapLibre shows. The dots look as
-  MapLibre's circle layer drew them: 2.5 CSS px in radius at the pixel ratio the map draws at (the
-  device's, unless MapLibre lowers it to keep a large canvas within `maxCanvasSize`; read from the
-  drawing buffer and the canvas's CSS width), round, the edge fading over the outer device pixel,
-  scaled with the map under a tilt. The engine adds the layer after every style load or diff where
-  it is not in the style (no style MapLibre builds holds a custom layer, and a lost context removes
-  it) just over the frame's lines (`FRAME_LAST`), the objects' layer just over it, moves either back
-  there where it is not, and otherwise leaves them, so a scheme switch neither moves them nor
-  uploads again. On a lost context MapLibre prints a `console.warn` for every custom layer, that it
-  cannot be restored; nothing keeps it from doing so, and the engine adds the layer again once the
-  restored style loads. `onAdd` builds the program and changes no state MapLibre tracks; added again
-  to the same context it keeps its program and buffer, and after a lost one it builds both anew. A
-  program that does not build is said through `onError`, never thrown. The background's and the
-  foreground's points stay GeoJSON: they change rarely. Points have no hit test, as before.
+  zoom 18, and onto the copy of the world nearest the camera: on a flat map the points are drawn on
+  that one copy, while the rest of the frame, GeoJSON, repeats on every copy MapLibre shows (draped
+  over the terrain's mesh, below, each tile draws them on its own copy, so they show on every copy
+  there). The dots look as MapLibre's circle layer drew them: 2.5 CSS px in radius at the pixel
+  ratio the map draws at (the device's, unless MapLibre lowers it to keep a large canvas within
+  `maxCanvasSize`; read from the drawing buffer and the canvas's CSS width), round, the edge fading
+  over the outer device pixel, scaled with the map under a tilt. The engine adds the layer after
+  every style load or diff where it is not in the style (no style MapLibre builds holds a custom
+  layer, and a lost context removes it) just over the frame's lines (`FRAME_LAST`), the objects'
+  layer just over it, moves either back there where it is not, and otherwise leaves them, so a
+  scheme switch neither moves them nor uploads again. On a lost context MapLibre prints a
+  `console.warn` for every custom layer, that it cannot be restored; nothing keeps it from doing so,
+  and the engine adds the layer again once the restored style loads. `onAdd` builds the program and
+  changes no state MapLibre tracks; added again to the same context it keeps its program and buffer,
+  and after a lost one it builds both anew. A program that does not build is said through `onError`,
+  never thrown. The background's and the foreground's points stay GeoJSON: they change rarely.
+  Points have no hit test, as before.
 - **The frame's objects are no GeoJSON either:** a second custom layer (`objects-layer.ts`) draws
   their fills, outlines, headings and the hover outline straight from the frame, as the GeoJSON
   layers drew them before 2026-12-12 (the fill at `OBJECT_FILL_ALPHA`, the outline in its label's
@@ -1814,7 +1816,7 @@ and a style language are where a renderer's years go.
   elevation (the 3D bullet above). `exaggeration` is 1 by default, held to 0 to 5, and a value that
   is no finite number counts as 1 (`terrainExaggeration`). The elevation tiles of both sources count
   for `aria-busy` as base sources. While `terrain` is set the map credits them in its corner as the
-  other credits, "Terrain:\u00a0Mapterhorn" (a no-break space) linked to
+  other credits, "Terrain: Mapterhorn", its space a no-break space, linked to
   `https://mapterhorn.com/attribution`; `NEAT_MAP_MAPTERHORN` is Mapterhorn's TileJSON, a free
   online service with no guarantees, on `NEAT_MAP_OPENFREEMAP`'s terms, which the showcase and its
   pictures never use.

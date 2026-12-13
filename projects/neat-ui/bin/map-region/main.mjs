@@ -151,6 +151,9 @@ export async function main(
   if (!existsSync(EXTRAS_PROFILE)) {
     throw new Error(`the extras profile is missing: ${EXTRAS_PROFILE}`);
   }
+  // Mapterhorn's list before any download or cut, so an outage fails at once, not after minutes of
+  // Planetiler.
+  const terrainSources = terrain ? await terrainArchives({ fetch }) : null;
 
   let groups;
   if (options.osm.length > 0) {
@@ -223,14 +226,13 @@ export async function main(
     }
 
     const finished = {};
-    if (terrain) {
-      const sources = await terrainArchives({ fetch });
+    if (terrainSources) {
       finished.terrain = join(temp, 'terrain.pmtiles');
       await cutTerrain({
         shapes,
         minzoom,
         maxzoom: terrainMaxzoom,
-        sources,
+        sources: terrainSources,
         fetch,
         output: finished.terrain,
         log,

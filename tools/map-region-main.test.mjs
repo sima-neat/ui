@@ -370,6 +370,14 @@ test('--terrain refuses an existing terrain file before anything is read, and --
   assert.ok((await contents(join(w.out, 'a-terrain.pmtiles'))).tiles.length > 0);
 });
 
+test("--terrain asks for Mapterhorn's list before Planetiler runs, and fails at once without it", async () => {
+  const w = world();
+  const down = async () => new Response('unavailable', { status: 503 });
+  await assert.rejects(terrainRun(w, ['--terrain'], { fetch: down }), RegionError);
+  assert.deepEqual(w.calls(), [], 'no cut was made');
+  assert.equal(existsSync(w.out) ? readdirSync(w.out).length : 0, 0, 'nothing in --out');
+});
+
 test('a terrain cut that fails midway leaves --out without any of the files', async () => {
   const w = world();
   const server = await mapterhorn(w);
