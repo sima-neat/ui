@@ -592,8 +592,15 @@ CONTRIBUTING.md's release steps say.
   that changes on a timer is pictured at the same moment in every run and both schemes, its settle
   time or its `@still` after its construction; a `<video>` alone plays on the browser's clock. A
   map's tiles are parsed in MapLibre's worker on the real clock, so a map is pictured once it is no
-  longer `aria-busy`, the fake clock stepping a frame at a time until then. A map reads its
-  `.pmtiles` file by range requests, which the tool's server answers. Fixed viewport and pixel
+  longer `aria-busy`, the fake clock stepping a frame at a time until then. Since each example has
+  a context and a clock of its own, the tool takes several at once (`--jobs`, 6 by default, the
+  knee on an 8-core laptop: the whole capture from 1057 s to 494 s, about 4 GB of memory at its
+  peak), the light and dark schemes together, and the chat's examples alone after the rest
+  (`REAL_CLOCK_ENTRIES`), since its camera and voice run on the real clock in a way load changes.
+  Which examples go alone was measured, not assumed: taken beside others, the maps' pictures came
+  out byte for byte the same, and the video tiles' differ only as two runs alone do. A new entry
+  goes on the list when its pictures beside others differ by more than between two runs alone.
+  A map reads its `.pmtiles` file by range requests, which the tool's server answers. Fixed viewport and pixel
   ratio, reduced motion, the corners transparent; Chrome's canvas encodes, so there is no image
   library for the stills. An `@animated` example is also taken as an animation,
   `<example>.<scheme>.animated.webp`: 4 s at 10 frames a second, at the stills' pixel ratio and

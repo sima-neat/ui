@@ -99,6 +99,16 @@ export const DEFAULTS = {
   channel: 'chrome',
   /** What to take: `all`, `stills` or `animations`. */
   only: 'all',
+  /**
+   * How many examples are taken at once, each in a browser context of its own (`runJobs`); those
+   * that depend on the real clock (`usesRealClock`) are taken one at a time after the rest. 6 was
+   * the knee on an 8-core laptop (2026-12-13, the whole capture): 1 took 1057 s, 2 784, 4 693, 6
+   * 634, 8 626, 12 614 with the maps, videos and chat alone; with only the chat alone, 6 took
+   * 494 s, and its peak memory was about 4 GB over what was in use before. At 12, a scripted
+   * animation came out with its frames merged differently, as at 6 now and then: the steps' CSS
+   * transitions run on the browser's clock between the tool's steps.
+   */
+  jobs: 6,
   /** Warn past these: one picture, one animation, and all of them together. */
   budget: {
     pictureBytes: 150 * 1024,
@@ -204,6 +214,8 @@ showcase first (npm run docs:capture does both).
                      Chrome; chromium after \`npx playwright install chromium\`)
   --settle <ms>      how long each example runs on the fake clock before its picture,
                      unless its @still says (${DEFAULTS.settleMs})
+  --jobs <n>         how many examples are taken at once (${DEFAULTS.jobs}); the chat parts,
+                     whose camera and voice run on the real clock, one at a time after
   --help             this text`;
 
 /** The options from the command line's arguments; throws with the reason for one it cannot read. */
@@ -229,6 +241,11 @@ export function parseArgs(argv) {
       const ms = Number(value());
       if (!Number.isFinite(ms) || ms < 0) throw new Error('--settle takes a number of ms');
       options.settleMs = ms;
+    } else if (arg === '--jobs') {
+      const jobs = Number(value());
+      if (!Number.isInteger(jobs) || jobs < 1)
+        throw new Error('--jobs takes a whole number from 1');
+      options.jobs = jobs;
     } else throw new Error(`unknown option ${arg} (--help lists them)`);
   }
   return options;
@@ -828,6 +845,66 @@ async function inContext(browser, settings, use) {
 }
 
 /**
+ * The kit's entries whose examples are taken alone, since what they show depends on the real
+ * clock in a way load changes: the chat's camera dialog shows the fake camera once it has started
+ * in real time (taken beside others, it showed the camera where alone it had not started yet), and
+ * its voice examples record the fake microphone and read aloud in real time. Measured, not
+ * assumed (2026-12-13, the pictures of a run beside others against one alone): the maps came out
+ * byte for byte the same (their tiles are parsed on the real clock, but the capture waits for
+ * them), and the video tiles and the region editor on them differ only as two runs alone do (the
+ * video plays on the browser's clock), so they are taken with the rest. A new entry goes here
+ * when its pictures differ beside others by more than they do between two runs alone.
+ */
+export const REAL_CLOCK_ENTRIES = ['chat'];
+
+/** Whether an example uses an entry of `REAL_CLOCK_ENTRIES`, by the kit parts it imports. */
+export function usesRealClock(example) {
+  return (example.shows ?? []).some((shown) =>
+    REAL_CLOCK_ENTRIES.some((entry) => shown.startsWith(`@sima-palette/ui/${entry}#`)),
+  );
+}
+
+/**
+ * Runs `jobs` (`{ label, example, run }`) and resolves with their results in their order: up to
+ * `width` at once, then those `alone` picks one at a time, with nothing else running. Each job is
+ * an example in a browser context of its own on its own fake clock, so how many run beside it
+ * changes nothing it shows. `done(label, count)` is told when the last job of a label is done,
+ * with the label's number of jobs. The first job to fail stops the others from starting, and its
+ * error is what the call rejects with.
+ */
+export async function runJobs(jobs, { width, alone, done = () => {} }) {
+  const results = new Array(jobs.length);
+  const left = new Map();
+  for (const { label } of jobs) left.set(label, (left.get(label) ?? 0) + 1);
+  const totals = new Map(left);
+  let failed = null;
+  const take = async (index) => {
+    const job = jobs[index];
+    results[index] = await job.run();
+    const remaining = left.get(job.label) - 1;
+    left.set(job.label, remaining);
+    if (remaining === 0) done(job.label, totals.get(job.label));
+  };
+  const indices = jobs.map((_, index) => index);
+  const pooled = indices.filter((index) => !alone(jobs[index]));
+  let next = 0;
+  const worker = async () => {
+    while (next < pooled.length && !failed) {
+      const index = pooled[next++];
+      try {
+        await take(index);
+      } catch (error) {
+        failed ??= error;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(width, pooled.length) }, worker));
+  if (failed) throw failed;
+  for (const index of indices.filter((index) => alone(jobs[index]))) await take(index);
+  return results;
+}
+
+/**
  * Opens an example at its address (`examplesToCapture`) and resolves with what to picture once the
  * example has rendered: its live area, trimmed to what the example draws, or a page example's
  * content area, whole. The page loads on the real clock while the fake clock fires only the timers
@@ -932,11 +1009,13 @@ function stepAnimationsInPage(ms) {
   }
 }
 
-/** Captures one scheme of every topic; resolves with the pictures written. */
-async function captureScheme(browser, run) {
+/**
+ * The jobs that picture one scheme of every topic (`runJobs`), each resolving with the picture it
+ * wrote.
+ */
+function stillJobs(browser, run) {
   const { scheme, url, topics, options, encoder, log } = run;
   const settings = { scheme, reducedMotion: 'reduce', options, log };
-  const pictures = [];
   const write = async (topic, example, png, crop, shapes) => {
     const webp = await encoder.evaluate(encodeInPage, {
       png: png.toString('base64'),
@@ -950,7 +1029,7 @@ async function captureScheme(browser, run) {
     await mkdir(join(options.out, topic), { recursive: true });
     const bytes = Buffer.from(webp, 'base64');
     await writeFile(file, bytes);
-    pictures.push({ path, bytes: bytes.length });
+    return { path, bytes: bytes.length };
   };
 
   // An example's picture: its area, or with `@capture` what it opens, framed by `pictureFrame`.
@@ -978,8 +1057,7 @@ async function captureScheme(browser, run) {
       }
       await clock.drawn();
       const { clip, shapes } = pictureFrame({ ...(await framing()), viewport: options.viewport });
-      await write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
-      return;
+      return write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
     }
     if (!capture) {
       // The area alone, whole even when it is taller than the viewport, then cut to its part.
@@ -987,8 +1065,7 @@ async function captureScheme(browser, run) {
       await clock.advance(still);
       await clock.drawn();
       const { crop, shape } = await areaFrame(page, area, selector, trim);
-      await write(topic.id, example.id, await area.screenshot(), crop, [shape]);
-      return;
+      return write(topic.id, example.id, await area.screenshot(), crop, [shape]);
     }
     // In the middle of the viewport, so what it opens has room on every side.
     await area.evaluate((element) => element.scrollIntoView({ block: 'center' }));
@@ -997,28 +1074,28 @@ async function captureScheme(browser, run) {
     await clock.advance(options.settleMs);
     await clock.drawn();
     const { clip, shapes } = pictureFrame({ ...(await framing()), viewport: options.viewport });
-    await write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
+    return write(topic.id, example.id, await page.screenshot({ clip }), null, shapes);
   };
 
-  for (const topic of topics) {
-    for (const example of topic.examples) {
-      await inContext(browser, settings, (page, clock) => take(topic, example, page, clock));
-    }
-    log(`  ${scheme} ${topic.id}: ${topic.examples.length}`);
-  }
-  return pictures;
+  return topics.flatMap((topic) =>
+    topic.examples.map((example) => ({
+      label: `${scheme} ${topic.id}`,
+      example,
+      run: () => inContext(browser, settings, (page, clock) => take(topic, example, page, clock)),
+    })),
+  );
 }
 
 /**
- * Animates one scheme of every `@animated` example of `topics`; resolves with the animations
- * written. The examples run as they would for a reader, without reduced motion, on the fake clock
- * (`openContext`): each settles, then is stepped a frame at a time.
+ * The jobs that animate one scheme of every `@animated` example of `topics` (`runJobs`), each
+ * resolving with the animation it wrote. The examples run as they would for a reader, without
+ * reduced motion, on the fake clock (`openContext`): each settles, then is stepped a frame at a
+ * time.
  */
-async function animateScheme(browser, run) {
+async function animationJobs(browser, run) {
   const { scheme, url, topics, options, encoder, log } = run;
   const { default: sharp } = await import('sharp');
   const settings = { scheme, reducedMotion: 'no-preference', options, log };
-  const animations = [];
 
   // Frames as PNG with the box of what each draws: of the area, cut to its part, or for a script
   // of a clip around the part, drawn only in the part and the overlays open at that frame, with
@@ -1112,16 +1189,17 @@ async function animateScheme(browser, run) {
     const path = picturePath(topic.id, example.id, scheme, true);
     await mkdir(join(options.out, topic.id), { recursive: true });
     await writeFile(join(options.out, path), bytes);
-    animations.push({ path, bytes: bytes.length, animated: true });
+    return { path, bytes: bytes.length, animated: true };
   };
 
-  for (const topic of topics) {
-    for (const example of topic.examples) {
-      await inContext(browser, settings, (page, clock) => animate(topic, example, page, clock));
-    }
-    log(`  ${scheme} ${topic.id}: ${topic.examples.length} animated`);
-  }
-  return animations;
+  return topics.flatMap((topic) =>
+    topic.examples.map((example) => ({
+      label: `${scheme} ${topic.id}, animated`,
+      example,
+      run: () =>
+        inContext(browser, settings, (page, clock) => animate(topic, example, page, clock)),
+    })),
+  );
 }
 
 /** Each topic's examples as docs:emit reads them (their tags: `capture`, `gallery`), by topic. */
@@ -1173,16 +1251,22 @@ export async function capture(options, log = console.log) {
   try {
     const encoder = await browser.newPage();
     log(`Capturing ${topics.length} topics from ${server.url}`);
-    const pictures = [];
+    const jobs = [];
     for (const scheme of SCHEMES) {
-      const run = { scheme, url: server.url, topics, encoder, log };
-      run.options = { ...options, out };
-      if (options.only !== 'animations') pictures.push(...(await captureScheme(browser, run)));
+      const run = { scheme, url: server.url, topics, encoder, log, options: { ...options, out } };
+      if (options.only !== 'animations') jobs.push(...stillJobs(browser, run));
       if (options.only !== 'stills') {
-        run.topics = withExamples(topics, (example) => example.animated);
-        pictures.push(...(await animateScheme(browser, run)));
+        const animated = withExamples(topics, (example) => example.animated);
+        jobs.push(...(await animationJobs(browser, { ...run, topics: animated })));
       }
     }
+    const started = Date.now();
+    const pictures = await runJobs(jobs, {
+      width: options.jobs,
+      alone: (job) => usesRealClock(job.example),
+      done: (label, count) => log(`  ${label}: ${count}`),
+    });
+    log(`Took ${Math.round((Date.now() - started) / 1000)} s, ${options.jobs} at once`);
     const total = pictures.reduce((sum, { bytes }) => sum + bytes, 0);
     const animated = pictures.filter((picture) => picture.animated).length;
     log(
