@@ -47,10 +47,32 @@ export const MAP_TOKENS = {
   'neat-map-label-muted': '--neat-map-label-muted',
   'neat-map-label-water': '--neat-map-label-water',
   'neat-map-label-halo': '--neat-map-label-halo',
+  'neat-map-route': '--neat-map-route',
+  'neat-map-route-casing': '--neat-map-route-casing',
+  'neat-map-route-driven': '--neat-map-route-driven',
+  'neat-map-route-alternative': '--neat-map-route-alternative',
+  'neat-map-waypoint': '--neat-map-waypoint',
+  'neat-map-waypoint-text': '--neat-map-waypoint-text',
 } as const;
 
 /** The name of one of the map's color tokens, without its `--`. */
 export type MapColorToken = keyof typeof MAP_TOKENS;
+
+/**
+ * The colors of the app's routes and their waypoints: the app's data, as the frame is, so the
+ * `quiet` look does not pale them.
+ */
+export const ROUTE_TOKENS = [
+  'neat-map-route',
+  'neat-map-route-casing',
+  'neat-map-route-driven',
+  'neat-map-route-alternative',
+  'neat-map-waypoint',
+  'neat-map-waypoint-text',
+] as const satisfies readonly MapColorToken[];
+
+const isRouteToken = (name: MapColorToken): boolean =>
+  (ROUTE_TOKENS as readonly MapColorToken[]).includes(name);
 
 /** The map's colors as the browser resolved them, by token: any CSS color MapLibre can read. */
 export type MapColors = Record<MapColorToken, string>;
@@ -132,13 +154,14 @@ const BOLD = ['Noto Sans Bold'];
 
 /**
  * The tokens of the fills and lines, which the `quiet` look draws mixed toward the land (`NeatMap`
- * mixes them before it makes the style, by `QUIET_SHARE`): all but the land and the labels. Mixed,
+ * mixes them before it makes the style, by `QUIET_SHARE`): all but the land, the labels and the
+ * routes (`ROUTE_TOKENS`). Mixed,
  * not see-through: the round caps of a road's segments overlap where they meet, and a see-through
  * road showed a darker bead at every join.
  */
 export const QUIET_MIXED: ReadonlySet<MapColorToken> = new Set(
   (Object.keys(MAP_TOKENS) as MapColorToken[]).filter(
-    (name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'),
+    (name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label') && !isRouteToken(name),
   ),
 );
 /**

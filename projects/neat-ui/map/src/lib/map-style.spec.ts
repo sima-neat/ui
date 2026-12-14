@@ -16,6 +16,7 @@ import {
   MapColorToken,
   mapStyle,
   QUIET_MIXED,
+  ROUTE_TOKENS,
   TERRAIN,
   TILT_LAYERS,
   tiltedStyle,
@@ -89,8 +90,8 @@ function colorsIn(value: unknown, found: string[] = []): string[] {
 }
 
 describe('MAP_TOKENS', () => {
-  it('names the 22 map tokens as custom properties, as neatThemeColors reads them', () => {
-    expect(NAMES.length).toBe(22);
+  it('names the 28 map tokens as custom properties, as neatThemeColors reads them', () => {
+    expect(NAMES.length).toBe(28);
     for (const name of NAMES) expect(MAP_TOKENS[name]).toBe(`--${name}`);
   });
 });
@@ -376,9 +377,17 @@ describe('mapStyle, quiet', () => {
   it('mixes the colors of fills and lines, and leaves the land and the labels', () => {
     expect([...QUIET_MIXED].sort()).toEqual(
       Object.keys(MAP_TOKENS)
-        .filter((name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'))
+        .filter(
+          (name) =>
+            name !== 'neat-map-land' &&
+            !name.startsWith('neat-map-label') &&
+            !name.startsWith('neat-map-route') &&
+            !name.startsWith('neat-map-waypoint'),
+        )
         .sort(),
     );
+    // A route is the app's data, as the frame is: `quiet` leaves its colors as they are.
+    for (const name of ROUTE_TOKENS) expect(QUIET_MIXED.has(name), name).toBe(false);
     const drawn = new Set(
       layers(quiet)
         .filter((l) => l.type === 'fill' || l.type === 'line')
