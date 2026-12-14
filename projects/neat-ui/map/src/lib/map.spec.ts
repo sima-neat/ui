@@ -40,9 +40,11 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPosition,
+  NeatMapRoute,
   NeatMapTerrain,
   NeatMapWheel,
 } from './model';
+import { routeKey } from './route-layers';
 import { NEAT_MAP_SEDAN } from './kit-models';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import { FakeImageData } from './image-data.testing';
@@ -69,6 +71,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [panBounds]="panBounds()"
     [attribution]="attribution()"
     [frame]="frame()"
+    [routes]="routes()"
     [background]="background()"
     [foreground]="foreground()"
     [styles]="styles()"
@@ -113,6 +116,7 @@ class Host {
   readonly panBounds = signal<NeatMapBounds | null>(null);
   readonly attribution = signal<readonly string[]>([]);
   readonly frame = signal<NeatMapFrame | null>(null);
+  readonly routes = signal<readonly NeatMapRoute[]>([]);
   readonly background = signal<NeatMapLayer | null>(null);
   readonly foreground = signal<NeatMapLayer | null>(null);
   readonly styles = signal<readonly NeatOverlayClassStyle[]>([]);
@@ -860,6 +864,25 @@ describe('NeatMap', () => {
         runFrames();
         const given = objectsGiven.mock.calls.at(-1)?.[0] as readonly MapObject[];
         expect(given.map((object) => object.index)).toEqual([1]);
+      });
+
+      it('draws the routes it is given with the next frame, in the route colors of the scheme', async () => {
+        const setRoutes = vi.spyOn(MapEngine.prototype, 'setRoutes');
+        const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.79]);
+        host.routes.set([{ id: 'r', lonLat, progress: 10 }]);
+        await settle();
+        runFrames();
+        expect(setRoutes.mock.calls.at(-1)?.[0].map((route) => route.id)).toEqual(['r']);
+        const casing = () =>
+          (map().getLayer(`${routeKey('r')}-casing`) as { paint: Record<string, unknown> }).paint[
+            'line-color'
+          ];
+        const light = casing();
+        expect(light).toMatch(/^rgb\(/);
+        TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        await settle();
+        expect(casing()).toMatch(/^rgb\(/);
+        expect(casing()).not.toBe(light);
       });
 
       it('keeps the data through a scheme switch, which sets it no more', async () => {

@@ -4791,7 +4791,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "background",
     "part": "NeatMap",
-    "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan."
+    "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan."
   },
   {
     "kind": "member",
@@ -4801,13 +4801,19 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
-    "name": "styles",
+    "name": "routes",
     "part": "NeatMap",
-    "text": "A label's color, line and width, as the video overlays' class rows set them for the tiles."
+    "text": "Routes drawn as a navigation app draws them (NeatMapRoute): each path a cased line over the roads and under the street names, the part…"
   }
 ];
 
 const CHUNK_2: readonly DocsSearchEntry[] = [
+  {
+    "kind": "member",
+    "name": "styles",
+    "part": "NeatMap",
+    "text": "A label's color, line and width, as the video overlays' class rows set them for the tiles."
+  },
   {
     "kind": "member",
     "name": "label",
@@ -7201,16 +7207,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "rows",
     "part": "NeatTilePack",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "perPage",
     "part": "NeatTilePack",
     "text": "How many tiles fit at once: columns * rows."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "tileWidth",

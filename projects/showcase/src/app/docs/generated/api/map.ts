@@ -1617,7 +1617,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes."
+                  "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes."
                 }
               ]
             }
@@ -1634,6 +1634,72 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "routes",
+          "type": "readonly NeatMapRoute[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Routes drawn as a navigation app draws them ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapRoute",
+                  "name": "NeatMapRoute"
+                },
+                {
+                  "kind": "text",
+                  "text": "): each path a cased line over the roads and under the street names, the part driven ("
+                },
+                {
+                  "kind": "code",
+                  "text": "progress"
+                },
+                {
+                  "kind": "text",
+                  "text": ") set apart from the part ahead, and its waypoints as a start, numbered or named stops and an end; an alternative quieter, under the others. The kit computes no route: the app gives the path and how far along it the vehicle is."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "To move a route's progress, give a new route (or a new array) that keeps the same "
+                },
+                {
+                  "kind": "code",
+                  "text": "lonLat"
+                },
+                {
+                  "kind": "text",
+                  "text": " array: the map then changes only where the driven part ends, which is cheap at a frame's rate. A new "
+                },
+                {
+                  "kind": "code",
+                  "text": "lonLat"
+                },
+                {
+                  "kind": "text",
+                  "text": " array is a new path. A click on a route or a waypoint is told in "
+                },
+                {
+                  "kind": "code",
+                  "text": "activated"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }

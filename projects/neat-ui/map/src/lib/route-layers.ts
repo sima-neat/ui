@@ -22,18 +22,24 @@ import type { FeatureCollection } from 'geojson';
 import type { MapColors } from './map-style';
 import { ROAD_WIDTHS, zoomWidth } from './road-widths';
 
+/** The map's colors a route and its waypoints are drawn in, by their tokens. */
+const ROUTE_COLOR_TOKENS = [
+  'neat-map-route',
+  'neat-map-route-casing',
+  'neat-map-route-driven',
+  'neat-map-route-alternative',
+  'neat-map-waypoint',
+  'neat-map-waypoint-text',
+  'neat-map-label',
+  'neat-map-label-halo',
+] as const satisfies readonly (keyof MapColors)[];
+
 /** The map's colors a route and its waypoints are drawn in. */
-export type RouteColors = Pick<
-  MapColors,
-  | 'neat-map-route'
-  | 'neat-map-route-casing'
-  | 'neat-map-route-driven'
-  | 'neat-map-route-alternative'
-  | 'neat-map-waypoint'
-  | 'neat-map-waypoint-text'
-  | 'neat-map-label'
-  | 'neat-map-label-halo'
->;
+export type RouteColors = Pick<MapColors, (typeof ROUTE_COLOR_TOKENS)[number]>;
+
+/** The colors of `colors` a route and its waypoints are drawn in. */
+export const routeColorsOf = (colors: MapColors): RouteColors =>
+  Object.fromEntries(ROUTE_COLOR_TOKENS.map((name) => [name, colors[name]])) as RouteColors;
 
 /** What every route's source and layer id starts with, and the fixed route sources' too. */
 const ROUTE_PREFIX = 'neat-route-';

@@ -4601,11 +4601,17 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`background`** `NeatMapLayer | null`, default `null`
 
-  Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes.
+  Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes.
 
 - **`foreground`** `NeatMapLayer | null`, default `null`
 
   The same, drawn over the frame and over everything of the base map: a zone, say.
+
+- **`routes`** `readonly NeatMapRoute[]`, default `[]`
+
+  Routes drawn as a navigation app draws them ([`NeatMapRoute`](../components/map.md#neatmaproute)): each path a cased line over the roads and under the street names, the part driven (`progress`) set apart from the part ahead, and its waypoints as a start, numbered or named stops and an end; an alternative quieter, under the others. The kit computes no route: the app gives the path and how far along it the vehicle is.
+
+  To move a route's progress, give a new route (or a new array) that keeps the same `lonLat` array: the map then changes only where the driven part ends, which is cheap at a frame's rate. A new `lonLat` array is a new path. A click on a route or a waypoint is told in `activated`.
 
 - **`styles`** `readonly NeatOverlayClassStyle[]`, default `[]`
 

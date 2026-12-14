@@ -5,12 +5,13 @@ import type { FeatureCollection } from 'geojson';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DATA_SOURCES, sourceId } from './data-layers';
-import { isRouteSource } from './route-layers';
+import { ALTERNATIVES_SOURCE, isRouteSource, routeKey } from './route-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
-import type { MapGrid, MapObject } from './map-engine';
+import type { MapGrid, MapObject, MapRoute } from './map-engine';
 import type { MapPointSet } from './points-layer';
-import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject } from './model';
+import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject, NeatMapRoute } from './model';
+import { measureRoute, routeShare } from './routes';
 
 /** Records what the map data gives the engine. */
 class FakeSink {
@@ -18,6 +19,7 @@ class FakeSink {
   readonly grids: (readonly MapGrid[])[] = [];
   readonly points: (readonly MapPointSet[])[] = [];
   readonly objects: (readonly MapObject[])[] = [];
+  readonly routes: (readonly MapRoute[])[] = [];
   setData(source: string, data: FeatureCollection): void {
     this.data.push([source, data]);
   }
@@ -29,6 +31,9 @@ class FakeSink {
   }
   setObjects(objects: readonly MapObject[]): void {
     this.objects.push(objects);
+  }
+  setRoutes(routes: readonly MapRoute[]): void {
+    this.routes.push(routes);
   }
   /** The sources set, in order. */
   sources(): string[] {
@@ -44,6 +49,7 @@ class FakeSink {
     this.grids.length = 0;
     this.points.length = 0;
     this.objects.length = 0;
+    this.routes.length = 0;
   }
 }
 
@@ -128,6 +134,7 @@ describe('MapData', () => {
       foreground: null,
       styles: NO_STYLES,
       models: NO_MODELS,
+      routes: [],
     };
     now = 0;
     vi.stubGlobal('ImageData', FakeImageData);
@@ -526,6 +533,79 @@ describe('MapData', () => {
       update({ frame: { objects: [car] } });
       update({ frame: { objects: [car] } });
       expect(sink.grids.map((grids) => grids.length)).toEqual([1, 0]);
+    });
+  });
+  describe('the routes', () => {
+    const PATH = new Float64Array([9.18, 48.78, 9.19, 48.78, 9.19, 48.79]);
+    const navRoute = (over: Partial<NeatMapRoute> = {}): NeatMapRoute => ({
+      id: 'r',
+      lonLat: PATH,
+      ...over,
+    });
+    const lastRoutes = () => sink.routes.at(-1)!;
+    const alternatives = () => sink.data.filter(([id]) => id === ALTERNATIVES_SOURCE);
+
+    it('hands the engine each route’s line and the share its progress makes', () => {
+      update({ routes: [navRoute({ progress: 500 })] });
+      const [given] = lastRoutes();
+      expect(given.key).toBe(routeKey('r'));
+      expect(given.id).toBe('r');
+      expect(given.share).toBeCloseTo(routeShare(measureRoute(PATH)!, 500)!, 12);
+      const feature = given.line.features[0];
+      expect(feature.geometry).toEqual({
+        type: 'LineString',
+        coordinates: measureRoute(PATH)!.coordinates,
+      });
+      expect(feature.properties).toEqual({ route: 'r' });
+    });
+
+    it('keeps the same line for the same path, and gives a new one for a new path', () => {
+      update({ routes: [navRoute({ progress: 100 })] });
+      const first = lastRoutes()[0].line;
+      update({ routes: [navRoute({ progress: 200 })] });
+      expect(lastRoutes()[0].line).toBe(first);
+      expect(lastRoutes()[0].share).toBeGreaterThan(sink.routes[0][0].share!);
+      update({ routes: [navRoute({ lonLat: new Float64Array(PATH) })] });
+      expect(lastRoutes()[0].line).not.toBe(first);
+    });
+
+    it('gives the engine nothing for the same routes array again', () => {
+      const routes = [navRoute()];
+      update({ routes });
+      update({ routes });
+      update({ frame: lineFrame() });
+      expect(sink.routes).toHaveLength(1);
+    });
+
+    it('draws an alternative in the alternatives’ source, ignoring its progress', () => {
+      update({ routes: [navRoute(), navRoute({ id: 'alt', alternative: true, progress: 50 })] });
+      expect(lastRoutes().map((route) => route.id)).toEqual(['r']);
+      const [[, collection]] = alternatives();
+      expect(collection.features.map((f) => f.properties)).toEqual([{ route: 'alt' }]);
+    });
+
+    it('sets the alternatives once while they stay the same', () => {
+      const alt = navRoute({ id: 'alt', alternative: true });
+      update({ routes: [navRoute({ progress: 1 }), alt] });
+      update({ routes: [navRoute({ progress: 2 }), alt] });
+      expect(alternatives()).toHaveLength(1);
+      update({ routes: [navRoute({ progress: 2 })] });
+      expect(alternatives()).toHaveLength(2);
+      expect(alternatives()[1][1].features).toEqual([]);
+    });
+
+    it('leaves out a second route with an id already given, and says so once', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      update({ routes: [navRoute(), navRoute({ lonLat: new Float64Array(PATH) })] });
+      update({ routes: [navRoute(), navRoute({ lonLat: new Float64Array(PATH) })] });
+      expect(lastRoutes()).toHaveLength(1);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('"r"');
+    });
+
+    it('draws no line for a path of fewer than two positions', () => {
+      update({ routes: [navRoute({ lonLat: new Float64Array([9.18, 48.78]) })] });
+      expect(lastRoutes()).toEqual([]);
     });
   });
 });

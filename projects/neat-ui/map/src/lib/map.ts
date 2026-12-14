@@ -78,10 +78,12 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPosition,
+  NeatMapRoute,
   NeatMapTerrain,
   NeatMapTiles,
   NeatMapWheel,
 } from './model';
+import { routeColorsOf } from './route-layers';
 import { SUMMARY_MS, summaryText } from './summary';
 import {
   NEAT_MAP_OPENFREEMAP,
@@ -517,13 +519,25 @@ export class NeatMap {
    */
   readonly frame = input<NeatMapFrame | null>(null);
   /**
-   * Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan.
+   * Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan.
    * They lie over the base map's areas and roads and under its labels. Give a new object when it
    * changes.
    */
   readonly background = input<NeatMapLayer | null>(null);
   /** The same, drawn over the frame and over everything of the base map: a zone, say. */
   readonly foreground = input<NeatMapLayer | null>(null);
+  /**
+   * Routes drawn as a navigation app draws them (`NeatMapRoute`): each path a cased line over the
+   * roads and under the street names, the part driven (`progress`) set apart from the part ahead,
+   * and its waypoints as a start, numbered or named stops and an end; an alternative quieter, under
+   * the others. The kit computes no route: the app gives the path and how far along it the vehicle
+   * is.
+   *
+   * To move a route's progress, give a new route (or a new array) that keeps the same `lonLat`
+   * array: the map then changes only where the driven part ends, which is cheap at a frame's rate.
+   * A new `lonLat` array is a new path. A click on a route or a waypoint is told in `activated`.
+   */
+  readonly routes = input<readonly NeatMapRoute[]>([]);
   /**
    * A label's color, line and width, as the video overlays' class rows set them for the tiles.
    *
@@ -784,7 +798,22 @@ export class NeatMap {
     });
   });
 
+  /**
+   * The colors the routes are drawn in: the app's data, so the same in every look; null while a
+   * token reads no color.
+   */
+  private readonly routeColors = computed(() => {
+    if (!this.made()) return null;
+    const colors = mapColors(this.themeColors(), 'full');
+    return colors && routeColorsOf(colors);
+  });
+
   constructor() {
+    // Before the style, so a scheme's new style carries the routes in its colors.
+    effect(() => {
+      const colors = this.routeColors();
+      if (colors) untracked(() => this.call((engine) => engine.setRouteColors(colors)));
+    });
     effect(() => {
       const style = this.style();
       if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
@@ -1238,6 +1267,7 @@ export class NeatMap {
         foreground: untracked(this.foreground),
         styles: untracked(this.styles),
         models: untracked(this.modelAddresses),
+        routes: untracked(this.routes),
       },
       performance.now(),
     );
