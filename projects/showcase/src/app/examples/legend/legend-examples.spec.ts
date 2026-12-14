@@ -1,17 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EdgeColors } from './1-edge-colors.example';
 
-/** jsdom has no ResizeObserver; this spec checks what the example draws, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('the legend examples', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
-  afterEach(() => vi.unstubAllGlobals());
-
   it('key the diagram in its own legend, a swatch or a line sample before each label', async () => {
     const fixture = TestBed.createComponent(EdgeColors);
     await fixture.whenStable();

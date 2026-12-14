@@ -11,12 +11,6 @@ import { Streams as PanelStreams } from './steps/09-panel/src/app/streams/stream
 import { INSTALL } from '../getting-started.page';
 import { TutorialPage } from './tutorial.page';
 
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 function setUp(routes: Routes = [{ path: '**', children: [] }]): void {
   TestBed.configureTestingModule({
     providers: [
@@ -33,9 +27,6 @@ async function render<T>(component: new () => T) {
 }
 
 describe('the tutorial', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
-  afterEach(() => vi.unstubAllGlobals());
-
   it('shows nine steps, each step’s changed files and a picture of what it shows', async () => {
     setUp([
       { path: 'tutorial', component: TutorialPage },

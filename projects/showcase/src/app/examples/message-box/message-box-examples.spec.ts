@@ -68,14 +68,6 @@ describe('the message box examples', () => {
   });
 
   it('the voice and camera example forwards its choices to the box', () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-        unobserve = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
     const fixture = TestBed.createComponent(VoiceAndCamera);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;

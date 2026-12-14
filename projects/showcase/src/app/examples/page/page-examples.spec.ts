@@ -5,13 +5,6 @@ import { NeatViewport } from '@sima-palette/ui';
 import { App } from '../../app';
 import { appConfig } from '../../app.config';
 
-/** jsdom has no ResizeObserver; these specs check what the pages declare, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('the page examples, each routed on a page of its own', () => {
   let fixture: ComponentFixture<App>;
   let router: Router;
@@ -36,14 +29,12 @@ describe('the page examples, each routed on a page of its own', () => {
   }
 
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     // jsdom has no Element.scrollTo, which neat-page calls to follow a fragment link.
     Element.prototype.scrollTo = vi.fn();
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     delete (Element.prototype as Partial<Element>).scrollTo;
   });

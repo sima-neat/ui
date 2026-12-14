@@ -14,22 +14,13 @@ import { Interaction } from './9-interaction.example';
 import { LAP, RoadScene } from './roads';
 import { BUILDINGS, SAFETY_ZONE, StreetScene } from './scene';
 
-/** jsdom has no ResizeObserver; the views need none to take their frames. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('the BEV examples', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   const examples: readonly Type<unknown>[] = [
@@ -73,12 +64,6 @@ function inside(xy: Float32Array, x: number, y: number): boolean {
 }
 
 describe('the interaction example', () => {
-  beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('lists the vehicles by their tracks, and binds the selected one to the view both ways', () => {
     const fixture = TestBed.createComponent(Interaction);
     fixture.detectChanges();

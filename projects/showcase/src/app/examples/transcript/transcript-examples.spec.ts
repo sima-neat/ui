@@ -89,14 +89,6 @@ describe('the transcript examples', () => {
   });
 
   it("the read aloud example speaks neatSpeakable's sentences in order", async () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-        unobserve = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(ReadAloud);
     fixture.detectChanges();
@@ -113,7 +105,6 @@ describe('the transcript examples', () => {
     const order = neatSpeakable(reply().text).map((sentence) => sentence.from);
     expect(spoken.slice(0, order.length)).toEqual(order);
     expect(order).toHaveLength(2);
-    vi.unstubAllGlobals();
   });
 
   it('the before the first message example says there are none yet, and how to begin', () => {

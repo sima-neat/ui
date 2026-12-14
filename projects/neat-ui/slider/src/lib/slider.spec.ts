@@ -53,13 +53,6 @@ function stubPointerCapture(element: HTMLElement): void {
 const pointer = (type: string, clientX: number) =>
   new PointerEvent(type, { clientX, pointerId: 1, bubbles: true });
 
-/** Brain sizes the thumb through a ResizeObserver, which jsdom lacks; nothing here needs sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 async function render(setup: (host: SliderHost) => void = () => undefined) {
   const fixture = TestBed.createComponent(SliderHost);
   setup(fixture.componentInstance);
@@ -75,9 +68,6 @@ const key = (element: HTMLElement, name: string) =>
   element.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
 
 describe('NeatSlider', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
-  afterEach(() => vi.unstubAllGlobals());
-
   it('exposes one slider thumb named by label, with its value and range', async () => {
     const { root, thumb } = await render();
 

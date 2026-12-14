@@ -8,12 +8,6 @@ import { Nested } from './5-nested.example';
 import { RowsShareAHeight } from './6-rows-share-a-height.example';
 import { AreasByWidth } from './7-areas-by-width.example';
 
-/** jsdom has no ResizeObserver; these specs check what the examples declare, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  disconnect = vi.fn();
-}
-
 /**
  * jsdom lays nothing out, so each grid is held to its arrangement by the rules it adopted into the
  * document: the stylesheet whose rules are scoped to the grid's id.
@@ -41,9 +35,6 @@ async function render(example: Type<unknown>) {
 }
 
 describe('the grid examples', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
-  afterEach(() => vi.unstubAllGlobals());
-
   it('two columns: four cards in two equal columns', async () => {
     const { grids, rulesOf, cells } = await render(TwoColumns);
     expect(cells(grids[0])).toHaveLength(4);

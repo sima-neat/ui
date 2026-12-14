@@ -23,12 +23,6 @@ class HostWithDefaults {
   readonly calm = CALM;
 }
 
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 const key = (element: HTMLElement, name: string) =>
   element.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
 
@@ -57,9 +51,7 @@ describe('NeatDiagramAnimationSettings', () => {
     return { fixture, host: fixture.componentInstance, trigger, thumb };
   }
 
-  beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     document.querySelectorAll('.cdk-overlay-container').forEach((container) => container.remove());
   });

@@ -1,17 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DetectorLevel } from './1-detector-level.example';
 
-/** jsdom has no ResizeObserver; this spec checks what the diagram draws and opens, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('the drill-down examples', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
-  afterEach(() => vi.unstubAllGlobals());
-
   it('open the Detector on the level neatDrillDownLevel placed', async () => {
     const fixture = TestBed.createComponent(DetectorLevel);
     await fixture.whenStable();

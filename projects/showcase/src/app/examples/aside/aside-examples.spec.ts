@@ -5,13 +5,6 @@ import { NeatViewport } from '@sima-palette/ui';
 import { App } from '../../app';
 import { appConfig } from '../../app.config';
 
-/** jsdom has no ResizeObserver; these specs check what the pages declare, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 const REMEMBERED_KEY = 'neat-ui-showcase:remembered-panel';
 
 describe('the aside examples, each routed on a page of its own', () => {
@@ -35,13 +28,11 @@ describe('the aside examples, each routed on a page of its own', () => {
 
   beforeEach(() => {
     localStorage.removeItem(REMEMBERED_KEY);
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
 
   afterEach(() => {
     localStorage.removeItem(REMEMBERED_KEY);
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

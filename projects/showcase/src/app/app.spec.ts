@@ -93,16 +93,6 @@ const CATEGORIES = [
   ['Video', '/components/video', 4],
 ] as const;
 
-/**
- * The docs pages size their sliders, tile grid and video tile through ResizeObserver, which
- * jsdom lacks; these specs check routing and page content, not sizes.
- */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('App', () => {
   let fixture: ComponentFixture<App>;
   let router: Router;
@@ -134,7 +124,6 @@ describe('App', () => {
   }
 
   beforeEach(async () => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     // jsdom has no canvas, and says so on the console; the theme page resolves colors on one.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     TestBed.configureTestingModule({ providers: appConfig.providers });
@@ -148,7 +137,6 @@ describe('App', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     localStorage.clear();
   });

@@ -3059,6 +3059,14 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 Run lint, tests and the three builds (library, showcase, bench) before opening a PR; CI runs the
 same.
 
+The specs run in jsdom. What it lacks of a browser that specs need everywhere is filled in once,
+in `projects/neat-ui/src/jsdom.testing.ts` (every test target's `setupFiles`): a ResizeObserver
+that never reports. A spec whose part needs a size stands in its own observer with
+`vi.stubGlobal`, which replaces that one for the spec; no spec stubs the no-op again. The test
+targets name vitest's `default` reporter, since under an agent vitest picks its `minimal` one,
+which hides the console of passing tests: an error a passing spec logs then shows in an agent's run
+as it does in CI, so fix it rather than let it pile up.
+
 ## Quality bar
 
 This is a prototype held to production standards of cleanliness, structure and tests, without
