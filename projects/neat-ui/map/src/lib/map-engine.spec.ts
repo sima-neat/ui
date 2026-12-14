@@ -4,7 +4,8 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { BACKGROUND_LAST, dataLayers, dataSources, gridCoordinates } from './data-layers';
+import { dataLayers, dataSources, gridCoordinates } from './data-layers';
+import { ROUTES_LAST } from './route-layers';
 import { isLabel, MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
 import type { Three } from './model-template';
@@ -1705,7 +1706,7 @@ describe('MapEngine', () => {
           expect(shown().slice(at, at + names.length)).toEqual(names);
           return [shown()[at - 1], shown()[at + names.length]];
         };
-        expect(around()).toEqual([BACKGROUND_LAST, 'neat-frame-areas']);
+        expect(around()).toEqual([ROUTES_LAST, 'neat-frame-areas']);
         tilt(30);
         expect(around()).toEqual(['building-3d', 'neat-foreground-areas']);
         await settle();
@@ -1714,7 +1715,7 @@ describe('MapEngine', () => {
         tilt(50);
         expect(map().argsOf('moveLayer'), 'more tilt moves nothing').toHaveLength(moves);
         tilt(0);
-        expect(around()).toEqual([BACKGROUND_LAST, 'neat-frame-areas']);
+        expect(around()).toEqual([ROUTES_LAST, 'neat-frame-areas']);
         expect(errors).not.toHaveBeenCalled();
       });
 

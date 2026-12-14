@@ -22,6 +22,7 @@ import {
   tiltedStyle,
 } from './map-style';
 import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
+import { ALTERNATIVES_SOURCE, ROUTES_LAST, routeStyleLayers } from './route-layers';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
 const COLORS = Object.fromEntries(
@@ -275,7 +276,9 @@ describe('mapStyle, full', () => {
     expect(new Set(all).size).toBe(all.length);
     for (const l of baseLayers(style))
       if (l.type !== 'background') expect(l.source).toBe('openmaptiles');
-    for (const l of layers(style).filter(isData)) expect(DATA_SOURCES).toContain(l.source);
+    // Every data layer but the routes' sentinel, which draws nothing, reads a data source.
+    for (const l of layers(style).filter((l) => isData(l) && l.id !== ROUTES_LAST))
+      expect(DATA_SOURCES).toContain(l.source);
   });
 });
 
@@ -374,6 +377,17 @@ describe('mapStyle, quiet', () => {
     for (const c of colorsIn(layers(quiet).map((l) => l.paint))) expect(given.has(c)).toBe(true);
   });
 
+  it('draws the routes in their own colors, unmixed, in every look', () => {
+    for (const basemap of ['full', 'quiet', 'none'] as const) {
+      const line = layers(mapStyle(input(basemap))).find(
+        (l) => l.id === `${ALTERNATIVES_SOURCE}-line`,
+      )!;
+      expect((line.paint as Record<string, unknown>)['line-color'], basemap).toBe(
+        COLORS['neat-map-route-alternative'],
+      );
+    }
+  });
+
   it('mixes the colors of fills and lines, and leaves the land and the labels', () => {
     expect([...QUIET_MIXED].sort()).toEqual(
       Object.keys(MAP_TOKENS)
@@ -391,6 +405,7 @@ describe('mapStyle, quiet', () => {
     const drawn = new Set(
       layers(quiet)
         .filter((l) => l.type === 'fill' || l.type === 'line')
+        .filter((l) => !('source' in l) || l.source !== ALTERNATIVES_SOURCE)
         .flatMap((l) => colorsIn([l.paint])),
     );
     const mixed = new Set([...QUIET_MIXED].map((name) => COLORS[name]));
@@ -524,6 +539,7 @@ describe('mapStyle, none', () => {
     expect(layers(style).map((l) => l.id)).toEqual([
       'background',
       ...ids('background'),
+      ...routeStyleLayers(COLORS).map((l) => l.id),
       ...ids('frame'),
       ...ids('foreground'),
     ]);
@@ -533,13 +549,13 @@ describe('mapStyle, none', () => {
 
 describe('mapStyle, the data’s place', () => {
   for (const basemap of ['full', 'quiet'] as const) {
-    it(`puts the background under the ${basemap} labels, the frame and foreground over all`, () => {
+    it(`puts the background and the routes under the ${basemap} labels, the frame and foreground over all`, () => {
       const all = layers(mapStyle(input(basemap))).map((l) => l.id);
       const firstLabel = layers(mapStyle(input(basemap))).findIndex((l) => l.type === 'symbol');
-      const background = ids('background');
-      const start = all.indexOf(background[0]);
-      expect(all.slice(start, start + background.length)).toEqual(background);
-      expect(start + background.length).toBe(firstLabel);
+      const under = [...ids('background'), ...routeStyleLayers(COLORS).map((l) => l.id)];
+      const start = all.indexOf(under[0]);
+      expect(all.slice(start, start + under.length)).toEqual(under);
+      expect(start + under.length).toBe(firstLabel);
       const lastBase = all.length - ids('frame').length - 1 - ids('foreground').length;
       expect(layers(mapStyle(input(basemap)))[lastBase - 1].type).toBe('symbol');
       // The buildings in 3D stand on the frame (`buildings3d`).
@@ -645,14 +661,25 @@ describe('tiltedStyle', () => {
     expect(layers(style).filter((l) => l.type === 'symbol')).toHaveLength(7);
   });
 
-  it('keeps the labels under the frame on a flat map, as the style places them', () => {
+  it('keeps the labels under the frame and over the routes on a flat map, as the style places them', () => {
     const style = mapStyle(input('full'));
     const flat = tiltedStyle(style, { tilted: false, objectsIn3d: false });
     expect(ids(flat)).toEqual(ids(style));
+    const routes = routeStyleLayers(COLORS).map((l) => l.id);
     const at = ids(flat).indexOf(BACKGROUND_LAST);
-    expect(labelsAfter(false)).toBe(BACKGROUND_LAST);
-    expect(ids(flat).slice(at + 1, at + 8)).toEqual(labelIds(style));
-    expect(ids(flat)[at + 8]).toBe('neat-frame-areas');
+    expect(ids(flat).slice(at + 1, at + 1 + routes.length)).toEqual(routes);
+    expect(labelsAfter(false)).toBe(ROUTES_LAST);
+    const after = at + routes.length;
+    expect(ids(flat).slice(after + 1, after + 8)).toEqual(labelIds(style));
+    expect(ids(flat)[after + 8]).toBe('neat-frame-areas');
+  });
+
+  it('keeps the routes under the buildings in 3D at a tilt, with the frame’s flat layers', () => {
+    const style = mapStyle(input('full'));
+    const tilted = ids(tiltedStyle(style, { tilted: true, objectsIn3d: true }));
+    expect(tilted.indexOf(ROUTES_LAST)).toBe(tilted.indexOf('neat-frame-areas') - 1);
+    expect(tilted.indexOf(ROUTES_LAST)).toBeLessThan(tilted.indexOf('building-3d'));
+    expect(tilted.indexOf('road-name')).toBeGreaterThan(tilted.indexOf('building-3d'));
   });
 
   it('puts the labels over the buildings in 3D at a tilt, in their order, under the foreground', () => {

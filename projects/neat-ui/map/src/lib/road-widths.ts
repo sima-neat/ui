@@ -1,3 +1,5 @@
+import type { ExpressionSpecification } from 'maplibre-gl';
+
 /**
  * Road widths in pixels by zoom, after OpenStreetMap's standard style (OSM Carto), approximated:
  * each list is `[zoom, width, zoom, width, ...]`. Between stops the width grows exponentially, so
@@ -42,3 +44,9 @@ export const CASED_FROM: Record<CasedRoad, number> = {
   link: 13,
   service: 14,
 };
+
+/** A width that grows with the zoom through `stops` (`[zoom, px, ...]`), `extra` px added to each. */
+export function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification {
+  const flat = stops.map((v, i) => (i % 2 ? v + extra : v));
+  return ['interpolate', ['exponential', 1.4], ['zoom'], ...flat] as ExpressionSpecification;
+}

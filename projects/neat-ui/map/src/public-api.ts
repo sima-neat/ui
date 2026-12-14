@@ -32,9 +32,12 @@ export type {
   NeatMapPoints,
   NeatMapPose,
   NeatMapPosition,
+  NeatMapRoute,
+  NeatMapRouteId,
   NeatMapTerrain,
   NeatMapTiles,
   NeatMapTransform,
+  NeatMapWaypoint,
   NeatMapWheel,
 } from './lib/model';
 export { NEAT_MAP_MAPTERHORN, NEAT_MAP_OPENFREEMAP } from './lib/tiles';

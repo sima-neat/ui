@@ -282,6 +282,65 @@ export interface NeatMapMarker extends NeatMapPosition {
   readonly data?: unknown;
 }
 
+/** What identifies a route across updates: its `id`. */
+export type NeatMapRouteId = string | number;
+
+/**
+ * A place on a route: its start, a stop or its end, by its order in the route's `waypoints`. The
+ * map draws it where it is given; it is not moved onto the route's path.
+ */
+export interface NeatMapWaypoint extends NeatMapPosition {
+  /** Shown beside its mark; without one, a stop shows its number only. */
+  readonly name?: string;
+  /**
+   * Whether the vehicle is past it: drawn in the driven part's color. The app decides, as it
+   * decides `progress`, since a route that loops passes a place twice.
+   */
+  readonly passed?: boolean;
+}
+
+/**
+ * A route the app hands the map to draw in a navigation app's look: its path as a cased line, the
+ * part already driven set apart from the part ahead, direction marks along it, and its waypoints as
+ * a start, numbered or named stops and an end. The kit computes no route and moves nothing onto
+ * one: the path comes from the app's planner or a routing service, and the app says how far along
+ * it the vehicle is.
+ *
+ * Updating it is cheap while its path stays: give a new route object, or a new array, that keeps
+ * the same `lonLat` array, and the map changes only where the driven part ends. A new `lonLat`
+ * array is a new path, and a new `waypoints` array new waypoints; the map compares both by
+ * identity, at most once a frame.
+ */
+export interface NeatMapRoute {
+  /** What identifies it, stable across updates; a second route with an id already given is left out. */
+  readonly id: NeatMapRouteId;
+  /**
+   * The path: longitude, latitude pairs in degrees, in driving order, as a line's. A position that
+   * is no finite number is left out; a path of fewer than two positions draws no line.
+   */
+  readonly lonLat: Float64Array;
+  /**
+   * Its waypoints in order: the first is its start, the last its end, those between stops numbered
+   * from 1; a single waypoint is an end. An alternative draws none.
+   */
+  readonly waypoints?: readonly NeatMapWaypoint[];
+  /**
+   * Meters along the path already driven, on the ground along `lonLat` as given (the sum of its
+   * segments' great-circle lengths), so give it along the same polyline; the rest is ahead. Below 0
+   * is 0, past the path's end all of it is driven, and unset or a value that is no finite number
+   * draws all of it ahead. An alternative ignores it.
+   */
+  readonly progress?: number | null;
+  /**
+   * Whether it is an alternative to the others, such as a slower way to the same end: drawn
+   * quieter, under every route that is not one, with no direction marks, no progress and no
+   * waypoints.
+   */
+  readonly alternative?: boolean;
+  /** The app's own; the map never reads it. */
+  readonly data?: unknown;
+}
+
 /** A click or tap on the map (not a drag): what it hit, and where. */
 export interface NeatMapPick extends NeatMapPosition {
   /** The object under it, or null for none. */

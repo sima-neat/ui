@@ -5,6 +5,7 @@ import type { FeatureCollection } from 'geojson';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DATA_SOURCES, sourceId } from './data-layers';
+import { isRouteSource } from './route-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
 import type { MapGrid, MapObject } from './map-engine';
@@ -198,7 +199,9 @@ describe('MapData', () => {
       frame: { lines, points, objects: [car] },
       foreground: { lines, points },
     });
-    expect([...sink.sources()].sort()).toEqual([...DATA_SOURCES].sort());
+    // The routes' fixed sources are the routes', not a part's.
+    const parts = DATA_SOURCES.filter((id) => !isRouteSource(id));
+    expect([...sink.sources()].sort()).toEqual([...parts].sort());
   });
 
   it('clears a part that goes back to null, and then sets it no more', () => {

@@ -5338,6 +5338,54 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapRoute",
+    "partKind": "interface",
+    "text": "A route the app hands the map to draw in a navigation app's look: its path as a cased line, the part already driven set apart from the part…"
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapRoute",
+    "text": "What identifies it, stable across updates; a second route with an id already given is left out."
+  },
+  {
+    "kind": "member",
+    "name": "lonLat",
+    "part": "NeatMapRoute",
+    "text": "The path: longitude, latitude pairs in degrees, in driving order, as a line's."
+  },
+  {
+    "kind": "member",
+    "name": "waypoints",
+    "part": "NeatMapRoute",
+    "text": "Its waypoints in order: the first is its start, the last its end, those between stops numbered from 1; a single waypoint is an end."
+  },
+  {
+    "kind": "member",
+    "name": "progress",
+    "part": "NeatMapRoute",
+    "text": "Meters along the path already driven, on the ground along lonLat as given (the sum of its segments' great-circle lengths), so give it along…"
+  },
+  {
+    "kind": "member",
+    "name": "alternative",
+    "part": "NeatMapRoute",
+    "text": "Whether it is an alternative to the others, such as a slower way to the same end: drawn quieter, under every route that is not one, with no…"
+  },
+  {
+    "kind": "member",
+    "name": "data",
+    "part": "NeatMapRoute",
+    "text": "The app's own; the map never reads it."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapRouteId",
+    "partKind": "type",
+    "text": "What identifies a route across updates: its id."
+  },
+  {
+    "kind": "part",
     "name": "NeatMapTerrain",
     "partKind": "interface",
     "text": "Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium encoding, drawn as hillshade and, while the map…"
@@ -5371,6 +5419,24 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMapTransform",
     "partKind": "type",
     "text": "A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as [a, b, c, d, e, f]: longitude a·x + c·y + e,…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapWaypoint",
+    "partKind": "interface",
+    "text": "A place on a route: its start, a stop or its end, by its order in the route's waypoints."
+  },
+  {
+    "kind": "member",
+    "name": "name",
+    "part": "NeatMapWaypoint",
+    "text": "Shown beside its mark; without one, a stop shows its number only."
+  },
+  {
+    "kind": "member",
+    "name": "passed",
+    "part": "NeatMapWaypoint",
+    "text": "Whether the vehicle is past it: drawn in the driven part's color."
   },
   {
     "kind": "part",
@@ -7141,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "perPage",
     "part": "NeatTilePack",
     "text": "How many tiles fit at once: columns * rows."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "tileWidth",
@@ -7207,10 +7276,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "width",
     "part": "NeatVideoBox",
     "text": ""
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "height",

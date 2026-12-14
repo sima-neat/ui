@@ -15,9 +15,17 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { BACKGROUND_LAST, dataLayers, dataSources } from './data-layers';
+import { dataLayers, dataSources } from './data-layers';
 import type { NeatMapBasemap, NeatMapBasemapLabels, NeatMapBuildings } from './model';
-import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
+import {
+  CASED_FROM,
+  CASING_EXTRA,
+  CasedRoad,
+  ROAD_WIDTHS,
+  RoadWidth,
+  zoomWidth,
+} from './road-widths';
+import { ROUTES_LAST, routeStyleLayers } from './route-layers';
 import { TERRAIN_CREDIT, type terrainSource } from './tiles';
 
 /**
@@ -203,12 +211,6 @@ const CROSSING: Record<Crossing, ExpressionSpecification> = {
 const TUNNEL_CASING_DASH = [0.3, 0.2];
 /** A railway in a tunnel as dashes, in its widths: 3 px of dash and gap at zoom 16. */
 const TUNNEL_RAIL_DASH = [2, 2];
-
-/** A width that grows with the zoom through `stops` (`[zoom, px, ...]`), `extra` px added to each. */
-function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification {
-  const flat = stops.map((v, i) => (i % 2 ? v + extra : v));
-  return ['interpolate', ['exponential', 1.4], ['zoom'], ...flat] as ExpressionSpecification;
-}
 
 /** The zoom a width list starts at, from which the road's fill is drawn. */
 const startZoom = (width: RoadWidth) => ROAD_WIDTHS[width][0];
@@ -741,6 +743,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       layers: [
         background,
         ...dataLayers('background'),
+        ...routeStyleLayers(c),
         ...dataLayers('frame'),
         ...dataLayers('foreground'),
       ],
@@ -761,6 +764,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       background,
       ...drawn,
       ...dataLayers('background'),
+      ...routeStyleLayers(c),
       ...labels(c, input.labels),
       ...dataLayers('frame'),
       buildings3d(c, input.buildings),
@@ -802,14 +806,16 @@ export function isLabel(layer: { readonly type: string; readonly source?: unknow
 }
 
 /**
- * The layer the base map's labels go just over, in their order. Flat, the background's last, as
- * `mapStyle` places them: under the frame, so the app's data covers a street's name. Tilted, the
+ * The layer the base map's labels go just over, in their order. Flat, the routes' last
+ * (`ROUTES_LAST`, just over the background's layers), as `mapStyle` places them: over the
+ * background's lanes and the routes, so a street's name reads on them, and under the frame, so the
+ * app's data covers a street's name. Tilted, the
  * buildings in 3D: MapLibre hides no label behind a building, so under them a label was cut by
  * every building standing in front of it. Over them, the labels are also over the frame's flat
  * layers, which must stay under the buildings, and under the objects in 3D and the foreground.
  */
 export function labelsAfter(tilted: boolean): string {
-  return tilted ? 'building-3d' : BACKGROUND_LAST;
+  return tilted ? 'building-3d' : ROUTES_LAST;
 }
 
 /**
