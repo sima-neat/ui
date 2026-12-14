@@ -116,10 +116,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -328,10 +328,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -632,10 +632,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -819,10 +819,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -1229,10 +1229,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -1765,10 +1765,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -2280,10 +2280,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -2482,10 +2482,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -2958,10 +2958,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -3481,10 +3481,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
@@ -3925,10 +3925,10 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: var(--neat-space-4);
 }
 
