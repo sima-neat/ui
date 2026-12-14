@@ -458,12 +458,10 @@ const MAP_HILLSHADE_HIGHLIGHT_SHARE: Record<NeatColorScheme, number> = { light: 
 const MAP_HILLSHADE_ACCENT_SHARE: Record<NeatColorScheme, number> = { light: 0.11, dark: 0.4 };
 
 /**
- * A route's driven part, a gray that stands apart from the route ahead and still carries the
- * direction marks (white in light, the background in dark) at 3:1: in dark the muted text over the
- * road, in light the muted text a little toward the text, since a gray as light as the muted text
- * is as light as the primary's step and would not stand apart from it.
+ * A route's driven part: the muted text over the road, a gray between the two that stands apart
+ * from the route ahead and carries the direction marks (the casing's color) at 3:1.
  */
-const MAP_ROUTE_DRIVEN_SHARE: Record<NeatColorScheme, number> = { light: 0.35, dark: 0.45 };
+const MAP_ROUTE_DRIVEN_SHARE: Record<NeatColorScheme, number> = { light: 0.45, dark: 0.45 };
 /**
  * An alternative route: the route's color mixed toward the muted text, so it reads as the same
  * kind of line, quieter, and still at 3:1 on the land.
@@ -538,7 +536,7 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     'neat-map-label-muted': mutedText,
     'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],
     'neat-map-label-halo': land,
-    ...routeTokens(scheme, { land, road, roadMajor, mutedText, foreground, background, white }),
+    ...routeTokens(scheme, { land, road, roadMajor, mutedText, background, white }),
   };
 }
 
@@ -550,7 +548,8 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
  * the major road and the route in light, the page's background in dark; the driven part a gray
  * (`MAP_ROUTE_DRIVEN_SHARE`); an alternative the route grayed (`MAP_ROUTE_ALTERNATIVE_SHARE`). A
  * waypoint's number is white in light and the background in dark, its mark the first step from the
- * route's on that the number reads on at 4.5:1; the number's color also draws the direction marks.
+ * route's on that the number reads on at 4.5:1. The direction marks are drawn in the casing's
+ * color, which reads on the route ahead and driven.
  */
 function routeTokens(
   scheme: NeatColorScheme,
@@ -559,12 +558,11 @@ function routeTokens(
     readonly road: string;
     readonly roadMajor: string;
     readonly mutedText: string;
-    readonly foreground: string;
     readonly background: string;
     readonly white: string;
   },
 ): SpartanTokens {
-  const { land, road, roadMajor, mutedText, foreground, background, white } = from;
+  const { land, road, roadMajor, mutedText, background, white } = from;
   const light = scheme === 'light';
   const walk = CONTRAST_RULES[scheme].colorWalk;
   const at = firstReadable(scales.primary, walk, [land, road], 3);
@@ -579,9 +577,7 @@ function routeTokens(
   return {
     'neat-map-route': route,
     'neat-map-route-casing': casing,
-    'neat-map-route-driven': light
-      ? mixOklab(foreground, MAP_ROUTE_DRIVEN_SHARE.light, mutedText)
-      : mixOklab(mutedText, MAP_ROUTE_DRIVEN_SHARE.dark, road),
+    'neat-map-route-driven': mixOklab(mutedText, MAP_ROUTE_DRIVEN_SHARE[scheme], road),
     'neat-map-route-alternative': mixOklab(route, MAP_ROUTE_ALTERNATIVE_SHARE[scheme], mutedText),
     'neat-map-waypoint':
       scales.primary[fromRoute[firstReadable(scales.primary, fromRoute, [text])]],

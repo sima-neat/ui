@@ -1037,9 +1037,10 @@ describe('buildSpartanThemeCss', () => {
       for (let i = 1; i < luminance.length; i++) {
         expect(luminance[i], `${scheme}: luminance step ${i}`).toBeGreaterThan(luminance[i - 1]);
       }
-      // A route reads on the land and a road, and through its casing on a major road; its alternative on the land, a
-      // waypoint's number on its mark, and the direction marks (drawn in the waypoint's text color)
-      // on the route ahead and driven; the driven part stands apart from the part ahead.
+      // A route reads on the land and a road, and through its casing on a major road; its
+      // alternative on the land, a waypoint's number on its mark, and the direction marks (drawn in
+      // the casing's color) on the route ahead and driven; the driven part stands apart from the
+      // part ahead.
       const routeFloors: [string, string, number][] = [
         ['route', 'land', 3],
         ['route', 'road', 3],
@@ -1049,8 +1050,7 @@ describe('buildSpartanThemeCss', () => {
         ['route', 'route-casing', 3],
         ['route-alternative', 'land', 3],
         ['waypoint-text', 'waypoint', MIN_CONTRAST],
-        ['waypoint-text', 'route', 3],
-        ['waypoint-text', 'route-driven', 3],
+        ['route-casing', 'route-driven', 3],
         ['route', 'route-driven', 1.5],
       ];
       for (const [line, ground, floor] of routeFloors) {
