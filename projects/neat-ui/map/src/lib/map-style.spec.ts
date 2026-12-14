@@ -324,9 +324,11 @@ describe('mapStyle, label sets', () => {
     });
   }
 
-  it('draws no label without a base map, whatever the set', () => {
+  it('draws no label without a base map, and the same style whatever the set', () => {
+    const plain = mapStyle(input('none'));
+    expect(symbols(plain)).toEqual([]);
     for (const set of ['all', 'major', 'none'] as const)
-      expect(symbols(mapStyle(input('none', set)))).toEqual([]);
+      expect(mapStyle(input('none', set))).toEqual(plain);
   });
 });
 

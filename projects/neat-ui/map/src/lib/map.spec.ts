@@ -438,7 +438,12 @@ describe('NeatMap', () => {
       host.basemap.set('quiet');
       host.basemapLabels.set('all');
       await settle();
-      expect(symbols(styles().at(-1)!)).toEqual(symbols(full));
+      const quietAll = styles().at(-1)!;
+      expect(symbols(quietAll)).toEqual(symbols(full));
+      host.basemapLabels.set('auto');
+      await settle();
+      expect(colorsOf(quietAll)).toEqual(colorsOf(styles().at(-1)!));
+      expect(colorsOf(quietAll)).not.toEqual(colorsOf(full));
     });
 
     describe('the terrain', () => {
