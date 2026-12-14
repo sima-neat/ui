@@ -468,8 +468,9 @@ export class NeatMap {
   readonly basemap = input<NeatMapBasemap>('full');
   /**
    * Which of the base map's labels show, apart from the look's colors: `auto` (the default), the
-   * look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, the names
-   * of major roads and of places from a town up, with no points of interest; or `none`. Full colors
+   * look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, without
+   * the names of medium and minor roads, of places below a town and of points of interest (water,
+   * countries and states keep theirs); or `none`. Full colors
    * with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map
    * (`basemap` `none`) no label shows, whatever this says.
    */

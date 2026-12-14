@@ -119,7 +119,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -331,7 +335,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -635,7 +643,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -822,7 +834,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -1232,7 +1248,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -1768,7 +1788,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -2283,7 +2307,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -2485,7 +2513,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -2961,7 +2993,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -3484,7 +3520,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -3928,7 +3968,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -4521,7 +4565,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`basemapLabels`** `NeatMapBasemapLabels`, default `'auto'`
 
-  Which of the base map's labels show, apart from the look's colors: `auto` (the default), the look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, the names of major roads and of places from a town up, with no points of interest; or `none`. Full colors with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map (`basemap` `none`) no label shows, whatever this says.
+  Which of the base map's labels show, apart from the look's colors: `auto` (the default), the look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); or `none`. Full colors with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map (`basemap` `none`) no label shows, whatever this says.
 
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
@@ -4725,7 +4769,7 @@ Where a map's terrain comes from and how strongly it shows: elevation tiles in t
 
 Type from `@sima-palette/ui/map`.
 
-How much of the base map the map draws: `full` is the roads, water, buildings and every label, `quiet` is paler, with major labels only and no points of interest, and `none` draws nothing but the app's data on the map's background. [`NeatMapBasemapLabels`](../components/map.md#neatmapbasemaplabels) chooses the labels apart from the look.
+How much of the base map the map draws: `full` is the roads, water, buildings and every label, `quiet` is paler, with major labels only and no points of interest by default, and `none` draws nothing but the app's data on the map's background. [`NeatMapBasemapLabels`](../components/map.md#neatmapbasemaplabels) chooses the labels apart from the look.
 
 ```ts
 type NeatMapBasemap = 'full' | 'quiet' | 'none'
@@ -4735,7 +4779,7 @@ type NeatMapBasemap = 'full' | 'quiet' | 'none'
 
 Type from `@sima-palette/ui/map`.
 
-Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its colors are: `all`, the set `full` draws; `major`, the set `quiet` draws, names of major roads and of places from a town up, with no points of interest; `none`, no label of the base map; or `auto`, the look's own set (`major` in `quiet`, `all` otherwise). A map without a base map (`none`) draws no label whatever this says.
+Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its colors are: `all`, the set `full` draws; `major`, the set `quiet` draws, without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); `none`, no label of the base map; or `auto`, the look's own set (`major` in `quiet`, `all` otherwise). A map without a base map (`none`) draws no label whatever this says.
 
 ```ts
 type NeatMapBasemapLabels = 'auto' | 'all' | 'major' | 'none'

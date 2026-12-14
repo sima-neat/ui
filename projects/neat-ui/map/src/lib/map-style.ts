@@ -61,7 +61,7 @@ export interface MapStyleInput {
   colors: MapColors;
   /** The look: how much of the base map shows. */
   basemap: NeatMapBasemap;
-  /** The base map's labels drawn, `auto` resolved (`basemapLabelSet`); none without a base map. */
+  /** The base map's labels drawn, `auto` resolved (`basemapLabelSet`); ignored without a base map. */
   labels: BasemapLabelSet;
   /** The tile source: a TileJSON address (a `pmtiles://` one for a file). */
   source: { type: 'vector'; url: string };

@@ -6,7 +6,11 @@ neat-map {
 /* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 

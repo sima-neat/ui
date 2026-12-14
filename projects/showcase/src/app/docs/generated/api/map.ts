@@ -1311,7 +1311,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", the names of major roads and of places from a town up, with no points of interest; or "
+                  "text": ", without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); or "
                 },
                 {
                   "kind": "code",
@@ -2470,7 +2470,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " is paler, with major labels only and no points of interest, and "
+              "text": " is paler, with major labels only and no points of interest by default, and "
             },
             {
               "kind": "code",
@@ -2536,7 +2536,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " draws, names of major roads and of places from a town up, with no points of interest; "
+              "text": " draws, without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); "
             },
             {
               "kind": "code",

@@ -2,7 +2,7 @@ import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 
 /**
  * How much of the base map the map draws: `full` is the roads, water, buildings and every label,
- * `quiet` is paler, with major labels only and no points of interest, and `none` draws nothing
+ * `quiet` is paler, with major labels only and no points of interest by default, and `none` draws nothing
  * but the app's data on the map's background. `NeatMapBasemapLabels` chooses the labels apart from
  * the look.
  */
@@ -11,8 +11,8 @@ export type NeatMapBasemap = 'full' | 'quiet' | 'none';
 /**
  * Which of the base map's labels the map draws (the names of streets, places and water, and the
  * points of interest), apart from how strong its colors are: `all`, the set `full` draws; `major`,
- * the set `quiet` draws, names of major roads and of places from a town up, with no points of
- * interest; `none`, no label of the base map; or `auto`, the look's own set (`major` in `quiet`,
+ * the set `quiet` draws, without the names of medium and minor roads, of places below a town and
+ * of points of interest (water, countries and states keep theirs); `none`, no label of the base map; or `auto`, the look's own set (`major` in `quiet`,
  * `all` otherwise). A map without a base map (`none`) draws no label whatever this says.
  */
 export type NeatMapBasemapLabels = 'auto' | 'all' | 'major' | 'none';
