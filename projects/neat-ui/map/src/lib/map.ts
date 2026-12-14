@@ -52,6 +52,7 @@ import {
 } from './map-engine';
 import { MAP_ENGINE } from './map-engine-token';
 import {
+  basemapLabelSet,
   MAP_TOKENS,
   type MapColors,
   type MapColorToken,
@@ -63,6 +64,7 @@ import { NeatMapMarkerTemplate } from './marker-template';
 import { MapMarkers, onMarker } from './markers';
 import type {
   NeatMapBasemap,
+  NeatMapBasemapLabels,
   NeatMapBuildings,
   NeatMapFollowControl,
   NeatMapFollowState,
@@ -201,7 +203,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  * `.pmtiles` file, which works offline. The server of the file must answer range requests.
  *
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
- * app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the
+ * app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full
+ * colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the
  * OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the
  * app cuts with the kit's profile (below), drawn in `full` and `quiet`.
  *
@@ -463,6 +466,14 @@ export class NeatMap {
   readonly extras = input<NeatMapTiles | null>(null);
   /** How much of the base map shows: `full`, `quiet` or `none`. */
   readonly basemap = input<NeatMapBasemap>('full');
+  /**
+   * Which of the base map's labels show, apart from the look's colors: `auto` (the default), the
+   * look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, the names
+   * of major roads and of places from a town up, with no points of interest; or `none`. Full colors
+   * with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map
+   * (`basemap` `none`) no label shows, whatever this says.
+   */
+  readonly basemapLabels = input<NeatMapBasemapLabels>('auto');
   /**
    * The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as
    * `NEAT_MAP_MAPTERHORN` or a `.pmtiles` file, absolute or relative to the document) and an
@@ -762,6 +773,7 @@ export class NeatMap {
     return mapStyle({
       colors,
       basemap,
+      labels: basemapLabelSet(basemap, this.basemapLabels()),
       source: tileSource(this.tiles(), base),
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,

@@ -11,6 +11,7 @@ export { NeatMap } from './lib/map';
 export { NeatMapMarkerTemplate } from './lib/marker-template';
 export type {
   NeatMapBasemap,
+  NeatMapBasemapLabels,
   NeatMapBuildings,
   NeatMapBounds,
   NeatMapFeature,

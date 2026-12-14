@@ -4,6 +4,7 @@ import profile from '../../../planetiler/neat-map-extras.yml' with { loader: 'te
 
 import { BACKGROUND_LAST, DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
+  basemapLabelSet,
   BUILDING_OPACITY,
   EXTRAS_KINDS,
   HILLSHADE_EXAGGERATION,
@@ -26,9 +27,13 @@ const COLORS = Object.fromEntries(
   NAMES.map((name, i) => [name, `#${(i + 1).toString(16).padStart(2, '0')}2040`]),
 ) as MapColors;
 
-const input = (basemap: 'full' | 'quiet' | 'none') => ({
+const input = (
+  basemap: 'full' | 'quiet' | 'none',
+  labels: 'all' | 'major' | 'none' = basemapLabelSet(basemap, 'auto'),
+) => ({
   colors: COLORS,
   basemap,
+  labels,
   source: { type: 'vector' as const, url: 'https://tiles.example/planet' },
   glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
   attribution: '© OpenStreetMap contributors',
@@ -270,6 +275,58 @@ describe('mapStyle, full', () => {
     for (const l of baseLayers(style))
       if (l.type !== 'background') expect(l.source).toBe('openmaptiles');
     for (const l of layers(style).filter(isData)) expect(DATA_SOURCES).toContain(l.source);
+  });
+});
+
+describe('basemapLabelSet', () => {
+  it('follows the look for auto: every label in full, the major ones in quiet', () => {
+    expect(basemapLabelSet('full', 'auto')).toBe('all');
+    expect(basemapLabelSet('quiet', 'auto')).toBe('major');
+    expect(basemapLabelSet('none', 'auto')).toBe('all');
+  });
+
+  it('takes a set given as it is, in any look', () => {
+    for (const basemap of ['full', 'quiet', 'none'] as const)
+      for (const set of ['all', 'major', 'none'] as const)
+        expect(basemapLabelSet(basemap, set)).toBe(set);
+  });
+});
+
+describe('mapStyle, label sets', () => {
+  const symbols = (style: StyleSpecification) => layers(style).filter((l) => l.type === 'symbol');
+  const notSymbols = (style: StyleSpecification) =>
+    layers(style).filter((l) => l.type !== 'symbol');
+
+  it('draws the major labels in full colors: the set quiet draws, over full’s fills and lines', () => {
+    const fullMajor = mapStyle(input('full', 'major'));
+    expect(symbols(fullMajor)).toEqual(symbols(mapStyle(input('quiet'))));
+    expect(notSymbols(fullMajor)).toEqual(notSymbols(mapStyle(input('full'))));
+    expect(layers(fullMajor).some((l) => sourceLayer(l) === 'poi')).toBe(false);
+  });
+
+  it('draws every label in quiet colors: the set full draws, over quiet’s fills and lines', () => {
+    const quietAll = mapStyle(input('quiet', 'all'));
+    expect(symbols(quietAll)).toEqual(symbols(mapStyle(input('full'))));
+    expect(notSymbols(quietAll)).toEqual(notSymbols(mapStyle(input('quiet'))));
+  });
+
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`draws no label of the base map with none in ${basemap}, and the rest as with every label`, () => {
+      const unlabeled = mapStyle(input(basemap, 'none'));
+      expect(layers(unlabeled).some(isLabel)).toBe(false);
+      expect(layers(unlabeled)).toEqual(notSymbols(mapStyle(input(basemap, 'all'))));
+    });
+
+    it(`keeps the order of a ${basemap} map without labels when it tilts`, () => {
+      const unlabeled = mapStyle(input(basemap, 'none'));
+      const tilted = tiltedStyle(unlabeled, { tilted: true, objectsIn3d: true });
+      expect(layers(tilted).map((l) => l.id)).toEqual(layers(unlabeled).map((l) => l.id));
+    });
+  }
+
+  it('draws no label without a base map, whatever the set', () => {
+    for (const set of ['all', 'major', 'none'] as const)
+      expect(symbols(mapStyle(input('none', set)))).toEqual([]);
   });
 });
 

@@ -16,7 +16,7 @@ import type {
 } from 'maplibre-gl';
 
 import { BACKGROUND_LAST, dataLayers, dataSources } from './data-layers';
-import type { NeatMapBasemap, NeatMapBuildings } from './model';
+import type { NeatMapBasemap, NeatMapBasemapLabels, NeatMapBuildings } from './model';
 import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
 import { TERRAIN_CREDIT, type terrainSource } from './tiles';
 
@@ -61,6 +61,8 @@ export interface MapStyleInput {
   colors: MapColors;
   /** The look: how much of the base map shows. */
   basemap: NeatMapBasemap;
+  /** The base map's labels drawn, `auto` resolved (`basemapLabelSet`); none without a base map. */
+  labels: BasemapLabelSet;
   /** The tile source: a TileJSON address (a `pmtiles://` one for a file). */
   source: { type: 'vector'; url: string };
   /** The glyph (font) address with its `{fontstack}` and `{range}`. */
@@ -81,6 +83,18 @@ export interface MapStyleInput {
   terrain: ReturnType<typeof terrainSource> | null;
   /** How the buildings stand on a tilted map. */
   buildings: NeatMapBuildings;
+}
+
+/** A set of the base map's labels, as `mapStyle` draws it: `NeatMapBasemapLabels` less `auto`. */
+export type BasemapLabelSet = Exclude<NeatMapBasemapLabels, 'auto'>;
+
+/** The labels a map draws for its look and its `basemapLabels`: `auto` is the look's own set. */
+export function basemapLabelSet(
+  basemap: NeatMapBasemap,
+  labels: NeatMapBasemapLabels,
+): BasemapLabelSet {
+  if (labels !== 'auto') return labels;
+  return basemap === 'quiet' ? 'major' : 'all';
 }
 
 const SOURCE = 'openmaptiles';
@@ -582,12 +596,17 @@ function label(
 const sizeBy = (...stops: number[]) =>
   ['interpolate', ['linear'], ['zoom'], ...stops] as ExpressionSpecification;
 
-/** The labels, text only: the kit's map draws no icons. `quiet` keeps the major ones. */
-function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
+/**
+ * The labels of a set, text only: the kit's map draws no icons. `major` keeps the major roads'
+ * names and the places from a town up, `none` is no layer.
+ */
+function labels(c: MapColors, set: BasemapLabelSet): LayerSpecification[] {
+  if (set === 'none') return [];
+  const major = set === 'major';
   const named: ExpressionSpecification = ['has', 'name'];
   const text = { color: c['neat-map-label'], font: REGULAR };
   const muted = { color: c['neat-map-label-muted'], font: REGULAR };
-  const roadClasses = quiet
+  const roadClasses = major
     ? MAJOR
     : [...MAJOR, ...MEDIUM, 'minor', 'busway', 'service', 'track', 'path'];
   const layers: LayerSpecification[] = [
@@ -639,7 +658,7 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
       7,
     ),
   ];
-  if (!quiet) {
+  if (!major) {
     layers.push(
       label(
         'place-small',
@@ -668,9 +687,11 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * The style of a map in a look, from the colors of the current scheme.
  *
  * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
- * - `quiet`: the same, with labels for major roads and places from a town up only and no points
- *   of interest; its paler colors are the ones it is given (`QUIET_MIXED`).
- * - `none`: the land's color alone, with no tile source, so no tile is fetched.
+ * - `quiet`: the same; its paler colors are the ones it is given (`QUIET_MIXED`).
+ * - `none`: the land's color alone, with no tile source, so no tile is fetched, and no labels.
+ *
+ * The labels are the set `labels` names: `all`, `major` (major roads and places from a town up,
+ * no points of interest) or `none`.
  *
  * Every look has the app's data (`data-layers.ts`), its sources empty until the engine fills them:
  * the `background` part over the base map's fills and roads and under its labels, so a lane the app
@@ -702,7 +723,6 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       ],
     };
   }
-  const quiet = basemap === 'quiet';
   const drawn = [...areas(c, terrain !== null), ...(extras ? extrasOf(c) : []), ...roads(c)];
   return {
     version: 8,
@@ -718,7 +738,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       background,
       ...drawn,
       ...dataLayers('background'),
-      ...labels(c, quiet),
+      ...labels(c, input.labels),
       ...dataLayers('frame'),
       buildings3d(c, input.buildings),
       ...dataLayers('foreground'),

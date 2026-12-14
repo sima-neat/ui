@@ -26,6 +26,7 @@ import {
 } from './maplibre.testing';
 import type {
   NeatMapBasemap,
+  NeatMapBasemapLabels,
   NeatMapBuildings,
   NeatMapFollowControl,
   NeatMapFollowState,
@@ -60,6 +61,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [terrain]="terrain()"
     [buildings]="buildings()"
     [basemap]="basemap()"
+    [basemapLabels]="basemapLabels()"
     [interactive]="interactive()"
     [wheel]="wheel()"
     [northControl]="northControl()"
@@ -103,6 +105,7 @@ class Host {
   readonly terrain = signal<NeatMapTerrain | null>(null);
   readonly buildings = signal<NeatMapBuildings>('solid');
   readonly basemap = signal<NeatMapBasemap>('full');
+  readonly basemapLabels = signal<NeatMapBasemapLabels>('auto');
   readonly interactive = signal(false);
   readonly wheel = signal<NeatMapWheel>('ctrl');
   readonly northControl = signal<NeatMapNorthControl>('auto');
@@ -413,6 +416,29 @@ describe('NeatMap', () => {
       host.assets.set('https://cdn.example/map/');
       await settle();
       expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
+    });
+
+    it('sets a new style for new base map labels, its colors still the look’s', async () => {
+      const symbols = (style: StyleSpecification) =>
+        style.layers.filter((l) => l.type === 'symbol').map((l) => l.id);
+      const colorsOf = (style: StyleSpecification) =>
+        style.layers.filter((l) => l.type !== 'symbol').map((l) => JSON.stringify(l.paint));
+      const full = styles().at(-1)!;
+      expect(symbols(full)).toContain('poi-name');
+      host.basemapLabels.set('major');
+      await settle();
+      expect(styles()).toHaveLength(2);
+      const major = styles()[1];
+      expect(symbols(major)).not.toContain('poi-name');
+      expect(symbols(major)).not.toContain('place-small');
+      expect(colorsOf(major)).toEqual(colorsOf(full));
+      host.basemapLabels.set('none');
+      await settle();
+      expect(symbols(styles()[2])).toEqual([]);
+      host.basemap.set('quiet');
+      host.basemapLabels.set('all');
+      await settle();
+      expect(symbols(styles().at(-1)!)).toEqual(symbols(full));
     });
 
     describe('the terrain', () => {
