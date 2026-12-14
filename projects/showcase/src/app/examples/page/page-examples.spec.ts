@@ -38,11 +38,14 @@ describe('the page examples, each routed on a page of its own', () => {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    // jsdom has no Element.scrollTo, which neat-page calls to follow a fragment link.
+    Element.prototype.scrollTo = vi.fn();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    delete (Element.prototype as Partial<Element>).scrollTo;
   });
 
   it('link their views in a page nav, the open one marked', async () => {
