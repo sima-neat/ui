@@ -91,13 +91,19 @@ describe('the map examples', () => {
     expect(map.label()).toBe('A street map');
   });
 
-  it('shows the three looks, each named by its look', async () => {
+  it('shows the three looks and full colors with the major labels, each named by its look', async () => {
     const fixture = await render(Looks);
-    expect(maps(fixture).map((map) => map.basemap())).toEqual(['full', 'quiet', 'none']);
+    expect(maps(fixture).map((map) => [map.basemap(), map.basemapLabels()])).toEqual([
+      ['full', 'auto'],
+      ['quiet', 'auto'],
+      ['none', 'auto'],
+      ['full', 'major'],
+    ]);
     expect(figures(fixture).map((figure) => figure.getAttribute('aria-label'))).toEqual([
       'A city square, full',
       'A city square, quiet',
       'A city square, none',
+      'A city square, full with major labels',
     ]);
   });
 

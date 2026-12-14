@@ -4735,6 +4735,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "basemapLabels",
+    "part": "NeatMap",
+    "text": "Which of the base map's labels show, apart from the look's colors: auto (the default), the look's own set, every label in full and the major…"
+  },
+  {
+    "kind": "member",
     "name": "terrain",
     "part": "NeatMap",
     "text": "The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as NEAT_MAP_MAPTERHORN or a .pmtiles file, absolute or…"
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "styles",
     "part": "NeatMap",
     "text": "A label's color, line and width, as the video overlays' class rows set them for the tiles."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "label",
     "part": "NeatMap",
     "text": "The map's accessible name: what it shows, such as \"The depot\"."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "attribution",
@@ -4921,6 +4927,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMapBasemap",
     "partKind": "type",
     "text": "How much of the base map the map draws: full is the roads, water, buildings and every label, quiet is paler, with major labels only and no…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBasemapLabels",
+    "partKind": "type",
+    "text": "Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its…"
   },
   {
     "kind": "part",
@@ -7195,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "width",
     "part": "NeatVideoBox",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "height",
@@ -7207,10 +7222,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatVideoTile",
     "partKind": "component",
     "text": "Plays a source's video, with its metadata drawn over it as overlays."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "source",
@@ -8168,7 +8180,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Looks",
     "topic": "map",
     "id": "looks",
-    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a city square, its streets and shops."
+    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a city square, its streets and shops, and last full with…"
   },
   {
     "kind": "example",

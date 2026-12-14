@@ -321,8 +321,9 @@ look happens in one place. Every rule here protects that.
     view is drawn" below), `map` (`NeatMap`, `neat-map`: a map of the world in the kit's look, a
     base map that MapLibre draws from vector tiles in the theme's colors, with the app's data over
     it, as the bird's-eye view draws it; `NeatMapMarkerTemplate` (`ng-template[neatMapMarker]`)
-    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBuildings`,
-    `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`,
+    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBasemapLabels`,
+    `NeatMapBuildings`, `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`,
+    `NeatMapObject`,
     `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
     `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`,
     `NeatMapModels` and `NeatMapPick`; and
@@ -1540,9 +1541,12 @@ and a style language are where a renderer's years go.
   the tunnel beneath it and a bridge the street beneath it, as OSM Carto layers them (it draws a
   tunnel's fill lighter too, which would need a color mixed in the style; the dashed edge says it).
   A busway is drawn as a minor street, a guided busway and a race track as a service road; ferries
-  are not drawn. It draws no icons and no road shields. `quiet` shows labels only
-  for major roads and for places from a town up, and no points of interest, and draws its fills and
-  lines in their colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
+  are not drawn. It draws no icons and no road shields. The labels are a set of their own
+  (`basemapLabels`, `NeatMapBasemapLabels`): `all`, `major` (labels only for major roads and for
+  places from a town up, and no points of interest) or `none`, and `auto`, the default, is `major`
+  in `quiet` and `all` otherwise, so the look and the labels are chosen apart (full colors with the
+  major labels, say); `neat-map` resolves `auto` (`basemapLabelSet`) and `mapStyle` takes the set.
+  `quiet` draws its fills and lines in their colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
   `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
   `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
   road's segments overlap where they meet, and a half transparent road showed a darker bead at every

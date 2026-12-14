@@ -207,6 +207,14 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
+              "text": "basemapLabels"
+            },
+            {
+              "kind": "text",
+              "text": " chooses the labels apart from it, such as full colors with only the major labels. "
+            },
+            {
+              "kind": "code",
               "text": "extras"
             },
             {
@@ -1248,6 +1256,102 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "basemapLabels",
+          "type": "NeatMapBasemapLabels",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Which of the base map's labels show, apart from the look's colors: "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default), the look's own set, every label in "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " and the major ones in "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "all"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "major"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the names of major roads and of places from a town up, with no points of interest; or "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Full colors with few labels are "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap=\"full\""
+                },
+                {
+                  "kind": "text",
+                  "text": " with "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemapLabels=\"major\""
+                },
+                {
+                  "kind": "text",
+                  "text": ". Without a base map ("
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": ") no label shows, whatever this says."
                 }
               ]
             }
@@ -2374,7 +2478,113 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " draws nothing but the app's data on the map's background."
+              "text": " draws nothing but the app's data on the map's background. "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMapBasemapLabels",
+              "name": "NeatMapBasemapLabels"
+            },
+            {
+              "kind": "text",
+              "text": " chooses the labels apart from the look."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapBasemapLabels",
+      "kind": "type",
+      "definition": "'auto' | 'all' | 'major' | 'none'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its colors are: "
+            },
+            {
+              "kind": "code",
+              "text": "all"
+            },
+            {
+              "kind": "text",
+              "text": ", the set "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " draws; "
+            },
+            {
+              "kind": "code",
+              "text": "major"
+            },
+            {
+              "kind": "text",
+              "text": ", the set "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " draws, names of major roads and of places from a town up, with no points of interest; "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ", no label of the base map; or "
+            },
+            {
+              "kind": "code",
+              "text": "auto"
+            },
+            {
+              "kind": "text",
+              "text": ", the look's own set ("
+            },
+            {
+              "kind": "code",
+              "text": "major"
+            },
+            {
+              "kind": "text",
+              "text": " in "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "all"
+            },
+            {
+              "kind": "text",
+              "text": " otherwise). A map without a base map ("
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ") draws no label whatever this says."
             }
           ]
         }

@@ -214,9 +214,11 @@ figcaption {
 
 ### Looks
 
-The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a city square, its streets and shops.
+The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a city square, its streets and shops, and last `full` with only the major labels.
 
 `full` draws everything the tiles have. `quiet` is paler, with only the major labels and no points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look.
+
+`basemapLabels` chooses the labels apart from the colors: the last map is `full`'s colors with `quiet`'s labels (`major`). It also takes `all` and `none`; `auto`, the default, is each look's own set.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/looks.dark.webp">
@@ -230,8 +232,15 @@ The three looks of the base map, from the same tiles: `full`, `quiet` and `none`
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapBasemap } from '@sima-palette/ui/map';
+import { NeatMap, type NeatMapBasemap, type NeatMapBasemapLabels } from '@sima-palette/ui/map';
 import { AREA_TILES } from './area';
+
+/** A look of the base map and the labels it shows, as the example names it. */
+interface Look {
+  readonly basemap: NeatMapBasemap;
+  readonly labels: NeatMapBasemapLabels;
+  readonly name: string;
+}
 
 @Component({
   selector: 'app-looks',
@@ -243,7 +252,12 @@ import { AREA_TILES } from './area';
 export class Looks {
   protected readonly tiles = AREA_TILES;
   protected readonly center = { lat: 48.77866, lon: 9.17793 };
-  protected readonly looks: readonly NeatMapBasemap[] = ['full', 'quiet', 'none'];
+  protected readonly looks: readonly Look[] = [
+    { basemap: 'full', labels: 'auto', name: 'full' },
+    { basemap: 'quiet', labels: 'auto', name: 'quiet' },
+    { basemap: 'none', labels: 'auto', name: 'none' },
+    { basemap: 'full', labels: 'major', name: 'full with major labels' },
+  ];
 }
 ```
 
@@ -251,16 +265,17 @@ export class Looks {
 
 ```html
 <div class="looks">
-  @for (look of looks; track look) {
+  @for (look of looks; track look.name) {
     <figure>
       <neat-map
         [tiles]="tiles"
-        [basemap]="look"
-        [label]="'A city square, ' + look"
+        [basemap]="look.basemap"
+        [basemapLabels]="look.labels"
+        [label]="'A city square, ' + look.name"
         [center]="center"
         [zoom]="16"
       />
-      <figcaption>{{ look }}</figcaption>
+      <figcaption>{{ look.name }}</figcaption>
     </figure>
   }
 </div>
@@ -4424,7 +4439,7 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 
 `tiles`, the tile source, is required: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests.
 
-`basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
+`basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
 
 Over the base map it draws the app's data, in every look:
 
@@ -4503,6 +4518,10 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`basemap`** `NeatMapBasemap`, default `'full'`
 
   How much of the base map shows: `full`, `quiet` or `none`.
+
+- **`basemapLabels`** `NeatMapBasemapLabels`, default `'auto'`
+
+  Which of the base map's labels show, apart from the look's colors: `auto` (the default), the look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, the names of major roads and of places from a town up, with no points of interest; or `none`. Full colors with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map (`basemap` `none`) no label shows, whatever this says.
 
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
@@ -4706,10 +4725,20 @@ Where a map's terrain comes from and how strongly it shows: elevation tiles in t
 
 Type from `@sima-palette/ui/map`.
 
-How much of the base map the map draws: `full` is the roads, water, buildings and every label, `quiet` is paler, with major labels only and no points of interest, and `none` draws nothing but the app's data on the map's background.
+How much of the base map the map draws: `full` is the roads, water, buildings and every label, `quiet` is paler, with major labels only and no points of interest, and `none` draws nothing but the app's data on the map's background. [`NeatMapBasemapLabels`](../components/map.md#neatmapbasemaplabels) chooses the labels apart from the look.
 
 ```ts
 type NeatMapBasemap = 'full' | 'quiet' | 'none'
+```
+
+### `NeatMapBasemapLabels`
+
+Type from `@sima-palette/ui/map`.
+
+Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its colors are: `all`, the set `full` draws; `major`, the set `quiet` draws, names of major roads and of places from a town up, with no points of interest; `none`, no label of the base map; or `auto`, the look's own set (`major` in `quiet`, `all` otherwise). A map without a base map (`none`) draws no label whatever this says.
+
+```ts
+type NeatMapBasemapLabels = 'auto' | 'all' | 'major' | 'none'
 ```
 
 ### `NeatMapBuildings`

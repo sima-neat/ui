@@ -168,7 +168,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": ", over a city square, its streets and shops."
+            "text": ", over a city square, its streets and shops, and last "
+          },
+          {
+            "kind": "code",
+            "text": "full"
+          },
+          {
+            "kind": "text",
+            "text": " with only the major labels."
           }
         ]
       },
@@ -200,32 +208,103 @@ export const EXAMPLES: readonly DocsExample[] = [
             "text": " draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look."
           }
         ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "code",
+            "text": "basemapLabels"
+          },
+          {
+            "kind": "text",
+            "text": " chooses the labels apart from the colors: the last map is "
+          },
+          {
+            "kind": "code",
+            "text": "full"
+          },
+          {
+            "kind": "text",
+            "text": "'s colors with "
+          },
+          {
+            "kind": "code",
+            "text": "quiet"
+          },
+          {
+            "kind": "text",
+            "text": "'s labels ("
+          },
+          {
+            "kind": "code",
+            "text": "major"
+          },
+          {
+            "kind": "text",
+            "text": "). It also takes "
+          },
+          {
+            "kind": "code",
+            "text": "all"
+          },
+          {
+            "kind": "text",
+            "text": " and "
+          },
+          {
+            "kind": "code",
+            "text": "none"
+          },
+          {
+            "kind": "text",
+            "text": "; "
+          },
+          {
+            "kind": "code",
+            "text": "auto"
+          },
+          {
+            "kind": "text",
+            "text": ", the default, is each look's own set."
+          }
+        ]
       }
     ],
     "shows": [
       "@sima-palette/ui/map#NeatMap",
-      "@sima-palette/ui/map#NeatMapBasemap"
+      "@sima-palette/ui/map#NeatMapBasemap",
+      "@sima-palette/ui/map#NeatMapBasemapLabels"
     ],
     "files": [
       {
         "name": "2-looks.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapBasemap } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapBasemap, "],["keyword","type"],["text"," NeatMapBasemapLabels } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n\n"],
+          ["comment","/** A look of the base map and the labels it shows, as the example names it. */"],["text","\n"],
+          ["keyword","interface"],["text"," Look {\n  "],
+          ["keyword","readonly"],["text"," basemap: NeatMapBasemap;\n  "],
+          ["keyword","readonly"],["text"," labels: NeatMapBasemapLabels;\n  "],
+          ["keyword","readonly"],["text"," name: "],["keyword","string"],["text",";\n}\n\n@Component({\n  selector: "],
           ["string","'app-looks'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-looks.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Looks {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = { lat: 48.77866, lon: 9.17793 };\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," looks: "],["keyword","readonly"],["text"," NeatMapBasemap[] = ["],["string","'full'"],["text",", "],["string","'quiet'"],["text",", "],["string","'none'"],["text","];\n}\n"]
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," looks: "],["keyword","readonly"],["text"," Look[] = [\n    { basemap: "],
+          ["string","'full'"],["text",", labels: "],["string","'auto'"],["text",", name: "],["string","'full'"],["text"," },\n    { basemap: "],
+          ["string","'quiet'"],["text",", labels: "],["string","'auto'"],["text",", name: "],["string","'quiet'"],["text"," },\n    { basemap: "],
+          ["string","'none'"],["text",", labels: "],["string","'auto'"],["text",", name: "],["string","'none'"],["text"," },\n    { basemap: "],
+          ["string","'full'"],["text",", labels: "],["string","'major'"],["text",", name: "],["string","'full with major labels'"],["text"," },\n  ];\n}\n"]
         ]
       },
       {
         "name": "2-looks.example.html",
         "code": [
-          ["text","<div class=\"looks\">\n  @for (look of looks; track look) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look\"\n        [label]=\"'A city square, ' + look\"\n        [center]=\"center\"\n        [zoom]=\"16\"\n      />\n      <figcaption>{{ look }}</figcaption>\n    </figure>\n  }\n</div>\n"]
+          ["text","<div class=\"looks\">\n  @for (look of looks; track look.name) {\n    <figure>\n      <neat-map\n        [tiles]=\"tiles\"\n        [basemap]=\"look.basemap\"\n        [basemapLabels]=\"look.labels\"\n        [label]=\"'A city square, ' + look.name\"\n        [center]=\"center\"\n        [zoom]=\"16\"\n      />\n      <figcaption>{{ look.name }}</figcaption>\n    </figure>\n  }\n</div>\n"]
         ]
       },
       {
