@@ -25,7 +25,8 @@ import {
   RoadWidth,
   zoomWidth,
 } from './road-widths';
-import { ROUTES_LAST, routeStyleLayers } from './route-layers';
+import { BOLD, ITALIC, LABEL_HALO_WIDTH, REGULAR } from './map-fonts';
+import { ROUTES_LAST, routeStyleLayers, waypointLayers } from './route-layers';
 import { TERRAIN_CREDIT, type terrainSource } from './tiles';
 
 /**
@@ -156,9 +157,6 @@ export const BUILDING_OPACITY: Readonly<Record<NeatMapBuildings, number>> = {
   solid: 1,
   'see-through': 0.8,
 };
-const REGULAR = ['Noto Sans Regular'];
-const ITALIC = ['Noto Sans Italic'];
-const BOLD = ['Noto Sans Bold'];
 
 /**
  * The tokens of the fills and lines, which the `quiet` look draws mixed toward the land (`NeatMap`
@@ -613,7 +611,7 @@ function label(
     paint: {
       'text-color': style.color,
       'text-halo-color': c['neat-map-label-halo'],
-      'text-halo-width': 1.5,
+      'text-halo-width': LABEL_HALO_WIDTH,
     },
   };
 }
@@ -746,6 +744,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
         ...routeStyleLayers(c),
         ...dataLayers('frame'),
         ...dataLayers('foreground'),
+        ...waypointLayers(c),
       ],
     };
   }
@@ -769,6 +768,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       ...dataLayers('frame'),
       buildings3d(c, input.buildings),
       ...dataLayers('foreground'),
+      ...waypointLayers(c),
     ],
   };
 }

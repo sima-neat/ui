@@ -12,6 +12,7 @@ import {
   ROUTE_MARKS,
   ROUTES_LAST,
   routeStyleLayers,
+  WAYPOINT_LAYERS,
 } from './route-layers';
 import {
   type MapRouteLine,
@@ -1893,6 +1894,18 @@ describe('MapEngine', () => {
         tilt(0);
         expect(around()).toEqual([ROUTES_LAST, 'neat-frame-areas']);
         expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('keeps the waypoints the last layers, over the objects in 3D and the labels', async () => {
+        tiltEngine();
+        const last = () => shown().slice(-WAYPOINT_LAYERS.length);
+        expect(last()).toEqual([...WAYPOINT_LAYERS]);
+        tilt(30);
+        await settle();
+        expect(shown()).toContain(OBJECTS_3D_LAYER);
+        expect(last()).toEqual([...WAYPOINT_LAYERS]);
+        tilt(0);
+        expect(last()).toEqual([...WAYPOINT_LAYERS]);
       });
 
       it('draws the objects it was given in 3D, each by its frame’s index', async () => {

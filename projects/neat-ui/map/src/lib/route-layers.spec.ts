@@ -1,4 +1,8 @@
-import type { LineLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl';
+import type {
+  CircleLayerSpecification,
+  LineLayerSpecification,
+  SymbolLayerSpecification,
+} from 'maplibre-gl';
 
 import { DATA_SOURCES, isDataSource } from './data-layers';
 import type { MapColors } from './map-style';
@@ -12,6 +16,9 @@ import {
   routeWidthAt,
   ROUTES_LAST,
   routeStyleLayers,
+  WAYPOINT_LAYERS,
+  waypointLayers,
+  WAYPOINTS_SOURCE,
 } from './route-layers';
 
 const COLORS = {
@@ -37,7 +44,9 @@ describe('the routes’ sources', () => {
   it('count as the app’s data, the paths’ and the alternatives’', () => {
     expect(DATA_SOURCES).toContain(ALTERNATIVES_SOURCE);
     expect(DATA_SOURCES).toContain(PATHS_SOURCE);
+    expect(DATA_SOURCES).toContain(WAYPOINTS_SOURCE);
     expect(isDataSource(PATHS_SOURCE)).toBe(true);
+    expect(isDataSource(WAYPOINTS_SOURCE)).toBe(true);
   });
 });
 
@@ -92,6 +101,47 @@ describe('routeStyleLayers', () => {
       type: 'background',
       paint: { 'background-opacity': 0 },
     });
+  });
+});
+
+describe('waypointLayers', () => {
+  const layers = waypointLayers(COLORS);
+  const byId = (id: string) => layers.find((l) => l.id === id)!;
+  const [names, marks, centers, numbers] = WAYPOINT_LAYERS;
+
+  it('draws the names under the marks, so no name hides a mark, then the centers and numbers', () => {
+    expect(layers.map((l) => l.id)).toEqual([...WAYPOINT_LAYERS]);
+    for (const l of layers) expect((l as CircleLayerSpecification).source).toBe(WAYPOINTS_SOURCE);
+    expect(byId(marks).type).toBe('circle');
+    expect(byId(centers).type).toBe('circle');
+  });
+
+  it('always shows the numbers, in the kit’s bold, and lets a name give way', () => {
+    const number = byId(numbers) as SymbolLayerSpecification;
+    expect(number.layout).toMatchObject({
+      'text-field': ['get', 'number'],
+      'text-font': ['Noto Sans Bold'],
+      'text-allow-overlap': true,
+    });
+    expect(number.paint?.['text-color']).toEqual(['case', ['get', 'passed'], '#label', '#wptext']);
+    const name = byId(names) as SymbolLayerSpecification;
+    expect(name.layout?.['text-field']).toEqual(['get', 'name']);
+    expect(name.layout?.['text-allow-overlap']).not.toBe(true);
+    expect(name.paint).toMatchObject({ 'text-color': '#label', 'text-halo-color': '#halo' });
+  });
+
+  it('fills a passed mark in the driven color, and rings every mark in the casing’s', () => {
+    const mark = byId(marks) as CircleLayerSpecification;
+    expect(mark.paint?.['circle-stroke-color']).toBe('#casing');
+    expect(JSON.stringify(mark.paint?.['circle-color'])).toContain('["get","passed"]');
+    expect(JSON.stringify(mark.paint?.['circle-color'])).toContain('"#driven"');
+  });
+
+  it('draws the end larger than a stop', () => {
+    const radius = (byId(marks) as CircleLayerSpecification).paint?.['circle-radius'] as unknown[];
+    expect(radius[0]).toBe('match');
+    // A stop's is the match's last value, for every kind but the start and the end.
+    expect(radius[radius.indexOf('end') + 1]).toBeGreaterThan(radius.at(-1) as number);
   });
 });
 

@@ -17,11 +17,17 @@ import { layerFeatures, type LookOf } from './features';
 import { footprint } from './footprint';
 import { gridImage, type GridPicture } from './grid-image';
 import type { MapEngine, MapGrid, MapObject } from './map-engine';
-import type { NeatMapFrame, NeatMapLayer, NeatMapRoute, NeatMapRouteId } from './model';
+import type {
+  NeatMapFrame,
+  NeatMapLayer,
+  NeatMapRoute,
+  NeatMapRouteId,
+  NeatMapWaypoint,
+} from './model';
 import type { MapPointSet } from './points-layer';
-import { ALTERNATIVES_SOURCE, PATHS_SOURCE } from './route-layers';
+import { ALTERNATIVES_SOURCE, PATHS_SOURCE, WAYPOINTS_SOURCE } from './route-layers';
 import type { MapRouteLine } from './route-lines-layer';
-import { measureRoute, type RouteMeasure, routeShare } from './routes';
+import { measureRoute, type RouteMeasure, routeShare, waypointFeatures } from './routes';
 import { sayOnce, unresolvedColor } from './say-once';
 import { BOX_HEIGHT, isHeight } from './scene-geometry';
 
@@ -106,6 +112,8 @@ export class MapData {
   private paths = new Map<NeatMapRouteId, DrawnPath>();
   /** The lines last set in each of the routes' sources, in order. */
   private readonly lines = new Map<string, readonly FeatureCollection[]>();
+  /** The waypoints arrays last set, of each route that is not an alternative, in order; null before. */
+  private waypoints: readonly RouteWaypoints[] | null = null;
 
   constructor(
     private readonly sink: DataSink,
@@ -139,17 +147,20 @@ export class MapData {
   /**
    * Gives the engine the routes that are not alternatives, each with its path (the same measure
    * while its `lonLat` array stays, measured once) and the share its progress makes, and sets their
-   * lines and the alternatives' each in their one source, again only when one of them changed. A
-   * second route with an id already given is left out, said once in dev mode; a path that draws
-   * nothing (fewer than two positions) gives no route.
+   * lines and the alternatives' each in their one source, again only when one of them changed, and
+   * the waypoints of the routes that are not alternatives in theirs. A second route with an id
+   * already given is left out, said once in dev mode; a path that draws nothing (fewer than two
+   * positions) gives no route, while its waypoints still draw.
    */
   private setRoutes(routes: readonly NeatMapRoute[]): void {
     const drawn: MapRouteLine[] = [];
     const lines: FeatureCollection[] = [];
     const alternatives: FeatureCollection[] = [];
+    const marked: NeatMapRoute[] = [];
+    const ids = new Set<NeatMapRouteId>();
     const paths = new Map<NeatMapRouteId, DrawnPath>();
     for (const route of routes) {
-      if (paths.has(route.id)) {
+      if (ids.has(route.id)) {
         sayOnce(
           this.said,
           `route id ${typeof route.id} ${route.id}`,
@@ -157,6 +168,8 @@ export class MapData {
         );
         continue;
       }
+      ids.add(route.id);
+      if (!route.alternative) marked.push(route);
       const path = this.pathOf(route);
       if (!path) continue;
       paths.set(route.id, path);
@@ -175,6 +188,38 @@ export class MapData {
     this.sink.setRoutes(drawn);
     this.setLines(PATHS_SOURCE, lines);
     this.setLines(ALTERNATIVES_SOURCE, alternatives);
+    this.setWaypoints(marked);
+  }
+
+  /**
+   * Sets the waypoints of `routes` (none an alternative) in their one source, unless each route and
+   * its `waypoints` array are those set last. A waypoint whose position is no finite number is left
+   * out, said once in dev mode.
+   */
+  private setWaypoints(routes: readonly NeatMapRoute[]): void {
+    const given = routes.map((route): RouteWaypoints => [route.id, route.waypoints]);
+    const before = this.waypoints;
+    if (before ? sameWaypoints(before, given) : given.every(([, w]) => !w?.length)) return;
+    this.waypoints = given;
+    const features = routes.flatMap((route) => {
+      const drawn = waypointFeatures(route);
+      if (drawn.length < (route.waypoints?.length ?? 0)) this.sayLeftOut(route, drawn);
+      return drawn;
+    });
+    this.sink.setData(WAYPOINTS_SOURCE, { type: 'FeatureCollection', features });
+  }
+
+  /** Says once each waypoint of `route` that `drawn` lacks: its position is no finite number. */
+  private sayLeftOut(route: NeatMapRoute, drawn: readonly { properties: { waypoint: number } }[]) {
+    const kept = new Set(drawn.map((feature) => feature.properties.waypoint));
+    route.waypoints?.forEach((_, i) => {
+      if (kept.has(i)) return;
+      sayOnce(
+        this.said,
+        `waypoint ${typeof route.id} ${route.id} ${i}`,
+        `the route ${JSON.stringify(route.id)}’s waypoint ${i} is left out: its position is no finite number`,
+      );
+    });
   }
 
   /** `route`'s path as drawn: the one drawn before while its `lonLat` stays, else measured anew. */
@@ -343,5 +388,12 @@ export class MapData {
 }
 
 /** Whether `a` and `b` hold the same items in the same order. */
+/** A route's id and its `waypoints` array, as the waypoints were set. */
+type RouteWaypoints = readonly [NeatMapRouteId, readonly NeatMapWaypoint[] | undefined];
+
+/** Whether `a` and `b` name the same routes with the same `waypoints` arrays, in order. */
+const sameWaypoints = (a: readonly RouteWaypoints[], b: readonly RouteWaypoints[]): boolean =>
+  a.length === b.length && a.every(([id, w], i) => id === b[i][0] && w === b[i][1]);
+
 const sameItems = <T>(a: readonly T[], b: readonly T[]): boolean =>
   a.length === b.length && a.every((item, i) => item === b[i]);

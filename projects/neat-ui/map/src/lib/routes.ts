@@ -5,9 +5,13 @@
  * MapLibre's `line-progress` counts, which is Web Mercator distance, not ground distance: along a
  * north–south route the two differ, so the split would otherwise land short or long of the meters.
  * A path is measured once per `lonLat` array (its running lengths), and a progress is then a search
- * and an interpolation. No Angular, no MapLibre.
+ * and an interpolation. Its waypoints become point features, each with what its marks show. No
+ * Angular, no MapLibre.
  */
+import type { Feature, Point } from 'geojson';
+
 import { MEAN_EARTH_RADIUS, mercatorX, mercatorY, nearestLongitude } from './mercator';
+import type { NeatMapRoute, NeatMapRouteId } from './model';
 
 /** A path as the map draws it, and its running lengths. */
 export interface RouteMeasure {
@@ -84,4 +88,49 @@ export function routeShare(
   const length = meters[high] - meters[low];
   const along = length > 0 ? (progress - meters[low]) / length : 0;
   return (mercator[low] + along * (mercator[high] - mercator[low])) / total;
+}
+
+/** What a waypoint's mark shows, by its order: the first the start, the last the end. */
+export type WaypointKind = 'start' | 'stop' | 'end';
+
+/** A waypoint's feature's properties, which the waypoints' layers read. */
+export interface WaypointProperties {
+  /** Its route's id. */
+  readonly route: NeatMapRouteId;
+  /** Its index in its route's `waypoints`. */
+  readonly waypoint: number;
+  readonly kind: WaypointKind;
+  /** A stop's number, its index (stops count from 1), as text; empty for a start or an end. */
+  readonly number: string;
+  /** Its name, empty without one. */
+  readonly name: string;
+  readonly passed: boolean;
+}
+
+/**
+ * `route`'s waypoints as point features at their positions, in order: the first the start, the last
+ * the end, a single one an end, those between stops numbered by their index. One whose position is
+ * no finite number is left out, the others keeping their index and number. None for an alternative.
+ */
+export function waypointFeatures(route: NeatMapRoute): Feature<Point, WaypointProperties>[] {
+  const waypoints = route.alternative ? [] : (route.waypoints ?? []);
+  const last = waypoints.length - 1;
+  const features: Feature<Point, WaypointProperties>[] = [];
+  waypoints.forEach(({ lon, lat, name, passed }, i) => {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+    const kind: WaypointKind = i === last ? 'end' : i === 0 ? 'start' : 'stop';
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [lon, lat] },
+      properties: {
+        route: route.id,
+        waypoint: i,
+        kind,
+        number: kind === 'stop' ? String(i) : '',
+        name: name ?? '',
+        passed: passed === true,
+      },
+    });
+  });
+  return features;
 }

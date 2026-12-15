@@ -5,14 +5,19 @@ import type { FeatureCollection } from 'geojson';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DATA_SOURCES, sourceId } from './data-layers';
-import { ALTERNATIVES_SOURCE, PATHS_SOURCE, ROUTE_DATA_SOURCES } from './route-layers';
+import {
+  ALTERNATIVES_SOURCE,
+  PATHS_SOURCE,
+  ROUTE_DATA_SOURCES,
+  WAYPOINTS_SOURCE,
+} from './route-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
 import type { MapGrid, MapObject } from './map-engine';
 import type { MapPointSet } from './points-layer';
 import type { MapRouteLine } from './route-lines-layer';
 import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject, NeatMapRoute } from './model';
-import { measureRoute, routeShare } from './routes';
+import { measureRoute, routeShare, waypointFeatures } from './routes';
 
 /** Records what the map data gives the engine. */
 class FakeSink {
@@ -624,6 +629,55 @@ describe('MapData', () => {
     it('draws no line for a path of fewer than two positions', () => {
       update({ routes: [navRoute({ lonLat: new Float64Array([9.18, 48.78]) })] });
       expect(lastRoutes()).toEqual([]);
+    });
+
+    describe('their waypoints', () => {
+      const STOPS = [
+        { lon: 9.18, lat: 48.78 },
+        { lon: 9.19, lat: 48.78, name: 'Depot' },
+        { lon: 9.19, lat: 48.79 },
+      ];
+      const waypoints = () => sink.data.filter(([id]) => id === WAYPOINTS_SOURCE);
+
+      it('sets those of every route but the alternatives in one collection', () => {
+        const a = navRoute({ waypoints: STOPS });
+        const b = navRoute({ id: 2, waypoints: STOPS.slice(0, 1) });
+        const alt = navRoute({ id: 'alt', alternative: true, waypoints: STOPS });
+        update({ routes: [a, alt, b] });
+        expect(waypoints()).toHaveLength(1);
+        expect(waypoints()[0][1].features).toEqual([
+          ...waypointFeatures(a),
+          ...waypointFeatures(b),
+        ]);
+      });
+
+      it('sets them again only for a new waypoints array or other routes', () => {
+        update({ routes: [navRoute({ waypoints: STOPS, progress: 1 })] });
+        update({ routes: [navRoute({ waypoints: STOPS, progress: 2 })] });
+        expect(waypoints()).toHaveLength(1);
+        update({ routes: [navRoute({ waypoints: [...STOPS], progress: 2 })] });
+        expect(waypoints()).toHaveLength(2);
+        update({
+          routes: [navRoute({ waypoints: STOPS }), navRoute({ id: 2, lonLat: new Float64Array() })],
+        });
+        expect(waypoints()).toHaveLength(3);
+      });
+
+      it('draws them for a route whose path draws no line', () => {
+        update({ routes: [navRoute({ lonLat: new Float64Array([9.18]), waypoints: STOPS })] });
+        expect(lastRoutes()).toEqual([]);
+        expect(waypoints()[0][1].features).toHaveLength(3);
+      });
+
+      it('leaves out one with a position that is no finite number, said once', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const odd = [STOPS[0], { lon: NaN, lat: 48.78 }, STOPS[2]];
+        update({ routes: [navRoute({ waypoints: odd })] });
+        update({ routes: [navRoute({ waypoints: [...odd] })] });
+        expect(waypoints().at(-1)![1].features).toHaveLength(2);
+        expect(warn).toHaveBeenCalledTimes(isDevMode() ? 1 : 0);
+        if (isDevMode()) expect(warn.mock.calls[0][0]).toMatch(/"r".*waypoint 1|waypoint 1.*"r"/);
+      });
     });
   });
 });

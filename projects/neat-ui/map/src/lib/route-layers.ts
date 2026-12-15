@@ -9,11 +9,14 @@
  */
 import type {
   BackgroundLayerSpecification,
+  CircleLayerSpecification,
+  ExpressionSpecification,
   LayerSpecification,
   LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl';
 
+import { BOLD, LABEL_HALO_WIDTH, REGULAR } from './map-fonts';
 import type { MapColors } from './map-style';
 import { ROAD_WIDTHS, zoomWidth, zoomWidthAt } from './road-widths';
 import { ROUTE_MARK, ROUTE_MARK_EXTENT } from './route-mark';
@@ -49,8 +52,26 @@ export const ALTERNATIVES_SOURCE = `${ROUTE_PREFIX}alternatives`;
  */
 export const PATHS_SOURCE = `${ROUTE_PREFIX}paths`;
 
+/**
+ * The one source of the waypoints of every route that is not an alternative, each feature's
+ * properties a `WaypointProperties` (`routes.ts`).
+ */
+export const WAYPOINTS_SOURCE = `${ROUTE_PREFIX}waypoints`;
+
 /** The sources of the routes, which the style lists among the app's data sources. */
-export const ROUTE_DATA_SOURCES: readonly string[] = [ALTERNATIVES_SOURCE, PATHS_SOURCE];
+export const ROUTE_DATA_SOURCES: readonly string[] = [
+  ALTERNATIVES_SOURCE,
+  PATHS_SOURCE,
+  WAYPOINTS_SOURCE,
+];
+
+/** The waypoints' layers, bottom up, the style's last: names, marks, the marks' centers, numbers. */
+export const WAYPOINT_LAYERS = [
+  `${ROUTE_PREFIX}waypoint-names`,
+  `${ROUTE_PREFIX}waypoint-marks`,
+  `${ROUTE_PREFIX}waypoint-centers`,
+  `${ROUTE_PREFIX}waypoint-numbers`,
+] as const;
 
 /**
  * A route's line width in px by zoom: 4 px when zoomed out, and from zoom 14, where a major road
@@ -148,4 +169,117 @@ export function routeStyleLayers(colors: RouteColors): LayerSpecification[] {
     routeMarks(colors),
     sentinel,
   ];
+}
+
+/** A mark's radius by its kind, px: the start a ring, a stop room for its number, the end largest. */
+const MARK_RADIUS = { start: 7, stop: 9, end: 10 } as const;
+
+/** The radius of the dot in the middle of a start's or an end's mark, px. */
+const CENTER_RADIUS = 3;
+
+/** The width of the ring around every mark, in the casing's color, px. */
+const MARK_RING = 2.5;
+
+/** The size of a stop's number and of a waypoint's name, px. */
+const WAYPOINT_TEXT_SIZE = 12;
+
+/** A waypoint's value by its kind. */
+const byKind = (start: string | number, end: string | number, stop: string | number) =>
+  ['match', ['get', 'kind'], 'start', start, 'end', end, stop] as ExpressionSpecification;
+
+/** `value` for a waypoint that is not passed, `passed` for one that is. */
+const unlessPassed = (passed: string, value: ExpressionSpecification | string) =>
+  ['case', ['get', 'passed'], passed, value] as ExpressionSpecification;
+
+/**
+ * The waypoints' layers (`WAYPOINT_LAYERS`), the style's last, so a waypoint shows over the app's
+ * data, the objects in 3D, the foreground and the base map's labels, flat and tilted. Each mark is
+ * a circle ringed in the casing's color, the stops' and the end's filled, the start's open (a ring
+ * with a dot in its middle), the end's with a dot in its middle, a stop's number in it; a passed one
+ * is filled in the driven part's color, its number and dot in the label's color, which reads on
+ * it. Circles always draw, and so do the numbers (`text-allow-overlap`); a name gives way to
+ * another label, and lies under the marks, so it never hides one. The marks face the screen and
+ * keep their size on a tilted map.
+ */
+export function waypointLayers(colors: RouteColors): LayerSpecification[] {
+  const [names, marks, centers, numbers] = WAYPOINT_LAYERS;
+  const flat = { 'circle-pitch-alignment': 'viewport', 'circle-pitch-scale': 'viewport' } as const;
+  const text = (
+    layout: SymbolLayerSpecification['layout'],
+  ): SymbolLayerSpecification['layout'] => ({
+    'text-size': WAYPOINT_TEXT_SIZE,
+    'text-pitch-alignment': 'viewport',
+    'text-rotation-alignment': 'viewport',
+    ...layout,
+  });
+  const nameLayer: SymbolLayerSpecification = {
+    id: names,
+    type: 'symbol',
+    source: WAYPOINTS_SOURCE,
+    filter: ['!=', ['get', 'name'], ''],
+    layout: text({
+      'text-field': ['get', 'name'],
+      'text-font': REGULAR,
+      'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+      'text-radial-offset': (MARK_RADIUS.end + MARK_RING + 3) / WAYPOINT_TEXT_SIZE,
+      'text-justify': 'auto',
+    }),
+    paint: {
+      'text-color': colors['neat-map-label'],
+      'text-halo-color': colors['neat-map-label-halo'],
+      'text-halo-width': LABEL_HALO_WIDTH,
+    },
+  };
+  const markLayer: CircleLayerSpecification = {
+    id: marks,
+    type: 'circle',
+    source: WAYPOINTS_SOURCE,
+    paint: {
+      ...flat,
+      'circle-radius': byKind(MARK_RADIUS.start, MARK_RADIUS.end, MARK_RADIUS.stop),
+      'circle-color': unlessPassed(
+        colors['neat-map-route-driven'],
+        byKind(
+          colors['neat-map-waypoint-text'],
+          colors['neat-map-waypoint'],
+          colors['neat-map-waypoint'],
+        ),
+      ),
+      'circle-stroke-color': colors['neat-map-route-casing'],
+      'circle-stroke-width': MARK_RING,
+    },
+  };
+  const centerLayer: CircleLayerSpecification = {
+    id: centers,
+    type: 'circle',
+    source: WAYPOINTS_SOURCE,
+    filter: ['!=', ['get', 'kind'], 'stop'],
+    paint: {
+      ...flat,
+      'circle-radius': CENTER_RADIUS,
+      'circle-color': unlessPassed(
+        colors['neat-map-label'],
+        byKind(
+          colors['neat-map-waypoint'],
+          colors['neat-map-waypoint-text'],
+          colors['neat-map-waypoint-text'],
+        ),
+      ),
+    },
+  };
+  const numberLayer: SymbolLayerSpecification = {
+    id: numbers,
+    type: 'symbol',
+    source: WAYPOINTS_SOURCE,
+    filter: ['==', ['get', 'kind'], 'stop'],
+    layout: text({
+      'text-field': ['get', 'number'],
+      'text-font': BOLD,
+      'text-allow-overlap': true,
+    }),
+    paint: {
+      'text-color': unlessPassed(colors['neat-map-label'], colors['neat-map-waypoint-text']),
+    },
+  };
+  return [nameLayer, markLayer, centerLayer, numberLayer];
 }

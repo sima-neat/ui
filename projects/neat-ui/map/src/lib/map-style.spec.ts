@@ -22,7 +22,13 @@ import {
   tiltedStyle,
 } from './map-style';
 import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
-import { ALTERNATIVES_SOURCE, ROUTE_MARKS, ROUTES_LAST, routeStyleLayers } from './route-layers';
+import {
+  ALTERNATIVES_SOURCE,
+  ROUTE_MARKS,
+  ROUTES_LAST,
+  routeStyleLayers,
+  WAYPOINT_LAYERS,
+} from './route-layers';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
 const COLORS = Object.fromEntries(
@@ -541,6 +547,7 @@ describe('mapStyle, none', () => {
       ...routeStyleLayers(COLORS).map((l) => l.id),
       ...ids('frame'),
       ...ids('foreground'),
+      ...WAYPOINT_LAYERS,
     ]);
     expect(layers(style)[0].paint['background-color']).toBe(COLORS['neat-map-land']);
   });
@@ -555,11 +562,27 @@ describe('mapStyle, the data’s place', () => {
       const start = all.indexOf(under[0]);
       expect(all.slice(start, start + under.length)).toEqual(under);
       expect(start + under.length).toBe(firstLabel);
-      const lastBase = all.length - ids('frame').length - 1 - ids('foreground').length;
+      const over = [...ids('frame'), 'building-3d', ...ids('foreground'), ...WAYPOINT_LAYERS];
+      const lastBase = all.length - over.length;
       expect(layers(mapStyle(input(basemap)))[lastBase - 1].type).toBe('symbol');
       // The buildings in 3D stand on the frame (`buildings3d`).
-      expect(all.slice(lastBase)).toEqual([...ids('frame'), 'building-3d', ...ids('foreground')]);
+      expect(all.slice(lastBase)).toEqual(over);
       expect(all.slice(0, start).every((id) => !id.startsWith('neat-'))).toBe(true);
+    });
+  }
+});
+
+describe('mapStyle, the waypoints', () => {
+  for (const basemap of ['full', 'quiet', 'none'] as const) {
+    it(`are the ${basemap} style’s last layers, flat and tilted, over the foreground and the labels`, () => {
+      const last = (style: StyleSpecification) =>
+        layers(style)
+          .slice(-WAYPOINT_LAYERS.length)
+          .map((l) => l.id);
+      const style = mapStyle(input(basemap));
+      expect(last(style)).toEqual([...WAYPOINT_LAYERS]);
+      const tilted = tiltedStyle(style, { tilted: true, objectsIn3d: true });
+      expect(last(tilted)).toEqual([...WAYPOINT_LAYERS]);
     });
   }
 });
@@ -646,7 +669,7 @@ describe('tiltedStyle', () => {
       .filter(isLabel)
       .map((l) => l.id);
 
-  it('takes the symbol layers of the base map for its labels, and nothing else', () => {
+  it('takes the symbol layers of the base map for its labels, and not the routes’', () => {
     const style = mapStyle(input('full'));
     expect(labelIds(style)).toEqual([
       'road-name',
@@ -658,7 +681,8 @@ describe('tiltedStyle', () => {
       'poi-name',
     ]);
     const others = layers(style).filter((l) => l.type === 'symbol' && !isLabel(l));
-    expect(others.map((l) => l.id)).toEqual([ROUTE_MARKS]);
+    const [names, , , numbers] = WAYPOINT_LAYERS;
+    expect(others.map((l) => l.id)).toEqual([ROUTE_MARKS, names, numbers]);
   });
 
   it('keeps the labels under the frame and over the routes on a flat map, as the style places them', () => {
