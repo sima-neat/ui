@@ -57,9 +57,9 @@ export function mapMatrix({ board = false } = {}) {
       name: 'full + load, tilted 60, terrain',
       query: { basemap: 'full', objects: '100', points: '30000', tilt: '60', terrain: '1' },
     },
-    // A route over the load, its progress moving at 20 Hz: a paint change of its line's gradient a
-    // frame, compared with the load alone; flat, and tilted over the terrain, where a paint change
-    // also redraws every draped tile.
+    // A route over the load, its progress moving at 20 Hz: a new split for the routes' line layer
+    // with each update, compared with the load alone; flat, and tilted over the terrain, where each
+    // new split also redraws the draped tiles.
     {
       name: 'full + load + route',
       query: { basemap: 'full', objects: '100', points: '30000', route: '1' },
