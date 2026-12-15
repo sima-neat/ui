@@ -20,7 +20,7 @@ import type {
 import type { FeatureCollection } from 'geojson';
 
 import type { MapColors } from './map-style';
-import { ROAD_WIDTHS, zoomWidth } from './road-widths';
+import { ROAD_WIDTHS, zoomWidth, zoomWidthAt } from './road-widths';
 
 /** The map's colors a route and its waypoints are drawn in, by their tokens. */
 const ROUTE_COLOR_TOKENS = [
@@ -66,11 +66,14 @@ export const ROUTE_WIDTH: readonly number[] = [
   ...ROAD_WIDTHS.major.flatMap((v, i, all) => (i % 2 === 0 && v >= 14 ? [v, all[i + 1] + 2] : [])),
 ];
 
+/** A route's line width in px at `zoom`, as MapLibre draws `ROUTE_WIDTH`. */
+export const routeWidthAt = (zoom: number): number => zoomWidthAt(ROUTE_WIDTH, zoom);
+
 /** How much narrower an alternative's line is than a route's, px. */
 const ALTERNATIVE_NARROWER = 2;
 
 /** How much wider a route's casing is than its line, px: 2 on each side. */
-const ROUTE_CASING_EXTRA = 4;
+export const ROUTE_CASING_EXTRA = 4;
 
 /**
  * Where the step goes for a route driven to its end: past `line-progress`'s last value, 1, so

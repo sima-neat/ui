@@ -6,6 +6,7 @@ import { ROAD_WIDTHS } from './road-widths';
 import {
   ALTERNATIVES_SOURCE,
   ROUTE_WIDTH,
+  routeWidthAt,
   routeGradient,
   routeKey,
   routeLineLayers,
@@ -145,3 +146,22 @@ describe('routeStyleLayers', () => {
 const ROUTE_WIDTH_AT = (routeLineLayers('k', COLORS, null)[1] as LineLayerSpecification).paint?.[
   'line-width'
 ];
+
+describe('routeWidthAt', () => {
+  it('is the route’s width at each of its stops', () => {
+    for (let i = 0; i < ROUTE_WIDTH.length; i += 2) {
+      expect(routeWidthAt(ROUTE_WIDTH[i])).toBeCloseTo(ROUTE_WIDTH[i + 1], 9);
+    }
+  });
+
+  it('holds the first and the last stop’s width beyond them', () => {
+    expect(routeWidthAt(2)).toBe(ROUTE_WIDTH[1]);
+    expect(routeWidthAt(22)).toBe(ROUTE_WIDTH.at(-1));
+  });
+
+  it('grows between stops as MapLibre interpolates exponentially, base 1.4', () => {
+    const at = (z: number) => ROUTE_WIDTH[ROUTE_WIDTH.indexOf(z) + 1];
+    const t = (1.4 ** (15 - 14) - 1) / (1.4 ** (16 - 14) - 1);
+    expect(routeWidthAt(15)).toBeCloseTo(at(14) + t * (at(16) - at(14)), 9);
+  });
+});

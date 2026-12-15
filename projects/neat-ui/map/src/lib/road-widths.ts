@@ -45,8 +45,26 @@ export const CASED_FROM: Record<CasedRoad, number> = {
   service: 14,
 };
 
+/** How fast a width grows between two stops: exponentially, by this base per zoom level. */
+const WIDTH_BASE = 1.4;
+
 /** A width that grows with the zoom through `stops` (`[zoom, px, ...]`), `extra` px added to each. */
 export function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification {
   const flat = stops.map((v, i) => (i % 2 ? v + extra : v));
-  return ['interpolate', ['exponential', 1.4], ['zoom'], ...flat] as ExpressionSpecification;
+  return ['interpolate', ['exponential', WIDTH_BASE], ['zoom'], ...flat] as ExpressionSpecification;
+}
+
+/**
+ * `zoomWidth(stops)`'s value at `zoom`, as MapLibre evaluates it, for what draws a width itself:
+ * held to the first and the last stop's width beyond them.
+ */
+export function zoomWidthAt(stops: readonly number[], zoom: number): number {
+  if (zoom <= stops[0]) return stops[1];
+  for (let i = 2; i < stops.length; i += 2) {
+    if (zoom > stops[i]) continue;
+    const [z0, w0, z1, w1] = [stops[i - 2], stops[i - 1], stops[i], stops[i + 1]];
+    const t = (WIDTH_BASE ** (zoom - z0) - 1) / (WIDTH_BASE ** (z1 - z0) - 1);
+    return w0 + t * (w1 - w0);
+  }
+  return stops[stops.length - 1];
 }
