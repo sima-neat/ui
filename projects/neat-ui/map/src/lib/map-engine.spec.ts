@@ -5,7 +5,20 @@ import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { dataLayers, dataSources, gridCoordinates } from './data-layers';
-import { routeGradient, routeKey, ROUTES_LAST, routeStyleLayers } from './route-layers';
+import {
+  ALTERNATIVES_SOURCE,
+  ROUTE_CASING_EXTRA,
+  routeWidthAt,
+  ROUTES_LAST,
+  routeStyleLayers,
+} from './route-layers';
+import {
+  type MapRouteLine,
+  ROUTE_LINES_LAYER,
+  type RouteLineColors,
+  RouteLinesLayer,
+} from './route-lines-layer';
+import { measureRoute } from './routes';
 import { isLabel, MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
 import type { Three } from './model-template';
@@ -23,7 +36,6 @@ import {
   zoomRange,
   type MapEngineOptions,
   type MapObject,
-  type MapRoute,
   type MapView,
 } from './map-engine';
 import {
@@ -904,178 +916,134 @@ describe('MapEngine', () => {
     });
 
     describe('the routes', () => {
-      const ROUTE_COLORS = Object.fromEntries(
+      const ROUTE_STYLE_COLORS = Object.fromEntries(
         (Object.keys(MAP_TOKENS) as MapColorToken[]).map((name) => [name, `c-${name}`]),
-      ) as MapColors;
-      const DARK_COLORS = Object.fromEntries(
-        (Object.keys(MAP_TOKENS) as MapColorToken[]).map((name) => [name, `d-${name}`]),
       ) as MapColors;
       /** The data's style with the routes' fixed layers just over the background's. */
       const routeStyle = (land = 'land-a'): StyleSpecification => {
         const style = dataStyle(land);
         const at = style.layers.findIndex((l) => l.id === dataLayers('frame')[0].id);
-        style.layers.splice(at, 0, ...routeStyleLayers(ROUTE_COLORS));
+        style.layers.splice(at, 0, ...routeStyleLayers(ROUTE_STYLE_COLORS));
         return style;
       };
-      const line = (lat: number): FeatureCollection => ({
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            geometry: {
-              type: 'LineString',
-              coordinates: [
-                [8, lat],
-                [8.1, lat],
-              ],
-            },
-            properties: { route: 'r' },
-          },
-        ],
-      });
-      const route = (id: string, share: number | null, path = line(49)): MapRoute => ({
-        key: routeKey(id),
+      const COLORS: RouteLineColors = {
+        route: [1, 0.5, 0],
+        casing: [0.3, 0.1, 0],
+        driven: [0.6, 0.6, 0.6],
+      };
+      const { lng, lat } = { lng: 9.18, lat: 48.78 };
+      /** A route due east from the camera's center, `px` fake px long, `dy` px below it. */
+      const route = (id: string, share: number | null, dy = 0, px = 100): MapRouteLine => ({
         id,
-        line: path,
+        measure: measureRoute(
+          new Float64Array([
+            lng - px / 2 / FAKE_PIXELS_PER_DEGREE,
+            lat - dy / FAKE_PIXELS_PER_DEGREE,
+            lng + px / 2 / FAKE_PIXELS_PER_DEGREE,
+            lat - dy / FAKE_PIXELS_PER_DEGREE,
+          ]),
+        )!,
         share,
       });
       const routed = (): MapEngine => {
-        const engine = make();
-        engine.setRouteColors(ROUTE_COLORS);
+        const engine = make({ view: { ...VIEW, center: { lon: lng, lat }, zoom: 16 } });
+        engine.setRouteColors(COLORS);
         engine.setStyle(routeStyle());
         map().loadStyle();
         return engine;
       };
-      const paints = () => map().argsOf('setPaintProperty') as [string, string, unknown][];
-      const keyOf = (id: string) => routeKey(id);
+      const count = (name: string) => map().argsOf(name).length;
 
-      it('adds a route’s source, measured, and its casing and line just under the sentinel', () => {
+      it('hands the routes to their layer, which it adds just under the sentinel', () => {
+        const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
+        const engine = routed();
+        const routes = [route('a', 0.5)];
+        engine.setRoutes(routes);
+        expect(setRoutes).toHaveBeenLastCalledWith(routes);
+        const at = shown().indexOf(ROUTES_LAST);
+        expect(shown()[at - 1]).toBe(ROUTE_LINES_LAYER);
+        expect(shown()[at - 2]).toBe(`${ALTERNATIVES_SOURCE}-line`);
+        expect(map().getLayer(ROUTE_LINES_LAYER)).toMatchObject({ type: 'custom' });
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('gives the layer its colors', () => {
+        const setColors = vi.spyOn(RouteLinesLayer.prototype, 'setColors');
+        routed();
+        expect(setColors).toHaveBeenLastCalledWith(COLORS);
+      });
+
+      it('moves a split with no data, paint, source or layer changed', () => {
+        const engine = routed();
+        const a = route('a', 0.2);
+        engine.setRoutes([a]);
+        const calls = () => [
+          ...['setPaintProperty', 'addSource', 'addLayer', 'moveLayer'].map(count),
+          [...map().sources.values()].reduce(
+            (sum, source) =>
+              sum + (source instanceof FakeGeoJSONSource ? source.setDataCalls.length : 0),
+            0,
+          ),
+        ];
+        const before = calls();
+        engine.setRoutes([{ ...a, share: 0.3 }]);
+        expect(calls()).toEqual(before);
+      });
+
+      it('keeps the layer in its place through a scheme’s new style', () => {
         const engine = routed();
         engine.setRoutes([route('a', 0.5)]);
-        const key = keyOf('a');
-        expect(map().getSource(key)?.spec).toMatchObject({ type: 'geojson', lineMetrics: true });
-        const at = shown().indexOf(ROUTES_LAST);
-        expect(shown().slice(at - 2, at)).toEqual([`${key}-casing`, `${key}-line`]);
-        expect(errors).not.toHaveBeenCalled();
-      });
-
-      it('moves only the split for a new share: one paint change, no new data, source or layer', () => {
-        const engine = routed();
-        const path = line(49);
-        engine.setRoutes([route('a', 0.2, path)]);
-        const counts = ['addSource', 'addLayer'].map((name) => map().argsOf(name).length);
-        engine.setRoutes([route('a', 0.3, path)]);
-        engine.setRoutes([route('a', 0.3, path)]);
-        expect(paints()).toEqual([
-          [`${keyOf('a')}-line`, 'line-gradient', routeGradient(ROUTE_COLORS, 0.3)],
-        ]);
-        expect(['addSource', 'addLayer'].map((name) => map().argsOf(name).length)).toEqual(counts);
-        expect(geojson(keyOf('a')).setDataCalls).toEqual([]);
-      });
-
-      it('gives a route a new path as new data', () => {
-        const engine = routed();
-        engine.setRoutes([route('a', null, line(49))]);
-        const next = line(50);
-        engine.setRoutes([route('a', null, next)]);
-        expect(geojson(keyOf('a')).setDataCalls).toEqual([next]);
-      });
-
-      it('removes a route that is gone, its layers and its source', () => {
-        const engine = routed();
-        engine.setRoutes([route('a', null), route('b', null)]);
-        engine.setRoutes([route('b', null)]);
-        expect(map().getSource(keyOf('a'))).toBeUndefined();
-        expect(shown().some((id) => id.startsWith(keyOf('a')))).toBe(false);
-        expect(shown()).toContain(`${keyOf('b')}-line`);
-        engine.setRoutes([]);
-        expect(shown().some((id) => id.startsWith('neat-route-s'))).toBe(false);
-        expect(errors).not.toHaveBeenCalled();
-      });
-
-      it('stacks the routes in their order anew when it changes, adding nothing', () => {
-        const engine = routed();
-        const a = route('a', null);
-        const b = route('b', null);
-        engine.setRoutes([a, b]);
-        const moves = map().argsOf('moveLayer').length;
-        engine.setRoutes([a, b]);
-        expect(map().argsOf('moveLayer')).toHaveLength(moves);
-        engine.setRoutes([b, a]);
-        const at = shown().indexOf(ROUTES_LAST);
-        expect(shown().slice(at - 4, at)).toEqual([
-          `${keyOf('b')}-casing`,
-          `${keyOf('b')}-line`,
-          `${keyOf('a')}-casing`,
-          `${keyOf('a')}-line`,
-        ]);
-        expect(map().argsOf('addSource')).toHaveLength(2);
-      });
-
-      it('recolors every route for new colors', () => {
-        const engine = routed();
-        engine.setRoutes([route('a', 0.4)]);
-        engine.setRouteColors(DARK_COLORS);
-        expect(paints()).toEqual([
-          [`${keyOf('a')}-casing`, 'line-color', DARK_COLORS['neat-map-route-casing']],
-          [`${keyOf('a')}-line`, 'line-gradient', routeGradient(DARK_COLORS, 0.4)],
-        ]);
-      });
-
-      it('waits for the colors before it draws a route', () => {
-        const engine = make();
-        engine.setStyle(routeStyle());
-        map().loadStyle();
-        engine.setRoutes([route('a', null)]);
-        expect(map().getSource(keyOf('a'))).toBeUndefined();
-        engine.setRouteColors(ROUTE_COLORS);
-        expect(shown()).toContain(`${keyOf('a')}-line`);
-      });
-
-      it('keeps the routes through a new style, in their place, with their data and colors', () => {
-        const engine = routed();
-        const path = line(49);
-        engine.setRoutes([route('a', 0.6, path)]);
-        engine.setRouteColors(DARK_COLORS);
+        const added = count('addLayer');
+        const moved = count('moveLayer');
         engine.setStyle(routeStyle('land-b'));
-        const style = given();
-        expect(style.sources[keyOf('a')]).toEqual({
-          type: 'geojson',
-          data: path,
-          lineMetrics: true,
-        });
-        const ids = style.layers.map((l) => l.id);
-        expect(ids.slice(ids.indexOf(ROUTES_LAST) - 2, ids.indexOf(ROUTES_LAST))).toEqual([
-          `${keyOf('a')}-casing`,
-          `${keyOf('a')}-line`,
-        ]);
-        const lineLayer = style.layers.find((l) => l.id === `${keyOf('a')}-line`)!;
-        expect((lineLayer.paint as Record<string, unknown>)['line-gradient']).toEqual(
-          routeGradient(DARK_COLORS, 0.6),
-        );
-        expect(map().getSource(keyOf('a'))).toBeDefined();
-        expect(errors).not.toHaveBeenCalled();
+        expect([count('addLayer'), count('moveLayer')]).toEqual([added, moved]);
+        expect(shown()[shown().indexOf(ROUTES_LAST) - 1]).toBe(ROUTE_LINES_LAYER);
       });
 
-      it('adds the routes again to a style built anew after a lost context', () => {
+      it('adds the layer again to a style built anew after a lost context', () => {
         const engine = routed();
         engine.setRoutes([route('a', 0.5)]);
         map().loseContext();
         map().restoreContext();
         map().loadStyle();
-        expect(shown()).toContain(`${keyOf('a')}-line`);
-        expect(map().getSource(keyOf('a'))).toBeDefined();
+        expect(shown()[shown().indexOf(ROUTES_LAST) - 1]).toBe(ROUTE_LINES_LAYER);
         expect(errors).not.toHaveBeenCalled();
       });
 
-      it('holds routes given before the style loads until it has', () => {
+      it('adds no layer to a style without the routes’ sentinel', () => {
         const engine = make();
-        engine.setRouteColors(ROUTE_COLORS);
-        engine.setRoutes([route('a', 0.5)]);
-        expect(map().argsOf('addSource')).toEqual([]);
-        engine.setStyle(routeStyle());
+        engine.setStyle(dataStyle());
         map().loadStyle();
-        expect(shown()).toContain(`${keyOf('a')}-line`);
+        expect(shown()).not.toContain(ROUTE_LINES_LAYER);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      describe('the hit test of their lines', () => {
+        const { x, y } = FAKE_SCREEN_CENTER;
+        /** Half the drawn width at the map's zoom, its casing's included. */
+        const half = () => (routeWidthAt(map().getZoom()) + ROUTE_CASING_EXTRA) / 2;
+
+        it('names the route within half its drawn width and 4 px, and none beyond', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          expect(engine.hitRouteLine(x, y)).toBe('a');
+          expect(engine.hitRouteLine(x + 20, y + half() + 3.9)).toBe('a');
+          expect(engine.hitRouteLine(x + 20, y + half() + 4.1)).toBeNull();
+          expect(engine.hitRouteLine(x - 50 - half() - 3, y), 'round past its end').toBe('a');
+        });
+
+        it('takes the topmost route, the last given', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', null), route('b', null, 2)]);
+          expect(engine.hitRouteLine(x, y)).toBe('b');
+          engine.setRoutes([route('b', null, 2), route('a', null)]);
+          expect(engine.hitRouteLine(x, y)).toBe('a');
+        });
+
+        it('names none without routes', () => {
+          const engine = routed();
+          expect(engine.hitRouteLine(x, y)).toBeNull();
+        });
       });
     });
 

@@ -13,7 +13,7 @@ import type {
   SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
-import { hitFootprint } from './box-hit';
+import { hitFootprint, hitPolyline } from './box-hit';
 import {
   FRAME_LAST,
   GRID_BEFORE,
@@ -46,13 +46,8 @@ import { ModelStore } from './model-template';
 import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
-import {
-  type RouteColors,
-  routeGradient,
-  routeLineLayers,
-  ROUTES_LAST,
-  routeSource,
-} from './route-layers';
+import { ROUTE_CASING_EXTRA, routeWidthAt, ROUTES_LAST } from './route-layers';
+import { type MapRouteLine, type RouteLineColors, RouteLinesLayer } from './route-lines-layer';
 import { loadThree, type ThreeModules } from './three-modules';
 import { resolveTiles } from './tiles';
 
@@ -89,19 +84,6 @@ export interface MapSceneObject extends MapSceneItem, MapHit {}
 
 /** One of the frame's objects as both its layers draw it: on the ground and in 3D. */
 export interface MapObject extends MapSceneObject, MapFlatObject {}
-
-/**
- * A route the engine draws as a source and layers of its own (`route-layers.ts`): its line, the
- * same object while its path is, and the share of it driven.
- */
-export interface MapRoute {
-  /** Its source's id, and its layers' ids' start (`routeKey`). */
-  readonly key: string;
-  readonly id: NeatMapRouteId;
-  readonly line: FeatureCollection;
-  /** The share of its length driven (`line-progress`), or null for none. */
-  readonly share: number | null;
-}
 
 /** An element of the app's placed on the map, which follows its position as the view moves. */
 export interface MapMarker {
@@ -394,15 +376,10 @@ export class MapEngine {
   private readonly data = new Map<string, FeatureCollection>();
   /** The grids, in order: a later one over an earlier one. */
   private grids: readonly MapGrid[] = [];
-  /** The routes held, drawn in this order, and their colors; none until the map has its colors. */
-  private routes: readonly MapRoute[] = [];
-  private routeColors: RouteColors | null = null;
-  /** The routes on the map by their keys, for `syncRoutes` to remove once gone. */
-  private readonly routeKeys = new Set<string>();
-  /** The share each route on the map was last drawn with, by its key. */
-  private readonly drawnShares = new Map<string, number | null>();
-  /** The routes' keys in the order they were last stacked. */
-  private routeStack: readonly string[] = [];
+  /** The routes that are not alternatives, bottom up, for the hit test of their lines. */
+  private routes: readonly MapRouteLine[] = [];
+  /** Each route's line projected to the screen, as `hitPolyline` takes them, kept for the next. */
+  private readonly screenLines: Float64Array[] = [];
   /** The ids of the grids whose source and layer the map may hold. */
   private readonly gridIds = new Set<string>();
   /** The grids' ids in the order the map stacks their layers, bottom up. */
@@ -418,6 +395,8 @@ export class MapEngine {
   private readonly points = new PointsLayer((message) => this.report(message));
   /** The frame's objects on the ground, drawn by a custom layer the engine adds to every style. */
   private readonly flatObjects = new ObjectsLayer((message) => this.report(message));
+  /** The routes' lines, drawn by a custom layer the engine adds to every style with routes. */
+  private readonly routeLines = new RouteLinesLayer((message) => this.report(message));
   /** Whether the map is tilted, its pitch above 0: then the objects and buildings are in 3D. */
   private tilted: boolean;
   /** The terrain's exaggeration, or null while the app wants none: the map is then as without it. */
@@ -543,38 +522,17 @@ export class MapEngine {
   }
 
   /**
-   * Sets the routes that are not alternatives, each a source and its layers under `ROUTES_LAST`:
-   * added when new, its data set for a new line and its gradient for a new share, removed when
-   * gone, stacked anew when their order changes. Nothing is drawn before `setRouteColors`.
+   * Sets the routes that are not alternatives, bottom up, drawn by the routes' layer with the next
+   * frame: a new share moves its split and nothing else.
    */
-  setRoutes(routes: readonly MapRoute[]): void {
+  setRoutes(routes: readonly MapRouteLine[]): void {
     this.routes = routes;
-    if (this.ready()) this.syncRoutes();
+    this.routeLines.setRoutes(routes);
   }
 
-  /** Sets the colors the routes are drawn in, and draws every route in them. */
-  setRouteColors(colors: RouteColors): void {
-    const first = this.routeColors === null;
-    this.routeColors = colors;
-    if (!this.ready()) return;
-    if (first) {
-      this.syncRoutes();
-      return;
-    }
-    for (const route of this.routes) {
-      if (!this.routeKeys.has(route.key)) continue;
-      this.map.setPaintProperty(
-        `${route.key}-casing`,
-        'line-color',
-        colors['neat-map-route-casing'],
-      );
-      this.map.setPaintProperty(
-        `${route.key}-line`,
-        'line-gradient',
-        routeGradient(colors, route.share),
-      );
-      this.drawnShares.set(route.key, route.share);
-    }
+  /** Sets the colors the routes' lines are drawn in. */
+  setRouteColors(colors: RouteLineColors): void {
+    this.routeLines.setColors(colors);
   }
 
   /**
@@ -697,6 +655,39 @@ export class MapEngine {
     if (at === null) return null;
     const { index, id } = this.objects[at];
     return { index, id };
+  }
+
+  /**
+   * The route whose line is drawn at `x`, `y` (CSS px from the map's top left): the topmost within
+   * half its drawn width, its casing's included, and `HIT_TOLERANCE` px. Null for none, and before
+   * the style has loaded.
+   */
+  hitRouteLine(x: number, y: number): NeatMapRouteId | null {
+    if (!this.ready()) return null;
+    const reach = (routeWidthAt(this.map.getZoom()) + ROUTE_CASING_EXTRA) / 2 + HIT_TOLERANCE;
+    const at = hitPolyline(this.projectRoutes(), x, y, reach);
+    return at === null ? null : this.routes[at].id;
+  }
+
+  /**
+   * The routes' lines projected to the screen, as `hitPolyline` takes them: each route on the copy
+   * of the world nearest the center, as `project` places a position.
+   */
+  private projectRoutes(): readonly Float64Array[] {
+    const out = this.screenLines;
+    out.length = this.routes.length;
+    const center = this.map.getCenter().lng;
+    this.routes.forEach(({ measure: { coordinates } }, i) => {
+      const n = coordinates.length * 2;
+      const line = out[i]?.length === n ? out[i] : (out[i] = new Float64Array(n));
+      const shift = nearestLongitude(coordinates[0][0], center) - coordinates[0][0];
+      coordinates.forEach(([lon, lat], k) => {
+        const { x, y } = this.map.project([lon + shift, holdLatitude(lat)]);
+        line[2 * k] = x;
+        line[2 * k + 1] = y;
+      });
+    });
+    return out;
   }
 
   /** The objects' footprints projected to the screen, as `hitFootprint` takes them. */
@@ -924,8 +915,8 @@ export class MapEngine {
   /**
    * `style` with the app's data in it: each data source it has with that source's last data, the
    * grids' sources and layers just over the frame's areas (noted as the map's, for `syncGrids` to
-   * remove once gone), the routes' sources and layers just under `ROUTES_LAST` (noted so too, for
-   * `syncRoutes`), and the layers a tilt switches as the tilt shows them. A style without the data's layers is given as it is, but for the tilt.
+   * remove once gone), and the layers a tilt switches as the tilt shows them. A style without the
+   * data's layers is given as it is, but for the tilt.
    */
   private withData(given: StyleSpecification): StyleSpecification {
     const tilted = tiltedStyle(given, this.tilt());
@@ -951,35 +942,21 @@ export class MapEngine {
       layers.splice(at, 0, ...this.grids.map((grid) => gridLayer(grid.id)));
       this.stacked = this.grids.map((grid) => grid.id);
     }
-    const colors = this.routeColors;
-    const routesAt = layers.findIndex((layer) => layer.id === ROUTES_LAST);
-    if (routesAt >= 0 && colors) {
-      for (const route of this.routes) {
-        sources[route.key] = routeSource(route.line);
-        this.routeKeys.add(route.key);
-        this.drawnShares.set(route.key, route.share);
-      }
-      layers.splice(
-        routesAt,
-        0,
-        ...this.routes.flatMap((route) => routeLineLayers(route.key, colors, route.share)),
-      );
-      this.routeStack = this.routes.map((route) => route.key);
-    }
     return { ...style, sources, layers };
   }
 
   /**
    * A style has loaded, or a diff applied: every source not yet given its data gets it, the
-   * points' and the objects' layers are put in their place, over the frame's other layers, and the
-   * tilt's layers are shown as the tilt has them.
+   * points' and the objects' layers are put in their place, over the frame's other layers, the
+   * routes' just under `ROUTES_LAST` (which every style of `mapStyle` has), and the tilt's layers
+   * are shown as the tilt has them.
    */
   private readonly onStyleLoad = (): void => {
     this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
-    this.syncRoutes();
+    if (this.map.getLayer(ROUTES_LAST)) this.place(this.routeLines, ROUTES_LAST);
     this.placeAfter(this.points, FRAME_LAST);
     this.placeAfter(this.flatObjects, POINTS_LAYER);
     this.syncTilt();
@@ -1206,54 +1183,6 @@ export class MapEngine {
       for (const id of order) this.map.moveLayer(gridId(id), GRID_BEFORE);
     }
     this.stacked = order;
-  }
-
-  /**
-   * Makes the map's routes the held ones, once it has their colors and the style its routes'
-   * sentinel (`ROUTES_LAST`, which every style of `mapStyle` has): removes those gone, adds the
-   * new ones under `ROUTES_LAST`, stacks them all anew in their order when one was added or the
-   * order changed, and sets a route's data for a new line and its gradient for a new share.
-   */
-  private syncRoutes(): void {
-    const colors = this.routeColors;
-    if (!colors || !this.map.getLayer(ROUTES_LAST)) return;
-    const held = new Set(this.routes.map((route) => route.key));
-    for (const key of this.routeKeys) {
-      if (held.has(key)) continue;
-      for (const layer of routeLineLayers(key, colors, null)) {
-        if (this.map.getLayer(layer.id)) this.map.removeLayer(layer.id);
-      }
-      if (this.map.getSource(key)) this.map.removeSource(key);
-      this.routeKeys.delete(key);
-      this.drawnShares.delete(key);
-    }
-    let added = false;
-    for (const route of this.routes) {
-      const { key, line, share } = route;
-      if (!this.map.getSource(key)) {
-        this.map.addSource(key, routeSource(line));
-        for (const layer of routeLineLayers(key, colors, share))
-          this.map.addLayer(layer, ROUTES_LAST);
-        this.routeKeys.add(key);
-        this.drawnShares.set(key, share);
-        this.fed.set(this.map.getSource(key)!, line);
-        added = true;
-        continue;
-      }
-      this.feedData(key, line);
-      if (this.drawnShares.get(key) !== share) {
-        this.map.setPaintProperty(`${key}-line`, 'line-gradient', routeGradient(colors, share));
-        this.drawnShares.set(key, share);
-      }
-    }
-    const order = this.routes.map((route) => route.key);
-    if (added || order.some((key, i) => key !== this.routeStack[i])) {
-      for (const key of order) {
-        for (const layer of routeLineLayers(key, colors, null))
-          this.map.moveLayer(layer.id, ROUTES_LAST);
-      }
-    }
-    this.routeStack = order;
   }
 
   /**

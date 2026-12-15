@@ -44,7 +44,7 @@ import type {
   NeatMapTerrain,
   NeatMapWheel,
 } from './model';
-import { routeKey } from './route-layers';
+import { RouteLinesLayer } from './route-lines-layer';
 import { NEAT_MAP_SEDAN } from './kit-models';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import { FakeImageData } from './image-data.testing';
@@ -867,22 +867,39 @@ describe('NeatMap', () => {
       });
 
       it('draws the routes it is given with the next frame, in the route colors of the scheme', async () => {
-        const setRoutes = vi.spyOn(MapEngine.prototype, 'setRoutes');
+        const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
         const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.79]);
         host.routes.set([{ id: 'r', lonLat, progress: 10 }]);
         await settle();
         runFrames();
         expect(setRoutes.mock.calls.at(-1)?.[0].map((route) => route.id)).toEqual(['r']);
-        const casing = () =>
-          (map().getLayer(`${routeKey('r')}-casing`) as { paint: Record<string, unknown> }).paint[
-            'line-color'
-          ];
+        // The casing's color, as the routes' layer draws it.
+        const casing = () => {
+          map().gl.draws.length = 0;
+          map().drawFrame();
+          return map().gl.draws.at(-1)?.uniforms['u_casing'];
+        };
         const light = casing();
-        expect(light).toMatch(/^rgb\(/);
+        expect(light).toHaveLength(3);
         TestBed.inject(ThemeService).setScheme('dark', { persist: false });
         await settle();
-        expect(casing()).toMatch(/^rgb\(/);
-        expect(casing()).not.toBe(light);
+        runFrames();
+        expect(casing()).toHaveLength(3);
+        expect(casing()).not.toEqual(light);
+        expect(map().gl.errors).toEqual([]);
+      });
+
+      it('draws new routes alone with the next frame, no other input changed', async () => {
+        const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
+        const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.79]);
+        host.routes.set([{ id: 'r', lonLat, progress: 10 }]);
+        await settle();
+        runFrames();
+        const share = setRoutes.mock.calls.at(-1)![0][0].share!;
+        host.routes.set([{ id: 'r', lonLat, progress: 200 }]);
+        await settle();
+        runFrames();
+        expect(setRoutes.mock.calls.at(-1)![0][0].share).toBeGreaterThan(share);
       });
 
       it('keeps the data through a scheme switch, which sets it no more', async () => {

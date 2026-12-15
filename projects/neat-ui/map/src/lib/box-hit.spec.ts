@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hitBox, hitFootprint } from './box-hit';
+import { hitBox, hitFootprint, hitPolyline } from './box-hit';
 import { heightPerMeter, mercatorPerMeter, mercatorX, mercatorY } from './mercator';
 import { boxCorners, objectMatrix, type SceneObject } from './scene-geometry';
 
@@ -220,5 +220,36 @@ describe('hitFootprint', () => {
     const broken = square(0, 0);
     broken[3] = Number.NaN;
     expect(hitFootprint([square(0, 0), broken], 2, 5, 5, 4)).toBe(0);
+  });
+});
+
+describe('hitPolyline', () => {
+  /** A line along x from 100 to 300 at y 200, then up to y 100. */
+  const bent = new Float64Array([100, 200, 300, 200, 300, 100]);
+
+  it('hits a line within `reach` px of a point on it, and not beyond', () => {
+    expect(hitPolyline([bent], 200, 200, 8)).toBe(0);
+    expect(hitPolyline([bent], 200, 208, 8)).toBe(0);
+    expect(hitPolyline([bent], 200, 208.01, 8)).toBeNull();
+    expect(hitPolyline([bent], 305, 150, 8), 'its second segment').toBe(0);
+  });
+
+  it('hits round past the line’s ends, as it is drawn', () => {
+    expect(hitPolyline([bent], 95, 195, 8)).toBe(0);
+    expect(hitPolyline([bent], 93, 193, 8)).toBeNull();
+  });
+
+  it('takes the topmost line, the last, where two are within reach', () => {
+    const below = new Float64Array([100, 202, 300, 202]);
+    expect(hitPolyline([bent, below], 200, 201, 8)).toBe(1);
+    expect(hitPolyline([below, bent], 200, 201, 8)).toBe(1);
+    expect(hitPolyline([bent, below], 150, 190, 8)).toBeNull();
+    expect(hitPolyline([bent, below], 250, 193, 8), 'only the first within reach').toBe(0);
+  });
+
+  it('leaves out a segment with a point that is no finite number', () => {
+    const broken = new Float64Array([100, 200, NaN, 200, 300, 200]);
+    expect(hitPolyline([broken], 150, 200, 8)).toBeNull();
+    expect(hitPolyline([], 150, 200, 8)).toBeNull();
   });
 });

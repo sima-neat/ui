@@ -42,7 +42,7 @@ const AREAS_AND_LINES = (part: string) => [
 const STATIC_LAYERS = (part: string) => [...AREAS_AND_LINES(part), `neat-${part}-points`];
 
 describe('the data sources', () => {
-  it('are one GeoJSON source per part and kind and the alternative routes’, each empty at first; the frame’s points and objects have none', () => {
+  it('are one GeoJSON source per part and kind and the routes’ paths and alternatives, each empty at first; the frame’s points and objects have none', () => {
     expect([...DATA_SOURCES]).toEqual([
       'neat-background-areas',
       'neat-background-lines',
@@ -53,6 +53,7 @@ describe('the data sources', () => {
       'neat-foreground-lines',
       'neat-foreground-points',
       'neat-route-alternatives',
+      'neat-route-paths',
     ]);
     const sources = dataSources();
     expect(Object.keys(sources)).toEqual([...DATA_SOURCES]);

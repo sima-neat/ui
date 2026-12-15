@@ -16,10 +16,11 @@ import { type DataPart, sourceId } from './data-layers';
 import { layerFeatures, type LookOf } from './features';
 import { footprint } from './footprint';
 import { gridImage, type GridPicture } from './grid-image';
-import type { MapEngine, MapGrid, MapObject, MapRoute } from './map-engine';
+import type { MapEngine, MapGrid, MapObject } from './map-engine';
 import type { NeatMapFrame, NeatMapLayer, NeatMapRoute, NeatMapRouteId } from './model';
 import type { MapPointSet } from './points-layer';
-import { ALTERNATIVES_SOURCE, routeKey } from './route-layers';
+import { ALTERNATIVES_SOURCE, PATHS_SOURCE } from './route-layers';
+import type { MapRouteLine } from './route-lines-layer';
 import { measureRoute, type RouteMeasure, routeShare } from './routes';
 import { sayOnce, unresolvedColor } from './say-once';
 import { BOX_HEIGHT, isHeight } from './scene-geometry';
@@ -45,14 +46,14 @@ export interface MapDataInput {
   readonly routes: readonly NeatMapRoute[];
 }
 
-/** A path as drawn: its measure and its line, with the route's id, made once per `lonLat` and id. */
+/** A path as drawn: its measure and its line with the route's id, made once per `lonLat` and id. */
 interface DrawnPath {
   readonly lonLat: Float64Array;
   readonly measure: RouteMeasure;
   readonly line: FeatureCollection;
 }
 
-/** A route's line: one LineString feature carrying the route's id, which the hit test reads. */
+/** A route's line: one LineString feature carrying the route's id. */
 const routeLine = (id: NeatMapRouteId, measure: RouteMeasure): FeatureCollection => ({
   type: 'FeatureCollection',
   features: [
@@ -101,11 +102,10 @@ export class MapData {
   private pictures = new Map<string, GridPicture>();
   /** The routes array last drawn; null before the first. */
   private routes: readonly NeatMapRoute[] | null = null;
-  /** Each route's path as last drawn, by its key, for the next update to reuse while it stays. */
-  private paths = new Map<string, DrawnPath>();
-  /** The alternatives' lines last set, in order, and the collection they made. */
-  private alternatives: { lines: readonly FeatureCollection[]; data: FeatureCollection } | null =
-    null;
+  /** Each route's path as last drawn, by its id, for the next update to reuse while it stays. */
+  private paths = new Map<NeatMapRouteId, DrawnPath>();
+  /** The lines last set in each of the routes' sources, in order. */
+  private readonly lines = new Map<string, readonly FeatureCollection[]>();
 
   constructor(
     private readonly sink: DataSink,
@@ -137,60 +137,63 @@ export class MapData {
   }
 
   /**
-   * Gives the engine the routes that are not alternatives, each with its line (the same object
-   * while its `lonLat` array and id stay, measured once) and the share its progress makes, and sets
-   * the alternatives' lines in their one source, again only when one of them changed. A second
-   * route with an id already given is left out, said once in dev mode; a path that draws nothing
-   * (fewer than two positions) gives no route.
+   * Gives the engine the routes that are not alternatives, each with its path (the same measure
+   * while its `lonLat` array stays, measured once) and the share its progress makes, and sets their
+   * lines and the alternatives' each in their one source, again only when one of them changed. A
+   * second route with an id already given is left out, said once in dev mode; a path that draws
+   * nothing (fewer than two positions) gives no route.
    */
   private setRoutes(routes: readonly NeatMapRoute[]): void {
-    const drawn: MapRoute[] = [];
+    const drawn: MapRouteLine[] = [];
+    const lines: FeatureCollection[] = [];
     const alternatives: FeatureCollection[] = [];
-    const paths = new Map<string, DrawnPath>();
+    const paths = new Map<NeatMapRouteId, DrawnPath>();
     for (const route of routes) {
-      const key = routeKey(route.id);
-      if (paths.has(key)) {
+      if (paths.has(route.id)) {
         sayOnce(
           this.said,
-          `route id ${key}`,
+          `route id ${typeof route.id} ${route.id}`,
           `a second route with the id ${JSON.stringify(route.id)} is left out`,
         );
         continue;
       }
-      const path = this.pathOf(key, route);
+      const path = this.pathOf(route);
       if (!path) continue;
-      paths.set(key, path);
+      paths.set(route.id, path);
       if (route.alternative) {
         alternatives.push(path.line);
         continue;
       }
-      const share = routeShare(path.measure, route.progress);
-      drawn.push({ key, id: route.id, line: path.line, share });
+      lines.push(path.line);
+      drawn.push({
+        id: route.id,
+        measure: path.measure,
+        share: routeShare(path.measure, route.progress),
+      });
     }
     this.paths = paths;
     this.sink.setRoutes(drawn);
-    this.setAlternatives(alternatives);
+    this.setLines(PATHS_SOURCE, lines);
+    this.setLines(ALTERNATIVES_SOURCE, alternatives);
   }
 
   /** `route`'s path as drawn: the one drawn before while its `lonLat` stays, else measured anew. */
-  private pathOf(key: string, route: NeatMapRoute): DrawnPath | null {
-    const before = this.paths.get(key);
+  private pathOf(route: NeatMapRoute): DrawnPath | null {
+    const before = this.paths.get(route.id);
     if (before?.lonLat === route.lonLat) return before;
     const measure = measureRoute(route.lonLat);
     return measure && { lonLat: route.lonLat, measure, line: routeLine(route.id, measure) };
   }
 
-  /** Sets the alternatives' source to `lines`, unless they are the lines it holds. */
-  private setAlternatives(lines: readonly FeatureCollection[]): void {
-    const before = this.alternatives;
-    if (before && sameItems(before.lines, lines)) return;
-    if (!before && lines.length === 0) return;
-    const data: FeatureCollection = {
+  /** Sets the routes' `source` to `lines`, unless they are the lines it holds. */
+  private setLines(source: string, lines: readonly FeatureCollection[]): void {
+    const before = this.lines.get(source);
+    if (before ? sameItems(before, lines) : lines.length === 0) return;
+    this.lines.set(source, lines);
+    this.sink.setData(source, {
       type: 'FeatureCollection',
       features: lines.flatMap((line) => line.features),
-    };
-    this.alternatives = { lines, data };
-    this.sink.setData(ALTERNATIVES_SOURCE, data);
+    });
   }
 
   /** Sees each label `part` drew, now; whether any of them has another color than it drew in. */

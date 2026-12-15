@@ -1,17 +1,14 @@
-import type { ExpressionSpecification, LineLayerSpecification } from 'maplibre-gl';
+import type { LineLayerSpecification } from 'maplibre-gl';
 
 import { DATA_SOURCES, isDataSource } from './data-layers';
 import type { MapColors } from './map-style';
 import { ROAD_WIDTHS } from './road-widths';
 import {
   ALTERNATIVES_SOURCE,
+  PATHS_SOURCE,
   ROUTE_WIDTH,
   routeWidthAt,
-  routeGradient,
-  routeKey,
-  routeLineLayers,
   ROUTES_LAST,
-  routeSource,
   routeStyleLayers,
 } from './route-layers';
 
@@ -26,18 +23,6 @@ const COLORS = {
   'neat-map-label-halo': '#halo',
 } as unknown as MapColors;
 
-/** The color a `step` on `line-progress` gives at `progress`. */
-function colorAt(expression: ExpressionSpecification, progress: number): unknown {
-  const [step, input, first, ...stops] = expression as unknown[];
-  expect(step).toBe('step');
-  expect(input).toEqual(['line-progress']);
-  let color = first;
-  for (let i = 0; i + 1 < stops.length; i += 2) {
-    if (progress >= (stops[i] as number)) color = stops[i + 1];
-  }
-  return color;
-}
-
 /** A zoom width expression's value at one of its stops. */
 function widthAt(expression: unknown, zoom: number): number {
   const stops = (expression as unknown[]).slice(3) as number[];
@@ -46,74 +31,11 @@ function widthAt(expression: unknown, zoom: number): number {
   return stops[at + 1];
 }
 
-describe('routeGradient', () => {
-  it('draws the driven part before the share and the route after it', () => {
-    const gradient = routeGradient(COLORS, 0.25);
-    expect(gradient).toEqual(['step', ['line-progress'], '#driven', 0.25, '#r0ute']);
-    expect(colorAt(gradient, 0.2)).toBe('#driven');
-    expect(colorAt(gradient, 0.3)).toBe('#r0ute');
-  });
-
-  it('draws the whole route ahead without a share or at 0', () => {
-    for (const share of [null, 0]) {
-      const gradient = routeGradient(COLORS, share);
-      expect(colorAt(gradient, 0)).toBe('#r0ute');
-      expect(colorAt(gradient, 1)).toBe('#r0ute');
-    }
-  });
-
-  it('draws the whole route driven at 1, its end included', () => {
-    const gradient = routeGradient(COLORS, 1);
-    expect(colorAt(gradient, 0)).toBe('#driven');
-    expect(colorAt(gradient, 1)).toBe('#driven');
-  });
-});
-
-describe('routeLineLayers', () => {
-  const [casing, line] = routeLineLayers('neat-route-s1', COLORS, 0.5) as LineLayerSpecification[];
-
-  it('draws a casing under the line, both from the route’s source, round', () => {
-    expect(casing.id).toBe('neat-route-s1-casing');
-    expect(line.id).toBe('neat-route-s1-line');
-    for (const layer of [casing, line]) {
-      expect(layer.type).toBe('line');
-      expect(layer.source).toBe('neat-route-s1');
-      expect(layer.layout).toMatchObject({ 'line-cap': 'round', 'line-join': 'round' });
-    }
-    expect(casing.paint?.['line-color']).toBe('#casing');
-  });
-
-  it('colors the line by its gradient, not by a color', () => {
-    expect(line.paint?.['line-gradient']).toEqual(routeGradient(COLORS, 0.5));
-    expect(line.paint).not.toHaveProperty('line-color');
-  });
-
-  it('is wider than a major road at zoom 16, its casing wider than it at every zoom', () => {
-    const major = ROAD_WIDTHS.major;
-    expect(widthAt(line.paint?.['line-width'], 16)).toBeGreaterThan(major[major.indexOf(16) + 1]);
-    for (let i = 0; i < ROUTE_WIDTH.length; i += 2) {
-      const zoom = ROUTE_WIDTH[i];
-      expect(widthAt(casing.paint?.['line-width'], zoom)).toBeGreaterThan(
-        widthAt(line.paint?.['line-width'], zoom),
-      );
-    }
-  });
-});
-
-describe('routeSource and routeKey', () => {
-  it('measures its line for the gradient', () => {
-    const data = { type: 'FeatureCollection' as const, features: [] };
-    expect(routeSource(data)).toEqual({ type: 'geojson', data, lineMetrics: true });
-  });
-
-  it('keeps a number and a string of the same digits apart', () => {
-    expect(routeKey(1)).not.toBe(routeKey('1'));
-    expect(routeKey('a b')).toBe(routeKey('a b'));
-  });
-
-  it('counts as the app’s data, as the alternatives’ source does', () => {
-    expect(isDataSource(routeKey(7))).toBe(true);
+describe('the routes’ sources', () => {
+  it('count as the app’s data, the paths’ and the alternatives’', () => {
     expect(DATA_SOURCES).toContain(ALTERNATIVES_SOURCE);
+    expect(DATA_SOURCES).toContain(PATHS_SOURCE);
+    expect(isDataSource(PATHS_SOURCE)).toBe(true);
   });
 });
 
@@ -129,7 +51,7 @@ describe('routeStyleLayers', () => {
     const [casing, line] = layers as LineLayerSpecification[];
     expect(casing.source).toBe(ALTERNATIVES_SOURCE);
     expect(line.paint?.['line-color']).toBe('#altern');
-    expect(widthAt(line.paint?.['line-width'], 16)).toBeLessThan(widthAt(ROUTE_WIDTH_AT, 16));
+    expect(widthAt(line.paint?.['line-width'], 16)).toBeLessThan(routeWidthAt(16));
   });
 
   it('has a sentinel that draws nothing', () => {
@@ -142,12 +64,12 @@ describe('routeStyleLayers', () => {
   });
 });
 
-/** The route line's width expression, for comparisons. */
-const ROUTE_WIDTH_AT = (routeLineLayers('k', COLORS, null)[1] as LineLayerSpecification).paint?.[
-  'line-width'
-];
-
 describe('routeWidthAt', () => {
+  it('is wider than a major road at zoom 16', () => {
+    const major = ROAD_WIDTHS.major;
+    expect(routeWidthAt(16)).toBeGreaterThan(major[major.indexOf(16) + 1]);
+  });
+
   it('is the route’s width at each of its stops', () => {
     for (let i = 0; i < ROUTE_WIDTH.length; i += 2) {
       expect(routeWidthAt(ROUTE_WIDTH[i])).toBeCloseTo(ROUTE_WIDTH[i + 1], 9);

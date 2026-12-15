@@ -83,7 +83,7 @@ import type {
   NeatMapTiles,
   NeatMapWheel,
 } from './model';
-import { routeColorsOf } from './route-layers';
+import type { RouteLineColors } from './route-lines-layer';
 import { SUMMARY_MS, summaryText } from './summary';
 import {
   NEAT_MAP_OPENFREEMAP,
@@ -799,17 +799,19 @@ export class NeatMap {
   });
 
   /**
-   * The colors the routes are drawn in: the app's data, so the same in every look; null while a
-   * token reads no color.
+   * The colors the routes' lines are drawn in, as numbers: the app's data, so the same in every
+   * look; null while a token reads no color.
    */
-  private readonly routeColors = computed(() => {
+  private readonly routeColors = computed((): RouteLineColors | null => {
     if (!this.made()) return null;
-    const colors = mapColors(this.themeColors(), 'full');
-    return colors && routeColorsOf(colors);
+    const colors = this.themeColors();
+    const route = colors['neat-map-route'];
+    const casing = colors['neat-map-route-casing'];
+    const driven = colors['neat-map-route-driven'];
+    return route && casing && driven && { route, casing, driven };
   });
 
   constructor() {
-    // Before the style, so a scheme's new style carries the routes in its colors.
     effect(() => {
       const colors = this.routeColors();
       if (colors) untracked(() => this.call((engine) => engine.setRouteColors(colors)));
@@ -864,6 +866,7 @@ export class NeatMap {
       this.foreground();
       this.styles();
       this.modelAddresses();
+      this.routes();
       untracked(() => this.schedule());
     });
     // An object the app hovers is outlined, and one it follows centered, at the next frame.
