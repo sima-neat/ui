@@ -1226,8 +1226,9 @@ export class NeatMap {
   };
 
   /**
-   * A click or tap that is no drag: the app hears what it hit and where; a tap also reads out what
-   * it lands on, or puts the readout away. One on a marker is the app's alone.
+   * A click or tap that is no drag: the app hears what it hit and where, an object or else a route
+   * (the first given with the id the map drew it by); a tap also reads out what it lands on, or puts
+   * the readout away. One on a marker is the app's alone.
    */
   private readonly click = (event: MouseEvent): void => {
     const { engine, pressed } = this;
@@ -1245,8 +1246,11 @@ export class NeatMap {
     const index = hit ? hitIndex(objects, hit) : -1;
     const object = index >= 0 ? objects[index] : null;
     const id = object && hit ? hit.id : null;
+    const onRoute = object ? null : engine.hitRoute(at.x, at.y);
+    const route = untracked(this.routes).find((r) => r.id === onRoute?.id) ?? null;
+    const waypoint = route && onRoute ? onRoute.waypoint : null;
     const { lat, lon } = engine.unproject(at.x, at.y);
-    this.zone.run(() => this.activated.emit({ object, id, lat, lon, event }));
+    this.zone.run(() => this.activated.emit({ object, id, route, waypoint, lat, lon, event }));
   };
 
   private readonly escape = (event: KeyboardEvent): void => {

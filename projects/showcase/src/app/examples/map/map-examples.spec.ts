@@ -505,6 +505,8 @@ describe('the map examples with data', () => {
       map.activated.emit({
         object,
         id: object.id ?? null,
+        route: null,
+        waypoint: null,
         lat: object.lat,
         lon: object.lon,
         event: new MouseEvent('click'),
@@ -519,6 +521,8 @@ describe('the map examples with data', () => {
       map.activated.emit({
         object: null,
         id: null,
+        route: null,
+        waypoint: null,
         lat: 48.77,
         lon: 9.18,
         event: new MouseEvent('click'),

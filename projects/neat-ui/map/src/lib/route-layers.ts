@@ -46,6 +46,9 @@ export const ROUTE_MARKS = 'neat-route-marks';
 /** The one source of every alternative route's line. */
 export const ALTERNATIVES_SOURCE = `${ROUTE_PREFIX}alternatives`;
 
+/** The alternatives' line, over their casing. */
+export const ALTERNATIVES_LINE = `${ALTERNATIVES_SOURCE}-line`;
+
 /**
  * The one source of the lines of every route that is not an alternative, each feature's `route`
  * its id, for what is drawn along them: the custom layer draws the lines themselves.
@@ -157,7 +160,7 @@ export function routeStyleLayers(colors: RouteColors): LayerSpecification[] {
       },
     },
     {
-      id: `${ALTERNATIVES_SOURCE}-line`,
+      id: ALTERNATIVES_LINE,
       type: 'line',
       source: ALTERNATIVES_SOURCE,
       layout: ROUND,

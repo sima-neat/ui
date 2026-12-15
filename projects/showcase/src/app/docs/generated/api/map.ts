@@ -3863,6 +3863,52 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "route",
+          "type": "NeatMapRoute | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The route under it, as the app gave it in "
+                },
+                {
+                  "kind": "code",
+                  "text": "routes"
+                },
+                {
+                  "kind": "text",
+                  "text": ", where no object is: its line, an alternative's or one of its waypoints. Null for none."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "waypoint",
+          "type": "number | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The index in that route's "
+                },
+                {
+                  "kind": "code",
+                  "text": "waypoints"
+                },
+                {
+                  "kind": "text",
+                  "text": " of the waypoint under it, or null for none."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "event",
           "type": "MouseEvent",
           "doc": [
@@ -3884,7 +3930,23 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A click or tap on the map (not a drag): what it hit, and where."
+              "text": "A click or tap on the map (not a drag): what it hit, and where. An object under it wins over a route, and a route's waypoint over its line, so at most one of "
+            },
+            {
+              "kind": "code",
+              "text": "object"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "route"
+            },
+            {
+              "kind": "text",
+              "text": " is set."
             }
           ]
         }

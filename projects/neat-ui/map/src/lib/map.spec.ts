@@ -44,6 +44,7 @@ import type {
   NeatMapTerrain,
   NeatMapWheel,
 } from './model';
+import { WAYPOINT_LAYERS } from './route-layers';
 import { RouteLinesLayer } from './route-lines-layer';
 import { NEAT_MAP_SEDAN } from './kit-models';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
@@ -1206,6 +1207,60 @@ describe('NeatMap', () => {
         expect(host.picks[0].event).toBeInstanceOf(MouseEvent);
         expect(host.picks[1]).toMatchObject({ object: null, id: null });
         expect(host.picks[1].lon).toBeCloseTo(9.18 + 20 / FAKE_PIXELS_PER_DEGREE);
+      });
+
+      describe('on a route', () => {
+        const [, MARKS] = WAYPOINT_LAYERS;
+        /** Due east and west through the camera's center, so on the map along `y`. */
+        const route: NeatMapRoute = {
+          id: 'r',
+          lonLat: new Float64Array([9.17, 48.78, 9.19, 48.78]),
+          waypoints: [
+            { lon: 9.17, lat: 48.78 },
+            { lon: 9.184, lat: 48.78 },
+            { lon: 9.19, lat: 48.78 },
+          ],
+        };
+        beforeEach(async () => {
+          host.routes.set([route]);
+          // The stop, 40 px east of the center, as MapLibre would find it drawn.
+          map().rendered = [
+            {
+              layer: { id: MARKS },
+              properties: { route: 'r', waypoint: 1 },
+              covers: [
+                [x + 35, y - 5],
+                [x + 45, y + 5],
+              ],
+            },
+          ];
+          await flush();
+        });
+
+        it('tells the route and the waypoint a click hit, the route as the app gave it', () => {
+          click(x + 40, y);
+          click(x - 30, y);
+          expect(host.picks[0]).toMatchObject({ object: null, id: null, route, waypoint: 1 });
+          expect(host.picks[0].route).toBe(route);
+          expect(host.picks[1]).toMatchObject({ object: null, id: null, route, waypoint: null });
+        });
+
+        it('tells the object under a click over the route, and no route', () => {
+          click(x, y);
+          expect(host.picks[0]).toMatchObject({ object: a, id: 'a', route: null, waypoint: null });
+        });
+
+        it('tells no route for a click on nothing', () => {
+          click(x, y + 100);
+          expect(host.picks[0]).toMatchObject({ object: null, route: null, waypoint: null });
+        });
+
+        it('hovers nothing over a route', async () => {
+          pointer('pointermove', x - 30, y);
+          await flush();
+          expect(host.hovered()).toBeNull();
+          expect(readout().hidden).toBe(true);
+        });
       });
 
       it('tells no click for a drag, nor for a click outside the map’s own element', () => {

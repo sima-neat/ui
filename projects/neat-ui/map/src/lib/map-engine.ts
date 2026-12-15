@@ -47,7 +47,13 @@ import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
 import { ROUTE_MARK, routeMarkImage } from './route-mark';
-import { ROUTE_CASING_EXTRA, ROUTE_MARKS, routeWidthAt } from './route-layers';
+import {
+  ALTERNATIVES_LINE,
+  ROUTE_CASING_EXTRA,
+  ROUTE_MARKS,
+  routeWidthAt,
+  WAYPOINT_LAYERS,
+} from './route-layers';
 import { type MapRouteLine, type RouteLineColors, RouteLinesLayer } from './route-lines-layer';
 import { loadThree, type ThreeModules } from './three-modules';
 import { resolveTiles } from './tiles';
@@ -174,6 +180,15 @@ export interface MapEngineOptions {
 
 /** How far around an object the pointer still hits it, CSS px: the bird's-eye view's room. */
 const HIT_TOLERANCE = 4;
+
+/** The waypoints' marks, which a click on a waypoint lands on. */
+const [, WAYPOINT_MARKS] = WAYPOINT_LAYERS;
+
+/** A route a point lies on, by its id, and the index of its waypoint there, or null on its line. */
+export interface RouteHit {
+  readonly id: NeatMapRouteId;
+  readonly waypoint: number | null;
+}
 
 /**
  * What the kit's own moves carry (a fit, a turn to north, a following camera), as MapLibre adds a
@@ -656,6 +671,39 @@ export class MapEngine {
     if (at === null) return null;
     const { index, id } = this.objects[at];
     return { index, id };
+  }
+
+  /**
+   * The route drawn at `x`, `y` (CSS px from the map's top left), topmost first: a waypoint's mark
+   * within `HIT_TOLERANCE` px, else a route's line (`hitRouteLine`), else an alternative's line
+   * within `HIT_TOLERANCE` px, as MapLibre finds them drawn. Null for none, before the style has
+   * loaded, and in a style without the routes' layers.
+   */
+  hitRoute(x: number, y: number): RouteHit | null {
+    if (!this.ready()) return null;
+    const waypoint = this.renderedAt(x, y, WAYPOINT_MARKS);
+    if (waypoint) {
+      return { id: waypoint['route'] as NeatMapRouteId, waypoint: waypoint['waypoint'] as number };
+    }
+    const line = this.hitRouteLine(x, y);
+    if (line !== null) return { id: line, waypoint: null };
+    const alternative = this.renderedAt(x, y, ALTERNATIVES_LINE);
+    return alternative ? { id: alternative['route'] as NeatMapRouteId, waypoint: null } : null;
+  }
+
+  /**
+   * The properties of the topmost feature of `layer` MapLibre draws within `HIT_TOLERANCE` px of
+   * `x`, `y`; null for none, or where the style lacks the layer.
+   */
+  private renderedAt(x: number, y: number, layer: string): Record<string, unknown> | null {
+    if (!this.map.getLayer(layer)) return null;
+    const t = HIT_TOLERANCE;
+    const box: [[number, number], [number, number]] = [
+      [x - t, y - t],
+      [x + t, y + t],
+    ];
+    const [feature] = this.map.queryRenderedFeatures(box, { layers: [layer] });
+    return feature?.properties ?? null;
   }
 
   /**

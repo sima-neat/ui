@@ -5290,6 +5290,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "route",
+    "part": "NeatMapPick",
+    "text": "The route under it, as the app gave it in routes, where no object is: its line, an alternative's or one of its waypoints."
+  },
+  {
+    "kind": "member",
+    "name": "waypoint",
+    "part": "NeatMapPick",
+    "text": "The index in that route's waypoints of the waypoint under it, or null for none."
+  },
+  {
+    "kind": "member",
     "name": "event",
     "part": "NeatMapPick",
     "text": "The click itself, for its modifier keys."
@@ -7195,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatTilePack",
     "partKind": "interface",
     "text": "How tiles of one size fill an area: the grid they form and the size each tile gets."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "columns",
@@ -7207,10 +7222,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "rows",
     "part": "NeatTilePack",
     "text": ""
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "perPage",

@@ -341,12 +341,22 @@ export interface NeatMapRoute {
   readonly data?: unknown;
 }
 
-/** A click or tap on the map (not a drag): what it hit, and where. */
+/**
+ * A click or tap on the map (not a drag): what it hit, and where. An object under it wins over a
+ * route, and a route's waypoint over its line, so at most one of `object` and `route` is set.
+ */
 export interface NeatMapPick extends NeatMapPosition {
   /** The object under it, or null for none. */
   readonly object: NeatMapObject | null;
   /** That object's id (its index without one), or null. */
   readonly id: NeatMapObjectId | null;
+  /**
+   * The route under it, as the app gave it in `routes`, where no object is: its line, an
+   * alternative's or one of its waypoints. Null for none.
+   */
+  readonly route: NeatMapRoute | null;
+  /** The index in that route's `waypoints` of the waypoint under it, or null for none. */
+  readonly waypoint: number | null;
   /** The click itself, for its modifier keys. */
   readonly event: MouseEvent;
 }

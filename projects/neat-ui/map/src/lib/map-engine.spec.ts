@@ -13,6 +13,7 @@ import {
   ROUTES_LAST,
   routeStyleLayers,
   WAYPOINT_LAYERS,
+  waypointLayers,
 } from './route-layers';
 import {
   type MapRouteLine,
@@ -51,6 +52,7 @@ import {
   HANDLER_NAMES,
   fakeMaplibre,
   type FakeModule,
+  type FakeRenderedFeature,
 } from './maplibre.testing';
 
 const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0 };
@@ -927,6 +929,7 @@ describe('MapEngine', () => {
         const style = dataStyle(land);
         const at = style.layers.findIndex((l) => l.id === dataLayers('frame')[0].id);
         style.layers.splice(at, 0, ...routeStyleLayers(ROUTE_STYLE_COLORS));
+        style.layers.push(...waypointLayers(ROUTE_STYLE_COLORS));
         return style;
       };
       const COLORS: RouteLineColors = {
@@ -1075,6 +1078,73 @@ describe('MapEngine', () => {
         it('names none without routes', () => {
           const engine = routed();
           expect(engine.hitRouteLine(x, y)).toBeNull();
+        });
+      });
+
+      describe('the hit test of a route', () => {
+        const { x, y } = FAKE_SCREEN_CENTER;
+        const [, MARKS] = WAYPOINT_LAYERS;
+        /** A feature of `layer` drawn over the 10 px box around `at`, `dy` px below the center. */
+        const drawn = (
+          layer: string,
+          properties: Record<string, unknown>,
+          dx = 0,
+          dy = 0,
+        ): FakeRenderedFeature => ({
+          layer: { id: layer },
+          properties,
+          covers: [
+            [x + dx - 5, y + dy - 5],
+            [x + dx + 5, y + dy + 5],
+          ],
+        });
+
+        it('names a waypoint over the line it is on, with its index', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          map().rendered = [drawn(MARKS, { route: 'a', waypoint: 2 })];
+          expect(engine.hitRoute(x, y)).toEqual({ id: 'a', waypoint: 2 });
+        });
+
+        it('names a route’s line, with no waypoint, where no waypoint is', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          map().rendered = [drawn(MARKS, { route: 'a', waypoint: 2 }, 30)];
+          expect(engine.hitRoute(x - 30, y)).toEqual({ id: 'a', waypoint: null });
+        });
+
+        it('names an alternative under no route, and none where nothing is', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          map().rendered = [drawn(`${ALTERNATIVES_SOURCE}-line`, { route: 'alt' }, 0, 60)];
+          expect(engine.hitRoute(x, y + 60)).toEqual({ id: 'alt', waypoint: null });
+          expect(engine.hitRoute(x, y + 120)).toBeNull();
+        });
+
+        it('asks MapLibre only about the routes’ layers, within the tolerance', () => {
+          const engine = routed();
+          engine.hitRoute(x, y);
+          const asked = map().argsOf('queryRenderedFeatures') as [unknown, { layers: string[] }][];
+          expect(asked.length).toBeGreaterThan(0);
+          for (const [box, { layers }] of asked) {
+            expect(box).toEqual([
+              [x - 4, y - 4],
+              [x + 4, y + 4],
+            ]);
+            for (const id of layers)
+              expect([...WAYPOINT_LAYERS, `${ALTERNATIVES_SOURCE}-line`]).toContain(id);
+          }
+          expect(errors).not.toHaveBeenCalled();
+        });
+
+        it('names none before the style has loaded, nor in a style without the routes’ layers', () => {
+          const engine = make();
+          expect(engine.hitRoute(x, y)).toBeNull();
+          engine.setStyle(dataStyle());
+          map().loadStyle();
+          map().rendered = [drawn(MARKS, { route: 'a', waypoint: 0 })];
+          expect(engine.hitRoute(x, y)).toBeNull();
+          expect(errors).not.toHaveBeenCalled();
         });
       });
     });
