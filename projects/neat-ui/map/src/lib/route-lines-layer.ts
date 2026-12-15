@@ -12,8 +12,10 @@
  * It draws its lines as the objects' layer does (`objects-layer.ts`): one quad per segment lying
  * on the ground, its width in pixels at the map's center, round ends, so segments meeting at an
  * angle join round, the edge fading over a pixel. A fragment's share is its segment's, interpolated
- * along it and held at its ends, so a round end takes its own segment's color. Positions are Web
- * Mercator relative to the first route's first point, the camera's matrix moved there in 64 bits.
+ * along it and carried on into its round ends (0 at the least), so the driven part ends where the
+ * split is, also within half a width of a joint, which the next segment's cap covers. Positions
+ * are Web Mercator relative to the first route's first point, the camera's matrix moved there in
+ * 64 bits.
  * While the terrain shows, MapLibre has it draw into its terrain tiles (`renderToTerrainTile`).
  *
  * All of its WebGL is here, called only where MapLibre lets a custom layer call it: `onAdd` builds
@@ -173,9 +175,11 @@ void main() {
   // How much of a screen pixel at this distance from the line lies within its edge.
   float alpha = clamp((v_half_width - distance) / max(fwidth(distance), 1e-20) + 0.5, 0.0, 1.0);
   if (alpha <= 0.0) discard;
-  // The share of the route's length here, held at the segment's ends for its round ends.
-  float t = v_length > 0.0 ? clamp(along / v_length, 0.0, 1.0) : 0.0;
-  float share = mix(v_shares.x, v_shares.y, t);
+  // The share of the route's length here, carried on past the segment's ends into its round ends:
+  // the next segment's start cap covers the last half width before a joint, and a share held at
+  // the joint there would hold the driven part back. Held at 0 before the route's start.
+  float t = v_length > 0.0 ? along / v_length : 0.0;
+  float share = max(mix(v_shares.x, v_shares.y, t), 0.0);
   vec3 color = u_casing_pass > 0.5 ? u_casing : (share < u_split ? u_driven : u_route);
   // Premultiplied, as MapLibre blends.
   fragColor = vec4(color * alpha, alpha);

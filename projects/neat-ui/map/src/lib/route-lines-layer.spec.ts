@@ -137,10 +137,27 @@ describe('RouteLinesLayer', () => {
       offset: offsets[1],
       casing: uniforms['u_casing_pass'][0],
     }));
+  /** The fragment shader's source, as the layer gave it to WebGL. */
+  const fragment = () =>
+    gl.calls
+      .filter((call) => call.name === 'shaderSource')
+      .map((call) => call.args[1] as string)
+      .find((source) => source.includes('fragColor'))!;
   const splits = () =>
     gl.draws
       .filter((draw) => draw.uniforms['u_casing_pass'][0] === 0)
       .map((d) => d.uniforms['u_split'][0]);
+
+  it('colors its round ends by the share extrapolated along the segment, so the driven part ends where the split is', () => {
+    // The next segment's start cap is drawn over the last half width before each joint: a share
+    // held at the segment's start there would stop the driven part half a width short of every
+    // joint until the split passed it. Extrapolated, it is the share along the line on a straight
+    // joint; held at 0 only before the route's start, so nothing is driven there with no progress.
+    add();
+    expect(fragment()).toContain('float t = v_length > 0.0 ? along / v_length : 0.0;');
+    expect(fragment()).toContain('float share = max(mix(v_shares.x, v_shares.y, t), 0.0);');
+    expect(fragment()).not.toContain('clamp(along / v_length');
+  });
 
   it('is MapLibre’s custom layer of the routes’ lines, drawn flat', () => {
     expect(layer.id).toBe(ROUTE_LINES_LAYER);
