@@ -997,6 +997,24 @@ describe('NeatMap', () => {
         expect(summary()).toBe('1 car, 1 bus in view');
       });
 
+      it('says the routes and their stops too, and follows new routes', () => {
+        now = base;
+        const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.78]);
+        const stop = { lat: 48.78, lon: 9.185 };
+        host.routes.set([{ id: 'r', lonLat, waypoints: [stop, stop, stop] }]);
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('Nothing in view; 1 route, 1 stop');
+        now = base + 2000;
+        host.routes.set([
+          { id: 'r', lonLat },
+          { id: 's', lonLat },
+        ]);
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('Nothing in view; 2 routes');
+      });
+
       it('changes at most once a second, to the newest frame and view', () => {
         now = base;
         host.frame.set({ objects: [car] });
@@ -1729,6 +1747,23 @@ describe('NeatMap', () => {
         // The kit's ease-in-out, as the diagram's fit moves.
         const easing = options['easing'] as (t: number) => number;
         expect(easing(0.25)).toBeCloseTo(4 * 0.25 ** 3);
+      });
+
+      it('frames the routes, their waypoints included, on a map with nothing else', () => {
+        const routes: NeatMapRoute[] = [
+          {
+            id: 'r',
+            lonLat: new Float64Array([9.1, 48.7, 9.2, 48.8]),
+            waypoints: [{ lat: 48.9, lon: 9.15 }],
+          },
+        ];
+        host.routes.set(routes);
+        fixture.detectChanges();
+        neatMap().fit();
+        expect(fits()[0][0]).toEqual([
+          [9.1, 48.7],
+          [9.2, 48.9],
+        ]);
       });
 
       it('jumps under reduced motion', () => {

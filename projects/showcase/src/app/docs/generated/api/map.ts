@@ -2470,7 +2470,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
+                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
                 },
                 {
                   "kind": "code",

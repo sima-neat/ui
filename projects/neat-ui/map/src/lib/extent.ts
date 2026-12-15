@@ -5,6 +5,7 @@ import type {
   NeatMapGeometry,
   NeatMapLayer,
   NeatMapMarker,
+  NeatMapRoute,
 } from './model';
 
 /** What `dataExtent` reads: every part is optional. */
@@ -13,6 +14,7 @@ export interface ExtentInput {
   readonly background?: NeatMapLayer | null;
   readonly foreground?: NeatMapLayer | null;
   readonly markers?: readonly NeatMapMarker[];
+  readonly routes?: readonly NeatMapRoute[];
 }
 
 /** A box grown one position at a time. */
@@ -62,8 +64,8 @@ class Box {
 
 /**
  * The smallest rectangle holding all the data: the frame's objects (by their footprints), points,
- * lines and grids, the layers' lines, points and GeoJSON, and the markers. It is null for none, and
- * a zero-size box for a single position.
+ * lines and grids, the layers' lines, points and GeoJSON, the markers, and the routes' paths and
+ * waypoints, alternatives included. It is null for none, and a zero-size box for a single position.
  */
 export function dataExtent(input: ExtentInput): NeatMapBounds | null {
   const box = new Box();
@@ -80,5 +82,9 @@ export function dataExtent(input: ExtentInput): NeatMapBounds | null {
   box.addLayer(input.background);
   box.addLayer(input.foreground);
   for (const marker of input.markers ?? []) box.add(marker.lon, marker.lat);
+  for (const route of input.routes ?? []) {
+    box.addPairs(route.lonLat);
+    for (const waypoint of route.waypoints ?? []) box.add(waypoint.lon, waypoint.lat);
+  }
   return box.result();
 }

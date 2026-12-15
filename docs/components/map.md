@@ -4731,7 +4731,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   fit(): void
   ```
 
-  Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following (`followState`). With nothing to frame, or before the map draws, it does nothing.
+  Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following (`followState`). With nothing to frame, or before the map draws, it does nothing.
 
 - **`turnNorth`**
 

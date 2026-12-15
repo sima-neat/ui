@@ -4920,7 +4920,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "fit",
     "part": "NeatMap",
-    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show…"
+    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as…"
   },
   {
     "kind": "member",

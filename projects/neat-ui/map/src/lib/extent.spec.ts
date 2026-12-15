@@ -3,6 +3,21 @@ import { footprint } from './footprint';
 import type { NeatMapFeatureCollection } from './model';
 
 describe('dataExtent', () => {
+  it('covers a route’s path and its waypoints, an alternative’s too', () => {
+    const route = {
+      id: 'r',
+      lonLat: new Float64Array([9, 48, 9.1, 48.1]),
+      waypoints: [{ lat: 47.9, lon: 9.05 }],
+    };
+    const alternative = { id: 'alt', lonLat: new Float64Array([9.2, 48]), alternative: true };
+    expect(dataExtent({ routes: [route, alternative] })).toEqual({
+      west: 9,
+      south: 47.9,
+      east: 9.2,
+      north: 48.1,
+    });
+  });
+
   it('is null for nothing', () => {
     expect(dataExtent({})).toBeNull();
     expect(dataExtent({ frame: {}, background: {}, foreground: null, markers: [] })).toBeNull();

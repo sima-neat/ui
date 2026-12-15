@@ -691,7 +691,11 @@ export class NeatMap {
   private request = 0;
   /** The summary written, the frame and view it was made from, when, and the one waiting. */
   private summary = '';
-  private summaryOf: { frame: NeatMapFrame | null; shown: NeatMapBounds } | null = null;
+  private summaryOf: {
+    frame: NeatMapFrame | null;
+    routes: readonly NeatMapRoute[];
+    shown: NeatMapBounds;
+  } | null = null;
   private summaryAt = -Infinity;
   private summaryTimer: ReturnType<typeof setTimeout> | undefined;
   /** The readout, from when the engine is made. */
@@ -1027,8 +1031,8 @@ export class NeatMap {
   }
 
   /**
-   * Frames all the data: the frame's objects, points, lines and grids, the layers and the markers,
-   * as large as the zoom extent lets the map show them, with a tenth of its smaller side left
+   * Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and
+   * the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left
    * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
    * and the view models follow. A single position is centered at the zoom the map has. It pauses
    * following (`followState`). With nothing to frame, or before the map draws, it does nothing.
@@ -1042,6 +1046,7 @@ export class NeatMap {
         background: this.background(),
         foreground: this.foreground(),
         markers: this.markers(),
+        routes: this.routes(),
       }),
     );
     const side = Math.min(surface.clientWidth, surface.clientHeight);
@@ -1280,7 +1285,7 @@ export class NeatMap {
     );
     const objects = frame?.objects ?? [];
     this.keepFollowing(engine, objects);
-    this.summarize(frame, engine.bounds());
+    this.summarize(frame, untracked(this.routes), engine.bounds());
     this.interact(engine, objects);
   };
 
@@ -1348,23 +1353,27 @@ export class NeatMap {
    * Says what a new frame or view shows, at most once every `SUMMARY_MS`: one sooner waits for its
    * turn, and the newest frame and view by then are the ones summed up.
    */
-  private summarize(frame: NeatMapFrame | null, shown: NeatMapBounds): void {
+  private summarize(
+    frame: NeatMapFrame | null,
+    routes: readonly NeatMapRoute[],
+    shown: NeatMapBounds,
+  ): void {
     const of = this.summaryOf;
-    if (of?.frame === frame && sameBounds(of.shown, shown)) return;
+    if (of?.frame === frame && of.routes === routes && sameBounds(of.shown, shown)) return;
     if (this.summaryTimer !== undefined) return;
     const wait = this.summaryAt + SUMMARY_MS - performance.now();
     if (wait > 0) {
       this.summaryTimer = setTimeout(() => {
         this.summaryTimer = undefined;
         if (!this.destroyed && this.engine) {
-          this.summarize(untracked(this.frame), this.engine.bounds());
+          this.summarize(untracked(this.frame), untracked(this.routes), this.engine.bounds());
         }
       }, wait);
       return;
     }
-    this.summaryOf = { frame, shown };
+    this.summaryOf = { frame, routes, shown };
     this.summaryAt = performance.now();
-    const text = summaryText(frame?.objects, shown);
+    const text = summaryText(frame?.objects, shown, routes);
     if (text === this.summary) return;
     this.summary = text;
     this.summaryElement().nativeElement.textContent = text;
