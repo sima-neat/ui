@@ -38,6 +38,23 @@ function groundMeters(lon1: number, lat1: number, lon2: number, lat2: number): n
   return 2 * MEAN_EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/**
+ * The routes the map draws, in order: the first route of each id. A second route with an id
+ * already given is left out, and `onRepeat` is told of it. The one place the rule is stated, which
+ * the drawing, `fit()` and the summary share.
+ */
+export function distinctRoutes(
+  routes: readonly NeatMapRoute[],
+  onRepeat?: (route: NeatMapRoute) => void,
+): NeatMapRoute[] {
+  const ids = new Set<NeatMapRouteId>();
+  return routes.filter((route) => {
+    if (!ids.has(route.id)) return ids.add(route.id);
+    onRepeat?.(route);
+    return false;
+  });
+}
+
 /** `lonLat`'s path as drawn and its running lengths; null when fewer than two points are left. */
 export function measureRoute(lonLat: Float64Array): RouteMeasure | null {
   const coordinates: [number, number][] = [];

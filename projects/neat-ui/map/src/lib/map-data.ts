@@ -27,7 +27,13 @@ import type {
 import type { MapPointSet } from './points-layer';
 import { ALTERNATIVES_SOURCE, PATHS_SOURCE, WAYPOINTS_SOURCE } from './route-layers';
 import type { MapRouteLine } from './route-lines-layer';
-import { measureRoute, type RouteMeasure, routeShare, waypointFeatures } from './routes';
+import {
+  distinctRoutes,
+  measureRoute,
+  type RouteMeasure,
+  routeShare,
+  waypointFeatures,
+} from './routes';
 import { sayOnce, unresolvedColor } from './say-once';
 import { BOX_HEIGHT, isHeight } from './scene-geometry';
 
@@ -157,18 +163,15 @@ export class MapData {
     const lines: FeatureCollection[] = [];
     const alternatives: FeatureCollection[] = [];
     const marked: NeatMapRoute[] = [];
-    const ids = new Set<NeatMapRouteId>();
     const paths = new Map<NeatMapRouteId, DrawnPath>();
-    for (const route of routes) {
-      if (ids.has(route.id)) {
-        sayOnce(
-          this.said,
-          `route id ${typeof route.id} ${route.id}`,
-          `a second route with the id ${JSON.stringify(route.id)} is left out`,
-        );
-        continue;
-      }
-      ids.add(route.id);
+    const distinct = distinctRoutes(routes, (route) =>
+      sayOnce(
+        this.said,
+        `route id ${typeof route.id} ${route.id}`,
+        `a second route with the id ${JSON.stringify(route.id)} is left out`,
+      ),
+    );
+    for (const route of distinct) {
       if (!route.alternative) marked.push(route);
       const path = this.pathOf(route);
       if (!path) continue;
@@ -387,7 +390,6 @@ export class MapData {
   }
 }
 
-/** Whether `a` and `b` hold the same items in the same order. */
 /** A route's id and its `waypoints` array, as the waypoints were set. */
 type RouteWaypoints = readonly [NeatMapRouteId, readonly NeatMapWaypoint[] | undefined];
 
@@ -395,5 +397,6 @@ type RouteWaypoints = readonly [NeatMapRouteId, readonly NeatMapWaypoint[] | und
 const sameWaypoints = (a: readonly RouteWaypoints[], b: readonly RouteWaypoints[]): boolean =>
   a.length === b.length && a.every(([id, w], i) => id === b[i][0] && w === b[i][1]);
 
+/** Whether `a` and `b` hold the same items in the same order. */
 const sameItems = <T>(a: readonly T[], b: readonly T[]): boolean =>
   a.length === b.length && a.every((item, i) => item === b[i]);

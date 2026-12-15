@@ -9,13 +9,50 @@ describe('dataExtent', () => {
       lonLat: new Float64Array([9, 48, 9.1, 48.1]),
       waypoints: [{ lat: 47.9, lon: 9.05 }],
     };
-    const alternative = { id: 'alt', lonLat: new Float64Array([9.2, 48]), alternative: true };
+    const alternative = {
+      id: 'alt',
+      lonLat: new Float64Array([9.1, 48, 9.2, 48]),
+      alternative: true,
+    };
     expect(dataExtent({ routes: [route, alternative] })).toEqual({
       west: 9,
       south: 47.9,
       east: 9.2,
       north: 48.1,
     });
+  });
+
+  it('leaves out what the map does not draw: an alternative’s waypoints and a second route of an id', () => {
+    const route = { id: 'r', lonLat: new Float64Array([9, 48, 9.1, 48.1]) };
+    const alternative = {
+      id: 'alt',
+      lonLat: new Float64Array([9, 48, 9.05, 48.05]),
+      alternative: true,
+      waypoints: [{ lat: 40, lon: 9 }],
+    };
+    const again = { id: 'r', lonLat: new Float64Array([20, 60, 21, 61]) };
+    expect(dataExtent({ routes: [route, alternative, again] })).toEqual({
+      west: 9,
+      south: 48,
+      east: 9.1,
+      north: 48.1,
+    });
+  });
+
+  it('frames a route across the antimeridian as drawn, its waypoints on its side, not the world', () => {
+    const route = {
+      id: 'r',
+      lonLat: new Float64Array([179.9, 0, -179.9, 0.1]),
+      waypoints: [
+        { lat: 0, lon: 179.9 },
+        { lat: -0.1, lon: -179.95 },
+      ],
+    };
+    const extent = dataExtent({ routes: [route] })!;
+    expect(extent.west).toBeCloseTo(179.9, 9);
+    expect(extent.east).toBeCloseTo(180.1, 9);
+    expect(extent.south).toBe(-0.1);
+    expect(extent.north).toBe(0.1);
   });
 
   it('is null for nothing', () => {

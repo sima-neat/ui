@@ -87,6 +87,11 @@ describe('summaryText of the routes', () => {
     expect(summaryText([], DEPOT, [])).toBe('Nothing in view');
   });
 
+  it('counts a route as the map draws it, leaving out a second with an id already given', () => {
+    const routes = [route('a', 3), route('a', 4), route('alt', 3, { alternative: true })];
+    expect(summaryText([], DEPOT, routes)).toBe('Nothing in view; 1 route, 1 stop');
+  });
+
   it('counts no stop whose position is no finite number', () => {
     const odd = route('a', 0, { waypoints: [stop, { lat: NaN, lon: 9.2 }, stop, stop] });
     expect(summaryText([], DEPOT, [odd])).toBe('Nothing in view; 1 route, 1 stop');

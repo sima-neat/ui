@@ -1,6 +1,6 @@
 import { MEAN_EARTH_RADIUS, mercatorY } from './mercator';
 import type { NeatMapRoute, NeatMapWaypoint } from './model';
-import { measureRoute, routeShare, waypointFeatures } from './routes';
+import { distinctRoutes, measureRoute, routeShare, waypointFeatures } from './routes';
 
 const path = (...pairs: number[]) => new Float64Array(pairs);
 const R = MEAN_EARTH_RADIUS;
@@ -33,6 +33,32 @@ describe('measureRoute', () => {
     expect(measureRoute(path(0, 0))).toBeNull();
     expect(measureRoute(path())).toBeNull();
     expect(measureRoute(path(0, 0, NaN, NaN))).toBeNull();
+  });
+});
+
+describe('distinctRoutes', () => {
+  const route = (id: NeatMapRoute['id'], alternative = false): NeatMapRoute => ({
+    id,
+    lonLat: path(9, 48, 9.1, 48.1),
+    alternative,
+  });
+
+  it('keeps the first route of each id, in order, and tells of each one it leaves out', () => {
+    const [a, b, a2, alt, b2] = [route('a'), route(2), route('a'), route('alt', true), route(2)];
+    const left: NeatMapRoute[] = [];
+    expect(distinctRoutes([a, b, a2, alt, b2], (r) => left.push(r))).toEqual([a, b, alt]);
+    expect(left).toEqual([a2, b2]);
+  });
+
+  it('tells of the same route given twice', () => {
+    const a = route('a');
+    const left: NeatMapRoute[] = [];
+    expect(distinctRoutes([a, a], (r) => left.push(r))).toEqual([a]);
+    expect(left).toEqual([a]);
+  });
+
+  it('tells an id 1 from an id "1"', () => {
+    expect(distinctRoutes([route(1), route('1')])).toHaveLength(2);
   });
 });
 
