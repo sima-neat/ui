@@ -8345,6 +8345,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
+    "name": "Routes",
+    "topic": "map",
+    "id": "routes",
+    "text": "A route drawn as a navigation app draws it: routes takes the path the app's planner made, and the map draws it as a cased line over the…"
+  },
+  {
+    "kind": "example",
     "name": "Reply",
     "topic": "markdown",
     "id": "reply",

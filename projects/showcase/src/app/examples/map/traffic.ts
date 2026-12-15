@@ -38,7 +38,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -78,6 +78,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */

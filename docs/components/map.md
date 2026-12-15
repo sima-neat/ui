@@ -1066,7 +1066,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -1106,6 +1106,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -1638,7 +1650,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -1678,6 +1690,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -2157,7 +2181,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -2197,6 +2221,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -2811,7 +2847,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -2851,6 +2887,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -3241,7 +3289,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -3281,6 +3329,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -3786,7 +3846,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -3826,6 +3886,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -4285,7 +4357,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -4325,6 +4397,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -4470,6 +4554,565 @@ export const LOOP = new Float64Array([
 neat-bev,
 neat-map {
   height: 22rem;
+}
+```
+
+</details>
+
+### Routes
+
+A route drawn as a navigation app draws it: `routes` takes the path the app's planner made, and the map draws it as a cased line over the roads, under the street names, with direction marks along it. The kit computes no route.
+
+A van drives a delivery round along most of the loop round a block. Its `progress`, the meters it has come, sets the driven part apart in gray, given anew with each frame of the van; the map then moves only where the gray ends. The waypoints are a start, numbered stops and an end, each with its name; the app marks a waypoint `passed` once the van is by it.
+
+Click the route, a waypoint or the van: `activated` names the route and the waypoint, or the object, which wins over a route under it. The card reads the last click.
+
+<details>
+<summary>Code</summary>
+
+`14-routes.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatMap, type NeatMapPick } from '@sima-palette/ui/map';
+import { AREA_TILES } from './area';
+import { ROUND_CENTER, roundFrames } from './drive';
+import { degreesText } from './geo';
+
+@Component({
+  selector: 'app-routes',
+  imports: [NeatCard, NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './14-routes.example.html',
+  styleUrl: './map.example.css',
+})
+export class Routes {
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = ROUND_CENTER;
+  private readonly round = roundFrames();
+  protected readonly routes = computed(() => [this.round().route]);
+  protected readonly frame = computed(() => this.round().frame);
+  protected readonly picked = signal<NeatMapPick | null>(null);
+
+  protected readonly pickedText = computed(() => {
+    const pick = this.picked();
+    if (!pick) return 'None yet';
+    return `${pickWords(pick)}, at ${degreesText(pick)}`;
+  });
+}
+
+/** What a click hit, in words: the object, a route's waypoint by its place, or its line. */
+function pickWords({ object, id, route, waypoint }: NeatMapPick): string {
+  if (object) return String(id);
+  if (!route) return 'Nothing';
+  const waypoints = route.waypoints ?? [];
+  if (waypoint === null) return `The ${route.id} route`;
+  const name = waypoints[waypoint]?.name;
+  const place =
+    waypoint === waypoints.length - 1
+      ? 'its end'
+      : waypoint === 0
+        ? 'its start'
+        : `stop ${waypoint}`;
+  return `The ${route.id} route, ${place}${name ? `, ${name}` : ''}`;
+}
+```
+
+`14-routes.example.html`
+
+```html
+<div class="beside">
+  <neat-map
+    [tiles]="tiles"
+    label="A van on its delivery round"
+    [center]="center"
+    [zoom]="16"
+    [routes]="routes()"
+    [frame]="frame()"
+    (activated)="picked.set($event)"
+  />
+  <neat-card title="What the map reports">
+    <dl class="report">
+      <dt>Last click</dt>
+      <dd>{{ pickedText() }}</dd>
+    </dl>
+  </neat-card>
+</div>
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`drive.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type {
+  NeatMapFrame,
+  NeatMapPosition,
+  NeatMapRoute,
+  NeatMapWaypoint,
+} from '@sima-palette/ui/map';
+import { LOOP } from './tracks';
+import { Track } from './traffic';
+
+/*
+ * A made-up delivery round for the map's Routes example: a route along most of the loop round a
+ * block (`tracks.ts`), with a start, two named stops and an end, and a van driving it at a steady
+ * speed, back at the start once it arrives, so the example repeats. A moment is a function of time
+ * alone: the same moment draws the same route and frame, on every load and in every picture.
+ */
+
+/** The loop, measured. */
+const TRACK = new Track(LOOP);
+
+/** How much of the loop the route takes, so its end stands apart from its start. */
+const SHARE = 0.8;
+
+/** The route's length, m. */
+const LENGTH = TRACK.length * SHARE;
+
+/** The van's speed, m/s (36 km/h). */
+const SPEED = 10;
+
+/** The route's path, from the loop's start to the route's end. */
+const PATH = TRACK.upTo(LENGTH);
+
+/** The middle of the rectangle around the route, where the example centers its map. */
+export const ROUND_CENTER: NeatMapPosition = (() => {
+  const lon = PATH.filter((_, i) => i % 2 === 0);
+  const lat = PATH.filter((_, i) => i % 2 === 1);
+  return {
+    lon: (Math.min(...lon) + Math.max(...lon)) / 2,
+    lat: (Math.min(...lat) + Math.max(...lat)) / 2,
+  };
+})();
+
+/** The waypoints, each with how far along the route it is, as a share of its length. */
+const STOPS: readonly (Omit<NeatMapWaypoint, 'lat' | 'lon' | 'passed'> & { at: number })[] = [
+  { at: 0, name: 'Depot' },
+  { at: 0.3, name: 'Bakery' },
+  { at: 0.65, name: 'Pharmacy' },
+  { at: 1, name: 'Garage' },
+];
+
+/**
+ * The waypoints with the first `passed` of them passed, one array for each count, so the map is
+ * given a new array only when a waypoint is passed.
+ */
+const WAYPOINTS: readonly (readonly NeatMapWaypoint[])[] = Array.from(
+  { length: STOPS.length + 1 },
+  (_, passed) =>
+    STOPS.map(({ at, name }, i) => ({ ...TRACK.at(at * LENGTH), name, passed: i < passed })),
+);
+
+/** A moment of the round: the route, with how far the van has come, and the van. */
+export interface Round {
+  readonly route: NeatMapRoute;
+  readonly frame: NeatMapFrame;
+}
+
+/** The round `seconds` after the start. */
+export function roundAt(seconds: number): Round {
+  const progress = (SPEED * seconds) % LENGTH;
+  const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
+  return {
+    route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
+    frame: {
+      objects: [
+        {
+          id: 'van',
+          label: 'van',
+          length: 5.5,
+          width: 2.1,
+          ...TRACK.at(progress),
+          bearing: TRACK.bearing(progress),
+          text: `${Math.round(SPEED * 3.6)} km/h`,
+        },
+      ],
+    },
+  };
+}
+
+/**
+ * The round, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function roundFrames(): Signal<Round> {
+  const started = performance.now();
+  const round = signal(roundAt(0));
+  const timer = setInterval(() => round.set(roundAt((performance.now() - started) / 1000)), 50);
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return round.asReadonly();
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
+ */
+
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
+
+/** The loop measured: its points, and how far along it each one is, m. */
+export class Track {
+  private readonly lonLat: Float64Array;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the loop's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
+  bearing(distance: number): number {
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`map.example.css`
+
+```css
+/* The maps' sizes are the app's to set: a map has no height of its own. */
+neat-map {
+  height: 26rem;
+}
+
+/* The looks two by two, one above the other where there is no room. */
+.looks {
+  display: grid;
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
+  gap: var(--neat-space-4);
+}
+
+.looks figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+.looks neat-map {
+  height: 18rem;
+}
+
+figcaption {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The map beside the card that reports on it; one above the other where there is no room. */
+.beside {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-4);
+  font-size: var(--neat-text-sm);
+}
+
+.report dt {
+  color: var(--muted-foreground);
+}
+
+.report dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+/* A vehicle's swatch before its id, as in a legend. */
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
+/* The buttons above the map they drive. */
+.follow {
+  display: grid;
+  gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 ```
 
