@@ -9,6 +9,7 @@ import {
   ALTERNATIVES_SOURCE,
   ROUTE_CASING_EXTRA,
   routeWidthAt,
+  ROUTE_MARKS,
   ROUTES_LAST,
   routeStyleLayers,
 } from './route-layers';
@@ -18,6 +19,7 @@ import {
   type RouteLineColors,
   RouteLinesLayer,
 } from './route-lines-layer';
+import { ROUTE_MARK, routeMarkImage } from './route-mark';
 import { measureRoute } from './routes';
 import { isLabel, MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
@@ -954,13 +956,13 @@ describe('MapEngine', () => {
       };
       const count = (name: string) => map().argsOf(name).length;
 
-      it('hands the routes to their layer, which it adds just under the sentinel', () => {
+      it('hands the routes to their layer, which it adds just under their marks', () => {
         const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
         const engine = routed();
         const routes = [route('a', 0.5)];
         engine.setRoutes(routes);
         expect(setRoutes).toHaveBeenLastCalledWith(routes);
-        const at = shown().indexOf(ROUTES_LAST);
+        const at = shown().indexOf(ROUTE_MARKS);
         expect(shown()[at - 1]).toBe(ROUTE_LINES_LAYER);
         expect(shown()[at - 2]).toBe(`${ALTERNATIVES_SOURCE}-line`);
         expect(map().getLayer(ROUTE_LINES_LAYER)).toMatchObject({ type: 'custom' });
@@ -997,7 +999,7 @@ describe('MapEngine', () => {
         const moved = count('moveLayer');
         engine.setStyle(routeStyle('land-b'));
         expect([count('addLayer'), count('moveLayer')]).toEqual([added, moved]);
-        expect(shown()[shown().indexOf(ROUTES_LAST) - 1]).toBe(ROUTE_LINES_LAYER);
+        expect(shown()[shown().indexOf(ROUTE_MARKS) - 1]).toBe(ROUTE_LINES_LAYER);
       });
 
       it('adds the layer again to a style built anew after a lost context', () => {
@@ -1006,16 +1008,45 @@ describe('MapEngine', () => {
         map().loseContext();
         map().restoreContext();
         map().loadStyle();
-        expect(shown()[shown().indexOf(ROUTES_LAST) - 1]).toBe(ROUTE_LINES_LAYER);
+        expect(shown()[shown().indexOf(ROUTE_MARKS) - 1]).toBe(ROUTE_LINES_LAYER);
         expect(errors).not.toHaveBeenCalled();
       });
 
-      it('adds no layer to a style without the routes’ sentinel', () => {
+      it('adds no layer and no mark’s image to a style without the routes’ layers', () => {
         const engine = make();
         engine.setStyle(dataStyle());
         map().loadStyle();
         expect(shown()).not.toContain(ROUTE_LINES_LAYER);
+        expect(count('addImage')).toBe(0);
         expect(errors).not.toHaveBeenCalled();
+      });
+
+      describe('the image of their direction marks', () => {
+        it('is added as a distance field at the map’s pixel ratio when the style loads', () => {
+          const engine = make();
+          map().pixelRatio = 2;
+          engine.setStyle(routeStyle());
+          map().loadStyle();
+          expect(map().argsOf('addImage')).toEqual([
+            [ROUTE_MARK, routeMarkImage(2), { sdf: true, pixelRatio: 2 }],
+          ]);
+          expect(map().hasImage(ROUTE_MARK)).toBe(true);
+        });
+
+        it('is not added again for a scheme’s new style, which keeps it', () => {
+          const engine = routed();
+          engine.setStyle(routeStyle('land-b'));
+          expect(count('addImage')).toBe(1);
+        });
+
+        it('is added again to a style built anew after a lost context', () => {
+          routed();
+          map().loseContext();
+          map().restoreContext();
+          map().loadStyle();
+          expect(count('addImage')).toBe(2);
+          expect(map().hasImage(ROUTE_MARK)).toBe(true);
+        });
       });
 
       describe('the hit test of their lines', () => {

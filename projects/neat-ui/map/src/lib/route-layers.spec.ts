@@ -1,11 +1,13 @@
-import type { LineLayerSpecification } from 'maplibre-gl';
+import type { LineLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 
 import { DATA_SOURCES, isDataSource } from './data-layers';
 import type { MapColors } from './map-style';
 import { ROAD_WIDTHS } from './road-widths';
+import { ROUTE_MARK } from './route-mark';
 import {
   ALTERNATIVES_SOURCE,
   PATHS_SOURCE,
+  ROUTE_MARKS,
   ROUTE_WIDTH,
   routeWidthAt,
   ROUTES_LAST,
@@ -42,16 +44,45 @@ describe('the routes’ sources', () => {
 describe('routeStyleLayers', () => {
   const layers = routeStyleLayers(COLORS);
 
-  it('draws the alternatives quieter, under the sentinel that the routes go under', () => {
+  it('draws the alternatives quieter, under the routes’ marks and the sentinel', () => {
     expect(layers.map((l) => l.id)).toEqual([
       `${ALTERNATIVES_SOURCE}-casing`,
       `${ALTERNATIVES_SOURCE}-line`,
+      ROUTE_MARKS,
       ROUTES_LAST,
     ]);
     const [casing, line] = layers as LineLayerSpecification[];
     expect(casing.source).toBe(ALTERNATIVES_SOURCE);
     expect(line.paint?.['line-color']).toBe('#altern');
     expect(widthAt(line.paint?.['line-width'], 16)).toBeLessThan(routeWidthAt(16));
+  });
+
+  it('puts direction marks along the routes’ paths, in the casing’s color, always shown', () => {
+    const marks = layers.find((l) => l.id === ROUTE_MARKS) as SymbolLayerSpecification;
+    expect(marks.type).toBe('symbol');
+    expect(marks.source).toBe(PATHS_SOURCE);
+    expect(marks.layout).toMatchObject({
+      'symbol-placement': 'line',
+      'icon-image': ROUTE_MARK,
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'icon-keep-upright': false,
+      'icon-rotation-alignment': 'map',
+      'icon-pitch-alignment': 'map',
+    });
+    expect(marks.layout?.['symbol-spacing']).toBeGreaterThan(0);
+    expect(marks.paint?.['icon-color']).toBe('#casing');
+  });
+
+  it('sizes the direction marks with the route’s width, so they stay inside its line', () => {
+    const marks = layers.find((l) => l.id === ROUTE_MARKS) as SymbolLayerSpecification;
+    const size = marks.layout?.['icon-size'];
+    expect(widthAt(size, 18) / widthAt(size, 14)).toBeCloseTo(routeWidthAt(18) / routeWidthAt(14));
+  });
+
+  it('marks no alternative', () => {
+    const symbols = layers.filter((l) => l.type === 'symbol') as SymbolLayerSpecification[];
+    expect(symbols.map((l) => l.source)).toEqual([PATHS_SOURCE]);
   });
 
   it('has a sentinel that draws nothing', () => {

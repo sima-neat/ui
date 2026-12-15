@@ -22,7 +22,7 @@ import {
   tiltedStyle,
 } from './map-style';
 import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
-import { ALTERNATIVES_SOURCE, ROUTES_LAST, routeStyleLayers } from './route-layers';
+import { ALTERNATIVES_SOURCE, ROUTE_MARKS, ROUTES_LAST, routeStyleLayers } from './route-layers';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
 const COLORS = Object.fromEntries(
@@ -118,8 +118,8 @@ describe('mapStyle, full', () => {
     expect(waterway.filter).toEqual(['!=', ['get', 'brunnel'], 'tunnel']);
   });
 
-  it('draws no icons', () => {
-    for (const l of layers(style)) expect(l.layout?.['icon-image']).toBeUndefined();
+  it('draws no icons of the base map’s', () => {
+    for (const l of baseLayers(style)) expect(l.layout?.['icon-image']).toBeUndefined();
   });
 
   it('gives every road line but paths a round cap, and paths a dash', () => {
@@ -297,9 +297,8 @@ describe('basemapLabelSet', () => {
 });
 
 describe('mapStyle, label sets', () => {
-  const symbols = (style: StyleSpecification) => layers(style).filter((l) => l.type === 'symbol');
-  const notSymbols = (style: StyleSpecification) =>
-    layers(style).filter((l) => l.type !== 'symbol');
+  const symbols = (style: StyleSpecification) => layers(style).filter(isLabel);
+  const notSymbols = (style: StyleSpecification) => layers(style).filter((l) => !isLabel(l));
 
   it('draws the major labels in full colors: the set quiet draws, over full’s fills and lines', () => {
     const fullMajor = mapStyle(input('full', 'major'));
@@ -551,7 +550,7 @@ describe('mapStyle, the data’s place', () => {
   for (const basemap of ['full', 'quiet'] as const) {
     it(`puts the background and the routes under the ${basemap} labels, the frame and foreground over all`, () => {
       const all = layers(mapStyle(input(basemap))).map((l) => l.id);
-      const firstLabel = layers(mapStyle(input(basemap))).findIndex((l) => l.type === 'symbol');
+      const firstLabel = layers(mapStyle(input(basemap))).findIndex(isLabel);
       const under = [...ids('background'), ...routeStyleLayers(COLORS).map((l) => l.id)];
       const start = all.indexOf(under[0]);
       expect(all.slice(start, start + under.length)).toEqual(under);
@@ -658,7 +657,8 @@ describe('tiltedStyle', () => {
       'place-small',
       'poi-name',
     ]);
-    expect(layers(style).filter((l) => l.type === 'symbol')).toHaveLength(7);
+    const others = layers(style).filter((l) => l.type === 'symbol' && !isLabel(l));
+    expect(others.map((l) => l.id)).toEqual([ROUTE_MARKS]);
   });
 
   it('keeps the labels under the frame and over the routes on a flat map, as the style places them', () => {

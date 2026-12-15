@@ -176,7 +176,7 @@ const segmentDistance = (a: number, b: number, x: number, y: number): number =>
   );
 
 /** The distance from the point `x`, `y` to the segment from `ax`, `ay` to `bx`, `by`. */
-function pointToSegment(
+export function pointToSegment(
   ax: number,
   ay: number,
   bx: number,

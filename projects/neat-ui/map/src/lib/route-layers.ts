@@ -1,20 +1,22 @@
 /*
  * The style layers of the app's routes (`NeatMapRoute`), in the navigation look. A route's casing
  * and line are drawn by a custom layer (`route-lines-layer.ts`), which the engine puts just under
- * `ROUTES_LAST`; here are the widths it draws them at, by zoom (`ROUTE_WIDTH`, `routeWidthAt`),
- * the alternatives' layers, quieter and narrower, under every route, from one source of their
- * lines, and the routes' paths' one source, for what is drawn along them. `ROUTES_LAST` is an
- * empty layer the base map's labels go over on a flat map, so a street's name stays readable on a
- * route. A function of its input alone, so the specs read what it makes.
+ * `ROUTE_MARKS`, the direction marks along every route's path, from the routes' paths' one source; here are
+ * the widths it draws them at, by zoom (`ROUTE_WIDTH`, `routeWidthAt`), and the alternatives'
+ * layers, quieter and narrower, under every route, from one source of their lines, with no marks.
+ * `ROUTES_LAST` is an empty layer the base map's labels go over on a flat map, so a street's name
+ * stays readable on a route. A function of its input alone, so the specs read what it makes.
  */
 import type {
   BackgroundLayerSpecification,
   LayerSpecification,
   LineLayerSpecification,
+  SymbolLayerSpecification,
 } from 'maplibre-gl';
 
 import type { MapColors } from './map-style';
 import { ROAD_WIDTHS, zoomWidth, zoomWidthAt } from './road-widths';
+import { ROUTE_MARK, ROUTE_MARK_EXTENT } from './route-mark';
 
 /** The map's colors the routes' style layers and their waypoints are drawn in. */
 export type RouteColors = Pick<
@@ -34,6 +36,9 @@ const ROUTE_PREFIX = 'neat-route-';
 
 /** The empty layer just over the routes' lines: the base map's labels go over it on a flat map. */
 export const ROUTES_LAST = 'neat-routes-last';
+
+/** The direction marks along the routes' paths, just over their lines, which the engine puts under it. */
+export const ROUTE_MARKS = 'neat-route-marks';
 
 /** The one source of every alternative route's line. */
 export const ALTERNATIVES_SOURCE = `${ROUTE_PREFIX}alternatives`;
@@ -71,9 +76,47 @@ export const ROUTE_CASING_EXTRA = 4;
 
 const ROUND: LineLayerSpecification['layout'] = { 'line-cap': 'round', 'line-join': 'round' };
 
+/** How much of the route's line a direction mark's height takes. */
+const MARK_SHARE = 0.6;
+
+/** How far apart the direction marks are along a route, px. */
+const MARK_SPACING = 72;
+
+/** From this zoom on, where a route's line is wide enough to hold them, it shows its marks. */
+const MARKS_FROM = 15;
+
+/**
+ * The direction marks along every route that is not an alternative, its whole length (MapLibre cannot
+ * filter a symbol by `line-progress`, so the driven part has them too), in the casing's color,
+ * which reads on the route and on the driven part. Each is turned along its line, so it points in
+ * driving order, never turned upright, and always shown.
+ */
+function routeMarks(colors: RouteColors): SymbolLayerSpecification {
+  const scale = MARK_SHARE / ROUTE_MARK_EXTENT;
+  return {
+    id: ROUTE_MARKS,
+    type: 'symbol',
+    source: PATHS_SOURCE,
+    minzoom: MARKS_FROM,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': MARK_SPACING,
+      'icon-image': ROUTE_MARK,
+      'icon-size': zoomWidth(ROUTE_WIDTH.map((v, i) => (i % 2 ? v * scale : v))),
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'icon-keep-upright': false,
+      'icon-rotation-alignment': 'map',
+      'icon-pitch-alignment': 'map',
+    },
+    paint: { 'icon-color': colors['neat-map-route-casing'] },
+  };
+}
+
 /**
  * The routes' layers, bottom up: the alternatives' casing and line, quieter and narrower than a
- * route's, then `ROUTES_LAST`, which the routes' lines go under.
+ * route's, the direction marks along the routes (`ROUTE_MARKS`), which the routes' lines go under, then
+ * `ROUTES_LAST`.
  */
 export function routeStyleLayers(colors: RouteColors): LayerSpecification[] {
   const sentinel: BackgroundLayerSpecification = {
@@ -102,6 +145,7 @@ export function routeStyleLayers(colors: RouteColors): LayerSpecification[] {
         'line-width': zoomWidth(ROUTE_WIDTH, -ALTERNATIVE_NARROWER),
       },
     },
+    routeMarks(colors),
     sentinel,
   ];
 }

@@ -13,7 +13,7 @@ import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions, type MapObject } from './map-engine';
 import { sourceId } from './data-layers';
 import { ObjectsLayer } from './objects-layer';
-import { MAP_TOKENS, type MapColorToken, QUIET_SHARE } from './map-style';
+import { isLabel, MAP_TOKENS, type MapColorToken, QUIET_SHARE } from './map-style';
 import {
   FAKE_MAPLIBRE_VERSION,
   FAKE_PIXELS_PER_DEGREE,
@@ -401,7 +401,7 @@ describe('NeatMap', () => {
       const casing = quiet.layers.find((l) => l.id.endsWith('-casing'))!;
       expect(paint(casing.id)['line-color']).toBe(`rgb(0 0 ${half('neat-map-road-casing')})`);
       expect(paint(casing.id)).not.toHaveProperty('line-opacity');
-      const label = quiet.layers.find((l) => l.type === 'symbol')!;
+      const label = quiet.layers.find(isLabel)!;
       expect(JSON.stringify(label.paint)).toContain(`rgb(0 0 ${blue('neat-map-label-halo')})`);
     });
 
@@ -423,10 +423,9 @@ describe('NeatMap', () => {
     });
 
     it('sets a new style for new base map labels, its colors still the look’s', async () => {
-      const symbols = (style: StyleSpecification) =>
-        style.layers.filter((l) => l.type === 'symbol').map((l) => l.id);
+      const symbols = (style: StyleSpecification) => style.layers.filter(isLabel).map((l) => l.id);
       const colorsOf = (style: StyleSpecification) =>
-        style.layers.filter((l) => l.type !== 'symbol').map((l) => JSON.stringify(l.paint));
+        style.layers.filter((l) => !isLabel(l)).map((l) => JSON.stringify(l.paint));
       const full = styles().at(-1)!;
       expect(symbols(full)).toContain('poi-name');
       host.basemapLabels.set('major');

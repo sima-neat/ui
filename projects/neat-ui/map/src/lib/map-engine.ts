@@ -46,7 +46,8 @@ import { ModelStore } from './model-template';
 import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
-import { ROUTE_CASING_EXTRA, routeWidthAt, ROUTES_LAST } from './route-layers';
+import { ROUTE_MARK, routeMarkImage } from './route-mark';
+import { ROUTE_CASING_EXTRA, ROUTE_MARKS, routeWidthAt } from './route-layers';
 import { type MapRouteLine, type RouteLineColors, RouteLinesLayer } from './route-lines-layer';
 import { loadThree, type ThreeModules } from './three-modules';
 import { resolveTiles } from './tiles';
@@ -946,17 +947,23 @@ export class MapEngine {
   }
 
   /**
-   * A style has loaded, or a diff applied: every source not yet given its data gets it, the
-   * points' and the objects' layers are put in their place, over the frame's other layers, the
-   * routes' just under `ROUTES_LAST` (which every style of `mapStyle` has), and the tilt's layers
-   * are shown as the tilt has them.
+   * A style has loaded, or a diff applied: the routes' direction mark's image is added where the style has their
+   * marks (`ROUTE_MARKS`, in every style of `mapStyle`) and not the image (a style built anew has
+   * none), every source not yet given its data gets it, the points' and the objects' layers are
+   * put in their place, over the frame's other layers, the routes' lines just under their marks,
+   * and the tilt's layers are shown as the tilt has them.
    */
   private readonly onStyleLoad = (): void => {
     this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
+    const routes = this.map.getLayer(ROUTE_MARKS) !== undefined;
+    if (routes && !this.map.hasImage(ROUTE_MARK)) {
+      const pixelRatio = this.map.getPixelRatio();
+      this.map.addImage(ROUTE_MARK, routeMarkImage(pixelRatio), { sdf: true, pixelRatio });
+    }
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
-    if (this.map.getLayer(ROUTES_LAST)) this.place(this.routeLines, ROUTES_LAST);
+    if (routes) this.place(this.routeLines, ROUTE_MARKS);
     this.placeAfter(this.points, FRAME_LAST);
     this.placeAfter(this.flatObjects, POINTS_LAYER);
     this.syncTilt();
