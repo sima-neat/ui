@@ -834,7 +834,8 @@ the showcase's own folder), its mesh while tilted, and `benchMap` says so (`terr
 `benchMap`). With `?route=1` the map also draws the bench's route
 (`synth/map-route.ts`: a seeded serpentine of 400 points, about 4 km, over the load's area), its
 progress moving at 20 m/s and given anew with the load's frames at 20 Hz, its path the same array,
-and `benchMap` says so (`route`). With
+and `benchMap` says so (`route`, `moving`); with `?route=still` it is given as often with its
+progress held, so its line is drawn but never recolored (`still`). With
 `?objects=` or `?points=` (the other at the budget's) the map also draws a data load over the
 flight's area from the start of the measurement (`synth/map-load.ts`, the BEV load in geographic
 coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar returns as a
@@ -846,7 +847,8 @@ budget's size), `full + load, tilted 60` (the same load with `tilt=60`, where th
 `full + load, tilted 60, terrain` (the same with `terrain=1`, so the terrain's cost is the
 difference) and `full + load, tilted 60, terrain, slope` (the same with `slope=1`, the slope's
 cost), `full + load + route` and `full + load, tilted 60, terrain + route` (the load runs with
-`route=1`, a route's cost: a paint change of its line a frame) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
+`route=1`, a route's cost: a paint change of its line a frame) and the same two `+ still route`
+(`route=still`, the line's cost alone) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
 remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium
 on the board instead, at the board's own speed, the bench served from the laptop through the reverse
 tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and

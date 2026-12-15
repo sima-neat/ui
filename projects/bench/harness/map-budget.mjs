@@ -75,6 +75,23 @@ export function mapMatrix({ board = false } = {}) {
         route: '1',
       },
     },
+    // The same routes held still, given as often: the line drawn, never recolored, so the moving
+    // runs' cost beyond these is the split's.
+    {
+      name: 'full + load + still route',
+      query: { basemap: 'full', objects: '100', points: '30000', route: 'still' },
+    },
+    {
+      name: 'full + load, tilted 60, terrain + still route',
+      query: {
+        basemap: 'full',
+        objects: '100',
+        points: '30000',
+        tilt: '60',
+        terrain: '1',
+        route: 'still',
+      },
+    },
     // The same with the objects tilted to the slope: four elevation lookups an object, not one.
     {
       name: 'full + load, tilted 60, terrain, slope',

@@ -247,12 +247,28 @@ describe('MapHost', () => {
       fixture.destroy();
     });
 
-    it('takes route=1 for the route, and nothing else', () => {
-      expect(routeOf(convertToParamMap({ route: '1' }))).toBe(true);
+    it('takes route=1 for a moving route, route=still for a still one, and nothing else', () => {
+      expect(routeOf(convertToParamMap({ route: '1' }))).toBe('moving');
+      expect(routeOf(convertToParamMap({ route: 'still' }))).toBe('still');
       for (const route of ['yes', '0', '']) {
-        expect(routeOf(convertToParamMap({ route }))).toBe(false);
+        expect(routeOf(convertToParamMap({ route }))).toBeNull();
       }
-      expect(routeOf(convertToParamMap({}))).toBe(false);
+      expect(routeOf(convertToParamMap({}))).toBeNull();
+    });
+
+    it('gives a still route anew at 20 Hz with its progress held halfway', async () => {
+      const { fixture, map, goIdle } = setup({ route: 'still' });
+      const given = new Set<unknown>();
+      goIdle();
+      await vi.advanceTimersByTimeAsync(WARMUP_MS);
+      for (let i = 0; i < 20; i += 1) {
+        await vi.advanceTimersByTimeAsync(50);
+        given.add(map.routes());
+        expect(map.routes()[0].lonLat).toBe(MAP_ROUTE.lonLat);
+        expect(map.routes()[0].progress).toBe(MAP_ROUTE.meters / 2);
+      }
+      expect(given.size).toBeGreaterThanOrEqual(20);
+      fixture.destroy();
     });
 
     it('moves its progress at 20 Hz while it measures, its path the same array', async () => {
@@ -276,7 +292,7 @@ describe('MapHost', () => {
       const { fixture, goIdle } = setup({ route: '1' });
       goIdle();
       await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
-      expect((window.benchMap as MapBenchResult | undefined)?.route).toBe(true);
+      expect((window.benchMap as MapBenchResult | undefined)?.route).toBe('moving');
       fixture.destroy();
     });
   });

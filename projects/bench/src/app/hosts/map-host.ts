@@ -28,11 +28,14 @@ import { MAP_FLIGHT, MAP_TERRAIN, MAP_TILES, MAX_PITCH, AREA_CENTER } from '../s
 import { MAP_LOAD, MapLoad } from '../synth/map-load';
 import { MAP_ROUTE } from '../synth/map-route';
 
-/** The bench's route after `seconds`: a new object each time, its path the same array. */
-const routeAt = (seconds: number): NeatMapRoute => ({
+/**
+ * The bench's route after `seconds`: a new object each time, its path the same array, its progress
+ * moving, or held halfway for a still one.
+ */
+const routeAt = (seconds: number, still: boolean): NeatMapRoute => ({
   id: 'bench',
   lonLat: MAP_ROUTE.lonLat,
-  progress: MAP_ROUTE.progressAt(seconds),
+  progress: still ? MAP_ROUTE.meters / 2 : MAP_ROUTE.progressAt(seconds),
 });
 
 /** What the page says when the map never finished loading its tiles, fonts and style. */
@@ -56,8 +59,11 @@ export interface MapBenchResult extends FrameResult {
   readonly terrain: boolean;
   /** Whether the objects stood tilted to the terrain's slope (`?slope=1` with `?terrain=1`). */
   readonly slope: boolean;
-  /** Whether the map drew the bench's route, its progress moving at 20 Hz (`?route=1`). */
-  readonly route: boolean;
+  /**
+   * The bench's route the map drew: `moving` (`?route=1`), its progress given anew at 20 Hz;
+   * `still` (`?route=still`), given anew as often with its progress held; null for none.
+   */
+  readonly route: BenchRoute | null;
 }
 
 /** What `benchMap` holds when the page could not measure: why, as the page says it. */
@@ -103,9 +109,16 @@ export function slopeOf(query: { get(name: string): string | null }): boolean {
   return terrainOf(query) && query.get('slope') === '1';
 }
 
-/** Whether the query asks for the bench's route (`MAP_ROUTE`): `route=1`, and nothing else. */
-export function routeOf(query: { get(name: string): string | null }): boolean {
-  return query.get('route') === '1';
+/** How the bench's route is driven: its progress moving, or held still. */
+export type BenchRoute = 'moving' | 'still';
+
+/**
+ * The bench's route the query asks for (`MAP_ROUTE`): `route=1` a moving one, `route=still` one
+ * held still, null for anything else.
+ */
+export function routeOf(query: { get(name: string): string | null }): BenchRoute | null {
+  const route = query.get('route');
+  return route === '1' ? 'moving' : route === 'still' ? 'still' : null;
 }
 
 /**
@@ -132,7 +145,8 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
  * that many degrees (up to the flight's 60) at every pose, and `?terrain=1` draws the showcase's
  * terrain under it all (its mesh only while tilted, as the map draws it), its objects tilted to
  * its slope with `?slope=1`. `?route=1` draws the bench's route (`MAP_ROUTE`), its progress given
- * anew with the load's frames at 20 Hz, its path the same array.
+ * anew with the load's frames at 20 Hz, its path the same array; `?route=still` gives it as often
+ * with its progress held, so the line is drawn but never recolored.
  */
 @Component({
   selector: 'bench-map-host',
@@ -177,7 +191,9 @@ export class MapHost {
   private readonly load = mapLoadOf(this.query);
   protected readonly frame = signal<NeatMapFrame | null>(this.load?.frameAt(0) ?? null);
   private readonly withRoute = routeOf(this.query);
-  protected readonly routes = signal<readonly NeatMapRoute[]>(this.withRoute ? [routeAt(0)] : []);
+  protected readonly routes = signal<readonly NeatMapRoute[]>(
+    this.withRoute ? [routeAt(0, this.withRoute === 'still')] : [],
+  );
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -241,11 +257,12 @@ export class MapHost {
         });
         if (this.load || this.withRoute) {
           const load = this.load;
+          const route = this.withRoute;
           const started = performance.now();
           feed = setInterval(() => {
             const seconds = (performance.now() - started) / 1000;
             if (load) this.frame.set(load.frameAt(seconds));
-            if (this.withRoute) this.routes.set([routeAt(seconds)]);
+            if (route) this.routes.set([routeAt(seconds, route === 'still')]);
           }, 1000 / MAP_LOAD.hz);
         }
         flying = true;
