@@ -94,66 +94,122 @@ npm run build:showcase
 npm run bench:build
 ```
 
+### The pull request's title
+
+Every change reaches `develop` as a pull request that is squash-merged, so the PR's title becomes
+the commit's title and its description the commit's body. Releases are made from those commits:
+the title decides whether a change releases, and which version. Write it as a Conventional Commit,
+`type(scope): summary`, with the scope optional:
+
+| Type                                                        | What it releases |
+| ----------------------------------------------------------- | ---------------- |
+| `feat`                                                      | a minor version  |
+| `fix`, `perf`, `revert`                                     | a patch version  |
+| `docs`, `test`, `ci`, `chore`, `refactor`, `build`, `style` | nothing          |
+
+Lowercase type, then a colon and a space, then the summary. The scope names the part, such as the
+entry point (`map`, `charts`). Some titles:
+
+- `feat(map): routes with waypoints`
+- `fix(charts): the readout stays inside the card`
+
+A breaking change, one an app must change its code for, is marked twice. Put a `!` before the
+colon, `feat(map)!: pick a route by its line`, and end the description with a paragraph that
+starts with `BREAKING CHANGE:` and says what an app must change. The paragraph goes into the
+release notes; the rest of the description does not. Below version 1.0, a breaking change releases
+a minor version, not a major one.
+
+The check `pr-title` (`.github/workflows/pr-title.yml`, rule in `tools/pr-title.mjs`) fails while
+the title is not in this form, or while the `!` and the `BREAKING CHANGE:` paragraph do not go
+together or the paragraph is not the description's last. Editing the title or the description runs
+it again. It is a required check on `develop`, so a PR cannot merge until it passes.
+
 ## Release
 
-A release is a version bump, merged into `main` through a pull request, and a tag on the merge
-commit. The tag's workflow (`.github/workflows/publish.yml`) builds the kit again, stages it on
-npm as `@sima-palette/ui`, where a maintainer approves it, and makes a GitHub release that carries
-the same tarball. Apps install the
-kit from npm; they never build it. `main` on github.com/sima-neat/ui is protected: no direct push
-and no force push; a change goes in through a pull request that a code owner approves, merged as a
-merge commit. Tags are not protected.
+A release is a pull request from `develop` into `main`. Merging it makes semantic-release read the
+commits since the last release, pick the version from their types (above), tag the merge commit
+`v<version>` and create the GitHub release with its notes. Nothing is committed for it: no file in
+the repo changes. That release then starts the publish workflow
+(`.github/workflows/publish.yml`), which builds the kit again, stages it on npm as
+`@sima-palette/ui`, where a maintainer approves it, and attaches the same tarball to the release.
+Apps install the kit from npm; they never build it. `main` and `develop` on github.com/sima-neat/ui
+are protected: no direct push and no force push; a change goes in through a pull request that a
+code owner approves, squashed into `develop` and merged into `main` as a merge commit.
 
-1. On a release branch (`release/<version>`), bump `version` in `projects/neat-ui/package.json`,
-   then run `npm run docs:emit`: it writes the new version into
-   `projects/showcase/src/app/docs/generated/kit-version.ts`, which the showcase's top bar shows,
-   and `npm run test:tools` fails while the two differ. The bump and that file go into the release
-   commit together (step 4). The root `package.json` stays at `0.0.0`: it is the workspace, not the
-   package.
-2. Run `npm test -- --watch=false && npm run lint && npm run test:tools`, then `npm run pack`. It
-   builds the kit and its stylesheet, runs `check:dist` and writes
-   `dist/neat-ui/sima-palette-ui-<version>.tgz`, to inspect: the workflow builds and publishes its
-   own. List it with `tar -tzf`: it holds one FESM bundle per entry point
-   (`fesm2022/sima-palette-ui.mjs` and `fesm2022/sima-palette-ui-<name>.mjs`), the types,
-   `styles/neat-ui.css`, `styles/neat-ui.tailwind.css`, `assets/favicon.svg`, `LICENSE` and
-   `THIRD-PARTY-NOTICES.md`.
-3. Retake the pictures, `npm run docs:capture`, then `npm run docs:pages`, and commit what
-   changed.
-4. Commit the bump as `Release neat-ui <version>`.
-5. Push the branch, open a pull request into `main`, have a code owner approve it, and merge it
-   with a merge commit.
-6. Tag the merge commit and push the tag:
+To release:
 
-   ```bash
-   git switch main && git pull --ff-only
-   git tag v<version>
-   git push origin v<version>
-   ```
-
-7. The tag's workflow runs the checks again, stages `@sima-palette/ui@<version>` on npm through
-   npm's trusted publishing, with no token, and creates the GitHub release with the tarball. The
+1. Make sure `develop` holds what the release should. Run `npm run pack` on it to inspect the
+   package: it builds the kit and its stylesheet, runs `check:dist` and writes
+   `dist/neat-ui/sima-palette-ui-<version>.tgz`, which has the placeholder version below. List it
+   with `tar -tzf`: it holds one FESM bundle per entry point (`fesm2022/sima-palette-ui.mjs` and
+   `fesm2022/sima-palette-ui-<name>.mjs`), the types, `styles/neat-ui.css`,
+   `styles/neat-ui.tailwind.css`, `assets/favicon.svg`, `LICENSE` and `THIRD-PARTY-NOTICES.md`.
+2. Retake the pictures with `npm run docs:capture`, then `npm run docs:pages`, and merge what
+   changed as a `docs:` pull request into `develop`. A `docs:` change releases nothing by itself.
+3. Open a pull request from `develop` into `main`, and have a code owner approve it. Only
+   `develop` may go into `main`: the check `release-source` fails any other branch, and it is
+   required on `main`. Why: every merge into `main` releases, and a branch merged straight into it
+   would skip the title check.
+4. Read the comment the `preview` job of `release-preview.yml` leaves on the pull request (and its run's
+   summary). It shows the version and the notes the merge will release, from the same
+   configuration the release uses, and says so when the merge would release nothing. It updates
+   when you push to `develop`. If the version or the notes are not what you mean, fix the
+   titles of the PRs concerned, or the commits, before you merge.
+5. Merge it with a merge commit. The workflow `.github/workflows/release.yml` runs on the push to
+   `main`, as the GitHub App `neat-ui-release`, and creates the tag and the release. A push whose
+   commits release nothing (only `docs:`, `test:`, and the like) makes no release.
+6. The release starts the publish workflow, which runs the checks again and stages
+   `@sima-palette/ui@<version>` on npm through npm's trusted publishing, with no token. The
    trusted publisher may only stage: the version goes live once a maintainer of the npm package
    approves it, on the package's page on npmjs.com or with `npm stage approve <stage-id>` (the id
-   from `npm stage list @sima-palette/ui`), with two-factor authentication. A pre-release (a
-   version with a `-`, such as `0.50.0-next.1`) goes to the dist-tag `next`, so a plain
-   `npm install @sima-palette/ui` never picks it. The workflow fails if the tag does not name
-   the package's version. A version npm has already is not staged again: the run attaches the
-   tarball npm serves to the release instead. Once the run has passed, the Pages workflow
-   (`.github/workflows/pages.yml`) deploys the release's showcase to
-   <https://sima-neat.github.io/ui/>, before the approval on npm; a pre-release deploys nothing.
-   It runs as `main` has it and deploys the highest release tag without a `-` that `main`
-   contains, so a tag on code that never went through a pull request is not deployed; "Run
+   from `npm stage list @sima-palette/ui`), with two-factor authentication. A version npm has
+   already is not staged again: the run attaches the tarball npm serves to the release instead.
+   Once the run has passed, the Pages workflow (`.github/workflows/pages.yml`) deploys the
+   release's showcase to <https://sima-neat.github.io/ui/>, before the approval on npm. It runs as
+   `main` has it and deploys the highest release tag without a `-` that `main` contains; "Run
    workflow" on `main` deploys it again.
-8. Once it is approved, in each app, `npm install @sima-palette/ui@<version>` and commit the
+7. Once it is approved, in each app, `npm install @sima-palette/ui@<version>` and commit the
    manifest and the lockfile.
+
+The GitHub releases are the changelog; the repo has no `CHANGELOG.md`.
+
+### Where the version comes from
+
+The version is the git tag. `projects/neat-ui/package.json` holds the placeholder
+`0.0.0-development`, and so does the showcase's generated `kit-version.ts`, so nothing in a release
+commits a version. Each build sets the real one first: `node tools/set-kit-version.mjs --tag
+v<version>` writes it into the working copy's `package.json` and runs `docs:emit`, so the package
+and the showcase's top bar agree. The publish and Pages workflows do this from the release's tag;
+never commit its result. Tags `v*` are protected by a ruleset: only the `neat-ui-release` app and
+repository admins may create, move or delete one, since a tag publishes.
+
+semantic-release lives in `tools/release/`, a package of its own with its own lockfile and exact
+versions, so it is no dependency of the kit or the workspace. `npm ci --prefix tools/release &&
+npm test --prefix tools/release` runs its tests. The type list is in `tools/release/rules.mjs`,
+which the release and the title check both read.
+
+### A pre-release
+
+A pre-release is made by hand, by a maintainer, as a GitHub release marked pre-release:
+
+```bash
+gh release create v<version>-next.<n> --prerelease --target develop
+```
+
+The publish workflow stages it under the dist-tag `next`, so a plain `npm install
+@sima-palette/ui` never picks it. It is not part of the automatic releases, and Pages deploys
+nothing for it. The tag must be `v<semver>`; the workflow refuses any other.
+
+### Trying a change in an app
 
 To try a kit change in an app before it is released, run `npm run build` here and, in the app,
 `npm install <neat-ui>/dist/neat-ui --no-save --install-links`, which installs the build as a
 packed package without writing it into the app's manifest. An app's branch that should hold an
 unreleased kit for a while takes the kit branch's dev build instead: every push to a branch but
-`main` packs the kit (`.github/workflows/dev-build.yml`) as `<version>-dev.<commit>` and puts it
-on a rolling GitHub pre-release of that branch, `dev-<branch>` (a `/` as `-`), which the app
-installs by its address, and installs again for a newer push:
+`main` packs the kit (`.github/workflows/dev-build.yml`) as `<version>-dev.<commit>`, where
+`<version>` is the newest release tag, and puts it on a rolling GitHub pre-release of that branch,
+`dev-<branch>` (a `/` as `-`), which the app installs by its address, and installs again for a
+newer push:
 
 ```bash
 npm install https://github.com/sima-neat/ui/releases/download/dev-<branch>/sima-palette-ui-dev.tgz
@@ -167,8 +223,9 @@ branch is merged.
 npm sets up a trusted publisher only for a package that exists, so the first version is published
 by hand, once, before its tag is pushed, in this order:
 
-1. Steps 1 to 5 above: the bump and `docs:emit`, the checks, the pictures, the release commit, and
-   the pull request, approved and merged.
+1. On a release branch, set `version` in `projects/neat-ui/package.json` to `0.49.0` and run
+   `npm run docs:emit`, run the checks, retake the pictures, commit it all as `Release neat-ui
+0.49.0`, and open a pull request into `main`, approved and merged.
 2. On `main` at the merge commit (`git switch main && git pull --ff-only`), check that `origin` is
    github.com/sima-neat/ui (`git remote -v`), then run `npm ci` and `npm run pack`.
 3. `npm login`, with an account that may publish in the `sima-palette` npm organization.

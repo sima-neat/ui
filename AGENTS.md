@@ -447,8 +447,10 @@ change to the public API or to an example shows in review as a diff and a fresh 
 pre-step; never edit them. Why generated: hand-written docs drift from the code. Here the API panel
 is the doc comment, and the snippet under an example is the files that render it. One of them,
 `kit-version.ts`, is generated from the package manifest (`projects/neat-ui/package.json`'s
-`version`, which the showcase's top bar shows), so a version bump is followed by `docs:emit`, as
-CONTRIBUTING.md's release steps say.
+`version`, which the showcase's top bar shows). That version is the placeholder `0.0.0-development`
+in the repo, since a release's version lives in its git tag and nothing commits it; each build sets
+the real one with `tools/set-kit-version.mjs` (which runs `docs:emit`), as CONTRIBUTING.md's
+"Where the version comes from" says.
 
 - A topic is one page, `/<group>/<topic>`, or `/<group>/<category>/<topic>` in a group with
   categories: its examples, each live with its code, and the API panel of its parts beside them.
@@ -772,6 +774,13 @@ outside `projects/bench/`, where `d3-drag` is the one d3 package allowed, and `n
 fails a built package that names one. ESLint catches static imports only; a dynamic `import()`
 is covered by `check:dist` alone. Why: apps install the kit, never the bench's tools. The capture
 tool is a `.mjs` file under `tools/`, outside the ESLint rule, and never part of the package.
+**The release tools (`tools/release/`) are dev-only too,** a package of their own with its own
+lockfile and exact versions, installed only by the release and preview workflows, never a
+dependency of the workspace or the kit. `semantic-release` and its plugins are MIT and the
+conventionalcommits preset ISC. `npm` (Artistic-2.0) and `spdx-exceptions` (CC-BY-3.0) come in only
+through `@semantic-release/npm`, a dependency of semantic-release that the configuration never
+loads, and are accepted as tooling that never reaches the package or an app; `qrcode-terminal`,
+bundled in npm, has no license field in the lockfile and is Apache-2.0 by its own manifest.
 **The diagram's bench seam is an agreed exception** to exporting only what an app needs.
 `projects/neat-ui/diagram/src/bench-seam.ts` re-exports, for the bench alone, the internals it
 needs to draw the kit's picture with vflow and put the kit's own dot layer over it: `drawLevel`
@@ -3095,6 +3104,10 @@ Node 24 is required (`.node-version`; Angular 22 supports `^22.22.3 || ^24.15.0`
 
 Run lint, tests and the three builds (library, showcase, bench) before opening a PR; CI runs the
 same.
+
+A PR's title is a Conventional Commit, `type(scope): summary`, since the squash merge makes it the
+commit's title and releases are made from it; the `pr-title` check enforces it. The types, the
+`!` and the `BREAKING CHANGE:` paragraph are in CONTRIBUTING.md's "The pull request's title".
 
 The specs run in jsdom. What it lacks of a browser that specs need everywhere is filled in once,
 in `projects/neat-ui/src/jsdom.testing.ts` (every test target's `setupFiles`): a ResizeObserver
