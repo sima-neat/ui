@@ -776,12 +776,9 @@ fails a built package that names one. ESLint catches static imports only; a dyna
 is covered by `check:dist` alone. Why: apps install the kit, never the bench's tools. The capture
 tool is a `.mjs` file under `tools/`, outside the ESLint rule, and never part of the package.
 **The release tools (`tools/release/`) are dev-only too,** a package of their own with its own
-lockfile and exact versions, installed only by the release and preview workflows, never a
-dependency of the workspace or the kit. `semantic-release` and its plugins are MIT and the
-conventionalcommits preset ISC. `npm` (Artistic-2.0) and `spdx-exceptions` (CC-BY-3.0) come in only
-through `@semantic-release/npm`, a dependency of semantic-release that the configuration never
-loads, and are accepted as tooling that never reaches the package or an app; `qrcode-terminal`,
-bundled in npm, has no license field in the lockfile and is Apache-2.0 by its own manifest.
+lockfile and exact versions, installed only in CI (the release and preview workflows and the
+release tests), never a dependency of the workspace or the kit; its dependencies, `npm`
+(Artistic-2.0) among them, never reach the package or an app.
 **The diagram's bench seam is an agreed exception** to exporting only what an app needs.
 `projects/neat-ui/diagram/src/bench-seam.ts` re-exports, for the bench alone, the internals it
 needs to draw the kit's picture with vflow and put the kit's own dot layer over it: `drawLevel`
