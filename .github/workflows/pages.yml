@@ -56,6 +56,8 @@ jobs:
           fi
           git worktree add --detach release "$tag"
           # The repo holds a placeholder version; main's tool writes the tag's into the release.
+          # It runs on the runner's own Node, before setup-node, so it must stay plain Node with
+          # no dependencies.
           node tools/set-kit-version.mjs --tag "$tag" --root release
           echo "::notice::Deploying the showcase of $tag."
       - uses: actions/setup-node@v6

@@ -6,7 +6,11 @@ name: Release
 # publish.yml. It commits nothing, and a push whose commits make no release releases nothing.
 #
 # The tag and the release are made with the neat-ui-release app's token: what the default token
-# creates starts no workflow, and the tag ruleset lets only the app create `v*` tags.
+# creates starts no workflow, and the tag ruleset lets only the app create `v*` tags. The app's key
+# lives in the `release` environment, which only main may deploy to, so no other branch's workflow
+# can mint the token. The token is made after the install and reaches only semantic-release's
+# step: the checkout keeps no credentials, and semantic-release pushes the tag through the
+# `GITHUB_TOKEN` it is given (as x-access-token in the push URL, lib/get-git-auth-url.js).
 on:
   push:
     branches: [main]
@@ -23,21 +27,40 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: release
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts --prefix tools/release
       - uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token }}
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .node-version
-      - run: npm ci --prefix tools/release
       - run: tools/release/node_modules/.bin/semantic-release --extends ./tools/release/release.config.mjs
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+      # semantic-release pushes the tag with `git push --tags`, which also pushes every other tag it
+      # fetched. If one of those moved meanwhile (a dev build re-creates its `dev-<branch>` tag),
+      # the push fails after `v<version>` reached the remote, before the GitHub release exists. A
+      # re-run then finds the tag, takes it as the last release and releases nothing, so say how to
+      # recover instead (CONTRIBUTING.md, "Release").
+      - name: A tag without its release
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # semantic-release's tags are lightweight: the ref names the commit itself.
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq ".[] | select(.object.sha == \"$GITHUB_SHA\") | .ref | ltrimstr(\"refs/tags/\")")
+          for tag in $tags; do
+            if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "::error::The tag $tag reached the repository at this commit, but its GitHub release was not created, so nothing was published, and a re-run would release nothing. A repository admin deletes the tag (git push origin :refs/tags/$tag), then re-runs this failed run, which releases the same version."
+            fi
+          done

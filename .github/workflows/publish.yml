@@ -46,7 +46,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: npm as the workspace pins it (trusted publishing needs 11.5.1 or later)
         run: npm install -g "npm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
-      - name: The tag names the package's version
+      - name: Set the package's version from the tag
         run: |
           # Fails on a tag that is no version.
           node tools/set-kit-version.mjs --tag "$TAG"
