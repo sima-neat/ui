@@ -37,10 +37,11 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm ci --ignore-scripts --prefix tools/release
-      - uses: actions/create-github-app-token@v3
+      # Pinned to a commit, since this step holds the key that can create release tags.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
       - run: tools/release/node_modules/.bin/semantic-release --extends ./tools/release/release.config.mjs

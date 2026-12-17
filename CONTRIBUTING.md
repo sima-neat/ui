@@ -216,7 +216,8 @@ v<version>` writes it into the working copy's `package.json` and into `kit-versi
 `docs:emit`'s own renderer, so the package and the showcase's top bar agree. The publish and Pages
 workflows do this from the release's tag; never commit its result. Tags `v*` are protected by a
 ruleset: only the `neat-ui-release` app and repository admins may create, move or delete one, since
-a tag publishes.
+a tag publishes. For the same reason the `npm` environment, which the publish workflow stages
+through, takes only a run on a `v*` tag.
 
 semantic-release lives in `tools/release/`, a package of its own with its own lockfile and exact
 versions, so it is no dependency of the kit or the workspace. `npm ci --prefix tools/release &&
