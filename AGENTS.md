@@ -449,7 +449,8 @@ is the doc comment, and the snippet under an example is the files that render it
 `kit-version.ts`, is generated from the package manifest (`projects/neat-ui/package.json`'s
 `version`, which the showcase's top bar shows). That version is the placeholder `0.0.0-development`
 in the repo, since a release's version lives in its git tag and nothing commits it; each build sets
-the real one with `tools/set-kit-version.mjs` (which runs `docs:emit`), as CONTRIBUTING.md's
+the real one with `tools/set-kit-version.mjs`, which writes it into the package's manifest and into
+`kit-version.ts` with `docs:emit`'s own renderer (`tools/kit-version.mjs`), as CONTRIBUTING.md's
 "Where the version comes from" says.
 
 - A topic is one page, `/<group>/<topic>`, or `/<group>/<category>/<topic>` in a group with

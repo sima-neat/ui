@@ -108,7 +108,7 @@ the title decides whether a change releases, and which version. Write it as a Co
 | `docs`, `test`, `ci`, `chore`, `refactor`, `build`, `style` | nothing          |
 
 Lowercase type, then a colon and a space, then the summary. The scope names the part, such as the
-entry point (`map`, `charts`). Some titles:
+entry point (`map`, `charts`). Examples:
 
 - `feat(map): routes with waypoints`
 - `fix(charts): the readout stays inside the card`
@@ -120,9 +120,14 @@ release notes; the rest of the description does not. Below version 1.0, a breaki
 a minor version, not a major one.
 
 The check `pr-title` (`.github/workflows/pr-title.yml`, rule in `tools/pr-title.mjs`) fails while
-the title is not in this form, or while the `!` and the `BREAKING CHANGE:` paragraph do not go
-together or the paragraph is not the description's last. Editing the title or the description runs
-it again. It is a required check on `develop`, so a PR cannot merge until it passes.
+the title is not in this form, or while the `!` and a `BREAKING CHANGE:` note do not go together.
+semantic-release counts a line that starts with `BREAKING CHANGE:` as a note wherever it stands,
+and everything after it as part of the note, so the check also fails a note that does not start in
+the description's last paragraph. Editing the title or the description runs it again. It is a
+required check on `develop`, so a PR cannot merge until it passes.
+
+Do not edit the commit message in GitHub's squash dialog: the check reads the PR, not the dialog,
+so an edit there skips it. Edit the PR's title or description instead.
 
 ## Release
 
@@ -149,15 +154,18 @@ To release:
 3. Open a pull request from `develop` into `main`, and have a code owner approve it. Only
    `develop` may go into `main`: the check `release-source` fails any other branch, and it is
    required on `main`. Why: every merge into `main` releases, and a branch merged straight into it
-   would skip the title check.
-4. Read the comment the `preview` job of `release-preview.yml` leaves on the pull request (and its run's
-   summary). It shows the version and the notes the merge will release, from the same
+   would skip the title check. The rulesets require `pr-title` on `develop` and `release-source` on
+   `main` without requiring a branch to be up to date before merging: `develop` never holds
+   `main`'s merge commits, so it is always behind `main`.
+4. Read the comment the `preview` job of `release-preview.yml` leaves on the pull request (and its
+   run's summary). It shows the version and the notes the merge will release, from the same
    configuration the release uses, and says so when the merge would release nothing. It updates
-   when you push to `develop`. If the version or the notes are not what you mean, merged PRs cannot be edited; hold the release
-   and merge a follow-up PR into `develop` (a `fix:` or `revert:` PR, say) whose title says what
-   the release should hold.
+   when you push to `develop`. Merged PRs cannot be edited, so if the version or the notes are not
+   what you mean, hold the release and merge a follow-up PR into `develop` (a `fix:` or `revert:`
+   PR, say) whose title says what the release should hold.
 5. Merge it with a merge commit. The workflow `.github/workflows/release.yml` runs on the push to
-   `main`, as the GitHub App `neat-ui-release`, and creates the tag and the release. A push whose
+   `main`, as the GitHub App `neat-ui-release`, and creates the tag and the release. The app's key
+   lives in the repository's `release` environment, which only `main` may deploy to. A push whose
    commits release nothing (only `docs:`, `test:`, and the like) makes no release.
 6. The release starts the publish workflow, which runs the checks again and stages
    `@sima-palette/ui@<version>` on npm through npm's trusted publishing, with no token. The
@@ -174,15 +182,32 @@ To release:
 
 The GitHub releases are the changelog; the repo has no `CHANGELOG.md`.
 
+### When a release goes wrong
+
+- **The release run fails after pushing its tag.** semantic-release pushes the tag `v<version>`
+  together with every other tag it fetched, so a dev build that re-creates its `dev-<branch>` tag
+  meanwhile can fail the push after `v<version>` has reached the repository, before the GitHub
+  release exists. The run's last step then names the tag. A re-run alone would release nothing,
+  since it takes the tag for the last release: a repository admin deletes the tag first,
+  `git push origin :refs/tags/v<version>`, then re-runs the failed run, which releases the same
+  version.
+- **The publish run fails.** Re-run it from the Actions tab; it can be repeated. A version npm
+  already has is not staged again: the run attaches the tarball npm serves to the release instead.
+  A version staged and still waiting for its approval is refused by npm, so a re-run fails until
+  a maintainer approves it.
+- **A release is broken.** A released version is not changed or taken back: the next release fixes
+  it, from a `fix:` or `revert:` PR into `develop` and a release PR as usual.
+
 ### Where the version comes from
 
 The version is the git tag. `projects/neat-ui/package.json` holds the placeholder
 `0.0.0-development`, and so does the showcase's generated `kit-version.ts`, so nothing in a release
 commits a version. Each build sets the real one first: `node tools/set-kit-version.mjs --tag
-v<version>` writes it into the working copy's `package.json` and runs `docs:emit`, so the package
-and the showcase's top bar agree. The publish and Pages workflows do this from the release's tag;
-never commit its result. Tags `v*` are protected by a ruleset: only the `neat-ui-release` app and
-repository admins may create, move or delete one, since a tag publishes.
+v<version>` writes it into the working copy's `package.json` and into `kit-version.ts` with
+`docs:emit`'s own renderer, so the package and the showcase's top bar agree. The publish and Pages
+workflows do this from the release's tag; never commit its result. Tags `v*` are protected by a
+ruleset: only the `neat-ui-release` app and repository admins may create, move or delete one, since
+a tag publishes.
 
 semantic-release lives in `tools/release/`, a package of its own with its own lockfile and exact
 versions, so it is no dependency of the kit or the workspace. `npm ci --prefix tools/release &&
@@ -191,7 +216,9 @@ which the release and the title check both read.
 
 ### A pre-release
 
-A pre-release is made by hand, by a maintainer, as a GitHub release marked pre-release:
+A pre-release is made by hand, by a repository admin, since only admins and the release app may
+create a `v*` tag. It is a GitHub release marked pre-release, whose version is the one the release
+PR's preview shows plus `-next.<n>`:
 
 ```bash
 gh release create v<version>-next.<n> --prerelease --target develop
@@ -199,7 +226,8 @@ gh release create v<version>-next.<n> --prerelease --target develop
 
 The publish workflow stages it under the dist-tag `next`, so a plain `npm install
 @sima-palette/ui` never picks it. It is not part of the automatic releases, and Pages deploys
-nothing for it. The tag must be `v<semver>`; the workflow refuses any other.
+nothing for it. The tag must be `v<semver>`: the publish workflow does not run for a tag without
+the `v`, and fails for any other.
 
 ### Trying a change in an app
 
@@ -207,10 +235,10 @@ To try a kit change in an app before it is released, run `npm run build` here an
 `npm install <neat-ui>/dist/neat-ui --no-save --install-links`, which installs the build as a
 packed package without writing it into the app's manifest. An app's branch that should hold an
 unreleased kit for a while takes the kit branch's dev build instead: every push to a branch but
-`main` packs the kit (`.github/workflows/dev-build.yml`) as `<version>-dev.<commit>`, where
-`<version>` is the newest release tag, and puts it on a rolling GitHub pre-release of that branch,
-`dev-<branch>` (a `/` as `-`), which the app installs by its address, and installs again for a
-newer push:
+`main` packs the kit (`.github/workflows/dev-build.yml`) as `<version>-dev.g<commit>`, where
+`<version>` is the newest release tag and `<commit>` the commit's first 8 characters, and puts it on
+a rolling GitHub pre-release of that branch, `dev-<branch>` (a `/` as `-`), which the app installs
+by its address, and installs again for a newer push:
 
 ```bash
 npm install https://github.com/sima-neat/ui/releases/download/dev-<branch>/sima-palette-ui-dev.tgz
