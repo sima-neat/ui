@@ -66,6 +66,15 @@ describe('preview', () => {
     assert.equal(result.type, 'minor');
   });
 
+  it('leaves out of the release a commit marked [skip release] or [release skip]', async () => {
+    const result = await run('fix: a', 'feat: b [skip release]', 'feat: c\n\n[Release  Skip]');
+    assert.equal(result.version, '0.50.1');
+    assert.equal(result.type, 'patch');
+    assert.equal(result.counted, 1);
+    assert.equal(result.total, 3);
+    assert.equal((await run('feat: b [skip release]')).version, null);
+  });
+
   it('reads the commits since the newest release tag merged into HEAD', async (t) => {
     const repo = mkdtempSync(join(tmpdir(), 'release-preview-'));
     t.after(() => rmSync(repo, { recursive: true, force: true }));

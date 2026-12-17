@@ -43,9 +43,13 @@ function compare(a, b) {
   return 0;
 }
 
-/** The version of a build off a branch: the newest release plus the commit. */
+/**
+ * The version of a build off a branch: the newest release plus the commit, after a `g` as `git
+ * describe` writes it, since a commit of digits only with a leading zero is no valid pre-release
+ * identifier.
+ */
 export function devVersion(base, sha) {
-  return `${base}-dev.${sha.slice(0, 8)}`;
+  return `${base}-dev.g${sha.slice(0, 8)}`;
 }
 
 /** Writes `version` into the kit's manifest and the showcase's generated version module. */

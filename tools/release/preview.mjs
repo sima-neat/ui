@@ -21,6 +21,11 @@ export const MARKER = '<!-- release-preview -->';
 const ANALYZER = '@semantic-release/commit-analyzer';
 const NOTES = '@semantic-release/release-notes-generator';
 const SILENT = { log() {}, warn() {}, error() {}, success() {} };
+/**
+ * semantic-release leaves a commit whose message holds this out of the analysis, though not out of
+ * the notes (`lib/definitions/plugins.js`, `analyzeCommits.preprocess`).
+ */
+const SKIP_RELEASE = /\[skip\s+release]|\[release\s+skip]/i;
 
 /** A plugin of the configuration: its module and its options. */
 async function plugin(name) {
@@ -68,7 +73,10 @@ export async function preview({ cwd, commits, lastRelease }) {
   const notesGenerator = await plugin(NOTES);
   const context = { cwd, env: process.env, logger: SILENT, options: config };
   const analyze = (list) =>
-    analyzer.module.analyzeCommits(analyzer.options, { ...context, commits: list });
+    analyzer.module.analyzeCommits(analyzer.options, {
+      ...context,
+      commits: list.filter((commit) => !SKIP_RELEASE.test(commit.message)),
+    });
 
   const type = await analyze(commits);
   let counted = 0;

@@ -1,7 +1,10 @@
 // Checks that a pull request's title is a Conventional Commit, since a PR into `develop` is
 // squash-merged: the commit takes the PR's title as its title and the PR's description as its
 // body, and semantic-release reads the release from those. For a breaking change that is a `!` in
-// the title and a last paragraph of the description that starts with `BREAKING CHANGE: `.
+// the title and a last paragraph of the description that starts with `BREAKING CHANGE: `. The
+// commit parser finds a note on any line, not only at a paragraph's start, and takes everything
+// after it as part of the note, so a note line anywhere needs the `!`, and the first one must lie
+// in the last paragraph.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { NOTE_KEYWORDS, TYPES } from './release/rules.mjs';
@@ -12,16 +15,18 @@ const TYPE_LIST = Object.keys(TYPES)
   .join(', ');
 const EXAMPLE = 'feat(map): routes with waypoints';
 
+/** A blank line, which may hold spaces or tabs, separates paragraphs. */
+const PARAGRAPH_BREAK = /\r?\n[ \t]*\r?\n/;
+/** A line that starts a breaking-change note, which the commit parser finds on any line. */
+const NOTE_LINE = new RegExp(`^(?:${NOTE_KEYWORDS.join('|')}): `, 'm');
+
 /** The paragraphs of a description, trimmed, with no empty ones. */
 const paragraphs = (body) =>
   (body ?? '')
     .replaceAll('\r\n', '\n')
-    .split(/\n{2,}/)
+    .split(PARAGRAPH_BREAK)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-
-const startsNote = (paragraph) =>
-  NOTE_KEYWORDS.some((keyword) => paragraph.startsWith(`${keyword}: `));
 
 /**
  * What is wrong with a PR's title and description, one sentence per problem, each saying how to
@@ -40,21 +45,20 @@ export function titleProblems(title, body) {
   }
 
   const all = paragraphs(body);
-  const notes = all.filter(startsNote);
-  const lastIsNote = all.length > 0 && startsNote(all[all.length - 1]);
-  if (bang && notes.length === 0) {
+  const firstNote = all.findIndex((paragraph) => NOTE_LINE.test(paragraph));
+  if (bang && firstNote < 0) {
     return [
       'A title with `!` marks a breaking change, so the description needs a last paragraph starting with `BREAKING CHANGE:` that tells apps what to change.',
     ];
   }
-  if (bang && !lastIsNote) {
+  if (bang && firstNote !== all.length - 1) {
     return [
       "The `BREAKING CHANGE:` paragraph must be the description's last paragraph, since everything after it counts as part of the note. Move it to the end.",
     ];
   }
-  if (!bang && notes.length > 0) {
+  if (!bang && firstNote >= 0) {
     return [
-      'The description has a `BREAKING CHANGE:` paragraph, so the title needs a `!` before the colon, for example `feat(map)!: summary`. Or remove the paragraph if the change is not breaking.',
+      'The description has a line that starts with `BREAKING CHANGE:`, which marks a breaking change, so the title needs a `!` before the colon, for example `feat(map)!: summary`. Or reword that line if the change is not breaking.',
     ];
   }
   return [];

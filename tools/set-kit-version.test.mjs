@@ -29,8 +29,11 @@ describe('newestRelease', () => {
 });
 
 describe('devVersion', () => {
-  it('appends the first 8 characters of the commit', () => {
-    assert.equal(devVersion('0.50.0', 'c955f274abcdef'), '0.50.0-dev.c955f274');
+  it('appends g and the first 8 characters of the commit', () => {
+    assert.equal(devVersion('0.50.0', 'c955f274abcdef'), '0.50.0-dev.gc955f274');
+  });
+  it('gives a valid version for a commit of digits with a leading zero', () => {
+    assert.equal(devVersion('0.50.0', '01234567ab'), '0.50.0-dev.g01234567');
   });
 });
 
@@ -52,6 +55,14 @@ describe('setKitVersion', () => {
     const text = readFileSync(join(root, KIT_PACKAGE), 'utf8');
     assert.equal(text, manifest.replace('0.0.0-development', '0.51.0'));
     assert.match(readFileSync(join(root, KIT_VERSION_OUTPUT), 'utf8'), /KIT_VERSION = '0\.51\.0'/);
+  });
+  it('accepts a dev version of any commit', () => {
+    const version = devVersion('0.50.0', '01234567ab');
+    setKitVersion(root, version);
+    assert.match(
+      readFileSync(join(root, KIT_PACKAGE), 'utf8'),
+      /"version": "0\.50\.0-dev\.g01234567"/,
+    );
   });
   it('refuses a version that is no semver and changes nothing', () => {
     assert.throws(() => setKitVersion(root, 'banana'));

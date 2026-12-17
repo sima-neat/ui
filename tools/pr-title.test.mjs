@@ -22,7 +22,15 @@ describe('titleProblems', () => {
   });
 
   it('names one problem for a title that breaks the form', () => {
-    for (const title of ['Map routes', 'Feat: x', 'feat(map) : x', 'feat: ', 'fixup! fix: x']) {
+    for (const title of [
+      'Map routes',
+      'Feat: x',
+      'feat(map) : x',
+      'feat: ',
+      'fixup! fix: x',
+      'feat!(map): x',
+      'feat(): x',
+    ]) {
       assert.equal(titleProblems(title, null).length, 1, title);
     }
   });
@@ -45,6 +53,15 @@ describe('titleProblems', () => {
       );
     });
 
+    it('counts a line of spaces or tabs as a blank line between paragraphs', () => {
+      assert.deepEqual(titleProblems('feat!: a', 'Text.\n \nBREAKING CHANGE: x'), []);
+      assert.deepEqual(titleProblems('feat!: a', 'Text.\r\n\t\r\nBREAKING CHANGE: x'), []);
+    });
+
+    it('passes a note that starts on a later line of the last paragraph', () => {
+      assert.deepEqual(titleProblems('feat!: a', 'Text.\nBREAKING CHANGE: x'), []);
+    });
+
     it('fails with a ! and no note', () => {
       const problems = titleProblems('feat(map)!: x', null);
       assert.equal(problems.length, 1);
@@ -57,8 +74,27 @@ describe('titleProblems', () => {
       assert.match(problems[0], /needs a `!`/);
     });
 
+    it('fails with a note on any line of the description and no !', () => {
+      for (const body of [
+        'Text\nBREAKING CHANGE: x',
+        'Text.\n\nBREAKING-CHANGE: x',
+        'BREAKING CHANGE: x\n\nMore text.',
+      ]) {
+        const problems = titleProblems('fix: a', body);
+        assert.equal(problems.length, 1, body);
+        assert.match(problems[0], /needs a `!`/, body);
+      }
+    });
+
     it('fails when another paragraph follows the note', () => {
       const problems = titleProblems('feat(map)!: x', `${note}\n\nMore text.`);
+      assert.equal(problems.length, 1);
+      assert.match(problems[0], /must be the description's last paragraph/);
+    });
+
+    it("fails when the first note is not in the description's last paragraph", () => {
+      const body = 'Text\nBREAKING CHANGE: a\n\nMore text.\n\nBREAKING CHANGE: b';
+      const problems = titleProblems('feat!: x', body);
       assert.equal(problems.length, 1);
       assert.match(problems[0], /must be the description's last paragraph/);
     });
