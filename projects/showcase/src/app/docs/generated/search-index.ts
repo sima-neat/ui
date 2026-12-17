@@ -4735,6 +4735,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "basemapLabels",
+    "part": "NeatMap",
+    "text": "Which of the base map's labels show, apart from the look's colors: auto (the default), the look's own set, every label in full and the major…"
+  },
+  {
+    "kind": "member",
     "name": "terrain",
     "part": "NeatMap",
     "text": "The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as NEAT_MAP_MAPTERHORN or a .pmtiles file, absolute or…"
@@ -4785,7 +4791,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "background",
     "part": "NeatMap",
-    "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan."
+    "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan."
   },
   {
     "kind": "member",
@@ -4793,6 +4799,15 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "part": "NeatMap",
     "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
   },
+  {
+    "kind": "member",
+    "name": "routes",
+    "part": "NeatMap",
+    "text": "Routes drawn as a navigation app draws them (NeatMapRoute): each path a cased line over the roads and under the street names, the part…"
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "styles",
@@ -4804,10 +4819,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "label",
     "part": "NeatMap",
     "text": "The map's accessible name: what it shows, such as \"The depot\"."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "attribution",
@@ -4908,7 +4920,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "fit",
     "part": "NeatMap",
-    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show…"
+    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as…"
   },
   {
     "kind": "member",
@@ -4921,6 +4933,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMapBasemap",
     "partKind": "type",
     "text": "How much of the base map the map draws: full is the roads, water, buildings and every label, quiet is paler, with major labels only and no…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapBasemapLabels",
+    "partKind": "type",
+    "text": "Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its…"
   },
   {
     "kind": "part",
@@ -5272,6 +5290,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "route",
+    "part": "NeatMapPick",
+    "text": "The route under it, as the app gave it in routes, where no object is: its line, an alternative's or one of its waypoints."
+  },
+  {
+    "kind": "member",
+    "name": "waypoint",
+    "part": "NeatMapPick",
+    "text": "The index in that route's waypoints of the waypoint under it, or null for none."
+  },
+  {
+    "kind": "member",
     "name": "event",
     "part": "NeatMapPick",
     "text": "The click itself, for its modifier keys."
@@ -5326,6 +5356,54 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapRoute",
+    "partKind": "interface",
+    "text": "A route the app hands the map to draw in a navigation app's look: its path as a cased line, the part already driven set apart from the part…"
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapRoute",
+    "text": "What identifies it, stable across updates; a second route with an id already given is left out."
+  },
+  {
+    "kind": "member",
+    "name": "lonLat",
+    "part": "NeatMapRoute",
+    "text": "The path: longitude, latitude pairs in degrees, in driving order, as a line's."
+  },
+  {
+    "kind": "member",
+    "name": "waypoints",
+    "part": "NeatMapRoute",
+    "text": "Its waypoints in order: the first is its start, the last its end, those between stops numbered from 1; a single waypoint is an end."
+  },
+  {
+    "kind": "member",
+    "name": "progress",
+    "part": "NeatMapRoute",
+    "text": "Meters along the path already driven, on the ground along lonLat as given (the sum of its segments' great-circle lengths), so give it along…"
+  },
+  {
+    "kind": "member",
+    "name": "alternative",
+    "part": "NeatMapRoute",
+    "text": "Whether it is an alternative to the others, such as a slower way to the same end: drawn quieter, under every route that is not one, with no…"
+  },
+  {
+    "kind": "member",
+    "name": "data",
+    "part": "NeatMapRoute",
+    "text": "The app's own; the map never reads it."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapRouteId",
+    "partKind": "type",
+    "text": "What identifies a route across updates: its id."
+  },
+  {
+    "kind": "part",
     "name": "NeatMapTerrain",
     "partKind": "interface",
     "text": "Where a map's terrain comes from and how strongly it shows: elevation tiles in the Terrarium encoding, drawn as hillshade and, while the map…"
@@ -5359,6 +5437,24 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMapTransform",
     "partKind": "type",
     "text": "A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as [a, b, c, d, e, f]: longitude a·x + c·y + e,…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapWaypoint",
+    "partKind": "interface",
+    "text": "A place on a route: its start, a stop or its end, by its order in the route's waypoints."
+  },
+  {
+    "kind": "member",
+    "name": "name",
+    "part": "NeatMapWaypoint",
+    "text": "Shown beside its mark; without one, a stop shows its number only."
+  },
+  {
+    "kind": "member",
+    "name": "passed",
+    "part": "NeatMapWaypoint",
+    "text": "Whether the vehicle is past it: drawn in the driven part's color."
   },
   {
     "kind": "part",
@@ -7111,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatTilePack",
     "partKind": "interface",
     "text": "How tiles of one size fill an area: the grid they form and the size each tile gets."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "columns",
@@ -7207,10 +7306,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatVideoTile",
     "partKind": "component",
     "text": "Plays a source's video, with its metadata drawn over it as overlays."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "source",
@@ -8168,7 +8264,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Looks",
     "topic": "map",
     "id": "looks",
-    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a city square, its streets and shops."
+    "text": "The three looks of the base map, from the same tiles: full, quiet and none, over a city square, its streets and shops, and last full with…"
   },
   {
     "kind": "example",
@@ -8246,6 +8342,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "vehicle-frame",
     "text": "A vehicle's detections on the map."
+  },
+  {
+    "kind": "example",
+    "name": "Routes",
+    "topic": "map",
+    "id": "routes",
+    "text": "A route drawn as a navigation app draws it: routes takes the path the app's planner made, and the map draws it as a cased line over the…"
   },
   {
     "kind": "example",

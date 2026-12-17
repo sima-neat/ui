@@ -4,7 +4,25 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { BACKGROUND_LAST, dataLayers, dataSources, gridCoordinates } from './data-layers';
+import { dataLayers, dataSources, gridCoordinates } from './data-layers';
+import {
+  ALTERNATIVES_SOURCE,
+  ROUTE_CASING_EXTRA,
+  routeWidthAt,
+  ROUTE_MARKS,
+  ROUTES_LAST,
+  routeStyleLayers,
+  WAYPOINT_LAYERS,
+  waypointLayers,
+} from './route-layers';
+import {
+  type MapRouteLine,
+  ROUTE_LINES_LAYER,
+  type RouteLineColors,
+  RouteLinesLayer,
+} from './route-lines-layer';
+import { ROUTE_MARK, routeMarkImage } from './route-mark';
+import { measureRoute } from './routes';
 import { isLabel, MAP_TOKENS, type MapColors, type MapColorToken, mapStyle } from './map-style';
 import { mercatorX, mercatorY } from './mercator';
 import type { Three } from './model-template';
@@ -34,6 +52,7 @@ import {
   HANDLER_NAMES,
   fakeMaplibre,
   type FakeModule,
+  type FakeRenderedFeature,
 } from './maplibre.testing';
 
 const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0 };
@@ -901,6 +920,235 @@ describe('MapEngine', () => {
       expect(image('a').image).toEqual(picture('a'));
     });
 
+    describe('the routes', () => {
+      const ROUTE_STYLE_COLORS = Object.fromEntries(
+        (Object.keys(MAP_TOKENS) as MapColorToken[]).map((name) => [name, `c-${name}`]),
+      ) as MapColors;
+      /** The data's style with the routes' fixed layers just over the background's. */
+      const routeStyle = (land = 'land-a'): StyleSpecification => {
+        const style = dataStyle(land);
+        const at = style.layers.findIndex((l) => l.id === dataLayers('frame')[0].id);
+        style.layers.splice(at, 0, ...routeStyleLayers(ROUTE_STYLE_COLORS));
+        style.layers.push(...waypointLayers(ROUTE_STYLE_COLORS));
+        return style;
+      };
+      const COLORS: RouteLineColors = {
+        route: [1, 0.5, 0],
+        casing: [0.3, 0.1, 0],
+        driven: [0.6, 0.6, 0.6],
+      };
+      const { lng, lat } = { lng: 9.18, lat: 48.78 };
+      /** A route due east from the camera's center, `px` fake px long, `dy` px below it. */
+      const route = (id: string, share: number | null, dy = 0, px = 100): MapRouteLine => ({
+        id,
+        measure: measureRoute(
+          new Float64Array([
+            lng - px / 2 / FAKE_PIXELS_PER_DEGREE,
+            lat - dy / FAKE_PIXELS_PER_DEGREE,
+            lng + px / 2 / FAKE_PIXELS_PER_DEGREE,
+            lat - dy / FAKE_PIXELS_PER_DEGREE,
+          ]),
+        )!,
+        share,
+      });
+      const routed = (): MapEngine => {
+        const engine = make({ view: { ...VIEW, center: { lon: lng, lat }, zoom: 16 } });
+        engine.setRouteColors(COLORS);
+        engine.setStyle(routeStyle());
+        map().loadStyle();
+        return engine;
+      };
+      const count = (name: string) => map().argsOf(name).length;
+
+      it('hands the routes to their layer, which it adds just under their marks', () => {
+        const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
+        const engine = routed();
+        const routes = [route('a', 0.5)];
+        engine.setRoutes(routes);
+        expect(setRoutes).toHaveBeenLastCalledWith(routes);
+        const at = shown().indexOf(ROUTE_MARKS);
+        expect(shown()[at - 1]).toBe(ROUTE_LINES_LAYER);
+        expect(shown()[at - 2]).toBe(`${ALTERNATIVES_SOURCE}-line`);
+        expect(map().getLayer(ROUTE_LINES_LAYER)).toMatchObject({ type: 'custom' });
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('gives the layer its colors', () => {
+        const setColors = vi.spyOn(RouteLinesLayer.prototype, 'setColors');
+        routed();
+        expect(setColors).toHaveBeenLastCalledWith(COLORS);
+      });
+
+      it('moves a split with no data, paint, source or layer changed', () => {
+        const engine = routed();
+        const a = route('a', 0.2);
+        engine.setRoutes([a]);
+        const calls = () => [
+          ...['setPaintProperty', 'addSource', 'addLayer', 'moveLayer'].map(count),
+          [...map().sources.values()].reduce(
+            (sum, source) =>
+              sum + (source instanceof FakeGeoJSONSource ? source.setDataCalls.length : 0),
+            0,
+          ),
+        ];
+        const before = calls();
+        engine.setRoutes([{ ...a, share: 0.3 }]);
+        expect(calls()).toEqual(before);
+      });
+
+      it('keeps the layer in its place through a scheme’s new style', () => {
+        const engine = routed();
+        engine.setRoutes([route('a', 0.5)]);
+        const added = count('addLayer');
+        const moved = count('moveLayer');
+        engine.setStyle(routeStyle('land-b'));
+        expect([count('addLayer'), count('moveLayer')]).toEqual([added, moved]);
+        expect(shown()[shown().indexOf(ROUTE_MARKS) - 1]).toBe(ROUTE_LINES_LAYER);
+      });
+
+      it('adds the layer again to a style built anew after a lost context', () => {
+        const engine = routed();
+        engine.setRoutes([route('a', 0.5)]);
+        map().loseContext();
+        map().restoreContext();
+        map().loadStyle();
+        expect(shown()[shown().indexOf(ROUTE_MARKS) - 1]).toBe(ROUTE_LINES_LAYER);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('adds no layer and no mark’s image to a style without the routes’ layers', () => {
+        const engine = make();
+        engine.setStyle(dataStyle());
+        map().loadStyle();
+        expect(shown()).not.toContain(ROUTE_LINES_LAYER);
+        expect(count('addImage')).toBe(0);
+        expect(errors).not.toHaveBeenCalled();
+      });
+
+      describe('the image of their direction marks', () => {
+        it('is added as a distance field at the map’s pixel ratio when the style loads', () => {
+          const engine = make();
+          map().pixelRatio = 2;
+          engine.setStyle(routeStyle());
+          map().loadStyle();
+          expect(map().argsOf('addImage')).toEqual([
+            [ROUTE_MARK, routeMarkImage(2), { sdf: true, pixelRatio: 2 }],
+          ]);
+          expect(map().hasImage(ROUTE_MARK)).toBe(true);
+        });
+
+        it('is not added again for a scheme’s new style, which keeps it', () => {
+          const engine = routed();
+          engine.setStyle(routeStyle('land-b'));
+          expect(count('addImage')).toBe(1);
+        });
+
+        it('is added again to a style built anew after a lost context', () => {
+          routed();
+          map().loseContext();
+          map().restoreContext();
+          map().loadStyle();
+          expect(count('addImage')).toBe(2);
+          expect(map().hasImage(ROUTE_MARK)).toBe(true);
+        });
+      });
+
+      describe('the hit test of their lines', () => {
+        const { x, y } = FAKE_SCREEN_CENTER;
+        /** Half the drawn width at the map's zoom, its casing's included. */
+        const half = () => (routeWidthAt(map().getZoom()) + ROUTE_CASING_EXTRA) / 2;
+
+        it('names the route within half its drawn width and 4 px, and none beyond', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          expect(engine.hitRouteLine(x, y)).toBe('a');
+          expect(engine.hitRouteLine(x + 20, y + half() + 3.9)).toBe('a');
+          expect(engine.hitRouteLine(x + 20, y + half() + 4.1)).toBeNull();
+          expect(engine.hitRouteLine(x - 50 - half() - 3, y), 'round past its end').toBe('a');
+        });
+
+        it('takes the topmost route, the last given', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', null), route('b', null, 2)]);
+          expect(engine.hitRouteLine(x, y)).toBe('b');
+          engine.setRoutes([route('b', null, 2), route('a', null)]);
+          expect(engine.hitRouteLine(x, y)).toBe('a');
+        });
+
+        it('names none without routes', () => {
+          const engine = routed();
+          expect(engine.hitRouteLine(x, y)).toBeNull();
+        });
+      });
+
+      describe('the hit test of a route', () => {
+        const { x, y } = FAKE_SCREEN_CENTER;
+        const [, MARKS] = WAYPOINT_LAYERS;
+        /** A feature of `layer` drawn over the 10 px box around `at`, `dy` px below the center. */
+        const drawn = (
+          layer: string,
+          properties: Record<string, unknown>,
+          dx = 0,
+          dy = 0,
+        ): FakeRenderedFeature => ({
+          layer: { id: layer },
+          properties,
+          covers: [
+            [x + dx - 5, y + dy - 5],
+            [x + dx + 5, y + dy + 5],
+          ],
+        });
+
+        it('names a waypoint over the line it is on, with its index', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          map().rendered = [drawn(MARKS, { route: 'a', waypoint: 2 })];
+          expect(engine.hitRoute(x, y)).toEqual({ id: 'a', waypoint: 2 });
+        });
+
+        it('names a route’s line, with no waypoint, where no waypoint is', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          map().rendered = [drawn(MARKS, { route: 'a', waypoint: 2 }, 30)];
+          expect(engine.hitRoute(x - 30, y)).toEqual({ id: 'a', waypoint: null });
+        });
+
+        it('names an alternative under no route, and none where nothing is', () => {
+          const engine = routed();
+          engine.setRoutes([route('a', 0.5)]);
+          map().rendered = [drawn(`${ALTERNATIVES_SOURCE}-line`, { route: 'alt' }, 0, 60)];
+          expect(engine.hitRoute(x, y + 60)).toEqual({ id: 'alt', waypoint: null });
+          expect(engine.hitRoute(x, y + 120)).toBeNull();
+        });
+
+        it('asks MapLibre only about the routes’ layers, within the tolerance', () => {
+          const engine = routed();
+          engine.hitRoute(x, y);
+          const asked = map().argsOf('queryRenderedFeatures') as [unknown, { layers: string[] }][];
+          expect(asked.length).toBeGreaterThan(0);
+          for (const [box, { layers }] of asked) {
+            expect(box).toEqual([
+              [x - 4, y - 4],
+              [x + 4, y + 4],
+            ]);
+            for (const id of layers)
+              expect([...WAYPOINT_LAYERS, `${ALTERNATIVES_SOURCE}-line`]).toContain(id);
+          }
+          expect(errors).not.toHaveBeenCalled();
+        });
+
+        it('names none before the style has loaded, nor in a style without the routes’ layers', () => {
+          const engine = make();
+          expect(engine.hitRoute(x, y)).toBeNull();
+          engine.setStyle(dataStyle());
+          map().loadStyle();
+          map().rendered = [drawn(MARKS, { route: 'a', waypoint: 0 })];
+          expect(engine.hitRoute(x, y)).toBeNull();
+          expect(errors).not.toHaveBeenCalled();
+        });
+      });
+    });
+
     describe('the frame’s objects', () => {
       const { lng, lat } = { lng: 9.18, lat: 48.78 };
       /** Meters to a fake px north to south, as the fake projects a degree. */
@@ -1176,6 +1424,7 @@ describe('MapEngine', () => {
             (Object.keys(MAP_TOKENS) as MapColorToken[]).map((name) => [name, `${name}-${scheme}`]),
           ) as MapColors,
           basemap: 'full',
+          labels: 'all',
           source: { type: 'vector', url: 'https://tiles.example/planet' },
           glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
           attribution: 'OSM',
@@ -1335,6 +1584,7 @@ describe('MapEngine', () => {
               ]),
             ) as MapColors,
             basemap: 'full',
+            labels: 'all',
             source: { type: 'vector', url: 'https://tiles.example/planet' },
             glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
             attribution: 'OSM',
@@ -1703,7 +1953,7 @@ describe('MapEngine', () => {
           expect(shown().slice(at, at + names.length)).toEqual(names);
           return [shown()[at - 1], shown()[at + names.length]];
         };
-        expect(around()).toEqual([BACKGROUND_LAST, 'neat-frame-areas']);
+        expect(around()).toEqual([ROUTES_LAST, 'neat-frame-areas']);
         tilt(30);
         expect(around()).toEqual(['building-3d', 'neat-foreground-areas']);
         await settle();
@@ -1712,8 +1962,20 @@ describe('MapEngine', () => {
         tilt(50);
         expect(map().argsOf('moveLayer'), 'more tilt moves nothing').toHaveLength(moves);
         tilt(0);
-        expect(around()).toEqual([BACKGROUND_LAST, 'neat-frame-areas']);
+        expect(around()).toEqual([ROUTES_LAST, 'neat-frame-areas']);
         expect(errors).not.toHaveBeenCalled();
+      });
+
+      it('keeps the waypoints the last layers, over the objects in 3D and the labels', async () => {
+        tiltEngine();
+        const last = () => shown().slice(-WAYPOINT_LAYERS.length);
+        expect(last()).toEqual([...WAYPOINT_LAYERS]);
+        tilt(30);
+        await settle();
+        expect(shown()).toContain(OBJECTS_3D_LAYER);
+        expect(last()).toEqual([...WAYPOINT_LAYERS]);
+        tilt(0);
+        expect(last()).toEqual([...WAYPOINT_LAYERS]);
       });
 
       it('draws the objects it was given in 3D, each by its frame’s index', async () => {

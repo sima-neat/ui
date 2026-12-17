@@ -1,7 +1,8 @@
 /*
  * Which object is under the pointer: on a tilted map each object's box projected to the screen as
  * the camera sees it (`hitBox`), on a flat one its footprint's corners (`hitFootprint`), its
- * outline the convex hull of its corners. Pure maths, run on a pointer move, allocating nothing.
+ * outline the convex hull of its corners; and which route's line (`hitPolyline`), by its distance
+ * to the line's segments on the screen. Pure maths, run on a pointer move, allocating nothing.
  */
 
 /** The 8 corners projected, as x, y pairs in CSS px. */
@@ -164,13 +165,51 @@ function hullDistance(count: number, x: number, y: number): number {
 }
 
 /** The distance in px from the point to the segment between two projected corners. */
-function segmentDistance(a: number, b: number, x: number, y: number): number {
-  const ax = projected[a * 2];
-  const ay = projected[a * 2 + 1];
-  const dx = projected[b * 2] - ax;
-  const dy = projected[b * 2 + 1] - ay;
+const segmentDistance = (a: number, b: number, x: number, y: number): number =>
+  pointToSegment(
+    projected[a * 2],
+    projected[a * 2 + 1],
+    projected[b * 2],
+    projected[b * 2 + 1],
+    x,
+    y,
+  );
+
+/** The distance from the point `x`, `y` to the segment from `ax`, `ay` to `bx`, `by`. */
+export function pointToSegment(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  x: number,
+  y: number,
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
   const squared = dx * dx + dy * dy;
   const along =
     squared > 0 ? Math.min(Math.max(((x - ax) * dx + (y - ay) * dy) / squared, 0), 1) : 0;
   return Math.hypot(ax + along * dx - x, ay + along * dy - y);
+}
+
+/**
+ * The line under the point `x`, `y` (CSS px), each line its points already on the screen (x, y
+ * pairs in CSS px): the topmost, the last, of those that pass within `reach` px of it, past their
+ * ends too, as a line with round ends is drawn. A segment with a point that is no finite number is
+ * left out. Null for none.
+ */
+export function hitPolyline(
+  lines: readonly Float64Array[],
+  x: number,
+  y: number,
+  reach: number,
+): number | null {
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    for (let k = 0; k + 3 < line.length; k += 2) {
+      const distance = pointToSegment(line[k], line[k + 1], line[k + 2], line[k + 3], x, y);
+      if (distance <= reach) return i;
+    }
+  }
+  return null;
 }

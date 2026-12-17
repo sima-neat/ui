@@ -321,11 +321,11 @@ look happens in one place. Every rule here protects that.
     view is drawn" below), `map` (`NeatMap`, `neat-map`: a map of the world in the kit's look, a
     base map that MapLibre draws from vector tiles in the theme's colors, with the app's data over
     it, as the bird's-eye view draws it; `NeatMapMarkerTemplate` (`ng-template[neatMapMarker]`)
-    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBuildings`,
-    `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`, `NeatMapObject`,
-    `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
+    for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBasemapLabels`,
+    `NeatMapBuildings`, `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`,
+    `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
     `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`,
-    `NeatMapModels` and `NeatMapPick`; and
+    `NeatMapModels`, `NeatMapRoute`, `NeatMapRouteId`, `NeatMapWaypoint` and `NeatMapPick`; and
     `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
     is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
     (hand-placed diagrams: their model, `NeatDiagramView` (`neat-diagram`) with its templates,
@@ -831,7 +831,11 @@ holds the pitch at that tilt at every pose instead of the flight's own, and `ben
 `?terrain=1` draws the showcase's terrain (`showcase-terrain.pmtiles`, served beside the tiles from
 the showcase's own folder), its mesh while tilted, and `benchMap` says so (`terrain`); with
 `?slope=1` beside it the objects stand tilted to its slope (`terrain.objects` `slope`, `slope` in
-`benchMap`). With
+`benchMap`). With `?route=1` the map also draws the bench's route
+(`synth/map-route.ts`: a seeded serpentine of 400 points, about 4 km, over the load's area), its
+progress moving at 20 m/s and given anew with the load's frames at 20 Hz, its path the same array,
+and `benchMap` says so (`route`, `moving`); with `?route=still` it is given as often with its
+progress held, so its line is drawn but never recolored (`still`). With
 `?objects=` or `?points=` (the other at the budget's) the map also draws a data load over the
 flight's area from the start of the measurement (`synth/map-load.ts`, the BEV load in geographic
 coordinates: 100 objects driving about, with ids and bearings, and 30,000 radar returns as a
@@ -842,7 +846,9 @@ projects/bench/harness/map-budget.mjs --out <file.json>` runs `full`, `quiet`, `
 budget's size), `full + load, tilted 60` (the same load with `tilt=60`, where the 3D view draws),
 `full + load, tilted 60, terrain` (the same with `terrain=1`, so the terrain's cost is the
 difference) and `full + load, tilted 60, terrain, slope` (the same with `slope=1`, the slope's
-cost) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
+cost), `full + load + route` and `full + load, tilted 60, terrain + route` (the load runs with
+`route=1`, a route's cost: its progress moved with every update) and the same two `+ still route`
+(`route=still`, the line's cost alone) at full CPU and slowed 4× in the installed Google Chrome, headed; with `--target
 remote --ssh <user@board> --remote-display bare` (the options of `bench:run`) it drives a Chromium
 on the board instead, at the board's own speed, the bench served from the laptop through the reverse
 tunnel (`--serve board` fails for now: its copy refuses the spaces in the glyph folders' names and
@@ -1540,9 +1546,13 @@ and a style language are where a renderer's years go.
   the tunnel beneath it and a bridge the street beneath it, as OSM Carto layers them (it draws a
   tunnel's fill lighter too, which would need a color mixed in the style; the dashed edge says it).
   A busway is drawn as a minor street, a guided busway and a race track as a service road; ferries
-  are not drawn. It draws no icons and no road shields. `quiet` shows labels only
-  for major roads and for places from a town up, and no points of interest, and draws its fills and
-  lines in their colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
+  are not drawn. It draws no icons and no road shields. The labels are a set of their own
+  (`basemapLabels`, `NeatMapBasemapLabels`): `all`, `major` (no names of medium and minor roads,
+  of places below a town or of points of interest; water, countries and states keep theirs) or
+  `none`, and `auto`, the default, is `major` in `quiet` and `all` otherwise, so the look and the
+  labels are chosen apart (full colors with the major labels, say); `neat-map` resolves `auto`
+  (`basemapLabelSet`) and `mapStyle` takes the set. `quiet` draws its fills and lines in their
+  colors mixed 0.58 of the way toward the land (`QUIET_MIXED`, `QUIET_SHARE`: between
   `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
   `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
   road's segments overlap where they meet, and a half transparent road showed a darker bead at every
@@ -1700,11 +1710,38 @@ and a style language are where a renderer's years go.
   footprint is not all finite or whose label's color does not resolve to numbers left out, said in
   dev mode as for points. While the 3D layer draws the objects, it draws their headings and the
   hover outline only (`setFootprintsShown`).
+- **Routes** (`routes`, `NeatMapRoute`) are drawn in a navigation app's look: the app gives each
+  path (the kit computes no route), its `progress` in meters on the ground and its `waypoints`. A
+  route that is not an `alternative` is a cased line, the driven part gray (`--neat-map-route-driven`)
+  and the rest `--neat-map-route`, drawn by a custom layer (`route-lines-layer.ts`, one instanced
+  quad per segment, as the objects' lines) just under `ROUTE_MARKS`, over the base map's roads and
+  under its labels (`ROUTES_LAST`, the empty layer the labels go over on a flat map), draped over
+  the terrain while tilted. Each segment carries the share of the line's Web Mercator length at its
+  ends, and the split is a uniform, so a new `progress` on the same `lonLat` array uploads nothing:
+  the geometry is uploaded only when a path, the routes' order or their set changes. Why not
+  MapLibre's `line-gradient`: moving its step rebuilt the color ramp of every tile in JavaScript on
+  each update and, on terrain, redrew every draped tile, about 4 fps at 4× slower CPU on the bench's
+  map page (`?route=1`), where the layer costs nothing measurable. `routes.ts` measures a path once
+  per `lonLat` array (ground meters by great circles, Mercator lengths) and turns meters into that
+  share, longitudes kept continuous across the antimeridian. The routes' paths are also one GeoJSON
+  source (`PATHS_SOURCE`) for the direction marks along them (`ROUTE_MARKS`, a symbol layer of the
+  kit's own image, `route-mark.ts`, a signed distance field computed per pixel and added with
+  `addImage` after every style the engine loads anew, in the casing's color, from zoom 15). The
+  alternatives are a quieter, narrower line pair of MapLibre's under every route, with no marks,
+  progress or waypoints. The waypoints (`waypointFeatures`) are one source and four layers, the
+  style's last, flat and tilted (`WAYPOINT_LAYERS`: names under the marks, so no name hides one,
+  then circle marks ringed in the casing's color, their center dots and the stops' numbers in the
+  kit's bold, which always show): the first is the start, the last the end, those between stops
+  numbered by their index; a `passed` one is gray, its number and dot in the label's color, which
+  the theme spec holds to 4.5:1 on the gray. A click names a waypoint by its marks, else a route by
+  its line (within half its drawn width and 4 px), else an alternative (`MapEngine.hitRoute`).
+  `fit()` frames the routes with the rest of the data, and the summary adds them ("; 2 routes, 3
+  stops").
 - **Interaction** (the rule "A widget tells the app what happens on it") is the bird's-eye view's.
   `hovered` is a model of the outlined object's id (its `id`, else its index), set by a mouse or pen
   while it is over the map, null when it leaves, and by the app otherwise. `activated` reports a
-  click or tap that is no drag (`NeatMapPick`: the object or null, its id, the position and the
-  event). `pointerMove` is a mouse or pen's position once a frame when it changed, also when the map
+  click or tap that is no drag (`NeatMapPick`: the object or null, its id, the route and its
+  waypoint or null, the position and the event; an object wins over a route under it). `pointerMove` is a mouse or pen's position once a frame when it changed, also when the map
   moves under a still pointer, and null when it leaves. The hit test (`MapEngine.hit`) takes the
   object right under the point, else the topmost within 4 px, the view's tolerance: each footprint's
   corners projected with MapLibre's `project`, its hull tested (`hitFootprint` in `box-hit.ts`). The

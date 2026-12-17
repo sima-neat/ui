@@ -39,8 +39,11 @@ const EARTH_CIRCUMFERENCE = 40075016.68557849;
 export const mercatorPerMeter = (lat: number): number =>
   1 / (EARTH_CIRCUMFERENCE * Math.cos((holdLatitude(lat) * Math.PI) / 180));
 
-/** The Earth's mean radius, meters: MapLibre's `earthRadius`, by which it measures heights. */
-const MEAN_EARTH_RADIUS = 6371008.8;
+/**
+ * The Earth's mean radius, meters: MapLibre's `earthRadius`, by which it measures heights, and a
+ * route's length on the ground.
+ */
+export const MEAN_EARTH_RADIUS = 6371008.8;
 
 /**
  * Web Mercator units in a meter of height as MapLibre draws heights at `lat`: its `MercatorCoordinate`

@@ -1,14 +1,15 @@
 <div class="looks">
-  @for (look of looks; track look) {
+  @for (look of looks; track look.name) {
     <figure>
       <neat-map
         [tiles]="tiles"
-        [basemap]="look"
-        [label]="'A city square, ' + look"
+        [basemap]="look.basemap"
+        [basemapLabels]="look.labels"
+        [label]="'A city square, ' + look.name"
         [center]="center"
         [zoom]="16"
       />
-      <figcaption>{{ look }}</figcaption>
+      <figcaption>{{ look.name }}</figcaption>
     </figure>
   }
 </div>

@@ -4,6 +4,7 @@ import profile from '../../../planetiler/neat-map-extras.yml' with { loader: 'te
 
 import { BACKGROUND_LAST, DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
+  basemapLabelSet,
   BUILDING_OPACITY,
   EXTRAS_KINDS,
   HILLSHADE_EXAGGERATION,
@@ -15,20 +16,32 @@ import {
   MapColorToken,
   mapStyle,
   QUIET_MIXED,
+  ROUTE_TOKENS,
   TERRAIN,
   TILT_LAYERS,
   tiltedStyle,
 } from './map-style';
 import { CASED_FROM, ROAD_WIDTHS } from './road-widths';
+import {
+  ALTERNATIVES_SOURCE,
+  ROUTE_MARKS,
+  ROUTES_LAST,
+  routeStyleLayers,
+  WAYPOINT_LAYERS,
+} from './route-layers';
 
 const NAMES = Object.keys(MAP_TOKENS) as MapColorToken[];
 const COLORS = Object.fromEntries(
   NAMES.map((name, i) => [name, `#${(i + 1).toString(16).padStart(2, '0')}2040`]),
 ) as MapColors;
 
-const input = (basemap: 'full' | 'quiet' | 'none') => ({
+const input = (
+  basemap: 'full' | 'quiet' | 'none',
+  labels: 'all' | 'major' | 'none' = basemapLabelSet(basemap, 'auto'),
+) => ({
   colors: COLORS,
   basemap,
+  labels,
   source: { type: 'vector' as const, url: 'https://tiles.example/planet' },
   glyphs: 'https://fonts.example/{fontstack}/{range}.pbf',
   attribution: '© OpenStreetMap contributors',
@@ -84,8 +97,8 @@ function colorsIn(value: unknown, found: string[] = []): string[] {
 }
 
 describe('MAP_TOKENS', () => {
-  it('names the 22 map tokens as custom properties, as neatThemeColors reads them', () => {
-    expect(NAMES.length).toBe(22);
+  it('names the 28 map tokens as custom properties, as neatThemeColors reads them', () => {
+    expect(NAMES.length).toBe(28);
     for (const name of NAMES) expect(MAP_TOKENS[name]).toBe(`--${name}`);
   });
 });
@@ -111,8 +124,8 @@ describe('mapStyle, full', () => {
     expect(waterway.filter).toEqual(['!=', ['get', 'brunnel'], 'tunnel']);
   });
 
-  it('draws no icons', () => {
-    for (const l of layers(style)) expect(l.layout?.['icon-image']).toBeUndefined();
+  it('draws no icons of the base map’s', () => {
+    for (const l of baseLayers(style)) expect(l.layout?.['icon-image']).toBeUndefined();
   });
 
   it('gives every road line but paths a round cap, and paths a dash', () => {
@@ -269,7 +282,62 @@ describe('mapStyle, full', () => {
     expect(new Set(all).size).toBe(all.length);
     for (const l of baseLayers(style))
       if (l.type !== 'background') expect(l.source).toBe('openmaptiles');
-    for (const l of layers(style).filter(isData)) expect(DATA_SOURCES).toContain(l.source);
+    // Every data layer but the routes' sentinel, which draws nothing, reads a data source.
+    for (const l of layers(style).filter((l) => isData(l) && l.id !== ROUTES_LAST))
+      expect(DATA_SOURCES).toContain(l.source);
+  });
+});
+
+describe('basemapLabelSet', () => {
+  it('follows the look for auto: every label in full, the major ones in quiet', () => {
+    expect(basemapLabelSet('full', 'auto')).toBe('all');
+    expect(basemapLabelSet('quiet', 'auto')).toBe('major');
+    expect(basemapLabelSet('none', 'auto')).toBe('all');
+  });
+
+  it('takes a set given as it is, in any look', () => {
+    for (const basemap of ['full', 'quiet', 'none'] as const)
+      for (const set of ['all', 'major', 'none'] as const)
+        expect(basemapLabelSet(basemap, set)).toBe(set);
+  });
+});
+
+describe('mapStyle, label sets', () => {
+  const symbols = (style: StyleSpecification) => layers(style).filter(isLabel);
+  const notSymbols = (style: StyleSpecification) => layers(style).filter((l) => !isLabel(l));
+
+  it('draws the major labels in full colors: the set quiet draws, over full’s fills and lines', () => {
+    const fullMajor = mapStyle(input('full', 'major'));
+    expect(symbols(fullMajor)).toEqual(symbols(mapStyle(input('quiet'))));
+    expect(notSymbols(fullMajor)).toEqual(notSymbols(mapStyle(input('full'))));
+    expect(layers(fullMajor).some((l) => sourceLayer(l) === 'poi')).toBe(false);
+  });
+
+  it('draws every label in quiet colors: the set full draws, over quiet’s fills and lines', () => {
+    const quietAll = mapStyle(input('quiet', 'all'));
+    expect(symbols(quietAll)).toEqual(symbols(mapStyle(input('full'))));
+    expect(notSymbols(quietAll)).toEqual(notSymbols(mapStyle(input('quiet'))));
+  });
+
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`draws no label of the base map with none in ${basemap}, and the rest as with every label`, () => {
+      const unlabeled = mapStyle(input(basemap, 'none'));
+      expect(layers(unlabeled).some(isLabel)).toBe(false);
+      expect(layers(unlabeled)).toEqual(notSymbols(mapStyle(input(basemap, 'all'))));
+    });
+
+    it(`keeps the order of a ${basemap} map without labels when it tilts`, () => {
+      const unlabeled = mapStyle(input(basemap, 'none'));
+      const tilted = tiltedStyle(unlabeled, { tilted: true, objectsIn3d: true });
+      expect(layers(tilted).map((l) => l.id)).toEqual(layers(unlabeled).map((l) => l.id));
+    });
+  }
+
+  it('draws no label without a base map, and the same style whatever the set', () => {
+    const plain = mapStyle(input('none'));
+    expect(symbols(plain)).toEqual([]);
+    for (const set of ['all', 'major', 'none'] as const)
+      expect(mapStyle(input('none', set))).toEqual(plain);
   });
 });
 
@@ -314,15 +382,35 @@ describe('mapStyle, quiet', () => {
     for (const c of colorsIn(layers(quiet).map((l) => l.paint))) expect(given.has(c)).toBe(true);
   });
 
+  it('draws the routes in their own colors, unmixed, in every look', () => {
+    for (const basemap of ['full', 'quiet', 'none'] as const) {
+      const line = layers(mapStyle(input(basemap))).find(
+        (l) => l.id === `${ALTERNATIVES_SOURCE}-line`,
+      )!;
+      expect((line.paint as Record<string, unknown>)['line-color'], basemap).toBe(
+        COLORS['neat-map-route-alternative'],
+      );
+    }
+  });
+
   it('mixes the colors of fills and lines, and leaves the land and the labels', () => {
     expect([...QUIET_MIXED].sort()).toEqual(
       Object.keys(MAP_TOKENS)
-        .filter((name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'))
+        .filter(
+          (name) =>
+            name !== 'neat-map-land' &&
+            !name.startsWith('neat-map-label') &&
+            !name.startsWith('neat-map-route') &&
+            !name.startsWith('neat-map-waypoint'),
+        )
         .sort(),
     );
+    // A route is the app's data, as the frame is: `quiet` leaves its colors as they are.
+    for (const name of ROUTE_TOKENS) expect(QUIET_MIXED.has(name), name).toBe(false);
     const drawn = new Set(
       layers(quiet)
         .filter((l) => l.type === 'fill' || l.type === 'line')
+        .filter((l) => !('source' in l) || l.source !== ALTERNATIVES_SOURCE)
         .flatMap((l) => colorsIn([l.paint])),
     );
     const mixed = new Set([...QUIET_MIXED].map((name) => COLORS[name]));
@@ -456,8 +544,10 @@ describe('mapStyle, none', () => {
     expect(layers(style).map((l) => l.id)).toEqual([
       'background',
       ...ids('background'),
+      ...routeStyleLayers(COLORS).map((l) => l.id),
       ...ids('frame'),
       ...ids('foreground'),
+      ...WAYPOINT_LAYERS,
     ]);
     expect(layers(style)[0].paint['background-color']).toBe(COLORS['neat-map-land']);
   });
@@ -465,18 +555,34 @@ describe('mapStyle, none', () => {
 
 describe('mapStyle, the data’s place', () => {
   for (const basemap of ['full', 'quiet'] as const) {
-    it(`puts the background under the ${basemap} labels, the frame and foreground over all`, () => {
+    it(`puts the background and the routes under the ${basemap} labels, the frame and foreground over all`, () => {
       const all = layers(mapStyle(input(basemap))).map((l) => l.id);
-      const firstLabel = layers(mapStyle(input(basemap))).findIndex((l) => l.type === 'symbol');
-      const background = ids('background');
-      const start = all.indexOf(background[0]);
-      expect(all.slice(start, start + background.length)).toEqual(background);
-      expect(start + background.length).toBe(firstLabel);
-      const lastBase = all.length - ids('frame').length - 1 - ids('foreground').length;
+      const firstLabel = layers(mapStyle(input(basemap))).findIndex(isLabel);
+      const under = [...ids('background'), ...routeStyleLayers(COLORS).map((l) => l.id)];
+      const start = all.indexOf(under[0]);
+      expect(all.slice(start, start + under.length)).toEqual(under);
+      expect(start + under.length).toBe(firstLabel);
+      const over = [...ids('frame'), 'building-3d', ...ids('foreground'), ...WAYPOINT_LAYERS];
+      const lastBase = all.length - over.length;
       expect(layers(mapStyle(input(basemap)))[lastBase - 1].type).toBe('symbol');
       // The buildings in 3D stand on the frame (`buildings3d`).
-      expect(all.slice(lastBase)).toEqual([...ids('frame'), 'building-3d', ...ids('foreground')]);
+      expect(all.slice(lastBase)).toEqual(over);
       expect(all.slice(0, start).every((id) => !id.startsWith('neat-'))).toBe(true);
+    });
+  }
+});
+
+describe('mapStyle, the waypoints', () => {
+  for (const basemap of ['full', 'quiet', 'none'] as const) {
+    it(`are the ${basemap} style’s last layers, flat and tilted, over the foreground and the labels`, () => {
+      const last = (style: StyleSpecification) =>
+        layers(style)
+          .slice(-WAYPOINT_LAYERS.length)
+          .map((l) => l.id);
+      const style = mapStyle(input(basemap));
+      expect(last(style)).toEqual([...WAYPOINT_LAYERS]);
+      const tilted = tiltedStyle(style, { tilted: true, objectsIn3d: true });
+      expect(last(tilted)).toEqual([...WAYPOINT_LAYERS]);
     });
   }
 });
@@ -563,7 +669,7 @@ describe('tiltedStyle', () => {
       .filter(isLabel)
       .map((l) => l.id);
 
-  it('takes the symbol layers of the base map for its labels, and nothing else', () => {
+  it('takes the symbol layers of the base map for its labels, and not the routes’', () => {
     const style = mapStyle(input('full'));
     expect(labelIds(style)).toEqual([
       'road-name',
@@ -574,17 +680,30 @@ describe('tiltedStyle', () => {
       'place-small',
       'poi-name',
     ]);
-    expect(layers(style).filter((l) => l.type === 'symbol')).toHaveLength(7);
+    const others = layers(style).filter((l) => l.type === 'symbol' && !isLabel(l));
+    const [names, , , numbers] = WAYPOINT_LAYERS;
+    expect(others.map((l) => l.id)).toEqual([ROUTE_MARKS, names, numbers]);
   });
 
-  it('keeps the labels under the frame on a flat map, as the style places them', () => {
+  it('keeps the labels under the frame and over the routes on a flat map, as the style places them', () => {
     const style = mapStyle(input('full'));
     const flat = tiltedStyle(style, { tilted: false, objectsIn3d: false });
     expect(ids(flat)).toEqual(ids(style));
+    const routes = routeStyleLayers(COLORS).map((l) => l.id);
     const at = ids(flat).indexOf(BACKGROUND_LAST);
-    expect(labelsAfter(false)).toBe(BACKGROUND_LAST);
-    expect(ids(flat).slice(at + 1, at + 8)).toEqual(labelIds(style));
-    expect(ids(flat)[at + 8]).toBe('neat-frame-areas');
+    expect(ids(flat).slice(at + 1, at + 1 + routes.length)).toEqual(routes);
+    expect(labelsAfter(false)).toBe(ROUTES_LAST);
+    const after = at + routes.length;
+    expect(ids(flat).slice(after + 1, after + 8)).toEqual(labelIds(style));
+    expect(ids(flat)[after + 8]).toBe('neat-frame-areas');
+  });
+
+  it('keeps the routes under the buildings in 3D at a tilt, with the frame’s flat layers', () => {
+    const style = mapStyle(input('full'));
+    const tilted = ids(tiltedStyle(style, { tilted: true, objectsIn3d: true }));
+    expect(tilted.indexOf(ROUTES_LAST)).toBe(tilted.indexOf('neat-frame-areas') - 1);
+    expect(tilted.indexOf(ROUTES_LAST)).toBeLessThan(tilted.indexOf('building-3d'));
+    expect(tilted.indexOf('road-name')).toBeGreaterThan(tilted.indexOf('building-3d'));
   });
 
   it('puts the labels over the buildings in 3D at a tilt, in their order, under the foreground', () => {

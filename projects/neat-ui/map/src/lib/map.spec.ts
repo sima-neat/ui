@@ -13,7 +13,7 @@ import { MAP_ENGINE } from './map-engine-token';
 import { MapEngine, type MapEngineOptions, type MapObject } from './map-engine';
 import { sourceId } from './data-layers';
 import { ObjectsLayer } from './objects-layer';
-import { MAP_TOKENS, type MapColorToken, QUIET_SHARE } from './map-style';
+import { isLabel, MAP_TOKENS, type MapColorToken, QUIET_SHARE } from './map-style';
 import {
   FAKE_MAPLIBRE_VERSION,
   FAKE_PIXELS_PER_DEGREE,
@@ -26,6 +26,7 @@ import {
 } from './maplibre.testing';
 import type {
   NeatMapBasemap,
+  NeatMapBasemapLabels,
   NeatMapBuildings,
   NeatMapFollowControl,
   NeatMapFollowState,
@@ -39,9 +40,12 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPosition,
+  NeatMapRoute,
   NeatMapTerrain,
   NeatMapWheel,
 } from './model';
+import { WAYPOINT_LAYERS } from './route-layers';
+import { RouteLinesLayer } from './route-lines-layer';
 import { NEAT_MAP_SEDAN } from './kit-models';
 import { NEAT_MAP_OPENFREEMAP } from './tiles';
 import { FakeImageData } from './image-data.testing';
@@ -60,6 +64,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [terrain]="terrain()"
     [buildings]="buildings()"
     [basemap]="basemap()"
+    [basemapLabels]="basemapLabels()"
     [interactive]="interactive()"
     [wheel]="wheel()"
     [northControl]="northControl()"
@@ -67,6 +72,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [panBounds]="panBounds()"
     [attribution]="attribution()"
     [frame]="frame()"
+    [routes]="routes()"
     [background]="background()"
     [foreground]="foreground()"
     [styles]="styles()"
@@ -103,6 +109,7 @@ class Host {
   readonly terrain = signal<NeatMapTerrain | null>(null);
   readonly buildings = signal<NeatMapBuildings>('solid');
   readonly basemap = signal<NeatMapBasemap>('full');
+  readonly basemapLabels = signal<NeatMapBasemapLabels>('auto');
   readonly interactive = signal(false);
   readonly wheel = signal<NeatMapWheel>('ctrl');
   readonly northControl = signal<NeatMapNorthControl>('auto');
@@ -110,6 +117,7 @@ class Host {
   readonly panBounds = signal<NeatMapBounds | null>(null);
   readonly attribution = signal<readonly string[]>([]);
   readonly frame = signal<NeatMapFrame | null>(null);
+  readonly routes = signal<readonly NeatMapRoute[]>([]);
   readonly background = signal<NeatMapLayer | null>(null);
   readonly foreground = signal<NeatMapLayer | null>(null);
   readonly styles = signal<readonly NeatOverlayClassStyle[]>([]);
@@ -394,7 +402,7 @@ describe('NeatMap', () => {
       const casing = quiet.layers.find((l) => l.id.endsWith('-casing'))!;
       expect(paint(casing.id)['line-color']).toBe(`rgb(0 0 ${half('neat-map-road-casing')})`);
       expect(paint(casing.id)).not.toHaveProperty('line-opacity');
-      const label = quiet.layers.find((l) => l.type === 'symbol')!;
+      const label = quiet.layers.find(isLabel)!;
       expect(JSON.stringify(label.paint)).toContain(`rgb(0 0 ${blue('neat-map-label-halo')})`);
     });
 
@@ -413,6 +421,33 @@ describe('NeatMap', () => {
       host.assets.set('https://cdn.example/map/');
       await settle();
       expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
+    });
+
+    it('sets a new style for new base map labels, its colors still the look’s', async () => {
+      const symbols = (style: StyleSpecification) => style.layers.filter(isLabel).map((l) => l.id);
+      const colorsOf = (style: StyleSpecification) =>
+        style.layers.filter((l) => !isLabel(l)).map((l) => JSON.stringify(l.paint));
+      const full = styles().at(-1)!;
+      expect(symbols(full)).toContain('poi-name');
+      host.basemapLabels.set('major');
+      await settle();
+      expect(styles()).toHaveLength(2);
+      const major = styles()[1];
+      expect(symbols(major)).not.toContain('poi-name');
+      expect(symbols(major)).not.toContain('place-small');
+      expect(colorsOf(major)).toEqual(colorsOf(full));
+      host.basemapLabels.set('none');
+      await settle();
+      expect(symbols(styles()[2])).toEqual([]);
+      host.basemap.set('quiet');
+      host.basemapLabels.set('all');
+      await settle();
+      const quietAll = styles().at(-1)!;
+      expect(symbols(quietAll)).toEqual(symbols(full));
+      host.basemapLabels.set('auto');
+      await settle();
+      expect(colorsOf(quietAll)).toEqual(colorsOf(styles().at(-1)!));
+      expect(colorsOf(quietAll)).not.toEqual(colorsOf(full));
     });
 
     describe('the terrain', () => {
@@ -831,6 +866,42 @@ describe('NeatMap', () => {
         expect(given.map((object) => object.index)).toEqual([1]);
       });
 
+      it('draws the routes it is given with the next frame, in the route colors of the scheme', async () => {
+        const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
+        const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.79]);
+        host.routes.set([{ id: 'r', lonLat, progress: 10 }]);
+        await settle();
+        runFrames();
+        expect(setRoutes.mock.calls.at(-1)?.[0].map((route) => route.id)).toEqual(['r']);
+        // The casing's color, as the routes' layer draws it.
+        const casing = () => {
+          map().gl.draws.length = 0;
+          map().drawFrame();
+          return map().gl.draws.at(-1)?.uniforms['u_casing'];
+        };
+        const light = casing();
+        expect(light).toHaveLength(3);
+        TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        await settle();
+        runFrames();
+        expect(casing()).toHaveLength(3);
+        expect(casing()).not.toEqual(light);
+        expect(map().gl.errors).toEqual([]);
+      });
+
+      it('draws new routes alone with the next frame, no other input changed', async () => {
+        const setRoutes = vi.spyOn(RouteLinesLayer.prototype, 'setRoutes');
+        const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.79]);
+        host.routes.set([{ id: 'r', lonLat, progress: 10 }]);
+        await settle();
+        runFrames();
+        const share = setRoutes.mock.calls.at(-1)![0][0].share!;
+        host.routes.set([{ id: 'r', lonLat, progress: 200 }]);
+        await settle();
+        runFrames();
+        expect(setRoutes.mock.calls.at(-1)![0][0].share).toBeGreaterThan(share);
+      });
+
       it('keeps the data through a scheme switch, which sets it no more', async () => {
         host.frame.set({ objects: [car] });
         await settle();
@@ -924,6 +995,24 @@ describe('NeatMap', () => {
         fixture.detectChanges();
         runFrames();
         expect(summary()).toBe('1 car, 1 bus in view');
+      });
+
+      it('says the routes and their stops too, and follows new routes', () => {
+        now = base;
+        const lonLat = new Float64Array([9.18, 48.78, 9.19, 48.78]);
+        const stop = { lat: 48.78, lon: 9.185 };
+        host.routes.set([{ id: 'r', lonLat, waypoints: [stop, stop, stop] }]);
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('Nothing in view; 1 route, 1 stop');
+        now = base + 2000;
+        host.routes.set([
+          { id: 'r', lonLat },
+          { id: 's', lonLat },
+        ]);
+        fixture.detectChanges();
+        runFrames();
+        expect(summary()).toBe('Nothing in view; 2 routes');
       });
 
       it('changes at most once a second, to the newest frame and view', () => {
@@ -1136,6 +1225,60 @@ describe('NeatMap', () => {
         expect(host.picks[0].event).toBeInstanceOf(MouseEvent);
         expect(host.picks[1]).toMatchObject({ object: null, id: null });
         expect(host.picks[1].lon).toBeCloseTo(9.18 + 20 / FAKE_PIXELS_PER_DEGREE);
+      });
+
+      describe('on a route', () => {
+        const [, MARKS] = WAYPOINT_LAYERS;
+        /** Due east and west through the camera's center, so on the map along `y`. */
+        const route: NeatMapRoute = {
+          id: 'r',
+          lonLat: new Float64Array([9.17, 48.78, 9.19, 48.78]),
+          waypoints: [
+            { lon: 9.17, lat: 48.78 },
+            { lon: 9.184, lat: 48.78 },
+            { lon: 9.19, lat: 48.78 },
+          ],
+        };
+        beforeEach(async () => {
+          host.routes.set([route]);
+          // The stop, 40 px east of the center, as MapLibre would find it drawn.
+          map().rendered = [
+            {
+              layer: { id: MARKS },
+              properties: { route: 'r', waypoint: 1 },
+              covers: [
+                [x + 35, y - 5],
+                [x + 45, y + 5],
+              ],
+            },
+          ];
+          await flush();
+        });
+
+        it('tells the route and the waypoint a click hit, the route as the app gave it', () => {
+          click(x + 40, y);
+          click(x - 30, y);
+          expect(host.picks[0]).toMatchObject({ object: null, id: null, route, waypoint: 1 });
+          expect(host.picks[0].route).toBe(route);
+          expect(host.picks[1]).toMatchObject({ object: null, id: null, route, waypoint: null });
+        });
+
+        it('tells the object under a click over the route, and no route', () => {
+          click(x, y);
+          expect(host.picks[0]).toMatchObject({ object: a, id: 'a', route: null, waypoint: null });
+        });
+
+        it('tells no route for a click on nothing', () => {
+          click(x, y + 100);
+          expect(host.picks[0]).toMatchObject({ object: null, route: null, waypoint: null });
+        });
+
+        it('hovers nothing over a route', async () => {
+          pointer('pointermove', x - 30, y);
+          await flush();
+          expect(host.hovered()).toBeNull();
+          expect(readout().hidden).toBe(true);
+        });
       });
 
       it('tells no click for a drag, nor for a click outside the map’s own element', () => {
@@ -1604,6 +1747,23 @@ describe('NeatMap', () => {
         // The kit's ease-in-out, as the diagram's fit moves.
         const easing = options['easing'] as (t: number) => number;
         expect(easing(0.25)).toBeCloseTo(4 * 0.25 ** 3);
+      });
+
+      it('frames the routes, their waypoints included, on a map with nothing else', () => {
+        const routes: NeatMapRoute[] = [
+          {
+            id: 'r',
+            lonLat: new Float64Array([9.1, 48.7, 9.2, 48.8]),
+            waypoints: [{ lat: 48.9, lon: 9.15 }],
+          },
+        ];
+        host.routes.set(routes);
+        fixture.detectChanges();
+        neatMap().fit();
+        expect(fits()[0][0]).toEqual([
+          [9.1, 48.7],
+          [9.2, 48.9],
+        ]);
       });
 
       it('jumps under reduced motion', () => {

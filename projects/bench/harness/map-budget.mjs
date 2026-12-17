@@ -1,7 +1,8 @@
 // The map's frame budget: `neat-map` in each look (`full`, `quiet`) flown along the bench's
 // 20 s path on its map page (`/#/map`), `full` also under the data load (100 objects and 30,000
 // points at 20 Hz, the BEV's budget) as the flight tilts it, held at 60°, and held at 60° over the
-// showcase's terrain, level and tilted to its slope, with Chrome's CPU at full speed and slowed 4× (CDP's
+// showcase's terrain, level and tilted to its slope, and with a route whose progress moves at 20 Hz,
+// flat and over the terrain, with Chrome's CPU at full speed and slowed 4× (CDP's
 // `Emulation.setCPUThrottlingRate`; on a board the CPU is the board's own, so only full speed). A
 // run passes when its frames are smooth, the bench's tier: p95 within 1.25 refresh intervals and
 // at most 5 % dropped.
@@ -55,6 +56,41 @@ export function mapMatrix({ board = false } = {}) {
     {
       name: 'full + load, tilted 60, terrain',
       query: { basemap: 'full', objects: '100', points: '30000', tilt: '60', terrain: '1' },
+    },
+    // A route over the load, its progress moving at 20 Hz: a new split for the routes' line layer
+    // with each update, compared with the load alone; flat, and tilted over the terrain, where each
+    // new split also redraws the draped tiles.
+    {
+      name: 'full + load + route',
+      query: { basemap: 'full', objects: '100', points: '30000', route: '1' },
+    },
+    {
+      name: 'full + load, tilted 60, terrain + route',
+      query: {
+        basemap: 'full',
+        objects: '100',
+        points: '30000',
+        tilt: '60',
+        terrain: '1',
+        route: '1',
+      },
+    },
+    // The same routes held still, given as often: the line drawn, never recolored, so the moving
+    // runs' cost beyond these is the split's.
+    {
+      name: 'full + load + still route',
+      query: { basemap: 'full', objects: '100', points: '30000', route: 'still' },
+    },
+    {
+      name: 'full + load, tilted 60, terrain + still route',
+      query: {
+        basemap: 'full',
+        objects: '100',
+        points: '30000',
+        tilt: '60',
+        terrain: '1',
+        route: 'still',
+      },
     },
     // The same with the objects tilted to the slope: four elevation lookups an object, not one.
     {

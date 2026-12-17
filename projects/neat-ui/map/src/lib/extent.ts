@@ -1,11 +1,14 @@
 import { footprint } from './footprint';
+import { nearestLongitude } from './mercator';
 import type {
   NeatMapBounds,
   NeatMapFrame,
   NeatMapGeometry,
   NeatMapLayer,
   NeatMapMarker,
+  NeatMapRoute,
 } from './model';
+import { distinctRoutes, measureRoute, waypointFeatures } from './routes';
 
 /** What `dataExtent` reads: every part is optional. */
 export interface ExtentInput {
@@ -13,6 +16,7 @@ export interface ExtentInput {
   readonly background?: NeatMapLayer | null;
   readonly foreground?: NeatMapLayer | null;
   readonly markers?: readonly NeatMapMarker[];
+  readonly routes?: readonly NeatMapRoute[];
 }
 
 /** A box grown one position at a time. */
@@ -53,6 +57,20 @@ class Box {
     for (const feature of layer?.geojson?.features ?? []) this.addGeometry(feature.geometry);
   }
 
+  /**
+   * A route as the map draws it: its path continuous across the antimeridian, and its waypoints
+   * (none for an alternative) on the copy of the world nearest the path's start.
+   */
+  addRoute(route: NeatMapRoute): void {
+    const path = measureRoute(route.lonLat)?.coordinates ?? [];
+    for (const [lon, lat] of path) this.add(lon, lat);
+    const start = path[0]?.[0];
+    for (const { geometry } of waypointFeatures(route)) {
+      const [lon, lat] = geometry.coordinates;
+      this.add(start === undefined ? lon : nearestLongitude(lon, start), lat);
+    }
+  }
+
   result(): NeatMapBounds | null {
     return this.west > this.east
       ? null
@@ -62,8 +80,9 @@ class Box {
 
 /**
  * The smallest rectangle holding all the data: the frame's objects (by their footprints), points,
- * lines and grids, the layers' lines, points and GeoJSON, and the markers. It is null for none, and
- * a zero-size box for a single position.
+ * lines and grids, the layers' lines, points and GeoJSON, the markers, and the routes as the map
+ * draws them (the paths, alternatives' included, and the waypoints of the others, a
+ * second route of an id left out). It is null for none, and a zero-size box for a single position.
  */
 export function dataExtent(input: ExtentInput): NeatMapBounds | null {
   const box = new Box();
@@ -80,5 +99,6 @@ export function dataExtent(input: ExtentInput): NeatMapBounds | null {
   box.addLayer(input.background);
   box.addLayer(input.foreground);
   for (const marker of input.markers ?? []) box.add(marker.lon, marker.lat);
+  for (const route of distinctRoutes(input.routes ?? [])) box.addRoute(route);
   return box.result();
 }

@@ -457,6 +457,17 @@ const MAP_HILLSHADE_HIGHLIGHT_SHARE: Record<NeatColorScheme, number> = { light: 
  */
 const MAP_HILLSHADE_ACCENT_SHARE: Record<NeatColorScheme, number> = { light: 0.11, dark: 0.4 };
 
+/**
+ * A route's driven part: the muted text over the road, a gray between the two that stands apart
+ * from the route ahead and carries the direction marks (the casing's color) at 3:1.
+ */
+const MAP_ROUTE_DRIVEN_SHARE: Record<NeatColorScheme, number> = { light: 0.45, dark: 0.45 };
+/**
+ * An alternative route: the route's color mixed toward the muted text, so it reads as the same
+ * kind of line, quieter, and still at 3:1 on the land.
+ */
+const MAP_ROUTE_ALTERNATIVE_SHARE: Record<NeatColorScheme, number> = { light: 0.55, dark: 0.55 };
+
 /** What the base map's colors are made from, the theme's own scales and roles. */
 interface MapSources {
   readonly surface: SurfaceScale;
@@ -490,6 +501,8 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
   const shade = light ? mutedText : background;
   const water = mixOklab(seriesOne, MAP_WATER_SHARE[scheme], over);
   const walk = CONTRAST_RULES[scheme].colorWalk;
+  const road = light ? white : surface[shifted(roles.accent, -1)];
+  const roadMajor = mixOklab(primary, MAP_ROAD_MAJOR_SHARE[scheme], over);
   return {
     'neat-map-land': land,
     'neat-map-land-alt': mixOklab(light ? border : accent, MAP_LAND_ALT_SHARE[scheme], land),
@@ -501,9 +514,9 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
       MAP_BUILDING_LINE_SHARE[scheme],
       light ? border : accent,
     ),
-    'neat-map-road': light ? white : surface[shifted(roles.accent, -1)],
+    'neat-map-road': road,
     'neat-map-road-casing': light ? border : background,
-    'neat-map-road-major': mixOklab(primary, MAP_ROAD_MAJOR_SHARE[scheme], over),
+    'neat-map-road-major': roadMajor,
     'neat-map-road-medium': mixOklab(primary, MAP_ROAD_MEDIUM_SHARE[scheme], over),
     'neat-map-path': mixOklab(mutedText, MAP_PATH_SHARE[scheme], land),
     'neat-map-rail': mixOklab(mutedText, MAP_RAIL_SHARE[scheme], land),
@@ -523,6 +536,52 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     'neat-map-label-muted': mutedText,
     'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],
     'neat-map-label-halo': land,
+    ...routeTokens(scheme, { land, road, roadMajor, mutedText, background, white }),
+  };
+}
+
+/**
+ * A route's colors (`--neat-map-route*`, `--neat-map-waypoint*`), the app's data on the map and not
+ * the base map's, so `quiet` does not pale them. The route is the first step of the primary that
+ * reads at 3:1 on the land and a road. A major road is drawn in the primary's hue too, so no step
+ * reads on it in dark: the casing sets the route off it, the first darker step that reads at 3:1 on
+ * the major road and the route in light, the page's background in dark; the driven part a gray
+ * (`MAP_ROUTE_DRIVEN_SHARE`); an alternative the route grayed (`MAP_ROUTE_ALTERNATIVE_SHARE`). A
+ * waypoint's number is white in light and the background in dark, its mark the first step from the
+ * route's on that the number reads on at 4.5:1. The direction marks are drawn in the casing's
+ * color, which reads on the route ahead and driven.
+ */
+function routeTokens(
+  scheme: NeatColorScheme,
+  from: {
+    readonly land: string;
+    readonly road: string;
+    readonly roadMajor: string;
+    readonly mutedText: string;
+    readonly background: string;
+    readonly white: string;
+  },
+): SpartanTokens {
+  const { land, road, roadMajor, mutedText, background, white } = from;
+  const light = scheme === 'light';
+  const walk = CONTRAST_RULES[scheme].colorWalk;
+  const at = firstReadable(scales.primary, walk, [land, road], 3);
+  const route = scales.primary[walk[at]];
+  // Light: the first darker step that sets the route off a major road (the primary's hue too).
+  const darker = walk.slice(at + 1);
+  const fromRoute = walk.slice(at);
+  const text = light ? white : background;
+  const casing = light
+    ? scales.primary[darker[firstReadable(scales.primary, darker, [roadMajor, route], 3)]]
+    : background;
+  return {
+    'neat-map-route': route,
+    'neat-map-route-casing': casing,
+    'neat-map-route-driven': mixOklab(mutedText, MAP_ROUTE_DRIVEN_SHARE[scheme], road),
+    'neat-map-route-alternative': mixOklab(route, MAP_ROUTE_ALTERNATIVE_SHARE[scheme], mutedText),
+    'neat-map-waypoint':
+      scales.primary[fromRoute[firstReadable(scales.primary, fromRoute, [text])]],
+    'neat-map-waypoint-text': text,
   };
 }
 

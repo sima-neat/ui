@@ -207,6 +207,14 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
+              "text": "basemapLabels"
+            },
+            {
+              "kind": "text",
+              "text": " chooses the labels apart from it, such as full colors with only the major labels. "
+            },
+            {
+              "kind": "code",
               "text": "extras"
             },
             {
@@ -1254,6 +1262,102 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "basemapLabels",
+          "type": "NeatMapBasemapLabels",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Which of the base map's labels show, apart from the look's colors: "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " (the default), the look's own set, every label in "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " and the major ones in "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "all"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "major"
+                },
+                {
+                  "kind": "text",
+                  "text": ", without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); or "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Full colors with few labels are "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap=\"full\""
+                },
+                {
+                  "kind": "text",
+                  "text": " with "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemapLabels=\"major\""
+                },
+                {
+                  "kind": "text",
+                  "text": ". Without a base map ("
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": ") no label shows, whatever this says."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "terrain",
           "type": "NeatMapTerrain | null",
           "default": "null",
@@ -1513,7 +1617,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes."
+                  "text": "Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes."
                 }
               ]
             }
@@ -1530,6 +1634,72 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "routes",
+          "type": "readonly NeatMapRoute[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Routes drawn as a navigation app draws them ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapRoute",
+                  "name": "NeatMapRoute"
+                },
+                {
+                  "kind": "text",
+                  "text": "): each path a cased line over the roads and under the street names, the part driven ("
+                },
+                {
+                  "kind": "code",
+                  "text": "progress"
+                },
+                {
+                  "kind": "text",
+                  "text": ") set apart from the part ahead, and its waypoints as a start, numbered or named stops and an end; an alternative quieter, under the others. The kit computes no route: the app gives the path and how far along it the vehicle is."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "To move a route's progress, give a new route (or a new array) that keeps the same "
+                },
+                {
+                  "kind": "code",
+                  "text": "lonLat"
+                },
+                {
+                  "kind": "text",
+                  "text": " array: the map then changes only where the driven part ends, which is cheap at a frame's rate. A new "
+                },
+                {
+                  "kind": "code",
+                  "text": "lonLat"
+                },
+                {
+                  "kind": "text",
+                  "text": " array is a new path. A click on a route or a waypoint is told in "
+                },
+                {
+                  "kind": "code",
+                  "text": "activated"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }
@@ -2300,7 +2470,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
+                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
                 },
                 {
                   "kind": "code",
@@ -2366,7 +2536,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " is paler, with major labels only and no points of interest, and "
+              "text": " is paler, with major labels only and no points of interest by default, and "
             },
             {
               "kind": "code",
@@ -2374,7 +2544,113 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " draws nothing but the app's data on the map's background."
+              "text": " draws nothing but the app's data on the map's background. "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMapBasemapLabels",
+              "name": "NeatMapBasemapLabels"
+            },
+            {
+              "kind": "text",
+              "text": " chooses the labels apart from the look."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapBasemapLabels",
+      "kind": "type",
+      "definition": "'auto' | 'all' | 'major' | 'none'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its colors are: "
+            },
+            {
+              "kind": "code",
+              "text": "all"
+            },
+            {
+              "kind": "text",
+              "text": ", the set "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " draws; "
+            },
+            {
+              "kind": "code",
+              "text": "major"
+            },
+            {
+              "kind": "text",
+              "text": ", the set "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " draws, without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ", no label of the base map; or "
+            },
+            {
+              "kind": "code",
+              "text": "auto"
+            },
+            {
+              "kind": "text",
+              "text": ", the look's own set ("
+            },
+            {
+              "kind": "code",
+              "text": "major"
+            },
+            {
+              "kind": "text",
+              "text": " in "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "all"
+            },
+            {
+              "kind": "text",
+              "text": " otherwise). A map without a base map ("
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ") draws no label whatever this says."
             }
           ]
         }
@@ -3587,6 +3863,52 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "route",
+          "type": "NeatMapRoute | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The route under it, as the app gave it in "
+                },
+                {
+                  "kind": "code",
+                  "text": "routes"
+                },
+                {
+                  "kind": "text",
+                  "text": ", where no object is: its line, an alternative's or one of its waypoints. Null for none."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "waypoint",
+          "type": "number | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The index in that route's "
+                },
+                {
+                  "kind": "code",
+                  "text": "waypoints"
+                },
+                {
+                  "kind": "text",
+                  "text": " of the waypoint under it, or null for none."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "event",
           "type": "MouseEvent",
           "doc": [
@@ -3608,7 +3930,23 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A click or tap on the map (not a drag): what it hit, and where."
+              "text": "A click or tap on the map (not a drag): what it hit, and where. An object under it wins over a route, and a route's waypoint over its line, so at most one of "
+            },
+            {
+              "kind": "code",
+              "text": "object"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "route"
+            },
+            {
+              "kind": "text",
+              "text": " is set."
             }
           ]
         }
@@ -3772,6 +4110,184 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "A point on the earth, in degrees (WGS84)."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapRoute",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "id",
+          "type": "NeatMapRouteId",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What identifies it, stable across updates; a second route with an id already given is left out."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "lonLat",
+          "type": "Float64Array",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The path: longitude, latitude pairs in degrees, in driving order, as a line's. A position that is no finite number is left out; a path of fewer than two positions draws no line."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "waypoints",
+          "type": "readonly NeatMapWaypoint[]",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Its waypoints in order: the first is its start, the last its end, those between stops numbered from 1; a single waypoint is an end. An alternative draws none."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "progress",
+          "type": "number | null",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Meters along the path already driven, on the ground along "
+                },
+                {
+                  "kind": "code",
+                  "text": "lonLat"
+                },
+                {
+                  "kind": "text",
+                  "text": " as given (the sum of its segments' great-circle lengths), so give it along the same polyline; the rest is ahead. Below 0 is 0, past the path's end all of it is driven, and unset or a value that is no finite number draws all of it ahead. An alternative ignores it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "alternative",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether it is an alternative to the others, such as a slower way to the same end: drawn quieter, under every route that is not one, with no direction marks, no progress and no waypoints."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's own; the map never reads it."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A route the app hands the map to draw in a navigation app's look: its path as a cased line, the part already driven set apart from the part ahead, direction marks along it, and its waypoints as a start, numbered or named stops and an end. The kit computes no route and moves nothing onto one: the path comes from the app's planner or a routing service, and the app says how far along it the vehicle is."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Updating it is cheap while its path stays: give a new route object, or a new array, that keeps the same "
+            },
+            {
+              "kind": "code",
+              "text": "lonLat"
+            },
+            {
+              "kind": "text",
+              "text": " array, and the map changes only where the driven part ends. A new "
+            },
+            {
+              "kind": "code",
+              "text": "lonLat"
+            },
+            {
+              "kind": "text",
+              "text": " array is a new path, and a new "
+            },
+            {
+              "kind": "code",
+              "text": "waypoints"
+            },
+            {
+              "kind": "text",
+              "text": " array new waypoints; the map compares both by identity, at most once a frame."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapRouteId",
+      "kind": "type",
+      "definition": "string | number",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "What identifies a route across updates: its "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }
@@ -3969,6 +4485,75 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "'s, so an app can compose them with its own (a sensor's place on the vehicle) before it applies them."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapWaypoint",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPosition"
+      ],
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Shown beside its mark; without one, a stop shows its number only."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "passed",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the vehicle is past it: drawn in the driven part's color. The app decides, as it decides "
+                },
+                {
+                  "kind": "code",
+                  "text": "progress"
+                },
+                {
+                  "kind": "text",
+                  "text": ", since a route that loops passes a place twice."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A place on a route: its start, a stop or its end, by its order in the route's "
+            },
+            {
+              "kind": "code",
+              "text": "waypoints"
+            },
+            {
+              "kind": "text",
+              "text": ". The map draws it where it is given; it is not moved onto the route's path."
             }
           ]
         }
