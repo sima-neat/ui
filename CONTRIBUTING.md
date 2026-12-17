@@ -153,8 +153,9 @@ To release:
 4. Read the comment the `preview` job of `release-preview.yml` leaves on the pull request (and its run's
    summary). It shows the version and the notes the merge will release, from the same
    configuration the release uses, and says so when the merge would release nothing. It updates
-   when you push to `develop`. If the version or the notes are not what you mean, fix the
-   titles of the PRs concerned, or the commits, before you merge.
+   when you push to `develop`. If the version or the notes are not what you mean, merged PRs cannot be edited; hold the release
+   and merge a follow-up PR into `develop` (a `fix:` or `revert:` PR, say) whose title says what
+   the release should hold.
 5. Merge it with a merge commit. The workflow `.github/workflows/release.yml` runs on the push to
    `main`, as the GitHub App `neat-ui-release`, and creates the tag and the release. A push whose
    commits release nothing (only `docs:`, `test:`, and the like) makes no release.
@@ -218,28 +219,15 @@ npm install https://github.com/sima-neat/ui/releases/download/dev-<branch>/sima-
 Deleting the branch deletes its pre-release. The app moves to a released version before its own
 branch is merged.
 
-### The first release, 0.49.0
+### The package's settings on npm
 
-npm sets up a trusted publisher only for a package that exists, so the first version is published
-by hand, once, before its tag is pushed, in this order:
+For whoever maintains `@sima-palette/ui` on npmjs.com. On the package's Settings page:
 
-1. On a release branch, set `version` in `projects/neat-ui/package.json` to `0.49.0` and run
-   `npm run docs:emit`, run the checks, retake the pictures, commit it all as `Release neat-ui
-0.49.0`, and open a pull request into `main`, approved and merged.
-2. On `main` at the merge commit (`git switch main && git pull --ff-only`), check that `origin` is
-   github.com/sima-neat/ui (`git remote -v`), then run `npm ci` and `npm run pack`.
-3. `npm login`, with an account that may publish in the `sima-palette` npm organization.
-4. `npm publish dist/neat-ui/sima-palette-ui-0.49.0.tgz --access public`, with the one-time
-   password when npm asks for it (or `--otp <code>`).
-5. On npmjs.com, the package `@sima-palette/ui`'s Settings, Trusted publisher, GitHub Actions:
-   organization `sima-neat`, repository `ui`, workflow file `publish.yml`, environment `npm`, and
-   neither "Allow npm publish" nor "Allow npm dist-tag", so the workflow may only stage.
-6. In the same settings, publishing access: "Require two-factor authentication and disallow
-   tokens".
-7. Tag the merge commit and push the tag: `git tag v0.49.0`, then `git push origin v0.49.0`. The
-   tag's run finds 0.49.0 on npm, skips the publish and makes the GitHub release with the tarball
-   npm serves.
+- **Trusted publisher:** GitHub Actions, organization `sima-neat`, repository `ui`, workflow file
+  `publish.yml`, environment `npm`, and neither "Allow npm publish" nor "Allow npm dist-tag", so the
+  workflow may only stage.
+- **Publishing access:** "Require two-factor authentication and disallow tokens".
 
-The first trusted publish is therefore the next release, and a wrong trusted-publisher setting
-shows only then. A pre-release (`0.49.1-next.1`, say) tests it earlier without touching `latest`.
-Once a release has been published by the workflow, delete this section.
+npm expires a trusted publisher that no publish has validated within 48 hours, so after a long gap
+between releases the next staging can fail with E401. Create the trusted publisher again with the
+same values.
