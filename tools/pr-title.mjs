@@ -2,9 +2,9 @@
 // squash-merged: the commit takes the PR's title as its title and the PR's description as its
 // body, and semantic-release reads the release from those. For a breaking change that is a `!` in
 // the title and a last paragraph of the description that starts with `BREAKING CHANGE: `. The
-// commit parser finds a note on any line, not only at a paragraph's start, and takes everything
-// after it as part of the note, so a note line anywhere needs the `!`, and the first one must lie
-// in the last paragraph.
+// commit parser finds a note on any line, not only at a paragraph's start, in any case and after
+// spaces, `*` or `|`, and takes everything after it as part of the note, so a note line anywhere
+// needs the `!`, and the first one must lie in the last paragraph.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { NOTE_KEYWORDS, TYPES } from './release/rules.mjs';
@@ -17,8 +17,14 @@ const EXAMPLE = 'feat(map): routes with waypoints';
 
 /** A blank line, which may hold spaces or tabs, separates paragraphs. */
 const PARAGRAPH_BREAK = /\r?\n[ \t]*\r?\n/;
-/** A line that starts a breaking-change note, which the commit parser finds on any line. */
-const NOTE_LINE = new RegExp(`^(?:${NOTE_KEYWORDS.join('|')}): `, 'm');
+/**
+ * A line that starts a breaking-change note: the pattern conventional-commits-parser tests each
+ * line of a message with (`getNotesRegex` in its `regex.js`), so the check and the release agree.
+ */
+const NOTE_LINE = new RegExp(`^[\\s|*]*(?:${NOTE_KEYWORDS.join('|')})[:\\s]+`, 'i');
+
+/** Whether any line of a paragraph starts a breaking-change note. */
+const hasNote = (paragraph) => paragraph.split('\n').some((line) => NOTE_LINE.test(line));
 
 /** The paragraphs of a description, trimmed, with no empty ones. */
 const paragraphs = (body) =>
@@ -45,7 +51,7 @@ export function titleProblems(title, body) {
   }
 
   const all = paragraphs(body);
-  const firstNote = all.findIndex((paragraph) => NOTE_LINE.test(paragraph));
+  const firstNote = all.findIndex(hasNote);
   if (bang && firstNote < 0) {
     return [
       'A title with `!` marks a breaking change, so the description needs a last paragraph starting with `BREAKING CHANGE:` that tells apps what to change.',
@@ -58,7 +64,7 @@ export function titleProblems(title, body) {
   }
   if (!bang && firstNote >= 0) {
     return [
-      'The description has a line that starts with `BREAKING CHANGE:`, which marks a breaking change, so the title needs a `!` before the colon, for example `feat(map)!: summary`. Or reword that line if the change is not breaking.',
+      'The description has a line that starts with `BREAKING CHANGE` (in any case), which marks a breaking change, so the title needs a `!` before the colon, for example `feat(map)!: summary`. Or reword that line if the change is not breaking.',
     ];
   }
   return [];

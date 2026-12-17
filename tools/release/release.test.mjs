@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { titleProblems } from '../pr-title.mjs';
 import { preview, renderComment } from './preview.mjs';
 import { TYPES } from './rules.mjs';
 
@@ -54,6 +55,23 @@ describe('preview', () => {
   it('gives each type the release its rule names', async () => {
     for (const [type, release] of Object.entries(TYPES)) {
       assert.equal((await run(`${type}: x`)).type, release, type);
+    }
+  });
+
+  it('finds a breaking change exactly where the PR title check finds a note', async () => {
+    for (const body of [
+      'BREAKING CHANGE: x',
+      'breaking-change: x',
+      '* BREAKING CHANGE: x',
+      '  | BREAKING CHANGE x',
+      'Text.\nBreaking change in the API.',
+      'This is a BREAKING CHANGE: x',
+      'BREAKING CHANGES: x',
+      'BREAKING CHANGE',
+      '- BREAKING CHANGE: x',
+    ]) {
+      const breaking = (await run(`fix: a\n\n${body}`)).type === 'minor';
+      assert.equal(titleProblems('fix: a', body).length > 0, breaking, body);
     }
   });
 

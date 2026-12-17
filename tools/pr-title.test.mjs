@@ -86,6 +86,33 @@ describe('titleProblems', () => {
       }
     });
 
+    it('finds a note as the commit parser does: any case, after a bullet, without a colon', () => {
+      for (const body of [
+        'Text.\n\nbreaking change: x',
+        'Text.\n\nBreaking-Change: x',
+        'Text.\n\n* BREAKING CHANGE: x',
+        'Text.\n\n  | BREAKING CHANGE: x',
+        'Text.\n\nBREAKING CHANGE x',
+        'Text.\n\nBreaking change in the API.',
+      ]) {
+        const problems = titleProblems('fix: a', body);
+        assert.equal(problems.length, 1, body);
+        assert.match(problems[0], /needs a `!`/, body);
+        assert.deepEqual(titleProblems('fix!: a', body), [], body);
+      }
+    });
+
+    it('takes no other line for a note', () => {
+      for (const body of [
+        'This is a BREAKING CHANGE: x',
+        'BREAKING CHANGES: x',
+        'BREAKING CHANGE',
+        '- BREAKING CHANGE: x',
+      ]) {
+        assert.deepEqual(titleProblems('fix: a', body), [], body);
+      }
+    });
+
     it('fails when another paragraph follows the note', () => {
       const problems = titleProblems('feat(map)!: x', `${note}\n\nMore text.`);
       assert.equal(problems.length, 1);
