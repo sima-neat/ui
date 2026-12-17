@@ -33,10 +33,6 @@ function setup(query: Record<string, string> = {}) {
   // jsdom has no canvas context: null, as a browser without WebGL answers, and no "not
   // implemented" message from jsdom in the output.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  vi.stubGlobal(
-    'ResizeObserver',
-    vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn(), unobserve: vi.fn() })),
-  );
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),

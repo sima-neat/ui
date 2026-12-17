@@ -62,16 +62,6 @@ class RowHost {
   readonly size = signal<'small' | 'medium'>('small');
 }
 
-/** jsdom has no ResizeObserver, which brain's select sizes its list with. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
-beforeEach(() => vi.stubGlobal('ResizeObserver', NoopResizeObserver));
-afterEach(() => vi.unstubAllGlobals());
-
 async function renderField(setup: (host: FieldHost) => void = () => undefined) {
   const fixture = TestBed.createComponent(FieldHost);
   setup(fixture.componentInstance);

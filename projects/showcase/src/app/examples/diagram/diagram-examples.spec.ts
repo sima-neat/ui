@@ -4,13 +4,6 @@ import { NeatDiagramView } from '@sima-palette/ui/diagram';
 import { App } from '../../app';
 import { appConfig } from '../../app.config';
 
-/** jsdom has no ResizeObserver; these specs check what the examples draw and open, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('the diagram examples on the diagram topic', () => {
   let fixture: ComponentFixture<App>;
 
@@ -30,7 +23,6 @@ describe('the diagram examples on the diagram topic', () => {
     );
 
   beforeEach(async () => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     TestBed.configureTestingModule({ providers: appConfig.providers });
     fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/components/diagram/diagram');
@@ -38,7 +30,6 @@ describe('the diagram examples on the diagram topic', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

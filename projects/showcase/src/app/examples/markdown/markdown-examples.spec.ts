@@ -8,7 +8,6 @@ import { ABandUnderTheReply } from './5-a-band-under-the-reply.example';
 describe('the Markdown examples', () => {
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   it('the reply shows its heading, list, table and code', () => {
@@ -68,15 +67,6 @@ describe('the Markdown examples', () => {
   });
 
   it('the read aloud example speaks its sentences one after another in the chosen motion', async () => {
-    // jsdom has no ResizeObserver, which the select's list measures by.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-        unobserve = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(ReadAloud);
     fixture.detectChanges();

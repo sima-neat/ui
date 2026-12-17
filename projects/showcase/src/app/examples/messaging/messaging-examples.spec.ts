@@ -5,13 +5,6 @@ import { App } from '../../app';
 import { appConfig } from '../../app.config';
 import { LivePipeline } from './1-live-pipeline.example';
 
-/** jsdom has no ResizeObserver; these specs check what the example draws and does, not sizes. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('the live pipeline example', () => {
   let fixture: ComponentFixture<LivePipeline>;
 
@@ -32,7 +25,6 @@ describe('the live pipeline example', () => {
   };
 
   beforeEach(async () => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     // The feed is a timer of the browser's clock: fake, so a test says how long it has run.
     vi.useFakeTimers();
     TestBed.configureTestingModule({ providers: appConfig.providers });
@@ -45,7 +37,6 @@ describe('the live pipeline example', () => {
     // The panel's choice is stored per browser; the next test starts from the example's own.
     localStorage.removeItem('showcase.diagram.dots');
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     document.querySelectorAll('.cdk-overlay-container').forEach((container) => container.remove());
   });
@@ -146,7 +137,6 @@ describe('the live pipeline example', () => {
 
 describe('the messaging topic', () => {
   it('fits its example again from the top bar’s Fit', async () => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     TestBed.configureTestingModule({ providers: appConfig.providers });
     const app = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/components/diagram/messaging');
@@ -160,7 +150,6 @@ describe('the messaging topic', () => {
 
     expect(fit).toHaveBeenCalledTimes(1);
     app.destroy();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 });

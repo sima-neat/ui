@@ -2,15 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { HeatmapFromTheApp } from './2-from-the-app.example';
 
 describe('the from-the-app example', () => {
-  beforeEach(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('reads out what its button sets, and nothing once cleared', async () => {
     const fixture = TestBed.createComponent(HeatmapFromTheApp);
     await fixture.whenStable();

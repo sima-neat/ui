@@ -6,12 +6,6 @@ import { NEAT_ICON_NAMES, NeatViewport } from '@sima-palette/ui';
 import { IconFinderPage } from './icon-finder.page';
 import { ICON_INDEX } from './icon-index';
 
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 async function open(url = '/icon-finder') {
   TestBed.configureTestingModule({
     providers: [
@@ -41,10 +35,7 @@ async function open(url = '/icon-finder') {
 describe('IconFinderPage', { timeout: 20_000 }, () => {
   beforeEach(() => {
     localStorage.clear();
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
   });
-
-  afterEach(() => vi.unstubAllGlobals());
 
   it('shows the kit names first, then every Lucide glyph, and says how many', async () => {
     const { host, tileNames } = await open();

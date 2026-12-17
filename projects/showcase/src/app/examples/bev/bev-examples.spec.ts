@@ -17,16 +17,10 @@ import { BUILDINGS, SAFETY_ZONE, StreetScene } from './scene';
 describe('the BEV examples', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    // jsdom has no ResizeObserver; the views need none to take their frames.
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   const examples: readonly Type<unknown>[] = [
@@ -70,15 +64,6 @@ function inside(xy: Float32Array, x: number, y: number): boolean {
 }
 
 describe('the interaction example', () => {
-  beforeEach(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('lists the vehicles by their tracks, and binds the selected one to the view both ways', () => {
     const fixture = TestBed.createComponent(Interaction);
     fixture.detectChanges();

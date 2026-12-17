@@ -98,13 +98,6 @@ class DialogHost {
   readonly source = signal<string | null>(null);
 }
 
-/** Brain sizes the trigger through a ResizeObserver, which jsdom lacks. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 /** Runs pending timers and render hooks: the list opens and closes after a frame. */
 async function settle(fixture: { whenStable(): Promise<unknown> }): Promise<void> {
   for (let i = 0; i < 3; i++) {
@@ -149,12 +142,10 @@ const activeOption = () => {
 
 describe('NeatSelect', () => {
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     // Brain scrolls the active option into view, which jsdom cannot do.
     HTMLElement.prototype.scrollIntoView = vi.fn();
   });
   afterEach(() => {
-    vi.unstubAllGlobals();
     delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
     document.querySelectorAll('.cdk-overlay-container').forEach((container) => container.remove());
   });

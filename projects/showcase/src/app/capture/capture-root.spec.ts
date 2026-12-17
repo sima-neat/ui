@@ -5,13 +5,6 @@ import { GROUPS } from '../docs/topics';
 import { CaptureRoot } from './capture-root';
 import { captureConfig } from './capture.config';
 
-/** jsdom has no ResizeObserver; the examples' sizes are not what these specs check. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 /** Each generated topic, which has examples. */
 const topics = GROUPS.flatMap(placedTopics).flatMap(({ topic }) =>
   topic.load ? [{ id: topic.id, load: topic.load }] : [],
@@ -28,7 +21,6 @@ describe('the capture app', () => {
   }
 
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     // jsdom has no canvas, and says so on the console; charts and the video tile draw on one.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     TestBed.configureTestingModule({ providers: captureConfig.providers });
@@ -37,7 +29,6 @@ describe('the capture app', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

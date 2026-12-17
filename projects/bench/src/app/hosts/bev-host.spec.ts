@@ -8,10 +8,6 @@ import { BEV_MEASURE_MS, BEV_WARMUP_MS, BevHost, loadSize } from './bev-host';
 describe('BevHost', () => {
   it('feeds the view the load at 20 Hz', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(BevHost);
     fixture.detectChanges();
@@ -41,10 +37,6 @@ describe('BevHost', () => {
 
   it('says so when too few frames come to measure by', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
     // Frames that never come, as in a browser without a display.
     vi.stubGlobal(
       'requestAnimationFrame',

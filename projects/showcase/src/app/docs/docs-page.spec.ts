@@ -101,12 +101,6 @@ const PAGE_NAV: DocsPageNav = {
   ],
 };
 
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('DocsPage', () => {
   let scrolled: Element[];
 
@@ -155,7 +149,6 @@ describe('DocsPage', () => {
   beforeEach(() => {
     localStorage.clear();
     scrolled = [];
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     // jsdom lays nothing out: each element with an id gets a top of its own, so the top that
     // `neat-page` scrolls a box to says which element it scrolled to.
     const tops = new Map<number, Element>();
@@ -174,7 +167,6 @@ describe('DocsPage', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as Partial<HTMLElement>).scrollTo;
   });

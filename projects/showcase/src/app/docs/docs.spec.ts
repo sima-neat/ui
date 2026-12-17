@@ -176,13 +176,6 @@ describe('the docs topics', () => {
   });
 });
 
-/** jsdom has no ResizeObserver; the pages' sizes are not what these specs check. */
-class NoopResizeObserver {
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-}
-
 describe('every docs topic in the app', () => {
   let fixture: ComponentFixture<App>;
   let router: Router;
@@ -190,7 +183,6 @@ describe('every docs topic in the app', () => {
   const content = (): HTMLElement => root().querySelector('neat-shell main.content') as HTMLElement;
 
   beforeEach(async () => {
-    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     TestBed.configureTestingModule({ providers: appConfig.providers });
     router = TestBed.inject(Router);
@@ -210,7 +202,6 @@ describe('every docs topic in the app', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     localStorage.clear();
   });
