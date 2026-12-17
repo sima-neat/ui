@@ -61,6 +61,6 @@ jobs:
             --jq ".[] | select(.object.sha == \"$GITHUB_SHA\") | .ref | ltrimstr(\"refs/tags/\")")
           for tag in $tags; do
             if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-              echo "::error::The tag $tag reached the repository at this commit, but its GitHub release was not created, so nothing was published, and a re-run would release nothing. A repository admin deletes the tag (git push origin :refs/tags/$tag), then re-runs this failed run, which releases the same version."
+              echo "::error::The tag $tag reached the repository at this commit, but its GitHub release was not created, so nothing was published, and a re-run would release nothing. A repository admin deletes the tag (git push origin :refs/tags/$tag), then re-runs this failed run, which releases the same version. If a later release run has started since, see CONTRIBUTING.md, When a release goes wrong."
             fi
           done

@@ -190,7 +190,13 @@ The GitHub releases are the changelog; the repo has no `CHANGELOG.md`.
   release exists. The run's last step then names the tag. A re-run alone would release nothing,
   since it takes the tag for the last release: a repository admin deletes the tag first,
   `git push origin :refs/tags/v<version>`, then re-runs the failed run, which releases the same
-  version.
+  version. Merge nothing into `main` until it has. That way holds only while no later run of the
+  release workflow has started: runs on `main` queue, and the next one starts once the failed one
+  ends, takes the tag for the last release and releases from there (a re-run of the failed run
+  then releases nothing, since its commit is behind `main`). If one has started, keep the tag and
+  have an admin create its release by hand, with the notes of the release PR's preview comment:
+  `gh release create v<version> --verify-tag --title v<version> --notes-file <notes.md>`. That
+  starts the publish workflow as any release does.
 - **The publish run fails.** Re-run it from the Actions tab; it can be repeated. A version npm
   already has is not staged again: the run attaches the tarball npm serves to the release instead.
   A version staged and still waiting for its approval is refused by npm, so a re-run fails until
