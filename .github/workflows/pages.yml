@@ -12,6 +12,8 @@ name: Pages
 #
 # The release is built in a worktree of its own (`release/`), and main's tools/pages-routes.mjs
 # gives each of its addresses a page, so the tools that deploy are main's, whatever the release.
+# The release's version is written into it by main's tools/set-kit-version.mjs (a tag up to
+# v0.50.0 already holds its version in the tree), which needs no install, as only `release/` has one.
 on:
   workflow_run:
     workflows: [Publish]
@@ -53,6 +55,8 @@ jobs:
             exit 1
           fi
           git worktree add --detach release "$tag"
+          # The repo holds a placeholder version; main's tool writes the tag's into the release.
+          node tools/set-kit-version.mjs --tag "$tag" --root release
           echo "::notice::Deploying the showcase of $tag."
       - uses: actions/setup-node@v6
         with:

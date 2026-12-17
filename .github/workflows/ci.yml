@@ -1,9 +1,9 @@
 name: CI
 
-# On a push to main and on every pull request.
+# On a push to main or develop and on every pull request.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 permissions:
