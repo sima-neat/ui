@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { titleProblems } from './pr-title.mjs';
-import { TYPES } from './release/rules.mjs';
+import { TYPES } from './rules.mjs';
 
 describe('titleProblems', () => {
   it('passes a Conventional Commit title', () => {
@@ -110,6 +110,35 @@ describe('titleProblems', () => {
         '- BREAKING CHANGE: x',
       ]) {
         assert.deepEqual(titleProblems('fix: a', body), [], body);
+      }
+    });
+
+    it('passes a note of several lines, which the release notes show whole', () => {
+      const body = 'Text.\n\nBREAKING CHANGE: apps must y\nand call init() first.';
+      assert.deepEqual(titleProblems('feat(map)!: x', body), []);
+      assert.deepEqual(titleProblems('feat(map)!: x', body.replaceAll('\n', '\r\n')), []);
+    });
+
+    it('fails when a line of dashes before the note ends the message for the parser', () => {
+      for (const body of [
+        'Text\n\n---\n\nBREAKING CHANGE: apps must y',
+        'Text\n-- a line in dashes --\n\nBREAKING CHANGE: apps must y',
+      ]) {
+        const problems = titleProblems('feat(map)!: x', body);
+        assert.equal(problems.length, 1, body);
+        assert.match(problems[0], /would show the `BREAKING CHANGE:` paragraph as "x"/, body);
+      }
+    });
+
+    it('fails when a # reference on a later line of the note ends it', () => {
+      for (const body of [
+        'BREAKING CHANGE: apps must y\nsee #7 for more\nand this line',
+        'BREAKING CHANGE: apps must y\nuse #ff0000 now\nand this line',
+        'BREAKING CHANGE: apps must y\nCloses #7',
+      ]) {
+        const problems = titleProblems('feat(map)!: x', body);
+        assert.equal(problems.length, 1, body);
+        assert.match(problems[0], /would show the `BREAKING CHANGE:` paragraph as "apps must y"/);
       }
     });
 

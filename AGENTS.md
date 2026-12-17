@@ -776,8 +776,8 @@ fails a built package that names one. ESLint catches static imports only; a dyna
 is covered by `check:dist` alone. Why: apps install the kit, never the bench's tools. The capture
 tool is a `.mjs` file under `tools/`, outside the ESLint rule, and never part of the package.
 **The release tools (`tools/release/`) are dev-only too,** a package of their own with its own
-lockfile and exact versions, installed only in CI (the release and preview workflows and the
-release tests), never a dependency of the workspace or the kit; its dependencies, `npm`
+lockfile and exact versions, installed only in CI (the release, preview and PR title workflows
+and the release tests), never a dependency of the workspace or the kit; its dependencies, `npm`
 (Artistic-2.0) among them, never reach the package or an app.
 **The diagram's bench seam is an agreed exception** to exporting only what an app needs.
 `projects/neat-ui/diagram/src/bench-seam.ts` re-exports, for the bench alone, the internals it

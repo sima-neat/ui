@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { titleProblems } from '../pr-title.mjs';
+import { titleProblems } from './pr-title.mjs';
 import { preview, renderComment } from './preview.mjs';
 import { TYPES } from './rules.mjs';
 
@@ -72,6 +72,22 @@ describe('preview', () => {
     ]) {
       const breaking = (await run(`fix: a\n\n${body}`)).type === 'minor';
       assert.equal(titleProblems('fix: a', body).length > 0, breaking, body);
+    }
+  });
+
+  it('passes a breaking change in the PR title check only when the notes show its whole note', async () => {
+    const end = 'and the end of the note';
+    for (const body of [
+      `What.\n\nBREAKING CHANGE: apps must y\n${end}`,
+      `What.\n\n---\n\nBREAKING CHANGE: apps must y\n${end}`,
+      `What.\n- a line in dashes -\n\nBREAKING CHANGE: apps must y\n${end}`,
+      `BREAKING CHANGE: apps must y\nsee #7\n${end}`,
+      `BREAKING CHANGE: apps must y\nuse #ff0000 now\n${end}`,
+      `BREAKING CHANGE: apps must y\nCloses #7\n${end}`,
+      `BREAKING CHANGE: apps must use #ff0000\n${end}`,
+    ]) {
+      const whole = (await run(`feat(map)!: x\n\n${body}`)).notes.includes(end);
+      assert.equal(titleProblems('feat(map)!: x', body).length === 0, whole, body);
     }
   });
 

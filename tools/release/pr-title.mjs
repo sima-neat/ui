@@ -5,9 +5,42 @@
 // commit parser finds a note on any line, not only at a paragraph's start, in any case and after
 // spaces, `*` or `|`, and takes everything after it as part of the note, so a note line anywhere
 // needs the `!`, and the first one must lie in the last paragraph.
+//
+// The parser also ends a message at a line that starts and ends with `-` (`---`), and a note at a
+// `#` reference on a line after its first, so a note can lose text that the release notes then
+// leave out. Rather than copy those rules, the check parses the message with the parser the
+// release notes use, set up as the release notes generator sets it up, and compares the note it
+// finds with the note as written. That is why the check lives here and runs after `npm ci`.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { NOTE_KEYWORDS, TYPES } from './release/rules.mjs';
+import { CommitParser } from 'conventional-commits-parser';
+import releaseConfig from './release.config.mjs';
+import { NOTE_KEYWORDS, TYPES } from './rules.mjs';
+
+const NOTES_PLUGIN = '@semantic-release/release-notes-generator';
+
+/**
+ * The parser the release notes generator makes (`generateNotes` in its `index.js`): GitHub's
+ * reference words and issue prefixes from its host table, then the preset's parser options, then
+ * the plugin's own. The host table is not in the package's exports, so it is read by its path.
+ */
+async function releaseNotesParser() {
+  const [, options] = releaseConfig.plugins.find(
+    (plugin) => Array.isArray(plugin) && plugin[0] === NOTES_PLUGIN,
+  );
+  const { default: loadPreset } = await import(`conventional-changelog-${options.preset}`);
+  const hostsUrl = new URL('lib/hosts-config.js', import.meta.resolve(NOTES_PLUGIN));
+  const { referenceActions, issuePrefixes } = (await import(hostsUrl)).default.github;
+  const preset = await loadPreset(options.presetConfig);
+  return new CommitParser({
+    referenceActions,
+    issuePrefixes,
+    ...preset.parser,
+    ...options.parserOpts,
+  });
+}
+
+const parser = await releaseNotesParser();
 
 const TITLE = /^([A-Za-z]+)(\([^()\s][^()]*\))?(!)?: (\S.*)$/;
 const TYPE_LIST = Object.keys(TYPES)
@@ -25,6 +58,33 @@ const NOTE_LINE = new RegExp(`^[\\s|*]*(?:${NOTE_KEYWORDS.join('|')})[:\\s]+`, '
 
 /** Whether any line of a paragraph starts a breaking-change note. */
 const hasNote = (paragraph) => paragraph.split('\n').some((line) => NOTE_LINE.test(line));
+
+/** Text with every run of white space made one space, trimmed. */
+const squeezed = (text) => text.split(/\s+/).filter(Boolean).join(' ');
+
+/**
+ * The text of the note as written: the last paragraph from its first note line on, without the
+ * keywords that start note lines.
+ */
+const writtenNote = (paragraph) => {
+  const lines = paragraph.split('\n');
+  const first = lines.findIndex((line) => NOTE_LINE.test(line));
+  return squeezed(
+    lines
+      .slice(first)
+      .map((line) => line.replace(NOTE_LINE, ''))
+      .join('\n'),
+  );
+};
+
+/** The text of the notes the release notes would show for a commit of this title and body. */
+const parsedNote = (title, body) =>
+  squeezed(
+    parser
+      .parse(`${title}\n\n${body.replaceAll('\r\n', '\n')}`)
+      .notes.map((note) => note.text)
+      .join('\n'),
+  );
 
 /** The paragraphs of a description, trimmed, with no empty ones. */
 const paragraphs = (body) =>
@@ -61,6 +121,14 @@ export function titleProblems(title, body) {
     return [
       "The `BREAKING CHANGE:` paragraph must be the description's last paragraph, since everything after it counts as part of the note. Move it to the end.",
     ];
+  }
+  if (bang) {
+    const shown = parsedNote(title, body);
+    if (shown !== writtenNote(all.at(-1))) {
+      return [
+        `The release notes would show the \`BREAKING CHANGE:\` paragraph as "${shown}", not all of it. The commit parser ends the message at a line that starts and ends with \`-\` (such as \`---\`), anywhere in the description, and ends the note at a \`#\` reference (\`#7\`, or a color such as \`#ff0000\`) on a line after its first. Reword or remove such lines.`,
+      ];
+    }
   }
   if (!bang && firstNote >= 0) {
     return [

@@ -1,6 +1,5 @@
 // The release rules, stated once: which commit types make which release. The semantic-release
-// configuration and the PR title check both read this file, so they cannot disagree. It has no
-// dependencies, so the check runs without `npm ci`.
+// configuration and the PR title check both read this file, so they cannot disagree.
 //
 // The kit is below 1.0, so a breaking change makes a minor release, not a major one.
 

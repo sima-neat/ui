@@ -21,4 +21,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
-      - run: node tools/pr-title.mjs
+      # The check parses the title and description with the release's own commit parser.
+      - run: npm ci --ignore-scripts --prefix tools/release
+      - run: node tools/release/pr-title.mjs

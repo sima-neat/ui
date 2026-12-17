@@ -119,12 +119,15 @@ starts with `BREAKING CHANGE:` and says what an app must change. The paragraph g
 release notes; the rest of the description does not. Below version 1.0, a breaking change releases
 a minor version, not a major one.
 
-The check `pr-title` (`.github/workflows/pr-title.yml`, rule in `tools/pr-title.mjs`) fails while
-the title is not in this form, or while the `!` and a `BREAKING CHANGE:` note do not go together.
-semantic-release counts a line that starts with `BREAKING CHANGE:` as a note wherever it stands,
-and everything after it as part of the note, so the check also fails a note that does not start in
-the description's last paragraph. Editing the title or the description runs it again. It is a
-required check on `develop`, so a PR cannot merge until it passes.
+The check `pr-title` (`.github/workflows/pr-title.yml`, rule in `tools/release/pr-title.mjs`) fails
+while the title is not in this form, or while the `!` and a `BREAKING CHANGE:` note do not go
+together. semantic-release counts a line that starts with `BREAKING CHANGE:` as a note wherever it
+stands, and everything after it as part of the note, so the check also fails a note that does not
+start in the description's last paragraph. And it fails a note the release notes would cut short:
+the commit parser ends the message at a line that starts and ends with `-` (such as `---`), and the
+note at a `#` reference (`#7`, a color such as `#ff0000`) on a line after its first. Editing the
+title or the description runs it again. It is a required check on `develop`, so a PR cannot merge
+until it passes.
 
 Do not edit the commit message in GitHub's squash dialog: the check reads the PR, not the dialog,
 so an edit there skips it. Edit the PR's title or description instead.
