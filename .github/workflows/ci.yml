@@ -27,6 +27,7 @@ jobs:
       - run: npm run lint
       - run: npm test -- --watch=false
       - run: npm run test:tools
+      - run: npm ci --prefix tools/release && npm test --prefix tools/release
       - run: npm run build
       - run: npm run check:dist
       - run: npm run build:showcase

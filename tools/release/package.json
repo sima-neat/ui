@@ -1,0 +1,13 @@
+{
+  "name": "neat-ui-release",
+  "private": true,
+  "description": "semantic-release for the kit's releases, apart from the workspace: the release workflow and the release PR's preview install it with npm ci here.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test release.test.mjs"
+  },
+  "dependencies": {
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "semantic-release": "25.0.9"
+  }
+}

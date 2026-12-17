@@ -1,0 +1,43 @@
+name: Release
+
+# On a push to main, which is a release PR from develop merged: semantic-release reads the commits
+# since the newest release tag, picks the next version and creates the tag `v<version>` and the
+# GitHub release with its notes (tools/release/release.config.mjs). That release starts
+# publish.yml. It commits nothing, and a push whose commits make no release releases nothing.
+#
+# The tag and the release are made with the neat-ui-release app's token: what the default token
+# creates starts no workflow, and the tag ruleset lets only the app create `v*` tags.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time, and a running one is never canceled: it may have pushed its tag already.
+# A later push waits; the newest waiting push replaces an older waiting one, whose commits it holds.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --prefix tools/release
+      - run: tools/release/node_modules/.bin/semantic-release --extends ./tools/release/release.config.mjs
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}

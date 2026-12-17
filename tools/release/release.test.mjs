@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { preview, renderComment } from './preview.mjs';
+import { TYPES } from './rules.mjs';
+
+const cwd = import.meta.dirname;
+let hash = 0;
+const commit = (message) => ({ hash: (++hash).toString(16).padStart(40, '0'), message });
+const run = (...messages) => preview({ cwd, commits: messages.map(commit), lastRelease: '0.50.0' });
+
+describe('preview', () => {
+  it('makes a minor release of a feature', async () => {
+    const result = await run('feat(map): x');
+    assert.equal(result.version, '0.51.0');
+    assert.equal(result.type, 'minor');
+  });
+
+  it('makes a patch release of a fix and of a performance change', async () => {
+    assert.equal((await run('fix: x')).version, '0.50.1');
+    assert.equal((await run('perf: x')).version, '0.50.1');
+  });
+
+  it('makes a minor release of a breaking change and puts its note in the notes', async () => {
+    const result = await run('feat(map)!: x\n\nWhat it does.\n\nBREAKING CHANGE: apps must y');
+    assert.equal(result.version, '0.51.0');
+    assert.equal(result.type, 'minor');
+    const breaking = result.notes.indexOf('BREAKING CHANGES');
+    assert.ok(breaking >= 0, result.notes);
+    assert.ok(result.notes.indexOf('apps must y', breaking) > breaking, result.notes);
+    assert.ok(!result.notes.includes('What it does'), result.notes);
+  });
+
+  it('releases nothing for documentation and a merge commit', async () => {
+    const result = await run('docs: x', 'Merge pull request #9 from sima-neat/develop\n\nRelease');
+    assert.equal(result.version, null);
+    assert.equal(result.type, null);
+    assert.equal(result.notes, '');
+    assert.equal(result.counted, 0);
+    assert.equal(result.total, 2);
+  });
+
+  it('takes the highest release of several commits and lists them all', async () => {
+    const result = await run('feat: a', 'fix: b');
+    assert.equal(result.version, '0.51.0');
+    assert.equal(result.counted, 2);
+    assert.match(result.notes, /\* a\b/);
+    assert.match(result.notes, /\* b\b/);
+  });
+
+  it('gives each type the release its rule names', async () => {
+    for (const [type, release] of Object.entries(TYPES)) {
+      // A revert counts as one with the line the preset reads it by, as `git revert` writes it.
+      const body = type === 'revert' ? `\n\nThis reverts commit ${'a'.repeat(40)}.` : '';
+      assert.equal((await run(`${type}: x${body}`)).type, release, type);
+    }
+  });
+
+  it('reads the commits since the newest release tag merged into HEAD', async (t) => {
+    const repo = mkdtempSync(join(tmpdir(), 'release-preview-'));
+    t.after(() => rmSync(repo, { recursive: true, force: true }));
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
+        cwd: repo,
+        encoding: 'utf8',
+      });
+    const commitFile = (message) => {
+      writeFileSync(join(repo, 'file.txt'), message);
+      git('add', 'file.txt');
+      git('commit', '--quiet', '-m', message);
+    };
+    git('init', '--quiet', '--initial-branch=develop');
+    commitFile('feat: before');
+    git('tag', 'v0.50.0');
+    commitFile('fix: after');
+    commitFile('docs: after');
+    git('checkout', '--quiet', '-b', 'other');
+    commitFile('feat: elsewhere');
+    git('tag', 'v0.60.0');
+    git('checkout', '--quiet', 'develop');
+
+    const result = await preview({ cwd: repo });
+    assert.equal(result.version, '0.50.1');
+    assert.equal(result.counted, 1);
+    assert.equal(result.total, 2);
+  });
+});
+
+describe('renderComment', () => {
+  it('starts with the marker the workflow finds it by', async () => {
+    assert.ok(renderComment(await run('feat: a')).startsWith('<!-- release-preview -->\n'));
+  });
+
+  it('names the version and holds the notes', async () => {
+    const comment = renderComment(await run('feat: a'));
+    assert.match(comment, /`0\.51\.0`/);
+    assert.match(comment, /\* a\b/);
+  });
+
+  it('says the merge releases nothing when no commit makes a release', async () => {
+    const comment = renderComment(await run('docs: x'));
+    assert.match(comment, /releases nothing/);
+  });
+});
