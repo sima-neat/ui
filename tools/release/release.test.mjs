@@ -53,10 +53,17 @@ describe('preview', () => {
 
   it('gives each type the release its rule names', async () => {
     for (const [type, release] of Object.entries(TYPES)) {
-      // A revert counts as one with the line the preset reads it by, as `git revert` writes it.
-      const body = type === 'revert' ? `\n\nThis reverts commit ${'a'.repeat(40)}.` : '';
-      assert.equal((await run(`${type}: x${body}`)).type, release, type);
+      assert.equal((await run(`${type}: x`)).type, release, type);
     }
+  });
+
+  it('makes a patch release of a revert whose description is what GitHub writes', async () => {
+    assert.equal((await run('revert: x\n\nReverts sima-neat/ui#7')).version, '0.50.1');
+  });
+
+  it('keeps a breaking revert a minor release', async () => {
+    const result = await run('revert!: x\n\nBREAKING CHANGE: apps must y');
+    assert.equal(result.type, 'minor');
   });
 
   it('reads the commits since the newest release tag merged into HEAD', async (t) => {
