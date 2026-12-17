@@ -57,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # semantic-release's tags are lightweight: the ref names the commit itself.
-          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
             --jq ".[] | select(.object.sha == \"$GITHUB_SHA\") | .ref | ltrimstr(\"refs/tags/\")")
           for tag in $tags; do
             if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
