@@ -1142,7 +1142,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "A screen reader hears a summary of the objects in view: \"3 car, 1 bus in view\". It counts the objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second."
+              "text": "A screen reader hears a summary of the objects, pins and navigation chevron in view, such as \"3 car, 1 pin in view\". It counts their positions inside the rectangle around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second."
             }
           ]
         },

@@ -4756,7 +4756,15 @@ export interface Round {
 
 /** The round `seconds` after the start. */
 export function roundAt(seconds: number): Round {
-  const progress = (SPEED * seconds) % LENGTH;
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
   const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
   return {
     route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
@@ -5140,8 +5148,8 @@ Tilt or turn the map to see how Camera A and Survey site overlap.
 `15-pins.example.ts`
 
 ```ts
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima-palette/ui';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NeatButton, NeatViewport } from '@sima-palette/ui';
 import { NeatCard } from '@sima-palette/ui/card';
 import { NeatMap, type NeatMapPin } from '@sima-palette/ui/map';
 import { NeatSwitch } from '@sima-palette/ui/switch';
@@ -5160,7 +5168,7 @@ export class Pins {
   protected readonly bounds = AREA_BOUNDS;
   protected readonly center = ROUND_CENTER;
   protected readonly zooms = [15, 19] as const;
-  protected readonly pitch = signal(0);
+  protected readonly narrow = inject(NeatViewport).narrow;
   protected readonly routes = [roundAt(35).route];
   protected readonly places: readonly NeatMapPin[] = [
     {
@@ -5230,44 +5238,19 @@ export class Pins {
 
 ```html
 <div class="pins-example">
-  <div class="map-and-controls">
-    <div class="camera">
-      <button
-        neatButton
-        type="button"
-        variant="outlined"
-        size="small"
-        [pressed]="pitch() === 0"
-        (click)="pitch.set(0)"
-      >
-        2D
-      </button>
-      <button
-        neatButton
-        type="button"
-        variant="outlined"
-        size="small"
-        [pressed]="pitch() > 0"
-        (click)="pitch.set(58)"
-      >
-        3D
-      </button>
-    </div>
-    <neat-map
-      [tiles]="tiles"
-      label="Places around a delivery route"
-      [center]="center"
-      [zoom]="16"
-      [zoomExtent]="zooms"
-      [panBounds]="bounds"
-      [(pitch)]="pitch"
-      [routes]="routes"
-      [pins]="pins()"
-      (pinActivated)="toggleSelected($event)"
-      (pinHovered)="hovered.set($event)"
-      interactive
-    />
-  </div>
+  <neat-map
+    [tiles]="tiles"
+    label="Places around a delivery route"
+    [center]="center"
+    [zoom]="narrow() ? 15 : 16"
+    [zoomExtent]="zooms"
+    [panBounds]="bounds"
+    [routes]="routes"
+    [pins]="pins()"
+    (pinActivated)="toggleSelected($event)"
+    (pinHovered)="hovered.set($event)"
+    interactive
+  />
   <neat-card title="Places">
     <ul class="places">
       @for (place of places; track place.id) {
@@ -5411,7 +5394,15 @@ export interface Round {
 
 /** The round `seconds` after the start. */
 export function roundAt(seconds: number): Round {
-  const progress = (SPEED * seconds) % LENGTH;
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
   const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
   return {
     route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
@@ -5680,24 +5671,15 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
   gap: var(--neat-space-4);
 }
 
-.map-and-controls {
+neat-map {
   flex: 2 1 27rem;
   min-width: 0;
+  height: 27rem;
 }
 
 neat-card {
   flex: 1 1 14rem;
   min-width: 0;
-}
-
-.camera {
-  display: flex;
-  gap: var(--neat-space-2);
-  margin-bottom: var(--neat-space-2);
-}
-
-neat-map {
-  height: 27rem;
 }
 
 .places {
@@ -5737,12 +5719,12 @@ Bind `navigationChevron` to the vehicle's position and compass bearing. Drag Rou
 `16-navigation-chevron.example.ts`
 
 ```ts
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NeatButton } from '@sima-palette/ui';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NeatButton, NeatViewport } from '@sima-palette/ui';
 import { NeatMap, type NeatMapNavigationChevron } from '@sima-palette/ui/map';
 import { NeatSlider } from '@sima-palette/ui/slider';
 import { AREA_BOUNDS, AREA_TILES } from './area';
-import { ROUND_CENTER, roundAt } from './drive';
+import { ROUND_CENTER, roundAtPercent } from './drive';
 
 @Component({
   selector: 'app-navigation-chevron',
@@ -5756,9 +5738,10 @@ export class NavigationChevron {
   protected readonly bounds = AREA_BOUNDS;
   protected readonly center = ROUND_CENTER;
   protected readonly zooms = [15, 19] as const;
-  protected readonly seconds = signal(40);
+  protected readonly narrow = inject(NeatViewport).narrow;
+  protected readonly position = signal(72);
   protected readonly size = signal<number | undefined>(undefined);
-  protected readonly round = computed(() => roundAt(this.seconds()));
+  protected readonly round = computed(() => roundAtPercent(this.position()));
   protected readonly routes = computed(() => [this.round().route]);
   protected readonly chevron = computed((): NeatMapNavigationChevron => {
     const { lon, lat, bearing } = this.round().frame.objects![0];
@@ -5774,7 +5757,7 @@ export class NavigationChevron {
   label="Navigation chevron on the delivery route"
   [tiles]="tiles"
   [center]="center"
-  [zoom]="16.6"
+  [zoom]="narrow() ? 15 : 16.6"
   [zoomExtent]="zooms"
   [panBounds]="bounds"
   [pitch]="58"
@@ -5785,7 +5768,7 @@ export class NavigationChevron {
 <div class="controls">
   <div class="field">
     <span>Route position</span>
-    <neat-slider label="Route position" [min]="0" [max]="55" [step]="0.1" [(value)]="seconds" />
+    <neat-slider label="Route position in percent" [min]="0" [max]="100" [step]="1" [(value)]="position" />
   </div>
   <div class="field">
     <span>Chevron size</span>
@@ -5794,7 +5777,7 @@ export class NavigationChevron {
     <span class="showcase-code">{{ size() ?? 38 }} px</span>
   </div>
   <button neatButton type="button" variant="outlined" size="small"
-    [disabled]="size() === undefined" (click)="size.set(undefined)">Reset size</button>
+    (click)="size.set(undefined)">Reset size</button>
 </div>
 ```
 
@@ -5908,7 +5891,15 @@ export interface Round {
 
 /** The round `seconds` after the start. */
 export function roundAt(seconds: number): Round {
-  const progress = (SPEED * seconds) % LENGTH;
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
   const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
   return {
     route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
@@ -6189,12 +6180,16 @@ neat-map {
 
 .field {
   flex: 1 1 14rem;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 neat-slider {
   flex: 1;
-  min-width: 4rem;
+  min-width: 2rem;
+}
+
+.showcase-code {
+  white-space: nowrap;
 }
 ```
 
@@ -6272,7 +6267,7 @@ The map is still by default. With `interactive`, a drag pans it, the wheel and a
 
 The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in every look.
 
-A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
+A screen reader hears a summary of the objects, pins and navigation chevron in view, such as "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
 
 While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
 

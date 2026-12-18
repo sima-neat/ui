@@ -1011,7 +1011,7 @@ describe('NeatMap', () => {
         host.routes.set([{ id: 'r', lonLat, waypoints: [stop, stop, stop] }]);
         fixture.detectChanges();
         runFrames();
-        expect(summary()).toBe('Nothing in view; 1 route, 1 stop');
+        expect(summary()).toBe('1 route, 1 stop');
         now = base + 2000;
         host.routes.set([
           { id: 'r', lonLat },
@@ -1019,7 +1019,7 @@ describe('NeatMap', () => {
         ]);
         fixture.detectChanges();
         runFrames();
-        expect(summary()).toBe('Nothing in view; 2 routes');
+        expect(summary()).toBe('2 routes');
       });
 
       it('changes at most once a second, to the newest frame and view', () => {
@@ -1529,6 +1529,32 @@ describe('NeatMap', () => {
         expect(host.pinPicks).toEqual(['depot']);
         expect(host.pinHovers).toEqual(['depot', null]);
         expect(host.picks).toEqual([]);
+      });
+
+      it('skips a fully clipped pin in tab order and restores its tab stop when visible', async () => {
+        let report!: IntersectionObserverCallback;
+        const observer = { observe: vi.fn(), disconnect: vi.fn() };
+        vi.stubGlobal('IntersectionObserver', class {
+          constructor(callback: IntersectionObserverCallback) {
+            report = callback;
+            return observer;
+          }
+        });
+        host.pins.set([depot]);
+        await settle();
+        const button = pins()[0].querySelector('button')!;
+        expect(observer.observe).toHaveBeenCalledWith(button);
+        const visible = (isIntersecting: boolean) =>
+          report([{ isIntersecting } as IntersectionObserverEntry], observer as unknown as IntersectionObserver);
+        visible(true);
+        expect(button.tabIndex).toBe(0);
+        visible(false);
+        expect(button.tabIndex).toBe(-1);
+        visible(true);
+        expect(button.tabIndex).toBe(0);
+        host.pins.set([]);
+        await settle();
+        expect(observer.disconnect).toHaveBeenCalledOnce();
       });
 
       it('stacks tied pins in input order and restacks with bearing in 3D without moving their buttons', async () => {

@@ -457,7 +457,7 @@ export class MapEngine {
     this.label = options.label;
     const [minZoom, maxZoom] = zoomRange(options.zoomExtent);
     try {
-      this.map = new module.Map({
+      this.map = this.createMap({
         container: options.container,
         center: [view.center.lon, view.center.lat],
         zoom: view.zoom,
@@ -494,6 +494,21 @@ export class MapEngine {
     this.map.on('sourcedata', this.onSourceData);
     this.map.on('idle', this.onIdle);
     this.setBusy(true);
+  }
+
+  private createMap(options: maplibre.MapOptions): maplibre.Map {
+    try {
+      return new this.module.Map(options);
+    } catch (error) {
+      // MapLibre cleans up the canvas when it cannot acquire the requested WebGL context.
+      if (
+        !options.canvasContextAttributes?.antialias ||
+        !(error instanceof maplibre.GPUInitializationError)
+      ) {
+        throw error;
+      }
+      return new this.module.Map({ ...options, canvasContextAttributes: { antialias: false } });
+    }
   }
 
   /**
@@ -1184,6 +1199,7 @@ export class MapEngine {
     if (exaggeration === this.terrainApplied) return;
     this.terrainApplied = exaggeration;
     this.standObjects();
+    this.request();
   }
 
   /** A terrain tile loaded: the ground under the 3D objects and pins may have moved. */

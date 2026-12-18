@@ -2,7 +2,7 @@
   label="Navigation chevron on the delivery route"
   [tiles]="tiles"
   [center]="center"
-  [zoom]="16.6"
+  [zoom]="narrow() ? 15 : 16.6"
   [zoomExtent]="zooms"
   [panBounds]="bounds"
   [pitch]="58"
@@ -13,7 +13,7 @@
 <div class="controls">
   <div class="field">
     <span>Route position</span>
-    <neat-slider label="Route position" [min]="0" [max]="55" [step]="0.1" [(value)]="seconds" />
+    <neat-slider label="Route position in percent" [min]="0" [max]="100" [step]="1" [(value)]="position" />
   </div>
   <div class="field">
     <span>Chevron size</span>
@@ -22,5 +22,5 @@
     <span class="showcase-code">{{ size() ?? 38 }} px</span>
   </div>
   <button neatButton type="button" variant="outlined" size="small"
-    [disabled]="size() === undefined" (click)="size.set(undefined)">Reset size</button>
+    (click)="size.set(undefined)">Reset size</button>
 </div>

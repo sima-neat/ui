@@ -115,12 +115,31 @@ export class NavigationChevronLayer implements CustomLayerInterface {
       .setPosition(mercatorX(lon), mercatorY(lat), elevation * heightPerMeter(center.lat));
     this.worldToClip.fromArray(input.defaultProjectionData.mainMatrix).multiply(this.placement);
 
-    // Measure the mesh after foreshortening and refine the scale for perspective.
-    let scale = heightPerMeter(lat);
-    for (let attempt = 0; attempt < 2; attempt++) {
+    // Clip-space w falls to zero at the eye plane. At close zoom a meter-sized trial mesh can
+    // cross it, so start with its vertices close to the anchor and keep them in front of the eye.
+    const matrix = this.worldToClip.elements;
+    const anchorW = matrix[15];
+    if (!(anchorW > 0)) return;
+    let approaching = 0;
+    for (const { x, y, z } of this.vertices) {
+      approaching = Math.max(approaching, -(matrix[3] * x + matrix[7] * y + matrix[11] * z));
+    }
+    const nearLimit = approaching > 0 ? (0.99 * anchorW) / approaching : Infinity;
+    let scale = Math.min(heightPerMeter(lat), nearLimit / 8);
+    let lower = 0;
+    let upper = nearLimit;
+    // Measure after foreshortening. Proportional steps converge quickly for small indicators.
+    // The projected hulls nest as the scale grows, so bisect the bracket for large indicators.
+    for (let attempt = 0; attempt < 18; attempt++) {
       const span = this.projectedSpan(scale, clientWidth, clientHeight);
       if (!Number.isFinite(span) || span === 0) return;
-      scale *= this.size / span;
+      if (Math.abs(span - this.size) < 0.05 || (scale === nearLimit && span < this.size)) break;
+      if (span < this.size) lower = scale;
+      else upper = scale;
+      const proportional = (scale * this.size) / span;
+      scale = attempt < 3 || !Number.isFinite(upper)
+        ? Math.min(upper, Math.max(lower, proportional))
+        : (lower + upper) / 2;
     }
     if (!Number.isFinite(scale)) return;
     this.camera.projectionMatrix.copy(this.worldToClip).scale(this.scale.setScalar(scale));

@@ -30,7 +30,7 @@ export const MAP_GLYPHS = [...glyphFiles(), 'OFL.txt'];
  * The 3D models of `neat-map` and their license, under `assets/neat-map/models/`: the Kenney sedan
  * (tools/map-model.mjs) and its CC0 text.
  */
-export const MAP_MODELS = ['navigation-chevron.gltf', 'sedan.glb', 'License.txt'];
+export const MAP_MODELS = ['navigation-chevron.glb', 'sedan.glb', 'License.txt'];
 /**
  * The Planetiler profile of the map's extras, which an app cuts its own extras with (`NeatMap`'s
  * doc), outside `assets/` so an app that copies the map's folder does not serve it.

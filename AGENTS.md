@@ -1781,7 +1781,7 @@ and a style language are where a renderer's years go.
   map's grabbing cursor. The app supplies selection and visibility through the list.
 - **Navigation chevron** (`navigationChevron`, `NeatMapNavigationChevron`) gives the vehicle's
   position, compass bearing and optional screen size. One orange and white mesh, in
-  `models/navigation-chevron.gltf`, draws at all pitches in its own depth-tested layer. The layer
+  `models/navigation-chevron.glb`, draws at all pitches in its own depth-tested layer. The layer
   corrects for perspective to keep the longest projected span at the requested size (38 CSS px
   by default). It shares the map's lazy three.js load and draws independently of frame objects and
   their hit tests. Pass a pose or `null` at creation to request a multisampled canvas.

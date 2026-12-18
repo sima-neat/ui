@@ -168,7 +168,7 @@ function mapColors(
 
 /** MapLibre's worker, in the map's assets folder. */
 const WORKER_FILE = 'maplibre-gl-worker.mjs';
-const NAVIGATION_MODEL = 'models/navigation-chevron.gltf';
+const NAVIGATION_MODEL = 'models/navigation-chevron.glb';
 /** The label fonts' address in the map's assets folder, with MapLibre's placeholders. */
 const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
 
@@ -357,8 +357,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  * contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in
  * its corner in every look.
  *
- * A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the
- * objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on
+ * A screen reader hears a summary of the objects, pins and navigation chevron in view, such as
+ * "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on
  * a turned or tilted map it counts a little more than shows, toward the horizon most. The summary
  * changes at most once a second.
  *
@@ -729,6 +729,8 @@ export class NeatMap {
   private summaryOf: {
     frame: NeatMapFrame | null;
     routes: readonly NeatMapRoute[];
+    pins: readonly NeatMapPin[];
+    navigationChevron: NeatMapNavigationChevron | null | undefined;
     shown: NeatMapBounds;
   } | null = null;
   private summaryAt = -Infinity;
@@ -908,6 +910,8 @@ export class NeatMap {
       this.styles();
       this.modelAddresses();
       this.routes();
+      this.pins();
+      this.navigationChevron();
       untracked(() => this.schedule());
     });
     // An object the app hovers is outlined, and one it follows centered, at the next frame.
@@ -1456,7 +1460,15 @@ export class NeatMap {
     shown: NeatMapBounds,
   ): void {
     const of = this.summaryOf;
-    if (of?.frame === frame && of.routes === routes && sameBounds(of.shown, shown)) return;
+    const pins = untracked(this.pins);
+    const navigationChevron = untracked(this.navigationChevron);
+    if (
+      of?.frame === frame &&
+      of.routes === routes &&
+      of.pins === pins &&
+      of.navigationChevron === navigationChevron &&
+      sameBounds(of.shown, shown)
+    ) return;
     if (this.summaryTimer !== undefined) return;
     const wait = this.summaryAt + SUMMARY_MS - performance.now();
     if (wait > 0) {
@@ -1468,9 +1480,9 @@ export class NeatMap {
       }, wait);
       return;
     }
-    this.summaryOf = { frame, routes, shown };
+    this.summaryOf = { frame, routes, pins, navigationChevron, shown };
     this.summaryAt = performance.now();
-    const text = summaryText(frame?.objects, shown, routes);
+    const text = summaryText(frame?.objects, shown, routes, { pins, navigationChevron });
     if (text === this.summary) return;
     this.summary = text;
     this.summaryElement().nativeElement.textContent = text;

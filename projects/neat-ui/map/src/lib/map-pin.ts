@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  NgZone,
+  viewChild,
+} from '@angular/core';
 import { NeatIcon } from '@sima-palette/ui';
 import type { NeatMapPin } from './model';
 
@@ -24,6 +33,7 @@ import type { NeatMapPin } from './model';
     </ng-template>
     @if (pin().interactive) {
       <button
+        #button
         type="button"
         class="pill neat-map-pin-button"
         [attr.aria-label]="pin().label"
@@ -39,4 +49,28 @@ import type { NeatMapPin } from './model';
 })
 export class MapPin {
   readonly pin = input.required<NeatMapPin>();
+  private readonly button = viewChild<ElementRef<HTMLButtonElement>>('button');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly zone = inject(NgZone);
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const button = this.button()?.nativeElement;
+      const root = this.host.closest('neat-map');
+      const Observer = this.host.ownerDocument.defaultView?.IntersectionObserver;
+      if (!button || !root || !Observer) return;
+      // Keep tab order tied to the list while skipping pins fully clipped by the map.
+      this.zone.runOutsideAngular(() => {
+        button.tabIndex = -1;
+        const observer = new Observer(
+          ([entry]) => {
+            button.tabIndex = entry.isIntersecting ? 0 : -1;
+          },
+          { root },
+        );
+        observer.observe(button);
+        onCleanup(() => observer.disconnect());
+      });
+    });
+  }
 }

@@ -1,42 +1,17 @@
 <div class="pins-example">
-  <div class="map-and-controls">
-    <div class="camera">
-      <button
-        neatButton
-        type="button"
-        variant="outlined"
-        size="small"
-        [pressed]="pitch() === 0"
-        (click)="pitch.set(0)"
-      >
-        2D
-      </button>
-      <button
-        neatButton
-        type="button"
-        variant="outlined"
-        size="small"
-        [pressed]="pitch() > 0"
-        (click)="pitch.set(58)"
-      >
-        3D
-      </button>
-    </div>
-    <neat-map
-      [tiles]="tiles"
-      label="Places around a delivery route"
-      [center]="center"
-      [zoom]="16"
-      [zoomExtent]="zooms"
-      [panBounds]="bounds"
-      [(pitch)]="pitch"
-      [routes]="routes"
-      [pins]="pins()"
-      (pinActivated)="toggleSelected($event)"
-      (pinHovered)="hovered.set($event)"
-      interactive
-    />
-  </div>
+  <neat-map
+    [tiles]="tiles"
+    label="Places around a delivery route"
+    [center]="center"
+    [zoom]="narrow() ? 15 : 16"
+    [zoomExtent]="zooms"
+    [panBounds]="bounds"
+    [routes]="routes"
+    [pins]="pins()"
+    (pinActivated)="toggleSelected($event)"
+    (pinHovered)="hovered.set($event)"
+    interactive
+  />
   <neat-card title="Places">
     <ul class="places">
       @for (place of places; track place.id) {

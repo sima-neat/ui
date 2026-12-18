@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
+import { GPUInitializationError } from 'maplibre-gl';
 import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -107,6 +108,22 @@ describe('MapEngine', () => {
   };
   const map = (index = 0): FakeMap => module.maps[index];
   const runFrames = () => frames.splice(0).forEach((frame) => frame(0));
+
+  it('creates a map without multisampling if its navigation context was refused', () => {
+    const Map = module.Map;
+    const create = vi.spyOn(module, 'Map').mockImplementation(function (options) {
+      if (options.canvasContextAttributes?.antialias) {
+        throw new GPUInitializationError(options.canvasContextAttributes, null);
+      }
+      return new Map(options);
+    });
+    make({ navigationAntialias: true });
+    expect(create.mock.calls.map(([options]) => options.canvasContextAttributes?.antialias)).toEqual([
+      true,
+      false,
+    ]);
+    expect(module.maps).toHaveLength(1);
+  });
 
   beforeEach(() => {
     module = fakeMaplibre();
@@ -1670,6 +1687,25 @@ describe('MapEngine', () => {
           expect(given().transition).toBeUndefined();
         });
 
+        it('restacks pins after terrain changes while the camera stays put', () => {
+          const engine = terrainEngine();
+          const north = KARLSRUHE.lat + 0.001;
+          map().elevation = (_, lat) => (lat > KARLSRUHE.lat ? 500 : 0);
+          engine.setTerrain(2);
+          tilt(30);
+          runFrames();
+          cameras.mockClear();
+          const frontness = () => {
+            const depth = engine.pinFrontness();
+            return depth(KARLSRUHE.lon, north) - depth(KARLSRUHE.lon, KARLSRUHE.lat);
+          };
+          expect(frontness()).toBeGreaterThan(0);
+          engine.setTerrain(null);
+          runFrames();
+          expect(cameras).toHaveBeenCalledOnce();
+          expect(frontness()).toBeLessThan(0);
+        });
+
         it('carries the terrain in a style given while tilted, so a scheme’s diff keeps it', () => {
           const engine = terrainEngine();
           engine.setTerrain(1.5);
@@ -1938,7 +1974,7 @@ describe('MapEngine', () => {
 
       it('draws a screen-sized navigation chevron independently of frame objects at every pitch', async () => {
         const engine = tiltEngine({ navigationAntialias: true });
-        const asset = 'https://h/ui/neat-map/models/navigation-chevron.gltf';
+        const asset = 'https://h/ui/neat-map/models/navigation-chevron.glb';
         const pose = { ...KARLSRUHE, bearing: 0 };
         const id = 'neat-navigation-chevron';
         Object.defineProperties(map().getCanvas(), {
@@ -1955,12 +1991,16 @@ describe('MapEngine', () => {
         expect(engine.hit(200, 150)).toBeNull();
         const renderer = renderers[0];
         const span = (matrix: Float64Array) => {
+          const before = renderer.projections.length;
           map().drawFrame(matrix);
+          expect(renderer.projections).toHaveLength(before + 1);
           const transform = new three.Matrix4().fromArray(renderer.projections.at(-1)!);
-          // Opposite corners of the test mesh viewed overhead.
-          const diagonal = new three.Vector3(2, 0, 4).applyMatrix4(transform);
-          const origin = new three.Vector3().applyMatrix4(transform);
-          return Math.hypot((diagonal.x - origin.x) * 200, (diagonal.y - origin.y) * 150);
+          const corners = [-1, 1].flatMap((x) =>
+            [-2, 2].map((z) => new three.Vector3(x, 0, z).applyMatrix4(transform)),
+          );
+          return Math.max(...corners.flatMap((a) =>
+            corners.map((b) => Math.hypot((a.x - b.x) * 200, (a.y - b.y) * 150)),
+          ));
         };
         expect(span(camera())).toBeCloseTo(38);
         engine.setNavigationChevron({ ...pose, size: 62 }, asset);
@@ -1970,6 +2010,10 @@ describe('MapEngine', () => {
         expect(span(camera())).toBeCloseTo(38);
         tilt(58);
         await settle();
+        const perspective = camera().map((entry, index) => (index % 4 < 2 ? 64 * entry : entry));
+        perspective[7] = 2 ** 25;
+        perspective[15] = 1 - perspective[7] * mercatorY(KARLSRUHE.lat);
+        expect(span(perspective)).toBeCloseTo(38, 1);
         expect(loadThree).toHaveBeenCalledTimes(1);
         expect(chevronOrder()).toEqual([id, WAYPOINT_LAYERS[0]]);
         expect(customAdds(id)).toHaveLength(1);

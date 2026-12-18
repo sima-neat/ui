@@ -3363,7 +3363,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," frame: NeatMapFrame;\n}\n\n"],
           ["comment","/** The round `seconds` after the start. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," roundAt(seconds: "],["keyword","number"],["text","): Round {\n  "],
-          ["keyword","const"],["text"," progress = (SPEED * seconds) % LENGTH;\n  "],
+          ["keyword","return"],["text"," roundAtDistance((SPEED * seconds) % LENGTH);\n}\n\n"],
+          ["comment","/** A position along the route, including the end at 100 percent. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","function"],["text"," roundAtPercent(percent: "],["keyword","number"],["text","): Round {\n  "],
+          ["keyword","return"],["text"," roundAtDistance((percent / 100) * LENGTH);\n}\n\n"],
+          ["keyword","function"],["text"," roundAtDistance(progress: "],["keyword","number"],["text","): Round {\n  "],
           ["keyword","const"],["text"," passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;\n  "],
           ["keyword","return"],["text"," {\n    route: { id: "],
           ["string","'round'"],["text",", lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },\n    frame: {\n      objects: [\n        {\n          id: "],
@@ -3569,6 +3573,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     ],
     "shows": [
       "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatViewport",
       "@sima-palette/ui/card#NeatCard",
       "@sima-palette/ui/map#NeatMap",
       "@sima-palette/ui/map#NeatMapPin",
@@ -3578,8 +3583,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "15-pins.example.ts",
         "code": [
-          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatViewport } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapPin } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/switch'"],["text",";\n"],
@@ -3593,7 +3598,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bounds = AREA_BOUNDS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = ROUND_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = [15, 19] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pitch = signal(0);\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," narrow = inject(NeatViewport).narrow;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," routes = [roundAt(35).route];\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," places: "],["keyword","readonly"],["text"," NeatMapPin[] = [\n    {\n      id: "],
           ["string","'camera'"],["text",",\n      label: "],
@@ -3638,7 +3643,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "15-pins.example.html",
         "code": [
-          ["text","<div class=\"pins-example\">\n  <div class=\"map-and-controls\">\n    <div class=\"camera\">\n      <button\n        neatButton\n        type=\"button\"\n        variant=\"outlined\"\n        size=\"small\"\n        [pressed]=\"pitch() === 0\"\n        (click)=\"pitch.set(0)\"\n      >\n        2D\n      </button>\n      <button\n        neatButton\n        type=\"button\"\n        variant=\"outlined\"\n        size=\"small\"\n        [pressed]=\"pitch() > 0\"\n        (click)=\"pitch.set(58)\"\n      >\n        3D\n      </button>\n    </div>\n    <neat-map\n      [tiles]=\"tiles\"\n      label=\"Places around a delivery route\"\n      [center]=\"center\"\n      [zoom]=\"16\"\n      [zoomExtent]=\"zooms\"\n      [panBounds]=\"bounds\"\n      [(pitch)]=\"pitch\"\n      [routes]=\"routes\"\n      [pins]=\"pins()\"\n      (pinActivated)=\"toggleSelected($event)\"\n      (pinHovered)=\"hovered.set($event)\"\n      interactive\n    />\n  </div>\n  <neat-card title=\"Places\">\n    <ul class=\"places\">\n      @for (place of places; track place.id) {\n        <li>\n          <button\n            neatButton\n            type=\"button\"\n            variant=\"outlined\"\n            size=\"small\"\n            [pressed]=\"selected().has(place.id)\"\n            [disabled]=\"hidden().has(place.id)\"\n            (click)=\"toggleSelected(place.id)\"\n          >\n            {{ place.label }}\n          </button>\n          <button\n            neatSwitch\n            [attr.aria-label]=\"'Show ' + place.label\"\n            [checked]=\"!hidden().has(place.id)\"\n            (checkedChange)=\"setVisible(place.id, $event)\"\n          >\n            Show\n          </button>\n        </li>\n      }\n    </ul>\n    <p class=\"hovered\">\n      Hovered pin <span>{{ hoveredLabel() }}</span>\n    </p>\n  </neat-card>\n</div>\n"]
+          ["text","<div class=\"pins-example\">\n  <neat-map\n    [tiles]=\"tiles\"\n    label=\"Places around a delivery route\"\n    [center]=\"center\"\n    [zoom]=\"narrow() ? 15 : 16\"\n    [zoomExtent]=\"zooms\"\n    [panBounds]=\"bounds\"\n    [routes]=\"routes\"\n    [pins]=\"pins()\"\n    (pinActivated)=\"toggleSelected($event)\"\n    (pinHovered)=\"hovered.set($event)\"\n    interactive\n  />\n  <neat-card title=\"Places\">\n    <ul class=\"places\">\n      @for (place of places; track place.id) {\n        <li>\n          <button\n            neatButton\n            type=\"button\"\n            variant=\"outlined\"\n            size=\"small\"\n            [pressed]=\"selected().has(place.id)\"\n            [disabled]=\"hidden().has(place.id)\"\n            (click)=\"toggleSelected(place.id)\"\n          >\n            {{ place.label }}\n          </button>\n          <button\n            neatSwitch\n            [attr.aria-label]=\"'Show ' + place.label\"\n            [checked]=\"!hidden().has(place.id)\"\n            (checkedChange)=\"setVisible(place.id, $event)\"\n          >\n            Show\n          </button>\n        </li>\n      }\n    </ul>\n    <p class=\"hovered\">\n      Hovered pin <span>{{ hoveredLabel() }}</span>\n    </p>\n  </neat-card>\n</div>\n"]
         ]
       },
       {
@@ -3702,7 +3707,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," frame: NeatMapFrame;\n}\n\n"],
           ["comment","/** The round `seconds` after the start. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," roundAt(seconds: "],["keyword","number"],["text","): Round {\n  "],
-          ["keyword","const"],["text"," progress = (SPEED * seconds) % LENGTH;\n  "],
+          ["keyword","return"],["text"," roundAtDistance((SPEED * seconds) % LENGTH);\n}\n\n"],
+          ["comment","/** A position along the route, including the end at 100 percent. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","function"],["text"," roundAtPercent(percent: "],["keyword","number"],["text","): Round {\n  "],
+          ["keyword","return"],["text"," roundAtDistance((percent / 100) * LENGTH);\n}\n\n"],
+          ["keyword","function"],["text"," roundAtDistance(progress: "],["keyword","number"],["text","): Round {\n  "],
           ["keyword","const"],["text"," passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;\n  "],
           ["keyword","return"],["text"," {\n    route: { id: "],
           ["string","'round'"],["text",", lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },\n    frame: {\n      objects: [\n        {\n          id: "],
@@ -3861,7 +3870,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "pins.example.css",
         "code": [
-          ["text",".pins-example {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  gap: var(--neat-space-4);\n}\n\n.map-and-controls {\n  flex: 2 1 27rem;\n  min-width: 0;\n}\n\nneat-card {\n  flex: 1 1 14rem;\n  min-width: 0;\n}\n\n.camera {\n  display: flex;\n  gap: var(--neat-space-2);\n  margin-bottom: var(--neat-space-2);\n}\n\nneat-map {\n  height: 27rem;\n}\n\n.places {\n  display: grid;\n  gap: var(--neat-space-2);\n}\n\n.places li,\n.hovered {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n.hovered {\n  margin-top: var(--neat-space-4);\n  color: var(--muted-foreground);\n  font-size: var(--neat-text-sm);\n}\n"]
+          ["text",".pins-example {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  gap: var(--neat-space-4);\n}\n\nneat-map {\n  flex: 2 1 27rem;\n  min-width: 0;\n  height: 27rem;\n}\n\nneat-card {\n  flex: 1 1 14rem;\n  min-width: 0;\n}\n\n.places {\n  display: grid;\n  gap: var(--neat-space-2);\n}\n\n.places li,\n.hovered {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n.hovered {\n  margin-top: var(--neat-space-4);\n  color: var(--muted-foreground);\n  font-size: var(--neat-text-sm);\n}\n"]
         ]
       }
     ]
@@ -3891,6 +3900,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     ],
     "shows": [
       "@sima-palette/ui#NeatButton",
+      "@sima-palette/ui#NeatViewport",
       "@sima-palette/ui/map#NeatMap",
       "@sima-palette/ui/map#NeatMapNavigationChevron",
       "@sima-palette/ui/slider#NeatSlider"
@@ -3899,12 +3909,12 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "16-navigation-chevron.example.ts",
         "code": [
-          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, computed, inject, signal } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton, NeatViewport } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapNavigationChevron } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatSlider } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/slider'"],["text",";\n"],
           ["keyword","import"],["text"," { AREA_BOUNDS, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
-          ["keyword","import"],["text"," { ROUND_CENTER, roundAt } "],["keyword","from"],["text"," "],["string","'./drive'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { ROUND_CENTER, roundAtPercent } "],["keyword","from"],["text"," "],["string","'./drive'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-navigation-chevron'"],["text",",\n  imports: [NeatButton, NeatMap, NeatSlider],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./16-navigation-chevron.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./navigation-chevron.example.css'"],["text",",\n})\n"],
@@ -3913,9 +3923,10 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," bounds = AREA_BOUNDS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = ROUND_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = [15, 19] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," seconds = signal(40);\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," narrow = inject(NeatViewport).narrow;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," position = signal(72);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," size = signal<"],["keyword","number"],["text"," | "],["keyword","undefined"],["text",">("],["keyword","undefined"],["text",");\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," round = computed(() => roundAt("],["keyword","this"],["text",".seconds()));\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," round = computed(() => roundAtPercent("],["keyword","this"],["text",".position()));\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," routes = computed(() => ["],["keyword","this"],["text",".round().route]);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," chevron = computed((): NeatMapNavigationChevron => {\n    "],
           ["keyword","const"],["text"," { lon, lat, bearing } = "],["keyword","this"],["text",".round().frame.objects![0];\n    "],
@@ -3925,7 +3936,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "16-navigation-chevron.example.html",
         "code": [
-          ["text","<neat-map\n  label=\"Navigation chevron on the delivery route\"\n  [tiles]=\"tiles\"\n  [center]=\"center\"\n  [zoom]=\"16.6\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"bounds\"\n  [pitch]=\"58\"\n  [routes]=\"routes()\"\n  [navigationChevron]=\"chevron()\"\n  interactive\n/>\n<div class=\"controls\">\n  <div class=\"field\">\n    <span>Route position</span>\n    <neat-slider label=\"Route position\" [min]=\"0\" [max]=\"55\" [step]=\"0.1\" [(value)]=\"seconds\" />\n  </div>\n  <div class=\"field\">\n    <span>Chevron size</span>\n    <neat-slider label=\"Chevron size in pixels\" [min]=\"20\" [max]=\"80\" [step]=\"1\"\n      [value]=\"size() ?? 38\" (valueChange)=\"size.set($event)\" />\n    <span class=\"showcase-code\">{{ size() ?? 38 }} px</span>\n  </div>\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\"\n    [disabled]=\"size() === undefined\" (click)=\"size.set(undefined)\">Reset size</button>\n</div>\n"]
+          ["text","<neat-map\n  label=\"Navigation chevron on the delivery route\"\n  [tiles]=\"tiles\"\n  [center]=\"center\"\n  [zoom]=\"narrow() ? 15 : 16.6\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"bounds\"\n  [pitch]=\"58\"\n  [routes]=\"routes()\"\n  [navigationChevron]=\"chevron()\"\n  interactive\n/>\n<div class=\"controls\">\n  <div class=\"field\">\n    <span>Route position</span>\n    <neat-slider label=\"Route position in percent\" [min]=\"0\" [max]=\"100\" [step]=\"1\" [(value)]=\"position\" />\n  </div>\n  <div class=\"field\">\n    <span>Chevron size</span>\n    <neat-slider label=\"Chevron size in pixels\" [min]=\"20\" [max]=\"80\" [step]=\"1\"\n      [value]=\"size() ?? 38\" (valueChange)=\"size.set($event)\" />\n    <span class=\"showcase-code\">{{ size() ?? 38 }} px</span>\n  </div>\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\"\n    (click)=\"size.set(undefined)\">Reset size</button>\n</div>\n"]
         ]
       },
       {
@@ -3989,7 +4000,11 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," frame: NeatMapFrame;\n}\n\n"],
           ["comment","/** The round `seconds` after the start. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","function"],["text"," roundAt(seconds: "],["keyword","number"],["text","): Round {\n  "],
-          ["keyword","const"],["text"," progress = (SPEED * seconds) % LENGTH;\n  "],
+          ["keyword","return"],["text"," roundAtDistance((SPEED * seconds) % LENGTH);\n}\n\n"],
+          ["comment","/** A position along the route, including the end at 100 percent. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","function"],["text"," roundAtPercent(percent: "],["keyword","number"],["text","): Round {\n  "],
+          ["keyword","return"],["text"," roundAtDistance((percent / 100) * LENGTH);\n}\n\n"],
+          ["keyword","function"],["text"," roundAtDistance(progress: "],["keyword","number"],["text","): Round {\n  "],
           ["keyword","const"],["text"," passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;\n  "],
           ["keyword","return"],["text"," {\n    route: { id: "],
           ["string","'round'"],["text",", lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },\n    frame: {\n      objects: [\n        {\n          id: "],
@@ -4148,7 +4163,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "navigation-chevron.example.css",
         "code": [
-          ["text","neat-map {\n  height: 24rem;\n}\n\n.controls,\n.field {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n\n.controls {\n  flex-wrap: wrap;\n  margin-top: 0.75rem;\n  font-size: 0.875rem;\n}\n\n.field {\n  flex: 1 1 14rem;\n  white-space: nowrap;\n}\n\nneat-slider {\n  flex: 1;\n  min-width: 4rem;\n}\n"]
+          ["text","neat-map {\n  height: 24rem;\n}\n\n.controls,\n.field {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n\n.controls {\n  flex-wrap: wrap;\n  margin-top: 0.75rem;\n  font-size: 0.875rem;\n}\n\n.field {\n  flex: 1 1 14rem;\n  min-width: 0;\n}\n\nneat-slider {\n  flex: 1;\n  min-width: 2rem;\n}\n\n.showcase-code {\n  white-space: nowrap;\n}\n"]
         ]
       }
     ]

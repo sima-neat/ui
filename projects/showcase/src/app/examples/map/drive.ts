@@ -66,7 +66,15 @@ export interface Round {
 
 /** The round `seconds` after the start. */
 export function roundAt(seconds: number): Round {
-  const progress = (SPEED * seconds) % LENGTH;
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
   const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
   return {
     route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },

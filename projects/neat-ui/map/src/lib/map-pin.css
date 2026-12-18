@@ -21,6 +21,17 @@
   --pin-label: var(--primary-foreground);
 }
 
+@supports (color: color(from black srgb-linear sign(r) sign(g) sign(b))) {
+  :host([data-style='solid']) {
+    /* Compare linear luminance to the point where black and white have equal contrast. */
+    --pin-channel: max(0, sign(0.1791 - 0.2126 * r - 0.7152 * g - 0.0722 * b));
+    --pin-label: color(
+      from var(--pin-surface) srgb-linear var(--pin-channel) var(--pin-channel) var(--pin-channel) /
+        1
+    );
+  }
+}
+
 @supports (color: contrast-color(red)) {
   :host([data-style='solid']) {
     --pin-label: contrast-color(var(--pin-surface));
@@ -74,7 +85,6 @@ button.pill:focus-visible {
   border-right: 1px solid var(--pin-border);
   border-bottom: 1px solid var(--pin-border);
   background: var(--pin-surface);
-  pointer-events: none;
 }
 
 :host([data-style='outlined']) .pill {
@@ -131,11 +141,11 @@ button.pill:focus-visible {
   box-shadow: none;
 }
 
-:host([data-shape='dot'])::after {
+:host([data-shape='dot']) .pill::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(100% + 13px);
+  left: 50%;
   width: 10px;
   height: 10px;
   transform: translate(-50%, -50%);
@@ -143,5 +153,4 @@ button.pill:focus-visible {
   border-radius: 50%;
   background: var(--pin-color);
   box-shadow: 0 1px 2px var(--neat-map-pin-shadow);
-  pointer-events: none;
 }
