@@ -4852,6 +4852,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "navigationChevron",
+    "part": "NeatMap",
+    "text": "Draws the vehicle's position and bearing as a chevron."
+  },
+  {
+    "kind": "member",
     "name": "followBearing",
     "part": "NeatMap",
     "text": "Whether the camera following an object turns with it, the object's bearing up."
@@ -4938,7 +4944,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "fit",
     "part": "NeatMap",
-    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers, pins and the routes with their waypoints, as…"
+    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, markers, pins, routes with their waypoints, and navigation…"
   },
   {
     "kind": "member",
@@ -5227,6 +5233,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMapModels",
     "partKind": "type",
     "text": "The 3D models of the labels: a label (\"car\") to the address of a glTF file (.glb or .gltf), relative to the document or absolute."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapNavigationChevron",
+    "partKind": "interface",
+    "text": "A vehicle's position and direction, shown by the map's orange and white chevron."
+  },
+  {
+    "kind": "member",
+    "name": "size",
+    "part": "NeatMapNavigationChevron",
+    "text": "Longest span on screen in CSS pixels."
   },
   {
     "kind": "part",
@@ -7189,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatRoiSwatch",
     "partKind": "component",
     "text": "A dot in the outline color of a region type, as neat-roi-editor draws it on the video."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "type",
@@ -7207,10 +7228,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "width",
     "part": "NeatTileArea",
     "text": ""
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "height",
@@ -8446,6 +8464,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "pins",
     "text": "Use pins to show named places alongside a route."
+  },
+  {
+    "kind": "example",
+    "name": "Navigation chevron",
+    "topic": "map",
+    "id": "navigation-chevron",
+    "text": "Bind navigationChevron to the vehicle's position and compass bearing."
   },
   {
     "kind": "example",

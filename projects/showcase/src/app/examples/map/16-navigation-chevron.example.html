@@ -1,0 +1,32 @@
+<div class="camera" role="group" aria-label="Map view">
+  <button neatButton type="button" variant="outlined" size="small"
+    [pressed]="pitch() === 0" (click)="pitch.set(0)">2D</button>
+  <button neatButton type="button" variant="outlined" size="small"
+    [pressed]="pitch() > 0" (click)="pitch.set(58)">3D</button>
+</div>
+<neat-map
+  label="Navigation chevron on the delivery route"
+  [tiles]="tiles"
+  [center]="center"
+  [zoom]="16.6"
+  [zoomExtent]="zooms"
+  [panBounds]="bounds"
+  [(pitch)]="pitch"
+  [routes]="routes()"
+  [navigationChevron]="chevron()"
+  interactive
+/>
+<div class="controls">
+  <div class="field">
+    <span>Route position</span>
+    <neat-slider label="Route position" [min]="0" [max]="55" [step]="0.1" [(value)]="seconds" />
+  </div>
+  <div class="field">
+    <span>Chevron size</span>
+    <neat-slider label="Chevron size in pixels" [min]="20" [max]="80" [step]="1"
+      [value]="size() ?? 38" (valueChange)="size.set($event)" />
+    <span class="showcase-code">{{ size() ?? 38 }} px</span>
+  </div>
+  <button neatButton type="button" variant="outlined" size="small"
+    [disabled]="size() === undefined" (click)="size.set(undefined)">Reset size</button>
+</div>

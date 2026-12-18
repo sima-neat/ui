@@ -36,6 +36,7 @@ import {
 import { heightPerMeter, holdLatitude, mercatorX, mercatorY, nearestLongitude } from './mercator';
 import type {
   NeatMapBounds,
+  NeatMapNavigationChevron,
   NeatMapObjectId,
   NeatMapPosition,
   NeatMapRouteId,
@@ -43,6 +44,7 @@ import type {
   NeatMapWheel,
 } from './model';
 import { ModelStore } from './model-template';
+import { hasNavigationPose, NavigationChevronLayer } from './navigation-chevron-layer';
 import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
@@ -136,6 +138,8 @@ export interface MapEngineOptions {
   readonly container: HTMLElement;
   readonly view: MapView;
   readonly interactive: boolean;
+  /** Request a multisampled map canvas for the navigation chevron. */
+  readonly navigationAntialias?: boolean;
   /**
    * The absolute address of MapLibre's worker (`maplibre-gl-worker.mjs`), which the page's maps
    * share: the first map's is taken.
@@ -427,6 +431,11 @@ export class MapEngine {
   private movedSinceStand = false;
   /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
   private threeAsked = false;
+  private threeLoading: Promise<ThreeModules> | null = null;
+  private navigation: NavigationChevronLayer | null = null;
+  private navigationPending = false;
+  private navigationPose: NeatMapNavigationChevron | null = null;
+  private navigationAsset = '';
   /** The frame's objects in 3D, a custom layer made once three.js is there. */
   private objects3d: Objects3dLayer | null = null;
   /** The 3D models' templates, made with the 3D layer and kept for the map's life. */
@@ -461,6 +470,7 @@ export class MapEngine {
         attributionControl: false,
         fadeDuration: 0,
         cooperativeGestures: options.wheel === 'ctrl',
+        canvasContextAttributes: { antialias: options.navigationAntialias ?? false },
       });
     } catch (cause) {
       throw new Error(
@@ -544,6 +554,28 @@ export class MapEngine {
   setRoutes(routes: readonly MapRouteLine[]): void {
     this.routes = routes;
     this.routeLines.setRoutes(routes);
+  }
+
+  /** Sets the independent navigation indicator, drawn at every pitch and zoom. */
+  setNavigationChevron(pose: NeatMapNavigationChevron | null | undefined, asset: string): void {
+    this.navigationPose = hasNavigationPose(pose) ? pose : null;
+    this.navigationAsset = asset;
+    if (this.navigation) {
+      this.navigation.setPose(this.navigationPose, asset);
+      return;
+    }
+    if (this.destroyed || !this.navigationPose || this.navigationPending) return;
+    this.navigationPending = true;
+    this.loadThreeModules().then(
+      (modules) => {
+        this.navigationPending = false;
+        if (this.destroyed || !this.navigationPose) return;
+        this.navigation = new NavigationChevronLayer(modules, (message) => this.report(message));
+        this.navigation.setPose(this.navigationPose, this.navigationAsset);
+        this.placeNavigation();
+      },
+      (error: unknown) => this.report(`The navigation chevron could not be drawn: ${error}`),
+    );
   }
 
   /** Sets the colors the routes' lines are drawn in. */
@@ -970,6 +1002,7 @@ export class MapEngine {
     // MapLibre removes the custom layers with the map, the 3D layer's renderer with it.
     this.map.remove();
     this.models?.dispose();
+    this.navigation?.destroy();
   }
 
   /**
@@ -1034,7 +1067,15 @@ export class MapEngine {
     this.placeAfter(this.points, FRAME_LAST);
     this.placeAfter(this.flatObjects, POINTS_LAYER);
     this.syncTilt();
+    this.placeNavigation();
   };
+
+  private placeNavigation(): void {
+    if (!this.navigation || !this.ready()) return;
+    const waypoint = WAYPOINT_LAYERS[0];
+    if (this.map.getLayer(waypoint)) this.place(this.navigation, waypoint);
+    else this.placeAfter(this.navigation, this.flatObjects.id);
+  }
 
   /**
    * Puts a custom layer just under `before`: added to a style MapLibre built anew (no style it
@@ -1169,7 +1210,7 @@ export class MapEngine {
   private startThree(): void {
     if (this.threeAsked) return;
     this.threeAsked = true;
-    (this.options.loadThree ?? loadThree)().then(
+    this.loadThreeModules().then(
       (modules) => {
         if (this.destroyed) return;
         this.make3d(modules);
@@ -1180,6 +1221,10 @@ export class MapEngine {
         this.report(`three.js could not be loaded: ${reason}; the map’s objects are drawn flat.`);
       },
     );
+  }
+
+  private loadThreeModules(): Promise<ThreeModules> {
+    return (this.threeLoading ??= (this.options.loadThree ?? loadThree)());
   }
 
   /**

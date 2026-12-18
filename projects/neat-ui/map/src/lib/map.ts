@@ -79,6 +79,7 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapNavigationChevron,
   NeatMapPin,
   NeatMapPosition,
   NeatMapRoute,
@@ -167,6 +168,7 @@ function mapColors(
 
 /** MapLibre's worker, in the map's assets folder. */
 const WORKER_FILE = 'maplibre-gl-worker.mjs';
+const NAVIGATION_MODEL = 'models/navigation-chevron.gltf';
 /** The label fonts' address in the map's assets folder, with MapLibre's placeholders. */
 const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
 
@@ -228,6 +230,10 @@ function modelAddress(address: string, assets: string, base: string): string {
  * its label and its `text`. `hovered` names that object, and the app may set it to outline one
  * (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and
  * where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+ *
+ * `navigationChevron` draws a vehicle's position and compass bearing using the same orange and
+ * white mesh overhead and on a tilted map. It keeps its size in CSS pixels as the camera moves.
+ * The indicator has no hover readout and stays outside the frame's object selection.
  *
  * `pins` shows named places with the kit's pins. Each pin carries its own position, shape, style,
  * color and optional image or icon. In a tilted view a closer pin covers a farther one where
@@ -639,6 +645,12 @@ export class NeatMap {
   readonly markers = input<readonly NeatMapMarker[]>([]);
   /** Named places shown as pins. A pin keeps its content while its ID stays in the list. */
   readonly pins = input<readonly NeatMapPin[]>([]);
+  /**
+   * Draws the vehicle's position and bearing as a chevron. Its size defaults to 38 CSS pixels at
+   * every zoom. Use `null` to hide it. Pass a pose or `null` on the map's first render to request
+   * antialiasing when the browser creates the canvas.
+   */
+  readonly navigationChevron = input<NeatMapNavigationChevron | null>();
   /** A click, tap or keyboard activation of an interactive pin, by ID. */
   readonly pinActivated = output<NeatMapPin['id']>();
   /** The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed. */
@@ -946,6 +958,12 @@ export class NeatMap {
         }
       });
     });
+    effect(() => {
+      if (!this.made()) return;
+      const pose = this.navigationChevron();
+      const model = assetsFolder(this.assets(), this.document.baseURI) + NAVIGATION_MODEL;
+      this.zone.runOutsideAngular(() => untracked(() => this.engine?.setNavigationChevron(pose, model)));
+    });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
         if (this.destroyed) return;
@@ -1020,6 +1038,7 @@ export class NeatMap {
         container: this.container().nativeElement,
         view,
         interactive: untracked(this.interactive),
+        navigationAntialias: untracked(this.navigationChevron) !== undefined,
         label: untracked(this.label),
         worker: assetsFolder(untracked(this.assets), this.document.baseURI) + WORKER_FILE,
         wheel: untracked(this.wheel),
@@ -1075,9 +1094,9 @@ export class NeatMap {
   }
 
   /**
-   * Frames all the data: the frame's objects, points, lines and grids, the layers, the markers, pins and
-   * the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left
-   * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
+   * Frames all the data: the frame's objects, points, lines and grids, the layers, markers, pins,
+   * routes with their waypoints, and navigation chevron. It leaves a tenth of the map's smaller
+   * side around them within its zoom extent, keeping its turn and tilt. It moves over 250 ms, or at once under reduced motion,
    * and the view models follow. A single position is centered at the zoom the map has. It pauses
    * following (`followState`). With nothing to frame, or before the map draws, it does nothing.
    */
@@ -1091,6 +1110,7 @@ export class NeatMap {
         foreground: this.foreground(),
         markers: [...this.markers(), ...this.pins()],
         routes: this.routes(),
+        navigationChevron: this.navigationChevron(),
       }),
     );
     const side = Math.min(surface.clientWidth, surface.clientHeight);

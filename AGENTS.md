@@ -1779,6 +1779,12 @@ and a style language are where a renderer's years go.
   order follows the app's list. An interactive pin is a button with a pointer cursor and reports
   `pinActivated`; `pinHovered` also reports informational pins. A drag across a pin keeps the
   map's grabbing cursor. The app supplies selection and visibility through the list.
+- **Navigation chevron** (`navigationChevron`, `NeatMapNavigationChevron`) gives the vehicle's
+  position, compass bearing and optional screen size. One orange and white mesh, in
+  `models/navigation-chevron.gltf`, draws at all pitches in its own depth-tested layer. The layer
+  corrects for perspective to keep the longest projected span at the requested size (38 CSS px
+  by default). It shares the map's lazy three.js load and draws independently of frame objects and
+  their hit tests. Pass a pose or `null` at creation to request a multisampled canvas.
 - **From a vehicle's frame** (`from-bev.ts`): two pure functions turn what the bird's-eye view
   takes (meters around a vehicle, x forward, y to the left, yaw radians counter-clockwise) into the
   map's, for a vehicle at a `NeatMapPose` (its position and compass bearing):

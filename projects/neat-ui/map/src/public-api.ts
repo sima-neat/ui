@@ -25,6 +25,7 @@ export type {
   NeatMapLine,
   NeatMapMarker,
   NeatMapModels,
+  NeatMapNavigationChevron,
   NeatMapNorthControl,
   NeatMapObject,
   NeatMapObjectId,

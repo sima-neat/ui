@@ -119,6 +119,12 @@ export interface NeatMapPose extends NeatMapPosition {
   readonly bearing: number;
 }
 
+/** A vehicle's position and direction, shown by the map's orange and white chevron. */
+export interface NeatMapNavigationChevron extends NeatMapPose {
+  /** Longest span on screen in CSS pixels. Defaults to 38 when absent or invalid. */
+  readonly size?: number;
+}
+
 /**
  * A 2D affine transform from meters around a vehicle (x forward, y to the left) to the map, as
  * `[a, b, c, d, e, f]`: longitude `a·x + c·y + e`, latitude `b·x + d·y + f`. The six numbers are

@@ -25,6 +25,7 @@ import { Terrain } from './12-terrain.example';
 import { VehicleFrame } from './13-vehicle-frame.example';
 import { Routes } from './14-routes.example';
 import { Pins } from './15-pins.example';
+import { NavigationChevron } from './16-navigation-chevron.example';
 import { roundAt } from './drive';
 import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
 import { HEADWAY, Traffic } from './traffic';
@@ -72,6 +73,7 @@ describe('the map examples', () => {
     Terrain,
     Routes,
     Pins,
+    NavigationChevron,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {

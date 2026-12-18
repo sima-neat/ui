@@ -6,8 +6,10 @@ import type {
   NeatMapGeometry,
   NeatMapLayer,
   NeatMapMarker,
+  NeatMapNavigationChevron,
   NeatMapRoute,
 } from './model';
+import { hasNavigationPose } from './navigation-chevron-layer';
 import { distinctRoutes, measureRoute, waypointFeatures } from './routes';
 
 /** What `dataExtent` reads: every part is optional. */
@@ -17,6 +19,7 @@ export interface ExtentInput {
   readonly foreground?: NeatMapLayer | null;
   readonly markers?: readonly NeatMapMarker[];
   readonly routes?: readonly NeatMapRoute[];
+  readonly navigationChevron?: NeatMapNavigationChevron | null;
 }
 
 /** A box grown one position at a time. */
@@ -100,5 +103,7 @@ export function dataExtent(input: ExtentInput): NeatMapBounds | null {
   box.addLayer(input.foreground);
   for (const marker of input.markers ?? []) box.add(marker.lon, marker.lat);
   for (const route of distinctRoutes(input.routes ?? [])) box.addRoute(route);
+  const chevron = input.navigationChevron;
+  if (hasNavigationPose(chevron)) box.add(chevron.lon, chevron.lat);
   return box.result();
 }

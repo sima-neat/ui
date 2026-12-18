@@ -1038,6 +1038,7 @@ export const GROUPS: readonly TopicGroup[] = [
               'NeatMapPin',
               'NeatMapPinShape',
               'NeatMapPinStyle',
+              'NeatMapNavigationChevron',
               'NeatMapModels',
               'NeatMapNorthControl',
               'NeatMapFollowState',

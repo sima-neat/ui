@@ -368,6 +368,19 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "code",
+              "text": "navigationChevron"
+            },
+            {
+              "kind": "text",
+              "text": " draws a vehicle's position and compass bearing using the same orange and white mesh overhead and on a tilted map. It keeps its size in CSS pixels as the camera moves. The indicator has no hover readout and stays outside the frame's object selection."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "code",
               "text": "pins"
             },
             {
@@ -2011,6 +2024,37 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "navigationChevron",
+          "type": "NeatMapNavigationChevron | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Draws the vehicle's position and bearing as a chevron. Its size defaults to 38 CSS pixels at every zoom. Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "null"
+                },
+                {
+                  "kind": "text",
+                  "text": " to hide it. Pass a pose or "
+                },
+                {
+                  "kind": "code",
+                  "text": "null"
+                },
+                {
+                  "kind": "text",
+                  "text": " on the map's first render to request antialiasing when the browser creates the canvas."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "followBearing",
           "type": "boolean",
           "default": "false",
@@ -2545,7 +2589,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers, pins and the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
+                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, markers, pins, routes with their waypoints, and navigation chevron. It leaves a tenth of the map's smaller side around them within its zoom extent, keeping its turn and tilt. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
                 },
                 {
                   "kind": "code",
@@ -3593,6 +3637,43 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "), relative to the document or absolute."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapNavigationChevron",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPose"
+      ],
+      "members": [
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Longest span on screen in CSS pixels. Defaults to 38 when absent or invalid."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A vehicle's position and direction, shown by the map's orange and white chevron."
             }
           ]
         }

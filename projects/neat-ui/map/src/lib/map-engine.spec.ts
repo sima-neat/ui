@@ -1936,6 +1936,79 @@ describe('MapEngine', () => {
         expect(looks(given().layers)).toEqual(given2d(false));
       });
 
+      it('draws a screen-sized navigation chevron independently of frame objects at every pitch', async () => {
+        const engine = tiltEngine({ navigationAntialias: true });
+        const asset = 'https://h/ui/neat-map/models/navigation-chevron.gltf';
+        const pose = { ...KARLSRUHE, bearing: 0 };
+        const id = 'neat-navigation-chevron';
+        Object.defineProperties(map().getCanvas(), {
+          clientWidth: { value: 400 },
+          clientHeight: { value: 300 },
+        });
+        expect(map().options['canvasContextAttributes']).toEqual({ antialias: true });
+        engine.setNavigationChevron(null, asset);
+        expect(loadThree).not.toHaveBeenCalled();
+        engine.setNavigationChevron(pose, asset);
+        await settle();
+        expect(chevronOrder()).toEqual([id, WAYPOINT_LAYERS[0]]);
+        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
+        expect(engine.hit(200, 150)).toBeNull();
+        const renderer = renderers[0];
+        const span = (matrix: Float64Array) => {
+          map().drawFrame(matrix);
+          const transform = new three.Matrix4().fromArray(renderer.projections.at(-1)!);
+          // Opposite corners of the test mesh viewed overhead.
+          const diagonal = new three.Vector3(2, 0, 4).applyMatrix4(transform);
+          const origin = new three.Vector3().applyMatrix4(transform);
+          return Math.hypot((diagonal.x - origin.x) * 200, (diagonal.y - origin.y) * 150);
+        };
+        expect(span(camera())).toBeCloseTo(38);
+        engine.setNavigationChevron({ ...pose, size: 62 }, asset);
+        const zoomedIn = camera().map((entry, index) => (index % 4 < 2 ? 4 * entry : entry));
+        expect(span(zoomedIn)).toBeCloseTo(62);
+        engine.setNavigationChevron({ ...pose, size: Infinity }, asset);
+        expect(span(camera())).toBeCloseTo(38);
+        tilt(58);
+        await settle();
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        expect(chevronOrder()).toEqual([id, WAYPOINT_LAYERS[0]]);
+        expect(customAdds(id)).toHaveLength(1);
+        expect(gltfLoads).toEqual([asset]);
+        engine.setNavigationChevron(null, asset);
+        const draws = renderer.projections.length;
+        map().drawFrame(camera());
+        expect(renderer.projections).toHaveLength(draws);
+
+        function chevronOrder(): string[] {
+          const order = shown();
+          return order.slice(order.indexOf(id), order.indexOf(id) + 2);
+        }
+      });
+
+      it('uses the latest chevron pose and asset when three.js finishes loading', async () => {
+        let resolve!: (modules: ThreeModules) => void;
+        loadThree.mockImplementation(() => new Promise((yes) => (resolve = yes)));
+        const engine = tiltEngine();
+        const pose = { ...KARLSRUHE, bearing: 15 };
+        engine.setNavigationChevron(pose, 'old.gltf');
+        engine.setNavigationChevron(null, 'old.gltf');
+        resolve(modules);
+        await settle();
+        expect(gltfLoads).toEqual([]);
+        engine.setNavigationChevron(pose, 'new.gltf');
+        await settle();
+        expect(gltfLoads).toEqual(['new.gltf']);
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        map().setStyle(schemeStyle('dark'), { diff: false });
+        map().loadStyle();
+        expect(customAdds('neat-navigation-chevron')).toHaveLength(2);
+        expect(renderers).toHaveLength(1);
+        expect(renderers[0].disposed).toBe(false);
+        expect(gltfLoads).toEqual(['new.gltf']);
+        engine.destroy();
+        expect(renderers[0].disposed).toBe(true);
+      });
+
       it('extrudes the buildings at the tilt, and draws the objects in 3D once three.js is there', async () => {
         const engine = tiltEngine();
         engine.setObjects([car(0)]);
