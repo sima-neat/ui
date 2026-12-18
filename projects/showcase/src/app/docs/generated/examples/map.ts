@@ -3882,7 +3882,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " to the vehicle's position and compass bearing. Drag Route position to drive the route. Zoom or change the tilt to see how the chevron keeps its size on screen."
+            "text": " to the vehicle's position and compass bearing. Drag Route position to drive the route. Zoom or tilt the map to see how the chevron keeps its size on screen. To tilt, right-drag vertically or press Shift with the up or down arrow on the focused map."
           }
         ]
       }
@@ -3912,7 +3912,6 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = ROUND_CENTER;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = [15, 19] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," seconds = signal(40);\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pitch = signal(58);\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," size = signal<"],["keyword","number"],["text"," | "],["keyword","undefined"],["text",">("],["keyword","undefined"],["text",");\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," round = computed(() => roundAt("],["keyword","this"],["text",".seconds()));\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," routes = computed(() => ["],["keyword","this"],["text",".round().route]);\n  "],
@@ -3924,7 +3923,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "16-navigation-chevron.example.html",
         "code": [
-          ["text","<div class=\"camera\" role=\"group\" aria-label=\"Map view\">\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\"\n    [pressed]=\"pitch() === 0\" (click)=\"pitch.set(0)\">2D</button>\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\"\n    [pressed]=\"pitch() > 0\" (click)=\"pitch.set(58)\">3D</button>\n</div>\n<neat-map\n  label=\"Navigation chevron on the delivery route\"\n  [tiles]=\"tiles\"\n  [center]=\"center\"\n  [zoom]=\"16.6\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"bounds\"\n  [(pitch)]=\"pitch\"\n  [routes]=\"routes()\"\n  [navigationChevron]=\"chevron()\"\n  interactive\n/>\n<div class=\"controls\">\n  <div class=\"field\">\n    <span>Route position</span>\n    <neat-slider label=\"Route position\" [min]=\"0\" [max]=\"55\" [step]=\"0.1\" [(value)]=\"seconds\" />\n  </div>\n  <div class=\"field\">\n    <span>Chevron size</span>\n    <neat-slider label=\"Chevron size in pixels\" [min]=\"20\" [max]=\"80\" [step]=\"1\"\n      [value]=\"size() ?? 38\" (valueChange)=\"size.set($event)\" />\n    <span class=\"showcase-code\">{{ size() ?? 38 }} px</span>\n  </div>\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\"\n    [disabled]=\"size() === undefined\" (click)=\"size.set(undefined)\">Reset size</button>\n</div>\n"]
+          ["text","<neat-map\n  label=\"Navigation chevron on the delivery route\"\n  [tiles]=\"tiles\"\n  [center]=\"center\"\n  [zoom]=\"16.6\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"bounds\"\n  [pitch]=\"58\"\n  [routes]=\"routes()\"\n  [navigationChevron]=\"chevron()\"\n  interactive\n/>\n<div class=\"controls\">\n  <div class=\"field\">\n    <span>Route position</span>\n    <neat-slider label=\"Route position\" [min]=\"0\" [max]=\"55\" [step]=\"0.1\" [(value)]=\"seconds\" />\n  </div>\n  <div class=\"field\">\n    <span>Chevron size</span>\n    <neat-slider label=\"Chevron size in pixels\" [min]=\"20\" [max]=\"80\" [step]=\"1\"\n      [value]=\"size() ?? 38\" (valueChange)=\"size.set($event)\" />\n    <span class=\"showcase-code\">{{ size() ?? 38 }} px</span>\n  </div>\n  <button neatButton type=\"button\" variant=\"outlined\" size=\"small\"\n    [disabled]=\"size() === undefined\" (click)=\"size.set(undefined)\">Reset size</button>\n</div>\n"]
         ]
       },
       {
@@ -4147,7 +4146,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "navigation-chevron.example.css",
         "code": [
-          ["text","neat-map {\n  height: 24rem;\n}\n\n.camera,\n.controls,\n.field {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n\n.camera {\n  margin-bottom: 0.75rem;\n}\n\n.controls {\n  flex-wrap: wrap;\n  margin-top: 0.75rem;\n  font-size: 0.875rem;\n}\n\n.field {\n  flex: 1 1 14rem;\n  white-space: nowrap;\n}\n\nneat-slider {\n  flex: 1;\n  min-width: 4rem;\n}\n"]
+          ["text","neat-map {\n  height: 24rem;\n}\n\n.controls,\n.field {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n\n.controls {\n  flex-wrap: wrap;\n  margin-top: 0.75rem;\n  font-size: 0.875rem;\n}\n\n.field {\n  flex: 1 1 14rem;\n  white-space: nowrap;\n}\n\nneat-slider {\n  flex: 1;\n  min-width: 4rem;\n}\n"]
         ]
       }
     ]

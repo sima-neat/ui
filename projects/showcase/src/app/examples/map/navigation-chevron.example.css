@@ -2,16 +2,11 @@ neat-map {
   height: 24rem;
 }
 
-.camera,
 .controls,
 .field {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.camera {
-  margin-bottom: 0.75rem;
 }
 
 .controls {

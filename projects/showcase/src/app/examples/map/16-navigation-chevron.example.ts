@@ -7,7 +7,8 @@ import { ROUND_CENTER, roundAt } from './drive';
 
 /**
  * Bind `navigationChevron` to the vehicle's position and compass bearing. Drag Route position to
- * drive the route. Zoom or change the tilt to see how the chevron keeps its size on screen.
+ * drive the route. Zoom or tilt the map to see how the chevron keeps its size on screen.
+ * To tilt, right-drag vertically or press Shift with the up or down arrow on the focused map.
  */
 @Component({
   selector: 'app-navigation-chevron',
@@ -22,7 +23,6 @@ export class NavigationChevron {
   protected readonly center = ROUND_CENTER;
   protected readonly zooms = [15, 19] as const;
   protected readonly seconds = signal(40);
-  protected readonly pitch = signal(58);
   protected readonly size = signal<number | undefined>(undefined);
   protected readonly round = computed(() => roundAt(this.seconds()));
   protected readonly routes = computed(() => [this.round().route]);

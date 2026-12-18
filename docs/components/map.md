@@ -5722,7 +5722,7 @@ neat-map {
 
 ### Navigation chevron
 
-Bind `navigationChevron` to the vehicle's position and compass bearing. Drag Route position to drive the route. Zoom or change the tilt to see how the chevron keeps its size on screen.
+Bind `navigationChevron` to the vehicle's position and compass bearing. Drag Route position to drive the route. Zoom or tilt the map to see how the chevron keeps its size on screen. To tilt, right-drag vertically or press Shift with the up or down arrow on the focused map.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/navigation-chevron.dark.webp">
@@ -5755,7 +5755,6 @@ export class NavigationChevron {
   protected readonly center = ROUND_CENTER;
   protected readonly zooms = [15, 19] as const;
   protected readonly seconds = signal(40);
-  protected readonly pitch = signal(58);
   protected readonly size = signal<number | undefined>(undefined);
   protected readonly round = computed(() => roundAt(this.seconds()));
   protected readonly routes = computed(() => [this.round().route]);
@@ -5769,12 +5768,6 @@ export class NavigationChevron {
 `16-navigation-chevron.example.html`
 
 ```html
-<div class="camera" role="group" aria-label="Map view">
-  <button neatButton type="button" variant="outlined" size="small"
-    [pressed]="pitch() === 0" (click)="pitch.set(0)">2D</button>
-  <button neatButton type="button" variant="outlined" size="small"
-    [pressed]="pitch() > 0" (click)="pitch.set(58)">3D</button>
-</div>
 <neat-map
   label="Navigation chevron on the delivery route"
   [tiles]="tiles"
@@ -5782,7 +5775,7 @@ export class NavigationChevron {
   [zoom]="16.6"
   [zoomExtent]="zooms"
   [panBounds]="bounds"
-  [(pitch)]="pitch"
+  [pitch]="58"
   [routes]="routes()"
   [navigationChevron]="chevron()"
   interactive
@@ -6179,16 +6172,11 @@ neat-map {
   height: 24rem;
 }
 
-.camera,
 .controls,
 .field {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.camera {
-  margin-bottom: 0.75rem;
 }
 
 .controls {

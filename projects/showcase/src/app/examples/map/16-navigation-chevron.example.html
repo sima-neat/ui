@@ -1,9 +1,3 @@
-<div class="camera" role="group" aria-label="Map view">
-  <button neatButton type="button" variant="outlined" size="small"
-    [pressed]="pitch() === 0" (click)="pitch.set(0)">2D</button>
-  <button neatButton type="button" variant="outlined" size="small"
-    [pressed]="pitch() > 0" (click)="pitch.set(58)">3D</button>
-</div>
 <neat-map
   label="Navigation chevron on the delivery route"
   [tiles]="tiles"
@@ -11,7 +5,7 @@
   [zoom]="16.6"
   [zoomExtent]="zooms"
   [panBounds]="bounds"
-  [(pitch)]="pitch"
+  [pitch]="58"
   [routes]="routes()"
   [navigationChevron]="chevron()"
   interactive
