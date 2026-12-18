@@ -4568,8 +4568,10 @@ A van drives a delivery round along most of the loop round a block. Its `progres
 Click the route, a waypoint or the van: `activated` names the route and the waypoint, or the object, which wins over a route under it. The card reads the last click.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="../images/map/routes.dark.webp">
-<img src="../images/map/routes.light.webp" alt="Map: Routes" width="900">
+<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../images/map/routes.dark.webp">
+<source media="(prefers-reduced-motion: reduce)" srcset="../images/map/routes.light.webp">
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/routes.dark.animated.webp">
+<img src="../images/map/routes.light.animated.webp" alt="Map: Routes" width="900">
 </picture>
 
 <details>
