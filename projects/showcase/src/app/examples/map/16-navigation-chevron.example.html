@@ -1,0 +1,26 @@
+<neat-map
+  label="Navigation chevron on the delivery route"
+  [tiles]="tiles"
+  [center]="center"
+  [zoom]="narrow() ? 15 : 16.6"
+  [zoomExtent]="zooms"
+  [panBounds]="bounds"
+  [pitch]="58"
+  [routes]="routes()"
+  [navigationChevron]="chevron()"
+  interactive
+/>
+<div class="controls">
+  <div class="field">
+    <span>Route position</span>
+    <neat-slider label="Route position in percent" [min]="0" [max]="100" [step]="1" [(value)]="position" />
+  </div>
+  <div class="field">
+    <span>Chevron size</span>
+    <neat-slider label="Chevron size in pixels" [min]="20" [max]="80" [step]="1"
+      [value]="size() ?? 38" (valueChange)="size.set($event)" />
+    <span class="showcase-code">{{ size() ?? 38 }} px</span>
+  </div>
+  <button neatButton type="button" variant="outlined" size="small"
+    (click)="size.set(undefined)">Reset size</button>
+</div>

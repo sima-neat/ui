@@ -4846,6 +4846,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "pins",
+    "part": "NeatMap",
+    "text": "Named places shown as pins."
+  },
+  {
+    "kind": "member",
+    "name": "navigationChevron",
+    "part": "NeatMap",
+    "text": "Draws the vehicle's position and bearing as a chevron."
+  },
+  {
+    "kind": "member",
     "name": "followBearing",
     "part": "NeatMap",
     "text": "Whether the camera following an object turns with it, the object's bearing up."
@@ -4912,6 +4924,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "pinActivated",
+    "part": "NeatMap",
+    "text": "A click, tap or keyboard activation of an interactive pin, by ID."
+  },
+  {
+    "kind": "member",
+    "name": "pinHovered",
+    "part": "NeatMap",
+    "text": "The pin under the mouse or pen, by ID."
+  },
+  {
+    "kind": "member",
     "name": "colorOf",
     "part": "NeatMap",
     "text": "The color the map draws label in, for a swatch in a list beside it; null while it has none."
@@ -4920,7 +4944,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "fit",
     "part": "NeatMap",
-    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as…"
+    "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, markers, pins, routes with their waypoints, and navigation…"
   },
   {
     "kind": "member",
@@ -5212,6 +5236,18 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatMapNavigationChevron",
+    "partKind": "interface",
+    "text": "A vehicle's position and direction, shown by the map's orange and white chevron."
+  },
+  {
+    "kind": "member",
+    "name": "size",
+    "part": "NeatMapNavigationChevron",
+    "text": "Longest span on screen in CSS pixels."
+  },
+  {
+    "kind": "part",
     "name": "NeatMapNorthControl",
     "partKind": "type",
     "text": "When an interactive map shows its north button, which turns it back to north: auto while it is turned, always, or none."
@@ -5305,6 +5341,78 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "event",
     "part": "NeatMapPick",
     "text": "The click itself, for its modifier keys."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPin",
+    "partKind": "interface",
+    "text": "A named place on the map, drawn as a pin that stays over its coordinate as the view moves."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapPin",
+    "text": "What identifies the pin across updates and in activation and hover events."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatMapPin",
+    "text": "The text in the pill and the accessible name of an interactive pin."
+  },
+  {
+    "kind": "member",
+    "name": "shape",
+    "part": "NeatMapPin",
+    "text": "How the pin reaches its coordinate."
+  },
+  {
+    "kind": "member",
+    "name": "style",
+    "part": "NeatMapPin",
+    "text": "How the pin's label is filled."
+  },
+  {
+    "kind": "member",
+    "name": "color",
+    "part": "NeatMapPin",
+    "text": "The pin's accent, such as a CSS token reference or a hex color."
+  },
+  {
+    "kind": "member",
+    "name": "image",
+    "part": "NeatMapPin",
+    "text": "The image shown before the label, with the label naming the pin."
+  },
+  {
+    "kind": "member",
+    "name": "icon",
+    "part": "NeatMapPin",
+    "text": "The icon before the label when the pin has no image."
+  },
+  {
+    "kind": "member",
+    "name": "interactive",
+    "part": "NeatMapPin",
+    "text": "Whether the pin is a button that emits NeatMap.pinActivated."
+  },
+  {
+    "kind": "member",
+    "name": "selected",
+    "part": "NeatMapPin",
+    "text": "The app's pressed state for an interactive pin that acts as a toggle."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPinShape",
+    "partKind": "type",
+    "text": "How a pin marks its coordinate."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPinStyle",
+    "partKind": "type",
+    "text": "Whether the pin's label is filled with its accent color or outlined in it."
   },
   {
     "kind": "part",
@@ -7099,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatRoiSwatch",
     "partKind": "component",
     "text": "A dot in the outline color of a region type, as neat-roi-editor draws it on the video."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "type",
@@ -7207,10 +7318,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatTilePack",
     "partKind": "interface",
     "text": "How tiles of one size fill an area: the grid they form and the size each tile gets."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "columns",
@@ -8349,6 +8457,20 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "routes",
     "text": "A route drawn as a navigation app draws it: routes takes the path the app's planner made, and the map draws it as a cased line over the…"
+  },
+  {
+    "kind": "example",
+    "name": "Pins",
+    "topic": "map",
+    "id": "pins",
+    "text": "Use pins to show named places alongside a route."
+  },
+  {
+    "kind": "example",
+    "name": "Navigation chevron",
+    "topic": "map",
+    "id": "navigation-chevron",
+    "text": "Bind navigationChevron to the vehicle's position and compass bearing."
   },
   {
     "kind": "example",

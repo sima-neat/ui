@@ -1,3 +1,4 @@
+import type { NeatIconGlyph, NeatIconName } from '@sima-palette/ui';
 import type { NeatOverlayLineStyle } from '@sima-palette/ui/video';
 
 /**
@@ -116,6 +117,12 @@ export type NeatMapObjectId = string | number;
 export interface NeatMapPose extends NeatMapPosition {
   /** Degrees clockwise from north, the way the vehicle's forward axis (its x) points. */
   readonly bearing: number;
+}
+
+/** A vehicle's position and direction, shown by the map's orange and white chevron. */
+export interface NeatMapNavigationChevron extends NeatMapPose {
+  /** Longest span on screen in CSS pixels. Defaults to 38 when absent or invalid. */
+  readonly size?: number;
 }
 
 /**
@@ -280,6 +287,34 @@ export interface NeatMapMarker extends NeatMapPosition {
   readonly id: string | number;
   /** The app's own; the map never reads it. */
   readonly data?: unknown;
+}
+
+/** How a pin marks its coordinate. A pill has a pointer, and a dot connects to its label by a stem. */
+export type NeatMapPinShape = 'pill' | 'dot';
+
+/** Whether the pin's label is filled with its accent color or outlined in it. */
+export type NeatMapPinStyle = 'solid' | 'outlined';
+
+/** A named place on the map, drawn as a pin that stays over its coordinate as the view moves. */
+export interface NeatMapPin extends NeatMapPosition {
+  /** What identifies the pin across updates and in activation and hover events. */
+  readonly id: string | number;
+  /** The text in the pill and the accessible name of an interactive pin. */
+  readonly label: string;
+  /** How the pin reaches its coordinate. The default is `pill`. */
+  readonly shape?: NeatMapPinShape;
+  /** How the pin's label is filled. The default is `outlined`. */
+  readonly style?: NeatMapPinStyle;
+  /** The pin's accent, such as a CSS token reference or a hex color. The default is `var(--primary)`. */
+  readonly color?: string;
+  /** The image shown before the label, with the label naming the pin. */
+  readonly image?: string;
+  /** The icon before the label when the pin has no image. */
+  readonly icon?: NeatIconName | NeatIconGlyph;
+  /** Whether the pin is a button that emits `NeatMap.pinActivated`. */
+  readonly interactive?: boolean;
+  /** The app's pressed state for an interactive pin that acts as a toggle. */
+  readonly selected?: boolean;
 }
 
 /** What identifies a route across updates: its `id`. */

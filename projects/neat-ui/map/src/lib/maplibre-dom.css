@@ -40,6 +40,10 @@ neat-map[data-interactive] .maplibregl-canvas-container:active {
   cursor: grabbing;
 }
 
+neat-map[data-interactive] .maplibregl-canvas-container:active .neat-map-pin-button {
+  cursor: inherit;
+}
+
 /*
  * Which touch gestures the browser keeps: MapLibre marks the container with the gestures it
  * handles, and the page scrolls by the others (one finger, with Ctrl-to-zoom on).

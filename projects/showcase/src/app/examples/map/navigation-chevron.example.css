@@ -1,0 +1,30 @@
+neat-map {
+  height: 24rem;
+}
+
+.controls,
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.controls {
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.field {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+neat-slider {
+  flex: 1;
+  min-width: 2rem;
+}
+
+.showcase-code {
+  white-space: nowrap;
+}

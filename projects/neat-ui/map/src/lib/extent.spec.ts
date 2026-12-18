@@ -48,11 +48,13 @@ describe('dataExtent', () => {
         { lat: -0.1, lon: -179.95 },
       ],
     };
-    const extent = dataExtent({ routes: [route] })!;
+    const navigationChevron = { lat: 0.05, lon: -179.95, bearing: 90 };
+    const extent = dataExtent({ routes: [route], navigationChevron })!;
     expect(extent.west).toBeCloseTo(179.9, 9);
     expect(extent.east).toBeCloseTo(180.1, 9);
     expect(extent.south).toBe(-0.1);
     expect(extent.north).toBe(0.1);
+    expect(dataExtent({ navigationChevron })?.west).toBe(-179.95);
   });
 
   it('is null for nothing', () => {

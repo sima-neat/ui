@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
+import { GPUInitializationError } from 'maplibre-gl';
 import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -107,6 +108,22 @@ describe('MapEngine', () => {
   };
   const map = (index = 0): FakeMap => module.maps[index];
   const runFrames = () => frames.splice(0).forEach((frame) => frame(0));
+
+  it('creates a map without multisampling if its navigation context was refused', () => {
+    const Map = module.Map;
+    const create = vi.spyOn(module, 'Map').mockImplementation(function (options) {
+      if (options.canvasContextAttributes?.antialias) {
+        throw new GPUInitializationError(options.canvasContextAttributes, null);
+      }
+      return new Map(options);
+    });
+    make({ navigationAntialias: true });
+    expect(create.mock.calls.map(([options]) => options.canvasContextAttributes?.antialias)).toEqual([
+      true,
+      false,
+    ]);
+    expect(module.maps).toHaveLength(1);
+  });
 
   beforeEach(() => {
     module = fakeMaplibre();
@@ -478,6 +495,18 @@ describe('MapEngine', () => {
     expect(engine.project(9.18, 95)!.y).toBeCloseTo(
       FAKE_SCREEN_CENTER.y - (85.051129 - 48.78) * FAKE_PIXELS_PER_DEGREE,
     );
+  });
+
+  it('orders tilted pins on the nearby world copy and puts higher terrain toward the camera', () => {
+    const engine = make({
+      view: { ...VIEW, center: { lat: 0, lon: 179.95 }, pitch: 45, bearing: 90 },
+    });
+    const flat = engine.pinFrontness();
+    expect(flat(-179.9, 0)).toBeLessThan(flat(179.9, 0));
+    map().setTerrain({ source: 'terrain', exaggeration: 1 });
+    map().elevation = (_lon, lat) => (lat > 0 ? 100 : 0);
+    const elevated = engine.pinFrontness();
+    expect(elevated(179.95, 0.001)).toBeGreaterThan(elevated(179.95, -0.001));
   });
 
   it('unprojects a point to a position, its longitude within -180 to 180', () => {
@@ -1658,6 +1687,25 @@ describe('MapEngine', () => {
           expect(given().transition).toBeUndefined();
         });
 
+        it('restacks pins after terrain changes while the camera stays put', () => {
+          const engine = terrainEngine();
+          const north = KARLSRUHE.lat + 0.001;
+          map().elevation = (_, lat) => (lat > KARLSRUHE.lat ? 500 : 0);
+          engine.setTerrain(2);
+          tilt(30);
+          runFrames();
+          cameras.mockClear();
+          const frontness = () => {
+            const depth = engine.pinFrontness();
+            return depth(KARLSRUHE.lon, north) - depth(KARLSRUHE.lon, KARLSRUHE.lat);
+          };
+          expect(frontness()).toBeGreaterThan(0);
+          engine.setTerrain(null);
+          runFrames();
+          expect(cameras).toHaveBeenCalledOnce();
+          expect(frontness()).toBeLessThan(0);
+        });
+
         it('carries the terrain in a style given while tilted, so a scheme’s diff keeps it', () => {
           const engine = terrainEngine();
           engine.setTerrain(1.5);
@@ -1922,6 +1970,87 @@ describe('MapEngine', () => {
         expect(shown()).not.toContain(OBJECTS_3D_LAYER);
         expect(looks()).toEqual(FLAT);
         expect(looks(given().layers)).toEqual(given2d(false));
+      });
+
+      it('draws a screen-sized navigation chevron independently of frame objects at every pitch', async () => {
+        const engine = tiltEngine({ navigationAntialias: true });
+        const asset = 'https://h/ui/neat-map/models/navigation-chevron.glb';
+        const pose = { ...KARLSRUHE, bearing: 0 };
+        const id = 'neat-navigation-chevron';
+        Object.defineProperties(map().getCanvas(), {
+          clientWidth: { value: 400 },
+          clientHeight: { value: 300 },
+        });
+        expect(map().options['canvasContextAttributes']).toEqual({ antialias: true });
+        engine.setNavigationChevron(null, asset);
+        expect(loadThree).not.toHaveBeenCalled();
+        engine.setNavigationChevron(pose, asset);
+        await settle();
+        expect(chevronOrder()).toEqual([id, WAYPOINT_LAYERS[0]]);
+        expect(shown()).not.toContain(OBJECTS_3D_LAYER);
+        expect(engine.hit(200, 150)).toBeNull();
+        const renderer = renderers[0];
+        const span = (matrix: Float64Array) => {
+          const before = renderer.projections.length;
+          map().drawFrame(matrix);
+          expect(renderer.projections).toHaveLength(before + 1);
+          const transform = new three.Matrix4().fromArray(renderer.projections.at(-1)!);
+          const corners = [-1, 1].flatMap((x) =>
+            [-2, 2].map((z) => new three.Vector3(x, 0, z).applyMatrix4(transform)),
+          );
+          return Math.max(...corners.flatMap((a) =>
+            corners.map((b) => Math.hypot((a.x - b.x) * 200, (a.y - b.y) * 150)),
+          ));
+        };
+        expect(span(camera())).toBeCloseTo(38);
+        engine.setNavigationChevron({ ...pose, size: 62 }, asset);
+        const zoomedIn = camera().map((entry, index) => (index % 4 < 2 ? 4 * entry : entry));
+        expect(span(zoomedIn)).toBeCloseTo(62);
+        engine.setNavigationChevron({ ...pose, size: Infinity }, asset);
+        expect(span(camera())).toBeCloseTo(38);
+        tilt(58);
+        await settle();
+        const perspective = camera().map((entry, index) => (index % 4 < 2 ? 64 * entry : entry));
+        perspective[7] = 2 ** 25;
+        perspective[15] = 1 - perspective[7] * mercatorY(KARLSRUHE.lat);
+        expect(span(perspective)).toBeCloseTo(38, 1);
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        expect(chevronOrder()).toEqual([id, WAYPOINT_LAYERS[0]]);
+        expect(customAdds(id)).toHaveLength(1);
+        expect(gltfLoads).toEqual([asset]);
+        engine.setNavigationChevron(null, asset);
+        const draws = renderer.projections.length;
+        map().drawFrame(camera());
+        expect(renderer.projections).toHaveLength(draws);
+
+        function chevronOrder(): string[] {
+          const order = shown();
+          return order.slice(order.indexOf(id), order.indexOf(id) + 2);
+        }
+      });
+
+      it('uses the latest chevron pose and asset when three.js finishes loading', async () => {
+        let resolve!: (modules: ThreeModules) => void;
+        loadThree.mockImplementation(() => new Promise((yes) => (resolve = yes)));
+        const engine = tiltEngine();
+        const pose = { ...KARLSRUHE, bearing: 15 };
+        engine.setNavigationChevron(pose, 'old.gltf');
+        engine.setNavigationChevron(null, 'old.gltf');
+        resolve(modules);
+        await settle();
+        expect(gltfLoads).toEqual([]);
+        engine.setNavigationChevron(pose, 'new.gltf');
+        await settle();
+        expect(gltfLoads).toEqual(['new.gltf']);
+        expect(loadThree).toHaveBeenCalledTimes(1);
+        map().setStyle(schemeStyle('dark'), { diff: false });
+        map().loadStyle();
+        expect(customAdds('neat-navigation-chevron')).toHaveLength(2);
+        expect(renderers).toHaveLength(1);
+        expect(renderers[0].disposed).toBe(false);
+        expect(gltfLoads).toEqual(['new.gltf']);
+        engine.destroy();
+        expect(renderers[0].disposed).toBe(true);
       });
 
       it('extrudes the buildings at the tilt, and draws the objects in 3D once three.js is there', async () => {

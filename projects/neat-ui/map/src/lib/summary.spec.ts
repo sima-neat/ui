@@ -77,8 +77,18 @@ describe('summaryText of the routes', () => {
   });
 
   it('says one route and one stop in the singular, and no stops when there are none', () => {
-    expect(summaryText([], DEPOT, [route('a', 3)])).toBe('Nothing in view; 1 route, 1 stop');
-    expect(summaryText([], DEPOT, [route('a', 1)])).toBe('Nothing in view; 1 route');
+    expect(summaryText([], DEPOT, [route('a', 3)])).toBe('1 route, 1 stop');
+    expect(summaryText([], DEPOT, [route('a', 1)])).toBe('1 route');
+  });
+
+  it('counts pins and the navigation chevron in view with the route', () => {
+    const pin = { ...stop, id: 'camera', label: 'Camera' };
+    expect(
+      summaryText([], DEPOT, [route('a', 3)], {
+        pins: [pin, pin, { ...pin, id: 'distant', lat: 20 }],
+        navigationChevron: { ...stop, bearing: 90 },
+      }),
+    ).toBe('1 pin, 1 navigation chevron in view; 1 route, 1 stop');
   });
 
   it('says nothing of alternatives alone, nor of no routes', () => {
@@ -89,11 +99,11 @@ describe('summaryText of the routes', () => {
 
   it('counts a route as the map draws it, leaving out a second with an id already given', () => {
     const routes = [route('a', 3), route('a', 4), route('alt', 3, { alternative: true })];
-    expect(summaryText([], DEPOT, routes)).toBe('Nothing in view; 1 route, 1 stop');
+    expect(summaryText([], DEPOT, routes)).toBe('1 route, 1 stop');
   });
 
   it('counts no stop whose position is no finite number', () => {
     const odd = route('a', 0, { waypoints: [stop, { lat: NaN, lon: 9.2 }, stop, stop] });
-    expect(summaryText([], DEPOT, [odd])).toBe('Nothing in view; 1 route, 1 stop');
+    expect(summaryText([], DEPOT, [odd])).toBe('1 route, 1 stop');
   });
 });
