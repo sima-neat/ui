@@ -11,8 +11,7 @@ import { ROUND_CENTER, roundAt } from './drive';
  * make their labels solid, and use the switches to show or hide them. A pin keeps its shape when
  * its fill changes.
  *
- * Tilt or turn the map to see how Camera A and Survey site overlap. The photo of the Neues Schloss
- * is by Robert von Oliva (Wikimedia Commons, CC0).
+ * Tilt or turn the map to see how Camera A and Survey site overlap.
  */
 @Component({
   selector: 'app-pins',
@@ -42,6 +41,8 @@ export class Pins {
       label: 'Survey site',
       lat: 48.77415,
       lon: 9.18645,
+      // Photo of the Neues Schloss by Robert von Oliva (CC0 1.0).
+      // https://commons.wikimedia.org/wiki/File:Neues_Schloss_in_Stuttgart_seen_from_the_Schlossplatz.jpg
       image: 'examples/stuttgart-neues-schloss.jpg',
       color: 'var(--info)',
       interactive: true,

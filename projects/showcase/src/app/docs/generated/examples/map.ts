@@ -3562,7 +3562,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Tilt or turn the map to see how Camera A and Survey site overlap. The photo of the Neues Schloss is by Robert von Oliva (Wikimedia Commons, CC0)."
+            "text": "Tilt or turn the map to see how Camera A and Survey site overlap."
           }
         ]
       }
@@ -3601,7 +3601,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'camera'"],["text",",\n      interactive: "],
           ["keyword","true"],["text",",\n    },\n    {\n      id: "],
           ["string","'survey'"],["text",",\n      label: "],
-          ["string","'Survey site'"],["text",",\n      lat: 48.77415,\n      lon: 9.18645,\n      image: "],
+          ["string","'Survey site'"],["text",",\n      lat: 48.77415,\n      lon: 9.18645,\n      "],
+          ["comment","// Photo of the Neues Schloss by Robert von Oliva (CC0 1.0)."],["text","\n      "],
+          ["comment","// https://commons.wikimedia.org/wiki/File:Neues_Schloss_in_Stuttgart_seen_from_the_Schlossplatz.jpg"],["text","\n      image: "],
           ["string","'examples/stuttgart-neues-schloss.jpg'"],["text",",\n      color: "],
           ["string","'var(--info)'"],["text",",\n      interactive: "],
           ["keyword","true"],["text",",\n    },\n    {\n      id: "],
