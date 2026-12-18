@@ -1041,11 +1041,15 @@ describe('buildSpartanThemeCss', () => {
       // alternative on the land, a waypoint's number on its mark, a passed one's (drawn in the
       // label's color) on the driven part's fill, and the direction marks (drawn in the casing's
       // color) on the route ahead and driven; the driven part stands apart from the part ahead.
+      for (const name of ['route', 'route-casing', 'route-alternative', 'waypoint']) {
+        const hex = map(name);
+        const red = Number.parseInt(hex.slice(1, 3), 16);
+        const blue = Number.parseInt(hex.slice(5, 7), 16);
+        expect(blue, `${scheme}: ${name} uses the blue palette`).toBeGreaterThan(red);
+      }
       const routeFloors: [string, string, number][] = [
         ['route', 'land', 3],
         ['route', 'road', 3],
-        // A major road is the primary's hue, as the route is: the casing between them sets the
-        // route off it.
         ['route-casing', 'road-major', 3],
         ['route', 'route-casing', 3],
         ['route-alternative', 'land', 3],
