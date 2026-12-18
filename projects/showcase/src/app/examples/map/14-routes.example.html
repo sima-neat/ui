@@ -1,0 +1,17 @@
+<div class="beside">
+  <neat-map
+    [tiles]="tiles"
+    label="A van on its delivery round"
+    [center]="center"
+    [zoom]="16"
+    [routes]="routes()"
+    [frame]="frame()"
+    (activated)="picked.set($event)"
+  />
+  <neat-card title="What the map reports">
+    <dl class="report">
+      <dt>Last click</dt>
+      <dd>{{ pickedText() }}</dd>
+    </dl>
+  </neat-card>
+</div>

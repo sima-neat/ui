@@ -298,6 +298,8 @@ export class FakeMap {
   readonly gl = new FakeGL();
   /** The device pixel ratio the map draws at, as `getPixelRatio` gives it. */
   pixelRatio = 1;
+  /** The style's images by name, as `addImage` gave them: a style built anew has none. */
+  readonly images = new Map<string, unknown>();
   /** What a lost context left of the style, which its restore builds anew. */
   private snapshot: StyleSpecification | null = null;
   /**
@@ -395,6 +397,23 @@ export class FakeMap {
     return this.pixelRatio;
   }
 
+  /**
+   * As MapLibre's: adds an image to the style, each call recorded; a name the style has already is
+   * an `error` event, as MapLibre fires it, and the image stays.
+   */
+  addImage(id: string, image: unknown, options?: unknown): this {
+    this.record('addImage', [id, image, options]);
+    if (this.images.has(id))
+      this.fire('error', { error: new Error(`An image named "${id}" already exists.`) });
+    else this.images.set(id, image);
+    return this;
+  }
+
+  /** As MapLibre's: whether the style has an image of that name. */
+  hasImage(id: string): boolean {
+    return this.images.has(id);
+  }
+
   /** Renders the custom layers, bottom up, as a frame of MapLibre's does. */
   drawFrame(mainMatrix: Float64Array = IDENTITY): void {
     const args = { defaultProjectionData: { mainMatrix } } as unknown as CustomRenderMethodInput;
@@ -426,6 +445,7 @@ export class FakeMap {
     }
     this.styleLoaded = false;
     this.sources.clear();
+    this.images.clear();
     this.layers = [];
     this.fire('webglcontextlost');
   }
@@ -457,6 +477,7 @@ export class FakeMap {
     }
     this.styleLoaded = false;
     this.sources.clear();
+    this.images.clear();
     this.layers = [];
     this.pendingStyle = style;
     this.fire('dataloading', { dataType: 'style' });
@@ -702,6 +723,28 @@ export class FakeMap {
     this.record('setLayoutProperty', [id, name, value]);
     const spec = layer as { layout?: Record<string, unknown> };
     spec.layout = { ...spec.layout, [name]: value };
+    return this;
+  }
+  /** As MapLibre's: a paint property of a layer, undefined where it is the default. */
+  getPaintProperty(id: string, name: string): unknown {
+    const layer = this.getLayer(id);
+    if (!layer) {
+      this.refuse(`Cannot get style of non-existing layer "${id}".`);
+      return undefined;
+    }
+    return (layer as { paint?: Record<string, unknown> }).paint?.[name];
+  }
+  /** As MapLibre's: sets a paint property of a layer of the loaded style. */
+  setPaintProperty(id: string, name: string, value: unknown): this {
+    this.checkLoaded();
+    const layer = this.getLayer(id);
+    if (!layer || isCustom(layer)) {
+      this.refuse(`Cannot style non-existing layer "${id}".`);
+      return this;
+    }
+    this.record('setPaintProperty', [id, name, value]);
+    const spec = layer as { paint?: Record<string, unknown> };
+    spec.paint = { ...spec.paint, [name]: value };
     return this;
   }
   /** As MapLibre's: nothing without a style, and nothing (with an error) for a layer it lacks. */

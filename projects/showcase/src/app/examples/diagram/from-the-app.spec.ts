@@ -3,10 +3,6 @@ import { DiagramFromTheApp } from './7-from-the-app.example';
 
 describe('the diagram from-the-app example', () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: true,
       media: query,

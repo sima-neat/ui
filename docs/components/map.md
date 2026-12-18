@@ -116,10 +116,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -214,9 +218,11 @@ figcaption {
 
 ### Looks
 
-The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a city square, its streets and shops.
+The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a city square, its streets and shops, and last `full` with only the major labels.
 
 `full` draws everything the tiles have. `quiet` is paler, with only the major labels and no points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look.
+
+`basemapLabels` chooses the labels apart from the colors: the last map is `full`'s colors with `quiet`'s labels (`major`). It also takes `all` and `none`; `auto`, the default, is each look's own set.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/map/looks.dark.webp">
@@ -230,8 +236,15 @@ The three looks of the base map, from the same tiles: `full`, `quiet` and `none`
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NeatMap, type NeatMapBasemap } from '@sima-palette/ui/map';
+import { NeatMap, type NeatMapBasemap, type NeatMapBasemapLabels } from '@sima-palette/ui/map';
 import { AREA_TILES } from './area';
+
+/** A look of the base map and the labels it shows, as the example names it. */
+interface Look {
+  readonly basemap: NeatMapBasemap;
+  readonly labels: NeatMapBasemapLabels;
+  readonly name: string;
+}
 
 @Component({
   selector: 'app-looks',
@@ -243,7 +256,12 @@ import { AREA_TILES } from './area';
 export class Looks {
   protected readonly tiles = AREA_TILES;
   protected readonly center = { lat: 48.77866, lon: 9.17793 };
-  protected readonly looks: readonly NeatMapBasemap[] = ['full', 'quiet', 'none'];
+  protected readonly looks: readonly Look[] = [
+    { basemap: 'full', labels: 'auto', name: 'full' },
+    { basemap: 'quiet', labels: 'auto', name: 'quiet' },
+    { basemap: 'none', labels: 'auto', name: 'none' },
+    { basemap: 'full', labels: 'major', name: 'full with major labels' },
+  ];
 }
 ```
 
@@ -251,16 +269,17 @@ export class Looks {
 
 ```html
 <div class="looks">
-  @for (look of looks; track look) {
+  @for (look of looks; track look.name) {
     <figure>
       <neat-map
         [tiles]="tiles"
-        [basemap]="look"
-        [label]="'A city square, ' + look"
+        [basemap]="look.basemap"
+        [basemapLabels]="look.labels"
+        [label]="'A city square, ' + look.name"
         [center]="center"
         [zoom]="16"
       />
-      <figcaption>{{ look }}</figcaption>
+      <figcaption>{{ look.name }}</figcaption>
     </figure>
   }
 </div>
@@ -313,10 +332,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -617,10 +640,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -804,10 +831,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -1035,7 +1066,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -1075,6 +1106,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -1214,10 +1257,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -1603,7 +1650,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -1643,6 +1690,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -1750,10 +1809,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -2118,7 +2181,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -2158,6 +2221,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -2265,10 +2340,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -2467,10 +2546,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -2764,7 +2847,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -2804,6 +2887,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -2943,10 +3038,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -3190,7 +3289,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -3230,6 +3329,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -3466,10 +3577,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -3731,7 +3846,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -3771,6 +3886,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -3910,10 +4037,14 @@ neat-map {
   height: 26rem;
 }
 
-/* The looks side by side, one above the other where there is no room. */
+/* The looks two by two, one above the other where there is no room. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
   gap: var(--neat-space-4);
 }
 
@@ -4226,7 +4357,7 @@ const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
 const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
 
 /** The loop measured: its points, and how far along it each one is, m. */
-class Track {
+export class Track {
   private readonly lonLat: Float64Array;
   private readonly along: Float64Array;
   /** Meters per degree of longitude, at the loop's latitude. */
@@ -4266,6 +4397,18 @@ class Track {
     const east = (ahead.lon - behind.lon) * this.perLon;
     const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
     return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
   }
 
   /** The point `d` m from the track's start, from 0 to its length. */
@@ -4416,6 +4559,1644 @@ neat-map {
 
 </details>
 
+### Routes
+
+A route drawn as a navigation app draws it: `routes` takes the path the app's planner made, and the map draws it as a cased line over the roads, under the street names, with direction marks along it. The kit computes no route.
+
+A van drives a delivery round along most of the loop round a block. Its `progress`, the meters it has come, sets the driven part apart in gray, given anew with each frame of the van; the map then moves only where the gray ends. The waypoints are a start, numbered stops and an end, each with its name; the app marks a waypoint `passed` once the van is by it.
+
+Click the route, a waypoint or the van: `activated` names the route and the waypoint, or the object, which wins over a route under it. The card reads the last click.
+
+<picture>
+<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../images/map/routes.dark.webp">
+<source media="(prefers-reduced-motion: reduce)" srcset="../images/map/routes.light.webp">
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/routes.dark.animated.webp">
+<img src="../images/map/routes.light.animated.webp" alt="Map: Routes" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`14-routes.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatMap, type NeatMapPick } from '@sima-palette/ui/map';
+import { AREA_TILES } from './area';
+import { ROUND_CENTER, roundFrames } from './drive';
+import { degreesText } from './geo';
+
+@Component({
+  selector: 'app-routes',
+  imports: [NeatCard, NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './14-routes.example.html',
+  styleUrl: './map.example.css',
+})
+export class Routes {
+  protected readonly tiles = AREA_TILES;
+  protected readonly center = ROUND_CENTER;
+  private readonly round = roundFrames();
+  protected readonly routes = computed(() => [this.round().route]);
+  protected readonly frame = computed(() => this.round().frame);
+  protected readonly picked = signal<NeatMapPick | null>(null);
+
+  protected readonly pickedText = computed(() => {
+    const pick = this.picked();
+    if (!pick) return 'None yet';
+    return `${pickWords(pick)}, at ${degreesText(pick)}`;
+  });
+}
+
+/** What a click hit, in words: the object, a route's waypoint by its place, or its line. */
+function pickWords({ object, id, route, waypoint }: NeatMapPick): string {
+  if (object) return String(id);
+  if (!route) return 'Nothing';
+  const waypoints = route.waypoints ?? [];
+  if (waypoint === null) return `The ${route.id} route`;
+  const name = waypoints[waypoint]?.name;
+  const place =
+    waypoint === waypoints.length - 1
+      ? 'its end'
+      : waypoint === 0
+        ? 'its start'
+        : `stop ${waypoint}`;
+  return `The ${route.id} route, ${place}${name ? `, ${name}` : ''}`;
+}
+```
+
+`14-routes.example.html`
+
+```html
+<div class="beside">
+  <neat-map
+    [tiles]="tiles"
+    label="A van on its delivery round"
+    [center]="center"
+    [zoom]="16"
+    [routes]="routes()"
+    [frame]="frame()"
+    (activated)="picked.set($event)"
+  />
+  <neat-card title="What the map reports">
+    <dl class="report">
+      <dt>Last click</dt>
+      <dd>{{ pickedText() }}</dd>
+    </dl>
+  </neat-card>
+</div>
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`drive.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type {
+  NeatMapFrame,
+  NeatMapPosition,
+  NeatMapRoute,
+  NeatMapWaypoint,
+} from '@sima-palette/ui/map';
+import { LOOP } from './tracks';
+import { Track } from './traffic';
+
+/*
+ * A made-up delivery round for the map's Routes example: a route along most of the loop round a
+ * block (`tracks.ts`), with a start, two named stops and an end, and a van driving it at a steady
+ * speed, back at the start once it arrives, so the example repeats. A moment is a function of time
+ * alone: the same moment draws the same route and frame, on every load and in every picture.
+ */
+
+/** The loop, measured. */
+const TRACK = new Track(LOOP);
+
+/** How much of the loop the route takes, so its end stands apart from its start. */
+const SHARE = 0.8;
+
+/** The route's length, m. */
+const LENGTH = TRACK.length * SHARE;
+
+/** The van's speed, m/s (36 km/h). */
+const SPEED = 10;
+
+/** The route's path, from the loop's start to the route's end. */
+const PATH = TRACK.upTo(LENGTH);
+
+/** The middle of the rectangle around the route, where the example centers its map. */
+export const ROUND_CENTER: NeatMapPosition = (() => {
+  const lon = PATH.filter((_, i) => i % 2 === 0);
+  const lat = PATH.filter((_, i) => i % 2 === 1);
+  return {
+    lon: (Math.min(...lon) + Math.max(...lon)) / 2,
+    lat: (Math.min(...lat) + Math.max(...lat)) / 2,
+  };
+})();
+
+/** The waypoints, each with how far along the route it is, as a share of its length. */
+const STOPS: readonly (Omit<NeatMapWaypoint, 'lat' | 'lon' | 'passed'> & { at: number })[] = [
+  { at: 0, name: 'Depot' },
+  { at: 0.3, name: 'Bakery' },
+  { at: 0.65, name: 'Pharmacy' },
+  { at: 1, name: 'Garage' },
+];
+
+/**
+ * The waypoints with the first `passed` of them passed, one array for each count, so the map is
+ * given a new array only when a waypoint is passed.
+ */
+const WAYPOINTS: readonly (readonly NeatMapWaypoint[])[] = Array.from(
+  { length: STOPS.length + 1 },
+  (_, passed) =>
+    STOPS.map(({ at, name }, i) => ({ ...TRACK.at(at * LENGTH), name, passed: i < passed })),
+);
+
+/** A moment of the round: the route, with how far the van has come, and the van. */
+export interface Round {
+  readonly route: NeatMapRoute;
+  readonly frame: NeatMapFrame;
+}
+
+/** The round `seconds` after the start. */
+export function roundAt(seconds: number): Round {
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
+  const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
+  return {
+    route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
+    frame: {
+      objects: [
+        {
+          id: 'van',
+          label: 'van',
+          length: 5.5,
+          width: 2.1,
+          ...TRACK.at(progress),
+          bearing: TRACK.bearing(progress),
+          text: `${Math.round(SPEED * 3.6)} km/h`,
+        },
+      ],
+    },
+  };
+}
+
+/**
+ * The round, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function roundFrames(): Signal<Round> {
+  const started = performance.now();
+  const round = signal(roundAt(0));
+  const timer = setInterval(() => round.set(roundAt((performance.now() - started) / 1000)), 50);
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return round.asReadonly();
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
+ */
+
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
+
+/** The loop measured: its points, and how far along it each one is, m. */
+export class Track {
+  private readonly lonLat: Float64Array;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the loop's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
+  bearing(distance: number): number {
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`map.example.css`
+
+```css
+/* The maps' sizes are the app's to set: a map has no height of its own. */
+neat-map {
+  height: 26rem;
+}
+
+/* The looks two by two, one above the other where there is no room. */
+.looks {
+  display: grid;
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
+  gap: var(--neat-space-4);
+}
+
+.looks figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+.looks neat-map {
+  height: 18rem;
+}
+
+figcaption {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The map beside the card that reports on it; one above the other where there is no room. */
+.beside {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-4);
+  font-size: var(--neat-text-sm);
+}
+
+.report dt {
+  color: var(--muted-foreground);
+}
+
+.report dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+/* A vehicle's swatch before its id, as in a legend. */
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
+/* The buttons above the map they drive. */
+.follow {
+  display: grid;
+  gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+```
+
+</details>
+
+### Pins
+
+Use `pins` to show named places alongside a route. Select pins on the map or in the list to make their labels solid, and use the switches to show or hide them. A pin keeps its shape when its fill changes.
+
+Tilt or turn the map to see how Camera A and Survey site overlap.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/pins.dark.webp">
+<img src="../images/map/pins.light.webp" alt="Map: Pins" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`15-pins.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NeatButton, NeatViewport } from '@sima-palette/ui';
+import { NeatCard } from '@sima-palette/ui/card';
+import { NeatMap, type NeatMapPin } from '@sima-palette/ui/map';
+import { NeatSwitch } from '@sima-palette/ui/switch';
+import { AREA_BOUNDS, AREA_TILES } from './area';
+import { ROUND_CENTER, roundAt } from './drive';
+
+@Component({
+  selector: 'app-pins',
+  imports: [NeatButton, NeatCard, NeatMap, NeatSwitch],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './15-pins.example.html',
+  styleUrl: './pins.example.css',
+})
+export class Pins {
+  protected readonly tiles = AREA_TILES;
+  protected readonly bounds = AREA_BOUNDS;
+  protected readonly center = ROUND_CENTER;
+  protected readonly zooms = [15, 19] as const;
+  protected readonly narrow = inject(NeatViewport).narrow;
+  protected readonly routes = [roundAt(35).route];
+  protected readonly places: readonly NeatMapPin[] = [
+    {
+      id: 'camera',
+      label: 'Camera A',
+      lat: 48.77385,
+      lon: 9.18666,
+      icon: 'camera',
+      interactive: true,
+    },
+    {
+      id: 'survey',
+      label: 'Survey site',
+      lat: 48.77415,
+      lon: 9.18645,
+      // Photo of the Neues Schloss by Robert von Oliva (CC0 1.0).
+      // https://commons.wikimedia.org/wiki/File:Neues_Schloss_in_Stuttgart_seen_from_the_Schlossplatz.jpg
+      image: 'examples/stuttgart-neues-schloss.jpg',
+      color: 'var(--info)',
+      interactive: true,
+    },
+    {
+      id: 'service',
+      label: 'Service lot',
+      lat: 48.7738,
+      lon: 9.1886,
+      shape: 'dot',
+      color: 'var(--success)',
+      interactive: true,
+    },
+  ];
+  protected readonly hovered = signal<NeatMapPin['id'] | null>(null);
+  protected readonly selected = signal<ReadonlySet<NeatMapPin['id']>>(new Set(['camera']));
+  protected readonly hidden = signal<ReadonlySet<NeatMapPin['id']>>(new Set());
+  protected readonly pins = computed(() =>
+    this.places
+      .filter(({ id }) => !this.hidden().has(id))
+      .map((place): NeatMapPin => {
+        const selected = this.selected().has(place.id);
+        return { ...place, style: selected ? 'solid' : place.style, selected };
+      }),
+  );
+  protected readonly hoveredLabel = computed(
+    () => this.places.find(({ id }) => id === this.hovered())?.label ?? 'None',
+  );
+
+  protected toggleSelected(id: NeatMapPin['id']): void {
+    this.selected.update((selected) => {
+      const next = new Set(selected);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  protected setVisible(id: NeatMapPin['id'], visible: boolean): void {
+    this.hidden.update((hidden) => {
+      const next = new Set(hidden);
+      if (visible) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+}
+```
+
+`15-pins.example.html`
+
+```html
+<div class="pins-example">
+  <neat-map
+    [tiles]="tiles"
+    label="Places around a delivery route"
+    [center]="center"
+    [zoom]="narrow() ? 15 : 16"
+    [zoomExtent]="zooms"
+    [panBounds]="bounds"
+    [routes]="routes"
+    [pins]="pins()"
+    (pinActivated)="toggleSelected($event)"
+    (pinHovered)="hovered.set($event)"
+    interactive
+  />
+  <neat-card title="Places">
+    <ul class="places">
+      @for (place of places; track place.id) {
+        <li>
+          <button
+            neatButton
+            type="button"
+            variant="outlined"
+            size="small"
+            [pressed]="selected().has(place.id)"
+            [disabled]="hidden().has(place.id)"
+            (click)="toggleSelected(place.id)"
+          >
+            {{ place.label }}
+          </button>
+          <button
+            neatSwitch
+            [attr.aria-label]="'Show ' + place.label"
+            [checked]="!hidden().has(place.id)"
+            (checkedChange)="setVisible(place.id, $event)"
+          >
+            Show
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="hovered">
+      Hovered pin <span>{{ hoveredLabel() }}</span>
+    </p>
+  </neat-card>
+</div>
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`drive.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type {
+  NeatMapFrame,
+  NeatMapPosition,
+  NeatMapRoute,
+  NeatMapWaypoint,
+} from '@sima-palette/ui/map';
+import { LOOP } from './tracks';
+import { Track } from './traffic';
+
+/*
+ * A made-up delivery round for the map's Routes example: a route along most of the loop round a
+ * block (`tracks.ts`), with a start, two named stops and an end, and a van driving it at a steady
+ * speed, back at the start once it arrives, so the example repeats. A moment is a function of time
+ * alone: the same moment draws the same route and frame, on every load and in every picture.
+ */
+
+/** The loop, measured. */
+const TRACK = new Track(LOOP);
+
+/** How much of the loop the route takes, so its end stands apart from its start. */
+const SHARE = 0.8;
+
+/** The route's length, m. */
+const LENGTH = TRACK.length * SHARE;
+
+/** The van's speed, m/s (36 km/h). */
+const SPEED = 10;
+
+/** The route's path, from the loop's start to the route's end. */
+const PATH = TRACK.upTo(LENGTH);
+
+/** The middle of the rectangle around the route, where the example centers its map. */
+export const ROUND_CENTER: NeatMapPosition = (() => {
+  const lon = PATH.filter((_, i) => i % 2 === 0);
+  const lat = PATH.filter((_, i) => i % 2 === 1);
+  return {
+    lon: (Math.min(...lon) + Math.max(...lon)) / 2,
+    lat: (Math.min(...lat) + Math.max(...lat)) / 2,
+  };
+})();
+
+/** The waypoints, each with how far along the route it is, as a share of its length. */
+const STOPS: readonly (Omit<NeatMapWaypoint, 'lat' | 'lon' | 'passed'> & { at: number })[] = [
+  { at: 0, name: 'Depot' },
+  { at: 0.3, name: 'Bakery' },
+  { at: 0.65, name: 'Pharmacy' },
+  { at: 1, name: 'Garage' },
+];
+
+/**
+ * The waypoints with the first `passed` of them passed, one array for each count, so the map is
+ * given a new array only when a waypoint is passed.
+ */
+const WAYPOINTS: readonly (readonly NeatMapWaypoint[])[] = Array.from(
+  { length: STOPS.length + 1 },
+  (_, passed) =>
+    STOPS.map(({ at, name }, i) => ({ ...TRACK.at(at * LENGTH), name, passed: i < passed })),
+);
+
+/** A moment of the round: the route, with how far the van has come, and the van. */
+export interface Round {
+  readonly route: NeatMapRoute;
+  readonly frame: NeatMapFrame;
+}
+
+/** The round `seconds` after the start. */
+export function roundAt(seconds: number): Round {
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
+  const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
+  return {
+    route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
+    frame: {
+      objects: [
+        {
+          id: 'van',
+          label: 'van',
+          length: 5.5,
+          width: 2.1,
+          ...TRACK.at(progress),
+          bearing: TRACK.bearing(progress),
+          text: `${Math.round(SPEED * 3.6)} km/h`,
+        },
+      ],
+    },
+  };
+}
+
+/**
+ * The round, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function roundFrames(): Signal<Round> {
+  const started = performance.now();
+  const round = signal(roundAt(0));
+  const timer = setInterval(() => round.set(roundAt((performance.now() - started) / 1000)), 50);
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return round.asReadonly();
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
+ */
+
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
+
+/** The loop measured: its points, and how far along it each one is, m. */
+export class Track {
+  private readonly lonLat: Float64Array;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the loop's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
+  bearing(distance: number): number {
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`pins.example.css`
+
+```css
+.pins-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--neat-space-4);
+}
+
+neat-map {
+  flex: 2 1 27rem;
+  min-width: 0;
+  height: 27rem;
+}
+
+neat-card {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.places {
+  display: grid;
+  gap: var(--neat-space-2);
+}
+
+.places li,
+.hovered {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+.hovered {
+  margin-top: var(--neat-space-4);
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}
+```
+
+</details>
+
+### Navigation chevron
+
+Bind `navigationChevron` to the vehicle's position and compass bearing. Drag Route position to drive the route. Zoom or tilt the map to see how the chevron keeps its size on screen. To tilt, right-drag vertically or press Shift with the up or down arrow on the focused map.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/navigation-chevron.dark.webp">
+<img src="../images/map/navigation-chevron.light.webp" alt="Map: Navigation chevron" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`16-navigation-chevron.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NeatButton, NeatViewport } from '@sima-palette/ui';
+import { NeatMap, type NeatMapNavigationChevron } from '@sima-palette/ui/map';
+import { NeatSlider } from '@sima-palette/ui/slider';
+import { AREA_BOUNDS, AREA_TILES } from './area';
+import { ROUND_CENTER, roundAtPercent } from './drive';
+
+@Component({
+  selector: 'app-navigation-chevron',
+  imports: [NeatButton, NeatMap, NeatSlider],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './16-navigation-chevron.example.html',
+  styleUrl: './navigation-chevron.example.css',
+})
+export class NavigationChevron {
+  protected readonly tiles = AREA_TILES;
+  protected readonly bounds = AREA_BOUNDS;
+  protected readonly center = ROUND_CENTER;
+  protected readonly zooms = [15, 19] as const;
+  protected readonly narrow = inject(NeatViewport).narrow;
+  protected readonly position = signal(72);
+  protected readonly size = signal<number | undefined>(undefined);
+  protected readonly round = computed(() => roundAtPercent(this.position()));
+  protected readonly routes = computed(() => [this.round().route]);
+  protected readonly chevron = computed((): NeatMapNavigationChevron => {
+    const { lon, lat, bearing } = this.round().frame.objects![0];
+    return { lon, lat, bearing, size: this.size() };
+  });
+}
+```
+
+`16-navigation-chevron.example.html`
+
+```html
+<neat-map
+  label="Navigation chevron on the delivery route"
+  [tiles]="tiles"
+  [center]="center"
+  [zoom]="narrow() ? 15 : 16.6"
+  [zoomExtent]="zooms"
+  [panBounds]="bounds"
+  [pitch]="58"
+  [routes]="routes()"
+  [navigationChevron]="chevron()"
+  interactive
+/>
+<div class="controls">
+  <div class="field">
+    <span>Route position</span>
+    <neat-slider label="Route position in percent" [min]="0" [max]="100" [step]="1" [(value)]="position" />
+  </div>
+  <div class="field">
+    <span>Chevron size</span>
+    <neat-slider label="Chevron size in pixels" [min]="20" [max]="80" [step]="1"
+      [value]="size() ?? 38" (valueChange)="size.set($event)" />
+    <span class="showcase-code">{{ size() ?? 38 }} px</span>
+  </div>
+  <button neatButton type="button" variant="outlined" size="small"
+    (click)="size.set(undefined)">Reset size</button>
+</div>
+```
+
+`area.ts`
+
+```ts
+import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`drive.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type {
+  NeatMapFrame,
+  NeatMapPosition,
+  NeatMapRoute,
+  NeatMapWaypoint,
+} from '@sima-palette/ui/map';
+import { LOOP } from './tracks';
+import { Track } from './traffic';
+
+/*
+ * A made-up delivery round for the map's Routes example: a route along most of the loop round a
+ * block (`tracks.ts`), with a start, two named stops and an end, and a van driving it at a steady
+ * speed, back at the start once it arrives, so the example repeats. A moment is a function of time
+ * alone: the same moment draws the same route and frame, on every load and in every picture.
+ */
+
+/** The loop, measured. */
+const TRACK = new Track(LOOP);
+
+/** How much of the loop the route takes, so its end stands apart from its start. */
+const SHARE = 0.8;
+
+/** The route's length, m. */
+const LENGTH = TRACK.length * SHARE;
+
+/** The van's speed, m/s (36 km/h). */
+const SPEED = 10;
+
+/** The route's path, from the loop's start to the route's end. */
+const PATH = TRACK.upTo(LENGTH);
+
+/** The middle of the rectangle around the route, where the example centers its map. */
+export const ROUND_CENTER: NeatMapPosition = (() => {
+  const lon = PATH.filter((_, i) => i % 2 === 0);
+  const lat = PATH.filter((_, i) => i % 2 === 1);
+  return {
+    lon: (Math.min(...lon) + Math.max(...lon)) / 2,
+    lat: (Math.min(...lat) + Math.max(...lat)) / 2,
+  };
+})();
+
+/** The waypoints, each with how far along the route it is, as a share of its length. */
+const STOPS: readonly (Omit<NeatMapWaypoint, 'lat' | 'lon' | 'passed'> & { at: number })[] = [
+  { at: 0, name: 'Depot' },
+  { at: 0.3, name: 'Bakery' },
+  { at: 0.65, name: 'Pharmacy' },
+  { at: 1, name: 'Garage' },
+];
+
+/**
+ * The waypoints with the first `passed` of them passed, one array for each count, so the map is
+ * given a new array only when a waypoint is passed.
+ */
+const WAYPOINTS: readonly (readonly NeatMapWaypoint[])[] = Array.from(
+  { length: STOPS.length + 1 },
+  (_, passed) =>
+    STOPS.map(({ at, name }, i) => ({ ...TRACK.at(at * LENGTH), name, passed: i < passed })),
+);
+
+/** A moment of the round: the route, with how far the van has come, and the van. */
+export interface Round {
+  readonly route: NeatMapRoute;
+  readonly frame: NeatMapFrame;
+}
+
+/** The round `seconds` after the start. */
+export function roundAt(seconds: number): Round {
+  return roundAtDistance((SPEED * seconds) % LENGTH);
+}
+
+/** A position along the route, including the end at 100 percent. */
+export function roundAtPercent(percent: number): Round {
+  return roundAtDistance((percent / 100) * LENGTH);
+}
+
+function roundAtDistance(progress: number): Round {
+  const passed = STOPS.filter(({ at }) => at * LENGTH <= progress).length;
+  return {
+    route: { id: 'round', lonLat: PATH, progress, waypoints: WAYPOINTS[passed] },
+    frame: {
+      objects: [
+        {
+          id: 'van',
+          label: 'van',
+          length: 5.5,
+          width: 2.1,
+          ...TRACK.at(progress),
+          bearing: TRACK.bearing(progress),
+          text: `${Math.round(SPEED * 3.6)} km/h`,
+        },
+      ],
+    },
+  };
+}
+
+/**
+ * The round, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function roundFrames(): Signal<Round> {
+  const started = performance.now();
+  const round = signal(roundAt(0));
+  const timer = setInterval(() => round.set(roundAt((performance.now() - started) / 1000)), 50);
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return round.asReadonly();
+}
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
+```
+
+`traffic.ts`
+
+```ts
+import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import type { NeatMapFrame, NeatMapObject } from '@sima-palette/ui/map';
+import { METERS_PER_DEGREE, metersPerLonDegree } from './geo';
+import { LOOP } from './tracks';
+
+/*
+ * Made-up traffic for the map's examples: eight vehicles driving round a loop of real roads in the
+ * showcase's area (`tracks.ts`). They keep evenly apart and pass any point of it once every
+ * `HEADWAY`, so the scene repeats. A frame is a function of time alone: the same moment draws
+ * the same frame, on every load and in every picture. Nothing here comes from a real recording.
+ */
+
+/** Seconds between two vehicles passing the same point; the scene repeats as often. */
+export const HEADWAY = 10;
+
+/**
+ * How far ahead and behind a vehicle its heading looks along the road, m: a heading from the road's
+ * course over that stretch turns smoothly through a corner instead of snapping at each point.
+ */
+const LOOK = 4;
+
+/**
+ * What a vehicle is: its label and its size, m. A car has no height: tilted, the map draws it as
+ * its 3D model, which keeps its own proportions.
+ */
+interface Kind {
+  readonly label: string;
+  readonly length: number;
+  readonly width: number;
+  readonly height?: number;
+}
+
+const CAR: Kind = { label: 'car', length: 4.6, width: 1.9 };
+const BUS: Kind = { label: 'bus', length: 12, width: 2.55, height: 3.2 };
+const TRUCK: Kind = { label: 'truck', length: 9, width: 2.5, height: 3.6 };
+
+/** The vehicles, in order round the loop. */
+const KINDS: readonly Kind[] = [CAR, CAR, TRUCK, CAR, CAR, BUS, CAR, CAR];
+
+/** The loop measured: its points, and how far along it each one is, m. */
+export class Track {
+  private readonly lonLat: Float64Array;
+  private readonly along: Float64Array;
+  /** Meters per degree of longitude, at the loop's latitude. */
+  private readonly perLon: number;
+
+  constructor(lonLat: Float64Array) {
+    // The loop ends where it starts.
+    this.lonLat = Float64Array.of(...lonLat, lonLat[0], lonLat[1]);
+    this.perLon = metersPerLonDegree(lonLat[1]);
+    const count = this.lonLat.length / 2;
+    this.along = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      const east = (this.lonLat[2 * i] - this.lonLat[2 * i - 2]) * this.perLon;
+      const north = (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]) * METERS_PER_DEGREE;
+      this.along[i] = this.along[i - 1] + Math.hypot(east, north);
+    }
+  }
+
+  get length(): number {
+    return this.along[this.along.length - 1];
+  }
+
+  /** Where `distance` m along the track lies on it, counted round from its start. */
+  private onTrack(distance: number): number {
+    return ((distance % this.length) + this.length) % this.length;
+  }
+
+  /** The point `distance` m along the track, counted round from its start. */
+  at(distance: number): { lat: number; lon: number } {
+    return this.point(this.onTrack(distance));
+  }
+
+  /** The road's heading `distance` m along the track, degrees clockwise from north. */
+  bearing(distance: number): number {
+    const behind = this.at(distance - LOOK);
+    const ahead = this.at(distance + LOOK);
+    const east = (ahead.lon - behind.lon) * this.perLon;
+    const north = (ahead.lat - behind.lat) * METERS_PER_DEGREE;
+    return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** The track's points from its start to `distance` m along it, ending at the point there. */
+  upTo(distance: number): Float64Array {
+    const end = Math.min(Math.max(distance, 0), this.length);
+    const pairs: number[] = [];
+    for (let i = 0; i < this.along.length && this.along[i] < end; i++) {
+      pairs.push(this.lonLat[2 * i], this.lonLat[2 * i + 1]);
+    }
+    const { lon, lat } = this.point(end);
+    pairs.push(lon, lat);
+    return Float64Array.from(pairs);
+  }
+
+  /** The point `d` m from the track's start, from 0 to its length. */
+  private point(d: number): { lat: number; lon: number } {
+    let i = 1;
+    while (i < this.along.length - 1 && this.along[i] < d) i++;
+    const share = (d - this.along[i - 1]) / (this.along[i] - this.along[i - 1]);
+    const lon = this.lonLat[2 * i - 2] + share * (this.lonLat[2 * i] - this.lonLat[2 * i - 2]);
+    const lat = this.lonLat[2 * i - 1] + share * (this.lonLat[2 * i + 1] - this.lonLat[2 * i - 1]);
+    return { lat, lon };
+  }
+}
+
+/** A vehicle: what it is, its id, its track, where it is at time 0 and its speed, m/s. */
+interface Vehicle {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly track: Track;
+  readonly start: number;
+  readonly speed: number;
+}
+
+/** The vehicles, each known by its label and a number ("car 3"), evenly apart round the loop. */
+function vehicles(): Vehicle[] {
+  const counts = new Map<string, number>();
+  const track = new Track(LOOP);
+  const gap = track.length / KINDS.length;
+  return KINDS.map((kind, i) => {
+    const n = (counts.get(kind.label) ?? 0) + 1;
+    counts.set(kind.label, n);
+    return { id: `${kind.label} ${n}`, kind, track, start: i * gap, speed: gap / HEADWAY };
+  });
+}
+
+/** The traffic at any moment. */
+export class Traffic {
+  private readonly vehicles = vehicles();
+
+  /** The frame `seconds` after the start: every vehicle moved on along its track. */
+  frameAt(seconds: number): NeatMapFrame {
+    const objects = this.vehicles.map(({ id, kind, track, start, speed }): NeatMapObject => {
+      const distance = start + speed * seconds;
+      return {
+        id,
+        label: kind.label,
+        length: kind.length,
+        width: kind.width,
+        ...(kind.height === undefined ? {} : { height: kind.height }),
+        ...track.at(distance),
+        bearing: track.bearing(distance),
+        text: `${Math.round(speed * 3.6)} km/h`,
+      };
+    });
+    return { objects };
+  }
+}
+
+/**
+ * The traffic, moving on at 20 frames a second while the example is shown. Call in an injection
+ * context.
+ */
+export function trafficFrames(): Signal<NeatMapFrame> {
+  const traffic = new Traffic();
+  const started = performance.now();
+  const frame = signal(traffic.frameAt(0));
+  const timer = setInterval(
+    () => frame.set(traffic.frameAt((performance.now() - started) / 1000)),
+    50,
+  );
+  inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  return frame.asReadonly();
+}
+```
+
+`geo.ts`
+
+```ts
+import type { NeatMapPosition } from '@sima-palette/ui/map';
+
+/*
+ * Positions in the showcase's area in words and in meters, for the map's examples. The meters come
+ * from a flat approximation of the earth around a position, close enough for a few kilometers.
+ */
+
+/** Meters per degree of latitude: the earth's mean radius in meters, times π / 180. */
+export const METERS_PER_DEGREE = 111_195;
+
+/** Meters per degree of longitude at the latitude `lat`. */
+export function metersPerLonDegree(lat: number): number {
+  return METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+}
+
+/** Meters from `a` to `b`. */
+export function metersBetween(a: NeatMapPosition, b: NeatMapPosition): number {
+  const east = (b.lon - a.lon) * metersPerLonDegree(a.lat);
+  return Math.hypot(east, (b.lat - a.lat) * METERS_PER_DEGREE);
+}
+
+/** A position in words, to five decimals (about a meter): "48.77385° N, 9.18742° E". */
+export function degreesText({ lat, lon }: NeatMapPosition): string {
+  const north = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}`;
+  const east = `${Math.abs(lon).toFixed(5)}° ${lon < 0 ? 'W' : 'E'}`;
+  return `${north}, ${east}`;
+}
+```
+
+`navigation-chevron.example.css`
+
+```css
+neat-map {
+  height: 24rem;
+}
+
+.controls,
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.controls {
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.field {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+neat-slider {
+  flex: 1;
+  min-width: 2rem;
+}
+
+.showcase-code {
+  white-space: nowrap;
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatMap`
@@ -4424,7 +6205,7 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 
 `tiles`, the tile source, is required: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests.
 
-`basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
+`basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
 
 Over the base map it draws the app's data, in every look:
 
@@ -4434,6 +6215,10 @@ Over the base map it draws the app's data, in every look:
 Positions are in degrees, `lat` and `lon`, and a coordinate list holds longitude, latitude pairs, as GeoJSON does. Labels take their colors from the page's class colors, as the video overlays' classes and the bird's-eye view's labels do. So "car" has one color on the map, in the view and in every tile. `styles` sets a label's color and line, as the tiles' class rows do.
 
 Hovering an object with a mouse or pen, or tapping it, outlines it and reads it out beside it: its label and its `text`. `hovered` names that object, and the app may set it to outline one (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+
+`navigationChevron` draws a vehicle's position and compass bearing using the same orange and white mesh overhead and on a tilted map. It keeps its size in CSS pixels as the camera moves. The indicator has no hover readout and stays outside the frame's object selection.
+
+`pins` shows named places with the kit's pins. Each pin carries its own position, shape, style, color and optional image or icon. In a tilted view a closer pin covers a farther one where they overlap. `pinActivated` and `pinHovered` report the pin's ID.
 
 `markers` are places the app marks with content of its own: the `ng-template[neatMapMarker]` inside the map, rendered once for each marker, with its middle at the marker's position, and kept there as the view moves.
 
@@ -4484,7 +6269,7 @@ The map is still by default. With `interactive`, a drag pans it, the wheel and a
 
 The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in every look.
 
-A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
+A screen reader hears a summary of the objects, pins and navigation chevron in view, such as "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
 
 While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
 
@@ -4503,6 +6288,10 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`basemap`** `NeatMapBasemap`, default `'full'`
 
   How much of the base map shows: `full`, `quiet` or `none`.
+
+- **`basemapLabels`** `NeatMapBasemapLabels`, default `'auto'`
+
+  Which of the base map's labels show, apart from the look's colors: `auto` (the default), the look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); or `none`. Full colors with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map (`basemap` `none`) no label shows, whatever this says.
 
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
@@ -4538,11 +6327,17 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`background`** `NeatMapLayer | null`, default `null`
 
-  Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes.
+  Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan. They lie over the base map's areas and roads and under its labels. Give a new object when it changes.
 
 - **`foreground`** `NeatMapLayer | null`, default `null`
 
   The same, drawn over the frame and over everything of the base map: a zone, say.
+
+- **`routes`** `readonly NeatMapRoute[]`, default `[]`
+
+  Routes drawn as a navigation app draws them ([`NeatMapRoute`](../components/map.md#neatmaproute)): each path a cased line over the roads and under the street names, the part driven (`progress`) set apart from the part ahead, and its waypoints as a start, numbered or named stops and an end; an alternative quieter, under the others. The kit computes no route: the app gives the path and how far along it the vehicle is.
+
+  To move a route's progress, give a new route (or a new array) that keeps the same `lonLat` array: the map then changes only where the driven part ends, which is cheap at a frame's rate. A new `lonLat` array is a new path. A click on a route or a waypoint is told in `activated`.
 
 - **`styles`** `readonly NeatOverlayClassStyle[]`, default `[]`
 
@@ -4575,6 +6370,14 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`markers`** `readonly NeatMapMarker[]`, default `[]`
 
   Places the app marks, each with an id and a position, drawn by the `ng-template[neatMapMarker]` inside the map, over the data. A marker whose position is no finite number is not shown, and of an id that repeats, the first marker is. A marker given anew with the same id keeps its content, moved to its new position.
+
+- **`pins`** `readonly NeatMapPin[]`, default `[]`
+
+  Named places shown as pins. A pin keeps its content while its ID stays in the list.
+
+- **`navigationChevron`** `NeatMapNavigationChevron | null`
+
+  Draws the vehicle's position and bearing as a chevron. Its size defaults to 38 CSS pixels at every zoom. Use `null` to hide it. Pass a pose or `null` on the map's first render to request antialiasing when the browser creates the canvas.
 
 - **`followBearing`** `boolean`, default `false`, transform `booleanAttribute`
 
@@ -4632,6 +6435,14 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   It emits at most once a frame, and only when the position changed. The map moving under a pointer that stays moves it too.
 
+- **`pinActivated`** `NeatMapPin['id']`
+
+  A click, tap or keyboard activation of an interactive pin, by ID.
+
+- **`pinHovered`** `NeatMapPin['id'] | null`
+
+  The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed.
+
 **Methods**
 
 - **`colorOf`**
@@ -4662,7 +6473,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
   fit(): void
   ```
 
-  Frames all the data: the frame's objects, points, lines and grids, the layers and the markers, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following (`followState`). With nothing to frame, or before the map draws, it does nothing.
+  Frames all the data: the frame's objects, points, lines and grids, the layers, markers, pins, routes with their waypoints, and navigation chevron. It leaves a tenth of the map's smaller side around them within its zoom extent, keeping its turn and tilt. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following (`followState`). With nothing to frame, or before the map draws, it does nothing.
 
 - **`turnNorth`**
 
@@ -4706,10 +6517,20 @@ Where a map's terrain comes from and how strongly it shows: elevation tiles in t
 
 Type from `@sima-palette/ui/map`.
 
-How much of the base map the map draws: `full` is the roads, water, buildings and every label, `quiet` is paler, with major labels only and no points of interest, and `none` draws nothing but the app's data on the map's background.
+How much of the base map the map draws: `full` is the roads, water, buildings and every label, `quiet` is paler, with major labels only and no points of interest by default, and `none` draws nothing but the app's data on the map's background. [`NeatMapBasemapLabels`](../components/map.md#neatmapbasemaplabels) chooses the labels apart from the look.
 
 ```ts
 type NeatMapBasemap = 'full' | 'quiet' | 'none'
+```
+
+### `NeatMapBasemapLabels`
+
+Type from `@sima-palette/ui/map`.
+
+Which of the base map's labels the map draws (the names of streets, places and water, and the points of interest), apart from how strong its colors are: `all`, the set `full` draws; `major`, the set `quiet` draws, without the names of medium and minor roads, of places below a town and of points of interest (water, countries and states keep theirs); `none`, no label of the base map; or `auto`, the look's own set (`major` in `quiet`, `all` otherwise). A map without a base map (`none`) draws no label whatever this says.
+
+```ts
+type NeatMapBasemapLabels = 'auto' | 'all' | 'major' | 'none'
 ```
 
 ### `NeatMapBuildings`
@@ -4974,6 +6795,66 @@ It holds lines, polygons and points in their labels' colors, and GeoJSON. It is 
 
   GeoJSON features; each feature's `label` property picks its color.
 
+### `NeatMapRoute`
+
+Interface from `@sima-palette/ui/map`.
+
+A route the app hands the map to draw in a navigation app's look: its path as a cased line, the part already driven set apart from the part ahead, direction marks along it, and its waypoints as a start, numbered or named stops and an end. The kit computes no route and moves nothing onto one: the path comes from the app's planner or a routing service, and the app says how far along it the vehicle is.
+
+Updating it is cheap while its path stays: give a new route object, or a new array, that keeps the same `lonLat` array, and the map changes only where the driven part ends. A new `lonLat` array is a new path, and a new `waypoints` array new waypoints; the map compares both by identity, at most once a frame.
+
+**Members**
+
+- **`id`** `NeatMapRouteId`
+
+  What identifies it, stable across updates; a second route with an id already given is left out.
+
+- **`lonLat`** `Float64Array`
+
+  The path: longitude, latitude pairs in degrees, in driving order, as a line's. A position that is no finite number is left out; a path of fewer than two positions draws no line.
+
+- **`waypoints`** `readonly NeatMapWaypoint[]`, optional
+
+  Its waypoints in order: the first is its start, the last its end, those between stops numbered from 1; a single waypoint is an end. An alternative draws none.
+
+- **`progress`** `number | null`, optional
+
+  Meters along the path already driven, on the ground along `lonLat` as given (the sum of its segments' great-circle lengths), so give it along the same polyline; the rest is ahead. Below 0 is 0, past the path's end all of it is driven, and unset or a value that is no finite number draws all of it ahead. An alternative ignores it.
+
+- **`alternative`** `boolean`, optional
+
+  Whether it is an alternative to the others, such as a slower way to the same end: drawn quieter, under every route that is not one, with no direction marks, no progress and no waypoints.
+
+- **`data`** `unknown`, optional
+
+  The app's own; the map never reads it.
+
+### `NeatMapRouteId`
+
+Type from `@sima-palette/ui/map`.
+
+What identifies a route across updates: its `id`.
+
+```ts
+type NeatMapRouteId = string | number
+```
+
+### `NeatMapWaypoint`
+
+Interface from `@sima-palette/ui/map`.
+
+A place on a route: its start, a stop or its end, by its order in the route's `waypoints`. The map draws it where it is given; it is not moved onto the route's path.
+
+**Members**
+
+- **`name`** `string`, optional
+
+  Shown beside its mark; without one, a stop shows its number only.
+
+- **`passed`** `boolean`, optional
+
+  Whether the vehicle is past it: drawn in the driven part's color. The app decides, as it decides `progress`, since a route that loops passes a place twice.
+
 ### `NeatMapMarker`
 
 Interface from `@sima-palette/ui/map`.
@@ -5011,6 +6892,82 @@ Text, buttons and links work in it: a button is clicked and takes the keys as an
 **Template context**
 
 - **`$implicit`** `NeatMapMarker`
+
+### `NeatMapPin`
+
+Interface from `@sima-palette/ui/map`.
+
+A named place on the map, drawn as a pin that stays over its coordinate as the view moves.
+
+**Members**
+
+- **`id`** `string | number`
+
+  What identifies the pin across updates and in activation and hover events.
+
+- **`label`** `string`
+
+  The text in the pill and the accessible name of an interactive pin.
+
+- **`shape`** `NeatMapPinShape`, optional
+
+  How the pin reaches its coordinate. The default is `pill`.
+
+- **`style`** `NeatMapPinStyle`, optional
+
+  How the pin's label is filled. The default is `outlined`.
+
+- **`color`** `string`, optional
+
+  The pin's accent, such as a CSS token reference or a hex color. The default is `var(--primary)`.
+
+- **`image`** `string`, optional
+
+  The image shown before the label, with the label naming the pin.
+
+- **`icon`** `NeatIconName | NeatIconGlyph`, optional
+
+  The icon before the label when the pin has no image.
+
+- **`interactive`** `boolean`, optional
+
+  Whether the pin is a button that emits [`NeatMap.pinActivated`](../components/map.md#neatmap).
+
+- **`selected`** `boolean`, optional
+
+  The app's pressed state for an interactive pin that acts as a toggle.
+
+### `NeatMapPinShape`
+
+Type from `@sima-palette/ui/map`.
+
+How a pin marks its coordinate. A pill has a pointer, and a dot connects to its label by a stem.
+
+```ts
+type NeatMapPinShape = 'pill' | 'dot'
+```
+
+### `NeatMapPinStyle`
+
+Type from `@sima-palette/ui/map`.
+
+Whether the pin's label is filled with its accent color or outlined in it.
+
+```ts
+type NeatMapPinStyle = 'solid' | 'outlined'
+```
+
+### `NeatMapNavigationChevron`
+
+Interface from `@sima-palette/ui/map`.
+
+A vehicle's position and direction, shown by the map's orange and white chevron.
+
+**Members**
+
+- **`size`** `number`, optional
+
+  Longest span on screen in CSS pixels. Defaults to 38 when absent or invalid.
 
 ### `NeatMapModels`
 
@@ -5056,7 +7013,7 @@ type NeatMapFollowControl = 'auto' | 'none'
 
 Interface from `@sima-palette/ui/map`.
 
-A click or tap on the map (not a drag): what it hit, and where.
+A click or tap on the map (not a drag): what it hit, and where. An object under it wins over a route, and a route's waypoint over its line, so at most one of `object` and `route` is set.
 
 **Members**
 
@@ -5067,6 +7024,14 @@ A click or tap on the map (not a drag): what it hit, and where.
 - **`id`** `NeatMapObjectId | null`
 
   That object's id (its index without one), or null.
+
+- **`route`** `NeatMapRoute | null`
+
+  The route under it, as the app gave it in `routes`, where no object is: its line, an alternative's or one of its waypoints. Null for none.
+
+- **`waypoint`** `number | null`
+
+  The index in that route's `waypoints` of the waypoint under it, or null for none.
 
 - **`event`** `MouseEvent`
 

@@ -4,9 +4,10 @@ name: Dev build
 # pre-release of that branch, `dev-<branch>` (a / in its name as -), so an app's branch can try
 # the kit before a release, without npm and without a token (CONTRIBUTING.md has the command):
 #   https://github.com/sima-neat/ui/releases/download/dev-<branch>/sima-palette-ui-dev.tgz
-# Its version is <version>-dev.<commit>, so the app's lockfile says which commit it holds. A new
-# push replaces the pre-release; the app installs it again to take it (its lockfile's integrity
-# no longer matches until then). Deleting the branch deletes its pre-release and its tag.
+# Its version is <newest release>-dev.g<commit>, the commit's first 8 characters after a g as `git
+# describe` writes it, so the app's lockfile says which commit it holds. A new push replaces the
+# pre-release; the app installs it again to take it (its lockfile's integrity no longer matches
+# until then). Deleting the branch deletes its pre-release and its tag.
 # Nothing here touches npm.
 on:
   push:
@@ -28,21 +29,24 @@ jobs:
       contents: write # the branch's pre-release
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the tags, which say the newest release
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - name: The version is <newest release>-dev.g<commit>
+        run: |
+          # The repo holds a placeholder; the version is in the tags.
+          version=$(node tools/set-kit-version.mjs --dev "$GITHUB_SHA")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm run check:dist
-      - name: Pack as <version>-dev.<commit>
+      - name: Pack
         run: |
-          base=$(node -p "require('./projects/neat-ui/package.json').version")
-          version="$base-dev.${GITHUB_SHA::8}"
-          (cd dist/neat-ui && npm pkg set version="$version")
           npm pack ./dist/neat-ui --pack-destination "$RUNNER_TEMP"
-          mv "$RUNNER_TEMP"/*-"$version".tgz "$RUNNER_TEMP/sima-palette-ui-dev.tgz"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mv "$RUNNER_TEMP"/*-"$VERSION".tgz "$RUNNER_TEMP/sima-palette-ui-dev.tgz"
       - name: The branch's pre-release
         env:
           GH_TOKEN: ${{ github.token }}

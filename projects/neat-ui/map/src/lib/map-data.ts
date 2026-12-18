@@ -17,13 +17,31 @@ import { layerFeatures, type LookOf } from './features';
 import { footprint } from './footprint';
 import { gridImage, type GridPicture } from './grid-image';
 import type { MapEngine, MapGrid, MapObject } from './map-engine';
-import type { NeatMapFrame, NeatMapLayer } from './model';
+import type {
+  NeatMapFrame,
+  NeatMapLayer,
+  NeatMapRoute,
+  NeatMapRouteId,
+  NeatMapWaypoint,
+} from './model';
 import type { MapPointSet } from './points-layer';
+import { ALTERNATIVES_SOURCE, PATHS_SOURCE, WAYPOINTS_SOURCE } from './route-layers';
+import type { MapRouteLine } from './route-lines-layer';
+import {
+  distinctRoutes,
+  measureRoute,
+  type RouteMeasure,
+  routeShare,
+  waypointFeatures,
+} from './routes';
 import { sayOnce, unresolvedColor } from './say-once';
 import { BOX_HEIGHT, isHeight } from './scene-geometry';
 
 /** Where the data goes: the engine. */
-export type DataSink = Pick<MapEngine, 'setData' | 'setGrids' | 'setPoints' | 'setObjects'>;
+export type DataSink = Pick<
+  MapEngine,
+  'setData' | 'setGrids' | 'setPoints' | 'setObjects' | 'setRoutes'
+>;
 
 /** The labels' looks: the page's class colors and the style rows. */
 export type Looks = Pick<LabelColors<NeatOverlayClassStyle>, 'setStyles' | 'begin' | 'of'>;
@@ -36,7 +54,28 @@ export interface MapDataInput {
   readonly styles: readonly NeatOverlayClassStyle[];
   /** The 3D model of each label that has one: its absolute address, by the label. */
   readonly models: Readonly<Record<string, string>>;
+  /** The routes, alternatives among them. */
+  readonly routes: readonly NeatMapRoute[];
 }
+
+/** A path as drawn: its measure and its line with the route's id, made once per `lonLat` and id. */
+interface DrawnPath {
+  readonly lonLat: Float64Array;
+  readonly measure: RouteMeasure;
+  readonly line: FeatureCollection;
+}
+
+/** A route's line: one LineString feature carrying the route's id. */
+const routeLine = (id: NeatMapRouteId, measure: RouteMeasure): FeatureCollection => ({
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { route: id },
+      geometry: { type: 'LineString', coordinates: measure.coordinates as [number, number][] },
+    },
+  ],
+});
 
 /** A part's state: the object it was last drawn from, and each label it drew in its color. */
 interface Part {
@@ -73,6 +112,14 @@ export class MapData {
   private objects = 0;
   /** The image each grid was last drawn with, by its id, for the next frame to reuse. */
   private pictures = new Map<string, GridPicture>();
+  /** The routes array last drawn; null before the first. */
+  private routes: readonly NeatMapRoute[] | null = null;
+  /** Each route's path as last drawn, by its id, for the next update to reuse while it stays. */
+  private paths = new Map<NeatMapRouteId, DrawnPath>();
+  /** The lines last set in each of the routes' sources, in order. */
+  private readonly lines = new Map<string, readonly FeatureCollection[]>();
+  /** The waypoints arrays last set, of each route that is not an alternative, in order; null before. */
+  private waypoints: readonly RouteWaypoints[] | null = null;
 
   constructor(
     private readonly sink: DataSink,
@@ -99,6 +146,101 @@ export class MapData {
         // The same frame in the same colors: only the objects' 3D models are new.
         this.setObjects((part.given as NeatMapFrame | null) ?? {}, (label) => this.looks.of(label));
       }
+    });
+    if (input.routes !== this.routes) this.setRoutes((this.routes = input.routes));
+  }
+
+  /**
+   * Gives the engine the routes that are not alternatives, each with its path (the same measure
+   * while its `lonLat` array stays, measured once) and the share its progress makes, and sets their
+   * lines and the alternatives' each in their one source, again only when one of them changed, and
+   * the waypoints of the routes that are not alternatives in theirs. A second route with an id
+   * already given is left out, said once in dev mode; a path that draws nothing (fewer than two
+   * positions) gives no route, while its waypoints still draw.
+   */
+  private setRoutes(routes: readonly NeatMapRoute[]): void {
+    const drawn: MapRouteLine[] = [];
+    const lines: FeatureCollection[] = [];
+    const alternatives: FeatureCollection[] = [];
+    const marked: NeatMapRoute[] = [];
+    const paths = new Map<NeatMapRouteId, DrawnPath>();
+    const distinct = distinctRoutes(routes, (route) =>
+      sayOnce(
+        this.said,
+        `route id ${typeof route.id} ${route.id}`,
+        `a second route with the id ${JSON.stringify(route.id)} is left out`,
+      ),
+    );
+    for (const route of distinct) {
+      if (!route.alternative) marked.push(route);
+      const path = this.pathOf(route);
+      if (!path) continue;
+      paths.set(route.id, path);
+      if (route.alternative) {
+        alternatives.push(path.line);
+        continue;
+      }
+      lines.push(path.line);
+      drawn.push({
+        id: route.id,
+        measure: path.measure,
+        share: routeShare(path.measure, route.progress),
+      });
+    }
+    this.paths = paths;
+    this.sink.setRoutes(drawn);
+    this.setLines(PATHS_SOURCE, lines);
+    this.setLines(ALTERNATIVES_SOURCE, alternatives);
+    this.setWaypoints(marked);
+  }
+
+  /**
+   * Sets the waypoints of `routes` (none an alternative) in their one source, unless each route and
+   * its `waypoints` array are those set last. A waypoint whose position is no finite number is left
+   * out, said once in dev mode.
+   */
+  private setWaypoints(routes: readonly NeatMapRoute[]): void {
+    const given = routes.map((route): RouteWaypoints => [route.id, route.waypoints]);
+    const before = this.waypoints;
+    if (before ? sameWaypoints(before, given) : given.every(([, w]) => !w?.length)) return;
+    this.waypoints = given;
+    const features = routes.flatMap((route) => {
+      const drawn = waypointFeatures(route);
+      if (drawn.length < (route.waypoints?.length ?? 0)) this.sayLeftOut(route, drawn);
+      return drawn;
+    });
+    this.sink.setData(WAYPOINTS_SOURCE, { type: 'FeatureCollection', features });
+  }
+
+  /** Says once each waypoint of `route` that `drawn` lacks: its position is no finite number. */
+  private sayLeftOut(route: NeatMapRoute, drawn: readonly { properties: { waypoint: number } }[]) {
+    const kept = new Set(drawn.map((feature) => feature.properties.waypoint));
+    route.waypoints?.forEach((_, i) => {
+      if (kept.has(i)) return;
+      sayOnce(
+        this.said,
+        `waypoint ${typeof route.id} ${route.id} ${i}`,
+        `the route ${JSON.stringify(route.id)}’s waypoint ${i} is left out: its position is no finite number`,
+      );
+    });
+  }
+
+  /** `route`'s path as drawn: the one drawn before while its `lonLat` stays, else measured anew. */
+  private pathOf(route: NeatMapRoute): DrawnPath | null {
+    const before = this.paths.get(route.id);
+    if (before?.lonLat === route.lonLat) return before;
+    const measure = measureRoute(route.lonLat);
+    return measure && { lonLat: route.lonLat, measure, line: routeLine(route.id, measure) };
+  }
+
+  /** Sets the routes' `source` to `lines`, unless they are the lines it holds. */
+  private setLines(source: string, lines: readonly FeatureCollection[]): void {
+    const before = this.lines.get(source);
+    if (before ? sameItems(before, lines) : lines.length === 0) return;
+    this.lines.set(source, lines);
+    this.sink.setData(source, {
+      type: 'FeatureCollection',
+      features: lines.flatMap((line) => line.features),
     });
   }
 
@@ -247,3 +389,14 @@ export class MapData {
     this.sink.setGrids(grids);
   }
 }
+
+/** A route's id and its `waypoints` array, as the waypoints were set. */
+type RouteWaypoints = readonly [NeatMapRouteId, readonly NeatMapWaypoint[] | undefined];
+
+/** Whether `a` and `b` name the same routes with the same `waypoints` arrays, in order. */
+const sameWaypoints = (a: readonly RouteWaypoints[], b: readonly RouteWaypoints[]): boolean =>
+  a.length === b.length && a.every(([id, w], i) => id === b[i][0] && w === b[i][1]);
+
+/** Whether `a` and `b` hold the same items in the same order. */
+const sameItems = <T>(a: readonly T[], b: readonly T[]): boolean =>
+  a.length === b.length && a.every((item, i) => item === b[i]);

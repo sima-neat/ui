@@ -7,8 +7,15 @@ class FixedResizeObserver {
   constructor(private readonly callback: ResizeObserverCallback) {}
 
   observe(target: Element): void {
-    const entry = { target, contentRect: { width: 700, height: 384 } };
-    this.callback([entry as ResizeObserverEntry], this as unknown as ResizeObserver);
+    const box = [{ inlineSize: 700, blockSize: 384 }];
+    const entry = {
+      target,
+      contentRect: { width: 700, height: 384 },
+      borderBoxSize: box,
+      contentBoxSize: box,
+      devicePixelContentBoxSize: box,
+    };
+    this.callback([entry as unknown as ResizeObserverEntry], this as unknown as ResizeObserver);
   }
 
   unobserve = vi.fn();

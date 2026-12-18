@@ -16,6 +16,7 @@ import {
   NgZone,
   output,
   signal,
+  TemplateRef,
   untracked,
   viewChild,
   ViewContainerRef,
@@ -51,7 +52,9 @@ import {
   tileSource,
 } from './map-engine';
 import { MAP_ENGINE } from './map-engine-token';
+import { MapPin } from './map-pin';
 import {
+  basemapLabelSet,
   MAP_TOKENS,
   type MapColors,
   type MapColorToken,
@@ -63,6 +66,7 @@ import { NeatMapMarkerTemplate } from './marker-template';
 import { MapMarkers, onMarker } from './markers';
 import type {
   NeatMapBasemap,
+  NeatMapBasemapLabels,
   NeatMapBuildings,
   NeatMapFollowControl,
   NeatMapFollowState,
@@ -75,11 +79,15 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapNavigationChevron,
+  NeatMapPin,
   NeatMapPosition,
+  NeatMapRoute,
   NeatMapTerrain,
   NeatMapTiles,
   NeatMapWheel,
 } from './model';
+import type { RouteLineColors } from './route-lines-layer';
 import { SUMMARY_MS, summaryText } from './summary';
 import {
   NEAT_MAP_OPENFREEMAP,
@@ -160,6 +168,7 @@ function mapColors(
 
 /** MapLibre's worker, in the map's assets folder. */
 const WORKER_FILE = 'maplibre-gl-worker.mjs';
+const NAVIGATION_MODEL = 'models/navigation-chevron.glb';
 /** The label fonts' address in the map's assets folder, with MapLibre's placeholders. */
 const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
 
@@ -201,7 +210,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  * `.pmtiles` file, which works offline. The server of the file must answer range requests.
  *
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
- * app's data stands out) or `none`. `extras` adds the details OpenFreeMap's and other tiles in the
+ * app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full
+ * colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the
  * OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the
  * app cuts with the kit's profile (below), drawn in `full` and `quiet`.
  *
@@ -220,6 +230,14 @@ function modelAddress(address: string, assets: string, base: string): string {
  * its label and its `text`. `hovered` names that object, and the app may set it to outline one
  * (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and
  * where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
+ *
+ * `navigationChevron` draws a vehicle's position and compass bearing using the same orange and
+ * white mesh overhead and on a tilted map. It keeps its size in CSS pixels as the camera moves.
+ * The indicator has no hover readout and stays outside the frame's object selection.
+ *
+ * `pins` shows named places with the kit's pins. Each pin carries its own position, shape, style,
+ * color and optional image or icon. In a tilted view a closer pin covers a farther one where
+ * they overlap. `pinActivated` and `pinHovered` report the pin's ID.
  *
  * `markers` are places the app marks with content of its own: the `ng-template[neatMapMarker]`
  * inside the map, rendered once for each marker, with its middle at the marker's position, and kept
@@ -339,8 +357,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  * contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in
  * its corner in every look.
  *
- * A screen reader hears a summary of the objects in view: "3 car, 1 bus in view". It counts the
- * objects whose center lies in the rectangle of longitudes and latitudes around what shows, so on
+ * A screen reader hears a summary of the objects, pins and navigation chevron in view, such as
+ * "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on
  * a turned or tilted map it counts a little more than shows, toward the horizon most. The summary
  * changes at most once a second.
  *
@@ -354,7 +372,7 @@ function modelAddress(address: string, assets: string, base: string): string {
 @Component({
   selector: 'neat-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NeatButton, NeatIcon, NeatSwatch, NeatTooltip],
+  imports: [MapPin, NeatButton, NeatIcon, NeatSwatch, NeatTooltip],
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
@@ -364,9 +382,17 @@ function modelAddress(address: string, assets: string, base: string): string {
   },
   template: `
     <!-- MapLibre's own: it puts its canvas here, and the markers over it. -->
-    <div #map class="map"></div>
+    <div #map class="map" [class.with-pins]="pins().length > 0"></div>
     <!-- Where the markers' views are made; their content goes into the map at once. -->
     <ng-container #markers />
+    <ng-template #pinTemplate let-pin>
+      <neat-map-pin
+        [pin]="pin"
+        (click)="activatePin($event, pin)"
+        (pointerenter)="hoverPin($event, pin.id)"
+        (pointerleave)="hoverPin($event, null)"
+      />
+    </ng-template>
     @if (followButton() || northButton()) {
       <div class="controls">
         @if (followButton(); as button) {
@@ -464,6 +490,15 @@ export class NeatMap {
   /** How much of the base map shows: `full`, `quiet` or `none`. */
   readonly basemap = input<NeatMapBasemap>('full');
   /**
+   * Which of the base map's labels show, apart from the look's colors: `auto` (the default), the
+   * look's own set, every label in `full` and the major ones in `quiet`; `all`; `major`, without
+   * the names of medium and minor roads, of places below a town and of points of interest (water,
+   * countries and states keep theirs); or `none`. Full colors
+   * with few labels are `basemap="full"` with `basemapLabels="major"`. Without a base map
+   * (`basemap` `none`) no label shows, whatever this says.
+   */
+  readonly basemapLabels = input<NeatMapBasemapLabels>('auto');
+  /**
    * The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as
    * `NEAT_MAP_MAPTERHORN` or a `.pmtiles` file, absolute or relative to the document) and an
    * optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the
@@ -505,13 +540,25 @@ export class NeatMap {
    */
   readonly frame = input<NeatMapFrame | null>(null);
   /**
-   * Lines, points and GeoJSON drawn under the frame, which change rarely: a route, a site's plan.
+   * Lines, points and GeoJSON drawn under the frame, which change rarely: a lane, a site's plan.
    * They lie over the base map's areas and roads and under its labels. Give a new object when it
    * changes.
    */
   readonly background = input<NeatMapLayer | null>(null);
   /** The same, drawn over the frame and over everything of the base map: a zone, say. */
   readonly foreground = input<NeatMapLayer | null>(null);
+  /**
+   * Routes drawn as a navigation app draws them (`NeatMapRoute`): each path a cased line over the
+   * roads and under the street names, the part driven (`progress`) set apart from the part ahead,
+   * and its waypoints as a start, numbered or named stops and an end; an alternative quieter, under
+   * the others. The kit computes no route: the app gives the path and how far along it the vehicle
+   * is.
+   *
+   * To move a route's progress, give a new route (or a new array) that keeps the same `lonLat`
+   * array: the map then changes only where the driven part ends, which is cheap at a frame's rate.
+   * A new `lonLat` array is a new path. A click on a route or a waypoint is told in `activated`.
+   */
+  readonly routes = input<readonly NeatMapRoute[]>([]);
   /**
    * A label's color, line and width, as the video overlays' class rows set them for the tiles.
    *
@@ -596,6 +643,18 @@ export class NeatMap {
    * content, moved to its new position.
    */
   readonly markers = input<readonly NeatMapMarker[]>([]);
+  /** Named places shown as pins. A pin keeps its content while its ID stays in the list. */
+  readonly pins = input<readonly NeatMapPin[]>([]);
+  /**
+   * Draws the vehicle's position and bearing as a chevron. Its size defaults to 38 CSS pixels at
+   * every zoom. Use `null` to hide it. Pass a pose or `null` on the map's first render to request
+   * antialiasing when the browser creates the canvas.
+   */
+  readonly navigationChevron = input<NeatMapNavigationChevron | null>();
+  /** A click, tap or keyboard activation of an interactive pin, by ID. */
+  readonly pinActivated = output<NeatMapPin['id']>();
+  /** The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed. */
+  readonly pinHovered = output<NeatMapPin['id'] | null>();
   /**
    * The object the camera follows, by its `id`, or by its index in the frame's `objects` without
    * one; of an id that repeats, the first object. Null for none.
@@ -651,6 +710,8 @@ export class NeatMap {
   private readonly readoutText = viewChild.required<ElementRef<HTMLElement>>('text');
   private readonly markerTemplate = contentChild(NeatMapMarkerTemplate);
   private readonly markerViews = viewChild.required('markers', { read: ViewContainerRef });
+  private readonly pinTemplate =
+    viewChild.required<TemplateRef<{ $implicit: NeatMapPin }>>('pinTemplate');
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
   private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
@@ -665,7 +726,13 @@ export class NeatMap {
   private request = 0;
   /** The summary written, the frame and view it was made from, when, and the one waiting. */
   private summary = '';
-  private summaryOf: { frame: NeatMapFrame | null; shown: NeatMapBounds } | null = null;
+  private summaryOf: {
+    frame: NeatMapFrame | null;
+    routes: readonly NeatMapRoute[];
+    pins: readonly NeatMapPin[];
+    navigationChevron: NeatMapNavigationChevron | null | undefined;
+    shown: NeatMapBounds;
+  } | null = null;
   private summaryAt = -Infinity;
   private summaryTimer: ReturnType<typeof setTimeout> | undefined;
   /** The readout, from when the engine is made. */
@@ -686,6 +753,8 @@ export class NeatMap {
   private pressed: { by: string; x: number; y: number } | null = null;
   /** The app's markers on the map, from when the engine is made. */
   private placed: MapMarkers | null = null;
+  private placedPins: MapMarkers<NeatMapPin> | null = null;
+  private hoveredPin: NeatMapPin['id'] | null = null;
   private destroyed = false;
 
   /**
@@ -762,6 +831,7 @@ export class NeatMap {
     return mapStyle({
       colors,
       basemap,
+      labels: basemapLabelSet(basemap, this.basemapLabels()),
       source: tileSource(this.tiles(), base),
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
       attribution: OSM_ATTRIBUTION,
@@ -771,7 +841,24 @@ export class NeatMap {
     });
   });
 
+  /**
+   * The colors the routes' lines are drawn in, as numbers: the app's data, so the same in every
+   * look; null while a token reads no color.
+   */
+  private readonly routeColors = computed((): RouteLineColors | null => {
+    if (!this.made()) return null;
+    const colors = this.themeColors();
+    const route = colors['neat-map-route'];
+    const casing = colors['neat-map-route-casing'];
+    const driven = colors['neat-map-route-driven'];
+    return route && casing && driven && { route, casing, driven };
+  });
+
   constructor() {
+    effect(() => {
+      const colors = this.routeColors();
+      if (colors) untracked(() => this.call((engine) => engine.setRouteColors(colors)));
+    });
     effect(() => {
       const style = this.style();
       if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
@@ -822,6 +909,9 @@ export class NeatMap {
       this.foreground();
       this.styles();
       this.modelAddresses();
+      this.routes();
+      this.pins();
+      this.navigationChevron();
       untracked(() => this.schedule());
     });
     // An object the app hovers is outlined, and one it follows centered, at the next frame.
@@ -859,6 +949,24 @@ export class NeatMap {
       const markers = this.markers();
       const template = this.markerTemplate();
       untracked(() => this.placed?.place(markers, template?.template));
+    });
+    effect(() => {
+      if (!this.made()) return;
+      const pins = this.pins();
+      const template = this.pinTemplate();
+      untracked(() => {
+        this.placedPins?.place(pins, template);
+        this.stackPins();
+        if (this.hoveredPin !== null && !this.placedPins?.has(this.hoveredPin)) {
+          this.setHoveredPin(null);
+        }
+      });
+    });
+    effect(() => {
+      if (!this.made()) return;
+      const pose = this.navigationChevron();
+      const model = assetsFolder(this.assets(), this.document.baseURI) + NAVIGATION_MODEL;
+      this.zone.runOutsideAngular(() => untracked(() => this.engine?.setNavigationChevron(pose, model)));
     });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
@@ -934,6 +1042,7 @@ export class NeatMap {
         container: this.container().nativeElement,
         view,
         interactive: untracked(this.interactive),
+        navigationAntialias: untracked(this.navigationChevron) !== undefined,
         label: untracked(this.label),
         worker: assetsFolder(untracked(this.assets), this.document.baseURI) + WORKER_FILE,
         wheel: untracked(this.wheel),
@@ -954,6 +1063,13 @@ export class NeatMap {
     this.shown = view;
     this.data = new MapData(this.engine, this.colors);
     this.placed = new MapMarkers(this.markerViews(), this.engine, this.document, this.zone);
+    this.placedPins = new MapMarkers(
+      this.markerViews(),
+      this.engine,
+      this.document,
+      this.zone,
+      true,
+    );
     this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
       name: this.readoutName().nativeElement,
       text: this.readoutText().nativeElement,
@@ -982,9 +1098,9 @@ export class NeatMap {
   }
 
   /**
-   * Frames all the data: the frame's objects, points, lines and grids, the layers and the markers,
-   * as large as the zoom extent lets the map show them, with a tenth of its smaller side left
-   * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
+   * Frames all the data: the frame's objects, points, lines and grids, the layers, markers, pins,
+   * routes with their waypoints, and navigation chevron. It leaves a tenth of the map's smaller
+   * side around them within its zoom extent, keeping its turn and tilt. It moves over 250 ms, or at once under reduced motion,
    * and the view models follow. A single position is centered at the zoom the map has. It pauses
    * following (`followState`). With nothing to frame, or before the map draws, it does nothing.
    */
@@ -996,7 +1112,9 @@ export class NeatMap {
         frame: this.frame(),
         background: this.background(),
         foreground: this.foreground(),
-        markers: this.markers(),
+        markers: [...this.markers(), ...this.pins()],
+        routes: this.routes(),
+        navigationChevron: this.navigationChevron(),
       }),
     );
     const side = Math.min(surface.clientWidth, surface.clientHeight);
@@ -1138,14 +1256,47 @@ export class NeatMap {
    * moved, so the readout and the summary follow the view in that frame, not in the next.
    */
   private readonly tickNow = (): void => {
+    this.stackPins();
     if (this.request !== 0) cancelAnimationFrame(this.request);
     this.tick();
   };
 
   /** Where `event` is over the map, CSS px: over MapLibre's own element, which heard it. */
-  private pointOf(event: MouseEvent): { x: number; y: number } {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  private pointOf(
+    event: MouseEvent,
+    surface = event.currentTarget as HTMLElement,
+  ): { x: number; y: number } {
+    const rect = surface.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  private stackPins(): void {
+    const { engine, placedPins } = this;
+    if (engine && placedPins)
+      this.zone.runOutsideAngular(() => placedPins.stack(engine.pinFrontness));
+  }
+
+  protected activatePin(event: MouseEvent, pin: NeatMapPin): void {
+    const { pressed, surface } = this;
+    if (!pin.interactive || !(event.target instanceof Element)) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (event.detail !== 0 && pressed && surface) {
+      const at = this.pointOf(event, surface);
+      if (Math.hypot(at.x - pressed.x, at.y - pressed.y) >= CLICK_TOLERANCE) return;
+    }
+    button.focus({ preventScroll: true });
+    this.pinActivated.emit(pin.id);
+  }
+
+  protected hoverPin(event: PointerEvent, id: NeatMapPin['id'] | null): void {
+    if (event.pointerType !== 'touch') this.setHoveredPin(id);
+  }
+
+  private setHoveredPin(id: NeatMapPin['id'] | null): void {
+    if (id === this.hoveredPin) return;
+    this.hoveredPin = id;
+    this.pinHovered.emit(id);
   }
 
   /**
@@ -1181,8 +1332,9 @@ export class NeatMap {
   };
 
   /**
-   * A click or tap that is no drag: the app hears what it hit and where; a tap also reads out what
-   * it lands on, or puts the readout away. One on a marker is the app's alone.
+   * A click or tap that is no drag: the app hears what it hit and where, an object or else a route
+   * (the first given with the id the map drew it by); a tap also reads out what it lands on, or puts
+   * the readout away. One on a marker is the app's alone.
    */
   private readonly click = (event: MouseEvent): void => {
     const { engine, pressed } = this;
@@ -1200,8 +1352,11 @@ export class NeatMap {
     const index = hit ? hitIndex(objects, hit) : -1;
     const object = index >= 0 ? objects[index] : null;
     const id = object && hit ? hit.id : null;
+    const onRoute = object ? null : engine.hitRoute(at.x, at.y);
+    const route = untracked(this.routes).find((r) => r.id === onRoute?.id) ?? null;
+    const waypoint = route && onRoute ? onRoute.waypoint : null;
     const { lat, lon } = engine.unproject(at.x, at.y);
-    this.zone.run(() => this.activated.emit({ object, id, lat, lon, event }));
+    this.zone.run(() => this.activated.emit({ object, id, route, waypoint, lat, lon, event }));
   };
 
   private readonly escape = (event: KeyboardEvent): void => {
@@ -1225,12 +1380,13 @@ export class NeatMap {
         foreground: untracked(this.foreground),
         styles: untracked(this.styles),
         models: untracked(this.modelAddresses),
+        routes: untracked(this.routes),
       },
       performance.now(),
     );
     const objects = frame?.objects ?? [];
     this.keepFollowing(engine, objects);
-    this.summarize(frame, engine.bounds());
+    this.summarize(frame, untracked(this.routes), engine.bounds());
     this.interact(engine, objects);
   };
 
@@ -1298,23 +1454,35 @@ export class NeatMap {
    * Says what a new frame or view shows, at most once every `SUMMARY_MS`: one sooner waits for its
    * turn, and the newest frame and view by then are the ones summed up.
    */
-  private summarize(frame: NeatMapFrame | null, shown: NeatMapBounds): void {
+  private summarize(
+    frame: NeatMapFrame | null,
+    routes: readonly NeatMapRoute[],
+    shown: NeatMapBounds,
+  ): void {
     const of = this.summaryOf;
-    if (of?.frame === frame && sameBounds(of.shown, shown)) return;
+    const pins = untracked(this.pins);
+    const navigationChevron = untracked(this.navigationChevron);
+    if (
+      of?.frame === frame &&
+      of.routes === routes &&
+      of.pins === pins &&
+      of.navigationChevron === navigationChevron &&
+      sameBounds(of.shown, shown)
+    ) return;
     if (this.summaryTimer !== undefined) return;
     const wait = this.summaryAt + SUMMARY_MS - performance.now();
     if (wait > 0) {
       this.summaryTimer = setTimeout(() => {
         this.summaryTimer = undefined;
         if (!this.destroyed && this.engine) {
-          this.summarize(untracked(this.frame), this.engine.bounds());
+          this.summarize(untracked(this.frame), untracked(this.routes), this.engine.bounds());
         }
       }, wait);
       return;
     }
-    this.summaryOf = { frame, shown };
+    this.summaryOf = { frame, routes, pins, navigationChevron, shown };
     this.summaryAt = performance.now();
-    const text = summaryText(frame?.objects, shown);
+    const text = summaryText(frame?.objects, shown, routes, { pins, navigationChevron });
     if (text === this.summary) return;
     this.summary = text;
     this.summaryElement().nativeElement.textContent = text;

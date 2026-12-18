@@ -24,25 +24,27 @@ test('the matrix holds both looks, and the full look under the data load, at thr
       `full with the load at ${throttle}`,
     );
   }
-  assert.equal(matrix.length, 12);
-  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 12);
+  assert.equal(matrix.length, 20);
+  assert.equal(new Set(matrix.map((run) => `${run.name} ${run.throttle}`)).size, 20);
   assert.ok(matrix.some((run) => run.name === 'basemap full + load'));
   assert.deepEqual(
     mapMatrix({ board: true }).map((run) => run.throttle),
-    [1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   );
 });
 
 test('the load runs name the BEV budget, 100 objects and 30,000 points', () => {
   const load = mapMatrix().filter((run) => run.query.objects);
-  assert.equal(load.length, 8);
+  assert.equal(load.length, 16);
   assert.ok(load.every((run) => run.query.points === '30000'));
   assert.ok(load.every((run) => run.name.includes('+ load')));
 });
 
 test('one run holds the same load at the same tilt over the terrain, at both throttles', () => {
   const tilted = mapMatrix().filter((run) => run.query.tilt === '60' && !run.query.terrain);
-  const terrain = mapMatrix().filter((run) => run.query.terrain && !run.query.slope);
+  const terrain = mapMatrix().filter(
+    (run) => run.query.terrain && !run.query.slope && !run.query.route,
+  );
   assert.deepEqual(
     terrain.map((run) => [run.name, run.query.terrain, run.throttle]),
     [
@@ -65,11 +67,50 @@ test('one run holds the load at a tilt of 60 degrees, at both throttles', () => 
       ['full + load, tilted 60', 'full', 4],
     ],
   );
-  assert.equal(mapMatrix().filter((run) => run.query.tilt).length, 6);
+  assert.equal(mapMatrix().filter((run) => run.query.tilt).length, 10);
+});
+
+test('two runs add a route to the load, flat and tilted over the terrain, at both throttles', () => {
+  const routed = mapMatrix().filter((run) => run.query.route === '1');
+  assert.deepEqual(
+    routed.map((run) => [run.name, run.throttle]),
+    [
+      ['full + load + route', 1],
+      ['full + load, tilted 60, terrain + route', 1],
+      ['full + load + route', 4],
+      ['full + load, tilted 60, terrain + route', 4],
+    ],
+  );
+  const without = (name) =>
+    mapMatrix().find((run) => run.name === name && run.throttle === 1).query;
+  assert.deepEqual(routed[0].query, { ...without('basemap full + load'), route: '1' });
+  assert.deepEqual(routed[1].query, {
+    ...without('full + load, tilted 60, terrain'),
+    route: '1',
+  });
+});
+
+test('two runs hold the route still, so its line is drawn but never recolored', () => {
+  const still = mapMatrix().filter((run) => run.query.route === 'still');
+  assert.deepEqual(
+    still.map((run) => [run.name, run.throttle]),
+    [
+      ['full + load + still route', 1],
+      ['full + load, tilted 60, terrain + still route', 1],
+      ['full + load + still route', 4],
+      ['full + load, tilted 60, terrain + still route', 4],
+    ],
+  );
+  const moving = mapMatrix().filter((run) => run.query.route === '1');
+  still.forEach((run, i) =>
+    assert.deepEqual(run.query, { ...moving[i].query, route: 'still' }, 'the moving run’s query'),
+  );
 });
 
 test('one run stands the objects on the slope of the same terrain, at both throttles', () => {
-  const level = mapMatrix().filter((run) => run.query.terrain && !run.query.slope);
+  const level = mapMatrix().filter(
+    (run) => run.query.terrain && !run.query.slope && !run.query.route,
+  );
   const slope = mapMatrix().filter((run) => run.query.slope);
   assert.deepEqual(
     slope.map((run) => [run.name, run.query.slope, run.throttle]),

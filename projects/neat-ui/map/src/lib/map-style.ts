@@ -15,9 +15,18 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { BACKGROUND_LAST, dataLayers, dataSources } from './data-layers';
-import type { NeatMapBasemap, NeatMapBuildings } from './model';
-import { CASED_FROM, CASING_EXTRA, CasedRoad, ROAD_WIDTHS, RoadWidth } from './road-widths';
+import { dataLayers, dataSources } from './data-layers';
+import type { NeatMapBasemap, NeatMapBasemapLabels, NeatMapBuildings } from './model';
+import {
+  CASED_FROM,
+  CASING_EXTRA,
+  CasedRoad,
+  ROAD_WIDTHS,
+  RoadWidth,
+  zoomWidth,
+} from './road-widths';
+import { BOLD, ITALIC, LABEL_HALO_WIDTH, REGULAR } from './map-fonts';
+import { ROUTES_LAST, routeStyleLayers, waypointLayers } from './route-layers';
 import { TERRAIN_CREDIT, type terrainSource } from './tiles';
 
 /**
@@ -47,10 +56,32 @@ export const MAP_TOKENS = {
   'neat-map-label-muted': '--neat-map-label-muted',
   'neat-map-label-water': '--neat-map-label-water',
   'neat-map-label-halo': '--neat-map-label-halo',
+  'neat-map-route': '--neat-map-route',
+  'neat-map-route-casing': '--neat-map-route-casing',
+  'neat-map-route-driven': '--neat-map-route-driven',
+  'neat-map-route-alternative': '--neat-map-route-alternative',
+  'neat-map-waypoint': '--neat-map-waypoint',
+  'neat-map-waypoint-text': '--neat-map-waypoint-text',
 } as const;
 
 /** The name of one of the map's color tokens, without its `--`. */
 export type MapColorToken = keyof typeof MAP_TOKENS;
+
+/**
+ * The colors of the app's routes and their waypoints: the app's data, as the frame is, so the
+ * `quiet` look does not pale them.
+ */
+export const ROUTE_TOKENS = [
+  'neat-map-route',
+  'neat-map-route-casing',
+  'neat-map-route-driven',
+  'neat-map-route-alternative',
+  'neat-map-waypoint',
+  'neat-map-waypoint-text',
+] as const satisfies readonly MapColorToken[];
+
+const isRouteToken = (name: MapColorToken): boolean =>
+  (ROUTE_TOKENS as readonly MapColorToken[]).includes(name);
 
 /** The map's colors as the browser resolved them, by token: any CSS color MapLibre can read. */
 export type MapColors = Record<MapColorToken, string>;
@@ -61,6 +92,8 @@ export interface MapStyleInput {
   colors: MapColors;
   /** The look: how much of the base map shows. */
   basemap: NeatMapBasemap;
+  /** The base map's labels drawn, `auto` resolved (`basemapLabelSet`); ignored without a base map. */
+  labels: BasemapLabelSet;
   /** The tile source: a TileJSON address (a `pmtiles://` one for a file). */
   source: { type: 'vector'; url: string };
   /** The glyph (font) address with its `{fontstack}` and `{range}`. */
@@ -81,6 +114,18 @@ export interface MapStyleInput {
   terrain: ReturnType<typeof terrainSource> | null;
   /** How the buildings stand on a tilted map. */
   buildings: NeatMapBuildings;
+}
+
+/** A set of the base map's labels, as `mapStyle` draws it: `NeatMapBasemapLabels` less `auto`. */
+export type BasemapLabelSet = Exclude<NeatMapBasemapLabels, 'auto'>;
+
+/** The labels a map draws for its look and its `basemapLabels`: `auto` is the look's own set. */
+export function basemapLabelSet(
+  basemap: NeatMapBasemap,
+  labels: NeatMapBasemapLabels,
+): BasemapLabelSet {
+  if (labels !== 'auto') return labels;
+  return basemap === 'quiet' ? 'major' : 'all';
 }
 
 const SOURCE = 'openmaptiles';
@@ -112,19 +157,17 @@ export const BUILDING_OPACITY: Readonly<Record<NeatMapBuildings, number>> = {
   solid: 1,
   'see-through': 0.8,
 };
-const REGULAR = ['Noto Sans Regular'];
-const ITALIC = ['Noto Sans Italic'];
-const BOLD = ['Noto Sans Bold'];
 
 /**
  * The tokens of the fills and lines, which the `quiet` look draws mixed toward the land (`NeatMap`
- * mixes them before it makes the style, by `QUIET_SHARE`): all but the land and the labels. Mixed,
+ * mixes them before it makes the style, by `QUIET_SHARE`): all but the land, the labels and the
+ * routes (`ROUTE_TOKENS`). Mixed,
  * not see-through: the round caps of a road's segments overlap where they meet, and a see-through
  * road showed a darker bead at every join.
  */
 export const QUIET_MIXED: ReadonlySet<MapColorToken> = new Set(
   (Object.keys(MAP_TOKENS) as MapColorToken[]).filter(
-    (name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label'),
+    (name) => name !== 'neat-map-land' && !name.startsWith('neat-map-label') && !isRouteToken(name),
   ),
 );
 /**
@@ -166,12 +209,6 @@ const CROSSING: Record<Crossing, ExpressionSpecification> = {
 const TUNNEL_CASING_DASH = [0.3, 0.2];
 /** A railway in a tunnel as dashes, in its widths: 3 px of dash and gap at zoom 16. */
 const TUNNEL_RAIL_DASH = [2, 2];
-
-/** A width that grows with the zoom through `stops` (`[zoom, px, ...]`), `extra` px added to each. */
-function zoomWidth(stops: readonly number[], extra = 0): ExpressionSpecification {
-  const flat = stops.map((v, i) => (i % 2 ? v + extra : v));
-  return ['interpolate', ['exponential', 1.4], ['zoom'], ...flat] as ExpressionSpecification;
-}
 
 /** The zoom a width list starts at, from which the road's fill is drawn. */
 const startZoom = (width: RoadWidth) => ROAD_WIDTHS[width][0];
@@ -574,7 +611,7 @@ function label(
     paint: {
       'text-color': style.color,
       'text-halo-color': c['neat-map-label-halo'],
-      'text-halo-width': 1.5,
+      'text-halo-width': LABEL_HALO_WIDTH,
     },
   };
 }
@@ -582,12 +619,17 @@ function label(
 const sizeBy = (...stops: number[]) =>
   ['interpolate', ['linear'], ['zoom'], ...stops] as ExpressionSpecification;
 
-/** The labels, text only: the kit's map draws no icons. `quiet` keeps the major ones. */
-function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
+/**
+ * The labels of a set, text only: the kit's map draws no icons. `major` keeps the major roads'
+ * names and the places from a town up, `none` is no layer.
+ */
+function labels(c: MapColors, set: BasemapLabelSet): LayerSpecification[] {
+  if (set === 'none') return [];
+  const major = set === 'major';
   const named: ExpressionSpecification = ['has', 'name'];
   const text = { color: c['neat-map-label'], font: REGULAR };
   const muted = { color: c['neat-map-label-muted'], font: REGULAR };
-  const roadClasses = quiet
+  const roadClasses = major
     ? MAJOR
     : [...MAJOR, ...MEDIUM, 'minor', 'busway', 'service', 'track', 'path'];
   const layers: LayerSpecification[] = [
@@ -639,7 +681,7 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
       7,
     ),
   ];
-  if (!quiet) {
+  if (!major) {
     layers.push(
       label(
         'place-small',
@@ -668,9 +710,11 @@ function labels(c: MapColors, quiet: boolean): LayerSpecification[] {
  * The style of a map in a look, from the colors of the current scheme.
  *
  * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
- * - `quiet`: the same, with labels for major roads and places from a town up only and no points
- *   of interest; its paler colors are the ones it is given (`QUIET_MIXED`).
- * - `none`: the land's color alone, with no tile source, so no tile is fetched.
+ * - `quiet`: the same; its paler colors are the ones it is given (`QUIET_MIXED`).
+ * - `none`: the land's color alone, with no tile source, so no tile is fetched, and no labels.
+ *
+ * The labels are the set `labels` names: `all`, `major` (major roads and places from a town up,
+ * no points of interest) or `none`.
  *
  * Every look has the app's data (`data-layers.ts`), its sources empty until the engine fills them:
  * the `background` part over the base map's fills and roads and under its labels, so a lane the app
@@ -697,12 +741,13 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       layers: [
         background,
         ...dataLayers('background'),
+        ...routeStyleLayers(c),
         ...dataLayers('frame'),
         ...dataLayers('foreground'),
+        ...waypointLayers(c),
       ],
     };
   }
-  const quiet = basemap === 'quiet';
   const drawn = [...areas(c, terrain !== null), ...(extras ? extrasOf(c) : []), ...roads(c)];
   return {
     version: 8,
@@ -718,10 +763,12 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       background,
       ...drawn,
       ...dataLayers('background'),
-      ...labels(c, quiet),
+      ...routeStyleLayers(c),
+      ...labels(c, input.labels),
       ...dataLayers('frame'),
       buildings3d(c, input.buildings),
       ...dataLayers('foreground'),
+      ...waypointLayers(c),
     ],
   };
 }
@@ -759,14 +806,16 @@ export function isLabel(layer: { readonly type: string; readonly source?: unknow
 }
 
 /**
- * The layer the base map's labels go just over, in their order. Flat, the background's last, as
- * `mapStyle` places them: under the frame, so the app's data covers a street's name. Tilted, the
+ * The layer the base map's labels go just over, in their order. Flat, the routes' last
+ * (`ROUTES_LAST`, just over the background's layers), as `mapStyle` places them: over the
+ * background's lanes and the routes, so a street's name reads on them, and under the frame, so the
+ * app's data covers a street's name. Tilted, the
  * buildings in 3D: MapLibre hides no label behind a building, so under them a label was cut by
  * every building standing in front of it. Over them, the labels are also over the frame's flat
  * layers, which must stay under the buildings, and under the objects in 3D and the foreground.
  */
 export function labelsAfter(tilted: boolean): string {
-  return tilted ? 'building-3d' : BACKGROUND_LAST;
+  return tilted ? 'building-3d' : ROUTES_LAST;
 }
 
 /**

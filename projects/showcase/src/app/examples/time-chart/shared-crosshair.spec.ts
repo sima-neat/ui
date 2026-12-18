@@ -2,16 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { SharedCrosshair } from './8-shared-crosshair.example';
 
 describe('the shared crosshair example', () => {
-  beforeEach(() => {
-    // jsdom has no ResizeObserver; the label timeline measures its names with one.
-    vi.stubGlobal(
-      'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
-    );
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-
   it('shows the moment its buttons set on every chart, and clears it', async () => {
     const fixture = TestBed.createComponent(SharedCrosshair);
     await fixture.whenStable();

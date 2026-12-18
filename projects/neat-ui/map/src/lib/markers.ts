@@ -1,6 +1,5 @@
 import type { EmbeddedViewRef, NgZone, TemplateRef, ViewContainerRef } from '@angular/core';
 import type { MapEngine, MapMarker } from './map-engine';
-import type { NeatMapMarkerContext } from './marker-template';
 import type { NeatMapMarker } from './model';
 
 /*
@@ -45,19 +44,25 @@ export function onMarker(event: Event): boolean {
 }
 
 /** A marker on the map: its template's view, the engine's handle, and where it is. */
-interface Placed {
-  readonly template: TemplateRef<NeatMapMarkerContext>;
-  readonly view: EmbeddedViewRef<NeatMapMarkerContext>;
+interface MarkerContext<T> {
+  $implicit: T;
+}
+
+interface Placed<T> {
+  readonly template: TemplateRef<MarkerContext<T>>;
+  readonly view: EmbeddedViewRef<MarkerContext<T>>;
   /** The view's context, which takes the marker given anew under the same id. */
-  readonly context: { $implicit: NeatMapMarker };
+  readonly context: MarkerContext<T>;
+  readonly element: HTMLElement;
   readonly handle: MapMarker;
   lat: number;
   lon: number;
 }
 
 /** The markers of one map, kept by id. */
-export class MapMarkers {
-  private readonly placed = new Map<NeatMapMarker['id'], Placed>();
+export class MapMarkers<T extends NeatMapMarker = NeatMapMarker> {
+  private readonly placed = new Map<NeatMapMarker['id'], Placed<T>>();
+  private order: readonly Placed<T>[] = [];
 
   /**
    * `views` is where the markers' views are made (their content moves to the map at once); the
@@ -68,6 +73,7 @@ export class MapMarkers {
     private readonly engine: Pick<MapEngine, 'addMarker'>,
     private readonly document: Document,
     private readonly zone: NgZone,
+    private readonly ordered = false,
   ) {}
 
   /**
@@ -76,11 +82,8 @@ export class MapMarkers {
    * finite number is not shown, and of an id that repeats, the first marker is. None without a
    * template, and all made anew for another one.
    */
-  place(
-    markers: readonly NeatMapMarker[],
-    template: TemplateRef<NeatMapMarkerContext> | undefined,
-  ): void {
-    const wanted = new Map<NeatMapMarker['id'], NeatMapMarker>();
+  place(markers: readonly T[], template: TemplateRef<MarkerContext<T>> | undefined): void {
+    const wanted = new Map<NeatMapMarker['id'], T>();
     for (const marker of template ? markers : []) {
       const shown = Number.isFinite(marker.lat) && Number.isFinite(marker.lon);
       if (shown && !wanted.has(marker.id)) wanted.set(marker.id, marker);
@@ -91,7 +94,10 @@ export class MapMarkers {
       placed.view.destroy();
       this.placed.delete(id);
     }
-    if (!template) return;
+    if (!template) {
+      this.order = [];
+      return;
+    }
     for (const [id, marker] of wanted) {
       const placed = this.placed.get(id);
       if (!placed) {
@@ -107,6 +113,46 @@ export class MapMarkers {
       placed.lon = marker.lon;
       this.zone.runOutsideAngular(() => placed.handle.move(marker.lon, marker.lat));
     }
+    if (this.ordered) this.orderElements([...wanted.keys()].map((id) => this.placed.get(id)!));
+  }
+
+  has(id: NeatMapMarker['id']): boolean {
+    return this.placed.has(id);
+  }
+
+  /** Paints frontmost places last, with the input order breaking ties. */
+  stack(frontness: () => (lon: number, lat: number) => number): void {
+    if (this.order.length < 2) return;
+    const at = frontness();
+    const ranks = this.order.map(({ element, lon, lat }) => ({ element, depth: at(lon, lat) }));
+    ranks.sort((a, b) => a.depth - b.depth);
+    ranks.forEach(({ element }, index) => {
+      const z = String(index + 1);
+      if (element.style.zIndex !== z) element.style.zIndex = z;
+    });
+  }
+
+  /** Pins follow the app's list for tabbing. Camera changes only set their stacking order. */
+  private orderElements(order: readonly Placed<T>[]): void {
+    if (order.length === this.order.length && order.every((pin, i) => pin === this.order[i]))
+      return;
+    const active = this.document.activeElement;
+    let next: HTMLElement | null = null;
+    for (let i = order.length - 1; i >= 0; i--) {
+      const { element } = order[i];
+      if (next && element.nextElementSibling !== next) {
+        element.parentElement?.insertBefore(element, next);
+      }
+      next = element;
+    }
+    if (
+      active instanceof HTMLElement &&
+      active !== this.document.activeElement &&
+      order.some(({ element }) => element.contains(active))
+    ) {
+      active.focus({ preventScroll: true });
+    }
+    this.order = order;
   }
 
   /**
@@ -114,7 +160,7 @@ export class MapMarkers {
    * that content of any shape (several elements, an `@if`) is placed as one, and the keys the map
    * moves by and double-clicks in it stay with it.
    */
-  private placeNew(template: TemplateRef<NeatMapMarkerContext>, marker: NeatMapMarker): Placed {
+  private placeNew(template: TemplateRef<MarkerContext<T>>, marker: T): Placed<T> {
     const context = { $implicit: marker };
     const view = this.views.createEmbeddedView(template, context);
     const element = this.document.createElement('div');
@@ -125,6 +171,6 @@ export class MapMarkers {
     const handle = this.zone.runOutsideAngular(() =>
       this.engine.addMarker(element, marker.lon, marker.lat),
     );
-    return { template, view, context, handle, lat: marker.lat, lon: marker.lon };
+    return { template, view, context, element, handle, lat: marker.lat, lon: marker.lon };
   }
 }

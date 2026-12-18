@@ -5,11 +5,19 @@ import type { FeatureCollection } from 'geojson';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DATA_SOURCES, sourceId } from './data-layers';
+import {
+  ALTERNATIVES_SOURCE,
+  PATHS_SOURCE,
+  ROUTE_DATA_SOURCES,
+  WAYPOINTS_SOURCE,
+} from './route-layers';
 import { FakeImageData } from './image-data.testing';
 import { MapData, type MapDataInput } from './map-data';
 import type { MapGrid, MapObject } from './map-engine';
 import type { MapPointSet } from './points-layer';
-import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject } from './model';
+import type { MapRouteLine } from './route-lines-layer';
+import type { NeatMapFrame, NeatMapGrid, NeatMapLayer, NeatMapObject, NeatMapRoute } from './model';
+import { measureRoute, routeShare, waypointFeatures } from './routes';
 
 /** Records what the map data gives the engine. */
 class FakeSink {
@@ -17,6 +25,7 @@ class FakeSink {
   readonly grids: (readonly MapGrid[])[] = [];
   readonly points: (readonly MapPointSet[])[] = [];
   readonly objects: (readonly MapObject[])[] = [];
+  readonly routes: (readonly MapRouteLine[])[] = [];
   setData(source: string, data: FeatureCollection): void {
     this.data.push([source, data]);
   }
@@ -28,6 +37,9 @@ class FakeSink {
   }
   setObjects(objects: readonly MapObject[]): void {
     this.objects.push(objects);
+  }
+  setRoutes(routes: readonly MapRouteLine[]): void {
+    this.routes.push(routes);
   }
   /** The sources set, in order. */
   sources(): string[] {
@@ -43,6 +55,7 @@ class FakeSink {
     this.grids.length = 0;
     this.points.length = 0;
     this.objects.length = 0;
+    this.routes.length = 0;
   }
 }
 
@@ -127,6 +140,7 @@ describe('MapData', () => {
       foreground: null,
       styles: NO_STYLES,
       models: NO_MODELS,
+      routes: [],
     };
     now = 0;
     vi.stubGlobal('ImageData', FakeImageData);
@@ -198,7 +212,9 @@ describe('MapData', () => {
       frame: { lines, points, objects: [car] },
       foreground: { lines, points },
     });
-    expect([...sink.sources()].sort()).toEqual([...DATA_SOURCES].sort());
+    // The routes' fixed sources are the routes', not a part's.
+    const parts = DATA_SOURCES.filter((id) => !ROUTE_DATA_SOURCES.includes(id));
+    expect([...sink.sources()].sort()).toEqual([...parts].sort());
   });
 
   it('clears a part that goes back to null, and then sets it no more', () => {
@@ -523,6 +539,145 @@ describe('MapData', () => {
       update({ frame: { objects: [car] } });
       update({ frame: { objects: [car] } });
       expect(sink.grids.map((grids) => grids.length)).toEqual([1, 0]);
+    });
+  });
+  describe('the routes', () => {
+    const PATH = new Float64Array([9.18, 48.78, 9.19, 48.78, 9.19, 48.79]);
+    const navRoute = (over: Partial<NeatMapRoute> = {}): NeatMapRoute => ({
+      id: 'r',
+      lonLat: PATH,
+      ...over,
+    });
+    const lastRoutes = () => sink.routes.at(-1)!;
+    const alternatives = () => sink.data.filter(([id]) => id === ALTERNATIVES_SOURCE);
+
+    const paths = () => sink.data.filter(([id]) => id === PATHS_SOURCE);
+
+    it('hands the engine each route’s path, measured, and the share its progress makes', () => {
+      update({ routes: [navRoute({ progress: 500 })] });
+      const [given] = lastRoutes();
+      expect(given.id).toBe('r');
+      expect(given.measure).toEqual(measureRoute(PATH));
+      expect(given.share).toBeCloseTo(routeShare(measureRoute(PATH)!, 500)!, 12);
+    });
+
+    it('keeps the same measure for the same path, and measures a new path anew', () => {
+      update({ routes: [navRoute({ progress: 100 })] });
+      const first = lastRoutes()[0].measure;
+      update({ routes: [navRoute({ progress: 200 })] });
+      expect(lastRoutes()[0].measure).toBe(first);
+      expect(lastRoutes()[0].share).toBeGreaterThan(sink.routes[0][0].share!);
+      update({ routes: [navRoute({ lonLat: new Float64Array(PATH) })] });
+      expect(lastRoutes()[0].measure).not.toBe(first);
+    });
+
+    it('sets the routes’ paths in their source, each with its id, once while they stay', () => {
+      update({ routes: [navRoute({ progress: 1 }), navRoute({ id: 2, progress: 3 })] });
+      update({ routes: [navRoute({ progress: 2 }), navRoute({ id: 2, progress: 4 })] });
+      expect(paths()).toHaveLength(1);
+      const [[, collection]] = paths();
+      expect(collection.features.map((f) => f.properties)).toEqual([{ route: 'r' }, { route: 2 }]);
+      expect(collection.features[0].geometry).toEqual({
+        type: 'LineString',
+        coordinates: measureRoute(PATH)!.coordinates,
+      });
+      update({ routes: [navRoute({ lonLat: new Float64Array(PATH) }), navRoute({ id: 2 })] });
+      expect(paths()).toHaveLength(2);
+      update({ routes: [navRoute({ id: 2 })] });
+      expect(paths()).toHaveLength(3);
+    });
+
+    it('tells a number and a string of the same digits apart', () => {
+      update({ routes: [navRoute({ id: 1 }), navRoute({ id: '1' })] });
+      expect(lastRoutes().map((route) => route.id)).toEqual([1, '1']);
+    });
+
+    it('gives the engine nothing for the same routes array again', () => {
+      const routes = [navRoute()];
+      update({ routes });
+      update({ routes });
+      update({ frame: lineFrame() });
+      expect(sink.routes).toHaveLength(1);
+    });
+
+    it('draws an alternative in the alternatives’ source, ignoring its progress', () => {
+      update({ routes: [navRoute(), navRoute({ id: 'alt', alternative: true, progress: 50 })] });
+      expect(lastRoutes().map((route) => route.id)).toEqual(['r']);
+      const [[, collection]] = alternatives();
+      expect(collection.features.map((f) => f.properties)).toEqual([{ route: 'alt' }]);
+    });
+
+    it('sets the alternatives once while they stay the same', () => {
+      const alt = navRoute({ id: 'alt', alternative: true });
+      update({ routes: [navRoute({ progress: 1 }), alt] });
+      update({ routes: [navRoute({ progress: 2 }), alt] });
+      expect(alternatives()).toHaveLength(1);
+      update({ routes: [navRoute({ progress: 2 })] });
+      expect(alternatives()).toHaveLength(2);
+      expect(alternatives()[1][1].features).toEqual([]);
+    });
+
+    it('leaves out a second route with an id already given, and says so once', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      update({ routes: [navRoute(), navRoute({ lonLat: new Float64Array(PATH) })] });
+      update({ routes: [navRoute(), navRoute({ lonLat: new Float64Array(PATH) })] });
+      expect(lastRoutes()).toHaveLength(1);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('"r"');
+    });
+
+    it('draws no line for a path of fewer than two positions', () => {
+      update({ routes: [navRoute({ lonLat: new Float64Array([9.18, 48.78]) })] });
+      expect(lastRoutes()).toEqual([]);
+    });
+
+    describe('their waypoints', () => {
+      const STOPS = [
+        { lon: 9.18, lat: 48.78 },
+        { lon: 9.19, lat: 48.78, name: 'Depot' },
+        { lon: 9.19, lat: 48.79 },
+      ];
+      const waypoints = () => sink.data.filter(([id]) => id === WAYPOINTS_SOURCE);
+
+      it('sets those of every route but the alternatives in one collection', () => {
+        const a = navRoute({ waypoints: STOPS });
+        const b = navRoute({ id: 2, waypoints: STOPS.slice(0, 1) });
+        const alt = navRoute({ id: 'alt', alternative: true, waypoints: STOPS });
+        update({ routes: [a, alt, b] });
+        expect(waypoints()).toHaveLength(1);
+        expect(waypoints()[0][1].features).toEqual([
+          ...waypointFeatures(a),
+          ...waypointFeatures(b),
+        ]);
+      });
+
+      it('sets them again only for a new waypoints array or other routes', () => {
+        update({ routes: [navRoute({ waypoints: STOPS, progress: 1 })] });
+        update({ routes: [navRoute({ waypoints: STOPS, progress: 2 })] });
+        expect(waypoints()).toHaveLength(1);
+        update({ routes: [navRoute({ waypoints: [...STOPS], progress: 2 })] });
+        expect(waypoints()).toHaveLength(2);
+        update({
+          routes: [navRoute({ waypoints: STOPS }), navRoute({ id: 2, lonLat: new Float64Array() })],
+        });
+        expect(waypoints()).toHaveLength(3);
+      });
+
+      it('draws them for a route whose path draws no line', () => {
+        update({ routes: [navRoute({ lonLat: new Float64Array([9.18]), waypoints: STOPS })] });
+        expect(lastRoutes()).toEqual([]);
+        expect(waypoints()[0][1].features).toHaveLength(3);
+      });
+
+      it('leaves out one with a position that is no finite number, said once', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const odd = [STOPS[0], { lon: NaN, lat: 48.78 }, STOPS[2]];
+        update({ routes: [navRoute({ waypoints: odd })] });
+        update({ routes: [navRoute({ waypoints: [...odd] })] });
+        expect(waypoints().at(-1)![1].features).toHaveLength(2);
+        expect(warn).toHaveBeenCalledTimes(isDevMode() ? 1 : 0);
+        if (isDevMode()) expect(warn.mock.calls[0][0]).toMatch(/"r".*waypoint 1|waypoint 1.*"r"/);
+      });
     });
   });
 });

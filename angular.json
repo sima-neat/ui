@@ -29,7 +29,11 @@
           "builder": "@angular/build:unit-test",
           "options": {
             // Globs are relative to the source root, which the secondary entry points sit beside.
-            "include": ["**/*.spec.ts", "../*/src/**/*.spec.ts"]
+            "include": ["**/*.spec.ts", "../*/src/**/*.spec.ts"],
+            "setupFiles": ["projects/neat-ui/src/jsdom.testing.ts"],
+            // vitest hides a passing test's console under an agent (its `minimal` reporter); the
+            // default reporter shows what CI shows.
+            "reporters": ["default"]
           }
         },
         "lint": {
@@ -123,7 +127,13 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["projects/neat-ui/src/jsdom.testing.ts"],
+            // vitest hides a passing test's console under an agent (its `minimal` reporter); the
+            // default reporter shows what CI shows.
+            "reporters": ["default"]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
@@ -210,7 +220,13 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["projects/neat-ui/src/jsdom.testing.ts"],
+            // vitest hides a passing test's console under an agent (its `minimal` reporter); the
+            // default reporter shows what CI shows.
+            "reporters": ["default"]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

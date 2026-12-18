@@ -1,0 +1,45 @@
+<div class="pins-example">
+  <neat-map
+    [tiles]="tiles"
+    label="Places around a delivery route"
+    [center]="center"
+    [zoom]="narrow() ? 15 : 16"
+    [zoomExtent]="zooms"
+    [panBounds]="bounds"
+    [routes]="routes"
+    [pins]="pins()"
+    (pinActivated)="toggleSelected($event)"
+    (pinHovered)="hovered.set($event)"
+    interactive
+  />
+  <neat-card title="Places">
+    <ul class="places">
+      @for (place of places; track place.id) {
+        <li>
+          <button
+            neatButton
+            type="button"
+            variant="outlined"
+            size="small"
+            [pressed]="selected().has(place.id)"
+            [disabled]="hidden().has(place.id)"
+            (click)="toggleSelected(place.id)"
+          >
+            {{ place.label }}
+          </button>
+          <button
+            neatSwitch
+            [attr.aria-label]="'Show ' + place.label"
+            [checked]="!hidden().has(place.id)"
+            (checkedChange)="setVisible(place.id, $event)"
+          >
+            Show
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="hovered">
+      Hovered pin <span>{{ hoveredLabel() }}</span>
+    </p>
+  </neat-card>
+</div>

@@ -9,11 +9,16 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  overflow: clip;
 }
 
 .map {
   position: absolute;
   inset: 0;
+}
+
+.map.with-pins {
+  isolation: isolate;
 }
 
 .note {

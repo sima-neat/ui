@@ -161,7 +161,7 @@ test('check-dist fails when MapLibre’s worker is missing', () => {
 });
 
 test('check-dist fails when a model of the map or its license is missing', () => {
-  assert.deepEqual([...MAP_MODELS].sort(), ['License.txt', 'sedan.glb']);
+  assert.deepEqual([...MAP_MODELS].sort(), ['License.txt', 'navigation-chevron.glb', 'sedan.glb']);
   for (const name of MAP_MODELS) {
     const { [`${MAP_FOLDER}/models/${name}`]: _model, ...without } = SHIPPABLE;
     const problems = findProblems(distWith(without));

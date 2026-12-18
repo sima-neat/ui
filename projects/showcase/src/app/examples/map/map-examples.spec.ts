@@ -23,6 +23,10 @@ import { DrivingIn3D } from './10-driving-in-3d.example';
 import { OwnTilesWithExtras } from './11-own-tiles-with-extras.example';
 import { Terrain } from './12-terrain.example';
 import { VehicleFrame } from './13-vehicle-frame.example';
+import { Routes } from './14-routes.example';
+import { Pins } from './15-pins.example';
+import { NavigationChevron } from './16-navigation-chevron.example';
+import { roundAt } from './drive';
 import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
@@ -67,6 +71,9 @@ describe('the map examples', () => {
     DrivingIn3D,
     OwnTilesWithExtras,
     Terrain,
+    Routes,
+    Pins,
+    NavigationChevron,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
@@ -83,6 +90,40 @@ describe('the map examples', () => {
     });
   }
 
+  it('switches selection and visibility independently in the pins example', async () => {
+    const fixture = await render(Pins);
+    const [map] = maps(fixture);
+    expect(map.pins().map(({ shape, style }) => [shape ?? 'pill', style ?? 'outlined'])).toEqual([
+      ['pill', 'solid'],
+      ['pill', 'outlined'],
+      ['dot', 'outlined'],
+    ]);
+    map.pinActivated.emit('survey');
+    await fixture.whenStable();
+    expect(
+      map
+        .pins()
+        .filter(({ selected }) => selected)
+        .map(({ id }) => id),
+    ).toEqual(['camera', 'survey']);
+    const show = fixture.nativeElement.querySelector(
+      '[aria-label="Show Survey site"]',
+    ) as HTMLButtonElement;
+    show.click();
+    await fixture.whenStable();
+    expect(map.pins().map(({ id }) => id)).toEqual(['camera', 'service']);
+    show.click();
+    await fixture.whenStable();
+    expect(map.pins().find(({ id }) => id === 'survey')?.style).toBe('solid');
+    map.pinActivated.emit('service');
+    await fixture.whenStable();
+    expect(map.pins().find(({ id }) => id === 'service')).toMatchObject({
+      shape: 'dot',
+      style: 'solid',
+      selected: true,
+    });
+  });
+
   it('draws the showcase’s area from its own tiles', async () => {
     const fixture = await render(Basic);
     const [map] = maps(fixture);
@@ -91,13 +132,19 @@ describe('the map examples', () => {
     expect(map.label()).toBe('A street map');
   });
 
-  it('shows the three looks, each named by its look', async () => {
+  it('shows the three looks and full colors with the major labels, each named by its look', async () => {
     const fixture = await render(Looks);
-    expect(maps(fixture).map((map) => map.basemap())).toEqual(['full', 'quiet', 'none']);
+    expect(maps(fixture).map((map) => [map.basemap(), map.basemapLabels()])).toEqual([
+      ['full', 'auto'],
+      ['quiet', 'auto'],
+      ['none', 'auto'],
+      ['full', 'major'],
+    ]);
     expect(figures(fixture).map((figure) => figure.getAttribute('aria-label'))).toEqual([
       'A city square, full',
       'A city square, quiet',
       'A city square, none',
+      'A city square, full with major labels',
     ]);
   });
 
@@ -401,6 +448,61 @@ describe('the map examples with data', () => {
     fixture.destroy();
   });
 
+  describe('the routes example', () => {
+    it('drives the van along its route, the route’s progress where the van is', async () => {
+      const fixture = TestBed.createComponent(Routes);
+      fixture.detectChanges();
+      const [map] = maps(fixture);
+      const [first] = map.routes();
+      expect(first.waypoints?.map((w) => w.name)).toEqual([
+        'Depot',
+        'Bakery',
+        'Pharmacy',
+        'Garage',
+      ]);
+      await vi.advanceTimersByTimeAsync(3000);
+      fixture.detectChanges();
+      const [route] = map.routes();
+      expect(route.lonLat).toBe(first.lonLat);
+      expect(route.progress).toBeCloseTo(30, 0);
+      const [van] = objectsOf(map.frame());
+      expect(van).toMatchObject(roundAt(3).frame.objects![0]);
+      fixture.destroy();
+    });
+
+    it('gives the same waypoints until the van passes one', () => {
+      const at = (seconds: number) => roundAt(seconds).route.waypoints!;
+      expect(at(1)).toBe(at(2));
+      expect(at(1).map((w) => w.passed)).toEqual([true, false, false, false]);
+      const later = [...Array(120).keys()].map(at).find((w) => w[1].passed)!;
+      expect(later).not.toBe(at(1));
+    });
+
+    it('reads the last click in its card: a waypoint by its place and name, or the van', async () => {
+      const fixture = await render(Routes);
+      const [map] = maps(fixture);
+      const element = fixture.nativeElement as HTMLElement;
+      const lastClick = () => element.querySelector('.report dd')?.textContent?.trim();
+      expect(lastClick()).toBe('None yet');
+      const [route] = map.routes();
+      const pick = { lat: 48.77, lon: 9.18, event: new MouseEvent('click') };
+      map.activated.emit({ ...pick, object: null, id: null, route, waypoint: 1 });
+      fixture.detectChanges();
+      expect(lastClick()).toBe('The round route, stop 1, Bakery, at 48.77000° N, 9.18000° E');
+      map.activated.emit({ ...pick, object: null, id: null, route, waypoint: 3 });
+      fixture.detectChanges();
+      expect(lastClick()).toMatch(/^The round route, its end, Garage, at /);
+      map.activated.emit({ ...pick, object: null, id: null, route, waypoint: null });
+      fixture.detectChanges();
+      expect(lastClick()).toMatch(/^The round route, at /);
+      const [van] = objectsOf(map.frame());
+      map.activated.emit({ ...pick, object: van, id: 'van', route: null, waypoint: null });
+      fixture.detectChanges();
+      expect(lastClick()).toMatch(/^van, at /);
+      fixture.destroy();
+    });
+  });
+
   describe('the interaction example', () => {
     let fixture: ComponentFixture<Interaction>;
     let map: NeatMap;
@@ -499,6 +601,8 @@ describe('the map examples with data', () => {
       map.activated.emit({
         object,
         id: object.id ?? null,
+        route: null,
+        waypoint: null,
         lat: object.lat,
         lon: object.lon,
         event: new MouseEvent('click'),
@@ -513,6 +617,8 @@ describe('the map examples with data', () => {
       map.activated.emit({
         object: null,
         id: null,
+        route: null,
+        waypoint: null,
         lat: 48.77,
         lon: 9.18,
         event: new MouseEvent('click'),

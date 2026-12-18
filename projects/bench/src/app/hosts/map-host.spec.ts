@@ -10,11 +10,13 @@ import {
   MapHost,
   type MapBenchResult,
   basemapOf,
+  routeOf,
   slopeOf,
   terrainOf,
   tiltOf,
 } from './map-host';
 import { MAP_LOAD } from '../synth/map-load';
+import { MAP_ROUTE } from '../synth/map-route';
 
 const FAKES = [
   'setInterval',
@@ -31,10 +33,6 @@ function setup(query: Record<string, string> = {}) {
   // jsdom has no canvas context: null, as a browser without WebGL answers, and no "not
   // implemented" message from jsdom in the output.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  vi.stubGlobal(
-    'ResizeObserver',
-    vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn(), unobserve: vi.fn() })),
-  );
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -236,6 +234,63 @@ describe('MapHost', () => {
     expect(window.benchMap).toEqual({ error: NO_FRAMES });
     expect(host.querySelector('.map-result')?.textContent).toBe(NO_FRAMES);
     fixture.destroy();
+  });
+
+  describe('the route', () => {
+    it('draws no route without route=1', () => {
+      const { fixture, map } = setup();
+      expect(map.routes()).toEqual([]);
+      fixture.destroy();
+    });
+
+    it('takes route=1 for a moving route, route=still for a still one, and nothing else', () => {
+      expect(routeOf(convertToParamMap({ route: '1' }))).toBe('moving');
+      expect(routeOf(convertToParamMap({ route: 'still' }))).toBe('still');
+      for (const route of ['yes', '0', '']) {
+        expect(routeOf(convertToParamMap({ route }))).toBeNull();
+      }
+      expect(routeOf(convertToParamMap({}))).toBeNull();
+    });
+
+    it('gives a still route anew at 20 Hz with its progress held halfway', async () => {
+      const { fixture, map, goIdle } = setup({ route: 'still' });
+      const given = new Set<unknown>();
+      goIdle();
+      await vi.advanceTimersByTimeAsync(WARMUP_MS);
+      for (let i = 0; i < 20; i += 1) {
+        await vi.advanceTimersByTimeAsync(50);
+        given.add(map.routes());
+        expect(map.routes()[0].lonLat).toBe(MAP_ROUTE.lonLat);
+        expect(map.routes()[0].progress).toBe(MAP_ROUTE.meters / 2);
+      }
+      expect(given.size).toBeGreaterThanOrEqual(20);
+      fixture.destroy();
+    });
+
+    it('moves its progress at 20 Hz while it measures, its path the same array', async () => {
+      const { fixture, map, goIdle } = setup({ route: '1' });
+      expect(map.routes()).toHaveLength(1);
+      expect(map.routes()[0].lonLat).toBe(MAP_ROUTE.lonLat);
+      const given = new Set<unknown>();
+      goIdle();
+      await vi.advanceTimersByTimeAsync(WARMUP_MS);
+      for (let i = 0; i < 20; i += 1) {
+        await vi.advanceTimersByTimeAsync(50);
+        given.add(map.routes());
+        expect(map.routes()[0].lonLat).toBe(MAP_ROUTE.lonLat);
+      }
+      expect(given.size).toBeGreaterThanOrEqual(20);
+      expect(map.routes()[0].progress).toBeGreaterThan(0);
+      fixture.destroy();
+    });
+
+    it('publishes that it drew the route', async () => {
+      const { fixture, goIdle } = setup({ route: '1' });
+      goIdle();
+      await vi.advanceTimersByTimeAsync(WARMUP_MS + MAP_MEASURE_MS + 1000);
+      expect((window.benchMap as MapBenchResult | undefined)?.route).toBe('moving');
+      fixture.destroy();
+    });
   });
 
   describe('the data load', () => {

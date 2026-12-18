@@ -13,7 +13,7 @@ import type {
   SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
-import { hitFootprint } from './box-hit';
+import { hitFootprint, hitPolyline } from './box-hit';
 import {
   FRAME_LAST,
   GRID_BEFORE,
@@ -33,18 +33,30 @@ import {
   tiltedStyle,
   tiltVisibility,
 } from './map-style';
-import { holdLatitude, nearestLongitude } from './mercator';
+import { heightPerMeter, holdLatitude, mercatorX, mercatorY, nearestLongitude } from './mercator';
 import type {
   NeatMapBounds,
+  NeatMapNavigationChevron,
   NeatMapObjectId,
   NeatMapPosition,
+  NeatMapRouteId,
   NeatMapTiles,
   NeatMapWheel,
 } from './model';
 import { ModelStore } from './model-template';
+import { hasNavigationPose, NavigationChevronLayer } from './navigation-chevron-layer';
 import { type MapSceneItem, Objects3dLayer } from './objects-3d-layer';
 import { type MapFlatObject, ObjectsLayer } from './objects-layer';
 import { type MapPointSet, POINTS_LAYER, PointsLayer } from './points-layer';
+import { ROUTE_MARK, routeMarkImage } from './route-mark';
+import {
+  ALTERNATIVES_LINE,
+  ROUTE_CASING_EXTRA,
+  ROUTE_MARKS,
+  routeWidthAt,
+  WAYPOINT_LAYERS,
+} from './route-layers';
+import { type MapRouteLine, type RouteLineColors, RouteLinesLayer } from './route-lines-layer';
 import { loadThree, type ThreeModules } from './three-modules';
 import { resolveTiles } from './tiles';
 
@@ -126,6 +138,8 @@ export interface MapEngineOptions {
   readonly container: HTMLElement;
   readonly view: MapView;
   readonly interactive: boolean;
+  /** Request a multisampled map canvas for the navigation chevron. */
+  readonly navigationAntialias?: boolean;
   /**
    * The absolute address of MapLibre's worker (`maplibre-gl-worker.mjs`), which the page's maps
    * share: the first map's is taken.
@@ -170,6 +184,15 @@ export interface MapEngineOptions {
 
 /** How far around an object the pointer still hits it, CSS px: the bird's-eye view's room. */
 const HIT_TOLERANCE = 4;
+
+/** The waypoints' marks, which a click on a waypoint lands on. */
+const [, WAYPOINT_MARKS] = WAYPOINT_LAYERS;
+
+/** A route a point lies on, by its id, and the index of its waypoint there, or null on its line. */
+export interface RouteHit {
+  readonly id: NeatMapRouteId;
+  readonly waypoint: number | null;
+}
 
 /**
  * What the kit's own moves carry (a fit, a turn to north, a following camera), as MapLibre adds a
@@ -373,6 +396,10 @@ export class MapEngine {
   private readonly data = new Map<string, FeatureCollection>();
   /** The grids, in order: a later one over an earlier one. */
   private grids: readonly MapGrid[] = [];
+  /** The routes that are not alternatives, bottom up, for the hit test of their lines. */
+  private routes: readonly MapRouteLine[] = [];
+  /** Each route's line projected to the screen, as `hitPolyline` takes them, kept for the next. */
+  private readonly screenLines: Float64Array[] = [];
   /** The ids of the grids whose source and layer the map may hold. */
   private readonly gridIds = new Set<string>();
   /** The grids' ids in the order the map stacks their layers, bottom up. */
@@ -388,6 +415,8 @@ export class MapEngine {
   private readonly points = new PointsLayer((message) => this.report(message));
   /** The frame's objects on the ground, drawn by a custom layer the engine adds to every style. */
   private readonly flatObjects = new ObjectsLayer((message) => this.report(message));
+  /** The routes' lines, drawn by a custom layer the engine adds to every style with routes. */
+  private readonly routeLines = new RouteLinesLayer((message) => this.report(message));
   /** Whether the map is tilted, its pitch above 0: then the objects and buildings are in 3D. */
   private tilted: boolean;
   /** The terrain's exaggeration, or null while the app wants none: the map is then as without it. */
@@ -402,6 +431,11 @@ export class MapEngine {
   private movedSinceStand = false;
   /** Whether three.js was asked for: on the first tilt, and once, whether it loads or fails. */
   private threeAsked = false;
+  private threeLoading: Promise<ThreeModules> | null = null;
+  private navigation: NavigationChevronLayer | null = null;
+  private navigationPending = false;
+  private navigationPose: NeatMapNavigationChevron | null = null;
+  private navigationAsset = '';
   /** The frame's objects in 3D, a custom layer made once three.js is there. */
   private objects3d: Objects3dLayer | null = null;
   /** The 3D models' templates, made with the 3D layer and kept for the map's life. */
@@ -423,7 +457,7 @@ export class MapEngine {
     this.label = options.label;
     const [minZoom, maxZoom] = zoomRange(options.zoomExtent);
     try {
-      this.map = new module.Map({
+      this.map = this.createMap({
         container: options.container,
         center: [view.center.lon, view.center.lat],
         zoom: view.zoom,
@@ -436,6 +470,7 @@ export class MapEngine {
         attributionControl: false,
         fadeDuration: 0,
         cooperativeGestures: options.wheel === 'ctrl',
+        canvasContextAttributes: { antialias: options.navigationAntialias ?? false },
       });
     } catch (cause) {
       throw new Error(
@@ -459,6 +494,21 @@ export class MapEngine {
     this.map.on('sourcedata', this.onSourceData);
     this.map.on('idle', this.onIdle);
     this.setBusy(true);
+  }
+
+  private createMap(options: maplibre.MapOptions): maplibre.Map {
+    try {
+      return new this.module.Map(options);
+    } catch (error) {
+      // MapLibre cleans up the canvas when it cannot acquire the requested WebGL context.
+      if (
+        !options.canvasContextAttributes?.antialias ||
+        !(error instanceof maplibre.GPUInitializationError)
+      ) {
+        throw error;
+      }
+      return new this.module.Map({ ...options, canvasContextAttributes: { antialias: false } });
+    }
   }
 
   /**
@@ -510,6 +560,42 @@ export class MapEngine {
   setGrids(grids: readonly MapGrid[]): void {
     this.grids = grids;
     if (this.ready()) this.syncGrids();
+  }
+
+  /**
+   * Sets the routes that are not alternatives, bottom up, drawn by the routes' layer with the next
+   * frame: a new share moves its split and nothing else.
+   */
+  setRoutes(routes: readonly MapRouteLine[]): void {
+    this.routes = routes;
+    this.routeLines.setRoutes(routes);
+  }
+
+  /** Sets the independent navigation indicator, drawn at every pitch and zoom. */
+  setNavigationChevron(pose: NeatMapNavigationChevron | null | undefined, asset: string): void {
+    this.navigationPose = hasNavigationPose(pose) ? pose : null;
+    this.navigationAsset = asset;
+    if (this.navigation) {
+      this.navigation.setPose(this.navigationPose, asset);
+      return;
+    }
+    if (this.destroyed || !this.navigationPose || this.navigationPending) return;
+    this.navigationPending = true;
+    this.loadThreeModules().then(
+      (modules) => {
+        this.navigationPending = false;
+        if (this.destroyed || !this.navigationPose) return;
+        this.navigation = new NavigationChevronLayer(modules, (message) => this.report(message));
+        this.navigation.setPose(this.navigationPose, this.navigationAsset);
+        this.placeNavigation();
+      },
+      (error: unknown) => this.report(`The navigation chevron could not be drawn: ${error}`),
+    );
+  }
+
+  /** Sets the colors the routes' lines are drawn in. */
+  setRouteColors(colors: RouteLineColors): void {
+    this.routeLines.setColors(colors);
   }
 
   /**
@@ -634,6 +720,72 @@ export class MapEngine {
     return { index, id };
   }
 
+  /**
+   * The route drawn at `x`, `y` (CSS px from the map's top left), topmost first: a waypoint's mark
+   * within `HIT_TOLERANCE` px, else a route's line (`hitRouteLine`), else an alternative's line
+   * within `HIT_TOLERANCE` px, as MapLibre finds them drawn. Null for none, before the style has
+   * loaded, and in a style without the routes' layers.
+   */
+  hitRoute(x: number, y: number): RouteHit | null {
+    if (!this.ready()) return null;
+    const waypoint = this.renderedAt(x, y, WAYPOINT_MARKS);
+    if (waypoint) {
+      return { id: waypoint['route'] as NeatMapRouteId, waypoint: waypoint['waypoint'] as number };
+    }
+    const line = this.hitRouteLine(x, y);
+    if (line !== null) return { id: line, waypoint: null };
+    const alternative = this.renderedAt(x, y, ALTERNATIVES_LINE);
+    return alternative ? { id: alternative['route'] as NeatMapRouteId, waypoint: null } : null;
+  }
+
+  /**
+   * The properties of the topmost feature of `layer` MapLibre draws within `HIT_TOLERANCE` px of
+   * `x`, `y`; null for none, or where the style lacks the layer.
+   */
+  private renderedAt(x: number, y: number, layer: string): Record<string, unknown> | null {
+    if (!this.map.getLayer(layer)) return null;
+    const t = HIT_TOLERANCE;
+    const box: [[number, number], [number, number]] = [
+      [x - t, y - t],
+      [x + t, y + t],
+    ];
+    const [feature] = this.map.queryRenderedFeatures(box, { layers: [layer] });
+    return feature?.properties ?? null;
+  }
+
+  /**
+   * The route whose line is drawn at `x`, `y` (CSS px from the map's top left): the topmost within
+   * half its drawn width, its casing's included, and `HIT_TOLERANCE` px. Null for none, and before
+   * the style has loaded.
+   */
+  hitRouteLine(x: number, y: number): NeatMapRouteId | null {
+    if (!this.ready()) return null;
+    const reach = (routeWidthAt(this.map.getZoom()) + ROUTE_CASING_EXTRA) / 2 + HIT_TOLERANCE;
+    const at = hitPolyline(this.projectRoutes(), x, y, reach);
+    return at === null ? null : this.routes[at].id;
+  }
+
+  /**
+   * The routes' lines projected to the screen, as `hitPolyline` takes them: each route on the copy
+   * of the world nearest the center, as `project` places a position.
+   */
+  private projectRoutes(): readonly Float64Array[] {
+    const out = this.screenLines;
+    out.length = this.routes.length;
+    const center = this.map.getCenter().lng;
+    this.routes.forEach(({ measure: { coordinates } }, i) => {
+      const n = coordinates.length * 2;
+      const line = out[i]?.length === n ? out[i] : (out[i] = new Float64Array(n));
+      const shift = nearestLongitude(coordinates[0][0], center) - coordinates[0][0];
+      coordinates.forEach(([lon, lat], k) => {
+        const { x, y } = this.map.project([lon + shift, holdLatitude(lat)]);
+        line[2 * k] = x;
+        line[2 * k + 1] = y;
+      });
+    });
+    return out;
+  }
+
   /** The objects' footprints projected to the screen, as `hitFootprint` takes them. */
   private projectFootprints(): readonly Float64Array[] {
     const out = this.screenFootprints;
@@ -676,6 +828,25 @@ export class MapEngine {
     const { x, y } = this.map.project([near, holdLatitude(lat)]);
     return { x, y };
   }
+
+  /** Orders pins by their projected height in 2D and by camera depth in 3D. */
+  readonly pinFrontness = (): ((lon: number, lat: number) => number) => {
+    const pitch = (this.map.getPitch() * Math.PI) / 180;
+    if (pitch === 0) return (lon, lat) => this.project(lon, lat)?.y ?? 0;
+    const center = this.map.getCenter();
+    const x = mercatorX(center.lng);
+    const y = mercatorY(center.lat);
+    const bearing = (this.map.getBearing() * Math.PI) / 180;
+    const east = -Math.sin(bearing) * Math.sin(pitch);
+    const south = Math.cos(bearing) * Math.sin(pitch);
+    const up = Math.cos(pitch) * heightPerMeter(center.lat);
+    const terrain = this.map.getTerrain() !== null;
+    return (lon, lat) => {
+      const near = nearestLongitude(lon, center.lng);
+      const elevation = terrain ? (this.elevationAt(near, lat) ?? 0) : 0;
+      return (mercatorX(near) - x) * east + (mercatorY(lat) - y) * south + elevation * up;
+    };
+  };
 
   /** The position at `x`, `y` (CSS px from the map's top left), its longitude from -180 to 180. */
   unproject(x: number, y: number): NeatMapPosition {
@@ -846,6 +1017,7 @@ export class MapEngine {
     // MapLibre removes the custom layers with the map, the 3D layer's renderer with it.
     this.map.remove();
     this.models?.dispose();
+    this.navigation?.destroy();
   }
 
   /**
@@ -859,7 +1031,8 @@ export class MapEngine {
   /**
    * `style` with the app's data in it: each data source it has with that source's last data, the
    * grids' sources and layers just over the frame's areas (noted as the map's, for `syncGrids` to
-   * remove once gone), and the layers a tilt switches as the tilt shows them. A style without the data's layers is given as it is, but for the tilt.
+   * remove once gone), and the layers a tilt switches as the tilt shows them. A style without the
+   * data's layers is given as it is, but for the tilt.
    */
   private withData(given: StyleSpecification): StyleSpecification {
     const tilted = tiltedStyle(given, this.tilt());
@@ -889,19 +1062,35 @@ export class MapEngine {
   }
 
   /**
-   * A style has loaded, or a diff applied: every source not yet given its data gets it, the
-   * points' and the objects' layers are put in their place, over the frame's other layers, and the
-   * tilt's layers are shown as the tilt has them.
+   * A style has loaded, or a diff applied: the routes' direction mark's image is added where the style has their
+   * marks (`ROUTE_MARKS`, in every style of `mapStyle`) and not the image (a style built anew has
+   * none), every source not yet given its data gets it, the points' and the objects' layers are
+   * put in their place, over the frame's other layers, the routes' lines just under their marks,
+   * and the tilt's layers are shown as the tilt has them.
    */
   private readonly onStyleLoad = (): void => {
     this.styleLoading = false;
     if (this.destroyed || !this.ready()) return;
+    const routes = this.map.getLayer(ROUTE_MARKS) !== undefined;
+    if (routes && !this.map.hasImage(ROUTE_MARK)) {
+      const pixelRatio = this.map.getPixelRatio();
+      this.map.addImage(ROUTE_MARK, routeMarkImage(pixelRatio), { sdf: true, pixelRatio });
+    }
     for (const [source, data] of this.data) this.feedData(source, data);
     this.syncGrids();
+    if (routes) this.place(this.routeLines, ROUTE_MARKS);
     this.placeAfter(this.points, FRAME_LAST);
     this.placeAfter(this.flatObjects, POINTS_LAYER);
     this.syncTilt();
+    this.placeNavigation();
   };
+
+  private placeNavigation(): void {
+    if (!this.navigation || !this.ready()) return;
+    const waypoint = WAYPOINT_LAYERS[0];
+    if (this.map.getLayer(waypoint)) this.place(this.navigation, waypoint);
+    else this.placeAfter(this.navigation, this.flatObjects.id);
+  }
 
   /**
    * Puts a custom layer just under `before`: added to a style MapLibre built anew (no style it
@@ -1010,12 +1199,16 @@ export class MapEngine {
     if (exaggeration === this.terrainApplied) return;
     this.terrainApplied = exaggeration;
     this.standObjects();
+    this.request();
   }
 
-  /** A tile of the terrain loaded: the ground under the 3D objects may have risen or fallen. */
+  /** A terrain tile loaded: the ground under the 3D objects and pins may have moved. */
   private readonly onSourceData = (event: MapSourceDataEvent): void => {
     if (this.destroyed || this.terrainApplied === null) return;
-    if (event.sourceId === TERRAIN && event.tile) this.standObjects();
+    if (event.sourceId === TERRAIN && event.tile) {
+      this.standObjects();
+      this.request();
+    }
   };
 
   /**
@@ -1026,13 +1219,14 @@ export class MapEngine {
   private readonly onIdle = (): void => {
     if (this.destroyed || this.terrainApplied === null || !this.movedSinceStand) return;
     this.standObjects();
+    this.request();
   };
 
   /** Loads three.js, once for the map's life; a failure is said and the objects stay flat. */
   private startThree(): void {
     if (this.threeAsked) return;
     this.threeAsked = true;
-    (this.options.loadThree ?? loadThree)().then(
+    this.loadThreeModules().then(
       (modules) => {
         if (this.destroyed) return;
         this.make3d(modules);
@@ -1043,6 +1237,10 @@ export class MapEngine {
         this.report(`three.js could not be loaded: ${reason}; the map’s objects are drawn flat.`);
       },
     );
+  }
+
+  private loadThreeModules(): Promise<ThreeModules> {
+    return (this.threeLoading ??= (this.options.loadThree ?? loadThree)());
   }
 
   /**

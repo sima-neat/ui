@@ -12,6 +12,7 @@ import {
   NeatMap,
   type NeatMapBasemap,
   type NeatMapFrame,
+  type NeatMapRoute,
   type NeatMapTerrain,
 } from '@sima-palette/ui/map';
 import {
@@ -25,6 +26,17 @@ import { tierOf, type Tier } from '../measure/stats';
 import { type LoadQuery, loadSizeOf } from '../measure/load-size';
 import { MAP_FLIGHT, MAP_TERRAIN, MAP_TILES, MAX_PITCH, AREA_CENTER } from '../synth/map-flight';
 import { MAP_LOAD, MapLoad } from '../synth/map-load';
+import { MAP_ROUTE } from '../synth/map-route';
+
+/**
+ * The bench's route after `seconds`: a new object each time, its path the same array, its progress
+ * moving, or held halfway for a still one.
+ */
+const routeAt = (seconds: number, still: boolean): NeatMapRoute => ({
+  id: 'bench',
+  lonLat: MAP_ROUTE.lonLat,
+  progress: still ? MAP_ROUTE.meters / 2 : MAP_ROUTE.progressAt(seconds),
+});
 
 /** What the page says when the map never finished loading its tiles, fonts and style. */
 export const MAP_NOT_IDLE =
@@ -47,6 +59,11 @@ export interface MapBenchResult extends FrameResult {
   readonly terrain: boolean;
   /** Whether the objects stood tilted to the terrain's slope (`?slope=1` with `?terrain=1`). */
   readonly slope: boolean;
+  /**
+   * The bench's route the map drew: `moving` (`?route=1`), its progress given anew at 20 Hz;
+   * `still` (`?route=still`), given anew as often with its progress held; null for none.
+   */
+  readonly route: BenchRoute | null;
 }
 
 /** What `benchMap` holds when the page could not measure: why, as the page says it. */
@@ -92,6 +109,18 @@ export function slopeOf(query: { get(name: string): string | null }): boolean {
   return terrainOf(query) && query.get('slope') === '1';
 }
 
+/** How the bench's route is driven: its progress moving, or held still. */
+export type BenchRoute = 'moving' | 'still';
+
+/**
+ * The bench's route the query asks for (`MAP_ROUTE`): `route=1` a moving one, `route=still` one
+ * held still, null for anything else.
+ */
+export function routeOf(query: { get(name: string): string | null }): BenchRoute | null {
+  const route = query.get('route');
+  return route === '1' ? 'moving' : route === 'still' ? 'still' : null;
+}
+
 /**
  * The data load the query asks for, or null for none: a page whose query names `objects` or
  * `points` draws that load (the other at the budget's, `MAP_LOAD`), a page that names neither draws
@@ -115,7 +144,9 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
  * the harness (`harness/map-budget.mjs`). `?basemap=` picks the look, `?tilt=` holds the pitch at
  * that many degrees (up to the flight's 60) at every pose, and `?terrain=1` draws the showcase's
  * terrain under it all (its mesh only while tilted, as the map draws it), its objects tilted to
- * its slope with `?slope=1`.
+ * its slope with `?slope=1`. `?route=1` draws the bench's route (`MAP_ROUTE`), its progress given
+ * anew with the load's frames at 20 Hz, its path the same array; `?route=still` gives it as often
+ * with its progress held, so the line is drawn but never recolored.
  */
 @Component({
   selector: 'bench-map-host',
@@ -133,6 +164,7 @@ export function mapLoadOf(query: LoadQuery): MapLoad | null {
       [bearing]="bearing()"
       [pitch]="pitch()"
       [frame]="frame()"
+      [routes]="routes()"
     />
     <output class="map-result">{{ result() }}</output>
   `,
@@ -158,6 +190,10 @@ export class MapHost {
   protected readonly result = signal('Loading the map…');
   private readonly load = mapLoadOf(this.query);
   protected readonly frame = signal<NeatMapFrame | null>(this.load?.frameAt(0) ?? null);
+  private readonly withRoute = routeOf(this.query);
+  protected readonly routes = signal<readonly NeatMapRoute[]>(
+    this.withRoute ? [routeAt(0, this.withRoute === 'still')] : [],
+  );
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -213,18 +249,21 @@ export class MapHost {
               tilt: this.tilt,
               terrain: this.withTerrain,
               slope: this.withSlope,
+              route: this.withRoute,
             };
             window.benchMap = whole;
             this.result.set(`${describeResult(whole)}, ${whole.tier}`);
           },
         });
-        if (this.load) {
+        if (this.load || this.withRoute) {
           const load = this.load;
+          const route = this.withRoute;
           const started = performance.now();
-          feed = setInterval(
-            () => this.frame.set(load.frameAt((performance.now() - started) / 1000)),
-            1000 / MAP_LOAD.hz,
-          );
+          feed = setInterval(() => {
+            const seconds = (performance.now() - started) / 1000;
+            if (load) this.frame.set(load.frameAt(seconds));
+            if (route) this.routes.set([routeAt(seconds, route === 'still')]);
+          }, 1000 / MAP_LOAD.hz);
         }
         flying = true;
         frame = requestAnimationFrame(fly);

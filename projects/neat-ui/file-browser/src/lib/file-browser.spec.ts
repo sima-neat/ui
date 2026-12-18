@@ -1056,20 +1056,12 @@ describe('NeatFileBrowser', () => {
 
     describe('a column that hides when narrow', () => {
       beforeEach(() => {
-        vi.stubGlobal(
-          'ResizeObserver',
-          class {
-            observe = vi.fn();
-            disconnect = vi.fn();
-          },
-        );
         vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
           width: 500,
         } as DOMRect);
       });
 
       afterEach(() => {
-        vi.unstubAllGlobals();
         vi.restoreAllMocks();
       });
 

@@ -24,6 +24,7 @@ import type {
 } from 'maplibre-gl';
 
 import type { NeatMapBounds } from './model';
+import { ROUTE_DATA_SOURCES } from './route-layers';
 
 /** Where a part draws: `background` under the base map's labels, the others over everything. */
 export type DataPart = 'background' | 'frame' | 'foreground';
@@ -44,10 +45,11 @@ export const sourceId = (part: DataPart, kind: DataKind): string => `neat-${part
 const kindsOf = (part: DataPart): readonly DataKind[] =>
   part === 'frame' ? ['areas', 'lines'] : ['areas', 'lines', 'points'];
 
-/** Every data source, a part at a time. */
-export const DATA_SOURCES: readonly string[] = PARTS.flatMap((part) =>
-  kindsOf(part).map((kind) => sourceId(part, kind)),
-);
+/** Every data source, a part at a time, then the routes' fixed ones. */
+export const DATA_SOURCES: readonly string[] = [
+  ...PARTS.flatMap((part) => kindsOf(part).map((kind) => sourceId(part, kind))),
+  ...ROUTE_DATA_SOURCES,
+];
 
 /** The data sources as a style lists them, each empty until the engine sets its data. */
 export function dataSources(): Record<string, GeoJSONSourceSpecification> {
@@ -61,7 +63,7 @@ export function dataSources(): Record<string, GeoJSONSourceSpecification> {
 
 /** A part's areas' layer, the part's first: it takes its source's id. */
 const areasLayer = (part: DataPart): string => sourceId(part, 'areas');
-/** The background's last layer, its points: the base map's labels go over it on a flat map. */
+/** The background's last layer, its points: the routes' layers go just over it (`mapStyle`). */
 export const BACKGROUND_LAST = sourceId('background', 'points');
 /**
  * The frame's last layer of its own: the custom layers of its points and objects go over it, in
@@ -150,9 +152,7 @@ export const gridId = (id: string): string => `${GRID_PREFIX}${id}`;
 
 const DATA_SOURCE_IDS: ReadonlySet<string> = new Set(DATA_SOURCES);
 
-/**
- * Whether `id` is a source of the app's data, a data source or a grid's, and not the base map's.
- */
+/** Whether `id` is a source of the app's data, a data source or a grid's, and not the base map's. */
 export const isDataSource = (id: string): boolean =>
   DATA_SOURCE_IDS.has(id) || id.startsWith(GRID_PREFIX);
 
