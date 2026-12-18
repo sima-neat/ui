@@ -5,24 +5,15 @@
   gap: var(--neat-space-4);
 }
 
-.map-and-controls {
+neat-map {
   flex: 2 1 27rem;
   min-width: 0;
+  height: 27rem;
 }
 
 neat-card {
   flex: 1 1 14rem;
   min-width: 0;
-}
-
-.camera {
-  display: flex;
-  gap: var(--neat-space-2);
-  margin-bottom: var(--neat-space-2);
-}
-
-neat-map {
-  height: 27rem;
 }
 
 .places {

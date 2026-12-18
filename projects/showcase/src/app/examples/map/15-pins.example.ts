@@ -25,7 +25,6 @@ export class Pins {
   protected readonly bounds = AREA_BOUNDS;
   protected readonly center = ROUND_CENTER;
   protected readonly zooms = [15, 19] as const;
-  protected readonly pitch = signal(0);
   protected readonly routes = [roundAt(35).route];
   protected readonly places: readonly NeatMapPin[] = [
     {
