@@ -1,0 +1,73 @@
+name: Release preview
+
+# On a release PR, from develop into main. Two jobs:
+#
+# - `release-source` fails a PR into main that does not come from develop of this repository, since
+#   every merge into main makes a release. The repository ruleset on main requires it by the job's
+#   name, so keep that name.
+# - `preview` shows what merging the PR will release: the version and the notes, from semantic-
+#   release's own plugins and configuration (tools/release/preview.mjs) over the PR's merge result,
+#   in the run's summary and as one comment on the PR, edited on later pushes. It runs only once
+#   release-source has passed.
+#
+# `edited` is among the events since a PR retargeted to main must get its release-source check.
+# The preview runs on it too, though a new title or description changes nothing it shows: a run
+# cancels the PR's run in progress (the concurrency group below), so a preview skipped on `edited`
+# could leave the comment without a push that came just before the edit.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-source:
+    name: release-source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: node tools/release-source.mjs
+
+  preview:
+    needs: release-source
+    runs-on: ubuntu-latest
+    # A fork's PR gets a read-only token, and release-source refuses it anyway.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # The PR's merge result, with every tag: a release tag sits on a merge commit of main that
+      # develop never contains.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts --prefix tools/release
+      - run: node tools/release/preview.mjs --out "$RUNNER_TEMP/release-preview.md"
+      - name: Post or edit the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.body | startswith("<!-- release-preview -->")) | .id')
+          id=${ids%%$'\n'*}
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" \
+              -F "body=@$RUNNER_TEMP/release-preview.md" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+              -F "body=@$RUNNER_TEMP/release-preview.md" > /dev/null
+          fi

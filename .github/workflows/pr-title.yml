@@ -1,0 +1,26 @@
+name: PR title
+
+# A pull request into develop is squash-merged: its title becomes the commit's title and its
+# description the commit's body, and semantic-release reads the next release from those. This job
+# fails a title that is not a Conventional Commit. The repository ruleset requires it by the job's
+# name, `pr-title`, so keep that name.
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      # The check parses the title and description with the release's own commit parser.
+      - run: npm ci --ignore-scripts --prefix tools/release
+      - run: node tools/release/pr-title.mjs
