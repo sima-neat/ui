@@ -16,6 +16,7 @@ import {
   NgZone,
   output,
   signal,
+  TemplateRef,
   untracked,
   viewChild,
   ViewContainerRef,
@@ -51,6 +52,7 @@ import {
   tileSource,
 } from './map-engine';
 import { MAP_ENGINE } from './map-engine-token';
+import { MapPin } from './map-pin';
 import {
   basemapLabelSet,
   MAP_TOKENS,
@@ -77,6 +79,7 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapPin,
   NeatMapPosition,
   NeatMapRoute,
   NeatMapTerrain,
@@ -226,6 +229,10 @@ function modelAddress(address: string, assets: string, base: string): string {
  * (the row a list's pointer is on, say). A click or tap is `activated`, with what it hit and
  * where, and `pointerMove` says where a mouse or pen is. A still map does all of this too.
  *
+ * `pins` shows named places with the kit's pins. Each pin carries its own position, shape, style,
+ * color and optional image or icon. In a tilted view a closer pin covers a farther one where
+ * they overlap. `pinActivated` and `pinHovered` report the pin's ID.
+ *
  * `markers` are places the app marks with content of its own: the `ng-template[neatMapMarker]`
  * inside the map, rendered once for each marker, with its middle at the marker's position, and kept
  * there as the view moves.
@@ -359,7 +366,7 @@ function modelAddress(address: string, assets: string, base: string): string {
 @Component({
   selector: 'neat-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NeatButton, NeatIcon, NeatSwatch, NeatTooltip],
+  imports: [MapPin, NeatButton, NeatIcon, NeatSwatch, NeatTooltip],
   host: {
     role: 'figure',
     '[attr.aria-label]': 'label()',
@@ -369,9 +376,17 @@ function modelAddress(address: string, assets: string, base: string): string {
   },
   template: `
     <!-- MapLibre's own: it puts its canvas here, and the markers over it. -->
-    <div #map class="map"></div>
+    <div #map class="map" [class.with-pins]="pins().length > 0"></div>
     <!-- Where the markers' views are made; their content goes into the map at once. -->
     <ng-container #markers />
+    <ng-template #pinTemplate let-pin>
+      <neat-map-pin
+        [pin]="pin"
+        (click)="activatePin($event, pin)"
+        (pointerenter)="hoverPin($event, pin.id)"
+        (pointerleave)="hoverPin($event, null)"
+      />
+    </ng-template>
     @if (followButton() || northButton()) {
       <div class="controls">
         @if (followButton(); as button) {
@@ -622,6 +637,12 @@ export class NeatMap {
    * content, moved to its new position.
    */
   readonly markers = input<readonly NeatMapMarker[]>([]);
+  /** Named places shown as pins. A pin keeps its content while its ID stays in the list. */
+  readonly pins = input<readonly NeatMapPin[]>([]);
+  /** A click, tap or keyboard activation of an interactive pin, by ID. */
+  readonly pinActivated = output<NeatMapPin['id']>();
+  /** The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed. */
+  readonly pinHovered = output<NeatMapPin['id'] | null>();
   /**
    * The object the camera follows, by its `id`, or by its index in the frame's `objects` without
    * one; of an id that repeats, the first object. Null for none.
@@ -677,6 +698,8 @@ export class NeatMap {
   private readonly readoutText = viewChild.required<ElementRef<HTMLElement>>('text');
   private readonly markerTemplate = contentChild(NeatMapMarkerTemplate);
   private readonly markerViews = viewChild.required('markers', { read: ViewContainerRef });
+  private readonly pinTemplate =
+    viewChild.required<TemplateRef<{ $implicit: NeatMapPin }>>('pinTemplate');
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
   private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
@@ -716,6 +739,8 @@ export class NeatMap {
   private pressed: { by: string; x: number; y: number } | null = null;
   /** The app's markers on the map, from when the engine is made. */
   private placed: MapMarkers | null = null;
+  private placedPins: MapMarkers<NeatMapPin> | null = null;
+  private hoveredPin: NeatMapPin['id'] | null = null;
   private destroyed = false;
 
   /**
@@ -909,6 +934,18 @@ export class NeatMap {
       const template = this.markerTemplate();
       untracked(() => this.placed?.place(markers, template?.template));
     });
+    effect(() => {
+      if (!this.made()) return;
+      const pins = this.pins();
+      const template = this.pinTemplate();
+      untracked(() => {
+        this.placedPins?.place(pins, template);
+        this.stackPins();
+        if (this.hoveredPin !== null && !this.placedPins?.has(this.hoveredPin)) {
+          this.setHoveredPin(null);
+        }
+      });
+    });
     afterNextRender(() =>
       this.zone.runOutsideAngular(() => {
         if (this.destroyed) return;
@@ -1003,6 +1040,13 @@ export class NeatMap {
     this.shown = view;
     this.data = new MapData(this.engine, this.colors);
     this.placed = new MapMarkers(this.markerViews(), this.engine, this.document, this.zone);
+    this.placedPins = new MapMarkers(
+      this.markerViews(),
+      this.engine,
+      this.document,
+      this.zone,
+      true,
+    );
     this.readout = new ReadoutBox(this.readoutBox().nativeElement, {
       name: this.readoutName().nativeElement,
       text: this.readoutText().nativeElement,
@@ -1031,7 +1075,7 @@ export class NeatMap {
   }
 
   /**
-   * Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and
+   * Frames all the data: the frame's objects, points, lines and grids, the layers, the markers, pins and
    * the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left
    * around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion,
    * and the view models follow. A single position is centered at the zoom the map has. It pauses
@@ -1045,7 +1089,7 @@ export class NeatMap {
         frame: this.frame(),
         background: this.background(),
         foreground: this.foreground(),
-        markers: this.markers(),
+        markers: [...this.markers(), ...this.pins()],
         routes: this.routes(),
       }),
     );
@@ -1188,14 +1232,47 @@ export class NeatMap {
    * moved, so the readout and the summary follow the view in that frame, not in the next.
    */
   private readonly tickNow = (): void => {
+    this.stackPins();
     if (this.request !== 0) cancelAnimationFrame(this.request);
     this.tick();
   };
 
   /** Where `event` is over the map, CSS px: over MapLibre's own element, which heard it. */
-  private pointOf(event: MouseEvent): { x: number; y: number } {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  private pointOf(
+    event: MouseEvent,
+    surface = event.currentTarget as HTMLElement,
+  ): { x: number; y: number } {
+    const rect = surface.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  private stackPins(): void {
+    const { engine, placedPins } = this;
+    if (engine && placedPins)
+      this.zone.runOutsideAngular(() => placedPins.stack(engine.pinFrontness));
+  }
+
+  protected activatePin(event: MouseEvent, pin: NeatMapPin): void {
+    const { pressed, surface } = this;
+    if (!pin.interactive || !(event.target instanceof Element)) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (event.detail !== 0 && pressed && surface) {
+      const at = this.pointOf(event, surface);
+      if (Math.hypot(at.x - pressed.x, at.y - pressed.y) >= CLICK_TOLERANCE) return;
+    }
+    button.focus({ preventScroll: true });
+    this.pinActivated.emit(pin.id);
+  }
+
+  protected hoverPin(event: PointerEvent, id: NeatMapPin['id'] | null): void {
+    if (event.pointerType !== 'touch') this.setHoveredPin(id);
+  }
+
+  private setHoveredPin(id: NeatMapPin['id'] | null): void {
+    if (id === this.hoveredPin) return;
+    this.hoveredPin = id;
+    this.pinHovered.emit(id);
   }
 
   /**

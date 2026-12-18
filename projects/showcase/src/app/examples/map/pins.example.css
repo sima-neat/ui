@@ -1,0 +1,45 @@
+.pins-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--neat-space-4);
+}
+
+.map-and-controls {
+  flex: 2 1 27rem;
+  min-width: 0;
+}
+
+neat-card {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.camera {
+  display: flex;
+  gap: var(--neat-space-2);
+  margin-bottom: var(--neat-space-2);
+}
+
+neat-map {
+  height: 27rem;
+}
+
+.places {
+  display: grid;
+  gap: var(--neat-space-2);
+}
+
+.places li,
+.hovered {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+.hovered {
+  margin-top: var(--neat-space-4);
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}

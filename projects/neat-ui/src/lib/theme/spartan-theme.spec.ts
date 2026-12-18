@@ -1047,6 +1047,7 @@ describe('buildSpartanThemeCss', () => {
         const blue = Number.parseInt(hex.slice(5, 7), 16);
         expect(blue, `${scheme}: ${name} uses the blue palette`).toBeGreaterThan(red);
       }
+      expect(map('waypoint'), scheme).toBe(map('route'));
       const routeFloors: [string, string, number][] = [
         ['route', 'land', 3],
         ['route', 'road', 3],

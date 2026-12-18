@@ -119,12 +119,13 @@
   --neat-map-label-muted: #4c5858;
   --neat-map-label-water: #041f3b;
   --neat-map-label-halo: #f3f4f5;
+  --neat-map-pin-shadow: #010f0e52;
   --neat-map-route: #477fbc;
   --neat-map-route-casing: #103255;
   --neat-map-route-driven: #aab0b0;
   --neat-map-route-alternative: #4b6e8e;
-  --neat-map-waypoint: #346498;
-  --neat-map-waypoint-text: #ffffff;
+  --neat-map-waypoint: #477fbc;
+  --neat-map-waypoint-text: #010f0e;
 }
 
 :root.neat-dark {
@@ -245,6 +246,7 @@
   --neat-map-label-muted: #b3b3b3;
   --neat-map-label-water: #b2d6ff;
   --neat-map-label-halo: #1e1e1e;
+  --neat-map-pin-shadow: #010f0e52;
   --neat-map-route: #75acea;
   --neat-map-route-casing: #041f3b;
   --neat-map-route-driven: #727272;

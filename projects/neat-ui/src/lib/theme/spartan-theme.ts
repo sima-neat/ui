@@ -536,16 +536,17 @@ function mapTokens(scheme: NeatColorScheme, from: MapSources): SpartanTokens {
     'neat-map-label-muted': mutedText,
     'neat-map-label-water': scales.info[walk[firstReadable(scales.info, walk, [water])]],
     'neat-map-label-halo': land,
-    ...routeTokens(scheme, { land, road, roadMajor, mutedText, background, white }),
+    'neat-map-pin-shadow': withAlpha(SIMA_PALETTE.text, 0.32),
+    ...routeTokens(scheme, { land, road, roadMajor, mutedText, background }),
   };
 }
 
 /**
  * A route's colors (`--neat-map-route*`, `--neat-map-waypoint*`), the app's data on the map and not
- * the base map's, so `quiet` does not pale them. The route is the first blue that reads at 3:1
- * on the land and a road. Dark blue casing sets the route off the major road and colors the
- * direction marks on both parts of the route. The driven part is gray and the alternative is a
- * muted blue. The waypoint number reads at 4.5:1 on its blue mark.
+ * the base map's, so `quiet` keeps them at full strength. The route and waypoints share a blue
+ * that reads at 3:1 on the land and a road and gives waypoint numbers 4.5:1 contrast. Dark blue
+ * casing sets the route off the major road and colors its direction marks. The driven part is
+ * gray and the alternative is a muted blue.
  */
 function routeTokens(
   scheme: NeatColorScheme,
@@ -555,26 +556,27 @@ function routeTokens(
     readonly roadMajor: string;
     readonly mutedText: string;
     readonly background: string;
-    readonly white: string;
   },
 ): SpartanTokens {
-  const { land, road, roadMajor, mutedText, background, white } = from;
+  const { land, road, roadMajor, mutedText, background } = from;
   const light = scheme === 'light';
   const walk = CONTRAST_RULES[scheme].colorWalk;
   const blue = scales.info;
-  const at = firstReadable(blue, walk, [land, road], 3);
+  const text = light ? SIMA_PALETTE.text : background;
+  const at = Math.max(
+    firstReadable(blue, walk, [land, road], 3),
+    firstReadable(blue, walk, [text]),
+  );
   const route = blue[walk[at]];
   const driven = mixOklab(mutedText, MAP_ROUTE_DRIVEN_SHARE[scheme], road);
   const darker = light ? walk.slice(at + 1) : CONTRAST_RULES.light.colorWalk;
-  const fromRoute = walk.slice(at);
-  const text = light ? white : background;
   const casing = blue[darker[firstReadable(blue, darker, [roadMajor, route, driven], 3)]];
   return {
     'neat-map-route': route,
     'neat-map-route-casing': casing,
     'neat-map-route-driven': driven,
     'neat-map-route-alternative': mixOklab(route, MAP_ROUTE_ALTERNATIVE_SHARE[scheme], mutedText),
-    'neat-map-waypoint': blue[fromRoute[firstReadable(blue, fromRoute, [text])]],
+    'neat-map-waypoint': route,
     'neat-map-waypoint-text': text,
   };
 }

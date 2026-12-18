@@ -480,6 +480,18 @@ describe('MapEngine', () => {
     );
   });
 
+  it('orders tilted pins on the nearby world copy and puts higher terrain toward the camera', () => {
+    const engine = make({
+      view: { ...VIEW, center: { lat: 0, lon: 179.95 }, pitch: 45, bearing: 90 },
+    });
+    const flat = engine.pinFrontness();
+    expect(flat(-179.9, 0)).toBeLessThan(flat(179.9, 0));
+    map().setTerrain({ source: 'terrain', exaggeration: 1 });
+    map().elevation = (_lon, lat) => (lat > 0 ? 100 : 0);
+    const elevated = engine.pinFrontness();
+    expect(elevated(179.95, 0.001)).toBeGreaterThan(elevated(179.95, -0.001));
+  });
+
   it('unprojects a point to a position, its longitude within -180 to 180', () => {
     const engine = make();
     expect(engine.unproject(FAKE_SCREEN_CENTER.x, FAKE_SCREEN_CENTER.y)).toEqual({

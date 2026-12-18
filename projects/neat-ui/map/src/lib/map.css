@@ -16,6 +16,10 @@
   inset: 0;
 }
 
+.map.with-pins {
+  isolation: isolate;
+}
+
 .note {
   position: absolute;
   inset: 0;

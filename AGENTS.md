@@ -324,7 +324,8 @@ look happens in one place. Every rule here protects that.
     for its markers; its types `NeatMapTiles`, `NeatMapBasemap`, `NeatMapBasemapLabels`,
     `NeatMapBuildings`, `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`,
     `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
-    `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`,
+    `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`, `NeatMapPin`,
+    `NeatMapPinShape`, `NeatMapPinStyle`,
     `NeatMapModels`, `NeatMapRoute`, `NeatMapRouteId`, `NeatMapWaypoint` and `NeatMapPick`; and
     `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
     is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
@@ -1771,6 +1772,13 @@ and a style language are where a renderer's years go.
   only the keys MapLibre's keyboard handler acts on (the arrows, `+`, `=` and `-`) and
   double-clicks: a button in it does not pan or zoom the map, and the page's shortcuts (Ctrl K)
   still hear their keys. A drag that starts on a marker still pans.
+- **Pins** (`pins`, `NeatMapPin`) use the same geographic placement as markers. Each pin carries a
+  label, an optional image or icon, a shape, a fill style and a color. Either shape can be solid
+  or outlined. The pointer or dot is on the coordinate.
+  Camera depth sets their stacking in a tilted view and screen height sets it in a flat view. Tab
+  order follows the app's list. An interactive pin is a button with a pointer cursor and reports
+  `pinActivated`; `pinHovered` also reports informational pins. A drag across a pin keeps the
+  map's grabbing cursor. The app supplies selection and visibility through the list.
 - **From a vehicle's frame** (`from-bev.ts`): two pure functions turn what the bird's-eye view
   takes (meters around a vehicle, x forward, y to the left, yaw radians counter-clockwise) into the
   map's, for a vehicle at a `NeatMapPose` (its position and compass bearing):

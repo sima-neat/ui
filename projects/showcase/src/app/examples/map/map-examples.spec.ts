@@ -24,6 +24,7 @@ import { OwnTilesWithExtras } from './11-own-tiles-with-extras.example';
 import { Terrain } from './12-terrain.example';
 import { VehicleFrame } from './13-vehicle-frame.example';
 import { Routes } from './14-routes.example';
+import { Pins } from './15-pins.example';
 import { roundAt } from './drive';
 import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
 import { HEADWAY, Traffic } from './traffic';
@@ -70,6 +71,7 @@ describe('the map examples', () => {
     OwnTilesWithExtras,
     Terrain,
     Routes,
+    Pins,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
@@ -85,6 +87,40 @@ describe('the map examples', () => {
       }
     });
   }
+
+  it('switches selection and visibility independently in the pins example', async () => {
+    const fixture = await render(Pins);
+    const [map] = maps(fixture);
+    expect(map.pins().map(({ shape, style }) => [shape ?? 'pill', style ?? 'outlined'])).toEqual([
+      ['pill', 'solid'],
+      ['pill', 'outlined'],
+      ['dot', 'outlined'],
+    ]);
+    map.pinActivated.emit('survey');
+    await fixture.whenStable();
+    expect(
+      map
+        .pins()
+        .filter(({ selected }) => selected)
+        .map(({ id }) => id),
+    ).toEqual(['camera', 'survey']);
+    const show = fixture.nativeElement.querySelector(
+      '[aria-label="Show Survey site"]',
+    ) as HTMLButtonElement;
+    show.click();
+    await fixture.whenStable();
+    expect(map.pins().map(({ id }) => id)).toEqual(['camera', 'service']);
+    show.click();
+    await fixture.whenStable();
+    expect(map.pins().find(({ id }) => id === 'survey')?.style).toBe('solid');
+    map.pinActivated.emit('service');
+    await fixture.whenStable();
+    expect(map.pins().find(({ id }) => id === 'service')).toMatchObject({
+      shape: 'dot',
+      style: 'solid',
+      selected: true,
+    });
+  });
 
   it('draws the showcase’s area from its own tiles', async () => {
     const fixture = await render(Basic);

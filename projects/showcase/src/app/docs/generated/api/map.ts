@@ -368,6 +368,35 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "code",
+              "text": "pins"
+            },
+            {
+              "kind": "text",
+              "text": " shows named places with the kit's pins. Each pin carries its own position, shape, style, color and optional image or icon. In a tilted view a closer pin covers a farther one where they overlap. "
+            },
+            {
+              "kind": "code",
+              "text": "pinActivated"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "pinHovered"
+            },
+            {
+              "kind": "text",
+              "text": " report the pin's ID."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "code",
               "text": "markers"
             },
             {
@@ -1966,6 +1995,22 @@ export const API: DocsEntry = {
           ]
         },
         {
+          "name": "pins",
+          "type": "readonly NeatMapPin[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Named places shown as pins. A pin keeps its content while its ID stays in the list."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "followBearing",
           "type": "boolean",
           "default": "false",
@@ -2371,6 +2416,36 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "pinActivated",
+          "type": "NeatMapPin['id']",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A click, tap or keyboard activation of an interactive pin, by ID."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pinHovered",
+          "type": "NeatMapPin['id'] | null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed."
+                }
+              ]
+            }
+          ]
         }
       ],
       "methods": [
@@ -2470,7 +2545,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers and the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
+                  "text": "Frames all the data: the frame's objects, points, lines and grids, the layers, the markers, pins and the routes with their waypoints, as large as the zoom extent lets the map show them, with a tenth of its smaller side left around them, turned and tilted as it is. It moves over 250 ms, or at once under reduced motion, and the view models follow. A single position is centered at the zoom the map has. It pauses following ("
                 },
                 {
                   "kind": "code",
@@ -3947,6 +4022,237 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": " is set."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPin",
+      "kind": "interface",
+      "extends": [
+        "NeatMapPosition"
+      ],
+      "members": [
+        {
+          "name": "id",
+          "type": "string | number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What identifies the pin across updates and in activation and hover events."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The text in the pill and the accessible name of an interactive pin."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "shape",
+          "type": "NeatMapPinShape",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the pin reaches its coordinate. The default is "
+                },
+                {
+                  "kind": "code",
+                  "text": "pill"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "style",
+          "type": "NeatMapPinStyle",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the pin's label is filled. The default is "
+                },
+                {
+                  "kind": "code",
+                  "text": "outlined"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The pin's accent, such as a CSS token reference or a hex color. The default is "
+                },
+                {
+                  "kind": "code",
+                  "text": "var(--primary)"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The image shown before the label, with the label naming the pin."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "NeatIconName | NeatIconGlyph",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The icon before the label when the pin has no image."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Whether the pin is a button that emits "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMap.pinActivated",
+                  "name": "NeatMap",
+                  "member": "pinActivated"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's pressed state for an interactive pin that acts as a toggle."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A named place on the map, drawn as a pin that stays over its coordinate as the view moves."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPinShape",
+      "kind": "type",
+      "definition": "'pill' | 'dot'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "How a pin marks its coordinate. A pill has a pointer, and a dot connects to its label by a stem."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPinStyle",
+      "kind": "type",
+      "definition": "'solid' | 'outlined'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Whether the pin's label is filled with its accent color or outlined in it."
             }
           ]
         }

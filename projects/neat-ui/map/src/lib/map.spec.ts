@@ -39,6 +39,7 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapPin,
   NeatMapPosition,
   NeatMapRoute,
   NeatMapTerrain,
@@ -91,6 +92,9 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     (activated)="picks.push($event)"
     (pointerMove)="points.push($event)"
     [markers]="markers()"
+    [pins]="pins()"
+    (pinActivated)="pinPicks.push($event)"
+    (pinHovered)="pinHovers.push($event)"
     [(follow)]="follow"
     [followBearing]="followBearing()"
     [(followState)]="followState"
@@ -130,6 +134,9 @@ class Host {
   readonly pitch = signal(0);
   readonly hovered = signal<NeatMapObjectId | null>(null);
   readonly markers = signal<readonly NeatMapMarker[]>([]);
+  readonly pins = signal<readonly NeatMapPin[]>([]);
+  readonly pinPicks: (string | number)[] = [];
+  readonly pinHovers: (string | number | null)[] = [];
   readonly follow = signal<NeatMapObjectId | null>(null);
   readonly followBearing = signal(false);
   readonly followState = signal<NeatMapFollowState>('tracking');
@@ -1465,6 +1472,80 @@ describe('NeatMap', () => {
         const [button] = buttons();
         fixture.destroy();
         expect(button.isConnected).toBe(false);
+      });
+    });
+
+    describe('pins', () => {
+      const depot: NeatMapPin = {
+        id: 'depot',
+        label: 'Depot',
+        lat: 48.78,
+        lon: 9.18,
+        shape: 'dot',
+        interactive: true,
+      };
+      const gate: NeatMapPin = {
+        id: 'gate',
+        label: 'Gate',
+        lat: 48.78,
+        lon: 9.185,
+        interactive: true,
+      };
+      const pins = () => [...element.querySelectorAll('neat-map-pin')];
+
+      it('keeps a pin’s button while its style changes and can show a marker with the same id', async () => {
+        host.markers.set([{ id: 'depot', lat: 48.79, lon: 9.19, data: 'Custom marker' }]);
+        host.pins.set([depot]);
+        await settle();
+        const [pin] = pins();
+        const button = pin.querySelector('button')!;
+        button.focus();
+        host.pins.set([{ ...depot, style: 'solid', selected: true, color: 'var(--info)' }]);
+        await settle();
+        expect(pins()).toEqual([pin]);
+        expect(pin.querySelector('button')).toBe(button);
+        expect(document.activeElement).toBe(button);
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+        expect(pin.getAttribute('data-style')).toBe('solid');
+        expect(pin.getAttribute('data-shape')).toBe('dot');
+        expect(element.textContent).toContain('Custom marker');
+      });
+
+      it('emits pin activation and hover, clears hover on removal and ignores a drag', async () => {
+        host.pins.set([depot]);
+        await settle();
+        const [pin] = pins();
+        const button = pin.querySelector('button')!;
+        pin.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+        button.click();
+        button.dispatchEvent(
+          new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 }),
+        );
+        button.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, detail: 1, clientX: 35, clientY: 10 }),
+        );
+        host.pins.set([]);
+        await settle();
+        expect(host.pinPicks).toEqual(['depot']);
+        expect(host.pinHovers).toEqual(['depot', null]);
+        expect(host.picks).toEqual([]);
+      });
+
+      it('stacks tied pins in input order and restacks with bearing in 3D without moving their buttons', async () => {
+        host.pins.set([depot, gate]);
+        await settle();
+        const [a, b] = pins();
+        const z = (pin: Element) => Number(pin.parentElement!.style.zIndex);
+        expect(z(a)).toBeLessThan(z(b));
+        host.pitch.set(55);
+        host.bearing.set(90);
+        await settle();
+        runFrames();
+        expect(z(a)).toBeGreaterThan(z(b));
+        expect(pins()).toEqual([a, b]);
+        host.pins.set([gate, depot]);
+        await settle();
+        expect(pins()).toEqual([b, a]);
       });
     });
 

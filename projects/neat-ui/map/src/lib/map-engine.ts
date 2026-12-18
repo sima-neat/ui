@@ -33,7 +33,7 @@ import {
   tiltedStyle,
   tiltVisibility,
 } from './map-style';
-import { holdLatitude, nearestLongitude } from './mercator';
+import { heightPerMeter, holdLatitude, mercatorX, mercatorY, nearestLongitude } from './mercator';
 import type {
   NeatMapBounds,
   NeatMapObjectId,
@@ -782,6 +782,25 @@ export class MapEngine {
     return { x, y };
   }
 
+  /** Orders pins by their projected height in 2D and by camera depth in 3D. */
+  readonly pinFrontness = (): ((lon: number, lat: number) => number) => {
+    const pitch = (this.map.getPitch() * Math.PI) / 180;
+    if (pitch === 0) return (lon, lat) => this.project(lon, lat)?.y ?? 0;
+    const center = this.map.getCenter();
+    const x = mercatorX(center.lng);
+    const y = mercatorY(center.lat);
+    const bearing = (this.map.getBearing() * Math.PI) / 180;
+    const east = -Math.sin(bearing) * Math.sin(pitch);
+    const south = Math.cos(bearing) * Math.sin(pitch);
+    const up = Math.cos(pitch) * heightPerMeter(center.lat);
+    const terrain = this.map.getTerrain() !== null;
+    return (lon, lat) => {
+      const near = nearestLongitude(lon, center.lng);
+      const elevation = terrain ? (this.elevationAt(near, lat) ?? 0) : 0;
+      return (mercatorX(near) - x) * east + (mercatorY(lat) - y) * south + elevation * up;
+    };
+  };
+
   /** The position at `x`, `y` (CSS px from the map's top left), its longitude from -180 to 180. */
   unproject(x: number, y: number): NeatMapPosition {
     const { lng, lat } = this.map.unproject([x, y]).wrap();
@@ -1126,10 +1145,13 @@ export class MapEngine {
     this.standObjects();
   }
 
-  /** A tile of the terrain loaded: the ground under the 3D objects may have risen or fallen. */
+  /** A terrain tile loaded: the ground under the 3D objects and pins may have moved. */
   private readonly onSourceData = (event: MapSourceDataEvent): void => {
     if (this.destroyed || this.terrainApplied === null) return;
-    if (event.sourceId === TERRAIN && event.tile) this.standObjects();
+    if (event.sourceId === TERRAIN && event.tile) {
+      this.standObjects();
+      this.request();
+    }
   };
 
   /**
@@ -1140,6 +1162,7 @@ export class MapEngine {
   private readonly onIdle = (): void => {
     if (this.destroyed || this.terrainApplied === null || !this.movedSinceStand) return;
     this.standObjects();
+    this.request();
   };
 
   /** Loads three.js, once for the map's life; a failure is said and the objects stay flat. */
