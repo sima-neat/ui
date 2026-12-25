@@ -170,11 +170,19 @@ function tabbableWalker(
     if (node === excluded) {
       return NodeFilter.FILTER_REJECT;
     }
-    const element = node as HTMLElement;
-    return interactivity.isTabbable(element) && !interactivity.isDisabled(element) && drawn(element)
+    return tabbable(interactivity, node as HTMLElement)
       ? NodeFilter.FILTER_ACCEPT
       : NodeFilter.FILTER_SKIP;
   });
+}
+
+/**
+ * Whether Tab stops at `element`, as `tabbablesIn` and `tabbableAfter` judge: tabbable by CDK's
+ * `InteractivityChecker`, not disabled, and drawn. The chat's quick replies ask it of the element
+ * they noted as following a group before handing the focus to it.
+ */
+export function tabbable(interactivity: InteractivityChecker, element: HTMLElement): boolean {
+  return interactivity.isTabbable(element) && !interactivity.isDisabled(element) && drawn(element);
 }
 
 /**

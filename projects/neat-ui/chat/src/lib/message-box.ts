@@ -133,9 +133,9 @@ const SIZES_ITSELF = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing'
  * to offer the same suggestions again, clear them first (an empty set) or change a label: given
  * again as they were, they are still answered. A group that stops taking taps or goes while the
  * keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also
- * when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard.
- * Suggestions that come taking taps are announced once by their number ("3 suggestions"), not
- * those the box is first drawn with. None draw nothing.
+ * when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the
+ * focus alone, so a phone opens no keyboard. Suggestions that come taking taps are announced once
+ * by their number ("3 suggestions"), not those the box is first drawn with. None draw nothing.
  *
  * `text` and `pictures` are models, so an app can keep or restore a draft.
  */

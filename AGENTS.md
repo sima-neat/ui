@@ -1336,9 +1336,9 @@ gives a node's card), `ɵTONE_DOT_COLORS` (the color each tone's dot takes, whic
 `collapsible`'s status dot share), `ɵOverlayFocus` and `ɵPANEL_SURFACE_CLASSES` and
 `ɵPOPOVER_HELM_CLASSES` (the Tab-order rules and surface of a panel in the overlay, which
 `neat-popover` shares with the shell's collapsed-rail menu, and the surface with `neat-bubble`; the
-second is the helm popover's own classes, which the popover's drift spec reads), `ɵtabbableAfter`
-(where Tab goes from an element, which `OverlayFocus` shares with `chat`'s quick replies, the
-transcript's and the message box's),
+second is the helm popover's own classes, which the popover's drift spec reads), `ɵtabbable` and
+`ɵtabbableAfter` (whether Tab stops at an element and where Tab goes from one, which `OverlayFocus`
+shares with `chat`'s quick replies, the transcript's and the message box's),
 `ɵBROWSER_CLOCK`, its type `ɵFrameClock` and `ɵreducedMotion` (the browser's frame clock and the
 reduced-motion check, which `charts`' label timeline, the `markdown` and `chat` motions and the
 `gauge`'s closing motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost`

@@ -6,7 +6,7 @@
 import { InteractivityChecker } from '@angular/cdk/a11y';
 import { DOCUMENT } from '@angular/common';
 import { afterRenderEffect, effect, inject } from '@angular/core';
-import { ɵtabbableAfter } from '@sima-palette/ui';
+import { ɵtabbable, ɵtabbableAfter } from '@sima-palette/ui';
 import type { NeatQuickReply } from './types';
 
 /**
@@ -49,8 +49,6 @@ export function keepReplyFocus(
 ): void {
   const document = inject(DOCUMENT);
   const interactivity = inject(InteractivityChecker);
-  const tabbable = (element: HTMLElement) =>
-    interactivity.isTabbable(element) && !interactivity.isDisabled(element);
   // Before the replies are drawn: did the keyboard put the focus on one, and what follows its
   // group, in case the button goes? A component's effect runs before its template, so the button
   // is still there and still takes taps.
@@ -79,7 +77,9 @@ export function keepReplyFocus(
       if (reply.isConnected) next = ɵtabbableAfter(document, interactivity, reply);
       // What followed the group may have changed with it (a box disabled with its text).
       else if (after?.isConnected) {
-        next = tabbable(after) ? after : ɵtabbableAfter(document, interactivity, after);
+        next = ɵtabbable(interactivity, after)
+          ? after
+          : ɵtabbableAfter(document, interactivity, after);
       }
       // Scrolled into view, as Tab would scroll it: a keyboard user should see where they are.
       if (next) next.focus();

@@ -955,6 +955,21 @@ describe('NeatMessageBox', () => {
       expect(document.activeElement).toBe(area());
     });
 
+    it('what followed them is passed over when it is no longer drawn by then, as Tab passes it', () => {
+      const { element, fixture, host, area } = inDocument();
+      tabTo(button(element, 'Follow the blue truck'));
+      // Drawn when the box notes what follows the suggestions, hidden by the time they are gone
+      // (`display: none`, which jsdom does not compute: the browser's answer stands for it).
+      const check = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+      Object.defineProperty(area(), 'checkVisibility', { value: check });
+      host.suggestions.set([{ label: 'Stop following', value: 'stop' }]);
+      fixture.detectChanges();
+      expect(check).toHaveBeenCalledTimes(2);
+      const picture = element.querySelector('.row button')!;
+      expect(picture.textContent).toContain('Picture');
+      expect(document.activeElement).toBe(picture);
+    });
+
     it('the box disabled while a key put the focus on one: it goes on to Picture, past the text', () => {
       const { element, fixture, host } = inDocument();
       tabTo(button(element, 'Follow the blue truck'));

@@ -114,8 +114,9 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   surface of a panel in the overlay, the popover's, shared with the shell's collapsed-rail menu
  *   (the surface with `bubble` and `search-palette` too), and the helm classes its drift spec
  *   reads.
- * - `ɵtabbableAfter`: where Tab goes from an element, which `OverlayFocus` shares with `chat`'s
- *   quick replies (the transcript's and the message box's).
+ * - `ɵtabbable`, `ɵtabbableAfter`: whether Tab stops at an element and where Tab goes from one,
+ *   which `OverlayFocus` shares with `chat`'s quick replies (the transcript's and the message
+ *   box's).
  * - `ɵseriesToken`, `ɵseriesTokenName`: the series' token rule, which `charts` and `diagram` share
  *   with the swatch.
  * - `ɵBROWSER_CLOCK`, `ɵFrameClock`, `ɵreducedMotion`: the browser's frame clock, its type and
@@ -172,6 +173,7 @@ export { ReadoutBox as ɵReadoutBox } from './lib/readout/readout-box';
 export { objectIndex as ɵobjectIndex } from './lib/object-id/object-index';
 export {
   OverlayFocus as ɵOverlayFocus,
+  tabbable as ɵtabbable,
   tabbableAfter as ɵtabbableAfter,
 } from './lib/overlay/overlay-focus';
 export {
