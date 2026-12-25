@@ -110,15 +110,30 @@ export class OverlayFocus {
 
   /** The first tabbable element after the trigger in the page, outside the overlay container. */
   private tabbableAfterTrigger(): HTMLElement | null {
-    const walker = tabbableWalker(
+    return tabbableAfter(
       this.document,
       this.interactivity,
-      this.document.body,
+      this.trigger(),
       this.overlayContainer.getContainerElement(),
     );
-    walker.currentNode = this.trigger();
-    return walker.nextNode() as HTMLElement | null;
   }
+}
+
+/**
+ * The first tabbable element after `element` in the page's document order, where Tab would go from
+ * it (its own tabbable descendants first), leaving out `excluded`'s subtree; null when there is
+ * none. Judged as `tabbablesIn` judges. `OverlayFocus` carries the Tab order past a panel with it,
+ * and the chat's transcript moves the focus on from quick replies that stop taking a tap.
+ */
+export function tabbableAfter(
+  document: Document,
+  interactivity: InteractivityChecker,
+  element: Node,
+  excluded: Element | null = null,
+): HTMLElement | null {
+  const walker = tabbableWalker(document, interactivity, document.body, excluded);
+  walker.currentNode = element;
+  return walker.nextNode() as HTMLElement | null;
 }
 
 /**

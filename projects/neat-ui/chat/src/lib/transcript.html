@@ -118,6 +118,15 @@
               <ng-container *ngTemplateOutlet="footer.template; context: { $implicit: message }" />
             </div>
           }
+          @if (replyGroups().get(message.id); as group) {
+            <neat-quick-replies
+              data-slot="message-replies"
+              [replies]="group.replies"
+              [chosen]="group.chosen"
+              [disabled]="!group.active"
+              (choose)="choose(message, $event)"
+            />
+          }
         </div>
       </div>
     }
@@ -136,4 +145,8 @@
     Latest
   </button>
 }
-<span class="sr-only" aria-live="polite">{{ announcement() }}</span>
+<span class="sr-only" aria-live="polite">
+  @for (said of announcement(); track said.id) {
+    <span>{{ said.text }}</span>
+  }
+</span>

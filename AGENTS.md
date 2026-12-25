@@ -295,8 +295,9 @@ look happens in one place. Every rule here protects that.
     `ng-template[neatChatMessageFooter]` and `ng-template[neatChatErrorActions]`, its replies'
     `textMotion` (with `cloudWords` and `cloudBox`), passed to `neat-markdown`, its questions'
     `pictureMotion` (a `NeatPictureMotion` of `NEAT_PICTURE_MOTIONS`) with `pictureFlight` and
-    `pictureScale`, its replies' `speech` with `speakingMotion`, and `emptyTitle` and `emptyHint`
-    before the first message;
+    `pictureScale`, its replies' `speech` with `speakingMotion`, its messages' quick replies
+    (`replies` with `repliesStay`, the transcript's `repliesActive` and `replyChosen`), and
+    `emptyTitle` and `emptyHint` before the first message;
     `NeatMessageBox`, `neat-message-box`, the message box with pictures (`pictureFromFile`), Send
     and Stop, Stop reading aloud while the app reads a reply aloud (`speaking`, `stopSpeaking`), its
     `glow` (a `NeatMessageBoxGlow`, one of `NEAT_MESSAGE_BOX_GLOWS` or `none`), `camera` (a Camera
@@ -1333,15 +1334,16 @@ gives a node's card), `ɵTONE_DOT_COLORS` (the color each tone's dot takes, whic
 `collapsible`'s status dot share), `ɵOverlayFocus` and `ɵPANEL_SURFACE_CLASSES` and
 `ɵPOPOVER_HELM_CLASSES` (the Tab-order rules and surface of a panel in the overlay, which
 `neat-popover` shares with the shell's collapsed-rail menu, and the surface with `neat-bubble`; the
-second is the helm popover's own classes, which the popover's drift spec reads), `ɵBROWSER_CLOCK`,
-its type `ɵFrameClock` and `ɵreducedMotion` (the browser's frame clock and the reduced-motion
-check, which `charts`' label timeline, the `markdown` and `chat` motions and the `gauge`'s closing
-motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost` (the motions'
-frames: one at a time while something moves, none while the page is hidden, starting again back in
-view, which the `markdown` text motions, the `chat` picture reading, listening and speaking motions
-and the `gauge`'s closing motion share), `ɵELAPSED_CLOCK` (the clock `neat-elapsed` counts by, the
-browser's unless a spec provides one that it steps by hand; the `chat` orb reads its start from it
-so it and its figure agree, and the chat's specs step it),
+second is the helm popover's own classes, which the popover's drift spec reads), `ɵtabbableAfter`
+(where Tab goes from an element, which `OverlayFocus` shares with `chat`'s transcript),
+`ɵBROWSER_CLOCK`, its type `ɵFrameClock` and `ɵreducedMotion` (the browser's frame clock and the
+reduced-motion check, which `charts`' label timeline, the `markdown` and `chat` motions and the
+`gauge`'s closing motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost`
+(the motions' frames: one at a time while something moves, none while the page is hidden, starting
+again back in view, which the `markdown` text motions, the `chat` picture reading, listening and
+speaking motions and the `gauge`'s closing motion share), `ɵELAPSED_CLOCK` (the clock `neat-elapsed`
+counts by, the browser's unless a spec provides one that it steps by hand; the `chat` orb reads its
+start from it so it and its figure agree, and the chat's specs step it),
 `ɵSEPARATOR_HELM_CLASSES` (helm's own `hlmSeparatorClass`, which the popover's divider shares with
 the rail's and the toolbar's, each merging its own classes over it with `hlm`; the vertical and
 horizontal variants need `data-vertical` or `data-horizontal` on the host, which brain's separator
@@ -2198,7 +2200,31 @@ owns, the kit draws it.
   lets go and shows Latest, which goes back and follows again. Growth, a clamp and its own scroll
   never let go, since none moves the box up. It is a `log` that is not live, and a polite region
   says "Reply finished:" and the reply's beginning once a reply goes from waiting or streaming to
-  done, so a screen reader hears no tokens.
+  done, so a screen reader hears no tokens. Each announcement is a new element in the region, so
+  the same words said twice ("4 suggestions" for the next question) are heard twice.
+- **A message's quick replies are the transcript's, not the footer's.** A message's `replies` show
+  under it, after the app's footer, once it is `done` or `stopped`, as a `neat-quick-replies` group
+  (`data-slot="message-replies"`, so it takes the message's side). Why built in rather than left to
+  the footer slot: every app would write the same rules, and the rules are the hard part. A group
+  takes one answer: a tap marks the reply chosen and the group takes no more taps, unless the
+  message has `repliesStay` (a "Show more"), which marks nothing. A later message, of either role,
+  ends a group too, since the conversation has moved on. `repliesActive`, a function of the message
+  returning true, false or undefined, overrules both rules for any message; undefined keeps them. A
+  function rather than a set of ids, since one line covers ids (`(m) => open().get(m.id)`) and a
+  rule by the message's content as well, and the signals it reads are followed like any other the
+  transcript reads. The chosen reply is kept by message id and its place among the replies, so it
+  survives new copies of the messages, and is dropped when the message's labels or images change
+  (its values are the app's and not compared) or the message goes; a new question therefore needs a
+  new message id or new labels or images. A group that stops taking taps while the keyboard's focus
+  is on it would leave the focus on a disabled button, which the browser drops to the page's body:
+  the focus goes on where Tab would go from it (`ɵtabbableAfter`, shared with `OverlayFocus`), the
+  message box in the usual layout, or to the log when nothing follows. Only the keyboard's focus
+  (`:focus-visible`): a finger or a mouse also focuses the button it taps, and the message box
+  focused after a tap would open a phone's keyboard, the typing the reply was there to save. Replies
+  that appear taking taps are announced once, by their number ("3 suggestions", after "Reply
+  finished:" when they come with it). The conversation the transcript is first drawn with announces
+  nothing, no finished reply either; one that arrives after a first render without messages (loaded
+  asynchronously) announces the replies of its last message, which are the ones taking taps.
 - **The message box's glow** is two gradients behind its card that show on its 2px edge, their
   angle a registered custom property (`--neat-glow-angle`, in `chat/src/lib/glow.css`, which the kit
   stylesheet imports, since an encapsulated sheet must not register a global), its pace

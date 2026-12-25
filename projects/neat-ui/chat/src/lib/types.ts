@@ -52,6 +52,20 @@ export interface NeatChatMessage {
    * played until the next begins, and clear it when reading ends.
    */
   readonly speech?: NeatSpeech;
+  /**
+   * Quick replies under the message (`NeatQuickReply`), shown once it is `done` or `stopped`: the
+   * board's candidates to pick from, questions to ask next. The transcript reports a tap
+   * (`replyChosen`), shows the reply chosen and stops the group taking taps; they stop too once a
+   * later message is in the conversation. Replacing them with other replies (other labels or
+   * images) starts the group afresh; other values alone keep the reply chosen, so a new question
+   * takes a new message (id) or new labels or images.
+   */
+  readonly replies?: readonly NeatQuickReply[];
+  /**
+   * The replies stay active after a tap, nothing marked as chosen: for replies with an effect of
+   * their own that may be tapped again, such as "Show more". A later message still ends them.
+   */
+  readonly repliesStay?: boolean;
 }
 
 /**

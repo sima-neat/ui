@@ -114,6 +114,8 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   surface of a panel in the overlay, the popover's, shared with the shell's collapsed-rail menu
  *   (the surface with `bubble` and `search-palette` too), and the helm classes its drift spec
  *   reads.
+ * - `ɵtabbableAfter`: where Tab goes from an element, which `OverlayFocus` and `chat`'s transcript
+ *   share.
  * - `ɵseriesToken`, `ɵseriesTokenName`: the series' token rule, which `charts` and `diagram` share
  *   with the swatch.
  * - `ɵBROWSER_CLOCK`, `ɵFrameClock`, `ɵreducedMotion`: the browser's frame clock, its type and
@@ -168,7 +170,10 @@ export { hlmSeparatorClass as ɵSEPARATOR_HELM_CLASSES } from './lib/ui/separato
 export { READOUT_CLASSES as ɵREADOUT_CLASSES } from './lib/readout/readout-classes';
 export { ReadoutBox as ɵReadoutBox } from './lib/readout/readout-box';
 export { objectIndex as ɵobjectIndex } from './lib/object-id/object-index';
-export { OverlayFocus as ɵOverlayFocus } from './lib/overlay/overlay-focus';
+export {
+  OverlayFocus as ɵOverlayFocus,
+  tabbableAfter as ɵtabbableAfter,
+} from './lib/overlay/overlay-focus';
 export {
   dashOf as ɵdashOf,
   GRID_ALPHA as ɵGRID_ALPHA,
