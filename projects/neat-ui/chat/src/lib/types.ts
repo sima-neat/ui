@@ -53,49 +53,62 @@ export interface NeatChatMessage {
    */
   readonly speech?: NeatSpeech;
   /**
-   * Quick replies under the message (`NeatQuickReply`), shown once it is `done` or `stopped`: the
+   * Suggestions under the message (`NeatSuggestion`), shown once it is `done` or `stopped`: the
    * board's candidates to pick from, questions to ask next. The transcript reports a tap
-   * (`replyChosen`), shows the reply chosen and stops the group taking taps; they stop too once a
-   * later message is in the conversation. Replacing them with other replies (other labels or
-   * images) starts the group afresh; other values alone keep the reply chosen, so a new question
-   * takes a new message (id) or new labels or images.
+   * (`suggestionChosen`), shows the suggestion chosen and stops the group taking taps; they stop
+   * too once a later message is in the conversation. Replacing them with other suggestions (other
+   * labels or images) starts the group afresh; other values alone keep the suggestion chosen, so a
+   * new question takes a new message (id) or new labels or images.
    */
-  readonly replies?: readonly NeatQuickReply[];
+  readonly suggestions?: readonly NeatSuggestion[];
   /**
-   * The replies stay active after a tap, nothing marked as chosen: for replies with an effect of
-   * their own that may be tapped again, such as "Show more". A later message still ends them.
+   * The suggestions stay active after a tap, nothing marked as chosen: for suggestions with an
+   * effect of their own that may be tapped again, such as "Show more". A later message still ends
+   * them.
    */
-  readonly repliesStay?: boolean;
+  readonly suggestionsStay?: boolean;
+  /**
+   * How the suggestions are laid out (`NeatSuggestionsLayout`); `auto`, the default, picks from
+   * them.
+   */
+  readonly suggestionsLayout?: NeatSuggestionsLayout;
+  /**
+   * The suggestions' group's accessible name, such as the question they answer ("Which car");
+   * "Suggestions" by default. Not shown: the message above them is their visible question.
+   */
+  readonly suggestionsLabel?: string;
 }
 
 /**
- * A quick reply: one suggestion the visitor can tap instead of typing, such as a number to pick a
- * candidate by or a question to ask next. The app sets every reply and handles its tap; the kit only
- * shows `label` (and `image`) and hands the reply back as it was given, `value` untouched.
+ * A suggestion: something the visitor can tap instead of typing, such as a number to pick a
+ * candidate by or a question to ask next. The app sets every suggestion and handles its tap; the
+ * kit only shows `label` (and `image`) and hands the suggestion back as it was given, `value`
+ * untouched.
  */
-export interface NeatQuickReply<T = unknown> {
+export interface NeatSuggestion<T = unknown> {
   /** The text on its button; also the image's alternative text. */
   readonly label: string;
   /** What the app needs to act on the tap: any type, never read by the kit. */
   readonly value: T;
   /**
    * A picture shown above the label, such as a crop of the object it names: an address an `img`
-   * shows, a data URL included. A reply with an image lays an `auto` group out as tiles; a `row` or
-   * `column` the app forces shows no images.
+   * shows, a data URL included. A suggestion with an image lays an `auto` group out as tiles; a
+   * `row` or `column` the app forces shows no images.
    */
   readonly image?: string;
 }
 
 /**
- * How a group of quick replies is laid out:
+ * How a group of suggestions is laid out:
  *
- * - `auto`, the default: `tiles` when any reply has an image, else `column` when any label is
- *   longer than `NEAT_QUICK_REPLY_LONG_LABEL`, else `row`;
+ * - `auto`, the default: `tiles` when any suggestion has an image, else `column` when any label is
+ *   longer than `NEAT_SUGGESTION_LONG_LABEL`, else `row`;
  * - `row`: side by side, wrapping onto the next line, labels alone (no images);
  * - `column`: one per line, across the width, labels alone (no images);
- * - `tiles`: a grid of tiles, each its image above its label, a placeholder where a reply has none.
+ * - `tiles`: a grid of tiles, each its image above its label, a placeholder where a suggestion has
+ *   none.
  */
-export type NeatQuickRepliesLayout = 'auto' | 'row' | 'column' | 'tiles';
+export type NeatSuggestionsLayout = 'auto' | 'row' | 'column' | 'tiles';
 
 /** What the message box sends: the question's text and its pictures. */
 export interface NeatChatDraft {

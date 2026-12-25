@@ -8,7 +8,7 @@ interface Announcement {
 
 /**
  * A polite live region, out of sight, that says what `say` is given: the transcript's finished
- * replies and the quick replies of both the transcript and the message box. Each announcement is
+ * replies and the suggestions of both the transcript and the message box. Each announcement is
  * a new element, so the same words said twice ("4 suggestions" for the next question) are heard
  * twice; a region whose text stayed the same would be silent. Internal to the chat parts.
  */

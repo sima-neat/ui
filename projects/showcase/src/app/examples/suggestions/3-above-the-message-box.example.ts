@@ -3,11 +3,11 @@ import {
   NeatChatTranscript,
   NeatMessageBox,
   type NeatChatMessage,
-  type NeatQuickReply,
+  type NeatSuggestion,
 } from '@sima-palette/ui/chat';
 
 /** What the visitor could ask next, each with the pretend board's answer as its value. */
-const SUGGESTIONS: readonly NeatQuickReply<string>[] = [
+const SUGGESTIONS: readonly NeatSuggestion<string>[] = [
   {
     label: 'Describe the truck in more detail',
     value: 'A blue box truck with a white cab, waiting at the crossing behind the train.',
@@ -38,10 +38,10 @@ export class AboveTheMessageBox {
       text: 'A street with a light-rail train, several cars and a blue truck at a crossing.',
     },
   ]);
-  protected readonly suggestions = signal<readonly NeatQuickReply[]>(SUGGESTIONS);
+  protected readonly suggestions = signal<readonly NeatSuggestion[]>(SUGGESTIONS);
 
   /** A suggestion's value is the answer here; an app's could be anything it needs. */
-  protected choose(suggestion: NeatQuickReply): void {
+  protected choose(suggestion: NeatSuggestion): void {
     this.ask(suggestion.label, String(suggestion.value));
   }
 

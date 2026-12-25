@@ -1,5 +1,5 @@
 /*
- * What the chat parts' specs share: a frame clock they step by hand, and taps on quick replies by
+ * What the chat parts' specs share: a frame clock they step by hand, and taps on suggestions by
  * keys or by pointer, as a browser sends them. Internal, for specs only.
  */
 
@@ -49,7 +49,7 @@ export function pressEnter(target: HTMLElement): void {
   target.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
 }
 
-/** A reply tapped from the keyboard: Tab to it, then Enter. */
+/** A suggestion tapped from the keyboard: Tab to it, then Enter. */
 export function tapByKeys(fixture: { detectChanges(): void }, target: HTMLButtonElement): void {
   tabTo(target);
   pressEnter(target);
@@ -57,7 +57,7 @@ export function tapByKeys(fixture: { detectChanges(): void }, target: HTMLButton
   fixture.detectChanges();
 }
 
-/** A reply tapped with a finger or a mouse, which focuses the button too (Chrome, Android). */
+/** A suggestion tapped with a finger or a mouse, which focuses the button too (Chrome, Android). */
 export function tapByPointer(fixture: { detectChanges(): void }, target: HTMLButtonElement): void {
   target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
   target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));

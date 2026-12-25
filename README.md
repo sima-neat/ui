@@ -477,11 +477,11 @@ Also: [Code block](docs/components/code-block.md), [Collapsible](docs/components
 <table>
 <tr>
 <td align="center" valign="top" width="33%">
-<a href="docs/components/quick-replies.md"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/images/quick-replies/pictures-under-a-message.dark.webp">
-<img src="docs/images/quick-replies/pictures-under-a-message.light.webp" alt="Quick replies: Pictures under a message">
+<a href="docs/components/suggestions.md"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/suggestions/pictures-under-a-message.dark.webp">
+<img src="docs/images/suggestions/pictures-under-a-message.light.webp" alt="Suggestions: Pictures under a message">
 </picture></a><br>
-<a href="docs/components/quick-replies.md"><b>Quick replies</b></a>
+<a href="docs/components/suggestions.md"><b>Suggestions</b></a>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/components/transcript.md"><picture>

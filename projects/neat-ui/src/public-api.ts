@@ -115,7 +115,7 @@ export { NeatTooltip } from './lib/tooltip/tooltip';
  *   (the surface with `bubble` and `search-palette` too), and the helm classes its drift spec
  *   reads.
  * - `ɵtabbable`, `ɵtabbableAfter`: whether Tab stops at an element and where Tab goes from one,
- *   which `OverlayFocus` shares with `chat`'s quick replies (the transcript's and the message
+ *   which `OverlayFocus` shares with `chat`'s suggestions (the transcript's and the message
  *   box's).
  * - `ɵseriesToken`, `ɵseriesTokenName`: the series' token rule, which `charts` and `diagram` share
  *   with the swatch.

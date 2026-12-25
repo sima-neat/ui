@@ -2419,9 +2419,9 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
-    "name": "NEAT_QUICK_REPLY_LONG_LABEL",
+    "name": "NEAT_SUGGESTION_LONG_LABEL",
     "partKind": "const",
-    "text": "How many characters a quick reply's label may have before an auto group is a column."
+    "text": "How many characters a suggestion's label may have before an auto group is a column."
   },
   {
     "kind": "part",
@@ -2503,15 +2503,27 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
-    "name": "replies",
+    "name": "suggestions",
     "part": "NeatChatMessage",
-    "text": "Quick replies under the message (NeatQuickReply), shown once it is done or stopped: the board's candidates to pick from, questions to ask…"
+    "text": "Suggestions under the message (NeatSuggestion), shown once it is done or stopped: the board's candidates to pick from, questions to ask…"
   },
   {
     "kind": "member",
-    "name": "repliesStay",
+    "name": "suggestionsStay",
     "part": "NeatChatMessage",
-    "text": "The replies stay active after a tap, nothing marked as chosen: for replies with an effect of their own that may be tapped again, such as…"
+    "text": "The suggestions stay active after a tap, nothing marked as chosen: for suggestions with an effect of their own that may be tapped again,…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsLayout",
+    "part": "NeatChatMessage",
+    "text": "How the suggestions are laid out (NeatSuggestionsLayout); auto, the default, picks from them."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsLabel",
+    "part": "NeatChatMessage",
+    "text": "The suggestions' group's accessible name, such as the question they answer (\"Which car\"); \"Suggestions\" by default."
   },
   {
     "kind": "part",
@@ -2635,15 +2647,15 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
-    "name": "repliesActive",
+    "name": "suggestionsActive",
     "part": "NeatChatTranscript",
-    "text": "The app's say over whether a message's quick replies take a tap, asked for each message that shows them: true makes them active, false…"
+    "text": "The app's say over whether a message's suggestions take a tap, asked for each message that shows them: true makes them active, false…"
   },
   {
     "kind": "member",
-    "name": "replyChosen",
+    "name": "suggestionChosen",
     "part": "NeatChatTranscript",
-    "text": "A quick reply under a message was tapped: the message, and the reply as it is in replies."
+    "text": "A suggestion under a message was tapped: the message, and the suggestion as it is in the message's suggestions."
   },
   {
     "kind": "part",
@@ -2733,7 +2745,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "suggestions",
     "part": "NeatMessageBox",
-    "text": "Suggestions above the text, one button each (NeatQuickReply); none, the default, draw none."
+    "text": "Suggestions above the text, one button each (NeatSuggestion); none, the default, draw none."
   },
   {
     "kind": "member",
@@ -2751,7 +2763,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "suggestionsLayout",
     "part": "NeatMessageBox",
-    "text": "How the suggestions are laid out (NeatQuickRepliesLayout); auto, the default, by them."
+    "text": "How the suggestions are laid out (NeatSuggestionsLayout); auto, the default, by them."
   },
   {
     "kind": "member",
@@ -2869,75 +2881,75 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
-    "name": "NeatQuickReplies",
-    "partKind": "component",
-    "text": "A group of quick replies: suggestions the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or…"
-  },
-  {
-    "kind": "member",
-    "name": "replies",
-    "part": "NeatQuickReplies",
-    "text": "The replies, in their order: one button each."
-  },
-  {
-    "kind": "member",
-    "name": "layout",
-    "part": "NeatQuickReplies",
-    "text": "How they are laid out (NeatQuickRepliesLayout): auto, the default, picks tiles, column or row from the replies."
-  },
-  {
-    "kind": "member",
-    "name": "disabled",
-    "part": "NeatQuickReplies",
-    "text": "No tap: the buttons stay in view, dimmed and out of the Tab order."
-  },
-  {
-    "kind": "member",
-    "name": "chosen",
-    "part": "NeatQuickReplies",
-    "text": "The reply to show as chosen, pressed, also while disabled: one of replies, the same object."
-  },
-  {
-    "kind": "member",
-    "name": "label",
-    "part": "NeatQuickReplies",
-    "text": "The group's accessible name, such as the question the replies answer."
-  },
-  {
-    "kind": "member",
-    "name": "choose",
-    "part": "NeatQuickReplies",
-    "text": "A reply was tapped: the reply itself, as it is in replies."
-  },
-  {
-    "kind": "part",
-    "name": "NeatQuickRepliesLayout",
-    "partKind": "type",
-    "text": "How a group of quick replies is laid out:"
-  },
-  {
-    "kind": "part",
-    "name": "NeatQuickReply",
+    "name": "NeatSuggestion",
     "partKind": "interface",
-    "text": "A quick reply: one suggestion the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next."
+    "text": "A suggestion: something the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next."
   },
   {
     "kind": "member",
     "name": "label",
-    "part": "NeatQuickReply",
+    "part": "NeatSuggestion",
     "text": "The text on its button; also the image's alternative text."
   },
   {
     "kind": "member",
     "name": "value",
-    "part": "NeatQuickReply",
+    "part": "NeatSuggestion",
     "text": "What the app needs to act on the tap: any type, never read by the kit."
   },
   {
     "kind": "member",
     "name": "image",
-    "part": "NeatQuickReply",
+    "part": "NeatSuggestion",
     "text": "A picture shown above the label, such as a crop of the object it names: an address an img shows, a data URL included."
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestions",
+    "partKind": "component",
+    "text": "A group of suggestions: what the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or questions to…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestions",
+    "part": "NeatSuggestions",
+    "text": "The suggestions, in their order: one button each."
+  },
+  {
+    "kind": "member",
+    "name": "layout",
+    "part": "NeatSuggestions",
+    "text": "How they are laid out (NeatSuggestionsLayout): auto, the default, picks tiles, column or row from the suggestions."
+  },
+  {
+    "kind": "member",
+    "name": "disabled",
+    "part": "NeatSuggestions",
+    "text": "No tap: the buttons stay in view, dimmed and out of the Tab order."
+  },
+  {
+    "kind": "member",
+    "name": "chosen",
+    "part": "NeatSuggestions",
+    "text": "The suggestion to show as chosen, pressed, also while disabled: one of suggestions, the same object."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatSuggestions",
+    "text": "The group's accessible name, such as the question the suggestions answer."
+  },
+  {
+    "kind": "member",
+    "name": "choose",
+    "part": "NeatSuggestions",
+    "text": "A suggestion was tapped: the suggestion itself, as it is in suggestions."
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestionsLayout",
+    "partKind": "type",
+    "text": "How a group of suggestions is laid out:"
   },
   {
     "kind": "part",
@@ -4792,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "framesPerSecond",
     "part": "NeatInsightVideoStats",
     "text": "Decoded frames (or whole frames received) per second, or null before there is a rate."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "bitsPerSecond",
@@ -4804,10 +4819,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "neatInsightChannel",
     "partKind": "function",
     "text": "One Insight channel's video and metadata over WebRTC, as a source for neat-video-tile."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatLevelMeter",
@@ -7195,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "recentLateShare",
     "part": "NeatMetadataSnapshot",
     "text": "Null until the window holds enough messages for a share to mean anything."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "recentLatenessMedianMs",
@@ -7207,10 +7222,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "recentLatenessP90Ms",
     "part": "NeatMetadataSnapshot",
     "text": ""
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "recentLatenessMaxMs",
@@ -8862,41 +8874,6 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "example",
-    "name": "Under a message",
-    "topic": "quick-replies",
-    "id": "under-a-message",
-    "text": "Quick replies under a message: the board asks which car to follow and offers the numbers of the cars it sees."
-  },
-  {
-    "kind": "example",
-    "name": "Pictures under a message",
-    "topic": "quick-replies",
-    "id": "pictures-under-a-message",
-    "text": "Quick replies with pictures: the board offers a crop of each car it sees, so the visitor picks by looking rather than by number."
-  },
-  {
-    "kind": "example",
-    "name": "Above the message box",
-    "topic": "quick-replies",
-    "id": "above-the-message-box",
-    "text": "Suggestions above the message box, under a heading (suggestionsLabel): questions the visitor could ask next, or starters when a chat begins."
-  },
-  {
-    "kind": "example",
-    "name": "Layouts",
-    "topic": "quick-replies",
-    "id": "layouts",
-    "text": "How a group lays itself out by default (auto), here in a column as narrow as a phone's: short labels side by side, wrapping onto the next…"
-  },
-  {
-    "kind": "example",
-    "name": "One answer",
-    "topic": "quick-replies",
-    "id": "one-answer",
-    "text": "neat-quick-replies on its own, outside the transcript and the message box: the app keeps the reply tapped, shows it as chosen and sets…"
-  },
-  {
-    "kind": "example",
     "name": "Drawing regions",
     "topic": "roi-editor",
     "id": "drawing-regions",
@@ -9153,6 +9130,41 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "streams",
     "id": "event-stream",
     "text": "An app server's events, each a JSON object with a type: on calls a listener for one type, connected says whether the stream is open, and the…"
+  },
+  {
+    "kind": "example",
+    "name": "Under a message",
+    "topic": "suggestions",
+    "id": "under-a-message",
+    "text": "Suggestions under a message: the board asks which car to follow and offers the numbers of the cars it sees."
+  },
+  {
+    "kind": "example",
+    "name": "Pictures under a message",
+    "topic": "suggestions",
+    "id": "pictures-under-a-message",
+    "text": "Suggestions with pictures: the board offers a crop of each car it sees, so the visitor picks by looking rather than by number."
+  },
+  {
+    "kind": "example",
+    "name": "Above the message box",
+    "topic": "suggestions",
+    "id": "above-the-message-box",
+    "text": "Suggestions above the message box, under a heading (suggestionsLabel): questions the visitor could ask next, or starters when a chat begins."
+  },
+  {
+    "kind": "example",
+    "name": "Layouts",
+    "topic": "suggestions",
+    "id": "layouts",
+    "text": "How a group lays itself out by default (auto), here in a column as narrow as a phone's: short labels side by side, wrapping onto the next…"
+  },
+  {
+    "kind": "example",
+    "name": "One answer",
+    "topic": "suggestions",
+    "id": "one-answer",
+    "text": "neat-suggestions on its own, outside the transcript and the message box: the app keeps the suggestion tapped, shows it as chosen and sets…"
   },
   {
     "kind": "example",

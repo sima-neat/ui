@@ -118,10 +118,12 @@
               <ng-container *ngTemplateOutlet="footer.template; context: { $implicit: message }" />
             </div>
           }
-          @if (replyGroups().get(message.id); as group) {
-            <neat-quick-replies
-              data-slot="message-replies"
-              [replies]="group.replies"
+          @if (suggestionGroups().get(message.id); as group) {
+            <neat-suggestions
+              data-slot="message-suggestions"
+              [suggestions]="group.suggestions"
+              [layout]="message.suggestionsLayout ?? 'auto'"
+              [label]="message.suggestionsLabel || 'Suggestions'"
               [chosen]="group.chosen"
               [disabled]="!group.active"
               (choose)="choose(message, $event)"

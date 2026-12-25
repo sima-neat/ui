@@ -19,16 +19,17 @@ const button = (root: Element, name: string): HTMLButtonElement =>
     (b) => b.textContent?.trim() === name || b.querySelector(`img[alt="${name}"]`),
   )!;
 
-describe('the quick replies examples', () => {
+describe('the suggestions examples', () => {
   // jsdom has no canvas: the chat's motions' canvases get no context, without its warning.
   beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null));
   afterEach(() => vi.restoreAllMocks());
 
-  it('the text example answers a tap and ends the group, the tapped reply marked', async () => {
+  it('the text example answers a tap and ends the group, the tapped suggestion marked', async () => {
     const fixture = await render(UnderAMessage);
     const host = fixture.nativeElement as HTMLElement;
-    const group = host.querySelector('neat-quick-replies')!;
+    const group = host.querySelector('neat-suggestions')!;
     expect(group.getAttribute('data-layout')).toBe('row');
+    expect(group.getAttribute('aria-label')).toBe('Which car');
     expect(buttonsOf(group).map((b) => b.textContent?.trim())).toEqual([
       '1',
       '2',
@@ -48,7 +49,7 @@ describe('the quick replies examples', () => {
   it('the pictures example shows a tile per car, its number its alternative text', async () => {
     const fixture = await render(PicturesUnderAMessage);
     const host = fixture.nativeElement as HTMLElement;
-    const group = host.querySelector('neat-quick-replies')!;
+    const group = host.querySelector('neat-suggestions')!;
     expect(group.getAttribute('data-layout')).toBe('tiles');
     const images = [...group.querySelectorAll('img')];
     expect(images.map((image) => image.alt)).toEqual(['1', '2', '3', '4']);
@@ -67,14 +68,14 @@ describe('the quick replies examples', () => {
     const host = fixture.nativeElement as HTMLElement;
     const box = host.querySelector('neat-message-box')!;
     expect(box.textContent).toContain('You could ask');
-    const group = box.querySelector('neat-quick-replies')!;
+    const group = box.querySelector('neat-suggestions')!;
     expect(group.getAttribute('data-layout')).toBe('column');
     button(group, 'How many cars are there?').click();
     await fixture.whenStable();
     const log = host.querySelector('[role="log"]')!.textContent;
     expect(log).toContain('How many cars are there?');
     expect(log).toContain('Four cars: two in each lane.');
-    expect(box.querySelector('neat-quick-replies')).toBeNull();
+    expect(box.querySelector('neat-suggestions')).toBeNull();
   });
 
   it('the message box example answers a typed question too', async () => {
@@ -86,14 +87,12 @@ describe('the quick replies examples', () => {
     area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
     await fixture.whenStable();
     expect(host.querySelector('[role="log"]')!.textContent).toContain('answers its suggestions');
-    expect(host.querySelector('neat-message-box neat-quick-replies')).toBeNull();
+    expect(host.querySelector('neat-message-box neat-suggestions')).toBeNull();
   });
 
   it('the layouts example lays out a row, a column and tiles with a placeholder', async () => {
     const fixture = await render(Layouts);
-    const groups = [
-      ...(fixture.nativeElement as HTMLElement).querySelectorAll('neat-quick-replies'),
-    ];
+    const groups = [...(fixture.nativeElement as HTMLElement).querySelectorAll('neat-suggestions')];
     expect(groups.map((group) => group.getAttribute('data-layout'))).toEqual([
       'row',
       'column',
@@ -103,10 +102,10 @@ describe('the quick replies examples', () => {
     expect(groups[2].querySelectorAll('.placeholder')).toHaveLength(1);
   });
 
-  it('the one answer example keeps the tapped reply until Ask again', async () => {
+  it('the one answer example keeps the tapped suggestion until Ask again', async () => {
     const fixture = await render(OneAnswer);
     const host = fixture.nativeElement as HTMLElement;
-    const group = host.querySelector('neat-quick-replies')!;
+    const group = host.querySelector('neat-suggestions')!;
     button(group, '2').click();
     await fixture.whenStable();
     expect(host.textContent).toContain('Following car 2 (track 12).');

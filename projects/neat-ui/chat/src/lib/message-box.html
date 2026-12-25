@@ -36,8 +36,8 @@
           <!-- Said as the group's name; hidden here, so it is not said twice. -->
           <p class="suggestions-heading" aria-hidden="true">{{ heading }}</p>
         }
-        <neat-quick-replies
-          [replies]="suggestionGroup().replies"
+        <neat-suggestions
+          [suggestions]="suggestionGroup().suggestions"
           [layout]="suggestionsLayout()"
           [label]="suggestionsLabel() || 'Suggestions'"
           [chosen]="suggestionGroup().chosen"

@@ -1,24 +1,24 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NEAT_QUICK_REPLY_LONG_LABEL as LONG_LABEL, NeatQuickReplies } from './quick-replies';
-import quickRepliesStyles from './quick-replies.css' with { loader: 'text' };
-import type { NeatQuickRepliesLayout, NeatQuickReply } from './types';
+import { NEAT_SUGGESTION_LONG_LABEL as LONG_LABEL, NeatSuggestions } from './suggestions';
+import suggestionsStyles from './suggestions.css' with { loader: 'text' };
+import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
 
 /** A value of the app's own type, which the kit must hand back untouched. */
 interface Candidate {
   readonly track: number;
 }
 
-const NUMBERS: readonly NeatQuickReply<Candidate>[] = [
+const NUMBERS: readonly NeatSuggestion<Candidate>[] = [
   { label: '1', value: { track: 11 } },
   { label: '2', value: { track: 12 } },
   { label: 'All of them', value: { track: 0 } },
 ];
 
 @Component({
-  imports: [NeatQuickReplies],
-  template: `<neat-quick-replies
-    [replies]="replies()"
+  imports: [NeatSuggestions],
+  template: `<neat-suggestions
+    [suggestions]="suggestions()"
     [layout]="layout()"
     [disabled]="disabled()"
     [chosen]="chosen()"
@@ -27,19 +27,19 @@ const NUMBERS: readonly NeatQuickReply<Candidate>[] = [
   />`,
 })
 class Host {
-  readonly replies = signal<readonly NeatQuickReply<Candidate>[]>(NUMBERS);
-  readonly layout = signal<NeatQuickRepliesLayout>('auto');
+  readonly suggestions = signal<readonly NeatSuggestion<Candidate>[]>(NUMBERS);
+  readonly layout = signal<NeatSuggestionsLayout>('auto');
   readonly disabled = signal(false);
-  readonly chosen = signal<NeatQuickReply<Candidate> | null>(null);
-  readonly label = signal('Quick replies');
-  readonly taps: NeatQuickReply<Candidate>[] = [];
+  readonly chosen = signal<NeatSuggestion<Candidate> | null>(null);
+  readonly label = signal('Suggestions');
+  readonly taps: NeatSuggestion<Candidate>[] = [];
 }
 
 function render() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
   const host = fixture.componentInstance;
-  const group = () => fixture.nativeElement.querySelector('neat-quick-replies') as HTMLElement;
+  const group = () => fixture.nativeElement.querySelector('neat-suggestions') as HTMLElement;
   const buttons = () => [...group().querySelectorAll('button')];
   const set = (change: () => void) => {
     change();
@@ -48,7 +48,7 @@ function render() {
   return { host, group, buttons, set };
 }
 
-/** A reply whose label is just too long for a row. */
+/** A suggestion whose label is just too long for a row. */
 const longLabel = (from: string) => from.padEnd(LONG_LABEL + 1, '.');
 
 /** A rule's declarations in the component's stylesheet, by its exact selector. */
@@ -56,14 +56,14 @@ const rule = (selector: string): string | undefined =>
   new RegExp(
     `(?:^|\\}\\n\\n|\\*/\\n)${selector.replace(/[[\]()]/g, '\\$&')}\\s*\\{([^}]*)\\}`,
     'm',
-  ).exec(quickRepliesStyles)?.[1];
+  ).exec(suggestionsStyles)?.[1];
 
-describe('NeatQuickReplies', () => {
-  it('is a group named by its label, one small outlined button per reply', () => {
+describe('NeatSuggestions', () => {
+  it('is a group named by its label, one small outlined button per suggestion', () => {
     const { group, buttons, set, host } = render();
 
     expect(group().getAttribute('role')).toBe('group');
-    expect(group().getAttribute('aria-label')).toBe('Quick replies');
+    expect(group().getAttribute('aria-label')).toBe('Suggestions');
     expect(buttons().map((button) => [button.textContent?.trim(), button.type])).toEqual([
       ['1', 'button'],
       ['2', 'button'],
@@ -81,31 +81,31 @@ describe('NeatQuickReplies', () => {
     expect(group().getAttribute('aria-label')).toBe('Which car');
   });
 
-  it('is no group while it has no replies: nothing to name', () => {
+  it('is no group while it has no suggestions: nothing to name', () => {
     const { group, buttons, set, host } = render();
-    set(() => host.replies.set([]));
+    set(() => host.suggestions.set([]));
 
     expect(buttons()).toEqual([]);
     expect(group().hasAttribute('role')).toBe(false);
     expect(group().hasAttribute('aria-label')).toBe(false);
 
-    set(() => host.replies.set(NUMBERS));
+    set(() => host.suggestions.set(NUMBERS));
     expect(group().getAttribute('role')).toBe('group');
-    expect(group().getAttribute('aria-label')).toBe('Quick replies');
+    expect(group().getAttribute('aria-label')).toBe('Suggestions');
   });
 
   it('styles only its own layout and parts, never the kit button’s geometry', () => {
     // The buttons' look comes from NeatButton's inputs (`wrap`, `stacked`), not from overrides.
-    const rules = quickRepliesStyles.replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(rules).not.toMatch(/\.reply|button|block-size|padding-block|white-space/);
+    const rules = suggestionsStyles.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(rules).not.toMatch(/\.suggestion|button|block-size|padding-block|white-space/);
   });
 
   describe('layout', () => {
-    it('is a row while every label is short, up to NEAT_QUICK_REPLY_LONG_LABEL characters', () => {
+    it('is a row while every label is short, up to NEAT_SUGGESTION_LONG_LABEL characters', () => {
       const { group, set, host } = render();
       expect(group().dataset['layout']).toBe('row');
 
-      set(() => host.replies.set([{ label: 'x'.repeat(LONG_LABEL), value: { track: 1 } }]));
+      set(() => host.suggestions.set([{ label: 'x'.repeat(LONG_LABEL), value: { track: 1 } }]));
       expect(LONG_LABEL).toBe(24);
       expect(group().dataset['layout']).toBe('row');
     });
@@ -113,7 +113,7 @@ describe('NeatQuickReplies', () => {
     it('is a column once any label is longer', () => {
       const { group, set, host } = render();
       set(() =>
-        host.replies.set([
+        host.suggestions.set([
           ...NUMBERS,
           { label: longLabel('Follow the blue'), value: { track: 3 } },
         ]),
@@ -121,10 +121,10 @@ describe('NeatQuickReplies', () => {
       expect(group().dataset['layout']).toBe('column');
     });
 
-    it('is tiles once any reply has an image, however long its labels', () => {
+    it('is tiles once any suggestion has an image, however long its labels', () => {
       const { group, set, host } = render();
       set(() =>
-        host.replies.set([
+        host.suggestions.set([
           { label: longLabel('A car'), value: { track: 1 } },
           { label: '2', value: { track: 2 }, image: 'data:image/png;base64,AAAA' },
         ]),
@@ -132,7 +132,7 @@ describe('NeatQuickReplies', () => {
       expect(group().dataset['layout']).toBe('tiles');
     });
 
-    it('is the one the app forces, whatever the replies', () => {
+    it('is the one the app forces, whatever the suggestions', () => {
       const { group, buttons, set, host } = render();
       set(() => host.layout.set('column'));
       expect(group().dataset['layout']).toBe('column');
@@ -141,7 +141,7 @@ describe('NeatQuickReplies', () => {
       expect(group().dataset['layout']).toBe('tiles');
 
       set(() => {
-        host.replies.set([{ label: '1', value: { track: 1 }, image: 'one.png' }]);
+        host.suggestions.set([{ label: '1', value: { track: 1 }, image: 'one.png' }]);
         host.layout.set('row');
       });
       expect(group().dataset['layout']).toBe('row');
@@ -151,7 +151,7 @@ describe('NeatQuickReplies', () => {
     });
   });
 
-  it('emits the tapped reply as the app gave it, its value of any type untouched', () => {
+  it('emits the tapped suggestion as the app gave it, its value of any type untouched', () => {
     const { buttons, host } = render();
 
     buttons()[2].click();
@@ -162,7 +162,7 @@ describe('NeatQuickReplies', () => {
     expect(host.taps[0].value).toBe(NUMBERS[2].value);
   });
 
-  it('is reached by Tab while active, each reply a button Enter and Space press', () => {
+  it('is reached by Tab while active, each suggestion a button Enter and Space press', () => {
     const { buttons } = render();
     for (const button of buttons()) {
       expect(button.disabled).toBe(false);
@@ -184,7 +184,7 @@ describe('NeatQuickReplies', () => {
     expect(host.taps).toEqual([NUMBERS[0]]);
   });
 
-  describe('the chosen reply', () => {
+  describe('the chosen suggestion', () => {
     const pressed = (buttons: HTMLButtonElement[]) =>
       buttons.map((button) => button.getAttribute('aria-pressed'));
 
@@ -213,29 +213,29 @@ describe('NeatQuickReplies', () => {
       expect(pressed(buttons())).toEqual(['true', 'false', 'false']);
     });
 
-    it('is the very reply object: an equal copy, or one of another set, marks nothing', () => {
+    it('is the very suggestion object: an equal copy, or one of another set, marks nothing', () => {
       const { buttons, set, host } = render();
       set(() => host.chosen.set({ ...NUMBERS[1] }));
       expect(pressed(buttons())).toEqual([null, null, null]);
 
-      // The app replaced the replies: the old chosen one is not among them.
+      // The app replaced the suggestions: the old chosen one is not among them.
       set(() => {
         host.chosen.set(NUMBERS[1]);
-        host.replies.set(NUMBERS.map((reply) => ({ ...reply })));
+        host.suggestions.set(NUMBERS.map((suggestion) => ({ ...suggestion })));
       });
       expect(pressed(buttons())).toEqual([null, null, null]);
     });
   });
 
   describe('tiles', () => {
-    const MIXED: readonly NeatQuickReply<Candidate>[] = [
+    const MIXED: readonly NeatSuggestion<Candidate>[] = [
       { label: '1', value: { track: 1 }, image: 'data:image/png;base64,AAAA' },
       { label: '2', value: { track: 2 } },
     ];
 
     it('shows each image above its label, its alternative text the label', () => {
       const { buttons, set, host } = render();
-      set(() => host.replies.set(MIXED));
+      set(() => host.suggestions.set(MIXED));
 
       const tile = buttons()[0];
       const image = tile.querySelector('img')!;
@@ -249,9 +249,9 @@ describe('NeatQuickReplies', () => {
       expect(caption.getAttribute('aria-hidden')).toBe('true');
     });
 
-    it('draws a placeholder for a reply without an image, its caption then the name', () => {
+    it('draws a placeholder for a suggestion without an image, its caption then the name', () => {
       const { buttons, set, host } = render();
-      set(() => host.replies.set(MIXED));
+      set(() => host.suggestions.set(MIXED));
 
       const tile = buttons()[1];
       expect(tile.querySelector('img')).toBeNull();
@@ -272,7 +272,8 @@ describe('NeatQuickReplies', () => {
       const image = rule('.image');
       expect(image).toMatch(/aspect-ratio:\s*1/);
       expect(image).toMatch(/object-fit:\s*cover/);
-      expect(rule('.placeholder')).toMatch(/background:\s*var\(--border\)/);
+      // An empty slot in the muted fill, apart from the tile in both themes.
+      expect(rule('.placeholder')).toMatch(/background:\s*var\(--muted\)/);
       // A neighbor's longer caption makes the row taller: the caption takes the rest, so the
       // images stay level at the top.
       expect(rule('.caption')).toMatch(/flex-grow:\s*1/);
@@ -282,7 +283,7 @@ describe('NeatQuickReplies', () => {
       const { buttons, set, host } = render();
       expect(buttons()[0].classList).not.toContain('flex-col');
 
-      set(() => host.replies.set(MIXED));
+      set(() => host.suggestions.set(MIXED));
       for (const tile of buttons()) {
         expect([...tile.classList]).toEqual(
           expect.arrayContaining(['flex-col', 'justify-start', 'p-0', 'overflow-hidden']),
@@ -297,7 +298,7 @@ describe('NeatQuickReplies', () => {
 
     it('wraps inside its button, which grows with it and is never wider than the group', () => {
       const { buttons, set, host } = render();
-      set(() => host.replies.set([{ label: 'word '.repeat(40).trim(), value: { track: 1 } }]));
+      set(() => host.suggestions.set([{ label: 'word '.repeat(40).trim(), value: { track: 1 } }]));
 
       expect(buttons()[0].textContent?.trim()).toBe('word '.repeat(40).trim());
       expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));
@@ -307,7 +308,7 @@ describe('NeatQuickReplies', () => {
     it('stays in the column across its width, the text at its start', () => {
       const { group, buttons, set, host } = render();
       set(() =>
-        host.replies.set([{ label: longLabel('Describe the truck'), value: { track: 1 } }]),
+        host.suggestions.set([{ label: longLabel('Describe the truck'), value: { track: 1 } }]),
       );
 
       expect(group().dataset['layout']).toBe('column');
@@ -321,7 +322,7 @@ describe('NeatQuickReplies', () => {
       const { buttons, set, host } = render();
       set(() => {
         host.layout.set('row');
-        host.replies.set([{ label: longLabel('A row'), value: { track: 1 } }]);
+        host.suggestions.set([{ label: longLabel('A row'), value: { track: 1 } }]);
       });
 
       expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));

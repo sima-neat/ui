@@ -31,9 +31,12 @@
   object-fit: cover;
 }
 
-/* Where a reply has no image: the image's square, in the border's gray, apart from the tile. */
+/*
+ * Where a suggestion has no image: the image's square as an empty slot, in the muted fill, which
+ * differs from the tile's own fill in both themes, at rest and hovered.
+ */
 .placeholder {
-  background: var(--border);
+  background: var(--muted);
 }
 
 /*

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   NeatChatTranscript,
   type NeatChatMessage,
-  type NeatQuickReply,
+  type NeatSuggestion,
 } from '@sima-palette/ui/chat';
 
 /** The cars the board sees, by their number: a crop of each, and what it calls it. */
@@ -13,17 +13,17 @@ const CARS = [
   { label: '4', image: 'examples/car-4.svg', name: 'the dark pickup truck' },
 ] as const;
 
-/** The board's question, with a reply per car: its picture above its number. */
+/** The board's question, with a suggestion per car: its picture above its number. */
 const QUESTION: NeatChatMessage = {
   id: 'which-car',
   role: 'assistant',
   text: 'I see 4 cars. Which one?',
-  replies: CARS.map(({ label, image, name }) => ({ label, image, value: name })),
+  suggestions: CARS.map(({ label, image, name }) => ({ label, image, value: name })),
 };
 
 /**
- * Quick replies with pictures: the board offers a crop of each car it sees, so the visitor picks by
- * looking rather than by number. A reply with an `image` lays its group out as tiles, each the
+ * Suggestions with pictures: the board offers a crop of each car it sees, so the visitor picks by
+ * looking rather than by number. A suggestion with an `image` lays its group out as tiles, each the
  * picture above its label; the label is the picture's alternative text too. The app hands the
  * pictures over as any address an `img` shows (a crop from the board would come as a data URL).
  *
@@ -42,11 +42,11 @@ export class PicturesUnderAMessage {
     QUESTION,
   ]);
 
-  protected answer(reply: NeatQuickReply): void {
+  protected answer(suggestion: NeatSuggestion): void {
     this.messages.update((messages) => [
       ...messages,
-      { id: 'answer', role: 'user', text: reply.label },
-      { id: 'following', role: 'assistant', text: `Following ${String(reply.value)}.` },
+      { id: 'answer', role: 'user', text: suggestion.label },
+      { id: 'following', role: 'assistant', text: `Following ${String(suggestion.value)}.` },
     ]);
   }
 }

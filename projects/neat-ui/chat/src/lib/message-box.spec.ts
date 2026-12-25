@@ -15,8 +15,8 @@ import type { NeatListeningMotion } from './push-to-talk';
 import type {
   NeatChatDraft,
   NeatChatPicture,
-  NeatQuickRepliesLayout,
-  NeatQuickReply,
+  NeatSuggestionsLayout,
+  NeatSuggestion,
 } from './types';
 import { tabTo, tapByKeys, tapByPointer } from './chat.testing';
 import { boxOf, recordingContext } from './voice/listening.testing';
@@ -69,16 +69,16 @@ class Host {
   readonly sent: NeatChatDraft[] = [];
   stops = 0;
   silences = 0;
-  readonly suggestions = signal<readonly NeatQuickReply[]>([]);
+  readonly suggestions = signal<readonly NeatSuggestion[]>([]);
   readonly suggestionsLabel = signal<string | undefined>(undefined);
   readonly suggestionsDisabled = signal(false);
-  readonly suggestionsLayout = signal<NeatQuickRepliesLayout>('auto');
+  readonly suggestionsLayout = signal<NeatSuggestionsLayout>('auto');
   readonly suggestionsStay = signal(false);
-  readonly chosen: NeatQuickReply[] = [];
+  readonly chosen: NeatSuggestion[] = [];
   /** The app answers a tap by taking the suggestions away, as one that sends them as questions. */
   readonly clearOnChoose = signal(false);
 
-  onChosen(suggestion: NeatQuickReply): void {
+  onChosen(suggestion: NeatSuggestion): void {
     this.chosen.push(suggestion);
     if (this.clearOnChoose()) this.suggestions.set([]);
   }
@@ -730,13 +730,12 @@ describe('NeatMessageBox', () => {
   });
 
   describe('suggestions', () => {
-    const questions: NeatQuickReply<string>[] = [
+    const questions: NeatSuggestion<string>[] = [
       { label: 'Describe the truck in more detail', value: 'truck' },
       { label: 'How many cars are there?', value: 'count' },
       { label: 'Follow the blue truck', value: 'follow' },
     ];
-    const group = (element: HTMLElement) =>
-      element.querySelector<HTMLElement>('neat-quick-replies');
+    const group = (element: HTMLElement) => element.querySelector<HTMLElement>('neat-suggestions');
     const buttons = (element: HTMLElement) => [...group(element)!.querySelectorAll('button')];
     const button = (element: HTMLElement, label: string) =>
       buttons(element).find((b) => b.textContent!.trim() === label)!;
@@ -748,13 +747,13 @@ describe('NeatMessageBox', () => {
     const live = (element: HTMLElement) =>
       element.querySelector('[aria-live="polite"]')!.textContent!.trim();
     /** The box with suggestions, set after its first render, so they arrive as an app's do. */
-    function withSuggestions(suggestions: readonly NeatQuickReply[] = questions) {
+    function withSuggestions(suggestions: readonly NeatSuggestion[] = questions) {
       const t = render();
       t.host.suggestions.set(suggestions);
       t.fixture.detectChanges();
       return t;
     }
-    function inDocument(suggestions: readonly NeatQuickReply[] = questions) {
+    function inDocument(suggestions: readonly NeatSuggestion[] = questions) {
       const t = withSuggestions(suggestions);
       document.body.append(t.fixture.nativeElement);
       onTestFinished(() => t.fixture.nativeElement.remove());
@@ -831,7 +830,7 @@ describe('NeatMessageBox', () => {
 
     it('the chosen one survives a copy of the same suggestions and is forgotten when they change', () => {
       const { element, host, fixture } = withSuggestions();
-      const set = (suggestions: readonly NeatQuickReply[]) => {
+      const set = (suggestions: readonly NeatSuggestion[]) => {
         host.suggestions.set(suggestions);
         fixture.detectChanges();
       };

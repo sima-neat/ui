@@ -57,7 +57,7 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/chat/src/lib/picture-reading.ts"
     },
     {
-      "name": "NEAT_QUICK_REPLY_LONG_LABEL",
+      "name": "NEAT_SUGGESTION_LONG_LABEL",
       "kind": "const",
       "type": "24",
       "doc": [
@@ -66,7 +66,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "How many characters a quick reply's label may have before an "
+              "text": "How many characters a suggestion's label may have before an "
             },
             {
               "kind": "code",
@@ -79,7 +79,7 @@ export const API: DocsEntry = {
           ]
         }
       ],
-      "source": "projects/neat-ui/chat/src/lib/quick-replies.ts"
+      "source": "projects/neat-ui/chat/src/lib/suggestions.ts"
     },
     {
       "name": "NeatChatDraft",
@@ -272,8 +272,8 @@ export const API: DocsEntry = {
           ]
         },
         {
-          "name": "replies",
-          "type": "readonly NeatQuickReply[]",
+          "name": "suggestions",
+          "type": "readonly NeatSuggestion[]",
           "optional": true,
           "doc": [
             {
@@ -281,12 +281,12 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Quick replies under the message ("
+                  "text": "Suggestions under the message ("
                 },
                 {
                   "kind": "ref",
-                  "text": "NeatQuickReply",
-                  "name": "NeatQuickReply"
+                  "text": "NeatSuggestion",
+                  "name": "NeatSuggestion"
                 },
                 {
                   "kind": "text",
@@ -310,18 +310,18 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "replyChosen"
+                  "text": "suggestionChosen"
                 },
                 {
                   "kind": "text",
-                  "text": "), shows the reply chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other replies (other labels or images) starts the group afresh; other values alone keep the reply chosen, so a new question takes a new message (id) or new labels or images."
+                  "text": "), shows the suggestion chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other suggestions (other labels or images) starts the group afresh; other values alone keep the suggestion chosen, so a new question takes a new message (id) or new labels or images."
                 }
               ]
             }
           ]
         },
         {
-          "name": "repliesStay",
+          "name": "suggestionsStay",
           "type": "boolean",
           "optional": true,
           "doc": [
@@ -330,7 +330,56 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The replies stay active after a tap, nothing marked as chosen: for replies with an effect of their own that may be tapped again, such as \"Show more\". A later message still ends them."
+                  "text": "The suggestions stay active after a tap, nothing marked as chosen: for suggestions with an effect of their own that may be tapped again, such as \"Show more\". A later message still ends them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLayout",
+          "type": "NeatSuggestionsLayout",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the suggestions are laid out ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestionsLayout",
+                  "name": "NeatSuggestionsLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, picks from them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions' group's accessible name, such as the question they answer (\"Which car\"); \"Suggestions\" by default. Not shown: the message above them is their visible question."
                 }
               ]
             }
@@ -879,7 +928,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "Quick replies:",
+              "text": "Suggestions:",
               "strong": true
             },
             {
@@ -888,7 +937,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "replies"
+              "text": "suggestions"
             },
             {
               "kind": "text",
@@ -896,8 +945,8 @@ export const API: DocsEntry = {
             },
             {
               "kind": "ref",
-              "text": "NeatQuickReply",
-              "name": "NeatQuickReply"
+              "text": "NeatSuggestion",
+              "name": "NeatSuggestion"
             },
             {
               "kind": "text",
@@ -921,23 +970,39 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "neat-quick-replies"
+              "text": "neat-suggestions"
             },
             {
               "kind": "text",
-              "text": " group; "
+              "text": " group laid out by the message's "
             },
             {
               "kind": "code",
-              "text": "replyChosen"
+              "text": "suggestionsLayout"
             },
             {
               "kind": "text",
-              "text": " reports a tap with its message, and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the reply chosen and the group stops taking taps, the chosen reply shown as pressed. A message with "
+              "text": " and named by its "
             },
             {
               "kind": "code",
-              "text": "repliesStay"
+              "text": "suggestionsLabel"
+            },
+            {
+              "kind": "text",
+              "text": "; "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionChosen"
+            },
+            {
+              "kind": "text",
+              "text": " reports a tap with its message, and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen suggestion shown as pressed. A message with "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsStay"
             },
             {
               "kind": "text",
@@ -945,11 +1010,11 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "repliesActive"
+              "text": "suggestionsActive"
             },
             {
               "kind": "text",
-              "text": " lets the app overrule both rules for any message. The chosen reply is kept by message id, so it survives new copies of the messages, and is forgotten when the message's replies change (other labels or images) or the message goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard."
+              "text": " lets the app overrule both rules for any message. The chosen suggestion is kept by message id, so it survives new copies of the messages, and is forgotten when the message's suggestions change (other labels or images) or the message goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard."
             }
           ]
         },
@@ -979,7 +1044,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Quick replies that appear taking taps are announced once by their number (\"3 suggestions\"), not read out. Latest leaves the focus on the log."
+              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Suggestions are announced by their number (\"3 suggestions\"), not read out, once when they appear taking taps and once when a group starts taking taps again (the app's "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsActive"
+            },
+            {
+              "kind": "text",
+              "text": "). Latest leaves the focus on the log."
             }
           ]
         }
@@ -1329,7 +1402,7 @@ export const API: DocsEntry = {
           ]
         },
         {
-          "name": "repliesActive",
+          "name": "suggestionsActive",
           "type": "(message: NeatChatMessage) => boolean | undefined",
           "doc": [
             {
@@ -1337,11 +1410,11 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The app's say over whether a message's quick replies take a tap, asked for each message that shows them: true makes them active, false inactive, and undefined (or no function, the default) leaves the transcript's rule, active until one is chosen (unless "
+                  "text": "The app's say over whether a message's suggestions take a tap, asked for each message that shows them: true makes them active, false inactive, and undefined (or no function, the default) leaves the transcript's rule, active until one is chosen (unless "
                 },
                 {
                   "kind": "code",
-                  "text": "repliesStay"
+                  "text": "suggestionsStay"
                 },
                 {
                   "kind": "text",
@@ -1352,26 +1425,26 @@ export const API: DocsEntry = {
             {
               "kind": "code",
               "language": "ts",
-              "code": "// The board still waits for an answer to its question, whatever came after it.\nreadonly repliesActive = (message: NeatChatMessage) =>\n  message.id === this.board.openQuestion() || undefined;"
+              "code": "// The board still waits for an answer to its question, whatever came after it.\nreadonly suggestionsActive = (message: NeatChatMessage) =>\n  message.id === this.board.openQuestion() || undefined;"
             }
           ]
         }
       ],
       "outputs": [
         {
-          "name": "replyChosen",
-          "type": "{ message: NeatChatMessage; reply: NeatQuickReply }",
+          "name": "suggestionChosen",
+          "type": "{ message: NeatChatMessage; suggestion: NeatSuggestion }",
           "doc": [
             {
               "kind": "paragraph",
               "spans": [
                 {
                   "kind": "text",
-                  "text": "A quick reply under a message was tapped: the message, and the reply as it is in "
+                  "text": "A suggestion under a message was tapped: the message, and the suggestion as it is in the message's "
                 },
                 {
                   "kind": "code",
-                  "text": "replies"
+                  "text": "suggestions"
                 },
                 {
                   "kind": "text",
@@ -1770,8 +1843,8 @@ export const API: DocsEntry = {
             },
             {
               "kind": "ref",
-              "text": "NeatQuickReply",
-              "name": "NeatQuickReply"
+              "text": "NeatSuggestion",
+              "name": "NeatSuggestion"
             },
             {
               "kind": "text",
@@ -1779,7 +1852,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "neat-quick-replies"
+              "text": "neat-suggestions"
             },
             {
               "kind": "text",
@@ -2139,7 +2212,7 @@ export const API: DocsEntry = {
         },
         {
           "name": "suggestions",
-          "type": "readonly NeatQuickReply[]",
+          "type": "readonly NeatSuggestion[]",
           "default": "[]",
           "doc": [
             {
@@ -2151,8 +2224,8 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "ref",
-                  "text": "NeatQuickReply",
-                  "name": "NeatQuickReply"
+                  "text": "NeatSuggestion",
+                  "name": "NeatSuggestion"
                 },
                 {
                   "kind": "text",
@@ -2196,7 +2269,7 @@ export const API: DocsEntry = {
         },
         {
           "name": "suggestionsLayout",
-          "type": "NeatQuickRepliesLayout",
+          "type": "NeatSuggestionsLayout",
           "default": "'auto'",
           "doc": [
             {
@@ -2208,8 +2281,8 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "ref",
-                  "text": "NeatQuickRepliesLayout",
-                  "name": "NeatQuickRepliesLayout"
+                  "text": "NeatSuggestionsLayout",
+                  "name": "NeatSuggestionsLayout"
                 },
                 {
                   "kind": "text",
@@ -2358,7 +2431,7 @@ export const API: DocsEntry = {
         },
         {
           "name": "suggestionChosen",
-          "type": "NeatQuickReply",
+          "type": "NeatSuggestion",
           "doc": [
             {
               "kind": "paragraph",
@@ -2971,47 +3044,170 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/chat/src/lib/push-to-talk.ts"
     },
     {
-      "name": "NeatQuickReplies",
-      "kind": "component",
+      "name": "NeatSuggestion",
+      "kind": "interface",
       "typeParameters": [
         "T = unknown"
       ],
-      "selector": "neat-quick-replies",
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The text on its button; also the image's alternative text."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "type": "T",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the app needs to act on the tap: any type, never read by the kit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A picture shown above the label, such as a crop of the object it names: an address an "
+                },
+                {
+                  "kind": "code",
+                  "text": "img"
+                },
+                {
+                  "kind": "text",
+                  "text": " shows, a data URL included. A suggestion with an image lays an "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " group out as tiles; a "
+                },
+                {
+                  "kind": "code",
+                  "text": "row"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "column"
+                },
+                {
+                  "kind": "text",
+                  "text": " the app forces shows no images."
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "doc": [
         {
           "kind": "paragraph",
           "spans": [
             {
               "kind": "text",
-              "text": "A group of quick replies: suggestions the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or questions to ask next."
+              "text": "A suggestion: something the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next. The app sets every suggestion and handles its tap; the kit only shows "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " (and "
+            },
+            {
+              "kind": "code",
+              "text": "image"
+            },
+            {
+              "kind": "text",
+              "text": ") and hands the suggestion back as it was given, "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " untouched."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
+    },
+    {
+      "name": "NeatSuggestions",
+      "kind": "component",
+      "typeParameters": [
+        "T = unknown"
+      ],
+      "selector": "neat-suggestions",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A group of suggestions: what the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or questions to ask next."
             }
           ]
         },
         {
           "kind": "code",
           "language": "html",
-          "code": "<neat-quick-replies\n  label=\"Which car\"\n  [replies]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (choose)=\"follow($event)\"\n/>"
+          "code": "<neat-suggestions\n  label=\"Which car\"\n  [suggestions]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (choose)=\"follow($event)\"\n/>"
         },
         {
           "kind": "code",
           "language": "ts",
-          "code": "readonly cars: NeatQuickReply<number>[] = [\n  { label: '1', value: 11 },\n  { label: '2', value: 12 },\n];\nreadonly picked = signal<NeatQuickReply<number> | null>(null);\n\nfollow(reply: NeatQuickReply<number>): void {\n  this.picked.set(reply);\n  this.board.follow(reply.value);\n}"
+          "code": "readonly cars: NeatSuggestion<number>[] = [\n  { label: '1', value: 11 },\n  { label: '2', value: 12 },\n];\nreadonly picked = signal<NeatSuggestion<number> | null>(null);\n\nfollow(suggestion: NeatSuggestion<number>): void {\n  this.picked.set(suggestion);\n  this.board.follow(suggestion.value);\n}"
         },
         {
           "kind": "paragraph",
           "spans": [
             {
               "kind": "text",
-              "text": "The app sets every reply ("
+              "text": "The app sets every suggestion ("
             },
             {
               "kind": "ref",
-              "text": "NeatQuickReply",
-              "name": "NeatQuickReply"
+              "text": "NeatSuggestion",
+              "name": "NeatSuggestion"
             },
             {
               "kind": "text",
-              "text": ": a label, a value of any type, an optional image) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped reply as it was given, nothing more."
+              "text": ": a label, a value of any type, an optional image) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more."
             }
           ]
         },
@@ -3037,8 +3233,8 @@ export const API: DocsEntry = {
             },
             {
               "kind": "ref",
-              "text": "NeatQuickRepliesLayout",
-              "name": "NeatQuickRepliesLayout"
+              "text": "NeatSuggestionsLayout",
+              "name": "NeatSuggestionsLayout"
             },
             {
               "kind": "text",
@@ -3046,12 +3242,12 @@ export const API: DocsEntry = {
             },
             {
               "kind": "ref",
-              "text": "NEAT_QUICK_REPLY_LONG_LABEL",
-              "name": "NEAT_QUICK_REPLY_LONG_LABEL"
+              "text": "NEAT_SUGGESTION_LONG_LABEL",
+              "name": "NEAT_SUGGESTION_LONG_LABEL"
             },
             {
               "kind": "text",
-              "text": " makes it a column of full-width buttons, and an image makes it tiles, each its image above its label (a reply without one gets a placeholder). Images show only as tiles: a "
+              "text": " makes it a column of full-width buttons, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). Images show only as tiles: a "
             },
             {
               "kind": "code",
@@ -3089,7 +3285,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", one button per reply, so Tab reaches each and Enter or Space taps it. An image's alternative text is its label."
+              "text": ", one button per suggestion, so Tab reaches each and Enter or Space taps it. An image's alternative text is its label."
             }
           ]
         },
@@ -3111,7 +3307,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " to the tapped reply and "
+              "text": " to the tapped suggestion and "
             },
             {
               "kind": "code",
@@ -3119,7 +3315,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", and the group stays in view with the chosen reply shown as pressed; to keep the group active (a \"Show more\"), it sets neither. While "
+              "text": ", and the group stays in view with the chosen suggestion shown as pressed; to keep the group active (a \"Show more\"), it sets neither. While "
             },
             {
               "kind": "code",
@@ -3198,7 +3394,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "code",
-              "text": "replies"
+              "text": "suggestions"
             },
             {
               "kind": "text",
@@ -3209,8 +3405,8 @@ export const API: DocsEntry = {
       ],
       "inputs": [
         {
-          "name": "replies",
-          "type": "readonly NeatQuickReply<T>[]",
+          "name": "suggestions",
+          "type": "readonly NeatSuggestion<T>[]",
           "required": true,
           "doc": [
             {
@@ -3218,7 +3414,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The replies, in their order: one button each."
+                  "text": "The suggestions, in their order: one button each."
                 }
               ]
             }
@@ -3226,7 +3422,7 @@ export const API: DocsEntry = {
         },
         {
           "name": "layout",
-          "type": "NeatQuickRepliesLayout",
+          "type": "NeatSuggestionsLayout",
           "default": "'auto'",
           "doc": [
             {
@@ -3238,8 +3434,8 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "ref",
-                  "text": "NeatQuickRepliesLayout",
-                  "name": "NeatQuickRepliesLayout"
+                  "text": "NeatSuggestionsLayout",
+                  "name": "NeatSuggestionsLayout"
                 },
                 {
                   "kind": "text",
@@ -3275,7 +3471,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " from the replies."
+                  "text": " from the suggestions."
                 }
               ]
             }
@@ -3300,7 +3496,7 @@ export const API: DocsEntry = {
         },
         {
           "name": "chosen",
-          "type": "NeatQuickReply<T> | null",
+          "type": "NeatSuggestion<T> | null",
           "default": "null",
           "doc": [
             {
@@ -3308,7 +3504,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The reply to show as chosen, pressed, also while "
+                  "text": "The suggestion to show as chosen, pressed, also while "
                 },
                 {
                   "kind": "code",
@@ -3320,11 +3516,11 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "code",
-                  "text": "replies"
+                  "text": "suggestions"
                 },
                 {
                   "kind": "text",
-                  "text": ", the same object. One that is not among them (the app replaced the replies) marks nothing. While one is shown, every button of the group says whether it is the chosen one ("
+                  "text": ", the same object. One that is not among them (the app replaced the suggestions) marks nothing. While one is shown, every button of the group says whether it is the chosen one ("
                 },
                 {
                   "kind": "code",
@@ -3341,14 +3537,14 @@ export const API: DocsEntry = {
         {
           "name": "label",
           "type": "string",
-          "default": "'Quick replies'",
+          "default": "'Suggestions'",
           "doc": [
             {
               "kind": "paragraph",
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The group's accessible name, such as the question the replies answer."
+                  "text": "The group's accessible name, such as the question the suggestions answer."
                 }
               ]
             }
@@ -3358,18 +3554,18 @@ export const API: DocsEntry = {
       "outputs": [
         {
           "name": "choose",
-          "type": "NeatQuickReply<T>",
+          "type": "NeatSuggestion<T>",
           "doc": [
             {
               "kind": "paragraph",
               "spans": [
                 {
                   "kind": "text",
-                  "text": "A reply was tapped: the reply itself, as it is in "
+                  "text": "A suggestion was tapped: the suggestion itself, as it is in "
                 },
                 {
                   "kind": "code",
-                  "text": "replies"
+                  "text": "suggestions"
                 },
                 {
                   "kind": "text",
@@ -3380,10 +3576,10 @@ export const API: DocsEntry = {
           ]
         }
       ],
-      "source": "projects/neat-ui/chat/src/lib/quick-replies.ts"
+      "source": "projects/neat-ui/chat/src/lib/suggestions.ts"
     },
     {
-      "name": "NeatQuickRepliesLayout",
+      "name": "NeatSuggestionsLayout",
       "kind": "type",
       "definition": "'auto' | 'row' | 'column' | 'tiles'",
       "doc": [
@@ -3392,7 +3588,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "How a group of quick replies is laid out:"
+              "text": "How a group of suggestions is laid out:"
             }
           ]
         },
@@ -3414,7 +3610,7 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": " when any reply has an image, else "
+                "text": " when any suggestion has an image, else "
               },
               {
                 "kind": "code",
@@ -3426,8 +3622,8 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "ref",
-                "text": "NEAT_QUICK_REPLY_LONG_LABEL",
-                "name": "NEAT_QUICK_REPLY_LONG_LABEL"
+                "text": "NEAT_SUGGESTION_LONG_LABEL",
+                "name": "NEAT_SUGGESTION_LONG_LABEL"
               },
               {
                 "kind": "text",
@@ -3469,132 +3665,9 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": ": a grid of tiles, each its image above its label, a placeholder where a reply has none."
+                "text": ": a grid of tiles, each its image above its label, a placeholder where a suggestion has none."
               }
             ]
-          ]
-        }
-      ],
-      "source": "projects/neat-ui/chat/src/lib/types.ts"
-    },
-    {
-      "name": "NeatQuickReply",
-      "kind": "interface",
-      "typeParameters": [
-        "T = unknown"
-      ],
-      "members": [
-        {
-          "name": "label",
-          "type": "string",
-          "doc": [
-            {
-              "kind": "paragraph",
-              "spans": [
-                {
-                  "kind": "text",
-                  "text": "The text on its button; also the image's alternative text."
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "value",
-          "type": "T",
-          "doc": [
-            {
-              "kind": "paragraph",
-              "spans": [
-                {
-                  "kind": "text",
-                  "text": "What the app needs to act on the tap: any type, never read by the kit."
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "image",
-          "type": "string",
-          "optional": true,
-          "doc": [
-            {
-              "kind": "paragraph",
-              "spans": [
-                {
-                  "kind": "text",
-                  "text": "A picture shown above the label, such as a crop of the object it names: an address an "
-                },
-                {
-                  "kind": "code",
-                  "text": "img"
-                },
-                {
-                  "kind": "text",
-                  "text": " shows, a data URL included. A reply with an image lays an "
-                },
-                {
-                  "kind": "code",
-                  "text": "auto"
-                },
-                {
-                  "kind": "text",
-                  "text": " group out as tiles; a "
-                },
-                {
-                  "kind": "code",
-                  "text": "row"
-                },
-                {
-                  "kind": "text",
-                  "text": " or "
-                },
-                {
-                  "kind": "code",
-                  "text": "column"
-                },
-                {
-                  "kind": "text",
-                  "text": " the app forces shows no images."
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "doc": [
-        {
-          "kind": "paragraph",
-          "spans": [
-            {
-              "kind": "text",
-              "text": "A quick reply: one suggestion the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next. The app sets every reply and handles its tap; the kit only shows "
-            },
-            {
-              "kind": "code",
-              "text": "label"
-            },
-            {
-              "kind": "text",
-              "text": " (and "
-            },
-            {
-              "kind": "code",
-              "text": "image"
-            },
-            {
-              "kind": "text",
-              "text": ") and hands the reply back as it was given, "
-            },
-            {
-              "kind": "code",
-              "text": "value"
-            },
-            {
-              "kind": "text",
-              "text": " untouched."
-            }
           ]
         }
       ],

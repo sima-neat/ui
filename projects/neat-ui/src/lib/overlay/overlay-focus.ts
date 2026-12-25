@@ -123,7 +123,7 @@ export class OverlayFocus {
  * The first tabbable element after `element` in the page's document order, where Tab would go from
  * it (its own tabbable descendants first), leaving out `excluded`'s subtree; null when there is
  * none. Judged as `tabbablesIn` judges. `OverlayFocus` carries the Tab order past a panel with it,
- * and the chat's transcript and message box move the focus on from quick replies that stop taking a
+ * and the chat's transcript and message box move the focus on from suggestions that stop taking a
  * tap.
  */
 export function tabbableAfter(
@@ -178,7 +178,7 @@ function tabbableWalker(
 
 /**
  * Whether Tab stops at `element`, as `tabbablesIn` and `tabbableAfter` judge: tabbable by CDK's
- * `InteractivityChecker`, not disabled, and drawn. The chat's quick replies ask it of the element
+ * `InteractivityChecker`, not disabled, and drawn. The chat's suggestions ask it of the element
  * they noted as following a group before handing the focus to it.
  */
 export function tabbable(interactivity: InteractivityChecker, element: HTMLElement): boolean {

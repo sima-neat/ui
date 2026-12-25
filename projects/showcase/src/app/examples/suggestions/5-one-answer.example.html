@@ -1,7 +1,7 @@
 <p>Which car should the board follow?</p>
-<neat-quick-replies
+<neat-suggestions
   label="Which car"
-  [replies]="cars"
+  [suggestions]="cars"
   [chosen]="picked()"
   [disabled]="picked() !== null"
   (choose)="picked.set($event)"
