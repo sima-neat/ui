@@ -1,0 +1,47 @@
+/*
+ * The group's own layout; its buttons are the kit's, with `wrap` and, as tiles, `stacked`. A row of
+ * them that wraps, as the kit spaces such a row; a column across the width; or a grid of tiles.
+ * Never wider than the place it is put in.
+ */
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+  min-inline-size: 0;
+}
+
+:host([data-layout='column']) {
+  flex-direction: column;
+}
+
+/*
+ * Tiles in columns of at least 7rem (or the whole row, where it is narrower), as many as fit; the
+ * columns share the row's width, so a few tiles leave the row's empty columns at its end.
+ */
+:host([data-layout='tiles']) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+}
+
+/* A tile's image: square, across the tile's width, the button's rounded corners clipping it. */
+.image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* Where a reply has no image: the image's square, in the border's gray, apart from the tile. */
+.placeholder {
+  background: var(--border);
+}
+
+/*
+ * A tile's caption, under the image: it takes the rest of the tile when a neighbor's longer caption
+ * makes the row taller, so the images stay level at the top.
+ */
+.caption {
+  flex-grow: 1;
+  padding: var(--neat-space-2);
+  text-align: center;
+}

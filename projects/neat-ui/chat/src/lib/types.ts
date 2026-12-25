@@ -54,6 +54,35 @@ export interface NeatChatMessage {
   readonly speech?: NeatSpeech;
 }
 
+/**
+ * A quick reply: one suggestion the visitor can tap instead of typing, such as a number to pick a
+ * candidate by or a question to ask next. The app sets every reply and handles its tap; the kit only
+ * shows `label` (and `image`) and hands the reply back as it was given, `value` untouched.
+ */
+export interface NeatQuickReply<T = unknown> {
+  /** The text on its button; also the image's alternative text. */
+  readonly label: string;
+  /** What the app needs to act on the tap: any type, never read by the kit. */
+  readonly value: T;
+  /**
+   * A picture shown above the label, such as a crop of the object it names: an address an `img`
+   * shows, a data URL included. A reply with an image lays an `auto` group out as tiles; a `row` or
+   * `column` the app forces shows no images.
+   */
+  readonly image?: string;
+}
+
+/**
+ * How a group of quick replies is laid out:
+ *
+ * - `auto`, the default: `tiles` when any reply has an image, else `column` when any label is
+ *   longer than `NEAT_QUICK_REPLY_LONG_LABEL`, else `row`;
+ * - `row`: side by side, wrapping onto the next line, labels alone (no images);
+ * - `column`: one per line, across the width, labels alone (no images);
+ * - `tiles`: a grid of tiles, each its image above its label, a placeholder where a reply has none.
+ */
+export type NeatQuickRepliesLayout = 'auto' | 'row' | 'column' | 'tiles';
+
 /** What the message box sends: the question's text and its pictures. */
 export interface NeatChatDraft {
   readonly text: string;

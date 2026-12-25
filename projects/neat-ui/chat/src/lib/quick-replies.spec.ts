@@ -1,0 +1,331 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NEAT_QUICK_REPLY_LONG_LABEL as LONG_LABEL, NeatQuickReplies } from './quick-replies';
+import quickRepliesStyles from './quick-replies.css' with { loader: 'text' };
+import type { NeatQuickRepliesLayout, NeatQuickReply } from './types';
+
+/** A value of the app's own type, which the kit must hand back untouched. */
+interface Candidate {
+  readonly track: number;
+}
+
+const NUMBERS: readonly NeatQuickReply<Candidate>[] = [
+  { label: '1', value: { track: 11 } },
+  { label: '2', value: { track: 12 } },
+  { label: 'All of them', value: { track: 0 } },
+];
+
+@Component({
+  imports: [NeatQuickReplies],
+  template: `<neat-quick-replies
+    [replies]="replies()"
+    [layout]="layout()"
+    [disabled]="disabled()"
+    [chosen]="chosen()"
+    [label]="label()"
+    (choose)="taps.push($event)"
+  />`,
+})
+class Host {
+  readonly replies = signal<readonly NeatQuickReply<Candidate>[]>(NUMBERS);
+  readonly layout = signal<NeatQuickRepliesLayout>('auto');
+  readonly disabled = signal(false);
+  readonly chosen = signal<NeatQuickReply<Candidate> | null>(null);
+  readonly label = signal('Quick replies');
+  readonly taps: NeatQuickReply<Candidate>[] = [];
+}
+
+function render() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const host = fixture.componentInstance;
+  const group = () => fixture.nativeElement.querySelector('neat-quick-replies') as HTMLElement;
+  const buttons = () => [...group().querySelectorAll('button')];
+  const set = (change: () => void) => {
+    change();
+    fixture.detectChanges();
+  };
+  return { host, group, buttons, set };
+}
+
+/** A reply whose label is just too long for a row. */
+const longLabel = (from: string) => from.padEnd(LONG_LABEL + 1, '.');
+
+/** A rule's declarations in the component's stylesheet, by its exact selector. */
+const rule = (selector: string): string | undefined =>
+  new RegExp(
+    `(?:^|\\}\\n\\n|\\*/\\n)${selector.replace(/[[\]()]/g, '\\$&')}\\s*\\{([^}]*)\\}`,
+    'm',
+  ).exec(quickRepliesStyles)?.[1];
+
+describe('NeatQuickReplies', () => {
+  it('is a group named by its label, one small outlined button per reply', () => {
+    const { group, buttons, set, host } = render();
+
+    expect(group().getAttribute('role')).toBe('group');
+    expect(group().getAttribute('aria-label')).toBe('Quick replies');
+    expect(buttons().map((button) => [button.textContent?.trim(), button.type])).toEqual([
+      ['1', 'button'],
+      ['2', 'button'],
+      ['All of them', 'button'],
+    ]);
+    // The kit's button, outlined and small: its border shows on a card in both themes, where the
+    // secondary fill is the card's own color in dark.
+    expect(buttons().every((button) => button.dataset['slot'] === 'button')).toBe(true);
+    expect(buttons()[0].classList).toContain('border-border');
+    expect(buttons()[0].classList).not.toContain('bg-secondary');
+    // Small: its one-line height, as the least height of a label that wraps.
+    expect(buttons()[0].classList).toContain('min-h-8');
+
+    set(() => host.label.set('Which car'));
+    expect(group().getAttribute('aria-label')).toBe('Which car');
+  });
+
+  it('is no group while it has no replies: nothing to name', () => {
+    const { group, buttons, set, host } = render();
+    set(() => host.replies.set([]));
+
+    expect(buttons()).toEqual([]);
+    expect(group().hasAttribute('role')).toBe(false);
+    expect(group().hasAttribute('aria-label')).toBe(false);
+
+    set(() => host.replies.set(NUMBERS));
+    expect(group().getAttribute('role')).toBe('group');
+    expect(group().getAttribute('aria-label')).toBe('Quick replies');
+  });
+
+  it('styles only its own layout and parts, never the kit button’s geometry', () => {
+    // The buttons' look comes from NeatButton's inputs (`wrap`, `stacked`), not from overrides.
+    const rules = quickRepliesStyles.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(rules).not.toMatch(/\.reply|button|block-size|padding-block|white-space/);
+  });
+
+  describe('layout', () => {
+    it('is a row while every label is short, up to NEAT_QUICK_REPLY_LONG_LABEL characters', () => {
+      const { group, set, host } = render();
+      expect(group().dataset['layout']).toBe('row');
+
+      set(() => host.replies.set([{ label: 'x'.repeat(LONG_LABEL), value: { track: 1 } }]));
+      expect(LONG_LABEL).toBe(24);
+      expect(group().dataset['layout']).toBe('row');
+    });
+
+    it('is a column once any label is longer', () => {
+      const { group, set, host } = render();
+      set(() =>
+        host.replies.set([
+          ...NUMBERS,
+          { label: longLabel('Follow the blue'), value: { track: 3 } },
+        ]),
+      );
+      expect(group().dataset['layout']).toBe('column');
+    });
+
+    it('is tiles once any reply has an image, however long its labels', () => {
+      const { group, set, host } = render();
+      set(() =>
+        host.replies.set([
+          { label: longLabel('A car'), value: { track: 1 } },
+          { label: '2', value: { track: 2 }, image: 'data:image/png;base64,AAAA' },
+        ]),
+      );
+      expect(group().dataset['layout']).toBe('tiles');
+    });
+
+    it('is the one the app forces, whatever the replies', () => {
+      const { group, buttons, set, host } = render();
+      set(() => host.layout.set('column'));
+      expect(group().dataset['layout']).toBe('column');
+
+      set(() => host.layout.set('tiles'));
+      expect(group().dataset['layout']).toBe('tiles');
+
+      set(() => {
+        host.replies.set([{ label: '1', value: { track: 1 }, image: 'one.png' }]);
+        host.layout.set('row');
+      });
+      expect(group().dataset['layout']).toBe('row');
+      // A row shows the labels alone: the images are the tiles'.
+      expect(buttons()[0].querySelector('img')).toBeNull();
+      expect(buttons()[0].textContent?.trim()).toBe('1');
+    });
+  });
+
+  it('emits the tapped reply as the app gave it, its value of any type untouched', () => {
+    const { buttons, host } = render();
+
+    buttons()[2].click();
+    buttons()[0].click();
+
+    expect(host.taps).toEqual([NUMBERS[2], NUMBERS[0]]);
+    expect(host.taps[0]).toBe(NUMBERS[2]);
+    expect(host.taps[0].value).toBe(NUMBERS[2].value);
+  });
+
+  it('is reached by Tab while active, each reply a button Enter and Space press', () => {
+    const { buttons } = render();
+    for (const button of buttons()) {
+      expect(button.disabled).toBe(false);
+      expect(button.tabIndex).toBe(0);
+    }
+  });
+
+  it('takes no tap while disabled, its buttons kept in view but out of the Tab order', () => {
+    const { buttons, set, host } = render();
+    set(() => host.disabled.set(true));
+
+    expect(buttons()).toHaveLength(3);
+    expect(buttons().every((button) => button.disabled)).toBe(true);
+    buttons()[0].click();
+    expect(host.taps).toEqual([]);
+
+    set(() => host.disabled.set(false));
+    buttons()[0].click();
+    expect(host.taps).toEqual([NUMBERS[0]]);
+  });
+
+  describe('the chosen reply', () => {
+    const pressed = (buttons: HTMLButtonElement[]) =>
+      buttons.map((button) => button.getAttribute('aria-pressed'));
+
+    it('marks none while nothing is chosen: plain buttons, not toggles', () => {
+      const { buttons } = render();
+      expect(pressed(buttons())).toEqual([null, null, null]);
+    });
+
+    it('shows as pressed, the others as not, with the kit’s pressed look', () => {
+      const { buttons, set, host } = render();
+      set(() => host.chosen.set(NUMBERS[1]));
+
+      expect(pressed(buttons())).toEqual(['false', 'true', 'false']);
+      expect(buttons()[1].classList).toContain('bg-foreground');
+      expect(buttons()[0].classList).not.toContain('bg-foreground');
+    });
+
+    it('stays shown while the group is disabled', () => {
+      const { buttons, set, host } = render();
+      set(() => {
+        host.chosen.set(NUMBERS[0]);
+        host.disabled.set(true);
+      });
+
+      expect(buttons()[0].disabled).toBe(true);
+      expect(pressed(buttons())).toEqual(['true', 'false', 'false']);
+    });
+
+    it('is the very reply object: an equal copy, or one of another set, marks nothing', () => {
+      const { buttons, set, host } = render();
+      set(() => host.chosen.set({ ...NUMBERS[1] }));
+      expect(pressed(buttons())).toEqual([null, null, null]);
+
+      // The app replaced the replies: the old chosen one is not among them.
+      set(() => {
+        host.chosen.set(NUMBERS[1]);
+        host.replies.set(NUMBERS.map((reply) => ({ ...reply })));
+      });
+      expect(pressed(buttons())).toEqual([null, null, null]);
+    });
+  });
+
+  describe('tiles', () => {
+    const MIXED: readonly NeatQuickReply<Candidate>[] = [
+      { label: '1', value: { track: 1 }, image: 'data:image/png;base64,AAAA' },
+      { label: '2', value: { track: 2 } },
+    ];
+
+    it('shows each image above its label, its alternative text the label', () => {
+      const { buttons, set, host } = render();
+      set(() => host.replies.set(MIXED));
+
+      const tile = buttons()[0];
+      const image = tile.querySelector('img')!;
+      expect(image.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+      expect(image.alt).toBe('1');
+      // The image comes first; the caption repeats its alternative text and is hidden from
+      // assistive technology, so the button's name is the label once.
+      expect(tile.firstElementChild).toBe(image);
+      const caption = tile.querySelector('.caption')!;
+      expect(caption.textContent?.trim()).toBe('1');
+      expect(caption.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('draws a placeholder for a reply without an image, its caption then the name', () => {
+      const { buttons, set, host } = render();
+      set(() => host.replies.set(MIXED));
+
+      const tile = buttons()[1];
+      expect(tile.querySelector('img')).toBeNull();
+      const placeholder = tile.querySelector('.placeholder')!;
+      expect(placeholder).not.toBeNull();
+      expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+      expect(tile.firstElementChild).toBe(placeholder);
+      const caption = tile.querySelector('.caption')!;
+      expect(caption.textContent?.trim()).toBe('2');
+      expect(caption.hasAttribute('aria-hidden')).toBe(false);
+    });
+
+    it('lays the tiles out as a grid, each image square, filled and at the tile’s top', () => {
+      expect(rule(":host([data-layout='tiles'])")).toMatch(/display:\s*grid/);
+      expect(rule(":host([data-layout='tiles'])")).toMatch(
+        /grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(100%, [\d.]+rem\), 1fr\)\)/,
+      );
+      const image = rule('.image');
+      expect(image).toMatch(/aspect-ratio:\s*1/);
+      expect(image).toMatch(/object-fit:\s*cover/);
+      expect(rule('.placeholder')).toMatch(/background:\s*var\(--border\)/);
+      // A neighbor's longer caption makes the row taller: the caption takes the rest, so the
+      // images stay level at the top.
+      expect(rule('.caption')).toMatch(/flex-grow:\s*1/);
+    });
+
+    it('draws each tile as a stacked kit button, its image edge to edge', () => {
+      const { buttons, set, host } = render();
+      expect(buttons()[0].classList).not.toContain('flex-col');
+
+      set(() => host.replies.set(MIXED));
+      for (const tile of buttons()) {
+        expect([...tile.classList]).toEqual(
+          expect.arrayContaining(['flex-col', 'justify-start', 'p-0', 'overflow-hidden']),
+        );
+      }
+    });
+  });
+
+  describe('a long label', () => {
+    /** The classes of the kit button's `wrap`. */
+    const WRAPS = ['h-auto', 'min-h-8', 'whitespace-normal', 'wrap-anywhere', 'max-w-full'];
+
+    it('wraps inside its button, which grows with it and is never wider than the group', () => {
+      const { buttons, set, host } = render();
+      set(() => host.replies.set([{ label: 'word '.repeat(40).trim(), value: { track: 1 } }]));
+
+      expect(buttons()[0].textContent?.trim()).toBe('word '.repeat(40).trim());
+      expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));
+      expect(buttons()[0].classList).not.toContain('whitespace-nowrap');
+    });
+
+    it('stays in the column across its width, the text at its start', () => {
+      const { group, buttons, set, host } = render();
+      set(() =>
+        host.replies.set([{ label: longLabel('Describe the truck'), value: { track: 1 } }]),
+      );
+
+      expect(group().dataset['layout']).toBe('column');
+      expect(rule(":host([data-layout='column'])")).toMatch(/flex-direction:\s*column/);
+      expect([...buttons()[0].classList]).toEqual(
+        expect.arrayContaining(['justify-start', 'text-start']),
+      );
+    });
+
+    it('wraps in every layout, a row the app forces too', () => {
+      const { buttons, set, host } = render();
+      set(() => {
+        host.layout.set('row');
+        host.replies.set([{ label: longLabel('A row'), value: { track: 1 } }]);
+      });
+
+      expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));
+      expect(rule(':host')).toMatch(/flex-wrap:\s*wrap/);
+    });
+  });
+});
