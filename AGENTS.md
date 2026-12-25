@@ -307,6 +307,10 @@ look happens in one place. Every rule here protects that.
     `suggestionChosen`); and `NeatPushToTalk`, `neat-push-to-talk`, the button held or tapped to ask by
     voice, alone or in the box, with `recording`, `transcribing`, `disabled`, `maxSeconds`,
     `recorded` and its `listeningMotion` (a `NeatListeningMotion` of `NEAT_LISTENING_MOTIONS`);
+    and `NeatQuickReplies`, `neat-quick-replies`, a group of quick replies (`NeatQuickReply`: a
+    label, a value of the app's, an optional image) with `layout` (a `NeatQuickRepliesLayout`,
+    `auto` a column past `NEAT_QUICK_REPLY_LONG_LABEL`), `chosen`, `disabled`, `label` and
+    `choose`, which the transcript and the message box draw and an app can use on its own;
     how they are drawn is under "How the chat parts are drawn" below) and `charts` (live
     metric charts, drawn as SVG but for the heatmap, the score bars and the label timeline, which are
     HTML: `NeatSparkline`, `NeatTimeChart`,
@@ -2206,6 +2210,16 @@ owns, the kit draws it.
   done, so a screen reader hears no tokens. The region is `live-region.ts`, which the message box
   has too: each announcement is a new element in it, so the same words said twice ("4 suggestions"
   for the next question) are heard twice.
+- **A group of quick replies is the kit's buttons in a layout of its own.** `neat-quick-replies`
+  draws each reply as a `NeatButton`, `outlined` and `small` (an outline shows on a card in both
+  themes, where `secondary`'s fill is the card's own color in dark), with `wrap`, and as tiles
+  `stacked`; its stylesheet lays out the group (a row that wraps, a column, a grid of tiles at least
+  7rem wide, a placeholder square for a tile without an image) and never the buttons. `auto` picks
+  tiles when any reply has an image, a column when any label is longer than
+  `NEAT_QUICK_REPLY_LONG_LABEL` (24 characters, measured against the design's mockups), else a
+  row. The group only shows and emits: which reply is chosen (`chosen`, the kit's pressed look)
+  and whether it takes taps (`disabled`) are its user's, so "one answer" and "stays active" are the
+  transcript's and the message box's rules, below, and an app's when it uses the group alone.
 - **A message's quick replies are the transcript's, not the footer's.** A message's `replies` show
   under it, after the app's footer, once it is `done` or `stopped`, as a `neat-quick-replies` group
   (`data-slot="message-replies"`, so it takes the message's side). Why built in rather than left to

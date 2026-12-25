@@ -692,7 +692,9 @@ Component from `@sima-palette/ui/chat`, selector `neat-chat-transcript`.
 
 **It scrolls itself**, as the page's one scroll area (put it in `neat-page scroll="none"` with its parent giving it the height): it follows a growing reply (and a picture that loads) while the reader is at the end, stops as soon as they scroll up, and then shows Latest, which goes back to the end and follows again. A question the visitor sends brings it back to the end too.
 
-**For assistive technology** it is a `log` named by `label` that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads "Reply finished:" and its beginning, and "Reply failed:" and why when it fails. Latest leaves the focus on the log.
+**Quick replies:** a message's `replies` ([`NeatQuickReply`](../components/quick-replies.md#neatquickreply)) show under it, after the app's footer, once it is `done` or `stopped`, as a `neat-quick-replies` group; `replyChosen` reports a tap with its message, and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the reply chosen and the group stops taking taps, the chosen reply shown as pressed. A message with `repliesStay` keeps its group active and marks nothing. Either way a group stops taking taps once a later message is in the conversation. `repliesActive` lets the app overrule both rules for any message. The chosen reply is kept by message id, so it survives new copies of the messages, and is forgotten when the message's replies change (other labels or images) or the message goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard.
+
+**For assistive technology** it is a `log` named by `label` that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads "Reply finished:" and its beginning, and "Reply failed:" and why when it fails. Quick replies that appear taking taps are announced once by their number ("3 suggestions"), not read out. Latest leaves the focus on the log.
 
 **Inputs**
 
@@ -740,6 +742,22 @@ Component from `@sima-palette/ui/chat`, selector `neat-chat-transcript`.
 
   How a reply being read aloud (its `speech`) shows how far the voice got ([`NeatSpeakingMotion`](../components/markdown.md#neatspeakingmotion)): `sentence`, the default and the still form, `equalizer`, or `waveform`, which adds a strip of the sentence's audio under the reply. Under reduced motion every motion is `sentence`.
 
+- **`repliesActive`** `(message: NeatChatMessage) => boolean | undefined`
+
+  The app's say over whether a message's quick replies take a tap, asked for each message that shows them: true makes them active, false inactive, and undefined (or no function, the default) leaves the transcript's rule, active until one is chosen (unless `repliesStay`) and while no later message exists. It may read signals: the transcript asks again when they change.
+
+  ```ts
+  // The board still waits for an answer to its question, whatever came after it.
+  readonly repliesActive = (message: NeatChatMessage) =>
+    message.id === this.board.openQuestion() || undefined;
+  ```
+
+**Outputs**
+
+- **`replyChosen`** `{ message: NeatChatMessage; reply: NeatQuickReply }`
+
+  A quick reply under a message was tapped: the message, and the reply as it is in `replies`.
+
 ### `NeatChatMessage`
 
 Interface from `@sima-palette/ui/chat`.
@@ -775,6 +793,14 @@ One message of a conversation, plain data the app owns: a question or a reply. W
 - **`speech`** `NeatSpeech`, optional
 
   What read aloud is saying of this reply now ([`NeatSpeech`](../components/markdown.md#neatspeech)): keep it on the last sentence played until the next begins, and clear it when reading ends.
+
+- **`replies`** `readonly NeatQuickReply[]`, optional
+
+  Quick replies under the message ([`NeatQuickReply`](../components/quick-replies.md#neatquickreply)), shown once it is `done` or `stopped`: the board's candidates to pick from, questions to ask next. The transcript reports a tap (`replyChosen`), shows the reply chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other replies (other labels or images) starts the group afresh; other values alone keep the reply chosen, so a new question takes a new message (id) or new labels or images.
+
+- **`repliesStay`** `boolean`, optional
+
+  The replies stay active after a tap, nothing marked as chosen: for replies with an effect of their own that may be tapped again, such as "Show more". A later message still ends them.
 
 ### `NeatChatRole`
 

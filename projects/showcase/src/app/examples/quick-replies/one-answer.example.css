@@ -1,0 +1,7 @@
+/* The question, its replies and what the app made of the tap, one under the other. */
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--neat-space-3);
+}

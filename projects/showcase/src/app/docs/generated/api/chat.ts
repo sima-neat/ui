@@ -57,6 +57,31 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/chat/src/lib/picture-reading.ts"
     },
     {
+      "name": "NEAT_QUICK_REPLY_LONG_LABEL",
+      "kind": "const",
+      "type": "24",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "How many characters a quick reply's label may have before an "
+            },
+            {
+              "kind": "code",
+              "text": "auto"
+            },
+            {
+              "kind": "text",
+              "text": " group is a column."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/quick-replies.ts"
+    },
+    {
       "name": "NeatChatDraft",
       "kind": "interface",
       "members": [
@@ -241,6 +266,71 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "): keep it on the last sentence played until the next begins, and clear it when reading ends."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "replies",
+          "type": "readonly NeatQuickReply[]",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Quick replies under the message ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatQuickReply",
+                  "name": "NeatQuickReply"
+                },
+                {
+                  "kind": "text",
+                  "text": "), shown once it is "
+                },
+                {
+                  "kind": "code",
+                  "text": "done"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "stopped"
+                },
+                {
+                  "kind": "text",
+                  "text": ": the board's candidates to pick from, questions to ask next. The transcript reports a tap ("
+                },
+                {
+                  "kind": "code",
+                  "text": "replyChosen"
+                },
+                {
+                  "kind": "text",
+                  "text": "), shows the reply chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other replies (other labels or images) starts the group afresh; other values alone keep the reply chosen, so a new question takes a new message (id) or new labels or images."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repliesStay",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The replies stay active after a tap, nothing marked as chosen: for replies with an effect of their own that may be tapped again, such as \"Show more\". A later message still ends them."
                 }
               ]
             }
@@ -789,6 +879,85 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Quick replies:",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " a message's "
+            },
+            {
+              "kind": "code",
+              "text": "replies"
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatQuickReply",
+              "name": "NeatQuickReply"
+            },
+            {
+              "kind": "text",
+              "text": ") show under it, after the app's footer, once it is "
+            },
+            {
+              "kind": "code",
+              "text": "done"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "stopped"
+            },
+            {
+              "kind": "text",
+              "text": ", as a "
+            },
+            {
+              "kind": "code",
+              "text": "neat-quick-replies"
+            },
+            {
+              "kind": "text",
+              "text": " group; "
+            },
+            {
+              "kind": "code",
+              "text": "replyChosen"
+            },
+            {
+              "kind": "text",
+              "text": " reports a tap with its message, and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the reply chosen and the group stops taking taps, the chosen reply shown as pressed. A message with "
+            },
+            {
+              "kind": "code",
+              "text": "repliesStay"
+            },
+            {
+              "kind": "text",
+              "text": " keeps its group active and marks nothing. Either way a group stops taking taps once a later message is in the conversation. "
+            },
+            {
+              "kind": "code",
+              "text": "repliesActive"
+            },
+            {
+              "kind": "text",
+              "text": " lets the app overrule both rules for any message. The chosen reply is kept by message id, so it survives new copies of the messages, and is forgotten when the message's replies change (other labels or images) or the message goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "For assistive technology",
               "strong": true
             },
@@ -810,7 +979,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Latest leaves the focus on the log."
+              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Quick replies that appear taking taps are announced once by their number (\"3 suggestions\"), not read out. Latest leaves the focus on the log."
             }
           ]
         }
@@ -1150,6 +1319,59 @@ export const API: DocsEntry = {
                 {
                   "kind": "code",
                   "text": "sentence"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repliesActive",
+          "type": "(message: NeatChatMessage) => boolean | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's say over whether a message's quick replies take a tap, asked for each message that shows them: true makes them active, false inactive, and undefined (or no function, the default) leaves the transcript's rule, active until one is chosen (unless "
+                },
+                {
+                  "kind": "code",
+                  "text": "repliesStay"
+                },
+                {
+                  "kind": "text",
+                  "text": ") and while no later message exists. It may read signals: the transcript asks again when they change."
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "language": "ts",
+              "code": "// The board still waits for an answer to its question, whatever came after it.\nreadonly repliesActive = (message: NeatChatMessage) =>\n  message.id === this.board.openQuestion() || undefined;"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "replyChosen",
+          "type": "{ message: NeatChatMessage; reply: NeatQuickReply }",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A quick reply under a message was tapped: the message, and the reply as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "replies"
                 },
                 {
                   "kind": "text",
@@ -1530,6 +1752,93 @@ export const API: DocsEntry = {
           "kind": "paragraph",
           "spans": [
             {
+              "kind": "text",
+              "text": "Suggestions",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "code",
+              "text": "suggestions"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatQuickReply",
+              "name": "NeatQuickReply"
+            },
+            {
+              "kind": "text",
+              "text": "): questions to ask or anything else to tap instead of typing, such as starters when a chat begins, shown above the pictures and the text, inside the box's edge, as a "
+            },
+            {
+              "kind": "code",
+              "text": "neat-quick-replies"
+            },
+            {
+              "kind": "text",
+              "text": " group laid out by "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsLayout"
+            },
+            {
+              "kind": "text",
+              "text": ", under a heading when "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsLabel"
+            },
+            {
+              "kind": "text",
+              "text": " gives one. The box reports a tap ("
+            },
+            {
+              "kind": "code",
+              "text": "suggestionChosen"
+            },
+            {
+              "kind": "text",
+              "text": "); the app decides what it does (send the label as a question, or anything else) and when the suggestions go. By default they take one answer: the tap marks the suggestion chosen and the group stops taking taps; with "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsStay"
+            },
+            {
+              "kind": "text",
+              "text": " it stays active and marks nothing (a \"Show more\"). "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsDisabled"
+            },
+            {
+              "kind": "text",
+              "text": " and the box's "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " stop taps too; while the board works they keep taking them, since what a tap does is the app's. The chosen one is kept while the suggestions stay the same (the same labels and images: a copy keeps it) and forgotten when they change. So to offer the same suggestions again, clear them first (an empty set) or change a label: given again as they were, they are still answered. A group that stops taking taps or goes while the keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Suggestions that come taking taps are announced once by their number (\"3 suggestions\"), not those the box is first drawn with. None draw nothing."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
               "kind": "code",
               "text": "text"
             },
@@ -1827,6 +2136,113 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "suggestions",
+          "type": "readonly NeatQuickReply[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Suggestions above the text, one button each ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatQuickReply",
+                  "name": "NeatQuickReply"
+                },
+                {
+                  "kind": "text",
+                  "text": "); none, the default, draw none. The same labels and images given again are still answered: clear them first to ask again."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions' heading, such as \"You could ask\", which names their group; none by default."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsDisabled",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions take no tap: they stay in view, dimmed and out of the Tab order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLayout",
+          "type": "NeatQuickRepliesLayout",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the suggestions are laid out ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatQuickRepliesLayout",
+                  "name": "NeatQuickRepliesLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, by them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsStay",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions stay active after a tap, nothing marked as chosen, as for a \"Show more\"."
+                }
+              ]
+            }
+          ]
         }
       ],
       "models": [
@@ -1935,6 +2351,29 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "Stop reading aloud was pressed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionChosen",
+          "type": "NeatQuickReply",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A suggestion was tapped: the suggestion itself, as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }
@@ -2530,6 +2969,636 @@ export const API: DocsEntry = {
         }
       ],
       "source": "projects/neat-ui/chat/src/lib/push-to-talk.ts"
+    },
+    {
+      "name": "NeatQuickReplies",
+      "kind": "component",
+      "typeParameters": [
+        "T = unknown"
+      ],
+      "selector": "neat-quick-replies",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A group of quick replies: suggestions the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or questions to ask next."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-quick-replies\n  label=\"Which car\"\n  [replies]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (choose)=\"follow($event)\"\n/>"
+        },
+        {
+          "kind": "code",
+          "language": "ts",
+          "code": "readonly cars: NeatQuickReply<number>[] = [\n  { label: '1', value: 11 },\n  { label: '2', value: 12 },\n];\nreadonly picked = signal<NeatQuickReply<number> | null>(null);\n\nfollow(reply: NeatQuickReply<number>): void {\n  this.picked.set(reply);\n  this.board.follow(reply.value);\n}"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The app sets every reply ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatQuickReply",
+              "name": "NeatQuickReply"
+            },
+            {
+              "kind": "text",
+              "text": ": a label, a value of any type, an optional image) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped reply as it was given, nothing more."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Layout",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " follows the content unless "
+            },
+            {
+              "kind": "code",
+              "text": "layout"
+            },
+            {
+              "kind": "text",
+              "text": " says otherwise ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatQuickRepliesLayout",
+              "name": "NeatQuickRepliesLayout"
+            },
+            {
+              "kind": "text",
+              "text": "): short labels side by side in a row that wraps, a label longer than "
+            },
+            {
+              "kind": "ref",
+              "text": "NEAT_QUICK_REPLY_LONG_LABEL",
+              "name": "NEAT_QUICK_REPLY_LONG_LABEL"
+            },
+            {
+              "kind": "text",
+              "text": " makes it a column of full-width buttons, and an image makes it tiles, each its image above its label (a reply without one gets a placeholder). Images show only as tiles: a "
+            },
+            {
+              "kind": "code",
+              "text": "row"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "column"
+            },
+            {
+              "kind": "text",
+              "text": " the app forces shows the labels alone. A label too long for its line wraps inside its button."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Keyboard and screen readers:",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " a group named by "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ", one button per reply, so Tab reaches each and Enter or Space taps it. An image's alternative text is its label."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "After a tap",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " the app decides: to take one answer, it sets "
+            },
+            {
+              "kind": "code",
+              "text": "chosen"
+            },
+            {
+              "kind": "text",
+              "text": " to the tapped reply and "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": ", and the group stays in view with the chosen reply shown as pressed; to keep the group active (a \"Show more\"), it sets neither. While "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": ", the buttons take no tap and leave the Tab order."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Its buttons are the kit's "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatButton",
+              "name": "NeatButton"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "outlined"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "small"
+            },
+            {
+              "kind": "text",
+              "text": " (an outline shows on a card in both themes, where the "
+            },
+            {
+              "kind": "code",
+              "text": "secondary"
+            },
+            {
+              "kind": "text",
+              "text": " fill is the card's own color in dark), with "
+            },
+            {
+              "kind": "code",
+              "text": "wrap"
+            },
+            {
+              "kind": "text",
+              "text": ", since an app or a model writes the labels and their length is not known, and as tiles "
+            },
+            {
+              "kind": "code",
+              "text": "stacked"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "An empty "
+            },
+            {
+              "kind": "code",
+              "text": "replies"
+            },
+            {
+              "kind": "text",
+              "text": " draws nothing, and the host is no group then."
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "replies",
+          "type": "readonly NeatQuickReply<T>[]",
+          "required": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The replies, in their order: one button each."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "layout",
+          "type": "NeatQuickRepliesLayout",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How they are laid out ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatQuickRepliesLayout",
+                  "name": "NeatQuickRepliesLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, picks "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "column"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "row"
+                },
+                {
+                  "kind": "text",
+                  "text": " from the replies."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "No tap: the buttons stay in view, dimmed and out of the Tab order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "chosen",
+          "type": "NeatQuickReply<T> | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The reply to show as chosen, pressed, also while "
+                },
+                {
+                  "kind": "code",
+                  "text": "disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": ": one of "
+                },
+                {
+                  "kind": "code",
+                  "text": "replies"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the same object. One that is not among them (the app replaced the replies) marks nothing. While one is shown, every button of the group says whether it is the chosen one ("
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-pressed"
+                },
+                {
+                  "kind": "text",
+                  "text": ")."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "'Quick replies'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The group's accessible name, such as the question the replies answer."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choose",
+          "type": "NeatQuickReply<T>",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A reply was tapped: the reply itself, as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "replies"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/quick-replies.ts"
+    },
+    {
+      "name": "NeatQuickRepliesLayout",
+      "kind": "type",
+      "definition": "'auto' | 'row' | 'column' | 'tiles'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "How a group of quick replies is laid out:"
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "code",
+                "text": "auto"
+              },
+              {
+                "kind": "text",
+                "text": ", the default: "
+              },
+              {
+                "kind": "code",
+                "text": "tiles"
+              },
+              {
+                "kind": "text",
+                "text": " when any reply has an image, else "
+              },
+              {
+                "kind": "code",
+                "text": "column"
+              },
+              {
+                "kind": "text",
+                "text": " when any label is longer than "
+              },
+              {
+                "kind": "ref",
+                "text": "NEAT_QUICK_REPLY_LONG_LABEL",
+                "name": "NEAT_QUICK_REPLY_LONG_LABEL"
+              },
+              {
+                "kind": "text",
+                "text": ", else "
+              },
+              {
+                "kind": "code",
+                "text": "row"
+              },
+              {
+                "kind": "text",
+                "text": ";"
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "row"
+              },
+              {
+                "kind": "text",
+                "text": ": side by side, wrapping onto the next line, labels alone (no images);"
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "column"
+              },
+              {
+                "kind": "text",
+                "text": ": one per line, across the width, labels alone (no images);"
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "tiles"
+              },
+              {
+                "kind": "text",
+                "text": ": a grid of tiles, each its image above its label, a placeholder where a reply has none."
+              }
+            ]
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
+    },
+    {
+      "name": "NeatQuickReply",
+      "kind": "interface",
+      "typeParameters": [
+        "T = unknown"
+      ],
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The text on its button; also the image's alternative text."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "type": "T",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the app needs to act on the tap: any type, never read by the kit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A picture shown above the label, such as a crop of the object it names: an address an "
+                },
+                {
+                  "kind": "code",
+                  "text": "img"
+                },
+                {
+                  "kind": "text",
+                  "text": " shows, a data URL included. A reply with an image lays an "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " group out as tiles; a "
+                },
+                {
+                  "kind": "code",
+                  "text": "row"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "column"
+                },
+                {
+                  "kind": "text",
+                  "text": " the app forces shows no images."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A quick reply: one suggestion the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next. The app sets every reply and handles its tap; the kit only shows "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " (and "
+            },
+            {
+              "kind": "code",
+              "text": "image"
+            },
+            {
+              "kind": "text",
+              "text": ") and hands the reply back as it was given, "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " untouched."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
     },
     {
       "name": "pictureFromFile",

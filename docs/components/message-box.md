@@ -497,6 +497,8 @@ The text area grows with what is written, up to eight lines, then scrolls. Enter
 
 In a box narrower than its fullest row of buttons needs (about 22rem), Picture and Camera show their icons alone, their words kept as their names and tooltips, so Send stays inside the box.
 
+**Suggestions** (`suggestions`, [`NeatQuickReply`](../components/quick-replies.md#neatquickreply)): questions to ask or anything else to tap instead of typing, such as starters when a chat begins, shown above the pictures and the text, inside the box's edge, as a `neat-quick-replies` group laid out by `suggestionsLayout`, under a heading when `suggestionsLabel` gives one. The box reports a tap (`suggestionChosen`); the app decides what it does (send the label as a question, or anything else) and when the suggestions go. By default they take one answer: the tap marks the suggestion chosen and the group stops taking taps; with `suggestionsStay` it stays active and marks nothing (a "Show more"). `suggestionsDisabled` and the box's `disabled` stop taps too; while the board works they keep taking them, since what a tap does is the app's. The chosen one is kept while the suggestions stay the same (the same labels and images: a copy keeps it) and forgotten when they change. So to offer the same suggestions again, clear them first (an empty set) or change a label: given again as they were, they are still answered. A group that stops taking taps or goes while the keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Suggestions that come taking taps are announced once by their number ("3 suggestions"), not those the box is first drawn with. None draw nothing.
+
 `text` and `pictures` are models, so an app can keep or restore a draft.
 
 **Inputs**
@@ -549,6 +551,26 @@ In a box narrower than its fullest row of buttons needs (about 22rem), Picture a
 
   The app reads the reply aloud: Stop reading aloud shows before Send.
 
+- **`suggestions`** `readonly NeatQuickReply[]`, default `[]`
+
+  Suggestions above the text, one button each ([`NeatQuickReply`](../components/quick-replies.md#neatquickreply)); none, the default, draw none. The same labels and images given again are still answered: clear them first to ask again.
+
+- **`suggestionsLabel`** `string`
+
+  The suggestions' heading, such as "You could ask", which names their group; none by default.
+
+- **`suggestionsDisabled`** `boolean`, default `false`, transform `booleanAttribute`
+
+  The suggestions take no tap: they stay in view, dimmed and out of the Tab order.
+
+- **`suggestionsLayout`** `NeatQuickRepliesLayout`, default `'auto'`
+
+  How the suggestions are laid out ([`NeatQuickRepliesLayout`](../components/quick-replies.md#neatquickreplieslayout)); `auto`, the default, by them.
+
+- **`suggestionsStay`** `boolean`, default `false`, transform `booleanAttribute`
+
+  The suggestions stay active after a tap, nothing marked as chosen, as for a "Show more".
+
 **Models (two-way)**
 
 - **`text`** `string`, default `''`
@@ -580,6 +602,10 @@ In a box narrower than its fullest row of buttons needs (about 22rem), Picture a
 - **`stopSpeaking`** `void`
 
   Stop reading aloud was pressed.
+
+- **`suggestionChosen`** `NeatQuickReply`
+
+  A suggestion was tapped: the suggestion itself, as it is in `suggestions`.
 
 ### `NeatMessageBoxActivity`
 

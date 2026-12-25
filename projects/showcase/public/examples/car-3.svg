@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="224" height="224">
+  <title>A white van</title>
+  <rect width="112" height="112" fill="#e8e3d9"/>
+  <rect y="74" width="112" height="38" fill="#7a766f"/>
+  <rect x="6" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <rect x="45" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <rect x="84" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <path d="M12 36 Q12 30 18 30 H78 L98 52 V74 Q98 78 94 78 H16 Q12 78 12 74 Z" fill="#f4f2ee" stroke="#a9a49b" stroke-width="1.5"/>
+  <path d="M80 35 L94 51 H80 Z" fill="#bcd3dc"/>
+  <rect x="60" y="38" width="16" height="13" fill="#bcd3dc"/>
+  <line x1="56" y1="34" x2="56" y2="76" stroke="#a9a49b" stroke-width="1.5"/>
+  <rect x="92" y="62" width="6" height="4" rx="1" fill="#f3d27a"/>
+  <circle cx="30" cy="80" r="9" fill="#2b2a28"/><circle cx="30" cy="80" r="3.5" fill="#c9c5bd"/>
+  <circle cx="82" cy="80" r="9" fill="#2b2a28"/><circle cx="82" cy="80" r="3.5" fill="#c9c5bd"/>
+</svg>

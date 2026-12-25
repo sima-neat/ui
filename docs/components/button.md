@@ -494,6 +494,81 @@ export const VARIANTS: readonly NeatButtonVariant[] = [
 
 </details>
 
+### Long labels and pictures
+
+A label of unknown length, such as one an app or a model writes, binds `wrap`: it takes more lines, even inside a word as long as an address, reads from the start, and the button grows with it, never wider than its container. A picture above its caption binds `stacked`: the content in a column, edge to edge, the button's rounded corners clipping the picture; the caption's own padding spaces it. Here in a column as narrow as a phone's.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/button/long-labels-and-pictures.dark.webp">
+<img src="../images/button/long-labels-and-pictures.light.webp" alt="Button: Long labels and pictures" width="288">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`7-long-labels-and-pictures.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NeatButton } from '@sima-palette/ui';
+
+@Component({
+  selector: 'app-long-labels-and-pictures',
+  imports: [NeatButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './7-long-labels-and-pictures.example.html',
+  styleUrl: './long-labels-and-pictures.example.css',
+})
+export class LongLabelsAndPictures {}
+```
+
+`7-long-labels-and-pictures.example.html`
+
+```html
+<button neatButton type="button" variant="outlined" wrap>
+  Describe the truck at the crossing in more detail, and what it carries
+</button>
+<button neatButton type="button" variant="outlined" wrap>
+  https://board.local/recordings/camera-3/2026-12-25T10-42-07Z/clip-000412.mp4
+</button>
+<button neatButton type="button" variant="outlined" class="tile" stacked wrap>
+  <img src="examples/shelf.webp" alt="" />
+  <span class="caption">Kitchen shelf</span>
+</button>
+```
+
+`long-labels-and-pictures.example.css`
+
+```css
+/* A column as narrow as a phone's, its buttons one under the other at their own widths. */
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--neat-space-3);
+  max-width: 16rem;
+}
+
+/* A tile's size is the app's: the button takes its content's. */
+.tile {
+  inline-size: 9rem;
+}
+
+.tile img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.caption {
+  padding: var(--neat-space-2);
+  text-align: center;
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatButton`
@@ -501,6 +576,8 @@ export const VARIANTS: readonly NeatButtonVariant[] = [
 Directive from `@sima-palette/ui`, selector `button[neatButton], a[neatButton]`.
 
 Its content is the label, a `neat-icon`, or both. An icon-only button needs an `aria-label`, and usually a `neatTooltip` with the same text.
+
+A label is one line by default. Set `wrap` for a label of unknown length (a suggestion a model wrote): it takes more lines and the button grows with it. Set `stacked` for a picture above its caption, edge to edge.
 
 A toggle button binds `pressed`, which sets `aria-pressed` and the pressed look. Leave `pressed` unset on a button that is no toggle: `aria-pressed="false"` would announce it as one.
 
@@ -523,6 +600,14 @@ A button that waits keeps the focus with `[attr.aria-disabled]="true"`: it is di
 - **`rounded`** `boolean`, default `false`, transform `booleanAttribute`
 
   Fully rounded ends: a pill, or a circle when `iconOnly`.
+
+- **`wrap`** `boolean`, default `false`, transform `booleanAttribute`
+
+  The label may take more lines: it wraps to the button's container, even inside a long word, reads from the start, and the button grows with it, at least the size's one-line height. For a label whose length the app does not know, such as a suggestion a model wrote. No effect with `iconOnly`.
+
+- **`stacked`** `boolean`, default `false`, transform `booleanAttribute`
+
+  The content in a column, edge to edge, such as a picture above its caption: no padding and no gap, the picture clipped by the button's rounded corners. The content's own elements set their spacing (the caption's padding). With `wrap`, the caption wraps too. No effect with `iconOnly`: an icon alone keeps its square.
 
 - **`pressed`** `boolean | undefined`, default `undefined`
 

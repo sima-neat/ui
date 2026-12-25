@@ -1607,6 +1607,31 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "A label is one line by default. Set "
+            },
+            {
+              "kind": "code",
+              "text": "wrap"
+            },
+            {
+              "kind": "text",
+              "text": " for a label of unknown length (a suggestion a model wrote): it takes more lines and the button grows with it. Set "
+            },
+            {
+              "kind": "code",
+              "text": "stacked"
+            },
+            {
+              "kind": "text",
+              "text": " for a picture above its caption, edge to edge."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "A toggle button binds "
             },
             {
@@ -1787,6 +1812,64 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The label may take more lines: it wraps to the button's container, even inside a long word, reads from the start, and the button grows with it, at least the size's one-line height. For a label whose length the app does not know, such as a suggestion a model wrote. No effect with "
+                },
+                {
+                  "kind": "code",
+                  "text": "iconOnly"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The content in a column, edge to edge, such as a picture above its caption: no padding and no gap, the picture clipped by the button's rounded corners. The content's own elements set their spacing (the caption's padding). With "
+                },
+                {
+                  "kind": "code",
+                  "text": "wrap"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the caption wraps too. No effect with "
+                },
+                {
+                  "kind": "code",
+                  "text": "iconOnly"
+                },
+                {
+                  "kind": "text",
+                  "text": ": an icon alone keeps its square."
                 }
               ]
             }

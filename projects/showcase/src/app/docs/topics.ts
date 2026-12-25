@@ -1297,6 +1297,24 @@ export const GROUPS: readonly TopicGroup[] = [
             },
           },
           {
+            id: 'quick-replies',
+            label: 'Quick replies',
+            parts: [
+              'NeatQuickReplies',
+              'NeatQuickReply',
+              'NeatQuickRepliesLayout',
+              'NEAT_QUICK_REPLY_LONG_LABEL',
+            ],
+            leads: ['NeatQuickReplies'],
+            load: async () => {
+              const [api, examples] = await Promise.all([
+                import('./generated/api/chat'),
+                import('./generated/examples/quick-replies'),
+              ]);
+              return { entries: [api.API], examples: examples.EXAMPLES };
+            },
+          },
+          {
             id: 'streams',
             label: 'Streams',
             parts: [
