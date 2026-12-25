@@ -2658,6 +2658,16 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   resting fill of every variant but `primary`, `success` and `danger`, whose solid fills leave no
   room: put toggles on the others. A name that stays the same while the state changes is a
   toggle's; a button whose label changes with the state is not one, so leave `pressed` unset.
+- **A button whose label may be long binds `wrap`; a picture above its caption binds `stacked`.
+  No part overrides a `neatButton`'s geometry in its own stylesheet.** Helm's button is one line at
+  a fixed height (`whitespace-nowrap`, `h-*`), a centered row with padding. `wrap` makes the size's
+  height its least one (`min-h-*`, stated per size beside it in `SIZES`), wraps the label even
+  inside a long word, starts it at the inline start and caps the button at its container's width;
+  it does nothing with `iconOnly`. `stacked` lays the content out as a column, edge to edge (no
+  padding, no gap, `overflow-hidden` so the rounded corners clip a picture), and the content's own
+  elements set their spacing; it too does nothing with `iconOnly`. Why inputs: a label an app or a
+  model writes has no known length (quick replies), and a part that restyled the button's box in
+  its own stylesheet would bypass the tokens and the sizes, and break with the next helm update.
 - **`NeatSlider` takes `describedBy`, an element id, for notes about the slider; it lands on the
   thumb, with `aria-disabled` mirrored there.** Why: brain puts `aria-disabled` on the root and
   assistive technology moves focus to the thumb, so a description or a disabled state on the root

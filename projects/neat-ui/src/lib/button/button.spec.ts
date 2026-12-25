@@ -57,6 +57,8 @@ const HELM_VARIANT_MARKERS: Record<NeatButtonVariant, string[]> = {
       [size]="size()"
       [iconOnly]="iconOnly()"
       [rounded]="rounded()"
+      [wrap]="wrap()"
+      [stacked]="stacked()"
       [disabled]="disabled()"
       [pressed]="pressed()"
       [attr.aria-disabled]="held() || null"
@@ -71,6 +73,8 @@ class ButtonHost {
   readonly size = signal<NeatButtonSize>('medium');
   readonly iconOnly = signal(false);
   readonly rounded = signal(false);
+  readonly wrap = signal(false);
+  readonly stacked = signal(false);
   readonly disabled = signal(false);
   readonly pressed = signal<boolean | undefined>(undefined);
   readonly held = signal(false);
@@ -413,6 +417,90 @@ describe('NeatButton', () => {
     expect(button.classList).not.toContain('size-10');
     expect(button.classList).not.toContain('min-h-12');
   });
+
+  it.each<[NeatButtonSize, string, string]>([
+    ['small', 'h-8', 'min-h-8'],
+    ['medium', 'h-9', 'min-h-9'],
+    ['large', 'h-10', 'min-h-10'],
+    ['touch', 'h-10', 'min-h-12'],
+  ])(
+    'wrap lets a %s button’s label take more lines, the button growing from its one-line %s',
+    async (size, height, minHeight) => {
+      const { fixture, host, button } = await renderButton((host) => host.size.set(size));
+      expect(button.classList).toContain('whitespace-nowrap');
+      expect(button.classList).not.toContain('min-h-8');
+
+      host.wrap.set(true);
+      await settle(fixture);
+
+      // The one-line height becomes the least one; the label wraps, even inside a word longer
+      // than the line, and reads from the start; the button is never wider than its container.
+      expect(button.classList).not.toContain(height);
+      expect([...button.classList]).toEqual(
+        expect.arrayContaining([
+          'h-auto',
+          minHeight,
+          'py-1',
+          'whitespace-normal',
+          'wrap-anywhere',
+          'text-start',
+          'justify-start',
+          'max-w-full',
+        ]),
+      );
+      expect(button.classList).not.toContain('whitespace-nowrap');
+      expect(button.classList).not.toContain('justify-center');
+    },
+  );
+
+  it('wrap leaves an icon-only button as it is: an icon has no lines', async () => {
+    const { button } = await renderButton((host) => {
+      host.iconOnly.set(true);
+      host.wrap.set(true);
+    });
+
+    expect(button.classList).toContain('size-9');
+    expect(button.classList).toContain('whitespace-nowrap');
+    expect(button.classList).not.toContain('h-auto');
+  });
+
+  it('stacked leaves an icon-only button as it is: an icon alone keeps its square', async () => {
+    const { button } = await renderButton((host) => {
+      host.iconOnly.set(true);
+      host.stacked.set(true);
+    });
+
+    expect(button.classList).toContain('size-9');
+    expect(button.classList).not.toContain('flex-col');
+    expect(button.classList).not.toContain('p-0');
+    expect(button.classList).not.toContain('h-auto');
+  });
+
+  it.each<NeatButtonSize>(['small', 'medium', 'large', 'touch'])(
+    'stacked puts a %s button’s content in a column, edge to edge: a picture above its caption',
+    async (size) => {
+      const { button } = await renderButton((host) => {
+        host.size.set(size);
+        host.wrap.set(true);
+        host.stacked.set(true);
+      });
+
+      expect([...button.classList]).toEqual(
+        expect.arrayContaining([
+          'flex-col',
+          'items-stretch',
+          'justify-start',
+          'gap-0',
+          'p-0',
+          'overflow-hidden',
+          'h-auto',
+        ]),
+      );
+      // Its content touches the edges, so no padding of the size or of wrap is left.
+      expect([...button.classList].filter((name) => /^(p[xy]?|gap)-(?!0$)/.test(name))).toEqual([]);
+      expect(button.classList).not.toContain('items-center');
+    },
+  );
 
   it('rounded makes the button a pill (a circle when iconOnly)', async () => {
     const { fixture, host, button } = await renderButton();
