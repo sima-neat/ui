@@ -1,4 +1,3 @@
-import { InteractivityChecker } from '@angular/cdk/a11y';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -27,7 +26,6 @@ import {
   NeatIcon,
   ɵNeatExpandButton,
   ɵreducedMotion,
-  ɵtabbableAfter,
 } from '@sima-palette/ui';
 import { NeatCallout } from '@sima-palette/ui/callout';
 import {
@@ -42,7 +40,9 @@ import { NeatChatOrb } from './orb';
 import { HeardArrival } from './heard';
 import { SpeechStripView } from './speech-strip';
 import { type NeatPictureMotion, PictureReading } from './picture-reading';
+import { ChatLiveRegion } from './live-region';
 import { NeatQuickReplies } from './quick-replies';
+import { keepReplyFocus, sameReplies, suggestionsSaid } from './reply-groups';
 import { TRANSCRIPT_CLASSES } from './transcript-classes';
 import type { NeatChatMessage, NeatChatState, NeatQuickReply } from './types';
 
@@ -115,12 +115,6 @@ interface Reading {
 
 /** How much of a finished reply the announcement reads. */
 const ANNOUNCED_CHARACTERS = 200;
-
-/** What the live region says; its `id` makes the same words said again a new announcement. */
-interface Announcement {
-  readonly id: number;
-  readonly text: string;
-}
 
 /** The states in which a message shows its quick replies: complete, or cut short by the visitor. */
 const SHOWS_REPLIES: ReadonlySet<NeatChatState> = new Set(['done', 'stopped']);
@@ -220,6 +214,7 @@ interface Choice {
     HeardArrival,
     SpeechStripView,
     NeatQuickReplies,
+    ChatLiveRegion,
   ],
   host: { '[style.--neat-picture-scale]': 'pictureScale()' },
   templateUrl: './transcript.html',
@@ -295,11 +290,8 @@ export class NeatChatTranscript {
   protected readonly errorActions = contentChild(NeatChatErrorActions);
   /** True while the reader has scrolled up, away from the end: Latest shows. */
   protected readonly away = signal(false);
-  /**
-   * What the live region says, as a list of none or one: a new announcement is a new element, so
-   * the same words said again ("4 suggestions" for the next question) are announced again.
-   */
-  protected readonly announcement = signal<readonly Announcement[]>([]);
+  /** Where the finished replies and the quick replies that come are announced. */
+  private readonly liveRegion = viewChild.required(ChatLiveRegion);
   /** The reply chosen under each message, by message id. */
   private readonly choices = signal<ReadonlyMap<string, Choice>>(new Map());
   /** The quick replies each message shows, by message id: only messages that show some. */
@@ -340,7 +332,6 @@ export class NeatChatTranscript {
   private readonly shownReplies = new Map<string, readonly NeatQuickReply[]>();
   private rendered = false;
   private readingCount = 0;
-  private announcementCount = 0;
 
   constructor() {
     const zone = inject(NgZone);
@@ -376,43 +367,9 @@ export class NeatChatTranscript {
         else this.follow?.contentChanged();
       },
     });
-    // Before the quick replies are drawn: did the keyboard put the focus on one? A group that
-    // stops taking taps (a reply chosen, a later message, the app's say) disables its buttons, and
-    // the browser drops the focus from a disabled button. It goes on where Tab would go, else to
-    // the log. Only a keyboard's focus (`:focus-visible`, as the browser judges it): a finger or a
-    // mouse that tapped a reply did not come to type, and the message box focused after a tap would
-    // open a phone's keyboard, the typing the reply was there to save.
-    const interactivity = inject(InteractivityChecker);
-    let focusedReply: HTMLButtonElement | null = null;
-    effect(() => {
-      this.replyGroups();
-      const active = document.activeElement;
-      focusedReply =
-        active instanceof HTMLButtonElement &&
-        host.contains(active) &&
-        active.closest('neat-quick-replies') &&
-        active.matches(':focus-visible')
-          ? active
-          : null;
-    });
-    afterRenderEffect({
-      write: () => {
-        this.replyGroups();
-        const reply = focusedReply;
-        focusedReply = null;
-        if (!reply?.isConnected || !reply.disabled) return;
-        const log = this.scrollBox().nativeElement;
-        const now = document.activeElement;
-        // Left alone where the focus has gone on by itself; the log is where the rule above puts
-        // a focus the browser dropped.
-        if (now !== reply && now !== document.body && now !== log) return;
-        const next = ɵtabbableAfter(document, interactivity, reply);
-        // Scrolled into view, as Tab would scroll it: a keyboard user should see where they are.
-        // The log needs no scroll, since the focus stays inside it.
-        if (next) next.focus();
-        else log.focus({ preventScroll: true });
-      },
-    });
+    // A group that stops taking taps (a reply chosen, a later message, the app's say) while the
+    // keyboard's focus is on it hands the focus on, else to the log.
+    keepReplyFocus(host, this.replyGroups, () => this.scrollBox().nativeElement);
   }
 
   protected stateOf(message: NeatChatMessage): NeatChatState {
@@ -545,8 +502,8 @@ export class NeatChatTranscript {
       }
     }
     const announced = said ? [said] : [];
-    if (suggested) announced.push(`${suggested} suggestion${suggested === 1 ? '' : 's'}`);
-    if (announced.length) this.announce(sentences(announced));
+    if (suggested) announced.push(suggestionsSaid(suggested));
+    if (announced.length) this.liveRegion().say(sentences(announced));
     for (const id of [...this.seen.keys()]) {
       if (present.has(id)) continue;
       this.seen.delete(id);
@@ -581,11 +538,6 @@ export class NeatChatTranscript {
     return asked;
   }
 
-  /** Says `text` in the live region, as a new announcement even when the words are the same. */
-  private announce(text: string): void {
-    this.announcement.set([{ id: ++this.announcementCount, text }]);
-  }
-
   /**
    * The reading of a question's pictures while reply `replyId` waits, or null for a question
    * without pictures, with `pictureMotion` `none` or under reduced motion.
@@ -609,19 +561,6 @@ export class NeatChatTranscript {
       pictures: new Set(question.pictures.map((picture) => picture.id)),
     };
   }
-}
-
-/**
- * Whether two sets of quick replies are the same to the visitor: the same labels and images in the
- * same order. Their values are the app's and are not compared, so a copy of the same replies keeps
- * its chosen reply.
- */
-function sameReplies(a: readonly NeatQuickReply[], b: readonly NeatQuickReply[]): boolean {
-  return (
-    a === b ||
-    (a.length === b.length &&
-      a.every((reply, i) => reply.label === b[i].label && reply.image === b[i].image))
-  );
 }
 
 /** Parts of one announcement as sentences, each but the last ending in a stop for a pause. */

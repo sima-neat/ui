@@ -301,8 +301,10 @@ look happens in one place. Every rule here protects that.
     `NeatMessageBox`, `neat-message-box`, the message box with pictures (`pictureFromFile`), Send
     and Stop, Stop reading aloud while the app reads a reply aloud (`speaking`, `stopSpeaking`), its
     `glow` (a `NeatMessageBoxGlow`, one of `NEAT_MESSAGE_BOX_GLOWS` or `none`), `camera` (a Camera
-    button and its dialog) and `talk` (push-to-talk beside Send, with `recording`, `transcribing`,
-    `listeningMotion` and `recorded`); and `NeatPushToTalk`, `neat-push-to-talk`, the button held or tapped to ask by
+    button and its dialog), `talk` (push-to-talk beside Send, with `recording`, `transcribing`,
+    `listeningMotion` and `recorded`) and its suggestions above the text (`suggestions` with
+    `suggestionsLabel`, `suggestionsDisabled`, `suggestionsLayout`, `suggestionsStay` and
+    `suggestionChosen`); and `NeatPushToTalk`, `neat-push-to-talk`, the button held or tapped to ask by
     voice, alone or in the box, with `recording`, `transcribing`, `disabled`, `maxSeconds`,
     `recorded` and its `listeningMotion` (a `NeatListeningMotion` of `NEAT_LISTENING_MOTIONS`);
     how they are drawn is under "How the chat parts are drawn" below) and `charts` (live
@@ -1335,7 +1337,8 @@ gives a node's card), `ɵTONE_DOT_COLORS` (the color each tone's dot takes, whic
 `ɵPOPOVER_HELM_CLASSES` (the Tab-order rules and surface of a panel in the overlay, which
 `neat-popover` shares with the shell's collapsed-rail menu, and the surface with `neat-bubble`; the
 second is the helm popover's own classes, which the popover's drift spec reads), `ɵtabbableAfter`
-(where Tab goes from an element, which `OverlayFocus` shares with `chat`'s transcript),
+(where Tab goes from an element, which `OverlayFocus` shares with `chat`'s quick replies, the
+transcript's and the message box's),
 `ɵBROWSER_CLOCK`, its type `ɵFrameClock` and `ɵreducedMotion` (the browser's frame clock and the
 reduced-motion check, which `charts`' label timeline, the `markdown` and `chat` motions and the
 `gauge`'s closing motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost`
@@ -2200,8 +2203,9 @@ owns, the kit draws it.
   lets go and shows Latest, which goes back and follows again. Growth, a clamp and its own scroll
   never let go, since none moves the box up. It is a `log` that is not live, and a polite region
   says "Reply finished:" and the reply's beginning once a reply goes from waiting or streaming to
-  done, so a screen reader hears no tokens. Each announcement is a new element in the region, so
-  the same words said twice ("4 suggestions" for the next question) are heard twice.
+  done, so a screen reader hears no tokens. The region is `live-region.ts`, which the message box
+  has too: each announcement is a new element in it, so the same words said twice ("4 suggestions"
+  for the next question) are heard twice.
 - **A message's quick replies are the transcript's, not the footer's.** A message's `replies` show
   under it, after the app's footer, once it is `done` or `stopped`, as a `neat-quick-replies` group
   (`data-slot="message-replies"`, so it takes the message's side). Why built in rather than left to
@@ -2218,13 +2222,33 @@ owns, the kit draws it.
   new message id or new labels or images. A group that stops taking taps while the keyboard's focus
   is on it would leave the focus on a disabled button, which the browser drops to the page's body:
   the focus goes on where Tab would go from it (`ɵtabbableAfter`, shared with `OverlayFocus`), the
-  message box in the usual layout, or to the log when nothing follows. Only the keyboard's focus
-  (`:focus-visible`): a finger or a mouse also focuses the button it taps, and the message box
-  focused after a tap would open a phone's keyboard, the typing the reply was there to save. Replies
-  that appear taking taps are announced once, by their number ("3 suggestions", after "Reply
-  finished:" when they come with it). The conversation the transcript is first drawn with announces
-  nothing, no finished reply either; one that arrives after a first render without messages (loaded
-  asynchronously) announces the replies of its last message, which are the ones taking taps.
+  message box in the usual layout, or to the log when nothing follows. A reply that goes while it
+  has the keyboard's focus (the app takes the replies away, or a new set has no button there) would
+  take the focus with it: it goes to what followed the group, noted before the replies are drawn.
+  Only the keyboard's focus (`:focus-visible`): a finger or a mouse also focuses the button it taps,
+  and the message box focused after a tap would open a phone's keyboard, the typing the reply was
+  there to save. Replies that appear taking taps are announced once, by their number ("3
+  suggestions", after "Reply finished:" when they come with it). The conversation the transcript is
+  first drawn with announces nothing, no finished reply either; one that arrives after a first
+  render without messages (loaded asynchronously) announces the replies of its last message, which
+  are the ones taking taps. What both places share (when two sets of replies are the same, the words
+  "3 suggestions", and the focus handed on) is `reply-groups.ts`.
+- **The message box's suggestions are the same group above its text.** `suggestions` show at the top
+  of the box's card, inside its edge, above the pictures and the text, so the glow runs round them
+  and the box as one, and the box keeps its geometry; the group lays itself out
+  (`suggestionsLayout`), under a heading in the muted small type of a hint when `suggestionsLabel`
+  gives one. The heading names the group and is hidden from assistive technology, so it is said
+  once. The rules are the transcript's, with no message to hang them on: one answer unless
+  `suggestionsStay`; the chosen one kept by its place while the suggestions keep their labels and
+  images (a `linkedSignal` on them), so a copy keeps it and other suggestions start afresh. The same
+  labels and images given again are the same suggestions, still answered: to offer them again, an
+  app clears them first (an empty set) or changes a label. `suggestionsDisabled`, and the box's
+  `disabled`, stop taps. While the board works they keep taking taps, since a tap's effect is the
+  app's and need not be a question; an app that sends them as questions clears or disables them. The
+  keyboard's focus goes on as in the transcript, to the text in the usual box (to a picture's Remove
+  when the draft has pictures, as Tab goes; to Picture when the box is disabled), also when the app
+  clears the suggestions in answer to the tap, and suggestions that come taking taps are announced
+  in the box's own live region, not those it is first drawn with.
 - **The message box's glow** is two gradients behind its card that show on its 2px edge, their
   angle a registered custom property (`--neat-glow-angle`, in `chat/src/lib/glow.css`, which the kit
   stylesheet imports, since an encapsulated sheet must not register a global), its pace

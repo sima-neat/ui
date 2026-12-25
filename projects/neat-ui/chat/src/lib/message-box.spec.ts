@@ -12,7 +12,13 @@ import { CameraDialog } from './camera/camera-dialog';
 import { CHAT_CLOCK } from './chat-clock';
 import { COMET_PATH, COMET_SEGMENTS } from './glow/steady-comet';
 import type { NeatListeningMotion } from './push-to-talk';
-import type { NeatChatDraft, NeatChatPicture } from './types';
+import type {
+  NeatChatDraft,
+  NeatChatPicture,
+  NeatQuickRepliesLayout,
+  NeatQuickReply,
+} from './types';
+import { tabTo, tapByKeys, tapByPointer } from './chat.testing';
 import { boxOf, recordingContext } from './voice/listening.testing';
 import { fakeMicDeps, flush } from './voice/media.testing';
 import { MIC_DEPS } from './voice/mic-deps';
@@ -37,6 +43,12 @@ import { MIC_DEPS } from './voice/mic-deps';
     [speaking]="speaking()"
     (stop)="stops = stops + 1"
     (stopSpeaking)="silences = silences + 1"
+    [suggestions]="suggestions()"
+    [suggestionsLabel]="suggestionsLabel()"
+    [suggestionsDisabled]="suggestionsDisabled()"
+    [suggestionsLayout]="suggestionsLayout()"
+    [suggestionsStay]="suggestionsStay()"
+    (suggestionChosen)="onChosen($event)"
   />`,
 })
 class Host {
@@ -57,6 +69,19 @@ class Host {
   readonly sent: NeatChatDraft[] = [];
   stops = 0;
   silences = 0;
+  readonly suggestions = signal<readonly NeatQuickReply[]>([]);
+  readonly suggestionsLabel = signal<string | undefined>(undefined);
+  readonly suggestionsDisabled = signal(false);
+  readonly suggestionsLayout = signal<NeatQuickRepliesLayout>('auto');
+  readonly suggestionsStay = signal(false);
+  readonly chosen: NeatQuickReply[] = [];
+  /** The app answers a tap by taking the suggestions away, as one that sends them as questions. */
+  readonly clearOnChoose = signal(false);
+
+  onChosen(suggestion: NeatQuickReply): void {
+    this.chosen.push(suggestion);
+    if (this.clearOnChoose()) this.suggestions.set([]);
+  }
 }
 
 function image(name: string): File {
@@ -82,7 +107,8 @@ const fakeDialogs = {
   }),
 };
 
-function render() {
+/** The box in its host, which `before` may set up before the first render. */
+function render(before?: (host: Host) => void) {
   const mic = fakeMicDeps();
   fakeDialogs.open.mockClear();
   TestBed.configureTestingModule({
@@ -93,6 +119,7 @@ function render() {
     ],
   });
   const fixture = TestBed.createComponent(Host);
+  before?.(fixture.componentInstance);
   fixture.detectChanges();
   const element = fixture.nativeElement.querySelector('neat-message-box') as HTMLElement;
   const host = fixture.componentInstance;
@@ -699,6 +726,259 @@ describe('NeatMessageBox', () => {
       t.fixture.detectChanges();
       await t.settle();
       expect(cameraButton(t.element)!.getAttribute('aria-disabled')).toBe('true');
+    });
+  });
+
+  describe('suggestions', () => {
+    const questions: NeatQuickReply<string>[] = [
+      { label: 'Describe the truck in more detail', value: 'truck' },
+      { label: 'How many cars are there?', value: 'count' },
+      { label: 'Follow the blue truck', value: 'follow' },
+    ];
+    const group = (element: HTMLElement) =>
+      element.querySelector<HTMLElement>('neat-quick-replies');
+    const buttons = (element: HTMLElement) => [...group(element)!.querySelectorAll('button')];
+    const button = (element: HTMLElement, label: string) =>
+      buttons(element).find((b) => b.textContent!.trim() === label)!;
+    const pressed = (element: HTMLElement) =>
+      buttons(element)
+        .filter((b) => b.getAttribute('aria-pressed') === 'true')
+        .map((b) => b.textContent!.trim());
+    const active = (element: HTMLElement) => buttons(element).every((b) => !b.disabled);
+    const live = (element: HTMLElement) =>
+      element.querySelector('[aria-live="polite"]')!.textContent!.trim();
+    /** The box with suggestions, set after its first render, so they arrive as an app's do. */
+    function withSuggestions(suggestions: readonly NeatQuickReply[] = questions) {
+      const t = render();
+      t.host.suggestions.set(suggestions);
+      t.fixture.detectChanges();
+      return t;
+    }
+    function inDocument(suggestions: readonly NeatQuickReply[] = questions) {
+      const t = withSuggestions(suggestions);
+      document.body.append(t.fixture.nativeElement);
+      onTestFinished(() => t.fixture.nativeElement.remove());
+      return t;
+    }
+
+    it('none draw nothing: no area, no empty group', () => {
+      const { element } = render();
+      expect(group(element)).toBeNull();
+      expect(element.querySelector('.suggestions')).toBeNull();
+      expect(element.querySelector('[role="group"]')).toBeNull();
+    });
+
+    it("show above the box's pictures and text, inside its frame, as a named group", () => {
+      const { element, host, fixture } = withSuggestions();
+      host.pictures.set([{ id: 'p', src: 'blob:p', name: 'Street' }]);
+      fixture.detectChanges();
+      const area = element.querySelector('.suggestions')!;
+      expect(area.parentElement!.classList).toContain('inner');
+      expect(area.nextElementSibling!.classList).toContain('thumbs');
+      expect(group(element)!.getAttribute('role')).toBe('group');
+      expect(group(element)!.getAttribute('aria-label')).toBe('Suggestions');
+      expect(buttons(element).map((b) => b.textContent!.trim())).toEqual(
+        questions.map((q) => q.label),
+      );
+      expect(element.querySelector('.suggestions-heading')).toBeNull();
+    });
+
+    it('show suggestionsLabel as their heading, which names the group', () => {
+      const { element, host, fixture } = withSuggestions();
+      host.suggestionsLabel.set('You could ask');
+      fixture.detectChanges();
+      const heading = element.querySelector('.suggestions-heading')!;
+      expect(heading.textContent!.trim()).toBe('You could ask');
+      expect(heading.nextElementSibling).toBe(group(element));
+      expect(group(element)!.getAttribute('aria-label')).toBe('You could ask');
+      // Said once, as the group's name, not again as text before it.
+      expect(heading.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('lay out as suggestionsLayout says, by their labels in auto', () => {
+      const { element, host, fixture } = withSuggestions();
+      expect(group(element)!.getAttribute('data-layout')).toBe('column');
+      host.suggestionsLayout.set('row');
+      fixture.detectChanges();
+      expect(group(element)!.getAttribute('data-layout')).toBe('row');
+    });
+
+    it('a tap emits the suggestion as given, marks it chosen and ends the group', () => {
+      const { element, host, fixture } = withSuggestions();
+      button(element, 'Follow the blue truck').click();
+      fixture.detectChanges();
+      expect(host.chosen).toEqual([questions[2]]);
+      expect(host.chosen[0]).toBe(questions[2]);
+      expect(pressed(element)).toEqual(['Follow the blue truck']);
+      expect(active(element)).toBe(false);
+      button(element, 'How many cars are there?').click();
+      fixture.detectChanges();
+      expect(host.chosen).toHaveLength(1);
+    });
+
+    it('suggestionsStay keeps them active after a tap, nothing marked', () => {
+      const { element, host, fixture } = withSuggestions();
+      host.suggestionsStay.set(true);
+      fixture.detectChanges();
+      button(element, 'How many cars are there?').click();
+      fixture.detectChanges();
+      button(element, 'How many cars are there?').click();
+      fixture.detectChanges();
+      expect(host.chosen.map((c) => c.value)).toEqual(['count', 'count']);
+      expect(buttons(element).some((b) => b.hasAttribute('aria-pressed'))).toBe(false);
+      expect(active(element)).toBe(true);
+    });
+
+    it('the chosen one survives a copy of the same suggestions and is forgotten when they change', () => {
+      const { element, host, fixture } = withSuggestions();
+      const set = (suggestions: readonly NeatQuickReply[]) => {
+        host.suggestions.set(suggestions);
+        fixture.detectChanges();
+      };
+      button(element, 'How many cars are there?').click();
+      fixture.detectChanges();
+      set(questions.map((q) => ({ ...q })));
+      expect(pressed(element)).toEqual(['How many cars are there?']);
+      expect(active(element)).toBe(false);
+      // Others: afresh, and the old choice does not come back with the old suggestions.
+      set([{ label: 'Stop following', value: 'stop' }]);
+      expect(pressed(element)).toEqual([]);
+      expect(active(element)).toBe(true);
+      set(questions);
+      expect(pressed(element)).toEqual([]);
+      expect(active(element)).toBe(true);
+      // Cleared and given again, as an app does for the next answer: afresh too.
+      button(element, 'Follow the blue truck').click();
+      fixture.detectChanges();
+      set([]);
+      expect(group(element)).toBeNull();
+      set(questions);
+      expect(active(element)).toBe(true);
+      // An image that changes makes another suggestion.
+      button(element, 'Follow the blue truck').click();
+      fixture.detectChanges();
+      set(questions.map((q) => ({ ...q, image: 'blob:truck' })));
+      expect(active(element)).toBe(true);
+      expect(group(element)!.querySelector('[aria-pressed="true"]')).toBeNull();
+    });
+
+    it("suggestionsDisabled and the box's disabled stop taps and keep them in view", () => {
+      const { element, host, fixture } = withSuggestions();
+      host.suggestionsDisabled.set(true);
+      fixture.detectChanges();
+      expect(buttons(element)).toHaveLength(3);
+      expect(active(element)).toBe(false);
+      button(element, 'Follow the blue truck').click();
+      expect(host.chosen).toEqual([]);
+      host.suggestionsDisabled.set(false);
+      host.disabled.set(true);
+      fixture.detectChanges();
+      expect(active(element)).toBe(false);
+      host.disabled.set(false);
+      fixture.detectChanges();
+      expect(active(element)).toBe(true);
+    });
+
+    it('a glow or the board working neither moves them out of the card nor stops their taps', () => {
+      // A guard on their place and state only; how the glows look round them is checked by eye.
+      const { element, host, fixture } = withSuggestions();
+      for (const glow of [...NEAT_MESSAGE_BOX_GLOWS, 'none'] as const) {
+        for (const activity of ['waiting', 'streaming'] as const) {
+          host.glow.set(glow);
+          host.activity.set(activity);
+          fixture.detectChanges();
+          expect(element.querySelector('.inner > .suggestions'), glow).not.toBeNull();
+          expect(active(element), `${glow} ${activity}`).toBe(true);
+        }
+      }
+    });
+
+    it('announces suggestions that appear taking taps once, by their number', () => {
+      const { element, host, fixture } = withSuggestions();
+      expect(live(element)).toBe('3 suggestions');
+      const first = element.querySelector('[aria-live="polite"] > span');
+      // Not again for a copy, nor for a tap that ends them.
+      host.suggestions.set(questions.map((q) => ({ ...q })));
+      fixture.detectChanges();
+      button(element, 'Follow the blue truck').click();
+      fixture.detectChanges();
+      expect(element.querySelector('[aria-live="polite"] > span')).toBe(first);
+      // Others: again, as a new element, so the same words are said again.
+      host.suggestions.set(questions.map((q) => ({ ...q, label: `${q.label} now` })));
+      fixture.detectChanges();
+      expect(live(element)).toBe('3 suggestions');
+      expect(element.querySelector('[aria-live="polite"] > span')).not.toBe(first);
+      host.suggestions.set([questions[0]]);
+      fixture.detectChanges();
+      expect(live(element)).toBe('1 suggestion');
+    });
+
+    it("doesn't announce those it is first drawn with, nor those that come inactive", () => {
+      const { element, host, fixture } = render((host) => host.suggestions.set(questions));
+      expect(group(element)).not.toBeNull();
+      expect(live(element)).toBe('');
+      host.suggestionsDisabled.set(true);
+      host.suggestions.set([questions[0]]);
+      fixture.detectChanges();
+      expect(live(element)).toBe('');
+    });
+
+    it('a tap by keys that ends them hands the focus on to where Tab goes next, the text', () => {
+      const { element, fixture, area } = inDocument();
+      tapByKeys(fixture, button(element, 'How many cars are there?'));
+      expect(active(element)).toBe(false);
+      expect(document.activeElement).toBe(area());
+    });
+
+    it('the focus moves on too when the app stops them while a key put it on one', () => {
+      const { element, fixture, host, area } = inDocument();
+      tabTo(button(element, 'Follow the blue truck'));
+      host.suggestionsDisabled.set(true);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(area());
+    });
+
+    it('a tap by keys that the app answers by clearing them hands the focus on to the text', () => {
+      const { element, fixture, host, area } = inDocument();
+      host.clearOnChoose.set(true);
+      tapByKeys(fixture, button(element, 'How many cars are there?'));
+      expect(group(element)).toBeNull();
+      expect(document.activeElement).toBe(area());
+    });
+
+    it('a new, shorter set without a button where the keyboard had the focus hands it on too', () => {
+      const { element, fixture, host, area } = inDocument();
+      tabTo(button(element, 'Follow the blue truck'));
+      host.suggestions.set([{ label: 'Stop following', value: 'stop' }]);
+      fixture.detectChanges();
+      expect(buttons(element)).toHaveLength(1);
+      expect(document.activeElement).toBe(area());
+    });
+
+    it('the box disabled while a key put the focus on one: it goes on to Picture, past the text', () => {
+      const { element, fixture, host } = inDocument();
+      tabTo(button(element, 'Follow the blue truck'));
+      host.disabled.set(true);
+      fixture.detectChanges();
+      const picture = element.querySelector('.row button')!;
+      expect(picture.textContent).toContain('Picture');
+      expect(document.activeElement).toBe(picture);
+    });
+
+    it('a tap on suggestions that stay leaves the focus on the tapped one', () => {
+      const { element, fixture, host } = inDocument();
+      host.suggestionsStay.set(true);
+      fixture.detectChanges();
+      const target = button(element, 'Follow the blue truck');
+      tapByKeys(fixture, target);
+      expect(document.activeElement).toBe(target);
+    });
+
+    it("a tap by finger or mouse leaves the focus alone: the text would open a phone's keyboard", () => {
+      const { element, fixture, area } = inDocument();
+      tapByPointer(fixture, button(element, 'Follow the blue truck'));
+      expect(active(element)).toBe(false);
+      expect(document.activeElement).not.toBe(area());
     });
   });
 });

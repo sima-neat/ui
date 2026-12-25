@@ -10,7 +10,7 @@ import {
   type NeatSpeech,
   type NeatTextMotion,
 } from '@sima-palette/ui/markdown';
-import { steppedFrames } from './chat.testing';
+import { steppedFrames, tabTo, pressEnter, tapByKeys, tapByPointer } from './chat.testing';
 import { CHAT_CLOCK } from './chat-clock';
 import { HeardArrival } from './heard';
 import { type NeatPictureMotion, PictureReading } from './picture-reading';
@@ -829,41 +829,6 @@ describe('NeatChatTranscript', () => {
       onTestFinished(() => rendered.fixture.nativeElement.remove());
       return rendered;
     }
-    /**
-     * Focuses `target` as the keyboard does: Tab, pressed where the focus was, then the focus
-     * (jsdom's :focus-visible).
-     */
-    function tabTo(target: HTMLElement): void {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-      target.focus();
-    }
-    /**
-     * Enter on the focused `target`, as a browser sends it: keydown, the click it makes, keyup.
-     * jsdom takes any click for the mouse's and drops :focus-visible, which a browser keeps for a
-     * key's click; the keyup gives it back.
-     */
-    function pressEnter(target: HTMLElement): void {
-      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      target.click();
-      target.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
-    }
-    /** A reply tapped from the keyboard: Tab to it, then Enter. */
-    function tapByKeys(fixture: { detectChanges(): void }, target: HTMLButtonElement): void {
-      tabTo(target);
-      pressEnter(target);
-      expect(target.matches(':focus-visible')).toBe(true);
-      fixture.detectChanges();
-    }
-    /** A reply tapped with a finger or a mouse, which focuses the button too (Chrome, Android). */
-    function tapByPointer(fixture: { detectChanges(): void }, target: HTMLButtonElement): void {
-      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-      target.focus();
-      expect(target.matches(':focus-visible')).toBe(false);
-      target.click();
-      fixture.detectChanges();
-    }
-
     it("draws a message's replies under it, after the app's footer, once it is done or stopped", () => {
       for (const state of [undefined, 'done', 'stopped'] as const) {
         const { element } = render([question, { ...asking, state }]);
@@ -1072,6 +1037,20 @@ describe('NeatChatTranscript', () => {
       const { fixture, element, set } = inDocument([question, asking]);
       tabTo(button(element, 'b1', '3'));
       set([question, asking, { id: 'b2', role: 'assistant', text: 'Never mind.' }]);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+    });
+
+    it('replies the app takes away hand on a keyboard focus that was on one, as ended ones do', () => {
+      const { fixture, element, set } = inDocument([question, asking]);
+      tapByKeys(fixture, button(element, 'b1', '2'));
+      set([question, { ...asking, replies: undefined }]);
+      expect(groupOf(element, 'b1')).toBeNull();
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+      // And while the keyboard rests on one, before a tap: a shorter set has no button there.
+      set([question, asking]);
+      tabTo(button(element, 'b1', '3'));
+      set([question, { ...asking, replies: [cars[0]] }]);
+      expect(buttonsOf(element, 'b1')).toHaveLength(1);
       expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
     });
 

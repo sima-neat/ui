@@ -306,6 +306,21 @@
   --neat-surface: var(--card);
 }
 
+/*
+ * The suggestions above the pictures and the text, in the card: their heading in the muted small
+ * type of a hint, then their group, which lays itself out.
+ */
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+}
+
+.suggestions-heading {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
 .thumbs {
   display: flex;
   flex-wrap: wrap;

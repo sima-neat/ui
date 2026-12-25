@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -18,7 +19,15 @@ import { NeatDialog, type NeatDialogRef } from '@sima-palette/ui/dialog';
 import { CameraDialog } from './camera/camera-dialog';
 import { pictureFromFile, revokePicture } from './pictures';
 import { type NeatListeningMotion, NeatPushToTalk } from './push-to-talk';
-import type { NeatChatDraft, NeatChatPicture } from './types';
+import { ChatLiveRegion } from './live-region';
+import { NeatQuickReplies } from './quick-replies';
+import { keepReplyFocus, sameReplies, suggestionsSaid } from './reply-groups';
+import type {
+  NeatChatDraft,
+  NeatChatPicture,
+  NeatQuickRepliesLayout,
+  NeatQuickReply,
+} from './types';
 import { runSteadyComet } from './glow/run-steady-comet';
 import { COMET_PATH, COMET_SEGMENTS } from './glow/steady-comet';
 import { runListeningEngine } from './voice/listening';
@@ -111,11 +120,28 @@ const SIZES_ITSELF = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing'
  * In a box narrower than its fullest row of buttons needs (about 22rem), Picture and Camera show
  * their icons alone, their words kept as their names and tooltips, so Send stays inside the box.
  *
+ * **Suggestions** (`suggestions`, `NeatQuickReply`): questions to ask or anything else to tap
+ * instead of typing, such as starters when a chat begins, shown above the pictures and the text,
+ * inside the box's edge, as a `neat-quick-replies` group laid out by `suggestionsLayout`, under a
+ * heading when `suggestionsLabel` gives one. The box reports a tap (`suggestionChosen`); the app
+ * decides what it does (send the label as a question, or anything else) and when the suggestions
+ * go. By default they take one answer: the tap marks the suggestion chosen and the group stops
+ * taking taps; with `suggestionsStay` it stays active and marks nothing (a "Show more").
+ * `suggestionsDisabled` and the box's `disabled` stop taps too; while the board works they keep
+ * taking them, since what a tap does is the app's. The chosen one is kept while the suggestions
+ * stay the same (the same labels and images: a copy keeps it) and forgotten when they change. So
+ * to offer the same suggestions again, clear them first (an empty set) or change a label: given
+ * again as they were, they are still answered. A group that stops taking taps or goes while the
+ * keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also
+ * when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard.
+ * Suggestions that come taking taps are announced once by their number ("3 suggestions"), not
+ * those the box is first drawn with. None draw nothing.
+ *
  * `text` and `pictures` are models, so an app can keep or restore a draft.
  */
 @Component({
   selector: 'neat-message-box',
-  imports: [NeatButton, NeatIcon, NeatTooltip, NeatPushToTalk],
+  imports: [NeatButton, NeatIcon, NeatTooltip, NeatPushToTalk, NeatQuickReplies, ChatLiveRegion],
   host: {
     '[attr.data-activity]': 'activity()',
     '[attr.data-glow]': "glow() === 'none' ? null : glow()",
@@ -172,8 +198,24 @@ export class NeatMessageBox {
   readonly speaking = input(false, { transform: booleanAttribute });
   /** Stop reading aloud was pressed. */
   readonly stopSpeaking = output<void>();
+  /**
+   * Suggestions above the text, one button each (`NeatQuickReply`); none, the default, draw none.
+   * The same labels and images given again are still answered: clear them first to ask again.
+   */
+  readonly suggestions = input<readonly NeatQuickReply[]>([]);
+  /** The suggestions' heading, such as "You could ask", which names their group; none by default. */
+  readonly suggestionsLabel = input<string>();
+  /** The suggestions take no tap: they stay in view, dimmed and out of the Tab order. */
+  readonly suggestionsDisabled = input(false, { transform: booleanAttribute });
+  /** How the suggestions are laid out (`NeatQuickRepliesLayout`); `auto`, the default, by them. */
+  readonly suggestionsLayout = input<NeatQuickRepliesLayout>('auto');
+  /** The suggestions stay active after a tap, nothing marked as chosen, as for a "Show more". */
+  readonly suggestionsStay = input(false, { transform: booleanAttribute });
+  /** A suggestion was tapped: the suggestion itself, as it is in `suggestions`. */
+  readonly suggestionChosen = output<NeatQuickReply>();
 
   protected readonly id = `neat-message-box-${nextBox++}`;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly talker = viewChild(NeatPushToTalk);
   private readonly area = viewChild.required<ElementRef<HTMLTextAreaElement>>('area');
   private readonly comet = viewChild<ElementRef<HTMLElement>>('comet');
@@ -198,6 +240,31 @@ export class NeatMessageBox {
     this.transcribing,
   );
   protected readonly dragging = signal(false);
+  /**
+   * The place of the suggestion chosen among the suggestions, or null; forgotten when they change
+   * (other labels or images), kept for a copy of the same.
+   */
+  private readonly chosenSuggestion = linkedSignal<readonly NeatQuickReply[], number | null>({
+    source: this.suggestions,
+    computation: (suggestions, previous) =>
+      previous && sameReplies(previous.source, suggestions) ? previous.value : null,
+  });
+  /**
+   * The suggestions as the box draws them, with the chosen one and whether they take a tap: a new
+   * value for every change to any of them, which the keyboard's focus follows.
+   */
+  protected readonly suggestionGroup = computed(() => {
+    const replies = this.suggestions();
+    const index = this.chosenSuggestion();
+    const chosen = index === null ? null : (replies[index] ?? null);
+    const answered = chosen !== null && !this.suggestionsStay();
+    return {
+      replies,
+      chosen,
+      active: !this.disabled() && !this.suggestionsDisabled() && !answered,
+    };
+  });
+  private readonly liveRegion = viewChild.required(ChatLiveRegion);
 
   /** The camera dialog while it is open. */
   private readonly cameraDialog = signal<NeatDialogRef<NeatChatPicture> | null>(null);
@@ -217,6 +284,20 @@ export class NeatMessageBox {
         if (quiet && quiet.ownerDocument.activeElement === quiet) this.act().nativeElement.focus();
       });
     });
+    // Suggestions that come taking taps are said once, by their number; those the box is first
+    // drawn with are the page's, as the transcript's first conversation is.
+    let shownSuggestions: readonly NeatQuickReply[] | null = null;
+    effect(() => {
+      const suggestions = this.suggestions();
+      const before = shownSuggestions;
+      shownSuggestions = suggestions;
+      if (before === null || !suggestions.length || sameReplies(before, suggestions)) return;
+      untracked(() => {
+        if (this.suggestionGroup().active)
+          this.liveRegion().say(suggestionsSaid(suggestions.length));
+      });
+    });
+    keepReplyFocus(this.host, this.suggestionGroup);
     // A box disabled while its camera dialog is open closes the dialog, taking nothing.
     effect(() => {
       const dialog = this.cameraDialog();
@@ -257,6 +338,14 @@ export class NeatMessageBox {
       }
       this.pictures.update((pictures) => [...pictures, picture]);
     });
+  }
+
+  /** A suggestion was tapped: marks it chosen, unless they stay, and reports it. */
+  protected chooseSuggestion(suggestion: NeatQuickReply): void {
+    if (!this.suggestionsStay()) {
+      this.chosenSuggestion.set(this.suggestions().indexOf(suggestion));
+    }
+    this.suggestionChosen.emit(suggestion);
   }
 
   protected onRecorded(recording: Blob): void {

@@ -30,6 +30,22 @@
     </div>
   }
   <div class="inner">
+    @if (suggestions().length) {
+      <div class="suggestions">
+        @if (suggestionsLabel(); as heading) {
+          <!-- Said as the group's name; hidden here, so it is not said twice. -->
+          <p class="suggestions-heading" aria-hidden="true">{{ heading }}</p>
+        }
+        <neat-quick-replies
+          [replies]="suggestionGroup().replies"
+          [layout]="suggestionsLayout()"
+          [label]="suggestionsLabel() || 'Suggestions'"
+          [chosen]="suggestionGroup().chosen"
+          [disabled]="!suggestionGroup().active"
+          (choose)="chooseSuggestion($event)"
+        />
+      </div>
+    }
     @if (pictures().length) {
       <ul class="thumbs" aria-label="Pictures">
         @for (picture of pictures(); track picture.id) {
@@ -156,3 +172,4 @@
     </div>
   </div>
 </div>
+<neat-chat-live-region />
