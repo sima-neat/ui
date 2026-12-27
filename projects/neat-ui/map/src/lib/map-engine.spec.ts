@@ -5,7 +5,7 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { dataLayers, dataSources, gridCoordinates } from './data-layers';
+import { boundsCoordinates, dataLayers, dataSources } from './data-layers';
 import {
   ALTERNATIVES_SOURCE,
   ROUTE_CASING_EXTRA,
@@ -837,7 +837,7 @@ describe('MapEngine', () => {
       map().loadStyle();
       expect(geojson('neat-foreground-areas').data).toEqual(data);
       expect(image('a').image).toBe(grid.image);
-      expect(image('a').coordinates).toEqual(gridCoordinates(BOUNDS));
+      expect(image('a').coordinates).toEqual(boundsCoordinates(BOUNDS));
       expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
       expect(shown()).toContain(OBJECTS_LAYER);
       expect(errors).not.toHaveBeenCalled();
@@ -848,11 +848,11 @@ describe('MapEngine', () => {
       const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
       engine.setGrids([grid]);
       expect(map().argsOf('addSource')).toEqual([
-        ['neat-grid-a', { type: 'image', coordinates: gridCoordinates(BOUNDS) }],
+        ['neat-grid-a', { type: 'image', coordinates: boundsCoordinates(BOUNDS) }],
       ]);
       expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
       expect(image('a').updates).toEqual([
-        { image: grid.image, coordinates: gridCoordinates(BOUNDS) },
+        { image: grid.image, coordinates: boundsCoordinates(BOUNDS) },
       ]);
       expect(errors).not.toHaveBeenCalled();
     });
@@ -873,7 +873,7 @@ describe('MapEngine', () => {
         image('a')
           .updates.slice(1)
           .map((u) => u['coordinates']),
-      ).toEqual([gridCoordinates(BOUNDS), gridCoordinates(moved)]);
+      ).toEqual([boundsCoordinates(BOUNDS), boundsCoordinates(moved)]);
       expect(map().argsOf('addSource')).toHaveLength(1);
     });
 
@@ -887,9 +887,9 @@ describe('MapEngine', () => {
       engine.setGrids([{ ...grid, bounds: moved }]);
       engine.setGrids([{ ...grid, bounds: moved2 }]);
       expect(image('a').updates).toHaveLength(1);
-      expect(image('a').moves).toEqual([gridCoordinates(moved), gridCoordinates(moved2)]);
+      expect(image('a').moves).toEqual([boundsCoordinates(moved), boundsCoordinates(moved2)]);
       expect(image('a').image).toBe(grid.image);
-      expect(image('a').coordinates).toEqual(gridCoordinates(moved2));
+      expect(image('a').coordinates).toEqual(boundsCoordinates(moved2));
     });
 
     it('removes a grid that is gone, its layer and its source', () => {
@@ -1459,6 +1459,7 @@ describe('MapEngine', () => {
           attribution: 'OSM',
           extras: null,
           terrain: null,
+          pictures: [],
           buildings: 'solid',
         });
       const shown = () => map().layers.map((layer) => layer.id);
@@ -1619,6 +1620,7 @@ describe('MapEngine', () => {
             attribution: 'OSM',
             extras: null,
             terrain: DEM,
+            pictures: [],
             buildings: 'solid',
           });
         const calls = () => map().argsOf('setTerrain');

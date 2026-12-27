@@ -2,6 +2,7 @@ import { MercatorCoordinate } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
 
 import {
+  boundsProblem,
   heightPerMeter,
   holdLatitude,
   matrixAt,
@@ -25,6 +26,26 @@ describe('Web Mercator', () => {
       expect(mercatorX(lon)).toBeCloseTo(theirs.x, 15);
       expect(mercatorY(lat)).toBeCloseTo(theirs.y, 15);
     }
+  });
+
+  it('takes a rectangle an image can cover, and says why it cannot cover another', () => {
+    const area = { west: 9.17, south: 48.76, east: 9.2, north: 48.78 };
+    expect(boundsProblem(area)).toBeNull();
+    expect(boundsProblem({ ...area, north: MAX_LATITUDE, south: -MAX_LATITUDE })).toBeNull();
+    for (const outside of [
+      { ...area, east: 9.17 },
+      { ...area, north: 48.75 },
+      { ...area, north: 86 },
+      { ...area, south: -90 },
+      { ...area, west: Number.NaN },
+      { ...area, east: Number.POSITIVE_INFINITY },
+    ]) {
+      expect(boundsProblem(outside), JSON.stringify(outside)).toMatch(/^its bounds \(west /);
+    }
+    expect(boundsProblem({ ...area, north: 86 })).toBe(
+      'its bounds (west 9.17, south 48.76, east 9.2, north 86) are outside the world: west below ' +
+        'east, south below north, latitudes within ±85.051129',
+    );
   });
 
   it('holds a latitude to what the projection reaches, so a pole is no infinity', () => {

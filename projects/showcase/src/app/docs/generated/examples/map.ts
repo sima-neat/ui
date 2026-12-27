@@ -16,6 +16,7 @@ import { VehicleFrame } from '../../../examples/map/13-vehicle-frame.example';
 import { Routes } from '../../../examples/map/14-routes.example';
 import { Pins } from '../../../examples/map/15-pins.example';
 import { NavigationChevron } from '../../../examples/map/16-navigation-chevron.example';
+import { BasePicture } from '../../../examples/map/17-picture.example';
 
 export const EXAMPLES: readonly DocsExample[] = [
   {
@@ -104,7 +105,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -114,6 +116,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -209,7 +220,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look."
+            "text": " draws nothing but the background, for an app whose data is the whole picture, and credits no tiles, since it draws none."
           }
         ]
       },
@@ -314,7 +325,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -324,6 +336,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -530,7 +551,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -540,6 +562,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -652,7 +683,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -662,6 +694,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -805,7 +846,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -815,6 +857,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1163,7 +1214,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -1173,6 +1225,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1521,7 +1582,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -1531,6 +1593,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1746,7 +1817,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -1756,6 +1828,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -1942,7 +2023,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -1952,6 +2034,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -2276,7 +2367,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -2286,6 +2378,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -2519,7 +2620,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -2529,6 +2631,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -2715,7 +2826,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -2725,6 +2837,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -3020,7 +3141,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -3030,6 +3152,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -3305,7 +3436,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -3315,6 +3447,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -3649,7 +3790,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -3659,6 +3801,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -3942,7 +4093,8 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "area.ts",
         "code": [
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatMapBounds, NeatMapTerrain, NeatMapTiles } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
           ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
@@ -3952,6 +4104,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
           ["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
           ["comment","/** The middle of the area. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
           ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
@@ -4164,6 +4325,150 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "navigation-chevron.example.css",
         "code": [
           ["text","neat-map {\n  height: 24rem;\n}\n\n.controls,\n.field {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n\n.controls {\n  flex-wrap: wrap;\n  margin-top: 0.75rem;\n  font-size: 0.875rem;\n}\n\n.field {\n  flex: 1 1 14rem;\n  min-width: 0;\n}\n\nneat-slider {\n  flex: 1;\n  min-width: 2rem;\n}\n\n.showcase-code {\n  white-space: nowrap;\n}\n"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "picture",
+    "title": "Base picture",
+    "component": BasePicture,
+    "caption": [
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "A base picture under the app's data: "
+          },
+          {
+            "kind": "code",
+            "text": "pictures"
+          },
+          {
+            "kind": "text",
+            "text": " lays the app's own images north up over their bounds, and with "
+          },
+          {
+            "kind": "code",
+            "text": "basemap=\"none\""
+          },
+          {
+            "kind": "text",
+            "text": " no tile is drawn over them. Here a list of one, with a track round the loop; several are drawn in the list's order, a later one over an earlier one, such as a sharper photo of a detail over a wider one."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves, so the map needs no tiles and no network. Without a base map the map credits no tiles; the app credits the picture's sources in "
+          },
+          {
+            "kind": "code",
+            "text": "attribution"
+          },
+          {
+            "kind": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Drag to pan and use the wheel to zoom. Switch the page to dark: the picture stays as it is, as a photo would, and the track keeps its color."
+          }
+        ]
+      }
+    ],
+    "shows": [
+      "@sima-palette/ui/map#NeatMap",
+      "@sima-palette/ui/map#NeatMapFrame"
+    ],
+    "files": [
+      {
+        "name": "17-picture.example.ts",
+        "code": [
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapFrame } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
+          ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n@Component({\n  selector: "],
+          ["string","'app-picture'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./17-picture.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./map.example.css'"],["text",",\n})\n"],
+          ["keyword","export"],["text"," "],["keyword","class"],["text"," BasePicture {\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pictures = [AREA_PICTURE] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," credits = AREA_PICTURE_CREDITS;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," zooms = [15.5, 18] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," frame: NeatMapFrame = {\n    lines: [{ label: "],
+          ["string","'track'"],["text",", lonLat: LOOP, closed: "],["keyword","true"],["text"," }],\n  };\n}\n"]
+        ]
+      },
+      {
+        "name": "17-picture.example.html",
+        "code": [
+          ["text","<neat-map\n  label=\"A base picture of the showcase's area, with a track round the loop\"\n  [tiles]=\"tiles\"\n  basemap=\"none\"\n  [pictures]=\"pictures\"\n  [attribution]=\"credits\"\n  [center]=\"center\"\n  [zoom]=\"16\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"pictures[0].bounds\"\n  [frame]=\"frame\"\n  interactive\n/>\n"]
+        ]
+      },
+      {
+        "name": "area.ts",
+        "code": [
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," {\n  NeatMapBounds,\n  NeatMapPicture,\n  NeatMapTerrain,\n  NeatMapTiles,\n} "],
+          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n\n"],
+          ["comment","/**\n * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it\n * holds wherever the app is served from.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TILES: NeatMapTiles = "],["string","'map/showcase.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's\n * Planetiler profile, zoom 15 and 16.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_EXTRAS: NeatMapTiles = "],["string","'map/showcase-extras.pmtiles'"],["text",";\n\n"],
+          ["comment","/**\n * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map\n * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles\n * the map shows the land and the hillshade.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
+          ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
+          ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
+          ["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE_CREDITS: "],["keyword","readonly"],["text"," "],["keyword","string"],["text","[] = [\n  "],
+          ["string","'©\\u00a0OpenStreetMap contributors'"],["text",",\n  "],
+          ["string","'©\\u00a0OpenMapTiles'"],["text",",\n];\n\n"],
+          ["comment","/** The middle of the area. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_CENTER = { lat: 48.773854, lon: 9.187424 };\n\n"],
+          ["comment","/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_BOUNDS: NeatMapBounds = {\n  west: 9.17374,\n  south: 48.76485,\n  east: 9.20112,\n  north: 48.78285,\n};\n\n"],
+          ["comment","/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_ZOOMS: "],["keyword","readonly"],["text"," [min: "],["keyword","number"],["text",", max: "],["keyword","number"],["text","] = [16, 19];\n"]
+        ]
+      },
+      {
+        "name": "tracks.ts",
+        "code": [
+          ["comment","/*\n * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of\n * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road\n * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.\n *\n * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from\n * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that\n * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open\n * Database License (ODbL).\n */"],
+          ["text","\n\n"],
+          ["comment","/** The loop, back to where it starts: the last point joins the first. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOOP = "],["keyword","new"],["text"," Float64Array([\n  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,\n  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,\n  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,\n  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,\n  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,\n  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,\n]);\n"]
+        ]
+      },
+      {
+        "name": "map.example.css",
+        "code": [
+          ["comment","/* The maps' sizes are the app's to set: a map has no height of its own. */"],["text","\nneat-map {\n  height: 26rem;\n}\n\n"],
+          ["comment","/* The looks two by two, one above the other where there is no room. */"],["text","\n.looks {\n  display: grid;\n  "],
+          ["comment","/* At least half the width each, so never more than two columns. */"],["text","\n  grid-template-columns: repeat(\n    auto-fit,\n    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)\n  );\n  gap: var(--neat-space-4);\n}\n\n.looks figure {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-2);\n  margin: 0;\n}\n\n.looks neat-map {\n  height: 18rem;\n}\n\nfigcaption {\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n  text-align: center;\n}\n\n"],
+          ["comment","/* The map beside the card that reports on it; one above the other where there is no room. */"],["text","\n.beside {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n.report {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: var(--neat-space-2) var(--neat-space-4);\n  margin: 0 0 var(--neat-space-4);\n  font-size: var(--neat-text-sm);\n}\n\n.report dt {\n  color: var(--muted-foreground);\n}\n\n.report dd {\n  margin: 0;\n  font-variant-numeric: tabular-nums;\n}\n\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* A vehicle's swatch before its id, as in a legend. */"],["text","\n.vehicle {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--neat-space-2);\n}\n\n"],
+          ["comment","/* The list fills its container, so the example gives it a height. */"],["text","\n.vehicles {\n  height: 16rem;\n}\n\n"],
+          ["comment","/* The buttons above the map they drive. */"],["text","\n.follow {\n  display: grid;\n  gap: var(--neat-space-3);\n}\n\n"],
+          ["comment","/* What the camera does, after the buttons. */"],["text","\n.state {\n  align-self: center;\n  font-size: var(--neat-text-sm);\n  color: var(--muted-foreground);\n}\n\n"],
+          ["comment","/* A marker's content: the app's own small card, centered on its place. */"],["text","\n.place {\n  display: block;\n  padding: var(--neat-space-2) var(--neat-space-3);\n  font-size: var(--neat-text-sm);\n  font-weight: 500;\n  color: var(--card-foreground);\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n"]
         ]
       }
     ]

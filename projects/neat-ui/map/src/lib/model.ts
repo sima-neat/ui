@@ -86,6 +86,28 @@ export interface NeatMapBounds {
 }
 
 /**
+ * One of the map's base pictures (`NeatMap`'s `pictures`): the app's own image, laid under
+ * everything else, such as an aerial or satellite photo of an area, or a site's plan; north up,
+ * over a rectangle of the earth.
+ *
+ * Its top edge lies on `bounds.north` and its left edge on `bounds.west`, and the map stretches it
+ * to the rectangle, turning and tilting it with the map. The map places it as it places its tiles,
+ * in Web Mercator. A photo taken straight down whose rows are evenly spaced in latitude differs
+ * from that by far less than a pixel over a few kilometers; reproject a picture of a whole region
+ * to Web Mercator first.
+ */
+export interface NeatMapPicture {
+  /**
+   * The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as
+   * `tiles` is. On another origin its server must allow the page's origin (CORS), since the map
+   * fetches it.
+   */
+  readonly url: string;
+  /** The rectangle it covers: west below east, south below north, within the map's latitudes. */
+  readonly bounds: NeatMapBounds;
+}
+
+/**
  * What a plain mouse wheel does over an interactive map: `ctrl` scrolls the page and zooms the map
  * only with Ctrl or ⌘ held, so a map in a long page does not catch the wheel; `capture` zooms the
  * map on every wheel turn.

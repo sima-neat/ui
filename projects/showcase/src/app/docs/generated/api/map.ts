@@ -243,6 +243,48 @@ export const API: DocsEntry = {
           "kind": "paragraph",
           "spans": [
             {
+              "kind": "code",
+              "text": "pictures"
+            },
+            {
+              "kind": "text",
+              "text": " lays base pictures, the app's own images, under everything else, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. Several are drawn in the list's order, a later one over an earlier one. With "
+            },
+            {
+              "kind": "code",
+              "text": "basemap"
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " they are the whole base, which the app serves as files, with no tiles; credit their sources in "
+            },
+            {
+              "kind": "code",
+              "text": "attribution"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"none\"\n  [pictures]=\"[{ url: 'site.webp', bounds: siteBounds }]\"\n  [attribution]=\"['Imagery: Survey office']\"\n  label=\"The site\"\n  [center]=\"center\"\n/>"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
               "kind": "text",
               "text": "Over the base map it draws the app's data, in every look:"
             }
@@ -1125,7 +1167,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ". The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, \"© OpenStreetMap contributors\", \"© OpenMapTiles\" (the tiles' schema) and the app's own in "
+              "text": ". The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution in its corner credits what the map shows: \"© OpenStreetMap contributors\" and \"© OpenMapTiles\" (the tiles' schema) for the base map in "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": ", and the app's own in "
             },
             {
               "kind": "code",
@@ -1133,7 +1191,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", stays in its corner in every look."
+              "text": " in every look. Without a base map ("
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ") no tile shows, so only the app's credits and the terrain's stay."
             }
           ]
         },
@@ -1151,7 +1217,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is "
+              "text": "While it loads the base map (the style, its tiles and their fonts, the extras' tiles and the pictures), the figure is "
             },
             {
               "kind": "code",
@@ -1459,6 +1525,96 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": ". Null, the default, is the map as without terrain: nothing is fetched or drawn."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pictures",
+          "type": "readonly NeatMapPicture[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The base pictures ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture",
+                  "name": "NeatMapPicture"
+                },
+                {
+                  "kind": "text",
+                  "text": "): the app's own images laid under everything else, such as aerial or satellite photos of the area, or a site's plan, each north up over its "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": ". They are drawn in the list's order, the first lowest, so a later one lies over an earlier one where they meet: a sharper photo of a detail over a wider one. With "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " they are the whole base, which needs no tiles and no network when the app serves the files; in "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": " the base map's areas, roads and labels lie over them. The app's data draws over them in every look. They are the same in both schemes, as a photo is."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "While they load, the figure is "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-busy"
+                },
+                {
+                  "kind": "text",
+                  "text": ", until every one is loaded and drawn, as for the base map's tiles. A picture whose bounds are outside the world draws nothing, said once in dev mode with its index; the others still draw. The map knows a picture by its index, so one inserted or removed before others makes the map load the later ones again. The map credits nothing for them: give their sources' credits in "
+                },
+                {
+                  "kind": "code",
+                  "text": "attribution"
+                },
+                {
+                  "kind": "text",
+                  "text": ". The empty list, the default, draws none."
                 }
               ]
             }
@@ -1798,7 +1954,15 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
+                  "text": "The app's own credits, each shown as text in the map's corner in every look, after the map's own credits for what it draws (the base map's tiles, the terrain): for the app's data, its tiles or its "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }
@@ -4103,6 +4267,104 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": " is set."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPicture",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "url",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " is. On another origin its server must allow the page's origin (CORS), since the map fetches it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bounds",
+          "type": "NeatMapBounds",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The rectangle it covers: west below east, south below north, within the map's latitudes."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "One of the map's base pictures ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMap",
+              "name": "NeatMap"
+            },
+            {
+              "kind": "text",
+              "text": "'s "
+            },
+            {
+              "kind": "code",
+              "text": "pictures"
+            },
+            {
+              "kind": "text",
+              "text": "): the app's own image, laid under everything else, such as an aerial or satellite photo of an area, or a site's plan; north up, over a rectangle of the earth."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Its top edge lies on "
+            },
+            {
+              "kind": "code",
+              "text": "bounds.north"
+            },
+            {
+              "kind": "text",
+              "text": " and its left edge on "
+            },
+            {
+              "kind": "code",
+              "text": "bounds.west"
+            },
+            {
+              "kind": "text",
+              "text": ", and the map stretches it to the rectangle, turning and tilting it with the map. The map places it as it places its tiles, in Web Mercator. A photo taken straight down whose rows are evenly spaced in latitude differs from that by far less than a pixel over a few kilometers; reproject a picture of a whole region to Web Mercator first."
             }
           ]
         }

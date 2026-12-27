@@ -5,12 +5,12 @@ import {
 } from '@sima-palette/ui';
 
 import {
+  boundsCoordinates,
   DATA_SOURCES,
   dataLayers,
   dataSources,
   FRAME_LAST,
   GRID_BEFORE,
-  gridCoordinates,
   gridLayer,
   gridId,
   gridSource,
@@ -140,13 +140,13 @@ describe('the grids’ layers', () => {
   const bounds = { west: 8, south: 49, east: 8.1, north: 49.1 };
 
   it('place an image over its bounds, clockwise from the north-west corner', () => {
-    expect(gridCoordinates(bounds)).toEqual([
+    expect(boundsCoordinates(bounds)).toEqual([
       [8, 49.1],
       [8.1, 49.1],
       [8.1, 49],
       [8, 49],
     ]);
-    expect(gridSource(bounds)).toEqual({ type: 'image', coordinates: gridCoordinates(bounds) });
+    expect(gridSource(bounds)).toEqual({ type: 'image', coordinates: boundsCoordinates(bounds) });
   });
 
   it('draw a grid’s cells sharp, with no fade when they change, just over the frame’s areas', () => {

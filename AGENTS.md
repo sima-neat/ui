@@ -325,7 +325,7 @@ look happens in one place. Every rule here protects that.
     `NeatMapBuildings`, `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`,
     `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
     `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`, `NeatMapPin`,
-    `NeatMapPinShape`, `NeatMapPinStyle`,
+    `NeatMapPinShape`, `NeatMapPinStyle`, `NeatMapPicture`,
     `NeatMapModels`, `NeatMapRoute`, `NeatMapRouteId`, `NeatMapWaypoint` and `NeatMapPick`; and
     `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
     is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
@@ -1496,6 +1496,31 @@ and a style language are where a renderer's years go.
   extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s doc holds the how-to for an
   app's own tiles (the map region command, below). The showcase's extras are
   `showcase-extras.pmtiles`, 80 kB.
+- **The base pictures** (`pictures`, a list of `NeatMapPicture`: an address and north-up `bounds`
+  each) are the app's own images as the base, such as aerial or satellite photos or a site's plan:
+  for each an image source and a raster layer, `picture-<index>` (`pictureId`, from `PICTURE`), that
+  `mapStyle` puts right after the background in the list's order, the first lowest, under everything
+  else, in every look. In `full` and `quiet` the base map's areas, roads and labels lie over them;
+  with `none` they are the whole base, files the app serves, with no tiles. Why a list: an app lays
+  several, such as a sharper photo of a detail over a wider one. Each is one image MapLibre loads
+  whole, so a large photo cut into a tile pyramid is not a list of pictures but would be an input of
+  its own. Why in the style and not a source the engine adds as it adds a grid's: the pictures
+  change rarely, so a new style's diff replaces a picture's source only when its address or bounds
+  change, a scheme switch leaves them, and they are base sources like the tiles, so they count for
+  `aria-busy` with no code of their own: the figure is busy until every one is loaded and drawn. The
+  ids follow the index, so a picture inserted or removed before others gives the later ones new ids,
+  and MapLibre loads them again. Each address resolves against `document.baseURI` as the tiles'
+  does. Their layers have no fade, so the frame that ends `aria-busy` shows them whole, and
+  `docs:capture`, which waits for that, takes them whole. A picture whose bounds are outside the
+  world (`boundsProblem` in `mercator.ts`, the check a grid's image takes too) draws nothing and is
+  said once per map and index in dev mode, since MapLibre throws for a corner that is no number; the
+  others still draw, each under its own index's id, so a picture's source stays when one before it
+  is drawn as nothing. The map credits nothing for them: the app gives their sources' credits in
+  `attribution`. MapLibre places an image linearly in Web Mercator, which a north-up photo whose
+  rows are evenly spaced in latitude matches to far below a pixel over a few kilometers. The
+  showcase's base picture, `showcase-picture.webp` (177 kB), is its own tiles drawn by
+  `tools/map-picture.mjs` (which its README says how to run, and whose test holds the examples'
+  `AREA_PICTURE` to the bounds it prints).
 - **The map region command** (`npx neat-map-region`, the package's `bin` entry) cuts an app's own
   tiles in one call: for shapes (`--box` in degrees, `--around` a point with a width and height in
   meters, or a named region of `bin/map-regions.json`, the map areas of nuScenes, each with the
@@ -1564,7 +1589,8 @@ and a style language are where a renderer's years go.
   `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
   `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
   road's segments overlap where they meet, and a half transparent road showed a darker bead at every
-  join. `none` is the land's color with no source, so it fetches no tile.
+  join. `none` is the land's color with no tile source, so it fetches no tile; the base pictures lie
+  just over the land in every look.
 - **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
   land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium, path,
   rail, boundary, tree, barrier, label, label-muted, label-water and label-halo. The land is the
@@ -1578,11 +1604,12 @@ and a style language are where a renderer's years go.
   worker address set once per page, with MapLibre's version as `v` as MapLibre's own default has
   it, so a cached older worker never pairs with a newer main bundle; a later map that asks for
   another worker address is said once in dev mode, and the first one stays. The figure is
-  `aria-busy` from the map's start and from each load of a style built from scratch or of the base
-  map's tiles, until they are loaded and a frame has drawn them (MapLibre's `render` or `idle`
-  with the style and every base source loaded). The app's data and grids never make it busy: each
-  `setData` is a load in MapLibre, and counting them turned `aria-busy` and change detection on and
-  off with every frame, or kept it on under a steady stream, where `idle` never comes.
+  `aria-busy` from the map's start and from each load of a style built from scratch, of the base
+  map's tiles or of the pictures, until they are loaded and a frame has drawn them (MapLibre's
+  `render` or `idle` with the style and every base source loaded). The app's data and grids never
+  make it busy: each `setData` is a load in MapLibre, and counting them turned `aria-busy` and
+  change detection on and off with every frame, or kept it on under a steady stream, where `idle`
+  never comes.
   The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
   each model it changed once per animation frame, back in Angular's zone, and an app's write equal
   to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is
@@ -1616,12 +1643,16 @@ and a style language are where a renderer's years go.
   never committed: `npm run build` copies the installed one in (`tools/copy-into-package.mjs`), so
   it is always of the MapLibre the map's module was built with, and `npm run check:dist` fails a
   package whose worker is missing or not byte for byte the installed one.
-- **The attribution** stays in the map's corner in every look, `none` included: "© OpenStreetMap
-  contributors" (the data's license, ODbL), linked to OpenStreetMap's copyright page, and "©
-  OpenMapTiles" (the schema's, CC-BY), linked to its site, then "OpenFreeMap" with OpenFreeMap's
-  tiles and the app's own in `attribution`. Each "©" is joined to its name by a no-break space, so
-  a narrow map never ends a line on it. It is the kit's own element, not MapLibre's control, so it
-  takes the kit's look.
+- **The attribution** in the map's corner credits what the map shows. In `full` and `quiet` it is
+  "© OpenStreetMap contributors" (the data's license, ODbL), linked to OpenStreetMap's copyright
+  page, and "© OpenMapTiles" (the schema's, CC-BY), linked to its site, then "OpenFreeMap" with
+  OpenFreeMap's tiles; then, in every look, the terrain's credit while `terrain` is set and the
+  app's own in `attribution`. With `none` no tile is drawn, so the tiles' three credits are left
+  out, and the corner shows nothing while nothing else is credited. Why (decided 2026-12-27, with
+  the picture; before, the tiles' credits stayed in every look): a map that draws the app's pictures
+  and no tile would credit data it does not show, beside the pictures' own credits. Each "©" is
+  joined to its name by a no-break space, so a narrow map never ends a line on it. It is the kit's
+  own element, not MapLibre's control, so it takes the kit's look.
 - **Without WebGL** (an old browser, a board without GPU support, jsdom) MapLibre cannot make the
   map: `neat-map` catches it and the figure says "This browser cannot draw the map." instead, and
   nothing is tried again. The showcase's example specs run in jsdom and see that note.

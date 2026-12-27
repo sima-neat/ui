@@ -30,6 +30,7 @@ export type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapPicture,
   NeatMapPin,
   NeatMapPinShape,
   NeatMapPinStyle,

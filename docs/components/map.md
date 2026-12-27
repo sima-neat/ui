@@ -72,7 +72,12 @@ export class Basic {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -92,6 +97,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -220,7 +244,7 @@ figcaption {
 
 The three looks of the base map, from the same tiles: `full`, `quiet` and `none`, over a city square, its streets and shops, and last `full` with only the major labels.
 
-`full` draws everything the tiles have. `quiet` is paler, with only the major labels and no points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but the background, for an app whose data is the whole picture. The attribution stays in every look.
+`full` draws everything the tiles have. `quiet` is paler, with only the major labels and no points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but the background, for an app whose data is the whole picture, and credits no tiles, since it draws none.
 
 `basemapLabels` chooses the labels apart from the colors: the last map is `full`'s colors with `quiet`'s labels (`major`). It also takes `all` and `none`; `auto`, the default, is each look's own set.
 
@@ -288,7 +312,12 @@ export class Looks {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -308,6 +337,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -596,7 +644,12 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -616,6 +669,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -787,7 +859,12 @@ export class OnlineTiles {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -807,6 +884,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -987,7 +1083,12 @@ export class LiveObjects {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -1007,6 +1108,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -1571,7 +1691,12 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -1591,6 +1716,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -2102,7 +2246,12 @@ export function degreesText({ lat, lon }: NeatMapPosition): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -2122,6 +2271,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -2502,7 +2670,12 @@ export class Markers {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -2522,6 +2695,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -2768,7 +2960,12 @@ export class Follow {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -2788,6 +2985,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -3210,7 +3426,12 @@ export class DrivingIn3D {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -3230,6 +3451,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -3533,7 +3773,12 @@ export class OwnTilesWithExtras {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -3553,6 +3798,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -3767,7 +4031,12 @@ export class Terrain {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -3787,6 +4056,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -4278,7 +4566,12 @@ export class VehicleFrame {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -4298,6 +4591,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -4651,7 +4963,12 @@ function pickWords({ object, id, route, waypoint }: NeatMapPick): string {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -4671,6 +4988,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -5289,7 +5625,12 @@ export class Pins {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -5309,6 +5650,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -5786,7 +6146,12 @@ export class NavigationChevron {
 `area.ts`
 
 ```ts
-import type { NeatMapBounds, NeatMapTerrain, NeatMapTiles } from '@sima-palette/ui/map';
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
 
 /**
  * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
@@ -5806,6 +6171,25 @@ export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
  * the map shows the land and the hillshade.
  */
 export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
 
 /** The middle of the area. */
 export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
@@ -6197,6 +6581,263 @@ neat-slider {
 
 </details>
 
+### Base picture
+
+A base picture under the app's data: `pictures` lays the app's own images north up over their bounds, and with `basemap="none"` no tile is drawn over them. Here a list of one, with a track round the loop; several are drawn in the list's order, a later one over an earlier one, such as a sharper photo of a detail over a wider one.
+
+The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves, so the map needs no tiles and no network. Without a base map the map credits no tiles; the app credits the picture's sources in `attribution`.
+
+Drag to pan and use the wheel to zoom. Switch the page to dark: the picture stays as it is, as a photo would, and the track keeps its color.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/map/picture.dark.webp">
+<img src="../images/map/picture.light.webp" alt="Map: Base picture" width="900">
+</picture>
+
+<details>
+<summary>Code</summary>
+
+`17-picture.example.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NeatMap, type NeatMapFrame } from '@sima-palette/ui/map';
+import { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS, AREA_TILES } from './area';
+import { LOOP } from './tracks';
+
+@Component({
+  selector: 'app-picture',
+  imports: [NeatMap],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './17-picture.example.html',
+  styleUrl: './map.example.css',
+})
+export class BasePicture {
+  protected readonly tiles = AREA_TILES;
+  protected readonly pictures = [AREA_PICTURE] as const;
+  protected readonly credits = AREA_PICTURE_CREDITS;
+  protected readonly center = AREA_CENTER;
+  protected readonly zooms = [15.5, 18] as const;
+  protected readonly frame: NeatMapFrame = {
+    lines: [{ label: 'track', lonLat: LOOP, closed: true }],
+  };
+}
+```
+
+`17-picture.example.html`
+
+```html
+<neat-map
+  label="A base picture of the showcase's area, with a track round the loop"
+  [tiles]="tiles"
+  basemap="none"
+  [pictures]="pictures"
+  [attribution]="credits"
+  [center]="center"
+  [zoom]="16"
+  [zoomExtent]="zooms"
+  [panBounds]="pictures[0].bounds"
+  [frame]="frame"
+  interactive
+/>
+```
+
+`area.ts`
+
+```ts
+import type {
+  NeatMapBounds,
+  NeatMapPicture,
+  NeatMapTerrain,
+  NeatMapTiles,
+} from '@sima-palette/ui/map';
+
+/**
+ * The showcase's own tiles: an area of 2 km × 2 km, zoom 12 to 16. The address is relative, so it
+ * holds wherever the app is served from.
+ */
+export const AREA_TILES: NeatMapTiles = 'map/showcase.pmtiles';
+
+/**
+ * The extras of the same area (single trees, tree rows, hedges, fences, walls), cut with the kit's
+ * Planetiler profile, zoom 15 and 16.
+ */
+export const AREA_EXTRAS: NeatMapTiles = 'map/showcase-extras.pmtiles';
+
+/**
+ * The terrain around the area: elevation tiles of 4 km × 4 km, zoom 12 to 14, cut with the map
+ * region command's `--terrain` (the README of the tiles says how). Beyond the 2 km of base tiles
+ * the map shows the land and the hillshade.
+ */
+export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtiles' };
+
+/**
+ * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's
+ * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m
+ * a pixel, saved as one WebP file (the README of the tiles says how).
+ */
+export const AREA_PICTURE: NeatMapPicture = {
+  url: 'map/showcase-picture.webp',
+  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
+};
+
+/**
+ * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose
+ * data and schema the map credits itself only while it draws them.
+ */
+export const AREA_PICTURE_CREDITS: readonly string[] = [
+  '©\u00a0OpenStreetMap contributors',
+  '©\u00a0OpenMapTiles',
+];
+
+/** The middle of the area. */
+export const AREA_CENTER = { lat: 48.773854, lon: 9.187424 };
+
+/** The area the tiles cover, for a map the user moves: beyond it there is nothing to show. */
+export const AREA_BOUNDS: NeatMapBounds = {
+  west: 9.17374,
+  south: 48.76485,
+  east: 9.20112,
+  north: 48.78285,
+};
+
+/** The zooms a map the user moves takes: the tiles' closest, 16, up to street level. */
+export const AREA_ZOOMS: readonly [min: number, max: number] = [16, 19];
+```
+
+`tracks.ts`
+
+```ts
+/*
+ * The loop the traffic of the map's examples drives (`traffic.ts`), round a block in the middle of
+ * the showcase's area: the lines OpenStreetMap draws its roads along, each way of a divided road
+ * its own, in the direction traffic drives, as longitude, latitude pairs in degrees.
+ *
+ * Routed once over the roads of the OpenStreetMap extract the showcase's tiles were cut from
+ * (`public/map/showcase.pmtiles`), along their one-way directions, and thinned to the points that
+ * keep the line within 0.3 m of the road's. Map data © OpenStreetMap contributors, under the Open
+ * Database License (ODbL).
+ */
+
+/** The loop, back to where it starts: the last point joins the first. */
+export const LOOP = new Float64Array([
+  9.188139, 48.773885, 9.188506, 48.774102, 9.18868, 48.774264, 9.188716, 48.774316, 9.188717,
+  48.774373, 9.188725, 48.774417, 9.188781, 48.774515, 9.188882, 48.774732, 9.188718, 48.774702,
+  9.188549, 48.774678, 9.188435, 48.774641, 9.186747, 48.773928, 9.186594, 48.773871, 9.185759,
+  48.774364, 9.185519, 48.774529, 9.185428, 48.774424, 9.185372, 48.774371, 9.186589, 48.773635,
+  9.186785, 48.773494, 9.18687, 48.773477, 9.186953, 48.773441, 9.187026, 48.773424, 9.187087,
+  48.773416, 9.187192, 48.773424, 9.187294, 48.773455, 9.187634, 48.773627,
+]);
+```
+
+`map.example.css`
+
+```css
+/* The maps' sizes are the app's to set: a map has no height of its own. */
+neat-map {
+  height: 26rem;
+}
+
+/* The looks two by two, one above the other where there is no room. */
+.looks {
+  display: grid;
+  /* At least half the width each, so never more than two columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(16rem, calc((100% - var(--neat-space-4)) / 2)), 1fr)
+  );
+  gap: var(--neat-space-4);
+}
+
+.looks figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neat-space-2);
+  margin: 0;
+}
+
+.looks neat-map {
+  height: 18rem;
+}
+
+figcaption {
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The map beside the card that reports on it; one above the other where there is no room. */
+.beside {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--neat-space-4);
+  align-items: start;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--neat-space-2) var(--neat-space-4);
+  margin: 0 0 var(--neat-space-4);
+  font-size: var(--neat-text-sm);
+}
+
+.report dt {
+  color: var(--muted-foreground);
+}
+
+.report dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neat-space-2);
+}
+
+/* A vehicle's swatch before its id, as in a legend. */
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+/* The list fills its container, so the example gives it a height. */
+.vehicles {
+  height: 16rem;
+}
+
+/* The buttons above the map they drive. */
+.follow {
+  display: grid;
+  gap: var(--neat-space-3);
+}
+
+/* What the camera does, after the buttons. */
+.state {
+  align-self: center;
+  font-size: var(--neat-text-sm);
+  color: var(--muted-foreground);
+}
+
+/* A marker's content: the app's own small card, centered on its place. */
+.place {
+  display: block;
+  padding: var(--neat-space-2) var(--neat-space-3);
+  font-size: var(--neat-text-sm);
+  font-weight: 500;
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+```
+
+</details>
+
 ## API
 
 ### `NeatMap`
@@ -6206,6 +6847,19 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 `tiles`, the tile source, is required: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests.
 
 `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
+
+`pictures` lays base pictures, the app's own images, under everything else, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. Several are drawn in the list's order, a later one over an earlier one. With `basemap` `none` they are the whole base, which the app serves as files, with no tiles; credit their sources in `attribution`.
+
+```html
+<neat-map
+  [tiles]="tiles"
+  basemap="none"
+  [pictures]="[{ url: 'site.webp', bounds: siteBounds }]"
+  [attribution]="['Imagery: Survey office']"
+  label="The site"
+  [center]="center"
+/>
+```
 
 Over the base map it draws the app's data, in every look:
 
@@ -6267,11 +6921,11 @@ The view is four models, set by the app and following the user: `center`, `zoom`
 
 The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it, and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view, as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models. `wheel` says whether a plain wheel zooms the map (`capture`, the default, as the bird's-eye view and the diagram do) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the map. Turned, an interactive map shows a north button in its top right corner, which turns it back to north (`northControl`, and `turnNorth()` for an app's own button).
 
-The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in its corner in every look.
+The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution in its corner credits what the map shows: "© OpenStreetMap contributors" and "© OpenMapTiles" (the tiles' schema) for the base map in `full` and `quiet`, and the app's own in `attribution` in every look. Without a base map (`none`) no tile shows, so only the app's credits and the terrain's stay.
 
 A screen reader hears a summary of the objects, pins and navigation chevron in view, such as "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
 
-While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
+While it loads the base map (the style, its tiles and their fonts, the extras' tiles and the pictures), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
 
 It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the map." instead.
 
@@ -6296,6 +6950,12 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
   The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set, whatever the tiles; an app with elevation from elsewhere credits it in `attribution`. Null, the default, is the map as without terrain: nothing is fetched or drawn.
+
+- **`pictures`** `readonly NeatMapPicture[]`, default `[]`
+
+  The base pictures ([`NeatMapPicture`](../components/map.md#neatmappicture)): the app's own images laid under everything else, such as aerial or satellite photos of the area, or a site's plan, each north up over its `bounds`. They are drawn in the list's order, the first lowest, so a later one lies over an earlier one where they meet: a sharper photo of a detail over a wider one. With `basemap` `none` they are the whole base, which needs no tiles and no network when the app serves the files; in `full` and `quiet` the base map's areas, roads and labels lie over them. The app's data draws over them in every look. They are the same in both schemes, as a photo is.
+
+  While they load, the figure is `aria-busy`, until every one is loaded and drawn, as for the base map's tiles. A picture whose bounds are outside the world draws nothing, said once in dev mode with its index; the others still draw. The map knows a picture by its index, so one inserted or removed before others makes the map load the later ones again. The map credits nothing for them: give their sources' credits in `attribution`. The empty list, the default, draws none.
 
 - **`buildings`** `NeatMapBuildings`, default `'solid'`
 
@@ -6351,7 +7011,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`attribution`** `readonly string[]`, default `[]`
 
-  More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles.
+  The app's own credits, each shown as text in the map's corner in every look, after the map's own credits for what it draws (the base map's tiles, the terrain): for the app's data, its tiles or its `pictures`.
 
 - **`assets`** `string`, default `'neat-map/'`
 
@@ -6512,6 +7172,24 @@ Where a map's terrain comes from and how strongly it shows: elevation tiles in t
 - **`objects`** `'level' | 'slope'`, optional
 
   How the frame's objects stand on the terrain while the map is tilted: `level` (the default) at the ground under their middle, so on a slope one end sinks into it, or `slope`, tilted to the ground under them, front to back and side to side. `slope` asks the terrain's elevation at four points of each object instead of one, on every update of the frame.
+
+### `NeatMapPicture`
+
+Interface from `@sima-palette/ui/map`.
+
+One of the map's base pictures ([`NeatMap`](../components/map.md#neatmap)'s `pictures`): the app's own image, laid under everything else, such as an aerial or satellite photo of an area, or a site's plan; north up, over a rectangle of the earth.
+
+Its top edge lies on `bounds.north` and its left edge on `bounds.west`, and the map stretches it to the rectangle, turning and tilting it with the map. The map places it as it places its tiles, in Web Mercator. A photo taken straight down whose rows are evenly spaced in latitude differs from that by far less than a pixel over a few kilometers; reproject a picture of a whole region to Web Mercator first.
+
+**Members**
+
+- **`url`** `string`
+
+  The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as `tiles` is. On another origin its server must allow the page's origin (CORS), since the map fetches it.
+
+- **`bounds`** `NeatMapBounds`
+
+  The rectangle it covers: west below east, south below north, within the map's latitudes.
 
 ### `NeatMapBasemap`
 

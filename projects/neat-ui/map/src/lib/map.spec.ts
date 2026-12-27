@@ -39,6 +39,7 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapPicture,
   NeatMapPin,
   NeatMapPosition,
   NeatMapRoute,
@@ -63,6 +64,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [tiles]="tiles()"
     [extras]="extras()"
     [terrain]="terrain()"
+    [pictures]="pictures()"
     [buildings]="buildings()"
     [basemap]="basemap()"
     [basemapLabels]="basemapLabels()"
@@ -111,6 +113,7 @@ class Host {
   readonly tiles = signal('map/area.pmtiles');
   readonly extras = signal<string | null>(null);
   readonly terrain = signal<NeatMapTerrain | null>(null);
+  readonly pictures = signal<readonly NeatMapPicture[]>([]);
   readonly buildings = signal<NeatMapBuildings>('solid');
   readonly basemap = signal<NeatMapBasemap>('full');
   readonly basemapLabels = signal<NeatMapBasemapLabels>('auto');
@@ -734,9 +737,6 @@ describe('NeatMap', () => {
         'https://openmaptiles.org/',
       );
       expect(parts()).toHaveLength(2);
-      host.basemap.set('none');
-      await settle();
-      expect(parts(), 'in every look').toHaveLength(2);
       host.tiles.set(NEAT_MAP_OPENFREEMAP);
       host.attribution.set(['<b>Survey office</b>', 'Fleet data']);
       await settle();
@@ -748,6 +748,197 @@ describe('NeatMap', () => {
         'Fleet data',
       ]);
       expect(element.querySelector('.attribution b')).toBeNull();
+    });
+
+    it('credits only what it shows without a base map: the app’s attribution and the terrain, no tiles', async () => {
+      const parts = () =>
+        [...element.querySelectorAll('.attribution > *')].map((part) => part.textContent?.trim());
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      host.basemap.set('none');
+      await settle();
+      expect(element.querySelector('.attribution'), 'nothing to credit').toBeNull();
+      host.attribution.set(['Imagery: Survey office']);
+      host.terrain.set({ tiles: 'map/dem.pmtiles' });
+      await settle();
+      expect(parts()).toEqual(['Terrain:\u00a0Mapterhorn', 'Imagery: Survey office']);
+      host.basemap.set('quiet');
+      await settle();
+      expect(parts()).toEqual([
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
+        'OpenFreeMap',
+        'Terrain:\u00a0Mapterhorn',
+        'Imagery: Survey office',
+      ]);
+    });
+
+    describe('the pictures', () => {
+      const AREA = { west: 9.17, south: 48.77, east: 9.19, north: 48.79 };
+      const DETAIL = { west: 9.175, south: 48.775, east: 9.18, north: 48.78 };
+      const OUTSIDE =
+        'its bounds (west 9.17, south 48.77, east 9.19, north 90) are outside the world: west ' +
+        'below east, south below north, latitudes within ±85.051129';
+      const picture = (index = 0) =>
+        map().getSource(`picture-${index}`) as FakeImageSource | undefined;
+      const pictureLayers = () =>
+        map()
+          .layers.map((layer) => layer.id)
+          .filter((id) => id.startsWith('picture-'));
+      const corners = ({ west, south, east, north }: NeatMapBounds) => [
+        [west, north],
+        [east, north],
+        [east, south],
+        [west, south],
+      ];
+
+      beforeEach(() => map().loadStyle());
+
+      it('draws none by default', () => {
+        expect(Object.keys(styles()[0].sources).filter((id) => id.startsWith('picture'))).toEqual(
+          [],
+        );
+        expect(picture()).toBeUndefined();
+        expect(pictureLayers()).toEqual([]);
+      });
+
+      it('lays a picture over its bounds, its address resolved on the document, and changes and clears it', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        host.pictures.set([{ url: 'map/area.webp', bounds: AREA }]);
+        await settle();
+        expect(styles()).toHaveLength(2);
+        expect(picture()?.spec).toEqual({
+          type: 'image',
+          url: 'https://h/ui/map/area.webp',
+          coordinates: corners(AREA),
+        });
+        expect(map().getLayer('picture-0')).toMatchObject({ type: 'raster', source: 'picture-0' });
+        const moved = { ...AREA, west: 9.16 };
+        host.pictures.set([{ url: 'https://cdn.example/flight.jpg', bounds: moved }]);
+        await settle();
+        expect(picture()?.spec).toEqual({
+          type: 'image',
+          url: 'https://cdn.example/flight.jpg',
+          coordinates: corners(moved),
+        });
+        host.pictures.set([]);
+        await settle();
+        expect(picture()).toBeUndefined();
+        expect(pictureLayers()).toEqual([]);
+      });
+
+      it('lays two pictures in the list’s order, the first lowest, both under the app’s data', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        host.pictures.set([
+          { url: 'map/area.webp', bounds: AREA },
+          { url: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({ url: 'https://h/ui/map/area.webp' });
+        expect(picture(1)?.spec).toEqual({
+          type: 'image',
+          url: 'https://h/ui/map/detail.png',
+          coordinates: corners(DETAIL),
+        });
+        const shown = map().layers.map((layer) => layer.id);
+        expect(shown.slice(0, 3)).toEqual(['background', 'picture-0', 'picture-1']);
+        host.pictures.set([{ url: 'map/detail.png', bounds: DETAIL }]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({ url: 'https://h/ui/map/detail.png' });
+        expect(picture(1)).toBeUndefined();
+        expect(pictureLayers()).toEqual(['picture-0']);
+      });
+
+      it('keeps the pictures through a scheme switch, whose style leaves their sources as they were', async () => {
+        host.pictures.set([
+          { url: 'map/area.webp', bounds: AREA },
+          { url: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        const held = [picture(0), picture(1)];
+        TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        await settle();
+        expect(styles()).toHaveLength(3);
+        expect(picture(0)).toBe(held[0]);
+        expect(picture(1)).toBe(held[1]);
+      });
+
+      it('draws in every look', async () => {
+        host.pictures.set([{ url: 'map/area.webp', bounds: AREA }]);
+        for (const basemap of ['full', 'quiet', 'none'] as const) {
+          host.basemap.set(basemap);
+          await settle();
+          expect(picture(), basemap).toBeDefined();
+        }
+      });
+
+      it('is busy while the pictures load, as for the base map’s tiles, until a frame draws them all', async () => {
+        map().fire('render');
+        await settle();
+        expect(element.hasAttribute('aria-busy')).toBe(false);
+        host.pictures.set([
+          { url: 'map/area.webp', bounds: AREA },
+          { url: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        picture(0)!.loaded = false;
+        picture(1)!.loaded = false;
+        map().fire('dataloading', { dataType: 'source', sourceId: 'picture-0' });
+        await settle();
+        expect(element.getAttribute('aria-busy')).toBe('true');
+        map().fire('render');
+        await settle();
+        expect(element.getAttribute('aria-busy'), 'none loaded yet').toBe('true');
+        picture(0)!.loaded = true;
+        map().fire('render');
+        await settle();
+        expect(element.getAttribute('aria-busy'), 'the second not loaded yet').toBe('true');
+        picture(1)!.loaded = true;
+        map().fire('render');
+        await settle();
+        expect(element.hasAttribute('aria-busy')).toBe(false);
+      });
+
+      it('draws no picture whose bounds leave the world, said once in dev mode, and the rest of the map', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        host.pictures.set([{ url: 'map/area.webp', bounds: { ...AREA, north: 90 } }]);
+        await settle();
+        host.pictures.set([{ url: 'map/area.webp', bounds: { ...AREA, east: Number.NaN } }]);
+        await settle();
+        expect(picture()).toBeUndefined();
+        expect(map().getLayer('background')).toBeDefined();
+        expect(element.querySelector('.note')).toBeNull();
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toBe(`neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`);
+      });
+
+      it('still draws the other pictures when one of two leaves the world, saying which, once for each', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        host.pictures.set([
+          { url: 'map/area.webp', bounds: AREA },
+          { url: 'map/detail.png', bounds: { ...AREA, north: 90 } },
+        ]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({ coordinates: corners(AREA) });
+        expect(picture(1)).toBeUndefined();
+        expect(pictureLayers()).toEqual(['picture-0']);
+        host.pictures.set([
+          { url: 'map/area.webp', bounds: { ...AREA, north: 90 } },
+          { url: 'map/detail.png', bounds: { ...AREA, north: 90 } },
+        ]);
+        await settle();
+        host.pictures.set([
+          { url: 'map/area.webp', bounds: { ...AREA, north: 90 } },
+          { url: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(picture(0)).toBeUndefined();
+        expect(picture(1)?.spec).toMatchObject({ coordinates: corners(DETAIL) });
+        expect(pictureLayers()).toEqual(['picture-1']);
+        expect(warn.mock.calls.map(([words]) => words)).toEqual([
+          `neat-map: pictures[1] is drawn as nothing: ${OUTSIDE}`,
+          `neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`,
+        ]);
+      });
     });
 
     it('keeps the middle dot between two parts out of the links: a part holds its link', async () => {

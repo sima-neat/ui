@@ -64,6 +64,7 @@ import {
 } from './map-style';
 import { NeatMapMarkerTemplate } from './marker-template';
 import { MapMarkers, onMarker } from './markers';
+import { boundsProblem } from './mercator';
 import type {
   NeatMapBasemap,
   NeatMapBasemapLabels,
@@ -79,6 +80,7 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapPicture,
   NeatMapNavigationChevron,
   NeatMapPin,
   NeatMapPosition,
@@ -88,6 +90,7 @@ import type {
   NeatMapWheel,
 } from './model';
 import type { RouteLineColors } from './route-lines-layer';
+import { sayOnce } from './say-once';
 import { SUMMARY_MS, summaryText } from './summary';
 import {
   NEAT_MAP_OPENFREEMAP,
@@ -214,6 +217,22 @@ function modelAddress(address: string, assets: string, base: string): string {
  * colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the
  * OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the
  * app cuts with the kit's profile (below), drawn in `full` and `quiet`.
+ *
+ * `pictures` lays base pictures, the app's own images, under everything else, each north up over
+ * its bounds: an aerial or satellite photo of the area, or a site's plan. Several are drawn in the
+ * list's order, a later one over an earlier one. With `basemap` `none` they are the whole base,
+ * which the app serves as files, with no tiles; credit their sources in `attribution`.
+ *
+ * ```html
+ * <neat-map
+ *   [tiles]="tiles"
+ *   basemap="none"
+ *   [pictures]="[{ url: 'site.webp', bounds: siteBounds }]"
+ *   [attribution]="['Imagery: Survey office']"
+ *   label="The site"
+ *   [center]="center"
+ * />
+ * ```
  *
  * Over the base map it draws the app's data, in every look:
  * - what is there now, `frame`: objects, points, lines and grids, over everything of the base map
@@ -353,18 +372,19 @@ function modelAddress(address: string, assets: string, base: string): string {
  * back to north (`northControl`, and `turnNorth()` for an app's own button).
  *
  * The host is a `figure` named by `label`. The host fills the box the app gives it and has no
- * height of its own: give it a height, or it shows nothing. The attribution, "© OpenStreetMap
- * contributors", "© OpenMapTiles" (the tiles' schema) and the app's own in `attribution`, stays in
- * its corner in every look.
+ * height of its own: give it a height, or it shows nothing. The attribution in its corner credits
+ * what the map shows: "© OpenStreetMap contributors" and "© OpenMapTiles" (the tiles' schema) for
+ * the base map in `full` and `quiet`, and the app's own in `attribution` in every look. Without a
+ * base map (`none`) no tile shows, so only the app's credits and the terrain's stay.
  *
  * A screen reader hears a summary of the objects, pins and navigation chevron in view, such as
  * "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on
  * a turned or tilted map it counts a little more than shows, toward the horizon most. The summary
  * changes at most once a second.
  *
- * While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the
- * figure is `aria-busy`, until they are loaded and drawn. The app's data never makes it busy, so
- * frames at 20 Hz leave it as it is.
+ * While it loads the base map (the style, its tiles and their fonts, the extras' tiles and the
+ * pictures), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes
+ * it busy, so frames at 20 Hz leave it as it is.
  *
  * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
  * map." instead.
@@ -442,35 +462,40 @@ function modelAddress(address: string, assets: string, base: string): string {
     @if (unavailable()) {
       <p class="note">This browser cannot draw the map.</p>
     }
-    <p class="attribution">
-      <span
-        ><a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{
-          osmAttribution
-        }}</a></span
-      >
-      <span
-        ><a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
-          openMapTilesAttribution
-        }}</a></span
-      >
-      @if (openFreeMap()) {
-        <span
-          ><a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer"
-            >OpenFreeMap</a
-          ></span
-        >
-      }
-      @if (terrain()) {
-        <span
-          ><a [href]="terrainSite" target="_blank" rel="noopener noreferrer">{{
-            terrainAttribution
-          }}</a></span
-        >
-      }
-      @for (part of attribution(); track $index) {
-        <span>{{ part }}</span>
-      }
-    </p>
+    <!-- What the map shows is credited: the tiles only while their base map is drawn. -->
+    @if (credited()) {
+      <p class="attribution">
+        @if (tilesShown()) {
+          <span
+            ><a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{
+              osmAttribution
+            }}</a></span
+          >
+          <span
+            ><a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
+              openMapTilesAttribution
+            }}</a></span
+          >
+          @if (openFreeMap()) {
+            <span
+              ><a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer"
+                >OpenFreeMap</a
+              ></span
+            >
+          }
+        }
+        @if (terrain()) {
+          <span
+            ><a [href]="terrainSite" target="_blank" rel="noopener noreferrer">{{
+              terrainAttribution
+            }}</a></span
+          >
+        }
+        @for (part of attribution(); track $index) {
+          <span>{{ part }}</span>
+        }
+      </p>
+    }
   `,
   styleUrl: './map.css',
 })
@@ -509,6 +534,23 @@ export class NeatMap {
    * Null, the default, is the map as without terrain: nothing is fetched or drawn.
    */
   readonly terrain = input<NeatMapTerrain | null>(null);
+  /**
+   * The base pictures (`NeatMapPicture`): the app's own images laid under everything else, such as
+   * aerial or satellite photos of the area, or a site's plan, each north up over its `bounds`. They
+   * are drawn in the list's order, the first lowest, so a later one lies over an earlier one where
+   * they meet: a sharper photo of a detail over a wider one. With `basemap` `none` they are the
+   * whole base, which needs no tiles and no network when the app serves the files; in `full` and
+   * `quiet` the base map's areas, roads and labels lie over them. The app's data draws over them in
+   * every look. They are the same in both schemes, as a photo is.
+   *
+   * While they load, the figure is `aria-busy`, until every one is loaded and drawn, as for the
+   * base map's tiles. A picture whose bounds are outside the world draws nothing, said once in dev
+   * mode with its index; the others still draw. The map knows a picture by its index, so one
+   * inserted or removed before others makes the map load the later ones again. The map credits
+   * nothing for them: give their sources' credits in `attribution`. The empty list, the default,
+   * draws none.
+   */
+  readonly pictures = input<readonly NeatMapPicture[]>([]);
   /**
    * How the base map's buildings stand on a tilted map: `solid` (the default), which hides what is
    * behind them, or `see-through`, so a vehicle or a detection behind a building still shows.
@@ -568,7 +610,11 @@ export class NeatMap {
   readonly styles = input<readonly NeatOverlayClassStyle[]>([]);
   /** The map's accessible name: what it shows, such as "The depot". */
   readonly label = input.required<string>();
-  /** More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles. */
+  /**
+   * The app's own credits, each shown as text in the map's corner in every look, after the map's
+   * own credits for what it draws (the base map's tiles, the terrain): for the app's data, its
+   * tiles or its `pictures`.
+   */
   readonly attribution = input<readonly string[]>([]);
   /**
    * Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's
@@ -691,6 +737,12 @@ export class NeatMap {
   protected readonly terrainAttribution = TERRAIN_CREDIT;
   protected readonly terrainSite = TERRAIN_CREDIT_SITE;
   protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
+  /** Whether the tiles' base map is drawn, and so credited: in every look but `none`. */
+  protected readonly tilesShown = computed(() => this.basemap() !== 'none');
+  /** Whether the corner credits anything: the tiles, the terrain or the app's own. */
+  protected readonly credited = computed(
+    () => this.tilesShown() || this.terrain() !== null || this.attribution().length > 0,
+  );
   /** Whether the browser could not draw the map: the figure says so in its place. */
   protected readonly unavailable = signal(false);
   /** Whether the map is loading what it shows, until everything is loaded and drawn. */
@@ -713,6 +765,8 @@ export class NeatMap {
   private readonly pinTemplate =
     viewChild.required<TemplateRef<{ $implicit: NeatMapPin }>>('pinTemplate');
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
+  /** The problems of its inputs this map has said, so each is said once. */
+  private readonly said = new Set<string>();
   private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
   /** Whether the engine is made: the style is made from then on, with the host in its place. */
@@ -837,9 +891,30 @@ export class NeatMap {
       attribution: OSM_ATTRIBUTION,
       extras: extras === null ? null : tileSource(extras, base),
       terrain: terrain === null ? null : terrainSource(terrain, base),
+      pictures: this.pictures().map((picture, index) => this.drawnPicture(picture, index, base)),
       buildings: this.buildings(),
     });
   });
+
+  /**
+   * The picture at `index` in `pictures` as the style draws it, its address resolved against
+   * `baseURI` as `tiles` is; null for one whose bounds are outside the world, which is said once
+   * per index in dev mode: MapLibre throws for a corner that is no number and cannot place one
+   * beyond its latitudes.
+   */
+  private drawnPicture(
+    picture: NeatMapPicture,
+    index: number,
+    baseURI: string,
+  ): NeatMapPicture | null {
+    const outside = boundsProblem(picture.bounds);
+    if (outside !== null) {
+      const words = `pictures[${index}] is drawn as nothing: ${outside}`;
+      sayOnce(this.said, `picture ${index} bounds`, words);
+      return null;
+    }
+    return { url: new URL(picture.url, baseURI).href, bounds: picture.bounds };
+  }
 
   /**
    * The colors the routes' lines are drawn in, as numbers: the app's data, so the same in every

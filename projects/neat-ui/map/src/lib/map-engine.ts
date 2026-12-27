@@ -15,9 +15,9 @@ import type {
 } from 'maplibre-gl';
 import { hitFootprint, hitPolyline } from './box-hit';
 import {
+  boundsCoordinates,
   FRAME_LAST,
   GRID_BEFORE,
-  gridCoordinates,
   gridId,
   gridLayer,
   gridSource,
@@ -1311,9 +1311,9 @@ export class MapEngine {
       }
       if (fed && fed.image === grid.image) {
         // Only the corners moved (an occupancy grid following a vehicle): no new texture.
-        source.setCoordinates(gridCoordinates(grid.bounds));
+        source.setCoordinates(boundsCoordinates(grid.bounds));
       } else {
-        source.updateImage({ image: grid.image, coordinates: gridCoordinates(grid.bounds) });
+        source.updateImage({ image: grid.image, coordinates: boundsCoordinates(grid.bounds) });
       }
       this.fed.set(source, grid);
     }

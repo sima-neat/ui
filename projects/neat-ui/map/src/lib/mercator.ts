@@ -1,9 +1,10 @@
 /*
  * Web Mercator as MapLibre projects it: the one place its latitude limit and the world's size in
- * CSS px are stated, the conversion of a position to its coordinates, a meter in its units, the
- * copy of the world a longitude or an x is taken on, and the camera's matrix moved to an origin, as
- * the custom layers draw relative to one.
+ * CSS px are stated, the rectangles an image can cover on it, the conversion of a position to its
+ * coordinates, a meter in its units, the copy of the world a longitude or an x is taken on, and the
+ * camera's matrix moved to an origin, as the custom layers draw relative to one.
  */
+import type { NeatMapBounds } from './model';
 
 /** The latitude Web Mercator reaches, north and south: MapLibre's projection ends there. */
 export const MAX_LATITUDE = 85.051129;
@@ -11,6 +12,29 @@ export const MAX_LATITUDE = 85.051129;
 /** `lat` held to what the projection reaches. */
 export const holdLatitude = (lat: number): number =>
   Math.min(Math.max(lat, -MAX_LATITUDE), MAX_LATITUDE);
+
+/**
+ * Why an image cannot be laid over `bounds` (a grid's, the picture's), in words with its values;
+ * null where it can: west below east, south below north, every edge a finite number and the
+ * latitudes within the projection's.
+ */
+export function boundsProblem(bounds: NeatMapBounds): string | null {
+  const { west, south, east, north } = bounds;
+  const onMap = (lat: number) => Math.abs(lat) <= MAX_LATITUDE;
+  if (
+    [west, south, east, north].every(Number.isFinite) &&
+    west < east &&
+    south < north &&
+    onMap(south) &&
+    onMap(north)
+  ) {
+    return null;
+  }
+  return (
+    `its bounds (west ${west}, south ${south}, east ${east}, north ${north}) are outside the ` +
+    `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}`
+  );
+}
 
 /** The size of the world at zoom 0, in CSS px: MapLibre's tile size. */
 export const WORLD_SIZE = 512;

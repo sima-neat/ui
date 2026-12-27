@@ -4747,6 +4747,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "pictures",
+    "part": "NeatMap",
+    "text": "The base pictures (NeatMapPicture): the app's own images laid under everything else, such as aerial or satellite photos of the area, or a…"
+  },
+  {
+    "kind": "member",
     "name": "buildings",
     "part": "NeatMap",
     "text": "How the base map's buildings stand on a tilted map: solid (the default), which hides what is behind them, or see-through, so a vehicle or a…"
@@ -4798,16 +4804,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "foreground",
     "part": "NeatMap",
     "text": "The same, drawn over the frame and over everything of the base map: a zone, say."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "routes",
     "part": "NeatMap",
     "text": "Routes drawn as a navigation app draws them (NeatMapRoute): each path a cased line over the roads and under the street names, the part…"
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "styles",
@@ -4824,7 +4830,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "attribution",
     "part": "NeatMap",
-    "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
+    "text": "The app's own credits, each shown as text in the map's corner in every look, after the map's own credits for what it draws (the base map's…"
   },
   {
     "kind": "member",
@@ -5341,6 +5347,24 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "event",
     "part": "NeatMapPick",
     "text": "The click itself, for its modifier keys."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPicture",
+    "partKind": "interface",
+    "text": "One of the map's base pictures (NeatMap's pictures): the app's own image, laid under everything else, such as an aerial or satellite photo…"
+  },
+  {
+    "kind": "member",
+    "name": "url",
+    "part": "NeatMapPicture",
+    "text": "The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as tiles is."
+  },
+  {
+    "kind": "member",
+    "name": "bounds",
+    "part": "NeatMapPicture",
+    "text": "The rectangle it covers: west below east, south below north, within the map's latitudes."
   },
   {
     "kind": "part",
@@ -7183,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "regionsChange",
     "part": "NeatRoiEditor",
     "text": "A new region appended to regions, or regions without a deleted one, in a new array."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatRoiPolygon",
@@ -7207,10 +7234,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatRoiSwatch",
     "partKind": "component",
     "text": "A dot in the outline color of a region type, as neat-roi-editor draws it on the video."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "type",
@@ -8471,6 +8495,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "navigation-chevron",
     "text": "Bind navigationChevron to the vehicle's position and compass bearing."
+  },
+  {
+    "kind": "example",
+    "name": "Base picture",
+    "topic": "map",
+    "id": "picture",
+    "text": "A base picture under the app's data: pictures lays the app's own images north up over their bounds, and with basemap=\"none\" no tile is drawn…"
   },
   {
     "kind": "example",

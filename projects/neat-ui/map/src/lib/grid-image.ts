@@ -8,7 +8,7 @@
  */
 import { ɵGRID_ALPHA as GRID_ALPHA, type ɵLabelLook as LabelLook } from '@sima-palette/ui';
 
-import { MAX_LATITUDE } from './mercator';
+import { boundsProblem } from './mercator';
 import type { NeatMapGrid } from './model';
 import { sayOnce, unresolvedColor } from './say-once';
 
@@ -33,19 +33,8 @@ function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): [ProblemKind,
       `its cells hold ${cells.length} values, not columns × rows = ${columns * rows}`,
     ];
   }
-  const { west, south, east, north } = bounds;
-  const onMap = (lat: number) => Math.abs(lat) <= MAX_LATITUDE;
-  if (
-    ![west, south, east, north].every(Number.isFinite) ||
-    !(west < east && south < north && onMap(south) && onMap(north))
-  ) {
-    return [
-      'bounds',
-      `its bounds (west ${west}, south ${south}, east ${east}, north ${north}) are outside the ` +
-        `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}`,
-    ];
-  }
-  return null;
+  const outside = boundsProblem(bounds);
+  return outside === null ? null : ['bounds', outside];
 }
 
 /**
