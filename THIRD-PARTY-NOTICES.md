@@ -4,9 +4,9 @@
 contains code and styles from the projects below, copied or compiled into it, each under its own
 license, whose notice follows.
 
-The package's runtime dependencies (Spartan's brain, d3, Shiki, marked, Lucide, Roboto and the rest
-of its `dependencies`) are installed by npm as packages of their own, each with its license, and are
-not part of this package.
+The package's runtime dependencies (Spartan's brain, d3, Shiki, marked, dockview, Lucide, Roboto and
+the rest of its `dependencies`) are installed by npm as packages of their own, each with its
+license, and are not part of this package.
 
 ## Spartan UI
 

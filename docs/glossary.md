@@ -305,6 +305,18 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | track       | one column or one row of a grid                                                                                                                                      | `columns`, `rows`, `NeatGridTrack` | lane                          |
 | grid layout | an arrangement of the grid from a width of the grid on, given as a `minWidth` and the arrangement                                                                    | `NeatGridLayout`, `layouts`        | breakpoint, media query       |
 
+## Dock
+
+| Name           | What it is                                                                                                      | In the code                     | Others say                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------- |
+| dock           | a layout part whose panels the user arranges, in groups side by side and one over another, as in an editor      | `neat-dock`, `NeatDock`         | docking layout, workspace, dockview |
+| panel          | one view of a dock: a component of the app's, shown as a tab of a group; not a dialog's panel, nor the aside    | `NeatDockPanel`                 | pane, view, window                  |
+| panel type     | the key that names a panel's component in the dock's `panelTypes`                                               | `type`, `NeatDockPanelTypes`    | component name, kind                |
+| group          | the panels of a dock that share one place, one in front and the others behind their tabs; not a diagram's group | `tabs` in `NeatDockNode`        | tab group, tabset, pane             |
+| default layout | the arrangement a dock starts from and `reset()` brings back: rows and columns of groups                        | `defaultLayout`, `NeatDockNode` | preset, initial layout              |
+| share          | the relative size of a child of a default layout's row or column                                                | `shares`                        | weight, ratio, flex                 |
+| dock entry     | a panel the dock's Panels menu offers, with the menu's text for it; not an entry point                          | `NeatDockEntry`, `entries`      | menu item                           |
+
 ## Words for shapes, not things
 
 **Name the thing, not its shape.** A diagram block, a BEV object and a detection all have a box, but

@@ -1,0 +1,168 @@
+import { Component, DestroyRef, Directive, inject, input, signal, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NeatDock } from './dock';
+import type { NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
+
+/** The panel components the dock made and destroyed. */
+let made: RecordedPanel[] = [];
+let destroyed: RecordedPanel[] = [];
+
+/** A panel component that records its life, so a spec sees what the dock made and destroyed. */
+@Directive()
+abstract class RecordedPanel {
+  abstract readonly name: string;
+
+  constructor() {
+    made.push(this);
+    inject(DestroyRef).onDestroy(() => destroyed.push(this));
+  }
+}
+
+/** The names of panel components, in name order. */
+const names = (panels: readonly RecordedPanel[]): string[] =>
+  panels.map((panel) => panel.name).sort();
+
+@Component({ selector: 'neat-test-alpha', template: 'Alpha content' })
+class AlphaPanel extends RecordedPanel {
+  readonly name = 'Alpha';
+}
+
+@Component({ selector: 'neat-test-beta', template: 'Beta content' })
+class BetaPanel extends RecordedPanel {
+  readonly name = 'Beta';
+}
+
+@Component({ selector: 'neat-test-gamma', template: 'Gamma content' })
+class GammaPanel extends RecordedPanel {
+  readonly name = 'Gamma';
+}
+
+@Component({ selector: 'neat-test-delta', template: 'Delta content' })
+class DeltaPanel extends RecordedPanel {
+  readonly name = 'Delta';
+}
+
+/** A panel with a signal input, which only `setInput` can set. */
+@Component({ selector: 'neat-test-camera', template: 'Camera {{ camera() }}' })
+class CameraPanel {
+  readonly camera = input.required<string>();
+}
+
+const TYPES: NeatDockPanelTypes = {
+  alpha: AlphaPanel,
+  beta: BetaPanel,
+  gamma: GammaPanel,
+  delta: DeltaPanel,
+  camera: CameraPanel,
+};
+
+const A: NeatDockPanel = { id: 'a', title: 'A', type: 'alpha' };
+const B: NeatDockPanel = { id: 'b', title: 'B', type: 'beta' };
+const C: NeatDockPanel = { id: 'c', title: 'C', type: 'gamma' };
+const D: NeatDockPanel = { id: 'd', title: 'D', type: 'delta' };
+const E: NeatDockPanel = { id: 'e', title: 'E', type: 'alpha' };
+
+/** A and B in one group on the left; C over D on the right. */
+const LAYOUT: NeatDockNode = {
+  row: [{ tabs: [A, B] }, { column: [{ tabs: [C] }, { tabs: [D] }] }],
+};
+
+@Component({
+  imports: [NeatDock],
+  template: `<neat-dock label="Live view" [panelTypes]="types" [defaultLayout]="layout()" />`,
+})
+class DockHost {
+  readonly types = TYPES;
+  readonly layout = signal<NeatDockNode>(LAYOUT);
+  readonly dock = viewChild.required(NeatDock);
+}
+
+async function render(layout: NeatDockNode = LAYOUT) {
+  const fixture = TestBed.createComponent(DockHost);
+  fixture.componentInstance.layout.set(layout);
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const tabs = (): HTMLElement[] => Array.from(root.querySelectorAll('[role="tab"]'));
+  const tab = (title: string): HTMLElement => tabs().find((each) => titleOf(each) === title)!;
+  return {
+    fixture,
+    root,
+    dock: fixture.componentInstance.dock(),
+    host: root.querySelector('neat-dock') as HTMLElement,
+    tabs,
+    tab,
+  };
+}
+
+const titleOf = (tab: HTMLElement): string => tab.textContent?.trim() ?? '';
+const selected = (tab: HTMLElement): boolean => tab.getAttribute('aria-selected') === 'true';
+
+describe('NeatDock', () => {
+  beforeEach(() => {
+    made = [];
+    destroyed = [];
+  });
+
+  it("renders the default layout's groups and tabs", async () => {
+    const { root, tabs, tab } = await render();
+
+    expect(tabs().map(titleOf)).toEqual(['A', 'B', 'C', 'D']);
+    expect(root.querySelectorAll('[role="tablist"]')).toHaveLength(3);
+    expect(['A', 'B', 'C', 'D'].map((title) => selected(tab(title)))).toEqual([
+      true,
+      false,
+      true,
+      true,
+    ]);
+    expect(root.textContent).toContain('Alpha content');
+    expect(root.textContent).not.toContain('Beta content');
+    expect(root.textContent).toContain('Gamma content');
+    expect(root.textContent).toContain('Delta content');
+  });
+
+  it("sets a panel's signal inputs with setInput", async () => {
+    const { root } = await render({
+      tabs: [{ id: 'down', title: 'Down', type: 'camera', inputs: { camera: 'down' } }],
+    });
+
+    expect(root.textContent).toContain('Camera down');
+  });
+
+  it('names the dock region', async () => {
+    const { host } = await render();
+
+    expect(host.getAttribute('role')).toBe('region');
+    expect(host.getAttribute('aria-label')).toBe('Live view');
+  });
+
+  it('open() adds a panel once', async () => {
+    const { fixture, dock, tabs, tab } = await render();
+
+    dock.open(E);
+    await fixture.whenStable();
+    expect(tabs()).toHaveLength(5);
+    expect(selected(tab('E'))).toBe(true);
+
+    dock.open(A);
+    await fixture.whenStable();
+    expect(tabs()).toHaveLength(5);
+    expect(selected(tab('A'))).toBe(true);
+    expect(selected(tab('E'))).toBe(false);
+
+    dock.open(E);
+    await fixture.whenStable();
+    expect(tabs()).toHaveLength(5);
+    expect(selected(tab('E'))).toBe(true);
+    expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+
+  it('destroying the dock destroys its panels', async () => {
+    const { fixture } = await render();
+    expect(names(made)).toEqual(['Alpha', 'Beta', 'Delta', 'Gamma']);
+    expect(destroyed).toEqual([]);
+
+    fixture.destroy();
+
+    expect(names(destroyed)).toEqual(['Alpha', 'Beta', 'Delta', 'Gamma']);
+  });
+});

@@ -112,18 +112,38 @@ const THREE_TYPES_ONLY = {
 const MAP_TESTS = ['projects/neat-ui/map/**/*.spec.ts', 'projects/neat-ui/map/**/*.testing.ts'];
 
 /**
+ * dockview-core, the docking library the dock is built on: the dock entry's own, so a page carries
+ * it only with that entry, and apps arrange panels through `neat-dock`, never through dockview.
+ */
+const DOCKVIEW = {
+  regex: '^dockview-core(/|$)',
+  message: 'dockview-core is imported by @sima-palette/ui/dock alone; dock panels with neat-dock.',
+};
+
+/**
  * The import rule for the kit's files: d3 but `allowed`, nothing bench- or showcase-only, no seam,
  * Shiki as `shiki` says (none outside the code-block entry), marked as `marked` says (none outside
- * the markdown entry, where it is null) and MapLibre, pmtiles and three as `maplibre` says (none
+ * the markdown entry, where it is null), MapLibre, pmtiles and three as `maplibre` says (none
  * outside the map entry; inside it three for its types only, and all three in its specs and fakes,
- * where it is null).
+ * where it is null) and dockview-core as `dockview` says (none outside the dock entry, where it is
+ * null).
  */
-const kitImports = (allowed, { shiki = SHIKI, marked = MARKED, maplibre = MAPLIBRE } = {}) => [
+const kitImports = (
+  allowed,
+  { shiki = SHIKI, marked = MARKED, maplibre = MAPLIBRE, dockview = DOCKVIEW } = {},
+) => [
   'error',
   {
-    patterns: [d3Pattern(allowed), BENCH_ONLY, SEAM, SHOWCASE_ONLY, shiki, marked, maplibre].filter(
-      Boolean,
-    ),
+    patterns: [
+      d3Pattern(allowed),
+      BENCH_ONLY,
+      SEAM,
+      SHOWCASE_ONLY,
+      shiki,
+      marked,
+      maplibre,
+      dockview,
+    ].filter(Boolean),
   },
 ];
 
@@ -175,7 +195,8 @@ module.exports = defineConfig([
   // (tools/lint-boundaries.test.mjs checks that all of them still fire). The blocks match disjoint
   // files for the same reason, which is also why each states every boundary in one rule. Shiki is
   // the code-block entry's alone, and there only through dynamic imports and type imports; three.js
-  // is the map entry's, and in its code the same, but in its specs and fakes.
+  // is the map entry's, and in its code the same, but in its specs and fakes. dockview-core is the
+  // dock entry's alone.
   {
     files: ['**/*.ts'],
     ignores: [
@@ -185,6 +206,7 @@ module.exports = defineConfig([
       'projects/neat-ui/code-block/**',
       'projects/neat-ui/markdown/**',
       'projects/neat-ui/map/**',
+      'projects/neat-ui/dock/**',
       'projects/bench/**',
       'projects/showcase/**',
     ],
@@ -196,7 +218,7 @@ module.exports = defineConfig([
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
-        { patterns: [d3Pattern([]), BENCH_ONLY, SEAM, SHIKI, MARKED, MAPLIBRE] },
+        { patterns: [d3Pattern([]), BENCH_ONLY, SEAM, SHIKI, MARKED, MAPLIBRE, DOCKVIEW] },
       ],
     },
   },
@@ -231,12 +253,24 @@ module.exports = defineConfig([
     rules: { '@typescript-eslint/no-restricted-imports': kitImports([], { maplibre: null }) },
   },
   {
+    files: ['projects/neat-ui/dock/**/*.ts'],
+    rules: { '@typescript-eslint/no-restricted-imports': kitImports([], { dockview: null }) },
+  },
+  {
     files: ['projects/bench/**/*.ts'],
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
-          patterns: [d3Pattern(['d3-drag']), SEAM_BY_ALIAS, SHOWCASE_ONLY, SHIKI, MARKED, MAPLIBRE],
+          patterns: [
+            d3Pattern(['d3-drag']),
+            SEAM_BY_ALIAS,
+            SHOWCASE_ONLY,
+            SHIKI,
+            MARKED,
+            MAPLIBRE,
+            DOCKVIEW,
+          ],
         },
       ],
     },

@@ -102,12 +102,13 @@ test('a package that only starts with d3 is not d3', async () => {
   assert.deepEqual(await boundaryMessages(KIT_CONFIG, 'projects/neat-ui/src/lib/x.ts', code), []);
 });
 
-test('the direction rules still fire beside the d3 rule, in the d3 entries too', async () => {
+test('the direction rules still fire beside the d3 rule, in the d3 and dock entries too', async () => {
   const climbs = "import { x } from '../../../src/lib/theme/color';\nexport const y = x;\n";
   for (const filePath of [
     'projects/neat-ui/level-meter/src/lib/x.ts',
     'projects/neat-ui/charts/src/lib/x.ts',
     'projects/neat-ui/diagram/src/lib/x.ts',
+    'projects/neat-ui/dock/src/lib/x.ts',
   ]) {
     const messages = await boundaryMessages(KIT_CONFIG, filePath, climbs);
     assert.equal(messages.length, 1, filePath);
@@ -469,6 +470,63 @@ test('the map entry keeps the other boundaries beside its MapLibre rule', async 
   ]) {
     await expectD3Rule(KIT_CONFIG, filePath, [...CHARTS_D3, ...DIAGRAM_D3, ...OTHER_D3], true);
     for (const code of [...SHIKI_VALUES, ...MARKED_IMPORTS, ...BENCH_ONLY]) {
+      assert.equal((await boundaryMessages(KIT_CONFIG, filePath, code)).length, 1, code);
+    }
+  }
+});
+
+/** dockview-core as code would import it: the dock's factory, its types, a file of its package. */
+const DOCKVIEW_IMPORTS = [
+  "import { createDockview } from 'dockview-core';\nexport const create = createDockview;\n",
+  "import type { DockviewApi } from 'dockview-core';\nexport type Api = DockviewApi;\n",
+  "import 'dockview-core/dist/styles/dockview.css';\n",
+];
+
+test('dockview-core is imported by the dock entry alone', async () => {
+  for (const [config, filePath] of [
+    [KIT_CONFIG, 'projects/neat-ui/src/lib/x.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/grid/src/lib/x.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/map/src/lib/x.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/map/src/lib/x.spec.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/markdown/src/lib/x.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/code-block/src/lib/x.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/charts/src/lib/x.ts'],
+    [KIT_CONFIG, 'projects/neat-ui/diagram/src/lib/x.ts'],
+    [SHOWCASE_CONFIG, 'projects/showcase/src/app/x.ts'],
+    [BENCH_CONFIG, 'projects/bench/src/app/x.ts'],
+  ]) {
+    for (const code of DOCKVIEW_IMPORTS) {
+      const messages = await boundaryMessages(config, filePath, code);
+      assert.equal(messages.length, 1, `${filePath}: ${code}`);
+      assert.match(messages[0].message, /dock alone/, `${filePath}: ${code}`);
+    }
+  }
+  for (const filePath of [
+    'projects/neat-ui/dock/src/lib/x.ts',
+    'projects/neat-ui/dock/src/lib/x.spec.ts',
+  ]) {
+    for (const code of DOCKVIEW_IMPORTS) {
+      assert.deepEqual(await boundaryMessages(KIT_CONFIG, filePath, code), [], code);
+    }
+  }
+});
+
+test('a package that only starts with dockview-core is not dockview-core', async () => {
+  const messages = await boundaryMessages(
+    KIT_CONFIG,
+    'projects/neat-ui/src/lib/x.ts',
+    importOf('dockview-core-extra'),
+  );
+  assert.deepEqual(messages, []);
+});
+
+test('the dock entry keeps the other boundaries beside its dockview rule', async () => {
+  for (const filePath of [
+    'projects/neat-ui/dock/src/lib/x.ts',
+    'projects/neat-ui/dock/src/lib/x.spec.ts',
+  ]) {
+    await expectD3Rule(KIT_CONFIG, filePath, [...CHARTS_D3, ...DIAGRAM_D3, ...OTHER_D3], true);
+    for (const code of [...SHIKI_VALUES, ...MARKED_IMPORTS, ...MAP_PACKAGES, ...BENCH_ONLY]) {
       assert.equal((await boundaryMessages(KIT_CONFIG, filePath, code)).length, 1, code);
     }
   }

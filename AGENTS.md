@@ -723,6 +723,16 @@ reaches an app's bundle only on a page that shows Markdown. License: `marked` is
 dependencies of its own. A change of its version is reviewed like a dependency added: its license,
 its dependencies, and the Markdown specs, which pin how blocks and half-finished marks lex.
 
+**dockview-core belongs to the dock entry.** `dock` lays its panels out with `dockview-core` (an
+exact version, in `allowedNonPeerDependencies`) and renders each panel's component itself;
+nothing else imports it, and no dockview type is part of the entry's public API. ESLint
+(`DOCKVIEW` in the root `eslint.config.js`) fails an import of `dockview-core` outside
+`projects/neat-ui/dock/`, and `tools/lint-boundaries.test.mjs` proves the rule fires. Why: it
+reaches an app's bundle only on a page that shows a dock, and since apps describe their panels and
+layouts in the kit's own types, the kit can update or replace it alone. License: `dockview-core` is
+MIT and has no dependencies. A change of its version is reviewed like a dependency added: its
+license, its dependencies, and the dock's specs.
+
 **MapLibre, pmtiles and three belong to the map entry.** `map` draws with `maplibre-gl`, reads a
 `.pmtiles` file with `pmtiles` and draws its 3D view with `three` (exact versions, in
 `allowedNonPeerDependencies`); nothing else imports any of them, and no MapLibre or three type is

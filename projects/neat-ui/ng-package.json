@@ -15,6 +15,7 @@
     "d3-selection",
     "d3-shape",
     "d3-zoom",
+    "dockview-core",
     "lucide",
     "maplibre-gl",
     "marked",

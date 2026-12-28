@@ -68,6 +68,9 @@ without conditions; C++'s grammar embeds GLSL's, which states no license. Add a 
 `marked` is MIT licensed and has no dependencies. Only `@sima-palette/ui/markdown` uses it, to read
 the Markdown that `neat-markdown` draws with the kit's own parts.
 
+`dockview-core` is MIT licensed and has no dependencies. Only `@sima-palette/ui/dock` uses it, to
+lay out the panels of `neat-dock`, so an app that never imports it does not bundle it.
+
 `maplibre-gl` and `pmtiles` are BSD-3-Clause licensed. `pmtiles` depends on `fflate` (MIT); what
 `maplibre-gl` depends on is MIT, ISC, BSD-2-Clause or BSD-3-Clause licensed, but for `@maplibre/mlt`
 (MIT OR Apache-2.0). Only `@sima-palette/ui/map` uses them, so an app that never imports it does not

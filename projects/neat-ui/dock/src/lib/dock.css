@@ -1,0 +1,11 @@
+/*
+ * The dock fills the box its container gives it; dockview lays its groups out inside the host.
+ * Positioned, without a z-index, so the dock is the containing block of what dockview places
+ * absolutely (sashes, floating groups, drop targets) and makes no stacking context.
+ */
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}

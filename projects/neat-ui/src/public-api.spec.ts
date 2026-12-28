@@ -15,6 +15,7 @@ import * as confirm from '../confirm/src/public-api';
 import * as details from '../details/src/public-api';
 import * as diagram from '../diagram/src/public-api';
 import * as dialog from '../dialog/src/public-api';
+import * as dock from '../dock/src/public-api';
 import * as dropZone from '../drop-zone/src/public-api';
 import * as empty from '../empty/src/public-api';
 import * as field from '../field/src/public-api';
@@ -60,6 +61,7 @@ const ENTRIES = {
   details,
   diagram,
   dialog,
+  dock,
   dropZone,
   empty,
   field,

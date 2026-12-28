@@ -22,6 +22,7 @@
       "@sima-palette/ui/details": ["../neat-ui/details/src/public-api.ts"],
       "@sima-palette/ui/diagram": ["../neat-ui/diagram/src/public-api.ts"],
       "@sima-palette/ui/dialog": ["../neat-ui/dialog/src/public-api.ts"],
+      "@sima-palette/ui/dock": ["../neat-ui/dock/src/public-api.ts"],
       "@sima-palette/ui/drop-zone": ["../neat-ui/drop-zone/src/public-api.ts"],
       "@sima-palette/ui/empty": ["../neat-ui/empty/src/public-api.ts"],
       "@sima-palette/ui/field": ["../neat-ui/field/src/public-api.ts"],
