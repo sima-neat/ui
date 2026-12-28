@@ -10,6 +10,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   isDevMode,
   model,
@@ -59,6 +60,7 @@ import {
   type MapColors,
   type MapColorToken,
   mapStyle,
+  pictureId,
   QUIET_MIXED,
   QUIET_SHARE,
 } from './map-style';
@@ -81,6 +83,7 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPicture,
+  NeatMapPictureFailure,
   NeatMapNavigationChevron,
   NeatMapPin,
   NeatMapPosition,
@@ -128,6 +131,20 @@ const OPENMAPTILES_CREDIT: MapCredit = {
 const OPENFREEMAP_CREDIT: MapCredit = { text: 'OpenFreeMap', href: 'https://openfreemap.org' };
 /** The terrain's credit, shown while `terrain` is set, whatever its tiles (`NeatMapTerrain`). */
 const TERRAIN_MAP_CREDIT: MapCredit = { text: TERRAIN_CREDIT, href: TERRAIN_CREDIT_SITE };
+
+/**
+ * A picture of `pictures` as the map takes it, at its index: drawn under its source's and layer's
+ * name (`pictureId`), or not drawn, and why. Its key is what it is drawn as, its id (or its index
+ * without one), its address and its bounds: a failure is told once while these stay
+ * (`pictureFailed`).
+ */
+interface PictureEntry {
+  readonly picture: NeatMapPicture;
+  readonly index: number;
+  readonly key: string;
+  readonly name: string | null;
+  readonly failure: Pick<NeatMapPictureFailure, 'reason' | 'message'> | null;
+}
 
 /**
  * What a credit says, to tell two that say the same: its text without the spaces at its ends, each
@@ -561,17 +578,18 @@ export class NeatMap {
    *
    * While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed,
    * as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS
-   * request, an image that does not decode) draws nothing and is said once in dev mode. A picture
-   * whose bounds are outside the world or too small for MapLibre to place (`NeatMapPicture.bounds`)
-   * draws nothing, said once in dev mode with its index; the others still draw. Bounds across the
-   * antimeridian, or on another copy of the world, are drawn where they are on the globe.
+   * request, an image that does not decode) draws nothing, is said once in dev mode and reported by
+   * `pictureFailed`. A picture whose bounds are outside the world or too small for MapLibre to
+   * place (`NeatMapPicture.bounds`) draws nothing, is said once in dev mode with its index and
+   * reported by `pictureFailed`; the others still draw. Bounds across the antimeridian, or on
+   * another copy of the world, are drawn where they are on the globe.
    *
    * The map knows a picture by its `id`, or by its index where it has none. A picture with an id
    * keeps its image loaded while it moves in the list and others are inserted or removed; one
    * without is loaded again as a new image when its index changes. A new `src` or new bounds load
    * a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give
    * ids to pictures an app reorders, inserts or removes. A second picture with an id already given
-   * is drawn as nothing, said once in dev mode.
+   * is drawn as nothing, said once in dev mode and reported by `pictureFailed`.
    *
    * Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a
    * side; `NeatMapPicture` says more, and when to reproject a photo to Web Mercator. The map
@@ -736,6 +754,18 @@ export class NeatMap {
   /** The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed. */
   readonly pinHovered = output<NeatMapPin['id'] | null>();
   /**
+   * A picture of `pictures` the map does not draw (`NeatMapPictureFailure`): the app's own picture,
+   * its index, why (`load`, `bounds` or `id`) and a message for a log. Every picture the map does
+   * not draw is told here, whatever the reason, so an app can tell its user.
+   *
+   * It is told once for each failure of a picture as the map draws it. A picture whose `src` and
+   * bounds stay (and its index, without an id) is not told again when the map draws anew, as for
+   * a scheme or look switch; one given a new `src` or new bounds that fails again is. It is told
+   * after the change that made it, never while the map is destroyed. The dev-mode warnings stay,
+   * for an app that does not listen.
+   */
+  readonly pictureFailed = output<NeatMapPictureFailure>();
+  /**
    * The object the camera follows, by its `id`, or by its index in the frame's `objects` without
    * one; of an id that repeats, the first object. Null for none.
    *
@@ -818,6 +848,18 @@ export class NeatMap {
   private readonly themeColors = neatThemeColors(MAP_TOKENS, () => this.host);
   /** The problems of its inputs this map has said, so each is said once. */
   private readonly said = new Set<string>();
+  /**
+   * The picture failures `pictureFailed` has told, by the picture's key (`PictureEntry`), while a
+   * picture of that key is in `pictures`: so each is told once while the picture stays as it is.
+   */
+  private readonly toldFailures = new Map<string, Set<NeatMapPictureFailure['reason']>>();
+  /**
+   * The pictures the style last given to MapLibre draws: each one's key (`PictureEntry`) by its
+   * source's name. A load error is a picture's only while its source is still the one this style
+   * made, since `pictures` changes before the style that follows it is applied.
+   */
+  private appliedPictures = new Map<string, string>();
+  private readonly injector = inject(Injector);
   private readonly colors = new LabelColors<NeatOverlayClassStyle>(inject(NeatOverlayColors));
 
   /** Whether the engine is made: the style is made from then on, with the host in its place. */
@@ -959,35 +1001,102 @@ export class NeatMap {
       attribution: OSM_CREDIT.text,
       extras: extras === null ? null : tileSource(extras, base),
       terrain: terrain === null ? null : terrainSource(terrain, base),
-      pictures: this.drawnPictures(base),
+      pictures: this.pictureEntries().map(({ picture: { id, src, bounds }, name }) =>
+        name === null ? null : { id, src: new URL(src, base).href, bounds },
+      ),
       buildings: this.buildings(),
     });
   });
 
   /**
-   * `pictures` as the style draws them, each address resolved against `baseURI` as `tiles` is; null
-   * for one drawn as nothing, said once in dev mode: one whose id an earlier picture has (said once
-   * per id), and one whose bounds MapLibre cannot place (`boundsProblem`, said once per index): it
-   * throws for a corner that is no number or an image smaller than its deepest tile, and cannot
-   * place one beyond its latitudes.
+   * `pictures` as the map takes them (`PictureEntry`). One is drawn as nothing, said once in dev
+   * mode, where its id an earlier picture has (said once per id), and where MapLibre cannot place
+   * its bounds (`boundsProblem`, said once per index): it throws for a corner that is no number or
+   * an image smaller than its deepest tile, and cannot place one beyond its latitudes.
    */
-  private drawnPictures(baseURI: string): (NeatMapPicture | null)[] {
+  private readonly pictureEntries = computed((): readonly PictureEntry[] => {
     const ids = new Set<string>();
-    return this.pictures().map(({ id, src, bounds }, index) => {
-      const nothing = (key: string, why: string): null => {
-        sayOnce(this.said, key, `pictures[${index}] is drawn as nothing: ${why}`);
-        return null;
+    return this.pictures().map((picture, index) => {
+      const { id, src, bounds } = picture;
+      const key = JSON.stringify([id ?? index, src, bounds]);
+      const nothing = (reason: 'bounds' | 'id', said: string, why: string): PictureEntry => {
+        const message = `pictures[${index}] is drawn as nothing: ${why}`;
+        sayOnce(this.said, said, message);
+        return { picture, index, key, name: null, failure: { reason, message } };
       };
       if (id !== undefined) {
         if (ids.has(id)) {
-          return nothing(`picture id ${id}`, `its id ${JSON.stringify(id)} is an earlier one’s`);
+          return nothing(
+            'id',
+            `picture id ${id}`,
+            `its id ${JSON.stringify(id)} is an earlier one’s`,
+          );
         }
         ids.add(id);
       }
       const outside = boundsProblem(bounds);
-      if (outside !== null) return nothing(`picture ${index} bounds`, outside);
-      return { id, src: new URL(src, baseURI).href, bounds };
+      if (outside !== null) return nothing('bounds', `picture ${index} bounds`, outside);
+      return { picture, index, key, name: pictureId(picture, index), failure: null };
     });
+  });
+
+  /**
+   * Tells `pictureFailed` of the pictures `entries` does not draw that it has not told of while
+   * they stayed as they are, after the render this change makes, outside the effect that found
+   * them; and forgets what it told of pictures no longer there as they were. A failure is told only
+   * if `pictures` still holds it then, at its index then: the list may change again before that
+   * render, as an effect or a handler mends a picture in the same pass.
+   */
+  private tellPictureFailures(entries: readonly PictureEntry[]): void {
+    const keys = new Set(entries.map(({ key }) => key));
+    for (const key of this.toldFailures.keys()) if (!keys.has(key)) this.toldFailures.delete(key);
+    const fresh = entries.flatMap(({ failure, key }) =>
+      failure !== null && this.firstTold(key, failure.reason)
+        ? [[key, failure.reason] as const]
+        : [],
+    );
+    if (fresh.length === 0) return;
+    afterNextRender(
+      () => {
+        const now = untracked(this.pictureEntries);
+        for (const [key, reason] of fresh) {
+          if (this.destroyed) return;
+          const entry = now.find((held) => held.key === key && held.failure?.reason === reason);
+          if (entry?.failure) {
+            const { picture, index, failure } = entry;
+            this.pictureFailed.emit({ picture, index, ...failure });
+          }
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Whether a failure of `reason` of the picture of `key` is new, which it records. */
+  private firstTold(key: string, reason: NeatMapPictureFailure['reason']): boolean {
+    const told = this.toldFailures.get(key) ?? new Set();
+    if (told.has(reason)) return false;
+    this.toldFailures.set(key, told.add(reason));
+    return true;
+  }
+
+  /**
+   * A base source's error (`onBaseSourceError`): for one of the pictures drawn, by its name, a
+   * picture whose image did not load, told by `pictureFailed` once while it stays as it is. The
+   * base map's and the terrain's own sources are none of the pictures. The source must still be
+   * the one the last style applied made for a picture `pictures` holds as it was then
+   * (`appliedPictures`): an error of a source the app has replaced, which arrives before the style
+   * replacing it is applied, is no failure of the picture that replaces it.
+   */
+  private pictureLoadFailed(sourceId: string, message: string): void {
+    if (this.destroyed) return;
+    const key = this.appliedPictures.get(sourceId);
+    const entry = untracked(this.pictureEntries).find(
+      (held) => held.name === sourceId && held.key === key,
+    );
+    if (!entry || !this.firstTold(entry.key, 'load')) return;
+    const { picture, index } = entry;
+    this.zone.run(() => this.pictureFailed.emit({ picture, index, reason: 'load', message }));
   }
 
   /**
@@ -1010,7 +1119,20 @@ export class NeatMap {
     });
     effect(() => {
       const style = this.style();
-      if (style) untracked(() => this.call((engine) => engine.setStyle(style)));
+      if (!style) return;
+      untracked(() =>
+        this.call((engine) => {
+          // The pictures this style draws, as `style` read them.
+          this.appliedPictures = new Map(
+            this.pictureEntries().flatMap(({ name, key }) => (name === null ? [] : [[name, key]])),
+          );
+          engine.setStyle(style);
+        }),
+      );
+    });
+    effect(() => {
+      const entries = this.pictureEntries();
+      untracked(() => this.tellPictureFailures(entries));
     });
     // As the style: from the engine's making on, so terrain given from the start reaches it.
     effect(() => {
@@ -1204,6 +1326,7 @@ export class NeatMap {
         onError: (message) => {
           if (isDevMode()) console.warn(`neat-map "${untracked(this.label)}": ${message}`);
         },
+        onBaseSourceError: (sourceId, message) => this.pictureLoadFailed(sourceId, message),
       });
     } catch {
       this.unavailable.set(true);

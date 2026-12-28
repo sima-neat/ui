@@ -4942,6 +4942,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "pictureFailed",
+    "part": "NeatMap",
+    "text": "A picture of pictures the map does not draw (NeatMapPictureFailure): the app's own picture, its index, why (load, bounds or id) and a…"
+  },
+  {
+    "kind": "member",
     "name": "colorOf",
     "part": "NeatMap",
     "text": "The color the map draws label in, for a swatch in a list beside it; null while it has none."
@@ -5371,6 +5377,36 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "bounds",
     "part": "NeatMapPicture",
     "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPictureFailure",
+    "partKind": "interface",
+    "text": "A picture of NeatMap's pictures the map does not draw, and why: what pictureFailed emits, so an app can tell its user, try another address…"
+  },
+  {
+    "kind": "member",
+    "name": "picture",
+    "part": "NeatMapPictureFailure",
+    "text": "The app's own picture, the object given in pictures: an app finds it so, or by its id."
+  },
+  {
+    "kind": "member",
+    "name": "index",
+    "part": "NeatMapPictureFailure",
+    "text": "Its index in pictures when it failed."
+  },
+  {
+    "kind": "member",
+    "name": "reason",
+    "part": "NeatMapPictureFailure",
+    "text": "Why it is not drawn: load, its image did not load (a wrong address, a refused CORS request, an image that does not decode); bounds, the map…"
+  },
+  {
+    "kind": "member",
+    "name": "message",
+    "part": "NeatMapPictureFailure",
+    "text": "What went wrong, in words for a log, not for a user: for bounds and id the words the map says in dev mode, for load MapLibre's error."
   },
   {
     "kind": "part",
@@ -7171,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "roi",
     "part": "NeatOverlaySettings",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatOverlayType",
@@ -7207,10 +7246,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "highlighted",
     "part": "NeatRoiEditor",
     "text": "The index in regions of the region to highlight, as the pointer or the app set it."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "regionsChange",

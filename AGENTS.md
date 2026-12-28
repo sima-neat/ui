@@ -1524,7 +1524,25 @@ and a style language are where a renderer's years go.
   drawn. A picture that fails to load (a 404, a refused CORS request, an image that does not decode)
   ends its load too: MapLibre counts the source as loaded and fires `error` with its `sourceId`, but
   draws no frame for it, so the engine asks for one (`triggerRepaint`) on an error of a base source
-  while busy, or a still map would stay busy. A picture is named (`pictureId`, from `PICTURE`) after
+  while busy, or a still map would stay busy. Every picture the map does not draw is told by the
+  output `pictureFailed` (`NeatMapPictureFailure`: the app's own picture object, its index, the
+  reason, `load`, `bounds` or `id`, and a message for a log), beside the dev-mode warnings, which
+  reach a developer and never the app's user. A `load` failure comes from the engine's
+  `onBaseSourceError` (each error MapLibre reports for a source that is not the app's data's, with
+  its id) and is matched to a picture by its source's name (`pictureId`), so an error of the tiles'
+  or the terrain's sources never is one, and only while that source is the one the last style
+  applied made for the picture as `pictures` holds it now (`appliedPictures`): a picture replaced
+  while no style can be made (the theme's colors unresolved) keeps its old source under the same
+  name, whose error is not the new picture's. `bounds` and `id` come from `pictureEntries`, the
+  pictures as the map takes them, and are told after the render the change makes
+  (`afterNextRender`), not inside the effect that found them, only if `pictures` still holds them
+  then (an app's effect may mend a picture in the same pass), at their index then, and never once
+  the map is destroyed. Each failure is told once per picture key (its id, or its index without one,
+  its `src` and its bounds) while a picture of that key stays in the list: a scheme or look switch,
+  or MapLibre telling the same error again for a style built anew, tells nothing again, and a new
+  `src` or new bounds that fail again are told. Why one output for every reason (decided
+  2026-12-28): an app learns of every picture its user does not see from one place, and can say so,
+  try another address or drop the picture. A picture is named (`pictureId`, from `PICTURE`) after
   its optional `id`, `picture:<id>`, or else after its index, `picture-<index>`; the two prefixes
   keep an app's id, whatever it holds, from any other source's or layer's name. A new style's diff
   (MapLibre's `setStyle` with `diff`, which runs `diff` of `@maplibre/maplibre-gl-style-spec`) keeps
@@ -1565,9 +1583,9 @@ and a style language are where a renderer's years go.
   and one whose rows are evenly spaced in latitude is off in its middle by about
   `tan φ · L² / (8 · 6378 km)` for a height `L` (0.1 m over 2 km and 0.6 m over 5 km at 49°). A
   photo in UTM or a national grid is reprojected to Web Mercator first, whatever its size;
-  `NeatMapPicture`'s doc says it for apps. The showcase's base picture, `showcase-picture.webp`
-  (177 kB), is its own tiles drawn by `tools/map-picture.mjs` (which its README says how to run,
-  and whose test holds the examples' `AREA_PICTURE` and the README's numbers to it).
+  `NeatMapPicture`'s doc says it for apps. The showcase's base picture, `showcase-picture.webp` (177
+  kB), is its own tiles drawn by `tools/map-picture.mjs` (which its README says how to run, and
+  whose test holds the examples' `AREA_PICTURE` and the README's numbers to it).
 - **The map region command** (`npx neat-map-region`, the package's `bin` entry) cuts an app's own
   tiles in one call: for shapes (`--box` in degrees, `--around` a point with a width and height in
   meters, or a named region of `bin/map-regions.json`, the map areas of nuScenes, each with the

@@ -1015,6 +1015,7 @@ export const GROUPS: readonly TopicGroup[] = [
               'NeatMapTiles',
               'NeatMapTerrain',
               'NeatMapPicture',
+              'NeatMapPictureFailure',
               'NeatMapBasemap',
               'NeatMapBasemapLabels',
               'NeatMapBuildings',

@@ -6956,9 +6956,9 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   In `full` and `quiet` they lie over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its labels and its buildings in 3D: a photo with the streets and names over it. With `basemap` `none` they are the whole base, and the map reads no tile, so it needs no `tiles` and no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is.
 
-  While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world or too small for MapLibre to place ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)) draws nothing, said once in dev mode with its index; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe.
+  While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing, is said once in dev mode and reported by `pictureFailed`. A picture whose bounds are outside the world or too small for MapLibre to place ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)) draws nothing, is said once in dev mode with its index and reported by `pictureFailed`; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe.
 
-  The map knows a picture by its `id`, or by its index where it has none. A picture with an id keeps its image loaded while it moves in the list and others are inserted or removed; one without is loaded again as a new image when its index changes. A new `src` or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode.
+  The map knows a picture by its `id`, or by its index where it has none. A picture with an id keeps its image loaded while it moves in the list and others are inserted or removed; one without is loaded again as a new image when its index changes. A new `src` or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode and reported by `pictureFailed`.
 
   Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a side; [`NeatMapPicture`](../components/map.md#neatmappicture) says more, and when to reproject a photo to Web Mercator. The map credits nothing for them: give their sources' credits in `attribution`. The empty list, the default, draws none.
 
@@ -7110,6 +7110,12 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed.
 
+- **`pictureFailed`** `NeatMapPictureFailure`
+
+  A picture of `pictures` the map does not draw ([`NeatMapPictureFailure`](../components/map.md#neatmappicturefailure)): the app's own picture, its index, why (`load`, `bounds` or `id`) and a message for a log. Every picture the map does not draw is told here, whatever the reason, so an app can tell its user.
+
+  It is told once for each failure of a picture as the map draws it. A picture whose `src` and bounds stay (and its index, without an id) is not told again when the map draws anew, as for a scheme or look switch; one given a new `src` or new bounds that fails again is. It is told after the change that made it, never while the map is destroyed. The dev-mode warnings stay, for an app that does not listen.
+
 **Methods**
 
 - **`colorOf`**
@@ -7207,6 +7213,30 @@ Each picture is one WebGL texture. A side longer than the GPU's maximum texture 
 - **`bounds`** `NeatMapBounds`
 
   The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its longer side more than about 0.6 m at the equator (less nearer the poles), the smallest image MapLibre can place. A picture across the antimeridian takes an east beyond 180, such as west 175 and east 185 (or a west below -180); longitudes on another copy of the world, such as 535 to 545, are laid where they are on the globe.
+
+### `NeatMapPictureFailure`
+
+Interface from `@sima-palette/ui/map`.
+
+A picture of [`NeatMap`](../components/map.md#neatmap)'s `pictures` the map does not draw, and why: what `pictureFailed` emits, so an app can tell its user, try another address or drop the picture.
+
+**Members**
+
+- **`picture`** `NeatMapPicture`
+
+  The app's own picture, the object given in `pictures`: an app finds it so, or by its `id`.
+
+- **`index`** `number`
+
+  Its index in `pictures` when it failed.
+
+- **`reason`** `'load' | 'bounds' | 'id'`
+
+  Why it is not drawn: `load`, its image did not load (a wrong address, a refused CORS request, an image that does not decode); `bounds`, the map cannot place its bounds ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)); `id`, an earlier picture has its id.
+
+- **`message`** `string`
+
+  What went wrong, in words for a log, not for a user: for `bounds` and `id` the words the map says in dev mode, for `load` MapLibre's error.
 
 ### `NeatMapBasemap`
 

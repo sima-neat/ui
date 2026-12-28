@@ -5,7 +5,7 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { boundsCoordinates, dataLayers, dataSources } from './data-layers';
+import { boundsCoordinates, DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
   ALTERNATIVES_SOURCE,
   ROUTE_CASING_EXTRA,
@@ -80,6 +80,7 @@ describe('MapEngine', () => {
   let frames: FrameRequestCallback[];
   let views: Mock<(view: MapView) => void>;
   let errors: Mock<(message: string) => void>;
+  let sourceErrors: Mock<(sourceId: string, message: string) => void>;
   let busy: Mock<(busy: boolean) => void>;
   let cameras: Mock<() => void>;
   let engines: MapEngine[];
@@ -97,6 +98,7 @@ describe('MapEngine', () => {
         panBounds: null,
         onView: views,
         onError: errors,
+        onBaseSourceError: sourceErrors,
         onBusy: busy,
         onCamera: cameras,
         ...over,
@@ -131,6 +133,7 @@ describe('MapEngine', () => {
     engines = [];
     views = vi.fn<(view: MapView) => void>();
     errors = vi.fn<(message: string) => void>();
+    sourceErrors = vi.fn<(sourceId: string, message: string) => void>();
     busy = vi.fn<(busy: boolean) => void>();
     cameras = vi.fn<() => void>();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
@@ -586,6 +589,31 @@ describe('MapEngine', () => {
     map().fire('error', { error: new Error('glyph 404') });
     map().fire('error', { error: new Error('tiles 500') });
     expect(errors.mock.calls).toEqual([['glyph 404'], ['tiles 500']]);
+  });
+
+  it('tells each error of a base source with its id, every time, and none of the app’s data', () => {
+    const engine = make();
+    const failed = (sourceId: string, message: string) =>
+      map().fire('error', { error: new Error(message), sourceId });
+    failed('picture-0', 'Could not load image a.webp');
+    failed('picture-0', 'Could not load image a.webp');
+    failed('openmaptiles', 'tiles 500');
+    failed(DATA_SOURCES[0], 'bad data');
+    map().fire('error', { error: new Error('glyph 404') });
+    expect(sourceErrors.mock.calls).toEqual([
+      ['picture-0', 'Could not load image a.webp'],
+      ['picture-0', 'Could not load image a.webp'],
+      ['openmaptiles', 'tiles 500'],
+    ]);
+    expect(errors.mock.calls).toEqual([
+      ['Could not load image a.webp'],
+      ['tiles 500'],
+      ['bad data'],
+      ['glyph 404'],
+    ]);
+    engine.destroy();
+    failed('picture-0', 'late');
+    expect(sourceErrors).toHaveBeenCalledTimes(3);
   });
 
   it('tells the rectangle the map shows, in degrees', () => {

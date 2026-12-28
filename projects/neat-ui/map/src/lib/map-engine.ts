@@ -164,6 +164,12 @@ export interface MapEngineOptions {
   /** MapLibre's error messages, and the custom layers', each distinct one once. */
   readonly onError: (message: string) => void;
   /**
+   * Each error MapLibre reports for a source of the base map's (its tiles, a picture, the
+   * terrain), not the app's data's: the source's id and the message, every time, outside Angular.
+   * A picture whose image did not load is told so (`NeatMap`'s `pictureFailed`).
+   */
+  readonly onBaseSourceError: (sourceId: string, message: string) => void;
+  /**
    * When the user starts a pan (a drag of a mouse or fingers, the arrow keys) or a turn (a
    * right-drag, two fingers, Shift with the arrows), outside Angular; zooms and tilts are not told.
    */
@@ -1440,14 +1446,19 @@ export class MapEngine {
 
   /**
    * MapLibre reports an error: said to the app once. One of a base source's (a picture that could
-   * not be fetched or decoded, a tile that failed) also asks for a frame while the map is busy:
-   * MapLibre then counts the source as loaded but draws nothing anew, as an error is no change, so
-   * on a still map no `render` would come to end `aria-busy`.
+   * not be fetched or decoded, a tile that failed) is also told with its source every time
+   * (`onBaseSourceError`), and asks for a frame while the map is busy: MapLibre then counts the
+   * source as loaded but draws nothing anew, as an error is no change, so on a still map no
+   * `render` would come to end `aria-busy`.
    */
   private readonly onMapError = (event: ErrorEvent & { sourceId?: string }): void => {
     const { sourceId } = event;
-    if (this.busy && sourceId !== undefined && !isDataSource(sourceId)) this.map.triggerRepaint();
-    this.report(event.error?.message ?? 'The map reported an error');
+    const message = event.error?.message ?? 'The map reported an error';
+    if (sourceId !== undefined && !isDataSource(sourceId)) {
+      if (this.busy) this.map.triggerRepaint();
+      if (!this.destroyed) this.options.onBaseSourceError(sourceId, message);
+    }
+    this.report(message);
   };
 
   /** Tells the app of an error, each distinct message once. */

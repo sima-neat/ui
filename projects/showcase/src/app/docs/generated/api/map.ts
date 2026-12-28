@@ -1744,7 +1744,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world or too small for MapLibre to place ("
+                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing, is said once in dev mode and reported by "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A picture whose bounds are outside the world or too small for MapLibre to place ("
                 },
                 {
                   "kind": "ref",
@@ -1754,7 +1762,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ") draws nothing, said once in dev mode with its index; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe."
+                  "text": ") draws nothing, is said once in dev mode with its index and reported by "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": "; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe."
                 }
               ]
             },
@@ -1779,7 +1795,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode."
+                  "text": " or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode and reported by "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             },
@@ -2866,6 +2890,87 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pictureFailed",
+          "type": "NeatMapPictureFailure",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A picture of "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": " the map does not draw ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPictureFailure",
+                  "name": "NeatMapPictureFailure"
+                },
+                {
+                  "kind": "text",
+                  "text": "): the app's own picture, its index, why ("
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ") and a message for a log. Every picture the map does not draw is told here, whatever the reason, so an app can tell its user."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It is told once for each failure of a picture as the map draws it. A picture whose "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " and bounds stay (and its index, without an id) is not told again when the map draws anew, as for a scheme or look switch; one given a new "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " or new bounds that fails again is. It is told after the change that made it, never while the map is destroyed. The dev-mode warnings stay, for an app that does not listen."
                 }
               ]
             }
@@ -4746,6 +4851,191 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": "Each picture is one WebGL texture. A side longer than the GPU's maximum texture size draws nothing, or a black rectangle, and the map hears of no error. 4096 px a side is safe on nearly every GPU; lay a larger image as several pictures."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPictureFailure",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "picture",
+          "type": "NeatMapPicture",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's own picture, the object given in "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": ": an app finds it so, or by its "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Its index in "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": " when it failed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "reason",
+          "type": "'load' | 'bounds' | 'id'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Why it is not drawn: "
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": ", its image did not load (a wrong address, a refused CORS request, an image that does not decode); "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the map cannot place its bounds ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture.bounds",
+                  "name": "NeatMapPicture",
+                  "member": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ", an earlier picture has its id."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What went wrong, in words for a log, not for a user: for "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": " the words the map says in dev mode, for "
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": " MapLibre's error."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A picture of "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMap",
+              "name": "NeatMap"
+            },
+            {
+              "kind": "text",
+              "text": "'s "
+            },
+            {
+              "kind": "code",
+              "text": "pictures"
+            },
+            {
+              "kind": "text",
+              "text": " the map does not draw, and why: what "
+            },
+            {
+              "kind": "code",
+              "text": "pictureFailed"
+            },
+            {
+              "kind": "text",
+              "text": " emits, so an app can tell its user, try another address or drop the picture."
             }
           ]
         }

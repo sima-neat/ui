@@ -31,6 +31,7 @@ export type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPicture,
+  NeatMapPictureFailure,
   NeatMapPin,
   NeatMapPinShape,
   NeatMapPinStyle,

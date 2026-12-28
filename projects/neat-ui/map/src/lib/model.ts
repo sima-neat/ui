@@ -139,6 +139,28 @@ export interface NeatMapPicture {
 }
 
 /**
+ * A picture of `NeatMap`'s `pictures` the map does not draw, and why: what `pictureFailed` emits,
+ * so an app can tell its user, try another address or drop the picture.
+ */
+export interface NeatMapPictureFailure {
+  /** The app's own picture, the object given in `pictures`: an app finds it so, or by its `id`. */
+  readonly picture: NeatMapPicture;
+  /** Its index in `pictures` when it failed. */
+  readonly index: number;
+  /**
+   * Why it is not drawn: `load`, its image did not load (a wrong address, a refused CORS request,
+   * an image that does not decode); `bounds`, the map cannot place its bounds
+   * (`NeatMapPicture.bounds`); `id`, an earlier picture has its id.
+   */
+  readonly reason: 'load' | 'bounds' | 'id';
+  /**
+   * What went wrong, in words for a log, not for a user: for `bounds` and `id` the words the map
+   * says in dev mode, for `load` MapLibre's error.
+   */
+  readonly message: string;
+}
+
+/**
  * What a plain mouse wheel does over an interactive map: `ctrl` scrolls the page and zooms the map
  * only with Ctrl or ⌘ held, so a map in a long page does not catch the wheel; `capture` zooms the
  * map on every wheel turn.

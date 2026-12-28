@@ -38,6 +38,7 @@ export type ExportedTypes = [
   map.NeatMapObjectId,
   map.NeatMapPick,
   map.NeatMapPicture,
+  map.NeatMapPictureFailure,
   map.NeatMapPin,
   map.NeatMapPinShape,
   map.NeatMapPinStyle,

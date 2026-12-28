@@ -1,4 +1,13 @@
-import { Component, computed, signal, type WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  Directive,
+  effect,
+  input,
+  signal,
+  untracked,
+  type WritableSignal,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThemeService } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
@@ -40,6 +49,7 @@ import type {
   NeatMapObjectId,
   NeatMapPick,
   NeatMapPicture,
+  NeatMapPictureFailure,
   NeatMapPin,
   NeatMapPosition,
   NeatMapRoute,
@@ -58,8 +68,29 @@ interface Center {
 }
 type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
 
+/**
+ * A directive on the map, which takes the map's own `pictures` binding: its effect runs in the
+ * same pass of change detection as the map's, after them and before the render hooks, and hands
+ * `seen` the pictures it sees, as an app's own effect would see them. (A map's failure emitted
+ * inside its effect is told by the time this one runs, which a spec holds.)
+ */
+@Directive({ selector: '[neatPictureProbe]' })
+class PictureProbe {
+  readonly pictures = input.required<readonly NeatMapPicture[]>();
+  readonly seen = input.required<(pictures: readonly NeatMapPicture[]) => void>({
+    alias: 'neatPictureProbe',
+  });
+
+  constructor() {
+    effect(() => {
+      const pictures = this.pictures();
+      untracked(() => this.seen()(pictures));
+    });
+  }
+}
+
 @Component({
-  imports: [NeatMap, NeatMapMarkerTemplate],
+  imports: [NeatMap, NeatMapMarkerTemplate, PictureProbe],
   template: `<neat-map
     [tiles]="tiles()"
     [extras]="extras()"
@@ -97,6 +128,8 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [pins]="pins()"
     (pinActivated)="pinPicks.push($event)"
     (pinHovered)="pinHovers.push($event)"
+    (pictureFailed)="pictureFailures.push($event)"
+    [neatPictureProbe]="probe"
     [(follow)]="follow"
     [followBearing]="followBearing()"
     [(followState)]="followState"
@@ -147,6 +180,18 @@ class Host {
   /** The ids of the markers whose button was clicked. */
   readonly pressed: (string | number)[] = [];
   readonly picks: NeatMapPick[] = [];
+  readonly pictureFailures: NeatMapPictureFailure[] = [];
+  /** How many picture failures had been told each time the probe's effect ran. */
+  readonly probed: number[] = [];
+  /** A list of pictures the probe swaps for another as it sees it, as an app's effect mends one. */
+  mend: {
+    readonly from: readonly NeatMapPicture[];
+    readonly to: readonly NeatMapPicture[];
+  } | null = null;
+  readonly probe = (pictures: readonly NeatMapPicture[]): void => {
+    this.probed.push(this.pictureFailures.length);
+    if (pictures === this.mend?.from) this.pictures.set(this.mend.to);
+  };
   readonly points: (NeatMapPosition | null)[] = [];
   /** Each model's writes, in order. */
   readonly writes: [ViewModel, unknown][] = [];
@@ -1161,6 +1206,170 @@ describe('NeatMap', () => {
         await settle();
         expect(pictureLayers()).toEqual(['picture-0']);
         expect(picture(0)?.spec).toMatchObject({ url: expect.stringMatching(/speck\.webp$/) });
+      });
+
+      describe('pictureFailed', () => {
+        const failures = () => host.pictureFailures;
+        /** The failures told, as reason, index and the picture's `src`. */
+        const told = () =>
+          failures().map(({ reason, index, picture }) => [reason, index, picture.src]);
+
+        beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => undefined));
+
+        it('tells a picture whose image did not load, once, with the app’s own picture and its index', async () => {
+          const area = { src: 'map/area.webp', bounds: AREA };
+          const missing = { src: 'map/missing.webp', bounds: DETAIL };
+          host.pictures.set([area, missing]);
+          await settle();
+          map().finishImage('picture-0');
+          expect(failures()).toEqual([]);
+          map().finishImage('picture-1', { failed: true });
+          expect(failures()).toHaveLength(1);
+          const [failure] = failures();
+          expect(failure.picture).toBe(missing);
+          expect(failure).toMatchObject({ index: 1, reason: 'load' });
+          expect(failure.message).toMatch(/^Could not load image \S+\/map\/missing\.webp$/);
+          // A scheme switch keeps the source, and MapLibre telling the same error again (as a
+          // style built anew would) tells nothing new.
+          TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+          await settle();
+          map().fire('error', {
+            error: new Error('Could not load image again'),
+            sourceId: 'picture-1',
+          });
+          host.pictures.set([area, { ...missing }]);
+          await settle();
+          expect(failures()).toHaveLength(1);
+        });
+
+        it('tells a picture given a new address that fails again, and one with an id at its index then', async () => {
+          host.pictures.set([{ id: 'site', src: 'map/missing.webp', bounds: AREA }]);
+          await settle();
+          map().finishImage('picture:site', { failed: true });
+          const moved = { id: 'site', src: 'map/still-missing.webp', bounds: AREA };
+          const plain = { src: 'map/area.webp', bounds: DETAIL };
+          host.pictures.set([plain, moved]);
+          await settle();
+          map().finishImage('picture-0');
+          map().finishImage('picture:site', { failed: true });
+          expect(told()).toEqual([
+            ['load', 0, 'map/missing.webp'],
+            ['load', 1, 'map/still-missing.webp'],
+          ]);
+          expect(failures()[1].picture).toBe(moved);
+        });
+
+        it('tells nothing for a picture that loads, nor for an error of the base map’s or the data’s sources', async () => {
+          host.terrain.set({ tiles: 'map/dem.pmtiles' });
+          host.pictures.set([{ src: 'map/area.webp', bounds: AREA }]);
+          await settle();
+          map().finishImage('picture-0');
+          for (const sourceId of [
+            'openmaptiles',
+            'terrain',
+            'hillshade',
+            FRAME_SOURCES[0],
+            'picture-1',
+          ]) {
+            map().fire('error', { error: new Error(`${sourceId} failed`), sourceId });
+          }
+          map().fire('error', { error: new Error('no source') });
+          await settle();
+          expect(failures()).toEqual([]);
+        });
+
+        it('tells a picture whose bounds the map cannot place, after the render, once while they stay', async () => {
+          const bad = { src: 'map/area.webp', bounds: { ...AREA, north: 90 } };
+          host.pictures.set([bad]);
+          await settle();
+          // Not inside the map's effect: an effect after it in the same pass still saw none told.
+          expect(host.probed.at(-1)).toBe(0);
+          expect(told()).toEqual([['bounds', 0, 'map/area.webp']]);
+          expect(failures()[0].picture).toBe(bad);
+          expect(failures()[0].message).toBe(`pictures[0] is drawn as nothing: ${OUTSIDE}`);
+          host.pictures.set([{ ...bad }]);
+          host.basemap.set('quiet');
+          await settle();
+          TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+          await settle();
+          expect(failures()).toHaveLength(1);
+          // Mended, then wrong again: told again.
+          host.pictures.set([{ ...bad, bounds: AREA }]);
+          await settle();
+          host.pictures.set([bad]);
+          await settle();
+          expect(told()).toEqual([
+            ['bounds', 0, 'map/area.webp'],
+            ['bounds', 0, 'map/area.webp'],
+          ]);
+        });
+
+        it('tells nothing of a picture mended before the render that would have told it', async () => {
+          const bad = [{ src: 'map/area.webp', bounds: { ...AREA, north: 90 } }];
+          const mended = [{ src: 'map/area.webp', bounds: AREA }];
+          host.mend = { from: bad, to: mended };
+          host.pictures.set(bad);
+          await settle();
+          expect(host.pictures()).toBe(mended);
+          expect(picture()?.spec).toMatchObject({ coordinates: corners(AREA) });
+          expect(failures()).toEqual([]);
+        });
+
+        it('tells an error of a source the app replaced before a style replaced it of none, and then the new picture’s own', async () => {
+          const missing = { src: 'map/missing.webp', bounds: AREA };
+          const site = { id: 'site', src: 'map/site.webp', bounds: DETAIL };
+          host.pictures.set([missing, site]);
+          await settle();
+          // No style can be made while the theme's colors do not resolve (its stylesheet not
+          // there yet), so the map takes the new pictures while MapLibre still holds the old
+          // sources under the same names.
+          sheet.remove();
+          TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+          await settle();
+          const count = styles().length;
+          const replaced = { src: 'map/other.webp', bounds: AREA };
+          const resited = { ...site, src: 'map/site-2026.webp' };
+          host.pictures.set([replaced, resited]);
+          await settle();
+          expect(styles()).toHaveLength(count);
+          // The old sources' requests fail then: no failure of the pictures that replace them.
+          map().finishImage('picture-0', { failed: true });
+          map().finishImage('picture:site', { failed: true });
+          expect(failures()).toEqual([]);
+          document.head.append(sheet);
+          TestBed.inject(ThemeService).setScheme('light', { persist: false });
+          await settle();
+          expect(styles()).toHaveLength(count + 1);
+          map().finishImage('picture-0', { failed: true });
+          map().finishImage('picture:site', { failed: true });
+          expect(told()).toEqual([
+            ['load', 0, 'map/other.webp'],
+            ['load', 1, 'map/site-2026.webp'],
+          ]);
+        });
+
+        it('tells a second picture with an id already given', async () => {
+          const second = { id: 'site', src: 'map/detail.png', bounds: DETAIL };
+          host.pictures.set([{ id: 'site', src: 'map/area.webp', bounds: AREA }, second]);
+          await settle();
+          expect(failures()).toEqual([
+            {
+              picture: second,
+              index: 1,
+              reason: 'id',
+              message: 'pictures[1] is drawn as nothing: its id "site" is an earlier one\u2019s',
+            },
+          ]);
+        });
+
+        it('tells nothing once the map is destroyed', async () => {
+          host.pictures.set([{ src: 'map/missing.webp', bounds: AREA }]);
+          await settle();
+          const fake = map();
+          fixture.destroy();
+          fake.finishImage('picture-0', { failed: true });
+          expect(failures()).toEqual([]);
+        });
       });
 
       it('still draws the other pictures when one of two leaves the world, saying which, once for each', async () => {
