@@ -71,6 +71,15 @@
 }
 
 /*
+ * Tiles under a visitor's message line up at its end, as the question does. The tiles' group spans
+ * the row (it counts its columns by it), so helm's `self-end` on the message's parts leaves them at
+ * the row's start; a row of text suggestions is as wide as its buttons and needs nothing.
+ */
+.message[data-align='end'] neat-suggestions[data-layout='tiles'] {
+  justify-content: end;
+}
+
+/*
  * Inside the question's box, above its text. Each frame as tall as its own picture, not
  * stretched to the tallest picture beside it.
  */

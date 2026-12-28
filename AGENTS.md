@@ -2223,7 +2223,11 @@ owns, the kit draws it.
   takes two side by side (two of 116 px in a 240 px row, an app's at a 320 px screen) and no row
   stretches one picture across it, at least 7rem, one tile in a row narrower than two of those
   (232 px); a grid counts its columns by their widest size, so 9rem alone gave rows under 19rem
-  a single column; a placeholder square for a tile
+  a single column. The tiles take the row's width whatever sizes the group (an end-aligned item,
+  a flex row, an inline block would size it by its content, and the halves would count against
+  that), their empty columns collapsing (`auto-fit`), and under a visitor's message the transcript
+  lines them up at the end (`justify-content`, in its own stylesheet, which knows the side); a
+  placeholder square for a tile
   without an image, a tint of `--muted-foreground` over the tile's own fill, since no opaque token
   stands apart from the outlined tile at rest, hovered and pressed in both themes) and never the
   buttons. `auto` picks tiles when any suggestion has an image, else a row, each button as wide as

@@ -1015,6 +1015,24 @@ describe('NeatChatTranscript', () => {
       expect(active(element, 'q2')).toBe(true);
     });
 
+    it('lines tiles under a visitor’s message up at its end, as the question is', () => {
+      const pictured = cars.map((car) => ({ ...car, image: 'blob:car' }));
+      const { element } = render([{ ...answer, suggestions: pictured }]);
+      const group = groupOf(element, 'q2')!;
+      // The tiles' group spans the row to count its columns, so the transcript lines the tiles up
+      // at the end; the rule's selector matches the message and the group as drawn. (jsdom lays
+      // nothing out: where the tiles land is measured in a browser.)
+      const selector = ".message[data-align='end'] neat-suggestions[data-layout='tiles']";
+      expect(group.matches(selector)).toBe(true);
+      const rule = new RegExp(`${selector.replace(/[.[\]()]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(
+        transcriptStyles,
+      )?.[1];
+      expect(rule).toMatch(/justify-content:\s*end/);
+      // A reply's tiles stay at the start.
+      const reply = render([question, { ...asking, suggestions: pictured }]).element;
+      expect(groupOf(reply, 'b1')!.matches(selector)).toBe(false);
+    });
+
     it('a message that goes takes its choice with it', () => {
       const { fixture, element, set } = render([question, asking]);
       button(element, 'b1', '2').click();

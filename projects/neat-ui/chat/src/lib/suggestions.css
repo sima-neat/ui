@@ -19,12 +19,16 @@
  * at most half the row (less the gap), so a phone's narrow row still takes two tiles side by side
  * (a 256 px row: two of 124 px); a grid counts its columns by their widest size, and 9rem alone
  * left rows under 19rem with one. Never under 7rem (or the whole row, where that is narrower):
- * below two of those, one tile of 7rem.
+ * below two of those, one tile of 7rem. Those halves need the row's width, so the tiles take it
+ * whatever sizes the group: sized by its content (an end-aligned item, a flex row, an inline
+ * block), it would count its columns against itself and fall to one, or none. Columns without a
+ * tile collapse (`auto-fit`), so tiles lined up at the end (under a visitor's message) reach it.
  */
 :host([data-layout='tiles']) {
   display: grid;
+  inline-size: 100%;
   grid-template-columns: repeat(
-    auto-fill,
+    auto-fit,
     minmax(min(100%, 7rem), min(9rem, (100% - var(--neat-space-2)) / 2))
   );
 }

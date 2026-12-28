@@ -379,8 +379,10 @@ describe('NeatSuggestions', () => {
       // takes two tiles and no row stretches one across it; at least 7rem, or the whole row where
       // it is narrower. (jsdom lays nothing out: the widths are measured in a browser.)
       expect(rule(":host([data-layout='tiles'])")?.replace(/\s+/g, ' ')).toContain(
-        'grid-template-columns: repeat( auto-fill, minmax(min(100%, 7rem), min(9rem, (100% - var(--neat-space-2)) / 2)) );',
+        'grid-template-columns: repeat( auto-fit, minmax(min(100%, 7rem), min(9rem, (100% - var(--neat-space-2)) / 2)) );',
       );
+      // The row's width, whatever sizes the group: its columns are counted by it.
+      expect(rule(":host([data-layout='tiles'])")).toMatch(/inline-size:\s*100%/);
       const image = rule('.image');
       expect(image).toMatch(/aspect-ratio:\s*1/);
       expect(image).toMatch(/object-fit:\s*cover/);
