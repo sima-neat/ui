@@ -183,23 +183,31 @@ interface Choice {
  * **Suggestions:** a message's `suggestions` (`NeatSuggestion`) show under it, after the app's
  * footer, once it is `done` or `stopped`, as a `neat-suggestions` group laid out by the message's
  * `suggestionsLayout`, named by its `suggestionsLabel` and sized by its `suggestionsSize`;
- * `suggestionChosen` reports a tap with its message (`NeatSuggestionPick`), and the app decides what the tap does (send the label as a question, or anything
- * else). By default a group takes one answer: the tap marks the suggestion chosen and the group
- * stops taking taps, the chosen suggestion shown as pressed. A message with `suggestionsStay` keeps
- * its group active and marks nothing. Either way a group stops taking taps once a later message is
- * in the conversation. `suggestionsActive` lets the app overrule both rules for any message. The
- * chosen suggestion is kept by message id, so it survives new copies of the messages, and is
- * forgotten when the message's suggestions change (other labels or images) or the message goes. A
+ * `suggestionChosen` reports a tap with its message (`NeatSuggestionPick`), and the app decides
+ * what the tap does (send the label as a question, or anything else). By default a group takes one
+ * answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen
+ * suggestion shown as pressed. A message with `suggestionsStay` keeps its group active and marks
+ * nothing. Either way a group stops taking taps once a later message is in the conversation.
+ * `suggestionsActive` lets the app overrule both rules for any message. The chosen suggestion is
+ * kept by message id, so it survives new copies of the messages, and is forgotten when the
+ * message's suggestions change (other labels or images), when the message is seen waiting or
+ * streaming again (a reply asked again comes back with its suggestions active) or when it goes. A
  * group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab
  * would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the
- * focus alone, so a phone opens no keyboard.
+ * focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the
+ * browser's judgment (`:focus-visible`): a screen reader's browse mode and voice control tap as a
+ * pointer does and keep their own place.
  *
  * **For assistive technology** it is a `log` named by `label` that is not live, so a reply is not
  * read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite
  * announcement reads "Reply finished:" and its beginning, and "Reply failed:" and why when it
- * fails. Suggestions are announced by their number ("3 suggestions"), not read out, once when they
- * appear taking taps and once when a group starts taking taps again (the app's
- * `suggestionsActive`). Latest leaves the focus on the log.
+ * fails. Suggestions are announced by their number, after the group's name when the message gives
+ * one ("Which car: 4 suggestions"), not read out, once when they appear taking taps and once when
+ * a group starts taking taps again (the app's `suggestionsActive`, a later message gone); groups
+ * that come in the same render are each announced. The conversation the transcript is first drawn
+ * with announces nothing; one that arrives after a first render without messages (loaded later)
+ * announces the suggestions taking taps, usually its last message's. Latest leaves the focus on the
+ * log.
  */
 @Component({
   selector: 'neat-chat-transcript',
@@ -310,12 +318,12 @@ export class NeatChatTranscript {
       const suggestions = message.suggestions;
       if (!suggestions?.length || !SHOWS_SUGGESTIONS.has(this.stateOf(message))) return;
       const choice = choices.get(message.id);
+      // Suggestions that stay mark nothing, also when `suggestionsStay` comes after a tap.
       const chosen =
-        choice && sameSuggestions(choice.suggestions, suggestions)
+        choice && !message.suggestionsStay && sameSuggestions(choice.suggestions, suggestions)
           ? (suggestions[choice.index] ?? null)
           : null;
-      const answered = chosen !== null && !message.suggestionsStay;
-      const active = override?.(message) ?? (!answered && index === messages.length - 1);
+      const active = override?.(message) ?? (chosen === null && index === messages.length - 1);
       groups.set(message.id, { suggestions, chosen, active });
     });
     return groups;
@@ -464,11 +472,21 @@ export class NeatChatTranscript {
     let choicesChanged = false;
     let asked = false;
     let said: string | null = null;
-    let suggested = 0;
+    const suggested: string[] = [];
     for (const [index, message] of messages.entries()) {
       present.add(message.id);
+      const state = this.stateOf(message);
       const choice = choices.get(message.id);
-      if (choice && !sameSuggestions(choice.suggestions, message.suggestions ?? [])) {
+      // A choice is forgotten when the suggestions change, when they stay (which marks nothing),
+      // and when the message is seen waiting or streaming again: a reply asked again is a new
+      // question, its suggestions active again once it is done.
+      if (
+        choice &&
+        (message.suggestionsStay ||
+          state === 'waiting' ||
+          state === 'streaming' ||
+          !sameSuggestions(choice.suggestions, message.suggestions ?? []))
+      ) {
         choices.delete(message.id);
         choicesChanged = true;
       }
@@ -478,12 +496,11 @@ export class NeatChatTranscript {
         this.shownGroups.set(message.id, group);
         const appeared = !shown || !sameSuggestions(shown.suggestions, group.suggestions);
         if (group.active && (appeared || !shown.active) && !first) {
-          suggested = group.suggestions.length;
+          suggested.push(suggestionsSaid(group.suggestions.length, message.suggestionsLabel));
         }
       } else {
         this.shownGroups.delete(message.id);
       }
-      const state = this.stateOf(message);
       const before = this.seen.get(message.id);
       this.seen.set(message.id, state);
       if (message.role === 'user') {
@@ -517,8 +534,7 @@ export class NeatChatTranscript {
         said = `Reply failed: ${message.error ?? ''}`.trim();
       }
     }
-    const announced = said ? [said] : [];
-    if (suggested) announced.push(suggestionsSaid(suggested));
+    const announced = [...(said ? [said] : []), ...suggested];
     if (announced.length) this.liveRegion().say(sentences(announced));
     for (const id of [...this.seen.keys()]) {
       if (present.has(id)) continue;

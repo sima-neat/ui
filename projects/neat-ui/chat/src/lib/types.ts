@@ -58,8 +58,9 @@ export interface NeatChatMessage {
    * board's candidates to pick from, questions to ask next. The transcript reports a tap
    * (`suggestionChosen`), shows the suggestion chosen and stops the group taking taps; they stop
    * too once a later message is in the conversation. Replacing them with other suggestions (other
-   * labels or images) starts the group afresh; other values alone keep the suggestion chosen, so a
-   * new question takes a new message (id) or new labels or images.
+   * labels or images) starts the group afresh, as does the reply asked again (seen `waiting` or
+   * `streaming` again); other values alone keep the suggestion chosen, so a new question takes a
+   * new message (id), new labels or images, or the reply asked again.
    */
   readonly suggestions?: readonly NeatSuggestion[];
   /**

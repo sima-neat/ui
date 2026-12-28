@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { NeatButtonSize } from '@sima-palette/ui';
+import { pressEnter, tabTo, tapByKeys, tapByPointer } from './chat.testing';
 import { NeatSuggestions } from './suggestions';
 import suggestionsStyles from './suggestions.css' with { loader: 'text' };
 import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
@@ -18,15 +19,17 @@ const NUMBERS: readonly NeatSuggestion<Candidate>[] = [
 
 @Component({
   imports: [NeatSuggestions],
-  template: `<neat-suggestions
-    [suggestions]="suggestions()"
-    [layout]="layout()"
-    [disabled]="disabled()"
-    [chosen]="chosen()"
-    [label]="label()"
-    [size]="size()"
-    (suggestionChosen)="taps.push($event)"
-  />`,
+  template: `<p>Which car?</p>
+    <neat-suggestions
+      [suggestions]="suggestions()"
+      [layout]="layout()"
+      [disabled]="disabled()"
+      [chosen]="chosen()"
+      [label]="label()"
+      [size]="size()"
+      (suggestionChosen)="tapped($event)"
+    />
+    <button type="button" class="after">After the group</button>`,
 })
 class Host {
   readonly suggestions = signal<readonly NeatSuggestion<Candidate>[]>(NUMBERS);
@@ -36,6 +39,15 @@ class Host {
   readonly label = signal<string | undefined>(undefined);
   readonly size = signal<NeatButtonSize>('small');
   readonly taps: NeatSuggestion<Candidate>[] = [];
+  /** The app takes one answer, as the one-answer example does: chosen, and the group disabled. */
+  readonly oneAnswer = signal(false);
+
+  tapped(suggestion: NeatSuggestion<Candidate>): void {
+    this.taps.push(suggestion);
+    if (!this.oneAnswer()) return;
+    this.chosen.set(suggestion);
+    this.disabled.set(true);
+  }
 }
 
 function render() {
@@ -233,11 +245,29 @@ describe('NeatSuggestions', () => {
   });
 
   it('is reached by Tab while active, each suggestion a button Enter and Space press', () => {
-    const { buttons } = render();
+    const { buttons, host } = render();
     for (const button of buttons()) {
+      // A native button in the Tab order: a browser presses it with Enter and Space.
+      expect(button.localName).toBe('button');
+      expect(button.type).toBe('button');
       expect(button.disabled).toBe(false);
       expect(button.tabIndex).toBe(0);
     }
+    // Nothing in the group takes the keys from the browser (which presses on Enter's keydown and
+    // Space's keyup), and the click they make taps the suggestion. jsdom makes no click of a key.
+    const [first, second] = buttons();
+    for (const [target, key, type] of [
+      [first, 'Enter', 'keydown'],
+      [second, ' ', 'keydown'],
+      [second, ' ', 'keyup'],
+    ] as const) {
+      const event = new KeyboardEvent(type, { key, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      expect(event.defaultPrevented, `${type} ${key}`).toBe(false);
+    }
+    pressEnter(first);
+    second.click();
+    expect(host.taps).toEqual([NUMBERS[0], NUMBERS[1]]);
   });
 
   it('takes no tap while disabled, its buttons kept in view but out of the Tab order', () => {
@@ -280,6 +310,15 @@ describe('NeatSuggestions', () => {
       });
 
       expect(buttons()[0].disabled).toBe(true);
+      expect(pressed(buttons())).toEqual(['true', 'false', 'false']);
+    });
+
+    it('marks one button for a suggestion given twice, its first', () => {
+      const { buttons, set, host } = render();
+      set(() => {
+        host.suggestions.set([NUMBERS[0], NUMBERS[0], NUMBERS[1]]);
+        host.chosen.set(NUMBERS[0]);
+      });
       expect(pressed(buttons())).toEqual(['true', 'false', 'false']);
     });
 
@@ -336,14 +375,18 @@ describe('NeatSuggestions', () => {
 
     it('lays the tiles out as a grid, each image square, filled and at the tile’s top', () => {
       expect(rule(":host([data-layout='tiles'])")).toMatch(/display:\s*grid/);
+      // Columns of at most 9rem, as many as fit, so a phone's narrow row does not stretch one
+      // tile across it; at least 7rem, or the whole row where it is narrower.
       expect(rule(":host([data-layout='tiles'])")).toMatch(
-        /grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(100%, [\d.]+rem\), 1fr\)\)/,
+        /grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(100%, 7rem\), 9rem\)\)/,
       );
       const image = rule('.image');
       expect(image).toMatch(/aspect-ratio:\s*1/);
       expect(image).toMatch(/object-fit:\s*cover/);
-      // An empty slot in the muted fill, apart from the tile in both themes.
-      expect(rule('.placeholder')).toMatch(/background:\s*var\(--muted\)/);
+      // An empty slot, a tint over the tile's own fill, apart from it in every state and theme.
+      expect(rule('.placeholder')).toMatch(
+        /background:\s*color-mix\(in oklab, var\(--muted-foreground\) \d+%, transparent\)/,
+      );
       // A neighbor's longer caption makes the row taller: the caption takes the rest, so the
       // images stay level at the top.
       expect(rule('.caption')).toMatch(/flex-grow:\s*1/);
@@ -359,6 +402,42 @@ describe('NeatSuggestions', () => {
           expect.arrayContaining(['flex-col', 'justify-start', 'p-0', 'overflow-hidden']),
         );
       }
+    });
+  });
+
+  describe('the keyboard’s focus', () => {
+    function inDocument() {
+      const rendered = render();
+      document.body.append(rendered.fixture.nativeElement);
+      onTestFinished(() => rendered.fixture.nativeElement.remove());
+      rendered.set(() => rendered.host.oneAnswer.set(true));
+      const after = rendered.fixture.nativeElement.querySelector('.after') as HTMLButtonElement;
+      return { ...rendered, after };
+    }
+
+    it('goes on as Tab would when the app takes one answer by keys, not to the page', () => {
+      const { buttons, fixture, after, host } = inDocument();
+      tapByKeys(fixture, buttons()[1]);
+      expect(host.taps).toEqual([NUMBERS[1]]);
+      expect(buttons().every((button) => button.disabled)).toBe(true);
+      expect(document.activeElement).toBe(after);
+    });
+
+    it('goes on too when the app disables the group while a key put the focus on it', () => {
+      const { buttons, set, after, host } = inDocument();
+      tabTo(buttons()[0]);
+      set(() => host.disabled.set(true));
+      expect(document.activeElement).toBe(after);
+    });
+
+    it('is left on the tapped button by a finger or a mouse', () => {
+      const { buttons, fixture } = inDocument();
+      const target = buttons()[1];
+      tapByPointer(fixture, target);
+      expect(target.disabled).toBe(true);
+      // jsdom keeps the focus on a disabled button, where a browser drops it to the page: either
+      // way the group did not move it.
+      expect(document.activeElement).toBe(target);
     });
   });
 

@@ -1,7 +1,8 @@
 /*
- * What the chat parts that show suggestions share: the transcript under its messages and the
- * message box above its text. When two sets of suggestions are the same, how their coming is said,
- * and where the keyboard's focus goes when a group stops taking taps. Internal to the chat parts.
+ * What the chat parts that show suggestions share: the group itself, the transcript under its
+ * messages and the message box above its text. When two sets of suggestions are the same, how their
+ * coming is said, and where the keyboard's focus goes when a group stops taking taps. Internal to
+ * the chat parts.
  */
 import { InteractivityChecker } from '@angular/cdk/a11y';
 import { DOCUMENT } from '@angular/common';
@@ -11,8 +12,8 @@ import type { NeatSuggestion } from './types';
 
 /**
  * Whether two sets of suggestions are the same to the visitor: the same labels and images in the
- * same order. Their values are the app's and are not compared, so a copy of the same suggestions
- * keeps its chosen suggestion.
+ * same order. Their values are the app's and are not compared, so a copy of a message keeps the
+ * suggestion chosen under it.
  */
 export function sameSuggestions(
   a: readonly NeatSuggestion[],
@@ -27,20 +28,28 @@ export function sameSuggestions(
   );
 }
 
-/** What the live region says of `count` suggestions that came: "3 suggestions". */
-export function suggestionsSaid(count: number): string {
-  return `${count} suggestion${count === 1 ? '' : 's'}`;
+/**
+ * What the live region says of `count` suggestions that came, after the group's name when the app
+ * gave one: "Which car: 4 suggestions", or "3 suggestions".
+ */
+export function suggestionsSaid(count: number, label?: string): string {
+  const said = `${count} suggestion${count === 1 ? '' : 's'}`;
+  return label ? `${label}: ${said}` : said;
 }
 
 /**
- * Keeps the keyboard's focus when the suggestions under `host` stop taking taps (a suggestion
- * chosen, the app's say) or go (the app clears them, or a new set has no button where the focus
- * was): a disabled button drops the focus to the page's body, and a removed one takes it with it.
+ * Keeps the keyboard's focus when the suggestions under `host` (a group, or a part that draws
+ * groups) stop taking taps (a suggestion chosen, the app's say) or go (the app clears them, or a
+ * new set has no button where the focus was): a disabled button drops the focus to the page's
+ * body, and a removed one takes it with it.
  * The focus goes on where Tab would go from the button: past a disabled group, or, for a button
  * that went, to what followed its group before it went; else to `fallback`. Only a keyboard's
  * focus (`:focus-visible`, as the browser judges it): a finger or a mouse that tapped a suggestion
  * did not come to type, and the message box focused after a tap would open a phone's keyboard, the
- * typing the suggestion was there to save.
+ * typing the suggestion was there to save. A screen reader's browse mode and voice control tap as
+ * a pointer does, by the browser's judgment, and keep their own place. A group and a part around
+ * it may both keep the focus: the first to run moves it, and the other finds it moved on and
+ * leaves it.
  *
  * `groups` is read before the suggestions are drawn and after, so it is to change whenever their
  * groups may stop taking taps or go. `fallback`, a container of the suggestions, is also where the

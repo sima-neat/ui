@@ -839,7 +839,7 @@ describe('NeatMessageBox', () => {
       expect(active(element)).toBe(true);
     });
 
-    it('the chosen one survives a copy of the same suggestions and is forgotten when they change', () => {
+    it('the chosen one is kept for the same array and forgotten for another, the same labels included', () => {
       const { element, host, fixture } = withSuggestions();
       const set = (suggestions: readonly NeatSuggestion[]) => {
         host.suggestions.set(suggestions);
@@ -847,29 +847,62 @@ describe('NeatMessageBox', () => {
       };
       button(element, 'How many cars are there?').click();
       fixture.detectChanges();
-      set(questions.map((q) => ({ ...q })));
+      // The same array, drawn again: still answered.
+      set(questions);
+      fixture.detectChanges();
       expect(pressed(element)).toEqual(['How many cars are there?']);
       expect(active(element)).toBe(false);
-      // Others: afresh, and the old choice does not come back with the old suggestions.
+      // A new array with the same labels: a new question, afresh.
+      set(questions.map((q) => ({ ...q })));
+      expect(pressed(element)).toEqual([]);
+      expect(active(element)).toBe(true);
+      // Others, then the old ones again: afresh, the old choice does not come back.
+      button(element, 'Follow the blue truck').click();
+      fixture.detectChanges();
       set([{ label: 'Stop following', value: 'stop' }]);
       expect(pressed(element)).toEqual([]);
       expect(active(element)).toBe(true);
       set(questions);
       expect(pressed(element)).toEqual([]);
       expect(active(element)).toBe(true);
-      // Cleared and given again, as an app does for the next answer: afresh too.
+    });
+
+    it('a new array given in the same tick as an empty one is a new question too', () => {
+      const { element, host, fixture } = withSuggestions();
       button(element, 'Follow the blue truck').click();
       fixture.detectChanges();
-      set([]);
-      expect(group(element)).toBeNull();
-      set(questions);
+      // The app clears them and asks again in one handler: the box sees only the new array.
+      host.suggestions.set([]);
+      host.suggestions.set([...questions]);
+      fixture.detectChanges();
+      expect(pressed(element)).toEqual([]);
       expect(active(element)).toBe(true);
-      // An image that changes makes another suggestion.
+    });
+
+    it('suggestionsStay turned on after a choice clears the pressed look of an active group', () => {
+      const { element, host, fixture } = withSuggestions();
       button(element, 'Follow the blue truck').click();
       fixture.detectChanges();
-      set(questions.map((q) => ({ ...q, image: 'blob:truck' })));
+      host.suggestionsStay.set(true);
+      fixture.detectChanges();
       expect(active(element)).toBe(true);
-      expect(group(element)!.querySelector('[aria-pressed="true"]')).toBeNull();
+      expect(buttons(element).some((b) => b.hasAttribute('aria-pressed'))).toBe(false);
+      // And turned off again: the old choice does not come back.
+      host.suggestionsStay.set(false);
+      fixture.detectChanges();
+      expect(active(element)).toBe(true);
+      expect(pressed(element)).toEqual([]);
+    });
+
+    it('a suggestion given twice marks one button when chosen', () => {
+      const { element, fixture } = withSuggestions([questions[0], questions[0], questions[1]]);
+      buttons(element)[1].click();
+      fixture.detectChanges();
+      expect(buttons(element).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+        'true',
+        'false',
+        'false',
+      ]);
     });
 
     it("suggestionsDisabled and the box's disabled stop taps and keep them in view", () => {
@@ -907,20 +940,54 @@ describe('NeatMessageBox', () => {
       const { element, host, fixture } = withSuggestions();
       expect(live(element)).toBe('3 suggestions');
       const first = element.querySelector('[aria-live="polite"] > span');
-      // Not again for a copy, nor for a tap that ends them.
-      host.suggestions.set(questions.map((q) => ({ ...q })));
+      // Not again for the same array, nor for a tap that ends them.
+      host.suggestions.set(questions);
       fixture.detectChanges();
       button(element, 'Follow the blue truck').click();
       fixture.detectChanges();
       expect(element.querySelector('[aria-live="polite"] > span')).toBe(first);
-      // Others: again, as a new element, so the same words are said again.
-      host.suggestions.set(questions.map((q) => ({ ...q, label: `${q.label} now` })));
+      // A new array, the same labels included, is a new question: said again, as a new element,
+      // so the same words are heard again.
+      host.suggestions.set(questions.map((q) => ({ ...q })));
       fixture.detectChanges();
       expect(live(element)).toBe('3 suggestions');
       expect(element.querySelector('[aria-live="polite"] > span')).not.toBe(first);
       host.suggestions.set([questions[0]]);
       fixture.detectChanges();
       expect(live(element)).toBe('1 suggestion');
+    });
+
+    it('names them by their heading in the announcement', () => {
+      const t = render();
+      t.host.suggestionsLabel.set('You could ask');
+      t.host.suggestions.set(questions);
+      t.fixture.detectChanges();
+      expect(live(t.element)).toBe('You could ask: 3 suggestions');
+    });
+
+    it('announces them once when they start taking taps again, the box or they no longer disabled', () => {
+      const { element, host, fixture } = render((host) => host.suggestions.set(questions));
+      const said = () => element.querySelector('[aria-live="polite"] > span');
+      host.suggestionsDisabled.set(true);
+      host.suggestions.set([...questions]);
+      fixture.detectChanges();
+      expect(said()).toBeNull();
+      host.suggestionsDisabled.set(false);
+      fixture.detectChanges();
+      expect(live(element)).toBe('3 suggestions');
+      const first = said();
+      // Once: not again while they stay active.
+      host.text.set('Hello');
+      fixture.detectChanges();
+      expect(said()).toBe(first);
+      // The box disabled and enabled again: said again.
+      host.disabled.set(true);
+      fixture.detectChanges();
+      expect(said()).toBe(first);
+      host.disabled.set(false);
+      fixture.detectChanges();
+      expect(said()).not.toBe(first);
+      expect(live(element)).toBe('3 suggestions');
     });
 
     it("doesn't announce those it is first drawn with, nor those that come inactive", () => {
@@ -968,13 +1035,15 @@ describe('NeatMessageBox', () => {
     it('what followed them is passed over when it is no longer drawn by then, as Tab passes it', () => {
       const { element, fixture, host, area } = inDocument();
       tabTo(button(element, 'Follow the blue truck'));
-      // Drawn when the box notes what follows the suggestions, hidden by the time they are gone
-      // (`display: none`, which jsdom does not compute: the browser's answer stands for it).
-      const check = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
-      Object.defineProperty(area(), 'checkVisibility', { value: check });
+      // Drawn while the old suggestions are, when the box notes what follows them, and hidden once
+      // the new set is drawn (`display: none`, which jsdom does not compute: the browser's answer
+      // stands for it).
+      Object.defineProperty(area(), 'checkVisibility', {
+        value: () => buttons(element).length === questions.length,
+      });
       host.suggestions.set([{ label: 'Stop following', value: 'stop' }]);
       fixture.detectChanges();
-      expect(check).toHaveBeenCalledTimes(2);
+      expect(buttons(element)).toHaveLength(1);
       const picture = element.querySelector('.row button')!;
       expect(picture.textContent).toContain('Picture');
       expect(document.activeElement).toBe(picture);
@@ -1000,10 +1069,13 @@ describe('NeatMessageBox', () => {
     });
 
     it("a tap by finger or mouse leaves the focus alone: the text would open a phone's keyboard", () => {
-      const { element, fixture, area } = inDocument();
-      tapByPointer(fixture, button(element, 'Follow the blue truck'));
+      const { element, fixture } = inDocument();
+      const target = button(element, 'Follow the blue truck');
+      tapByPointer(fixture, target);
       expect(active(element)).toBe(false);
-      expect(document.activeElement).not.toBe(area());
+      // jsdom keeps the focus on a disabled button, where a browser drops it to the page: either
+      // way the box did not move it, to the text or anywhere else.
+      expect(document.activeElement).toBe(target);
     });
   });
 });

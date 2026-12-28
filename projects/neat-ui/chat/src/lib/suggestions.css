@@ -15,12 +15,14 @@
 }
 
 /*
- * Tiles in columns of at least 7rem (or the whole row, where it is narrower), as many as fit; the
- * columns share the row's width, so a few tiles leave the row's empty columns at its end.
+ * Tiles in columns of 9rem, as many as fit, and the tiles at the row's start; in a row narrower
+ * than two of them, down to 7rem (or the whole row, where that is narrower still). Never wider:
+ * columns that shared the row's width made a phone's single column a picture as wide as the
+ * screen, and four of them a long scroll.
  */
 :host([data-layout='tiles']) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 9rem));
 }
 
 /* A tile's image: square, across the tile's width, the button's rounded corners clipping it. */
@@ -32,11 +34,13 @@
 }
 
 /*
- * Where a suggestion has no image: the image's square as an empty slot, in the muted fill, which
- * differs from the tile's own fill in both themes, at rest and hovered.
+ * Where a suggestion has no image: the image's square as an empty slot, a tint of the muted text
+ * color over the tile's own fill, so it stands apart from the tile at rest, hovered and pressed,
+ * in both themes and on any surface. An opaque fill cannot: `--muted` is the card's own color in
+ * dark and nearly white in light, and `--neat-video-surface` is the outlined tile's dark fill.
  */
 .placeholder {
-  background: var(--muted);
+  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
 }
 
 /*

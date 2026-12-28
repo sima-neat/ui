@@ -3,10 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
 } from '@angular/core';
 import { NeatButton, type NeatButtonSize } from '@sima-palette/ui';
+import { keepSuggestionFocus } from './suggestion-groups';
 import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
 
 /** The group's name when the app gives none, or an empty one. */
@@ -49,8 +52,8 @@ function autoLayout(
  * ```
  *
  * The app sets every suggestion (`NeatSuggestion`: a label, a value of any type, an optional
- * image and description) and decides what a tap does: send the label as a question, or anything else. The kit shows
- * them and emits the tapped suggestion as it was given, nothing more.
+ * image and description) and decides what a tap does: send the label as a question, or anything
+ * else. The kit shows them and emits the tapped suggestion as it was given, nothing more.
  *
  * **Layout** follows the content unless `layout` says otherwise (`NeatSuggestionsLayout`): the
  * labels side by side in a row that wraps, each button as wide as its label, and an image makes it
@@ -67,7 +70,12 @@ function autoLayout(
  * **After a tap** the app decides: to take one answer, it sets `chosen` to the tapped suggestion
  * and `disabled`, and the group stays in view with the chosen suggestion shown as pressed; to keep
  * the group active (a "Show more"), it sets neither. While `disabled`, the buttons take no tap and
- * leave the Tab order.
+ * leave the Tab order. A group that stops taking taps while the keyboard's focus is on one of its
+ * buttons hands the focus on to where Tab would go next, which a disabled button would drop to
+ * the page; a finger's or a mouse's tap leaves the focus alone. Whether the focus came from the
+ * keyboard is the browser's judgment (`:focus-visible`): a screen reader in browse mode or a voice
+ * command that taps a suggestion counts as a pointer, so the focus is left alone, and those tools
+ * keep their own place on the page.
  *
  * Its buttons are the kit's `NeatButton`, `outlined` (an outline shows on a card in both themes,
  * where the `secondary` fill is the card's own color in dark) and `small` unless `size` says
@@ -132,8 +140,9 @@ export class NeatSuggestions<T = unknown> {
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
    * The suggestion to show as chosen, pressed, also while `disabled`: one of `suggestions`, the
-   * same object. One that is not among them (the app replaced the suggestions) marks nothing. While
-   * one is shown, every button of the group says whether it is the chosen one (`aria-pressed`).
+   * same object (given twice, its first button). One that is not among them (the app replaced the
+   * suggestions) marks nothing. While one is shown, every button of the group says whether it is
+   * the chosen one (`aria-pressed`).
    */
   readonly chosen = input<NeatSuggestion<T> | null>(null);
   /**
@@ -167,10 +176,20 @@ export class NeatSuggestions<T = unknown> {
   protected readonly items = computed(() => {
     const suggestions = this.suggestions();
     const chosen = this.chosen();
-    const marked = chosen !== null && suggestions.includes(chosen);
-    return suggestions.map((suggestion) => ({
+    const marked = chosen === null ? -1 : suggestions.indexOf(chosen);
+    return suggestions.map((suggestion, index) => ({
       suggestion,
-      pressed: marked ? suggestion === chosen : undefined,
+      pressed: marked < 0 ? undefined : index === marked,
     }));
   });
+
+  constructor() {
+    // A button that stops taking taps while the keyboard's focus is on it would drop the focus to
+    // the page: it goes on as Tab would. The transcript and the message box around a group do the
+    // same for a group that goes, which the group cannot see.
+    keepSuggestionFocus(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => {
+      this.items();
+      this.disabled();
+    });
+  }
 }

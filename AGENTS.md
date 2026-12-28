@@ -2215,66 +2215,92 @@ owns, the kit draws it.
   for the next question) are heard twice.
 - **A group of suggestions is the kit's buttons in a layout of its own.** `neat-suggestions`
   draws each suggestion as a `NeatButton`, `outlined` (an outline shows on a card in both themes,
-  where `secondary`'s fill is the card's own color in dark) and `small` unless `size` (the message's
-  and the box's `suggestionsSize`) asks for another of the kit's sizes, `touch` for a 48 px target,
-  with `wrap`, and as tiles `stacked`; its stylesheet lays out the group (a row that wraps, a
-  column, a grid of tiles at least 7rem wide, a placeholder square in `--muted` for a tile without
-  an image) and never the buttons.
-  `auto` picks tiles when any suggestion has an image, else a row, each button as wide as its label
-  and a label wider than the place wrapping inside its button; a column is only ever the app's
-  choice (`layout`), so the group stays compact, above all in the message box. The group only
-  shows and emits: which suggestion is chosen (`chosen`, the kit's pressed look) and whether it
-  takes taps (`disabled`) are its user's, so "one answer" and "stays active" are the transcript's
-  and the message box's rules, below, and an app's when it uses the group alone. "Suggestion" is
-  the feature's word throughout, since "reply" is the model's message (the glossary).
+  where `secondary`'s fill is the card's own color in dark) and `small` unless `size` (the
+  message's and the box's `suggestionsSize`) asks for another of the kit's sizes, `touch` for a
+  48 px target, with `wrap`, and as tiles `stacked`; its stylesheet lays out the group (a row that
+  wraps, a column, a grid of tiles 9rem wide, down to 7rem where two do not fit, never wider, so a
+  phone's narrow row does not stretch one picture across it; a placeholder square for a tile
+  without an image, a tint of `--muted-foreground` over the tile's own fill, since no opaque token
+  stands apart from the outlined tile at rest, hovered and pressed in both themes) and never the
+  buttons. `auto` picks tiles when any suggestion has an image, else a row, each button as wide as
+  its label and a label wider than the place wrapping inside its button; a column is only ever the
+  app's choice (`layout`), so the group stays compact, above all in the message box. A button's
+  name is its label (a tile's image takes it as its alternative text, its caption hidden), so a
+  voice command says what it shows; a suggestion's `description` (what a number or a picture
+  stands for) is the button's description, a `hidden` element outside the button that
+  `aria-describedby` names, so it is said after the label and never shown, text and tile alike.
+  The group's name is `label`, "Suggestions" when it is empty or not given, which the transcript
+  and the box pass on as they have it. The group shows and emits: which suggestion is chosen
+  (`chosen`, the kit's pressed look; a suggestion given twice marks its first button) and whether
+  it takes taps (`disabled`) are its user's, so "one answer" and "stays active" are the
+  transcript's and the message box's rules, below, and an app's when it uses the group alone. What
+  the group does itself is keep the keyboard's focus: a button disabled under it would drop the
+  focus to the page, so it goes on where Tab goes (`keepSuggestionFocus`, below), the one-answer
+  pattern of an app included. "Suggestion" is the feature's word throughout, since "reply" is the
+  model's message (the glossary).
 - **A message's suggestions are the transcript's, not the footer's.** A message's `suggestions`
   show under it, after the app's footer, once it is `done` or `stopped`, as a `neat-suggestions`
   group (`data-slot="message-suggestions"`, so it takes the message's side), laid out by the
-  message's `suggestionsLayout` and named by its `suggestionsLabel` ("Suggestions" by default; the
-  message above is the visible question, so the name is not shown). Why built in rather than left
-  to the footer slot: every app would write the same rules, and the rules are the hard part. A
-  group takes one answer: a tap marks the suggestion chosen and the group takes no more taps,
-  unless the message has `suggestionsStay` (a "Show more"), which marks nothing. A later message,
-  of either role, ends a group too, since the conversation has moved on. `suggestionsActive`, a
-  function of the message returning true, false or undefined, overrules both rules for any
-  message; undefined keeps them. A function rather than a set of ids, since one line covers ids
-  (`(m) => open().get(m.id)`) and a rule by the message's content as well, and the signals it reads
-  are followed like any other the transcript reads. The chosen suggestion is kept by message id and
-  its place among the suggestions, so it survives new copies of the messages, and is dropped when
-  the message's labels or images change (its values are the app's and not compared) or the message
-  goes; a new question therefore needs a new message id or new labels or images. A group that stops
-  taking taps while the keyboard's focus is on it would leave the focus on a disabled button, which
-  the browser drops to the page's body: the focus goes on where Tab would go from it
-  (`ɵtabbableAfter`, shared with `OverlayFocus`), the message box in the usual layout, or to the
-  log when nothing follows. A suggestion that goes while it has the keyboard's focus (the app takes
-  the suggestions away, or a new set has no button there) would take the focus with it: it goes to
-  what followed the group, noted before the suggestions are drawn. Only the keyboard's focus
-  (`:focus-visible`): a finger or a mouse also focuses the button it taps, and the message box
-  focused after a tap would open a phone's keyboard, the typing the suggestion was there to save.
-  Suggestions are announced by their number ("3 suggestions", after "Reply finished:" when they
-  come with it), once when they appear taking taps and once when a group starts taking taps again
-  (the app's `suggestionsActive` turning it on, a later message gone); the announcing runs when the
-  messages change and when the groups do. The conversation the transcript is first drawn with
-  announces nothing, no finished reply either; one that arrives after a first render without
-  messages (loaded asynchronously) announces the suggestions of its last message, which are the
-  ones taking taps. What both places share (when two sets of suggestions are the same, the words
-  "3 suggestions", and the focus handed on) is `suggestion-groups.ts`.
+  message's `suggestionsLayout`, sized by its `suggestionsSize` and named by its `suggestionsLabel`
+  ("Suggestions" by default; the message above is the visible question, so the name is not shown).
+  Why built in rather than left to the footer slot: every app would write the same rules, and the
+  rules are the hard part. A group takes one answer: a tap marks the suggestion chosen and the
+  group takes no more taps, unless the message has `suggestionsStay` (a "Show more"), which marks
+  nothing, also when it comes after a tap. A later message, of either role, ends a group too, since
+  the conversation has moved on. `suggestionsActive`, a function of the message returning true,
+  false or undefined, overrules both rules for any message; undefined keeps them. A function rather
+  than a set of ids, since one line covers ids (`(m) => open().get(m.id)`) and a rule by the
+  message's content as well, and the signals it reads are followed like any other the transcript
+  reads. `suggestionChosen` hands over a `NeatSuggestionPick` (the message and the suggestion), a
+  named type as the kit's other picks are (`NeatMapPick`). The chosen suggestion is kept by message
+  id and its place among the suggestions, so it survives new copies of the messages, and is dropped
+  when the message's labels or images change (its values are the app's and not compared), when the
+  message is seen waiting or streaming again (a reply asked again is a new question and comes back
+  active) or when it goes; a new question therefore needs a new message id, new labels or images,
+  or the reply asked again. A group that stops taking taps while the keyboard's focus is on it
+  would leave the focus on a disabled button, which the browser drops to the page's body: the
+  focus goes on where Tab would go from it (`ɵtabbableAfter`, shared with `OverlayFocus`), the
+  message box in the usual layout, or to the log when nothing follows. A suggestion that goes while
+  it has the keyboard's focus (the app takes the suggestions away, or a new set has no button
+  there) would take the focus with it: it goes to what followed the group, noted before the
+  suggestions are drawn. The group runs the same hand-on for its own buttons, and the transcript's
+  covers the group that goes and the log; whichever runs first moves the focus, and the other finds
+  it moved on. Only the keyboard's focus (`:focus-visible`): a finger or a mouse also focuses the
+  button it taps, and the message box focused after a tap would open a phone's keyboard, the typing
+  the suggestion was there to save. That test is the browser's heuristic: a screen reader's browse
+  mode and voice control tap as a pointer does, so the focus is left alone, and those tools keep
+  their own place. Suggestions are announced by their number, after the group's name when the
+  message gives one ("Which car: 4 suggestions"; after "Reply finished:" when they come with it),
+  once when they appear taking taps and once when a group starts taking taps again (the app's
+  `suggestionsActive` turning it on, a later message gone); groups that do so in the same render
+  are each said, in the conversation's order. The announcing runs when the messages change and
+  when the groups do. The conversation the transcript is first drawn with announces nothing, no
+  finished reply either; one that arrives after a first render without messages (loaded
+  asynchronously) announces the suggestions taking taps, its last message's unless
+  `suggestionsActive` says otherwise, and no finished reply. What the group, the transcript and the
+  box share (when two sets of suggestions are the same, the words "Which car: 3 suggestions", and
+  the focus handed on) is `suggestion-groups.ts`.
 - **The message box's suggestions are the same group above its text.** `suggestions` show at the top
   of the box's card, inside its edge, above the pictures and the text, so the glow runs round them
   and the box as one, and the box keeps its geometry; the group lays itself out
-  (`suggestionsLayout`), under a heading in the muted small type of a hint when `suggestionsLabel`
-  gives one. The heading names the group and is hidden from assistive technology, so it is said
-  once. The rules are the transcript's, with no message to hang them on: one answer unless
-  `suggestionsStay`; the chosen one kept by its place while the suggestions keep their labels and
-  images (a `linkedSignal` on them), so a copy keeps it and other suggestions start afresh. The same
-  labels and images given again are the same suggestions, still answered: to offer them again, an
-  app clears them first (an empty set) or changes a label. `suggestionsDisabled`, and the box's
-  `disabled`, stop taps. While the board works they keep taking taps, since a tap's effect is the
-  app's and need not be a question; an app that sends them as questions clears or disables them. The
-  keyboard's focus goes on as in the transcript, to the text in the usual box (to a picture's Remove
-  when the draft has pictures, as Tab goes; to Picture when the box is disabled), also when the app
-  clears the suggestions in answer to the tap, and suggestions that come taking taps are announced
-  in the box's own live region, not those it is first drawn with.
+  (`suggestionsLayout`, `suggestionsSize`), under a heading in the muted small type of a hint when
+  `suggestionsLabel` gives one. The heading names the group and is hidden from assistive
+  technology, so it is said once. The rules are the transcript's, with no message to hang them on:
+  one answer unless `suggestionsStay`; the chosen one kept by its place while the app gives the
+  same array, and forgotten when it gives another (the same labels included: a new array is a new
+  question) or `suggestionsStay` changes (a `linkedSignal` on both). Identity rather than labels,
+  since an app asking the same question again ("Yes", "No") would otherwise find it answered, and
+  clearing first does not help when it clears and asks in one handler: the input sees only the
+  last value. The same array given again (a constant) keeps its choice; to ask again, an app gives
+  a new array (`[...questions]`). `suggestionsDisabled`, and the box's `disabled`, stop taps. While
+  the board works they keep taking taps, since a tap's effect is the app's and need not be a
+  question; an app that sends them as questions clears or disables them. The keyboard's focus goes
+  on as in the transcript, to the text in the usual box (to a picture's Remove when the draft has
+  pictures, as Tab goes; to Picture when the box is disabled), also when the app clears the
+  suggestions in answer to the tap. Suggestions are announced in the box's own live region, named
+  by the heading when there is one, when they come taking taps (a new array) and when they start
+  taking taps again (`disabled` or `suggestionsDisabled` turned off), as the transcript's are; not
+  those it is first drawn with.
 - **The message box's glow** is two gradients behind its card that show on its 2px edge, their
   angle a registered custom property (`--neat-glow-angle`, in `chat/src/lib/glow.css`, which the kit
   stylesheet imports, since an encapsulated sheet must not register a global), its pace
