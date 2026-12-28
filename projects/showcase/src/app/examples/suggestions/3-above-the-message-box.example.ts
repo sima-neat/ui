@@ -18,9 +18,9 @@ const SUGGESTIONS: readonly NeatSuggestion<string>[] = [
 
 /**
  * Suggestions above the message box, under a heading (`suggestionsLabel`): questions the visitor
- * could ask next, or starters when a chat begins. Labels longer than a few words take a line each.
- * Tap one: the app sends it as a question and takes the suggestions away; a typed question takes
- * them away too.
+ * could ask next, or starters when a chat begins. They flow in a row, each button as wide as its
+ * question, wrapping onto the next line, so the box stays compact. Tap one: the app sends it as a
+ * question and takes the suggestions away; a typed question takes them away too.
  */
 @Component({
   selector: 'app-above-the-message-box',

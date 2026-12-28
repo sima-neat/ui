@@ -193,7 +193,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": "): questions the visitor could ask next, or starters when a chat begins. Labels longer than a few words take a line each. Tap one: the app sends it as a question and takes the suggestions away; a typed question takes them away too."
+            "text": "): questions the visitor could ask next, or starters when a chat begins. They flow in a row, each button as wide as its question, wrapping onto the next line, so the box stays compact. Tap one: the app sends it as a question and takes the suggestions away; a typed question takes them away too."
           }
         ]
       }
@@ -267,7 +267,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "How a group lays itself out by default ("
+            "text": "How a group lays itself out, here in a column as narrow as a phone's. By default ("
           },
           {
             "kind": "code",
@@ -275,16 +275,15 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": "), here in a column as narrow as a phone's: short labels side by side, wrapping onto the next line; a label longer than "
+            "text": ") the suggestions flow in a row that wraps onto the next line, each button as wide as its label; a label wider than the place wraps inside its button, even inside a word as long as a recording's id. Any suggestion with an image makes the group tiles, a placeholder where a suggestion has none. "
           },
           {
-            "kind": "ref",
-            "text": "NEAT_SUGGESTION_LONG_LABEL",
-            "name": "NEAT_SUGGESTION_LONG_LABEL"
+            "kind": "code",
+            "text": "auto"
           },
           {
             "kind": "text",
-            "text": " characters makes the group a column, and a label too long for its line wraps inside its button, even inside a word as long as a recording's id; any suggestion with an image makes the group tiles, a placeholder where a suggestion has none. The app can force a layout with "
+            "text": " never picks a column: an app that wants one button per line, across the width, asks for it with "
           },
           {
             "kind": "code",
@@ -301,7 +300,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": ")."
+            "text": "), as the last group does."
           }
         ]
       }
@@ -320,25 +319,25 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'./4-layouts.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./layouts.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," Layouts {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," short: "],["keyword","readonly"],["text"," NeatSuggestion[] = [\n    { label: "],
-          ["string","'Yes'"],["text",", value: "],["keyword","true"],["text"," },\n    { label: "],
-          ["string","'No'"],["text",", value: "],["keyword","false"],["text"," },\n    { label: "],
-          ["string","'Not sure'"],["text",", value: "],["keyword","null"],["text"," },\n    { label: "],
-          ["string","'Show me first'"],["text",", value: "],["string","'show'"],["text"," },\n  ];\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," long: "],["keyword","readonly"],["text"," NeatSuggestion[] = [\n    {\n      label: "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," row: "],["keyword","readonly"],["text"," NeatSuggestion[] = [\n    { label: "],
+          ["string","'Play it'"],["text",", value: "],["string","'play'"],["text"," },\n    { label: "],
+          ["string","'Stop following'"],["text",", value: "],["string","'stop'"],["text"," },\n    {\n      label: "],
           ["string","'Recording 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'"],["text",",\n      value: "],
-          ["string","'recording-9f86d081'"],["text",",\n    },\n    { label: "],
-          ["string","'Stop following'"],["text",", value: "],["string","'stop'"],["text"," },\n  ];\n  "],
+          ["string","'recording-9f86d081'"],["text",",\n    },\n  ];\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pictures: "],["keyword","readonly"],["text"," NeatSuggestion[] = [\n    { label: "],
           ["string","'Red sedan'"],["text",", image: "],["string","'examples/car-1.svg'"],["text",", value: 1 },\n    { label: "],
           ["string","'Blue hatchback'"],["text",", image: "],["string","'examples/car-2.svg'"],["text",", value: 2 },\n    { label: "],
-          ["string","'Someone else'"],["text",", value: "],["string","'other'"],["text"," },\n  ];\n}\n"]
+          ["string","'Someone else'"],["text",", value: "],["string","'other'"],["text"," },\n  ];\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," questions: "],["keyword","readonly"],["text"," NeatSuggestion[] = [\n    { label: "],
+          ["string","'What is the red car doing?'"],["text",", value: "],["string","'red'"],["text"," },\n    { label: "],
+          ["string","'How many people are crossing?'"],["text",", value: "],["string","'people'"],["text"," },\n    { label: "],
+          ["string","'Show the last minute again'"],["text",", value: "],["string","'replay'"],["text"," },\n  ];\n}\n"]
         ]
       },
       {
         "name": "4-layouts.example.html",
         "code": [
-          ["text","<section>\n  <h4>Short labels: a row</h4>\n  <neat-suggestions label=\"Is this the car\" [suggestions]=\"short\" />\n</section>\n<section>\n  <h4>A long label: a column</h4>\n  <neat-suggestions label=\"Recording found\" [suggestions]=\"long\" />\n</section>\n<section>\n  <h4>Pictures: tiles</h4>\n  <neat-suggestions label=\"Who to follow\" [suggestions]=\"pictures\" />\n</section>\n"]
+          ["text","<section>\n  <h4>A row, each as wide as its label</h4>\n  <neat-suggestions label=\"Recording found\" [suggestions]=\"row\" />\n</section>\n<section>\n  <h4>Pictures: tiles</h4>\n  <neat-suggestions label=\"Who to follow\" [suggestions]=\"pictures\" />\n</section>\n<section>\n  <h4>A column, when the app asks for one</h4>\n  <neat-suggestions label=\"You could ask\" layout=\"column\" [suggestions]=\"questions\" />\n</section>\n"]
         ]
       },
       {

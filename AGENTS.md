@@ -310,8 +310,8 @@ look happens in one place. Every rule here protects that.
     `recorded` and its `listeningMotion` (a `NeatListeningMotion` of `NEAT_LISTENING_MOTIONS`);
     and `NeatSuggestions`, `neat-suggestions`, a group of suggestions (`NeatSuggestion`: a
     label, a value of the app's, an optional image) with `suggestions`, `layout` (a
-    `NeatSuggestionsLayout`; `auto` tiles when any has an image, else a column past
-    `NEAT_SUGGESTION_LONG_LABEL`, else a row), `chosen`, `disabled`, `label` and `choose`, which
+    `NeatSuggestionsLayout`; `auto` tiles when any has an image, else a row; a column only when
+    asked for), `chosen`, `disabled`, `label` and `choose`, which
     the transcript and the message box draw and an app can use on its own;
     how they are drawn is under "How the chat parts are drawn" below) and `charts` (live
     metric charts, drawn as SVG but for the heatmap, the score bars and the label timeline, which are
@@ -2217,12 +2217,13 @@ owns, the kit draws it.
   both themes, where `secondary`'s fill is the card's own color in dark), with `wrap`, and as tiles
   `stacked`; its stylesheet lays out the group (a row that wraps, a column, a grid of tiles at least
   7rem wide, a placeholder square in `--muted` for a tile without an image) and never the buttons.
-  `auto` picks tiles when any suggestion has an image, a column when any label is longer than
-  `NEAT_SUGGESTION_LONG_LABEL` (24 characters), else a row. The group only shows and emits: which
-  suggestion is chosen (`chosen`, the kit's pressed look) and whether it takes taps (`disabled`)
-  are its user's, so "one answer" and "stays active" are the transcript's and the message box's
-  rules, below, and an app's when it uses the group alone. "Suggestion" is the feature's word
-  throughout, since "reply" is the model's message (the glossary).
+  `auto` picks tiles when any suggestion has an image, else a row, each button as wide as its label
+  and a label wider than the place wrapping inside its button; a column is only ever the app's
+  choice (`layout`), so the group stays compact, above all in the message box. The group only
+  shows and emits: which suggestion is chosen (`chosen`, the kit's pressed look) and whether it
+  takes taps (`disabled`) are its user's, so "one answer" and "stays active" are the transcript's
+  and the message box's rules, below, and an app's when it uses the group alone. "Suggestion" is
+  the feature's word throughout, since "reply" is the model's message (the glossary).
 - **A message's suggestions are the transcript's, not the footer's.** A message's `suggestions`
   show under it, after the app's footer, once it is `done` or `stopped`, as a `neat-suggestions`
   group (`data-slot="message-suggestions"`, so it takes the message's side), laid out by the

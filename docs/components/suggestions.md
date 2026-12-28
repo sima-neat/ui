@@ -22,7 +22,7 @@ A group of suggestions: what the visitor taps instead of typing, such as the num
 </picture>
 
 ```ts
-import { NeatSuggestions, NEAT_SUGGESTION_LONG_LABEL } from '@sima-palette/ui/chat';
+import { NeatSuggestions } from '@sima-palette/ui/chat';
 ```
 
 ## Examples
@@ -190,7 +190,7 @@ export class PicturesUnderAMessage {
 
 ### Above the message box
 
-Suggestions above the message box, under a heading (`suggestionsLabel`): questions the visitor could ask next, or starters when a chat begins. Labels longer than a few words take a line each. Tap one: the app sends it as a question and takes the suggestions away; a typed question takes them away too.
+Suggestions above the message box, under a heading (`suggestionsLabel`): questions the visitor could ask next, or starters when a chat begins. They flow in a row, each button as wide as its question, wrapping onto the next line, so the box stays compact. Tap one: the app sends it as a question and takes the suggestions away; a typed question takes them away too.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/suggestions/above-the-message-box.dark.webp">
@@ -287,7 +287,7 @@ export class AboveTheMessageBox {
 
 ### Layouts
 
-How a group lays itself out by default (`auto`), here in a column as narrow as a phone's: short labels side by side, wrapping onto the next line; a label longer than [`NEAT_SUGGESTION_LONG_LABEL`](../components/suggestions.md#neat_suggestion_long_label) characters makes the group a column, and a label too long for its line wraps inside its button, even inside a word as long as a recording's id; any suggestion with an image makes the group tiles, a placeholder where a suggestion has none. The app can force a layout with `layout` ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)).
+How a group lays itself out, here in a column as narrow as a phone's. By default (`auto`) the suggestions flow in a row that wraps onto the next line, each button as wide as its label; a label wider than the place wraps inside its button, even inside a word as long as a recording's id. Any suggestion with an image makes the group tiles, a placeholder where a suggestion has none. `auto` never picks a column: an app that wants one button per line, across the width, asks for it with `layout` ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)), as the last group does.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/suggestions/layouts.dark.webp">
@@ -311,23 +311,23 @@ import { NeatSuggestions, type NeatSuggestion } from '@sima-palette/ui/chat';
   styleUrl: './layouts.example.css',
 })
 export class Layouts {
-  protected readonly short: readonly NeatSuggestion[] = [
-    { label: 'Yes', value: true },
-    { label: 'No', value: false },
-    { label: 'Not sure', value: null },
-    { label: 'Show me first', value: 'show' },
-  ];
-  protected readonly long: readonly NeatSuggestion[] = [
+  protected readonly row: readonly NeatSuggestion[] = [
+    { label: 'Play it', value: 'play' },
+    { label: 'Stop following', value: 'stop' },
     {
       label: 'Recording 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
       value: 'recording-9f86d081',
     },
-    { label: 'Stop following', value: 'stop' },
   ];
   protected readonly pictures: readonly NeatSuggestion[] = [
     { label: 'Red sedan', image: 'examples/car-1.svg', value: 1 },
     { label: 'Blue hatchback', image: 'examples/car-2.svg', value: 2 },
     { label: 'Someone else', value: 'other' },
+  ];
+  protected readonly questions: readonly NeatSuggestion[] = [
+    { label: 'What is the red car doing?', value: 'red' },
+    { label: 'How many people are crossing?', value: 'people' },
+    { label: 'Show the last minute again', value: 'replay' },
   ];
 }
 ```
@@ -336,16 +336,16 @@ export class Layouts {
 
 ```html
 <section>
-  <h4>Short labels: a row</h4>
-  <neat-suggestions label="Is this the car" [suggestions]="short" />
-</section>
-<section>
-  <h4>A long label: a column</h4>
-  <neat-suggestions label="Recording found" [suggestions]="long" />
+  <h4>A row, each as wide as its label</h4>
+  <neat-suggestions label="Recording found" [suggestions]="row" />
 </section>
 <section>
   <h4>Pictures: tiles</h4>
   <neat-suggestions label="Who to follow" [suggestions]="pictures" />
+</section>
+<section>
+  <h4>A column, when the app asks for one</h4>
+  <neat-suggestions label="You could ask" layout="column" [suggestions]="questions" />
 </section>
 ```
 
@@ -460,7 +460,7 @@ follow(suggestion: NeatSuggestion<number>): void {
 
 The app sets every suggestion ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion): a label, a value of any type, an optional image) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more.
 
-**Layout** follows the content unless `layout` says otherwise ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)): short labels side by side in a row that wraps, a label longer than [`NEAT_SUGGESTION_LONG_LABEL`](../components/suggestions.md#neat_suggestion_long_label) makes it a column of full-width buttons, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). Images show only as tiles: a `row` or `column` the app forces shows the labels alone. A label too long for its line wraps inside its button.
+**Layout** follows the content unless `layout` says otherwise ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)): the labels side by side in a row that wraps, each button as wide as its label, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). A label wider than the place wraps inside its button. A `column` of full-width buttons, one per line, is the app's to ask for. Images show only as tiles: a `row` or `column` the app forces shows the labels alone.
 
 **Keyboard and screen readers:** a group named by `label`, one button per suggestion, so Tab reaches each and Enter or Space taps it. An image's alternative text is its label.
 
@@ -478,7 +478,7 @@ An empty `suggestions` draws nothing, and the host is no group then.
 
 - **`layout`** `NeatSuggestionsLayout`, default `'auto'`
 
-  How they are laid out ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)): `auto`, the default, picks `tiles`, `column` or `row` from the suggestions.
+  How they are laid out ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)): `auto`, the default, picks `tiles` when any suggestion has an image, else `row`.
 
 - **`disabled`** `boolean`, default `false`, transform `booleanAttribute`
 
@@ -524,21 +524,11 @@ Type from `@sima-palette/ui/chat`.
 
 How a group of suggestions is laid out:
 
-- `auto`, the default: `tiles` when any suggestion has an image, else `column` when any label is longer than [`NEAT_SUGGESTION_LONG_LABEL`](../components/suggestions.md#neat_suggestion_long_label), else `row`;
-- `row`: side by side, wrapping onto the next line, labels alone (no images);
-- `column`: one per line, across the width, labels alone (no images);
+- `auto`, the default: `tiles` when any suggestion has an image, else `row`;
+- `row`: side by side, wrapping onto the next line, each as wide as its label, labels alone (no images);
+- `column`: one per line, across the width, labels alone (no images); never picked by `auto`;
 - `tiles`: a grid of tiles, each its image above its label, a placeholder where a suggestion has none.
 
 ```ts
 type NeatSuggestionsLayout = 'auto' | 'row' | 'column' | 'tiles'
-```
-
-### `NEAT_SUGGESTION_LONG_LABEL`
-
-Constant from `@sima-palette/ui/chat`.
-
-How many characters a suggestion's label may have before an `auto` group is a column.
-
-```ts
-const NEAT_SUGGESTION_LONG_LABEL: 24
 ```

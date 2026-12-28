@@ -794,12 +794,12 @@ describe('NeatMessageBox', () => {
       expect(heading.getAttribute('aria-hidden')).toBe('true');
     });
 
-    it('lay out as suggestionsLayout says, by their labels in auto', () => {
+    it('lay out as suggestionsLayout says, a row in auto however long the questions', () => {
       const { element, host, fixture } = withSuggestions();
-      expect(group(element)!.getAttribute('data-layout')).toBe('column');
-      host.suggestionsLayout.set('row');
-      fixture.detectChanges();
       expect(group(element)!.getAttribute('data-layout')).toBe('row');
+      host.suggestionsLayout.set('column');
+      fixture.detectChanges();
+      expect(group(element)!.getAttribute('data-layout')).toBe('column');
     });
 
     it('a tap emits the suggestion as given, marks it chosen and ends the group', () => {

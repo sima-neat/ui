@@ -9,17 +9,11 @@ import {
 import { NeatButton } from '@sima-palette/ui';
 import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
 
-/** How many characters a suggestion's label may have before an `auto` group is a column. */
-export const NEAT_SUGGESTION_LONG_LABEL = 24;
-
-/** The layout `auto` picks for these suggestions. */
+/** The layout `auto` picks for these suggestions: tiles when any has an image, else a row. */
 function autoLayout(
   suggestions: readonly NeatSuggestion[],
 ): Exclude<NeatSuggestionsLayout, 'auto'> {
-  if (suggestions.some((suggestion) => suggestion.image)) return 'tiles';
-  return suggestions.some((suggestion) => suggestion.label.length > NEAT_SUGGESTION_LONG_LABEL)
-    ? 'column'
-    : 'row';
+  return suggestions.some((suggestion) => suggestion.image) ? 'tiles' : 'row';
 }
 
 /**
@@ -53,11 +47,12 @@ function autoLayout(
  * image) and decides what a tap does: send the label as a question, or anything else. The kit shows
  * them and emits the tapped suggestion as it was given, nothing more.
  *
- * **Layout** follows the content unless `layout` says otherwise (`NeatSuggestionsLayout`): short
- * labels side by side in a row that wraps, a label longer than `NEAT_SUGGESTION_LONG_LABEL` makes
- * it a column of full-width buttons, and an image makes it tiles, each its image above its label
- * (a suggestion without one gets a placeholder). Images show only as tiles: a `row` or `column` the
- * app forces shows the labels alone. A label too long for its line wraps inside its button.
+ * **Layout** follows the content unless `layout` says otherwise (`NeatSuggestionsLayout`): the
+ * labels side by side in a row that wraps, each button as wide as its label, and an image makes it
+ * tiles, each its image above its label (a suggestion without one gets a placeholder). A label
+ * wider than the place wraps inside its button. A `column` of full-width buttons, one per line, is
+ * the app's to ask for. Images show only as tiles: a `row` or `column` the app forces shows the
+ * labels alone.
  *
  * **Keyboard and screen readers:** a group named by `label`, one button per suggestion, so Tab
  * reaches each and Enter or Space taps it. An image's alternative text is its label.
@@ -116,8 +111,8 @@ export class NeatSuggestions<T = unknown> {
   /** The suggestions, in their order: one button each. */
   readonly suggestions = input.required<readonly NeatSuggestion<T>[]>();
   /**
-   * How they are laid out (`NeatSuggestionsLayout`): `auto`, the default, picks `tiles`,
-   * `column` or `row` from the suggestions.
+   * How they are laid out (`NeatSuggestionsLayout`): `auto`, the default, picks `tiles` when any
+   * suggestion has an image, else `row`.
    */
   readonly layout = input<NeatSuggestionsLayout>('auto');
   /** No tap: the buttons stay in view, dimmed and out of the Tab order. */

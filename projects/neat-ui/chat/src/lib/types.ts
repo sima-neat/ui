@@ -101,10 +101,10 @@ export interface NeatSuggestion<T = unknown> {
 /**
  * How a group of suggestions is laid out:
  *
- * - `auto`, the default: `tiles` when any suggestion has an image, else `column` when any label is
- *   longer than `NEAT_SUGGESTION_LONG_LABEL`, else `row`;
- * - `row`: side by side, wrapping onto the next line, labels alone (no images);
- * - `column`: one per line, across the width, labels alone (no images);
+ * - `auto`, the default: `tiles` when any suggestion has an image, else `row`;
+ * - `row`: side by side, wrapping onto the next line, each as wide as its label, labels alone (no
+ *   images);
+ * - `column`: one per line, across the width, labels alone (no images); never picked by `auto`;
  * - `tiles`: a grid of tiles, each its image above its label, a placeholder where a suggestion has
  *   none.
  */

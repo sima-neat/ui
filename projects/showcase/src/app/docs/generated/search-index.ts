@@ -2419,12 +2419,6 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
-    "name": "NEAT_SUGGESTION_LONG_LABEL",
-    "partKind": "const",
-    "text": "How many characters a suggestion's label may have before an auto group is a column."
-  },
-  {
-    "kind": "part",
     "name": "NeatChatDraft",
     "partKind": "interface",
     "text": "What the message box sends: the question's text and its pictures."
@@ -2919,7 +2913,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "layout",
     "part": "NeatSuggestions",
-    "text": "How they are laid out (NeatSuggestionsLayout): auto, the default, picks tiles, column or row from the suggestions."
+    "text": "How they are laid out (NeatSuggestionsLayout): auto, the default, picks tiles when any suggestion has an image, else row."
   },
   {
     "kind": "member",
@@ -4804,16 +4798,16 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "framesPerSecond",
     "part": "NeatInsightVideoStats",
     "text": "Decoded frames (or whole frames received) per second, or null before there is a rate."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "bitsPerSecond",
     "part": "NeatInsightVideoStats",
     "text": "The video's bitrate over the last second, in bits per second."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "neatInsightChannel",
@@ -7207,16 +7201,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "recentLateShare",
     "part": "NeatMetadataSnapshot",
     "text": "Null until the window holds enough messages for a share to mean anything."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "recentLatenessMedianMs",
     "part": "NeatMetadataSnapshot",
     "text": "Null while the window holds no late message whose frame is still remembered."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "recentLatenessP90Ms",
@@ -9157,7 +9151,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Layouts",
     "topic": "suggestions",
     "id": "layouts",
-    "text": "How a group lays itself out by default (auto), here in a column as narrow as a phone's: short labels side by side, wrapping onto the next…"
+    "text": "How a group lays itself out, here in a column as narrow as a phone's."
   },
   {
     "kind": "example",

@@ -57,31 +57,6 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/chat/src/lib/picture-reading.ts"
     },
     {
-      "name": "NEAT_SUGGESTION_LONG_LABEL",
-      "kind": "const",
-      "type": "24",
-      "doc": [
-        {
-          "kind": "paragraph",
-          "spans": [
-            {
-              "kind": "text",
-              "text": "How many characters a suggestion's label may have before an "
-            },
-            {
-              "kind": "code",
-              "text": "auto"
-            },
-            {
-              "kind": "text",
-              "text": " group is a column."
-            }
-          ]
-        }
-      ],
-      "source": "projects/neat-ui/chat/src/lib/suggestions.ts"
-    },
-    {
       "name": "NeatChatDraft",
       "kind": "interface",
       "members": [
@@ -3238,16 +3213,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "): short labels side by side in a row that wraps, a label longer than "
+              "text": "): the labels side by side in a row that wraps, each button as wide as its label, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). A label wider than the place wraps inside its button. A "
             },
             {
-              "kind": "ref",
-              "text": "NEAT_SUGGESTION_LONG_LABEL",
-              "name": "NEAT_SUGGESTION_LONG_LABEL"
+              "kind": "code",
+              "text": "column"
             },
             {
               "kind": "text",
-              "text": " makes it a column of full-width buttons, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). Images show only as tiles: a "
+              "text": " of full-width buttons, one per line, is the app's to ask for. Images show only as tiles: a "
             },
             {
               "kind": "code",
@@ -3263,7 +3237,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " the app forces shows the labels alone. A label too long for its line wraps inside its button."
+              "text": " the app forces shows the labels alone."
             }
           ]
         },
@@ -3455,15 +3429,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", "
-                },
-                {
-                  "kind": "code",
-                  "text": "column"
-                },
-                {
-                  "kind": "text",
-                  "text": " or "
+                  "text": " when any suggestion has an image, else "
                 },
                 {
                   "kind": "code",
@@ -3471,7 +3437,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " from the suggestions."
+                  "text": "."
                 }
               ]
             }
@@ -3614,23 +3580,6 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "code",
-                "text": "column"
-              },
-              {
-                "kind": "text",
-                "text": " when any label is longer than "
-              },
-              {
-                "kind": "ref",
-                "text": "NEAT_SUGGESTION_LONG_LABEL",
-                "name": "NEAT_SUGGESTION_LONG_LABEL"
-              },
-              {
-                "kind": "text",
-                "text": ", else "
-              },
-              {
-                "kind": "code",
                 "text": "row"
               },
               {
@@ -3645,7 +3594,7 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": ": side by side, wrapping onto the next line, labels alone (no images);"
+                "text": ": side by side, wrapping onto the next line, each as wide as its label, labels alone (no images);"
               }
             ],
             [
@@ -3655,7 +3604,15 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": ": one per line, across the width, labels alone (no images);"
+                "text": ": one per line, across the width, labels alone (no images); never picked by "
+              },
+              {
+                "kind": "code",
+                "text": "auto"
+              },
+              {
+                "kind": "text",
+                "text": ";"
               }
             ],
             [

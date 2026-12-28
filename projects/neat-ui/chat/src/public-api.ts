@@ -17,7 +17,7 @@ export {
   NeatPushToTalk,
   type NeatListeningMotion,
 } from './lib/push-to-talk';
-export { NEAT_SUGGESTION_LONG_LABEL, NeatSuggestions } from './lib/suggestions';
+export { NeatSuggestions } from './lib/suggestions';
 export { NeatChatErrorActions, NeatChatMessageFooter, NeatChatTranscript } from './lib/transcript';
 export type {
   NeatChatDraft,

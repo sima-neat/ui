@@ -69,7 +69,7 @@ describe('the suggestions examples', () => {
     const box = host.querySelector('neat-message-box')!;
     expect(box.textContent).toContain('You could ask');
     const group = box.querySelector('neat-suggestions')!;
-    expect(group.getAttribute('data-layout')).toBe('column');
+    expect(group.getAttribute('data-layout')).toBe('row');
     button(group, 'How many cars are there?').click();
     await fixture.whenStable();
     const log = host.querySelector('[role="log"]')!.textContent;
@@ -90,16 +90,22 @@ describe('the suggestions examples', () => {
     expect(host.querySelector('neat-message-box neat-suggestions')).toBeNull();
   });
 
-  it('the layouts example lays out a row, a column and tiles with a placeholder', async () => {
+  it('the layouts example lays out a row, tiles with a placeholder and the column it asks for', async () => {
     const fixture = await render(Layouts);
     const groups = [...(fixture.nativeElement as HTMLElement).querySelectorAll('neat-suggestions')];
     expect(groups.map((group) => group.getAttribute('data-layout'))).toEqual([
       'row',
-      'column',
       'tiles',
+      'column',
     ]);
-    expect(groups[2].querySelectorAll('img')).toHaveLength(2);
-    expect(groups[2].querySelectorAll('.placeholder')).toHaveLength(1);
+    expect(
+      button(
+        groups[0],
+        'Recording 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+      ),
+    ).toBeDefined();
+    expect(groups[1].querySelectorAll('img')).toHaveLength(2);
+    expect(groups[1].querySelectorAll('.placeholder')).toHaveLength(1);
   });
 
   it('the one answer example keeps the tapped suggestion until Ask again', async () => {

@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NEAT_SUGGESTION_LONG_LABEL as LONG_LABEL, NeatSuggestions } from './suggestions';
+import { NeatSuggestions } from './suggestions';
 import suggestionsStyles from './suggestions.css' with { loader: 'text' };
 import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
 
@@ -48,8 +48,10 @@ function render() {
   return { host, group, buttons, set };
 }
 
-/** A suggestion whose label is just too long for a row. */
-const longLabel = (from: string) => from.padEnd(LONG_LABEL + 1, '.');
+/** A question of several words, as a model writes them. */
+const LONG = 'Describe the truck in more detail, its load and where it is going';
+/** One word wider than any place: an id. */
+const UNBROKEN = 'Recording 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
 
 /** A rule's declarations in the component's stylesheet, by its exact selector. */
 const rule = (selector: string): string | undefined =>
@@ -101,31 +103,25 @@ describe('NeatSuggestions', () => {
   });
 
   describe('layout', () => {
-    it('is a row while every label is short, up to NEAT_SUGGESTION_LONG_LABEL characters', () => {
+    it('is a row without images, however long its labels: auto never picks a column', () => {
       const { group, set, host } = render();
       expect(group().dataset['layout']).toBe('row');
 
-      set(() => host.suggestions.set([{ label: 'x'.repeat(LONG_LABEL), value: { track: 1 } }]));
-      expect(LONG_LABEL).toBe(24);
-      expect(group().dataset['layout']).toBe('row');
-    });
-
-    it('is a column once any label is longer', () => {
-      const { group, set, host } = render();
       set(() =>
         host.suggestions.set([
           ...NUMBERS,
-          { label: longLabel('Follow the blue'), value: { track: 3 } },
+          { label: LONG, value: { track: 3 } },
+          { label: UNBROKEN, value: { track: 4 } },
         ]),
       );
-      expect(group().dataset['layout']).toBe('column');
+      expect(group().dataset['layout']).toBe('row');
     });
 
     it('is tiles once any suggestion has an image, however long its labels', () => {
       const { group, set, host } = render();
       set(() =>
         host.suggestions.set([
-          { label: longLabel('A car'), value: { track: 1 } },
+          { label: LONG, value: { track: 1 } },
           { label: '2', value: { track: 2 }, image: 'data:image/png;base64,AAAA' },
         ]),
       );
@@ -296,20 +292,22 @@ describe('NeatSuggestions', () => {
     /** The classes of the kit button's `wrap`. */
     const WRAPS = ['h-auto', 'min-h-8', 'whitespace-normal', 'wrap-anywhere', 'max-w-full'];
 
-    it('wraps inside its button, which grows with it and is never wider than the group', () => {
-      const { buttons, set, host } = render();
+    it('stays in the row and wraps inside its button, which grows and stays inside the group', () => {
+      const { group, buttons, set, host } = render();
       set(() => host.suggestions.set([{ label: 'word '.repeat(40).trim(), value: { track: 1 } }]));
 
+      expect(group().dataset['layout']).toBe('row');
       expect(buttons()[0].textContent?.trim()).toBe('word '.repeat(40).trim());
       expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));
       expect(buttons()[0].classList).not.toContain('whitespace-nowrap');
     });
 
-    it('stays in the column across its width, the text at its start', () => {
+    it('in a column the app asks for, spans its width, the text at its start', () => {
       const { group, buttons, set, host } = render();
-      set(() =>
-        host.suggestions.set([{ label: longLabel('Describe the truck'), value: { track: 1 } }]),
-      );
+      set(() => {
+        host.layout.set('column');
+        host.suggestions.set([{ label: LONG, value: { track: 1 } }]);
+      });
 
       expect(group().dataset['layout']).toBe('column');
       expect(rule(":host([data-layout='column'])")).toMatch(/flex-direction:\s*column/);
@@ -318,12 +316,15 @@ describe('NeatSuggestions', () => {
       );
     });
 
-    it('wraps in every layout, a row the app forces too', () => {
+    it('wraps in every layout, even inside a word: a row and a column the app forces', () => {
       const { buttons, set, host } = render();
       set(() => {
-        host.layout.set('row');
-        host.suggestions.set([{ label: longLabel('A row'), value: { track: 1 } }]);
+        host.layout.set('column');
+        host.suggestions.set([{ label: UNBROKEN, value: { track: 1 } }]);
       });
+      expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));
+
+      set(() => host.layout.set('row'));
 
       expect([...buttons()[0].classList]).toEqual(expect.arrayContaining(WRAPS));
       expect(rule(':host')).toMatch(/flex-wrap:\s*wrap/);
