@@ -79,22 +79,43 @@ export class DockTab {
 }
 
 /**
+ * Scrolls the strip of tabs `tab` is in (dockview's tab element's parent) by as little as shows
+ * the tab whole, or to the tab's start where the strip is narrower than the tab, so its title
+ * shows. Only the strip: scrolling the tab into view would scroll the page too.
+ */
+function revealInStrip(tab: HTMLElement | null): void {
+  const strip = tab?.parentElement;
+  if (!tab || !strip) return;
+  const start = tab.offsetLeft;
+  const end = start + tab.offsetWidth;
+  if (start < strip.scrollLeft || end - start > strip.clientWidth) strip.scrollLeft = start;
+  else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth;
+}
+
+/**
  * A panel's tab inside dockview, in the group header and in the list of tabs that do not fit: a
  * `DockTab`, given the panel's title whenever it changes, whose close button closes the panel.
  * It replaces dockview's default tab, so no glyph or look of dockview's shows in the header.
+ *
+ * dockview scrolls a tab into its strip only when the tab comes to the front. The header's front
+ * tab is scrolled back into its strip whenever the strip changes size too: when its group is
+ * floated or narrowed by a sash, and when the list's button then takes room from the strip.
  */
 export class TabRenderer implements ITabRenderer {
   /** The tab's content in dockview's tab element, the component's host inside it. */
   readonly element: HTMLElement;
   private component?: ComponentRef<DockTab>;
-  private subscription?: DockviewIDisposable;
+  private subscriptions: DockviewIDisposable[] = [];
+  /** The strip of tabs the header's tab is in, watched for its size. */
+  private strip?: Element;
+  private stripSize?: ResizeObserver;
 
   constructor(private readonly host: ComponentHost) {
     this.element = host.document.createElement('div');
     this.element.className = 'neat-dock-tab-part';
   }
 
-  init({ title, params, api }: TabPartInitParameters): void {
+  init({ title, params, api, tabLocation }: TabPartInitParameters): void {
     const component = mountComponent(this.host, DockTab, this.element, {
       title,
       closable: closableOf(params),
@@ -102,11 +123,30 @@ export class TabRenderer implements ITabRenderer {
     // The output's subscription ends with the component.
     component.instance.closed.subscribe(() => api.close());
     this.component = component;
-    this.subscription = api.onDidTitleChange(({ title }) => component.setInput('title', title));
+    this.subscriptions = [api.onDidTitleChange(({ title }) => component.setInput('title', title))];
+    if (tabLocation !== 'header') return;
+    const reveal = () => {
+      if (api.isVisible) revealInStrip(this.element.parentElement);
+    };
+    // dockview lays out a group's front panel whenever the group changes size; by then the tab is
+    // in its strip, which may be another than before, the tab having moved with its panel.
+    this.subscriptions.push(
+      api.onDidDimensionsChange(() => {
+        const strip = this.element.parentElement?.parentElement;
+        if (strip && strip !== this.strip) {
+          this.stripSize ??= new ResizeObserver(reveal);
+          this.stripSize.disconnect();
+          this.stripSize.observe(strip);
+          this.strip = strip;
+        }
+        reveal();
+      }),
+    );
   }
 
   dispose(): void {
-    this.subscription?.dispose();
+    for (const subscription of this.subscriptions) subscription.dispose();
+    this.stripSize?.disconnect();
     this.component?.destroy();
   }
 }

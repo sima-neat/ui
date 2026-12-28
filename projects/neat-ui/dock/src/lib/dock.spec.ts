@@ -361,6 +361,87 @@ describe('NeatDock', () => {
     expect(selected(tab('B'))).toBe(false);
   });
 
+  describe('when a group changes size', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    /**
+     * Gives jsdom, which lays nothing out, the geometry of a strip `width` px wide with each tab
+     * 100 px wide side by side, and a scroll position it keeps; gives back the strip.
+     */
+    function lay(tabs: HTMLElement[], width: number): HTMLElement {
+      const strip = tabs[0].parentElement!;
+      tabs.forEach((tab, index) => {
+        Object.defineProperty(tab, 'offsetLeft', { configurable: true, value: index * 100 });
+        Object.defineProperty(tab, 'offsetWidth', { configurable: true, value: 100 });
+      });
+      Object.defineProperty(strip, 'clientWidth', { configurable: true, value: width });
+      Object.defineProperty(strip, 'scrollLeft', { configurable: true, writable: true, value: 0 });
+      return strip;
+    }
+
+    it('scrolls the front tab back into its strip', async () => {
+      const { dock, fixture, tab } = await render({ tabs: [A, B, C, D] });
+      dockviewOf(dock).getPanel('d')!.api.setActive();
+      await fixture.whenStable();
+      const strip = lay([tab('A'), tab('B'), tab('C'), tab('D')], 150);
+
+      dockviewOf(dock).layout(400, 300);
+
+      // D spans 300 to 400: the nearest position that shows it whole.
+      expect(strip.scrollLeft).toBe(250);
+    });
+
+    it('scrolls it back when its strip narrows afterwards, as for the overflow button', async () => {
+      // A stand-in observer whose reports the spec makes; dockview's own are stood in for too.
+      const observers: { callback: ResizeObserverCallback; targets: Element[] }[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          targets: Element[] = [];
+          constructor(readonly callback: ResizeObserverCallback) {
+            observers.push(this);
+          }
+          observe = (target: Element) => this.targets.push(target);
+          unobserve = () => undefined;
+          disconnect = () => (this.targets = []);
+        },
+      );
+      const { dock, fixture, tab } = await render({ tabs: [A, B, C, D] });
+      dockviewOf(dock).getPanel('d')!.api.setActive();
+      await fixture.whenStable();
+      const strip = lay([tab('A'), tab('B'), tab('C'), tab('D')], 400);
+      dockviewOf(dock).layout(400, 300);
+      expect(strip.scrollLeft).toBe(0);
+
+      Object.defineProperty(strip, 'clientWidth', { configurable: true, value: 150 });
+      for (const observer of observers.filter(({ targets }) => targets.includes(strip))) {
+        observer.callback([], observer as unknown as ResizeObserver);
+      }
+
+      expect(strip.scrollLeft).toBe(250);
+    });
+
+    it("shows the front tab's start in a strip narrower than the tab", async () => {
+      const { dock, fixture, tab } = await render({ tabs: [A, B, C, D] });
+      dockviewOf(dock).getPanel('d')!.api.setActive();
+      await fixture.whenStable();
+      const strip = lay([tab('A'), tab('B'), tab('C'), tab('D')], 60);
+
+      dockviewOf(dock).layout(400, 300);
+
+      expect(strip.scrollLeft).toBe(300);
+    });
+
+    it('leaves the strip where it is when the front tab shows already', async () => {
+      const { dock, tab } = await render({ tabs: [A, B, C, D] });
+      const strip = lay([tab('A'), tab('B'), tab('C'), tab('D')], 150);
+
+      dockviewOf(dock).layout(400, 300);
+
+      expect(strip.scrollLeft).toBe(0);
+    });
+  });
+
   describe('a panel that cannot be closed', () => {
     const F: NeatDockPanel = { id: 'f', title: 'F', type: 'delta', closable: false };
     const layout: NeatDockNode = { row: [{ tabs: [A, F] }, { tabs: [C] }] };
