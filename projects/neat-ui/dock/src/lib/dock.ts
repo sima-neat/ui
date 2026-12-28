@@ -30,6 +30,7 @@ import {
   panelOptions,
 } from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
+import { GroupGhostRenderer } from './group-ghost';
 import { HeaderActionsRenderer } from './header-actions';
 import { layoutStore } from './layout-store';
 import { menuEntriesOf } from './menu-entries';
@@ -83,6 +84,8 @@ const THEME: DockviewTheme = {
  * the dock, and "Maximize" lets it fill the dock until "Restore". A floating group has only "Dock",
  * which puts it back at the dock's right edge, not where it came from; it has no "Maximize". Pop-out
  * windows (a group in a browser window of its own) are not offered.
+ * A group dragged by its header shows its front panel's title under the pointer, and how many
+ * more it holds ("Camera +2").
  *
  * The dock is a desktop part: on a narrow screen (below 48rem) it does nothing different. Its look
  * comes with the kit's stylesheet; an app imports no stylesheet of dockview's.
@@ -190,6 +193,8 @@ export class NeatDock {
         defaultTabComponent: 'neat',
         createTabComponent: () => new TabRenderer(host),
         createRightHeaderActionComponent: (group) => new HeaderActionsRenderer(host, group),
+        // The picture under the pointer while a group is dragged by its header.
+        createGroupDragGhostComponent: () => new GroupGhostRenderer(host),
       });
       // dockview lays a dock out at its element's size; one that has none yet (inside a hidden
       // container) it leaves unlaid, its groups each at their smallest, and a layout saved then

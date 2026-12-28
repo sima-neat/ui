@@ -361,6 +361,52 @@ describe('NeatDock', () => {
     expect(selected(tab('B'))).toBe(false);
   });
 
+  describe('dragging a group', () => {
+    /** Starts a drag on `handle` as the browser would, and gives back the drag image it set. */
+    function dragImage(handle: Element): HTMLElement | undefined {
+      let image: HTMLElement | undefined;
+      const start = new Event('dragstart', { bubbles: true, cancelable: true });
+      Object.defineProperty(start, 'dataTransfer', {
+        value: {
+          items: [],
+          effectAllowed: 'all',
+          setData: () => undefined,
+          // A copy as the browser takes it: dockview removes the element right after.
+          setDragImage: (element: HTMLElement) => (image = element.cloneNode(true) as HTMLElement),
+        },
+      });
+      handle.dispatchEvent(start);
+      return image;
+    }
+
+    it("shows the kit's picture of it: its front panel's title and how many more it holds", async () => {
+      const { dock, fixture, tab } = await render();
+      dockviewOf(dock).getPanel('b')!.api.setActive();
+      await fixture.whenStable();
+
+      const image = dragImage(
+        tab('A').closest('.dv-groupview')!.querySelector('.dv-void-container')!,
+      );
+
+      const ghost = image?.querySelector('neat-dock-group-ghost');
+      expect(ghost).not.toBeNull();
+      expect(ghost!.querySelector('.title')!.textContent!.trim()).toBe('B');
+      expect(ghost!.querySelector('.more')!.textContent!.trim()).toBe('+1');
+      expect(image!.textContent).not.toContain('Multiple Panels');
+    });
+
+    it('shows no count for a group of one panel', async () => {
+      const { tab } = await render();
+
+      const image = dragImage(
+        tab('C').closest('.dv-groupview')!.querySelector('.dv-void-container')!,
+      );
+
+      expect(image?.querySelector('neat-dock-group-ghost .title')?.textContent?.trim()).toBe('C');
+      expect(image?.querySelector('.more')).toBeNull();
+    });
+  });
+
   describe('when a group changes size', () => {
     afterEach(() => vi.unstubAllGlobals());
 

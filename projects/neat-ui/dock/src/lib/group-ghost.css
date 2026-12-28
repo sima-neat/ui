@@ -1,0 +1,22 @@
+/*
+ * A tab's look, on its own: dockview puts the picture in the page's body, outside the dock, so
+ * `dock-dom.css`'s rules do not reach it; the theme's tokens do.
+ */
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--neat-space-2) / 2);
+  box-sizing: border-box;
+  height: 2.25rem;
+  padding-inline: var(--neat-space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--neat-text-sm);
+  white-space: nowrap;
+  color: var(--foreground);
+  background-color: var(--card);
+}
+
+.more {
+  color: var(--muted-foreground);
+}
