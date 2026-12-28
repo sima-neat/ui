@@ -85,9 +85,10 @@ const THEME: DockviewTheme = {
  * ("Close Camera"), and Delete or Backspace closes the focused tab. A panel with `closable: false`
  * has no close button, Delete and Backspace leave it open, and `reset()` keeps it open, so the user
  * cannot close it. Each group's header ends in two buttons: "Float" puts the group in a window over
- * the dock, and "Maximize" lets it fill the dock until "Restore". A floating group has only "Dock",
- * which puts it back at the dock's right edge, not where it came from; it has no "Maximize". Pop-out
- * windows (a group in a browser window of its own) are not offered.
+ * the dock, as large as it was in the grid where the dock holds that, and "Maximize" lets it fill
+ * the dock until "Restore". A floating group has only "Dock", which puts it back at the dock's right
+ * edge, not where it came from; it has no "Maximize". Pop-out windows (a group in a browser window
+ * of its own) are not offered.
  * A group dragged by its header shows its front panel's title under the pointer, and how many
  * more it holds ("Camera +2").
  *

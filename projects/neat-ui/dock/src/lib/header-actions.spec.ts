@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NeatButton } from '@sima-palette/ui';
-import { DockHeaderActions } from './header-actions';
+import { DockHeaderActions, floatingBoxOf } from './header-actions';
 
 @Component({
   selector: 'neat-test-header-actions-host',
@@ -117,5 +117,36 @@ describe('DockHeaderActions', () => {
 
     expect(host.floatToggles).toBe(1);
     expect(host.maximizeToggles).toBe(2);
+  });
+});
+
+describe('floatingBoxOf', () => {
+  const dock = { width: 1000, height: 600 };
+
+  it('keeps the group’s size, 100 px from the dock’s top-left corner', () => {
+    expect(floatingBoxOf({ width: 400, height: 300 }, dock)).toStrictEqual({
+      x: 100,
+      y: 100,
+      width: 400,
+      height: 300,
+    });
+  });
+
+  it('moves a group back toward the corner as far as it must to stay inside the dock', () => {
+    expect(floatingBoxOf({ width: 950, height: 560 }, dock)).toStrictEqual({
+      x: 50,
+      y: 40,
+      width: 950,
+      height: 560,
+    });
+  });
+
+  it('makes a group larger than the dock the dock’s size, at its corner', () => {
+    expect(floatingBoxOf({ width: 1200, height: 700 }, dock)).toStrictEqual({
+      x: 0,
+      y: 0,
+      width: 1000,
+      height: 600,
+    });
   });
 });

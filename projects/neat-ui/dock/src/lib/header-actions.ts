@@ -10,10 +10,34 @@ import { NeatButton, NeatIcon, NeatTooltip } from '@sima-palette/ui';
 import type {
   DockviewGroupPanel,
   DockviewIDisposable,
+  FloatingGroupOptions,
   IGroupHeaderProps,
   IHeaderActionsRenderer,
 } from 'dockview-core';
 import { type ComponentHost, mountComponent } from './component-host';
+
+/** How far a floated group's window is from the dock's top-left corner, as dockview puts it. */
+const FLOAT_OFFSET = 100;
+
+/**
+ * The box a group floats in, in pixels from the dock's top-left corner: the group's size in the
+ * grid, as far as the dock holds it, `FLOAT_OFFSET` from the corner, or nearer where the group
+ * needs the room to stay inside the dock. Why the size in the grid: dockview's own default, 300 ×
+ * 300, wraps a table or a form that had room in the grid.
+ */
+export function floatingBoxOf(
+  group: { readonly width: number; readonly height: number },
+  dock: { readonly width: number; readonly height: number },
+): Required<Pick<FloatingGroupOptions, 'x' | 'y' | 'width' | 'height'>> {
+  const width = Math.min(group.width, dock.width);
+  const height = Math.min(group.height, dock.height);
+  return {
+    x: Math.min(FLOAT_OFFSET, dock.width - width),
+    y: Math.min(FLOAT_OFFSET, dock.height - height),
+    width,
+    height,
+  };
+}
 
 /**
  * The buttons at the end of a group's header: "Float" puts the group in a floating window over
@@ -77,7 +101,8 @@ export class DockHeaderActions {
  * A group's header actions inside dockview: a `DockHeaderActions`, told whether its group floats
  * or is maximized whenever that changes, whose presses float and dock the group or maximize and
  * restore it. A maximized group is restored before it floats, since a floating group cannot be
- * maximized. Docking puts the group back at the dock's right edge.
+ * maximized, and floats at its size in the grid (`floatingBoxOf`). Docking puts the group back at
+ * the dock's right edge.
  */
 export class HeaderActionsRenderer implements IHeaderActionsRenderer {
   /** The actions' element in the group's header, the component's host inside it. */
@@ -108,7 +133,7 @@ export class HeaderActionsRenderer implements IHeaderActionsRenderer {
         return;
       }
       api.exitMaximized();
-      containerApi.addFloatingGroup(this.group);
+      containerApi.addFloatingGroup(this.group, floatingBoxOf(api, containerApi));
     });
     component.instance.maximizeToggled.subscribe(() => {
       if (api.isMaximized()) api.exitMaximized();

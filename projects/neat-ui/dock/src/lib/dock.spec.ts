@@ -317,6 +317,54 @@ describe('NeatDock', () => {
     expect(headerButton(tab('B'), 'Float')).not.toBeNull();
   });
 
+  describe('Float', () => {
+    /** The box of the dock's one floating group. */
+    const floatingBox = (api: DockviewApi) => api.toJSON().floatingGroups?.[0]?.position;
+
+    it('floats a group at the size it had in the grid, 100 px from the dock’s top-left corner', async () => {
+      const { fixture, dock, tab } = await render();
+      const api = dockviewOf(dock);
+      api.layout(1200, 800);
+      const group = api.getPanel('c')!.group.api;
+      const docked = { width: group.width, height: group.height };
+      expect(docked, 'the top right group, smaller than the dock').toStrictEqual({
+        width: 596,
+        height: 396,
+      });
+
+      headerButton(tab('C'), 'Float')!.click();
+      await fixture.whenStable();
+
+      expect(floatingBox(api)).toStrictEqual({ left: 100, top: 100, ...docked });
+    });
+
+    it('keeps a group as large as the dock inside it, at its top-left corner', async () => {
+      const { fixture, dock, tab } = await render({ tabs: [A, B] });
+      const api = dockviewOf(dock);
+      api.layout(1000, 600);
+
+      headerButton(tab('A'), 'Float')!.click();
+      await fixture.whenStable();
+
+      expect(floatingBox(api)).toStrictEqual({ left: 0, top: 0, width: 1000, height: 600 });
+    });
+
+    it('floats a maximized group at its size in the grid, not the whole dock', async () => {
+      const { fixture, dock, tab } = await render();
+      const api = dockviewOf(dock);
+      api.layout(1200, 800);
+      const group = api.getPanel('c')!.group.api;
+      const docked = { width: group.width, height: group.height };
+      headerButton(tab('C'), 'Maximize')!.click();
+      await fixture.whenStable();
+
+      headerButton(tab('C'), 'Float')!.click();
+      await fixture.whenStable();
+
+      expect(floatingBox(api)).toStrictEqual({ left: 100, top: 100, ...docked });
+    });
+  });
+
   it('maximize and restore', async () => {
     const { fixture, dock, tab } = await render();
     const maximized = () => dockviewOf(dock).getPanel('c')!.group.api.isMaximized();

@@ -992,7 +992,10 @@ scroll on their own (the page itself does not scroll around a dock).
   where the default layout lacks it), and the menu never closes a panel; it still moves, tabs and
   floats. Each group's header ends in "Float", which puts the group in a window over the dock,
   "Dock" (while floating), which puts it back at the dock's right edge, not where it came from, and
-  "Maximize", which lets it fill the dock until "Restore" (a floating group has none).
+  "Maximize", which lets it fill the dock until "Restore" (a floating group has none). A floated
+  group keeps the size it had in the grid, as far as the dock holds it, 100 px from the dock's
+  top-left corner or nearer where it needs the room to stay inside (`floatingBoxOf`); dockview's
+  own 300 × 300 wrapped a table that had room in the grid.
   A group dragged by its header shows the kit's picture under the pointer (`group-ghost.ts`): its
   front panel's title and, for a group of several, how many more ("Camera +2"), never dockview's
   "Multiple Panels" pill.
