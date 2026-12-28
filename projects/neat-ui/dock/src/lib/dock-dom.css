@@ -322,12 +322,6 @@ neat-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-t
   background-color: var(--dv-inactivegroup-hiddenpanel-tab-background-color);
 }
 
-/* A tab being dragged loses its group's rules above, so it keeps the front tab's look. */
-neat-dock .dv-tab.dv-tab-dragging {
-  color: var(--dv-activegroup-visiblepanel-tab-color);
-  background-color: var(--dv-activegroup-visiblepanel-tab-background-color);
-}
-
 /* The kit's tab content (`DockTab`) fills the tab's height. */
 neat-dock .neat-dock-tab-part {
   height: 100%;

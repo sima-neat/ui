@@ -339,6 +339,7 @@ describe('NeatDock', () => {
     expect(press.defaultPrevented).toBe(true);
     expect(selected(tab('B'))).toBe(false);
   });
+
   describe('a panel that cannot be closed', () => {
     const F: NeatDockPanel = { id: 'f', title: 'F', type: 'delta', closable: false };
     const layout: NeatDockNode = { row: [{ tabs: [A, F] }, { tabs: [C] }] };
@@ -369,12 +370,16 @@ describe('NeatDock', () => {
     });
 
     it('stays so across a move and a float', async () => {
-      const { fixture, dock, root } = await render(layout);
+      const { fixture, dock, root, tab } = await render(layout);
       const api = dockviewOf(dock);
 
       api.getPanel('f')!.api.moveTo({ group: api.getPanel('c')!.group, position: 'center' });
       await fixture.whenStable();
       api.addFloatingGroup(api.getPanel('f')!.group);
+      await fixture.whenStable();
+
+      tab('F').focus();
+      tab('F').dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
       await fixture.whenStable();
 
       expect(api.getPanel('f')!.group.api.location.type).toBe('floating');

@@ -22,7 +22,8 @@ import { dockviewLayout, panelOf, panelOptions } from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
 import { type PanelHost, PanelRenderer } from './panel-renderer';
-import { keepUnclosablePanelsOpen, TabRenderer } from './tab';
+import { TabRenderer } from './tab';
+import { keepUnclosablePanelsOpen } from './unclosable-keys';
 
 /**
  * How dockview draws the dock. Its look is the kit stylesheet's `dock-dom.css`, which sets
