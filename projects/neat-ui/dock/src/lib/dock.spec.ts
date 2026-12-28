@@ -1,6 +1,8 @@
 import { Component, DestroyRef, Directive, inject, input, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { DockviewApi } from 'dockview-core';
 import { NeatDock } from './dock';
+import domSheet from './dock-dom.css' with { loader: 'text' };
 import type { NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 
 /** The panel components the dock made and destroyed. */
@@ -44,7 +46,8 @@ class DeltaPanel extends RecordedPanel {
 
 /** A panel with a signal input, which only `setInput` can set. */
 @Component({ selector: 'neat-test-camera', template: 'Camera {{ camera() }}' })
-class CameraPanel {
+class CameraPanel extends RecordedPanel {
+  readonly name = 'Camera';
   readonly camera = input.required<string>();
 }
 
@@ -95,6 +98,13 @@ async function render(layout: NeatDockNode = LAYOUT) {
 }
 
 const titleOf = (tab: HTMLElement): string => tab.textContent?.trim() ?? '';
+
+/** The dockview the dock drives, for what a spec does as the user would by dragging. */
+const dockviewOf = (dock: NeatDock): DockviewApi => dock['api']!;
+
+/** The header button of the group that holds `tab`, by its name. */
+const headerButton = (tab: HTMLElement, name: string): HTMLButtonElement | null =>
+  tab.closest('.dv-groupview')!.querySelector(`button[aria-label="${name}"]`);
 const selected = (tab: HTMLElement): boolean => tab.getAttribute('aria-selected') === 'true';
 
 describe('NeatDock', () => {
@@ -200,5 +210,91 @@ describe('NeatDock', () => {
     fixture.destroy();
 
     expect(names(destroyed)).toEqual(['Alpha', 'Beta', 'Delta', 'Gamma']);
+  });
+
+  it('float moves a group into a floating window and Dock moves it back', async () => {
+    const { fixture, dock, tab } = await render();
+    const api = dockviewOf(dock);
+    const location = () => api.getPanel('b')!.group.api.location.type;
+
+    headerButton(tab('B'), 'Float')!.click();
+    await fixture.whenStable();
+
+    expect(location()).toBe('floating');
+    expect(headerButton(tab('B'), 'Float')).toBeNull();
+    headerButton(tab('B'), 'Dock')!.click();
+    await fixture.whenStable();
+
+    expect(location()).toBe('grid');
+    expect(headerButton(tab('B'), 'Dock')).toBeNull();
+    expect(headerButton(tab('B'), 'Float')).not.toBeNull();
+  });
+
+  it('maximize and restore', async () => {
+    const { fixture, dock, tab } = await render();
+    const maximized = () => dockviewOf(dock).getPanel('c')!.group.api.isMaximized();
+
+    headerButton(tab('C'), 'Maximize')!.click();
+    await fixture.whenStable();
+
+    expect(maximized()).toBe(true);
+    expect(headerButton(tab('C'), 'Maximize')).toBeNull();
+    headerButton(tab('C'), 'Restore')!.click();
+    await fixture.whenStable();
+
+    expect(maximized()).toBe(false);
+    expect(headerButton(tab('C'), 'Maximize')).not.toBeNull();
+  });
+
+  it('a panel keeps its component across a move and a float', async () => {
+    const camera: NeatDockPanel = {
+      id: 'down',
+      title: 'Down',
+      type: 'camera',
+      inputs: { camera: 'down' },
+    };
+    const { fixture, dock, root } = await render({ row: [{ tabs: [A] }, { tabs: [camera] }] });
+    const api = dockviewOf(dock);
+    const [component] = made.filter((panel) => panel instanceof CameraPanel) as CameraPanel[];
+
+    api.getPanel('down')!.group.api.moveTo({ position: 'left' });
+    await fixture.whenStable();
+    api.addFloatingGroup(api.getPanel('down')!.group);
+    await fixture.whenStable();
+
+    expect(api.getPanel('down')!.group.api.location.type).toBe('floating');
+    expect(made.filter((panel) => panel instanceof CameraPanel)).toEqual([component]);
+    expect(destroyed).toEqual([]);
+    expect(component.camera()).toBe('down');
+    expect(root.textContent).toContain('Camera down');
+  });
+
+  it("a tab's close button closes the panel", async () => {
+    const { fixture, dock, root, tabs } = await render();
+    const close = root.querySelector<HTMLElement>('[role="button"][aria-label="Close A"]')!;
+
+    close.click();
+    await fixture.whenStable();
+
+    expect(tabs().map(titleOf)).toEqual(['B', 'C', 'D']);
+    expect(dock.openPanels().map((panel) => panel.id)).toEqual(['b', 'c', 'd']);
+    expect(names(destroyed)).toEqual(['Alpha']);
+  });
+});
+
+describe('dock-dom.css', () => {
+  /** Each rule's selectors, comments left out, the media queries' rules included. */
+  const selectors = (): string[] =>
+    [...domSheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)]
+      .flatMap((rule) => rule[1].split(','))
+      .map((selector) => selector.trim());
+
+  it('styles dockview only inside a dock', () => {
+    expect(selectors().length).toBeGreaterThan(0);
+    for (const selector of selectors()) expect(selector).toMatch(/^neat-dock /);
+  });
+
+  it('never overrides with !important', () => {
+    expect(domSheet).not.toContain('!important');
   });
 });

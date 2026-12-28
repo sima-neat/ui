@@ -1,23 +1,13 @@
-import {
-  type ApplicationRef,
-  type ComponentRef,
-  createComponent,
-  type EnvironmentInjector,
-  type Injector,
-} from '@angular/core';
+import type { ComponentRef } from '@angular/core';
 import type { GroupPanelPartInitParameters, IContentRenderer } from 'dockview-core';
+import { type ComponentHost, mountComponent } from './component-host';
 import type { PanelParams } from './dock-layout';
 import type { NeatDockPanelTypes } from './dock-model';
 
-/** What a panel renderer needs of its dock to make and check a panel's component. */
-export interface PanelHost {
-  readonly document: Document;
+/** What a panel renderer needs of its dock: the host of its components, and its panel types. */
+export interface PanelHost extends ComponentHost {
   /** The dock's panel types as they are now. */
   readonly types: () => NeatDockPanelTypes;
-  readonly environmentInjector: EnvironmentInjector;
-  /** The dock's own injector, so a panel's component can inject what the dock's place provides. */
-  readonly elementInjector: Injector;
-  readonly appRef: ApplicationRef;
 }
 
 /**
@@ -42,15 +32,7 @@ export class PanelRenderer implements IContentRenderer {
     const { type, inputs } = params as PanelParams;
     const component = this.host.types()[type];
     if (!component) throw new Error(`neat-dock: no panel type "${type}" in panelTypes`);
-    this.component = createComponent(component, {
-      environmentInjector: this.host.environmentInjector,
-      elementInjector: this.host.elementInjector,
-    });
-    for (const [name, value] of Object.entries(inputs ?? {})) {
-      this.component.setInput(name, value);
-    }
-    this.element.append(this.component.location.nativeElement);
-    this.host.appRef.attachView(this.component.hostView);
+    this.component = mountComponent(this.host, component, this.element, inputs);
   }
 
   dispose(): void {

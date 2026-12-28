@@ -12,10 +12,25 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { createDockview, type DockviewApi } from 'dockview-core';
+import { createDockview, type DockviewApi, type DockviewTheme } from 'dockview-core';
 import { dockviewLayout, panelOf, panelOptions } from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
+import { HeaderActionsRenderer } from './header-actions';
 import { type PanelHost, PanelRenderer } from './panel-renderer';
+
+/**
+ * How dockview draws the dock. Its look is the kit stylesheet's `dock-dom.css`, which sets
+ * dockview's variables from the theme's tokens on `className`; dockview takes the gap between
+ * groups in pixels, 8 being `--neat-space-2`. A dragged panel's drop target covers the whole
+ * group it would join, its header included, and the dock's own edges take drops too.
+ */
+const THEME: DockviewTheme = {
+  name: 'neat',
+  className: 'neat-dock-theme',
+  gap: 8,
+  dndOverlayMounting: 'absolute',
+  dndPanelOverlay: 'group',
+};
 
 /**
  * Panels in groups of tabs, side by side and one over another, which the user arranges:
@@ -39,6 +54,11 @@ import { type PanelHost, PanelRenderer } from './panel-renderer';
  * beside a map beside a log. Each panel is a component of the app's, named by its panel type in
  * `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The dock
  * starts from `defaultLayout`.
+ *
+ * The user arranges the panels by dragging their tabs: onto another group's tabs, or to an edge of
+ * a group or of the dock to split it. Each tab has its close button ("Close Camera"), and each
+ * group's header ends in two buttons: "Float" puts the group in a window over the dock, which
+ * "Dock" puts back, and "Maximize" lets it fill the dock until "Restore".
  *
  * The dock fills its container, which gives it its size: a page's body with `padding="none"`, or
  * any box with a height of its own. It is a region named by `label`.
@@ -79,7 +99,15 @@ export class NeatDock {
       appRef: inject(ApplicationRef),
     };
     afterNextRender(() => {
-      const api = createDockview(element, { createComponent: () => new PanelRenderer(host) });
+      const api = createDockview(element, {
+        theme: THEME,
+        // A floating group stays whole inside the dock ("viewport" is dockview's container), and
+        // moves by the empty part of its header: the window is the group, with no bar of its own.
+        floatingGroupBounds: 'boundedWithinViewport',
+        floatingGroupDragHandle: 'tabbar',
+        createComponent: () => new PanelRenderer(host),
+        createRightHeaderActionComponent: (group) => new HeaderActionsRenderer(host, group),
+      });
       api.onDidAddPanel((panel) => this.opened.update((open) => [...open, panelOf(panel)]));
       api.onDidRemovePanel((panel) =>
         this.opened.update((open) => open.filter((each) => each.id !== panel.id)),

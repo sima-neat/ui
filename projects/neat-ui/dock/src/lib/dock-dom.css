@@ -1,0 +1,633 @@
+/*
+ * What dockview's own elements inside `neat-dock` need, compiled into the kit stylesheet: dockview
+ * makes them itself, so the component's encapsulated sheet cannot reach them. dockview's
+ * stylesheet is not used (its themes' colors are not the kit's, and it styles features the dock
+ * leaves off): these are the rules of it the dock needs, adapted from dockview-core 8.11.1's
+ * `dockview.css` (MIT, see THIRD-PARTY-NOTICES.md) and written for the kit. Each is scoped under
+ * `neat-dock`, and every color is a theme token.
+ */
+
+/*
+ * dockview's variables, set from the theme's tokens on the class the dock's dockview theme names
+ * (`neat-dock-theme`, on dockview's outermost element). The rules below read them, and dockview
+ * reads a few itself: the overlay layer for its floating groups and menus, and the active tab's
+ * colors for the picture of several dragged tabs.
+ */
+neat-dock .neat-dock-theme {
+  --dv-overlay-z-index: 999;
+  --dv-tabs-and-actions-container-height: 2.25rem;
+  --dv-tabs-and-actions-container-font-size: var(--neat-text-sm);
+  --dv-group-view-background-color: var(--card);
+  --dv-tabs-and-actions-container-background-color: var(--muted);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--card);
+  --dv-activegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--muted);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--card);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-tab-divider-color: var(--border);
+  --dv-icon-hover-background-color: var(--accent);
+  --dv-active-sash-color: var(--primary);
+  --dv-drag-over-background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  --dv-drag-over-border-color: var(--primary);
+  --dv-scrollbar-background-color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+
+  /*
+   * dockview's layers (its sashes, floating groups and drop targets reach 9999) stay inside the
+   * dock: the page's own overlays (a tooltip, a dialog) paint over all of them.
+   */
+  isolation: isolate;
+  color: var(--foreground);
+}
+
+/* The grid: rows and columns of groups, with a sash between neighbors. */
+
+neat-dock .dv-grid-view,
+neat-dock .dv-branch-node {
+  width: 100%;
+  height: 100%;
+}
+
+neat-dock .dv-dockview {
+  position: relative;
+}
+
+neat-dock .dv-watermark {
+  display: flex;
+  height: 100%;
+}
+
+neat-dock .dv-dockview .dv-watermark-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+neat-dock .dv-dockview .dv-overlay-render-container {
+  position: relative;
+}
+
+neat-dock .dv-split-view-container {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+neat-dock .dv-split-view-container.dv-splitview-disabled > .dv-sash-container > .dv-sash {
+  pointer-events: none;
+}
+
+neat-dock .dv-split-view-container .dv-view-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+neat-dock .dv-split-view-container .dv-view-container .dv-view {
+  position: absolute;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+}
+
+neat-dock .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view {
+  width: 100%;
+}
+
+neat-dock .dv-split-view-container .dv-sash-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+/* A sash is invisible until the pointer has rested on it a moment, then the primary color. */
+neat-dock .dv-split-view-container .dv-sash-container .dv-sash {
+  position: absolute;
+  z-index: 99;
+  outline: none;
+  user-select: none;
+  touch-action: none;
+  background-color: transparent;
+}
+
+neat-dock .dv-split-view-container .dv-sash-container .dv-sash:not(.dv-disabled):hover,
+neat-dock .dv-split-view-container .dv-sash-container .dv-sash:not(.dv-disabled):active {
+  background-color: var(--dv-active-sash-color);
+  transition: background-color 0.1s ease-in-out 0.5s;
+}
+
+neat-dock .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash {
+  width: 4px;
+  height: 100%;
+}
+
+neat-dock .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash {
+  width: 100%;
+  height: 4px;
+}
+
+neat-dock .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash.dv-enabled {
+  cursor: ew-resize;
+}
+
+neat-dock .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash.dv-enabled {
+  cursor: ns-resize;
+}
+
+neat-dock .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash.dv-maximum {
+  cursor: w-resize;
+}
+
+neat-dock .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash.dv-minimum {
+  cursor: e-resize;
+}
+
+neat-dock .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash.dv-maximum {
+  cursor: n-resize;
+}
+
+neat-dock .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash.dv-minimum {
+  cursor: s-resize;
+}
+
+neat-dock .dv-split-view-container > .dv-sash-container > .dv-sash.dv-disabled {
+  cursor: default;
+}
+
+/* A group: its header, then the front panel's content, on a card outlined in the border color. */
+
+neat-dock .dv-groupview {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--dv-tab-divider-color);
+  border-radius: var(--radius);
+  background-color: var(--dv-group-view-background-color);
+}
+
+neat-dock .dv-groupview:focus {
+  outline: none;
+}
+
+neat-dock .dv-groupview > .dv-content-container {
+  flex-grow: 1;
+  min-height: 0;
+  outline: none;
+}
+
+/* A panel fills its group's content and scrolls its own content. */
+neat-dock .neat-dock-panel {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+}
+
+/* The header: the tab strip, then the header actions at its end. */
+
+/*
+ * A line in the border color closes the header off from the content, but under the front tab,
+ * whose fill runs on into its content: the front tab reads by its shape, not only its colors, and
+ * in dark, where `--muted` is the card's own color, the header still has its edge.
+ */
+neat-dock .dv-tabs-and-actions-container {
+  display: flex;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--dv-tabs-and-actions-container-height);
+  font-size: var(--dv-tabs-and-actions-container-font-size);
+  background-color: var(--dv-tabs-and-actions-container-background-color);
+  box-shadow: inset 0 -1px 0 var(--dv-tab-divider-color);
+}
+
+neat-dock .dv-tabs-and-actions-container .dv-void-container {
+  display: flex;
+  flex-grow: 1;
+  user-select: none;
+  touch-action: none;
+}
+
+neat-dock .dv-tabs-and-actions-container .dv-void-container.dv-draggable {
+  cursor: grab;
+}
+
+neat-dock .dv-tabs-and-actions-container .dv-right-actions-container {
+  display: flex;
+}
+
+/* The tabs scroll sideways when they do not fit; dockview draws the scrollbar itself. */
+
+neat-dock .dv-scrollable {
+  position: relative;
+  overflow: hidden;
+}
+
+neat-dock .dv-scrollable .dv-scrollbar {
+  position: absolute;
+  border-radius: 2px;
+  background-color: transparent;
+  transition: background-color 1s ease-in-out;
+}
+
+neat-dock .dv-scrollable .dv-scrollbar-horizontal {
+  bottom: 0;
+  left: 0;
+  height: 4px;
+}
+
+neat-dock .dv-scrollable .dv-scrollbar-vertical {
+  top: 0;
+  right: 0;
+  width: 4px;
+}
+
+neat-dock .dv-scrollable:hover .dv-scrollbar,
+neat-dock .dv-scrollable.dv-scrollable-resizing .dv-scrollbar,
+neat-dock .dv-scrollable.dv-scrollable-scrolling .dv-scrollbar {
+  background-color: var(--dv-scrollbar-background-color);
+}
+
+neat-dock .dv-tabs-container {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+neat-dock .dv-scrollable > .dv-tabs-container {
+  overflow: hidden;
+}
+
+/* A tab: its title and its close button, divided from its neighbor by a line. */
+
+neat-dock .dv-tab {
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0 var(--neat-space-2);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+neat-dock .dv-tabs-container .dv-tab:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 1px;
+  height: 100%;
+  pointer-events: none;
+  background-color: var(--dv-tab-divider-color);
+}
+
+/* The focus ring of the kit, drawn inside the tab so the strip does not clip it. */
+neat-dock .dv-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+neat-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tab.dv-active-tab {
+  color: var(--dv-activegroup-visiblepanel-tab-color);
+  background-color: var(--dv-activegroup-visiblepanel-tab-background-color);
+}
+
+neat-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tab.dv-inactive-tab {
+  color: var(--dv-activegroup-hiddenpanel-tab-color);
+  background-color: var(--dv-activegroup-hiddenpanel-tab-background-color);
+}
+
+neat-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tab.dv-active-tab {
+  color: var(--dv-inactivegroup-visiblepanel-tab-color);
+  background-color: var(--dv-inactivegroup-visiblepanel-tab-background-color);
+}
+
+neat-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tab.dv-inactive-tab {
+  color: var(--dv-inactivegroup-hiddenpanel-tab-color);
+  background-color: var(--dv-inactivegroup-hiddenpanel-tab-background-color);
+}
+
+/* A tab being dragged loses its group's rules above, so it keeps the front tab's look. */
+neat-dock .dv-tab.dv-tab-dragging {
+  color: var(--dv-activegroup-visiblepanel-tab-color);
+  background-color: var(--dv-activegroup-visiblepanel-tab-background-color);
+}
+
+neat-dock .dv-tab .dv-default-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+neat-dock .dv-tab .dv-default-tab .dv-default-tab-content {
+  flex-grow: 1;
+  margin-inline-end: calc(var(--neat-space-2) / 2);
+}
+
+/* The close button shows on the front tab, and on another while the pointer is on it. */
+neat-dock .dv-tab .dv-default-tab .dv-default-tab-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(var(--neat-space-2) / 2);
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+neat-dock .dv-tab .dv-default-tab .dv-default-tab-action:hover {
+  background-color: var(--dv-icon-hover-background-color);
+}
+
+neat-dock .dv-tab.dv-active-tab .dv-default-tab .dv-default-tab-action {
+  visibility: visible;
+}
+
+neat-dock .dv-tab.dv-inactive-tab .dv-default-tab .dv-default-tab-action {
+  visibility: hidden;
+}
+
+neat-dock .dv-tab.dv-inactive-tab .dv-default-tab:hover .dv-default-tab-action {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  neat-dock .dv-tab.dv-inactive-tab .dv-default-tab .dv-default-tab-action {
+    visibility: visible;
+  }
+}
+
+/* dockview's own glyphs (a tab's close, the overflow chevron) draw in the text color. */
+neat-dock .dv-svg {
+  display: inline-block;
+  line-height: 1;
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-width: 0;
+}
+
+/*
+ * The tabs that do not fit: a count with a chevron at the strip's end, which opens their list in
+ * dockview's own menu, on the surface of the kit's popovers.
+ */
+
+neat-dock .dv-tabs-overflow-dropdown-default {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  padding: calc(var(--neat-space-2) / 2) var(--neat-space-2);
+  color: var(--dv-activegroup-hiddenpanel-tab-color);
+  cursor: pointer;
+}
+
+neat-dock .dv-tabs-overflow-dropdown-default:hover {
+  border-radius: calc(var(--radius) - 2px);
+  background-color: var(--dv-icon-hover-background-color);
+}
+
+neat-dock .dv-tabs-overflow-dropdown-default > span {
+  padding-inline-start: calc(var(--neat-space-2) / 2);
+}
+
+neat-dock .dv-tabs-overflow-dropdown-default > svg {
+  transform: rotate(90deg);
+}
+
+neat-dock .dv-tabs-overflow-container {
+  display: flex;
+  flex-direction: column;
+  max-height: min(50vh, 25rem);
+  overflow-y: auto;
+  border: 1px solid var(--dv-tab-divider-color);
+  border-radius: var(--radius);
+  font-size: var(--dv-tabs-and-actions-container-font-size);
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+  scrollbar-width: thin;
+  @apply shadow-md;
+}
+
+neat-dock .dv-tabs-overflow-container .dv-tab {
+  padding: calc(var(--neat-space-2) / 2) var(--neat-space-2);
+}
+
+neat-dock .dv-tabs-overflow-container .dv-tab:not(:last-child) {
+  border-bottom: 1px solid var(--dv-tab-divider-color);
+}
+
+neat-dock .dv-tabs-overflow-container .dv-tab:hover {
+  background-color: var(--dv-icon-hover-background-color);
+}
+
+neat-dock .dv-tabs-overflow-container .dv-active-tab {
+  font-weight: 500;
+}
+
+/*
+ * A floating group: a window over the dock, moved by the empty part of its header (the void
+ * container's grab cursor above) and resized by handles on its edges and corners.
+ */
+
+neat-dock .dv-floating-overlay-host {
+  position: absolute;
+  pointer-events: none;
+}
+
+neat-dock .dv-floating-overlay-host > .dv-resize-container {
+  pointer-events: auto;
+}
+
+/* Its group draws the outline and the fill: the window adds the shadow of the kit's popovers. */
+neat-dock .dv-resize-container {
+  position: absolute;
+  z-index: calc(var(--dv-overlay-z-index) - 2);
+  border-radius: var(--radius);
+  @apply shadow-md;
+}
+
+neat-dock .dv-resize-container.dv-hidden {
+  display: none;
+}
+
+neat-dock .dv-resize-container.dv-resize-container-dragging {
+  opacity: 0.6;
+}
+
+neat-dock .dv-resize-container > .dv-grid-view {
+  width: 100%;
+  height: 100%;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-top,
+neat-dock .dv-resize-container .dv-resize-handle-bottom,
+neat-dock .dv-resize-container .dv-resize-handle-left,
+neat-dock .dv-resize-container .dv-resize-handle-right,
+neat-dock .dv-resize-container .dv-resize-handle-topleft,
+neat-dock .dv-resize-container .dv-resize-handle-topright,
+neat-dock .dv-resize-container .dv-resize-handle-bottomleft,
+neat-dock .dv-resize-container .dv-resize-handle-bottomright {
+  position: absolute;
+  z-index: var(--dv-overlay-z-index);
+  touch-action: none;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-top,
+neat-dock .dv-resize-container .dv-resize-handle-bottom {
+  left: 4px;
+  width: calc(100% - 8px);
+  height: 4px;
+  cursor: ns-resize;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-top {
+  top: -2px;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-bottom {
+  bottom: -2px;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-left,
+neat-dock .dv-resize-container .dv-resize-handle-right {
+  top: 4px;
+  width: 4px;
+  height: calc(100% - 8px);
+  cursor: ew-resize;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-left {
+  left: -2px;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-right {
+  right: -2px;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-topleft,
+neat-dock .dv-resize-container .dv-resize-handle-topright,
+neat-dock .dv-resize-container .dv-resize-handle-bottomleft,
+neat-dock .dv-resize-container .dv-resize-handle-bottomright {
+  width: 4px;
+  height: 4px;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-topleft {
+  top: -2px;
+  left: -2px;
+  cursor: nw-resize;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-topright {
+  top: -2px;
+  right: -2px;
+  cursor: ne-resize;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-bottomleft {
+  bottom: -2px;
+  left: -2px;
+  cursor: sw-resize;
+}
+
+neat-dock .dv-resize-container .dv-resize-handle-bottomright {
+  right: -2px;
+  bottom: -2px;
+  cursor: se-resize;
+}
+
+/*
+ * Where a dragged tab or group would land: a translucent primary over that part of the group
+ * (or of the dock, at its edges), outlined in the primary.
+ */
+
+neat-dock .dv-drop-target-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+neat-dock .dv-drop-target-container .dv-drop-target-anchor {
+  position: relative;
+  box-sizing: border-box;
+  border: 2px solid var(--dv-drag-over-border-color);
+  border-radius: var(--radius);
+  background-color: var(--dv-drag-over-background-color);
+  transition:
+    opacity 0.3s ease-in,
+    top 0.3s ease-out,
+    left 0.3s ease-out,
+    width 0.3s ease-out,
+    height 0.3s ease-out;
+}
+
+/* Moved to another group, the anchor jumps there rather than glide across the dock. */
+neat-dock .dv-drop-target-container .dv-drop-target-anchor.dv-drop-target-anchor-container-changed {
+  opacity: 0;
+  transition: none;
+}
+
+neat-dock .dv-drop-target {
+  position: relative;
+}
+
+neat-dock .dv-drop-target > .dv-drop-target-dropzone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+neat-dock .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--dv-drag-over-border-color);
+  background-color: var(--dv-drag-over-background-color);
+  pointer-events: none;
+  transition:
+    top 70ms ease-out,
+    left 70ms ease-out,
+    width 70ms ease-out,
+    height 70ms ease-out,
+    opacity 70ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  neat-dock .dv-split-view-container .dv-sash-container .dv-sash,
+  neat-dock .dv-scrollable .dv-scrollbar,
+  neat-dock .dv-drop-target-container .dv-drop-target-anchor,
+  neat-dock .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection {
+    transition: none;
+  }
+}

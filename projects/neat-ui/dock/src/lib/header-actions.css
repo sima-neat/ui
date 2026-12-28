@@ -1,0 +1,8 @@
+/* The header actions sit in a row at the end of the group's header, centered in its height. */
+:host {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--neat-space-2) / 2);
+  height: 100%;
+  padding-inline: calc(var(--neat-space-2) / 2);
+}
