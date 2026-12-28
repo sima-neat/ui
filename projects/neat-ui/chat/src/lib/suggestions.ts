@@ -6,8 +6,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import { NeatButton } from '@sima-palette/ui';
+import { NeatButton, type NeatButtonSize } from '@sima-palette/ui';
 import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
+
+/** The group's name when the app gives none, or an empty one. */
+const DEFAULT_LABEL = 'Suggestions';
+
+let nextSuggestionsId = 0;
 
 /** The layout `auto` picks for these suggestions: tiles when any has an image, else a row. */
 function autoLayout(
@@ -26,7 +31,7 @@ function autoLayout(
  *   [suggestions]="cars"
  *   [chosen]="picked()"
  *   [disabled]="picked() !== null"
- *   (choose)="follow($event)"
+ *   (suggestionChosen)="follow($event)"
  * />
  * ```
  *
@@ -44,7 +49,7 @@ function autoLayout(
  * ```
  *
  * The app sets every suggestion (`NeatSuggestion`: a label, a value of any type, an optional
- * image) and decides what a tap does: send the label as a question, or anything else. The kit shows
+ * image and description) and decides what a tap does: send the label as a question, or anything else. The kit shows
  * them and emits the tapped suggestion as it was given, nothing more.
  *
  * **Layout** follows the content unless `layout` says otherwise (`NeatSuggestionsLayout`): the
@@ -55,16 +60,19 @@ function autoLayout(
  * labels alone.
  *
  * **Keyboard and screen readers:** a group named by `label`, one button per suggestion, so Tab
- * reaches each and Enter or Space taps it. An image's alternative text is its label.
+ * reaches each and Enter or Space taps it. A button's name is its label, also as a tile (the
+ * image's alternative text), so a voice command says what the button shows; a suggestion's
+ * `description` is said after it, as the button's description (the car a number stands for).
  *
  * **After a tap** the app decides: to take one answer, it sets `chosen` to the tapped suggestion
  * and `disabled`, and the group stays in view with the chosen suggestion shown as pressed; to keep
  * the group active (a "Show more"), it sets neither. While `disabled`, the buttons take no tap and
  * leave the Tab order.
  *
- * Its buttons are the kit's `NeatButton`, `outlined` and `small` (an outline shows on a card in
- * both themes, where the `secondary` fill is the card's own color in dark), with `wrap`, since an
- * app or a model writes the labels and their length is not known, and as tiles `stacked`.
+ * Its buttons are the kit's `NeatButton`, `outlined` (an outline shows on a card in both themes,
+ * where the `secondary` fill is the card's own color in dark) and `small` unless `size` says
+ * otherwise (`touch` for a kiosk or a phone), with `wrap`, since an app or a model writes the
+ * labels and their length is not known, and as tiles `stacked`.
  *
  * An empty `suggestions` draws nothing, and the host is no group then.
  */
@@ -74,7 +82,7 @@ function autoLayout(
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.role]': "suggestions().length ? 'group' : null",
-    '[attr.aria-label]': 'suggestions().length ? label() : null',
+    '[attr.aria-label]': 'suggestions().length ? name() : null',
     '[attr.data-layout]': 'shownLayout()',
   },
   template: `
@@ -83,12 +91,13 @@ function autoLayout(
         neatButton
         type="button"
         variant="outlined"
-        size="small"
         wrap
+        [size]="size()"
         [stacked]="tiles()"
         [disabled]="disabled()"
         [pressed]="item.pressed"
-        (click)="choose.emit(item.suggestion)"
+        [attr.aria-describedby]="item.suggestion.description ? id + '-' + $index : null"
+        (click)="suggestionChosen.emit(item.suggestion)"
       >
         @if (tiles()) {
           @if (item.suggestion.image) {
@@ -103,6 +112,10 @@ function autoLayout(
           {{ item.suggestion.label }}
         }
       </button>
+      @if (item.suggestion.description; as description) {
+        <!-- Said after the button's name, as its description; never shown. -->
+        <span hidden [id]="id + '-' + $index">{{ description }}</span>
+      }
     }
   `,
   styleUrl: './suggestions.css',
@@ -123,10 +136,23 @@ export class NeatSuggestions<T = unknown> {
    * one is shown, every button of the group says whether it is the chosen one (`aria-pressed`).
    */
   readonly chosen = input<NeatSuggestion<T> | null>(null);
-  /** The group's accessible name, such as the question the suggestions answer. */
-  readonly label = input('Suggestions');
+  /**
+   * The group's accessible name, such as the question the suggestions answer ("Which car");
+   * "Suggestions" when none is given, or an empty one.
+   */
+  readonly label = input<string>();
+  /**
+   * The buttons' size (`NeatButtonSize`): `small`, the default, keeps the group compact; `touch`
+   * makes each a 48 px target, for a kiosk or a phone.
+   */
+  readonly size = input<NeatButtonSize>('small');
   /** A suggestion was tapped: the suggestion itself, as it is in `suggestions`. */
-  readonly choose = output<NeatSuggestion<T>>();
+  readonly suggestionChosen = output<NeatSuggestion<T>>();
+
+  /** The prefix of the ids of the suggestions' descriptions. */
+  protected readonly id = `neat-suggestions-${nextSuggestionsId++}`;
+  /** The group's accessible name. */
+  protected readonly name = computed(() => this.label() || DEFAULT_LABEL);
 
   /** The layout drawn, `auto` resolved. */
   protected readonly shownLayout = computed(() => {

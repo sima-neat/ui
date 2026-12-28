@@ -26,5 +26,6 @@ export type {
   NeatChatRole,
   NeatChatState,
   NeatSuggestion,
+  NeatSuggestionPick,
   NeatSuggestionsLayout,
 } from './lib/types';

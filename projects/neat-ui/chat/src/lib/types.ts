@@ -1,3 +1,4 @@
+import type { NeatButtonSize } from '@sima-palette/ui';
 import type { NeatSpeech } from '@sima-palette/ui/markdown';
 
 /** Who wrote a message: the visitor (`user`) or the model (`assistant`), as OpenAI's API says. */
@@ -77,6 +78,22 @@ export interface NeatChatMessage {
    * "Suggestions" by default. Not shown: the message above them is their visible question.
    */
   readonly suggestionsLabel?: string;
+  /**
+   * The size of the suggestions' buttons (`NeatButtonSize`); `small`, the default, keeps them
+   * compact, `touch` makes each a 48 px target.
+   */
+  readonly suggestionsSize?: NeatButtonSize;
+}
+
+/**
+ * A suggestion under a message that a tap (or Enter or Space) chose: the message, and the
+ * suggestion as it is in the message's `suggestions`.
+ */
+export interface NeatSuggestionPick {
+  /** The message the suggestion is under, as it is in `messages`. */
+  readonly message: NeatChatMessage;
+  /** The suggestion tapped, as it is in the message's `suggestions`. */
+  readonly suggestion: NeatSuggestion;
 }
 
 /**
@@ -86,7 +103,10 @@ export interface NeatChatMessage {
  * untouched.
  */
 export interface NeatSuggestion<T = unknown> {
-  /** The text on its button; also the image's alternative text. */
+  /**
+   * The text on its button and the button's name, which a voice command says; also the image's
+   * alternative text.
+   */
   readonly label: string;
   /** What the app needs to act on the tap: any type, never read by the kit. */
   readonly value: T;
@@ -96,6 +116,12 @@ export interface NeatSuggestion<T = unknown> {
    * `row` or `column` the app forces shows no images.
    */
   readonly image?: string;
+  /**
+   * What the suggestion stands for, said by a screen reader after the label (the button's
+   * description), never shown: what a number or a picture means, such as "the red sedan" for
+   * car 1. The label stays the button's name.
+   */
+  readonly description?: string;
 }
 
 /**

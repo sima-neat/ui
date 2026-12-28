@@ -123,10 +123,11 @@
               data-slot="message-suggestions"
               [suggestions]="group.suggestions"
               [layout]="message.suggestionsLayout ?? 'auto'"
-              [label]="message.suggestionsLabel || 'Suggestions'"
+              [label]="message.suggestionsLabel"
+              [size]="message.suggestionsSize ?? 'small'"
               [chosen]="group.chosen"
               [disabled]="!group.active"
-              (choose)="choose(message, $event)"
+              (suggestionChosen)="choose(message, $event)"
             />
           }
         </div>

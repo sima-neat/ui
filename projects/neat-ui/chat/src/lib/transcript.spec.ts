@@ -16,7 +16,7 @@ import { HeardArrival } from './heard';
 import { type NeatPictureMotion, PictureReading } from './picture-reading';
 import { NeatChatErrorActions, NeatChatMessageFooter, NeatChatTranscript } from './transcript';
 import { TRANSCRIPT_CLASSES } from './transcript-classes';
-import type { NeatChatMessage, NeatSuggestion } from './types';
+import type { NeatChatMessage, NeatSuggestion, NeatSuggestionPick } from './types';
 import transcriptStyles from './transcript.css' with { loader: 'text' };
 
 @Component({
@@ -62,7 +62,7 @@ class Host {
   >(undefined);
   /** What comes after the transcript in the Tab order, as a message box would. */
   readonly boxAfter = signal(true);
-  readonly chosen: { message: NeatChatMessage; suggestion: NeatSuggestion }[] = [];
+  readonly chosen: NeatSuggestionPick[] = [];
 }
 
 function render(messages: NeatChatMessage[], motion: NeatTextMotion = 'plain') {
@@ -870,6 +870,13 @@ describe('NeatChatTranscript', () => {
       expect(groupOf(render([question, unnamed]).element, 'b1')!.getAttribute('aria-label')).toBe(
         'Suggestions',
       );
+    });
+
+    it("sizes their buttons by the message's suggestionsSize, small by default", () => {
+      const small = render([question, asking]).element;
+      expect(buttonsOf(small, 'b1').every((b) => b.classList.contains('min-h-8'))).toBe(true);
+      const touch = render([question, { ...asking, suggestionsSize: 'touch' }]).element;
+      expect(buttonsOf(touch, 'b1').every((b) => b.classList.contains('min-h-12'))).toBe(true);
     });
 
     it('shows them once a streaming reply is done', () => {

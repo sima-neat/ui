@@ -39,10 +39,11 @@
         <neat-suggestions
           [suggestions]="suggestionGroup().suggestions"
           [layout]="suggestionsLayout()"
-          [label]="suggestionsLabel() || 'Suggestions'"
+          [label]="suggestionsLabel()"
+          [size]="suggestionsSize()"
           [chosen]="suggestionGroup().chosen"
           [disabled]="!suggestionGroup().active"
-          (choose)="chooseSuggestion($event)"
+          (suggestionChosen)="chooseSuggestion($event)"
         />
       </div>
     }

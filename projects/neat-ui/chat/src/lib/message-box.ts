@@ -14,7 +14,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NeatButton, NeatIcon, NeatTooltip } from '@sima-palette/ui';
+import { NeatButton, type NeatButtonSize, NeatIcon, NeatTooltip } from '@sima-palette/ui';
 import { NeatDialog, type NeatDialogRef } from '@sima-palette/ui/dialog';
 import { CameraDialog } from './camera/camera-dialog';
 import { pictureFromFile, revokePicture } from './pictures';
@@ -122,8 +122,8 @@ const SIZES_ITSELF = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing'
  *
  * **Suggestions** (`suggestions`, `NeatSuggestion`): questions to ask or anything else to tap
  * instead of typing, such as starters when a chat begins, shown above the pictures and the text,
- * inside the box's edge, as a `neat-suggestions` group laid out by `suggestionsLayout`, under a
- * heading when `suggestionsLabel` gives one. The box reports a tap (`suggestionChosen`); the app
+ * inside the box's edge, as a `neat-suggestions` group laid out by `suggestionsLayout` and sized
+ * by `suggestionsSize`, under a heading when `suggestionsLabel` gives one. The box reports a tap (`suggestionChosen`); the app
  * decides what it does (send the label as a question, or anything else) and when the suggestions
  * go. By default they take one answer: the tap marks the suggestion chosen and the group stops
  * taking taps; with `suggestionsStay` it stays active and marks nothing (a "Show more").
@@ -209,6 +209,11 @@ export class NeatMessageBox {
   readonly suggestionsDisabled = input(false, { transform: booleanAttribute });
   /** How the suggestions are laid out (`NeatSuggestionsLayout`); `auto`, the default, by them. */
   readonly suggestionsLayout = input<NeatSuggestionsLayout>('auto');
+  /**
+   * The size of the suggestions' buttons (`NeatButtonSize`): `small`, the default, keeps the box
+   * compact; `touch` makes each a 48 px target, for a kiosk or a phone.
+   */
+  readonly suggestionsSize = input<NeatButtonSize>('small');
   /** The suggestions stay active after a tap, nothing marked as chosen, as for a "Show more". */
   readonly suggestionsStay = input(false, { transform: booleanAttribute });
   /** A suggestion was tapped: the suggestion itself, as it is in `suggestions`. */

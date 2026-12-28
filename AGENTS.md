@@ -296,22 +296,23 @@ look happens in one place. Every rule here protects that.
     `textMotion` (with `cloudWords` and `cloudBox`), passed to `neat-markdown`, its questions'
     `pictureMotion` (a `NeatPictureMotion` of `NEAT_PICTURE_MOTIONS`) with `pictureFlight` and
     `pictureScale`, its replies' `speech` with `speakingMotion`, its messages' suggestions
-    (`suggestions` with `suggestionsStay`, `suggestionsLayout` and `suggestionsLabel`, the
-    transcript's `suggestionsActive` and `suggestionChosen`), and `emptyTitle` and `emptyHint`
+    (`suggestions` with `suggestionsStay`, `suggestionsLayout`, `suggestionsLabel` and
+    `suggestionsSize`, the transcript's `suggestionsActive` and `suggestionChosen`, a
+    `NeatSuggestionPick`), and `emptyTitle` and `emptyHint`
     before the first message;
     `NeatMessageBox`, `neat-message-box`, the message box with pictures (`pictureFromFile`), Send
     and Stop, Stop reading aloud while the app reads a reply aloud (`speaking`, `stopSpeaking`), its
     `glow` (a `NeatMessageBoxGlow`, one of `NEAT_MESSAGE_BOX_GLOWS` or `none`), `camera` (a Camera
     button and its dialog), `talk` (push-to-talk beside Send, with `recording`, `transcribing`,
     `listeningMotion` and `recorded`) and its suggestions above the text (`suggestions` with
-    `suggestionsLabel`, `suggestionsDisabled`, `suggestionsLayout`, `suggestionsStay` and
-    `suggestionChosen`); and `NeatPushToTalk`, `neat-push-to-talk`, the button held or tapped to ask
-    by voice, alone or in the box, with `recording`, `transcribing`, `disabled`, `maxSeconds`,
+    `suggestionsLabel`, `suggestionsDisabled`, `suggestionsLayout`, `suggestionsSize`,
+    `suggestionsStay` and `suggestionChosen`); and `NeatPushToTalk`, `neat-push-to-talk`, the
+    button held or tapped to ask by voice, alone or in the box, with `recording`, `transcribing`, `disabled`, `maxSeconds`,
     `recorded` and its `listeningMotion` (a `NeatListeningMotion` of `NEAT_LISTENING_MOTIONS`);
     and `NeatSuggestions`, `neat-suggestions`, a group of suggestions (`NeatSuggestion`: a
-    label, a value of the app's, an optional image) with `suggestions`, `layout` (a
-    `NeatSuggestionsLayout`; `auto` tiles when any has an image, else a row; a column only when
-    asked for), `chosen`, `disabled`, `label` and `choose`, which
+    label, a value of the app's, an optional image and description) with `suggestions`, `layout`
+    (a `NeatSuggestionsLayout`; `auto` tiles when any has an image, else a row; a column only when
+    asked for), `chosen`, `disabled`, `label`, `size` and `suggestionChosen`, which
     the transcript and the message box draw and an app can use on its own;
     how they are drawn is under "How the chat parts are drawn" below) and `charts` (live
     metric charts, drawn as SVG but for the heatmap, the score bars and the label timeline, which are
@@ -2213,10 +2214,12 @@ owns, the kit draws it.
   has too: each announcement is a new element in it, so the same words said twice ("4 suggestions"
   for the next question) are heard twice.
 - **A group of suggestions is the kit's buttons in a layout of its own.** `neat-suggestions`
-  draws each suggestion as a `NeatButton`, `outlined` and `small` (an outline shows on a card in
-  both themes, where `secondary`'s fill is the card's own color in dark), with `wrap`, and as tiles
-  `stacked`; its stylesheet lays out the group (a row that wraps, a column, a grid of tiles at least
-  7rem wide, a placeholder square in `--muted` for a tile without an image) and never the buttons.
+  draws each suggestion as a `NeatButton`, `outlined` (an outline shows on a card in both themes,
+  where `secondary`'s fill is the card's own color in dark) and `small` unless `size` (the message's
+  and the box's `suggestionsSize`) asks for another of the kit's sizes, `touch` for a 48 px target,
+  with `wrap`, and as tiles `stacked`; its stylesheet lays out the group (a row that wraps, a
+  column, a grid of tiles at least 7rem wide, a placeholder square in `--muted` for a tile without
+  an image) and never the buttons.
   `auto` picks tiles when any suggestion has an image, else a row, each button as wide as its label
   and a label wider than the place wrapping inside its button; a column is only ever the app's
   choice (`layout`), so the group stays compact, above all in the message box. The group only

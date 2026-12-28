@@ -6,6 +6,7 @@ import {
   type NeatMessageBoxActivity,
   type NeatMessageBoxGlow,
 } from './message-box';
+import type { NeatButtonSize } from '@sima-palette/ui';
 import { NeatDialog } from '@sima-palette/ui/dialog';
 import messageBoxStyles from './message-box.css' with { loader: 'text' };
 import { CameraDialog } from './camera/camera-dialog';
@@ -48,6 +49,7 @@ import { MIC_DEPS } from './voice/mic-deps';
     [suggestionsDisabled]="suggestionsDisabled()"
     [suggestionsLayout]="suggestionsLayout()"
     [suggestionsStay]="suggestionsStay()"
+    [suggestionsSize]="suggestionsSize()"
     (suggestionChosen)="onChosen($event)"
   />`,
 })
@@ -74,6 +76,7 @@ class Host {
   readonly suggestionsDisabled = signal(false);
   readonly suggestionsLayout = signal<NeatSuggestionsLayout>('auto');
   readonly suggestionsStay = signal(false);
+  readonly suggestionsSize = signal<NeatButtonSize>('small');
   readonly chosen: NeatSuggestion[] = [];
   /** The app answers a tap by taking the suggestions away, as one that sends them as questions. */
   readonly clearOnChoose = signal(false);
@@ -792,6 +795,14 @@ describe('NeatMessageBox', () => {
       expect(group(element)!.getAttribute('aria-label')).toBe('You could ask');
       // Said once, as the group's name, not again as text before it.
       expect(heading.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('size their buttons by suggestionsSize, small by default', () => {
+      const { element, host, fixture } = withSuggestions();
+      expect(buttons(element).every((b) => b.classList.contains('min-h-8'))).toBe(true);
+      host.suggestionsSize.set('touch');
+      fixture.detectChanges();
+      expect(buttons(element).every((b) => b.classList.contains('min-h-12'))).toBe(true);
     });
 
     it('lay out as suggestionsLayout says, a row in auto however long the questions', () => {

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { NeatButtonSize } from '@sima-palette/ui';
 import { NeatSuggestions } from './suggestions';
 import suggestionsStyles from './suggestions.css' with { loader: 'text' };
 import type { NeatSuggestion, NeatSuggestionsLayout } from './types';
@@ -23,7 +24,8 @@ const NUMBERS: readonly NeatSuggestion<Candidate>[] = [
     [disabled]="disabled()"
     [chosen]="chosen()"
     [label]="label()"
-    (choose)="taps.push($event)"
+    [size]="size()"
+    (suggestionChosen)="taps.push($event)"
   />`,
 })
 class Host {
@@ -31,7 +33,8 @@ class Host {
   readonly layout = signal<NeatSuggestionsLayout>('auto');
   readonly disabled = signal(false);
   readonly chosen = signal<NeatSuggestion<Candidate> | null>(null);
-  readonly label = signal('Suggestions');
+  readonly label = signal<string | undefined>(undefined);
+  readonly size = signal<NeatButtonSize>('small');
   readonly taps: NeatSuggestion<Candidate>[] = [];
 }
 
@@ -45,7 +48,7 @@ function render() {
     change();
     fixture.detectChanges();
   };
-  return { host, group, buttons, set };
+  return { fixture, host, group, buttons, set };
 }
 
 /** A question of several words, as a model writes them. */
@@ -81,6 +84,77 @@ describe('NeatSuggestions', () => {
 
     set(() => host.label.set('Which car'));
     expect(group().getAttribute('aria-label')).toBe('Which car');
+    // An empty label is no name: the default one stands.
+    set(() => host.label.set(''));
+    expect(group().getAttribute('aria-label')).toBe('Suggestions');
+  });
+
+  it('takes the kit button’s sizes, small by default: touch for a 48 px target', () => {
+    const { buttons, set, host } = render();
+    expect(buttons().every((button) => button.classList.contains('min-h-8'))).toBe(true);
+
+    set(() => host.size.set('touch'));
+    for (const button of buttons()) {
+      expect(button.classList).toContain('min-h-12');
+      expect(button.classList).not.toContain('min-h-8');
+    }
+  });
+
+  describe('a description', () => {
+    const DESCRIBED: readonly NeatSuggestion<Candidate>[] = [
+      { label: '1', value: { track: 1 }, description: 'the red sedan' },
+      { label: '2', value: { track: 2 } },
+    ];
+    const describedBy = (button: HTMLButtonElement) =>
+      (button.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .map((id) => document.getElementById(id));
+
+    function inDocument() {
+      const rendered = render();
+      document.body.append(rendered.fixture.nativeElement);
+      onTestFinished(() => rendered.fixture.nativeElement.remove());
+      return rendered;
+    }
+
+    it('describes its button, said after the label, which stays the name, and is never shown', () => {
+      const { buttons, set, host } = inDocument();
+      set(() => host.suggestions.set(DESCRIBED));
+
+      const [first, second] = buttons();
+      const [description] = describedBy(first);
+      expect(description?.textContent?.trim()).toBe('the red sedan');
+      expect(description?.hidden).toBe(true);
+      // Outside the button, so its name is the label alone, as a voice command says it.
+      expect(first.contains(description!)).toBe(false);
+      expect(first.textContent?.trim()).toBe('1');
+      // A suggestion without one has none.
+      expect(second.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('describes a tile the same way, its image’s alternative text still the label', () => {
+      const { buttons, set, host } = inDocument();
+      set(() => {
+        host.suggestions.set(DESCRIBED.map((s) => ({ ...s, image: 'data:image/png;base64,AAAA' })));
+      });
+
+      const tile = buttons()[0];
+      expect(tile.querySelector('img')!.alt).toBe('1');
+      expect(describedBy(tile)[0]?.textContent?.trim()).toBe('the red sedan');
+      expect(tile.contains(describedBy(tile)[0]!)).toBe(false);
+    });
+
+    it('gives each group’s descriptions their own ids', () => {
+      const one = inDocument();
+      const two = inDocument();
+      one.set(() => one.host.suggestions.set(DESCRIBED));
+      two.set(() => two.host.suggestions.set(DESCRIBED));
+      const ids = [one.buttons()[0], two.buttons()[0]].map((b) =>
+        b.getAttribute('aria-describedby'),
+      );
+      expect(ids[0]).not.toBe(ids[1]);
+    });
   });
 
   it('is no group while it has no suggestions: nothing to name', () => {

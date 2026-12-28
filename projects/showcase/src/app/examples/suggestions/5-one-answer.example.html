@@ -4,7 +4,7 @@
   [suggestions]="cars"
   [chosen]="picked()"
   [disabled]="picked() !== null"
-  (choose)="picked.set($event)"
+  (suggestionChosen)="picked.set($event)"
 />
 @if (picked(); as car) {
   <p>Following car {{ car.label }} (track {{ car.value }}).</p>

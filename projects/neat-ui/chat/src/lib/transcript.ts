@@ -44,7 +44,7 @@ import { ChatLiveRegion } from './live-region';
 import { NeatSuggestions } from './suggestions';
 import { keepSuggestionFocus, sameSuggestions, suggestionsSaid } from './suggestion-groups';
 import { TRANSCRIPT_CLASSES } from './transcript-classes';
-import type { NeatChatMessage, NeatChatState, NeatSuggestion } from './types';
+import type { NeatChatMessage, NeatChatState, NeatSuggestion, NeatSuggestionPick } from './types';
 
 /** What a message's template is given: the message, as `$implicit`. */
 interface MessageContext {
@@ -182,8 +182,8 @@ interface Choice {
  *
  * **Suggestions:** a message's `suggestions` (`NeatSuggestion`) show under it, after the app's
  * footer, once it is `done` or `stopped`, as a `neat-suggestions` group laid out by the message's
- * `suggestionsLayout` and named by its `suggestionsLabel`; `suggestionChosen` reports a tap with
- * its message, and the app decides what the tap does (send the label as a question, or anything
+ * `suggestionsLayout`, named by its `suggestionsLabel` and sized by its `suggestionsSize`;
+ * `suggestionChosen` reports a tap with its message (`NeatSuggestionPick`), and the app decides what the tap does (send the label as a question, or anything
  * else). By default a group takes one answer: the tap marks the suggestion chosen and the group
  * stops taking taps, the chosen suggestion shown as pressed. A message with `suggestionsStay` keeps
  * its group active and marks nothing. Either way a group stops taking taps once a later message is
@@ -285,10 +285,10 @@ export class NeatChatTranscript {
    */
   readonly suggestionsActive = input<(message: NeatChatMessage) => boolean | undefined>();
   /**
-   * A suggestion under a message was tapped: the message, and the suggestion as it is in the
-   * message's `suggestions`.
+   * A suggestion under a message was tapped (`NeatSuggestionPick`): the message, and the
+   * suggestion as it is in the message's `suggestions`.
    */
-  readonly suggestionChosen = output<{ message: NeatChatMessage; suggestion: NeatSuggestion }>();
+  readonly suggestionChosen = output<NeatSuggestionPick>();
 
   /** The classes of helm's message and helm's bubble, as the transcript takes them. */
   protected readonly classes = TRANSCRIPT_CLASSES;
