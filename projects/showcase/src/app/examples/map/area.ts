@@ -30,7 +30,7 @@ export const AREA_TERRAIN: NeatMapTerrain = { tiles: 'map/showcase-terrain.pmtil
  * a pixel, saved as one WebP file (the README of the tiles says how).
  */
 export const AREA_PICTURE: NeatMapPicture = {
-  url: 'map/showcase-picture.webp',
+  src: 'map/showcase-picture.webp',
   bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },
 };
 

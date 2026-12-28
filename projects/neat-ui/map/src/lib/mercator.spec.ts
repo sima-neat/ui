@@ -44,8 +44,33 @@ describe('Web Mercator', () => {
     }
     expect(boundsProblem({ ...area, north: 86 })).toBe(
       'its bounds (west 9.17, south 48.76, east 9.2, north 86) are outside the world: west below ' +
-        'east, south below north, latitudes within ±85.051129',
+        'east, south below north, latitudes within ±85.051129, at most 360° of longitude, and the ' +
+        'middle of west and east at -180 or more and below 180',
     );
+  });
+
+  it('takes a rectangle across the antimeridian while its middle is on the world, as MapLibre places it', () => {
+    const band = { south: -10, north: 10 };
+    // MapLibre keeps an image in the tile around its middle, and throws for a middle off the world.
+    for (const [west, east] of [
+      [170, 185],
+      [-190, -170],
+      [-180, 180],
+      [179, 180],
+    ]) {
+      expect(boundsProblem({ ...band, west, east }), `${west} to ${east}`).toBeNull();
+    }
+    for (const [west, east] of [
+      [175, 185],
+      [500, 520],
+      [-200, -190],
+      [-181, 180],
+      [-170, 200],
+    ]) {
+      expect(boundsProblem({ ...band, west, east }), `${west} to ${east}`).toMatch(
+        /^its bounds \(west /,
+      );
+    }
   });
 
   it('holds a latitude to what the projection reaches, so a pole is no infinity', () => {

@@ -4749,7 +4749,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "pictures",
     "part": "NeatMap",
-    "text": "The base pictures (NeatMapPicture): the app's own images laid under everything else, such as aerial or satellite photos of the area, or a…"
+    "text": "The base pictures (NeatMapPicture): the app's own images, such as aerial or satellite photos of the area, or a site's plan, each north up…"
   },
   {
     "kind": "member",
@@ -5148,7 +5148,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "bounds",
     "part": "NeatMapGrid",
-    "text": "The rectangle the cells cover."
+    "text": "The rectangle the cells cover, by the rule a base picture's bounds follow (NeatMapPicture.bounds): a grid outside it is drawn as nothing."
   },
   {
     "kind": "part",
@@ -5352,11 +5352,11 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatMapPicture",
     "partKind": "interface",
-    "text": "One of the map's base pictures (NeatMap's pictures): the app's own image, laid under everything else, such as an aerial or satellite photo…"
+    "text": "One of the map's base pictures (NeatMap's pictures): the app's own image, such as an aerial or satellite photo of an area or a site's plan,…"
   },
   {
     "kind": "member",
-    "name": "url",
+    "name": "src",
     "part": "NeatMapPicture",
     "text": "The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as tiles is."
   },
@@ -5364,7 +5364,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "bounds",
     "part": "NeatMapPicture",
-    "text": "The rectangle it covers: west below east, south below north, within the map's latitudes."
+    "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), and at most 360° of longitude whose…"
   },
   {
     "kind": "part",
@@ -8501,7 +8501,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "name": "Base picture",
     "topic": "map",
     "id": "picture",
-    "text": "A base picture under the app's data: pictures lays the app's own images north up over their bounds, and with basemap=\"none\" no tile is drawn…"
+    "text": "A base picture under the app's data: pictures lays the app's own images north up over their bounds, and with basemap=\"none\" they are the…"
   },
   {
     "kind": "example",

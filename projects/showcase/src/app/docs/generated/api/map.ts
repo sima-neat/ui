@@ -248,7 +248,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " lays base pictures, the app's own images, under everything else, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. Several are drawn in the list's order, a later one over an earlier one. With "
+              "text": " lays base pictures, the app's own images, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. In "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " they lie over the base map's areas and under its roads and labels, so a photo shows with the streets and names over it. With "
             },
             {
               "kind": "code",
@@ -264,7 +280,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " they are the whole base, which the app serves as files, with no tiles; credit their sources in "
+              "text": " they are the whole base, which the app serves as files, and no tile is read. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in "
             },
             {
               "kind": "code",
@@ -279,7 +295,7 @@ export const API: DocsEntry = {
         {
           "kind": "code",
           "language": "html",
-          "code": "<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"none\"\n  [pictures]=\"[{ url: 'site.webp', bounds: siteBounds }]\"\n  [attribution]=\"['Imagery: Survey office']\"\n  label=\"The site\"\n  [center]=\"center\"\n/>"
+          "code": "<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"none\"\n  [pictures]=\"[{ src: 'site.webp', bounds: siteBounds }]\"\n  [attribution]=\"['Imagery: Survey office']\"\n  label=\"The site\"\n  [center]=\"center\"\n/>"
         },
         {
           "kind": "paragraph",
@@ -1225,7 +1241,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is."
+              "text": ", until they are loaded and drawn; a picture or a tile that fails to load ends it too. The app's data never makes it busy, so frames at 20 Hz leave it as it is."
             }
           ]
         },
@@ -1268,6 +1284,40 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": " file, absolute or relative to the document."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "With "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " the map reads no tile, so this is required but not read: any value does, such as "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NEAT_MAP_OPENFREEMAP",
+                  "name": "NEAT_MAP_OPENFREEMAP"
+                },
+                {
+                  "kind": "text",
+                  "text": ", which then fetches nothing."
                 }
               ]
             }
@@ -1549,7 +1599,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "): the app's own images laid under everything else, such as aerial or satellite photos of the area, or a site's plan, each north up over its "
+                  "text": "): the app's own images, such as aerial or satellite photos of the area, or a site's plan, each north up over its "
                 },
                 {
                   "kind": "code",
@@ -1557,23 +1607,16 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ". They are drawn in the list's order, the first lowest, so a later one lies over an earlier one where they meet: a sharper photo of a detail over a wider one. With "
-                },
-                {
-                  "kind": "code",
-                  "text": "basemap"
-                },
-                {
-                  "kind": "text",
-                  "text": " "
-                },
-                {
-                  "kind": "code",
-                  "text": "none"
-                },
+                  "text": ". They are drawn in the list's order, the first lowest, so a later one lies over an earlier one where they meet: a sharper photo of a detail over a wider one."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
                 {
                   "kind": "text",
-                  "text": " they are the whole base, which needs no tiles and no network when the app serves the files; in "
+                  "text": "In "
                 },
                 {
                   "kind": "code",
@@ -1589,7 +1632,31 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " the base map's areas, roads and labels lie over them. The app's data draws over them in every look. They are the same in both schemes, as a photo is."
+                  "text": " they lie over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its labels and its buildings in 3D: a photo with the streets and names over it. With "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " they are the whole base, and the map reads no tile ("
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " is still required), so it needs no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is."
                 }
               ]
             },
@@ -1606,7 +1673,42 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", until every one is loaded and drawn, as for the base map's tiles. A picture whose bounds are outside the world draws nothing, said once in dev mode with its index; the others still draw. The map knows a picture by its index, so one inserted or removed before others makes the map load the later ones again. The map credits nothing for them: give their sources' credits in "
+                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world draws nothing, said once in dev mode with its index; the others still draw."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The map knows a picture by its index. A picture whose "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " or bounds change, and every picture after one inserted, removed or moved, is loaded again as a new image: until it is drawn, its rectangle shows what lies under it."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a side; "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture",
+                  "name": "NeatMapPicture"
+                },
+                {
+                  "kind": "text",
+                  "text": " says more, and when to reproject a photo to Web Mercator. The map credits nothing for them: give their sources' credits in "
                 },
                 {
                   "kind": "code",
@@ -3422,7 +3524,17 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The rectangle the cells cover."
+                  "text": "The rectangle the cells cover, by the rule a base picture's bounds follow ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture.bounds",
+                  "name": "NeatMapPicture",
+                  "member": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": "): a grid outside it is drawn as nothing."
                 }
               ]
             }
@@ -4278,7 +4390,7 @@ export const API: DocsEntry = {
       "kind": "interface",
       "members": [
         {
-          "name": "url",
+          "name": "src",
           "type": "string",
           "doc": [
             {
@@ -4309,7 +4421,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The rectangle it covers: west below east, south below north, within the map's latitudes."
+                  "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), and at most 360° of longitude whose middle, halfway from west to east, is -180 or more and below 180. A picture across the antimeridian takes an east beyond 180, such as west 170 and east 185."
                 }
               ]
             }
@@ -4339,7 +4451,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "): the app's own image, laid under everything else, such as an aerial or satellite photo of an area, or a site's plan; north up, over a rectangle of the earth."
+              "text": "): the app's own image, such as an aerial or satellite photo of an area or a site's plan, laid north up over a rectangle of the earth."
             }
           ]
         },
@@ -4364,7 +4476,130 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", and the map stretches it to the rectangle, turning and tilting it with the map. The map places it as it places its tiles, in Web Mercator. A photo taken straight down whose rows are evenly spaced in latitude differs from that by far less than a pixel over a few kilometers; reproject a picture of a whole region to Web Mercator first."
+              "text": ", and the map stretches it to the rectangle, turning and tilting it with the map. In "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " it lies over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under its roads, labels and buildings in 3D; with "
+            },
+            {
+              "kind": "code",
+              "text": "basemap"
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " it is the whole base."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "MapLibre places the image as it places its tiles, linearly in Web Mercator between its corners. So the image must be north up, its rows along parallels and its columns along meridians. It fits exactly when its rows are evenly spaced in Web Mercator (EPSG:3857). One whose rows are evenly spaced in latitude (EPSG:4326) is off most in its middle row, by about "
+            },
+            {
+              "kind": "code",
+              "text": "R · Δφ · tan φ / 8"
+            },
+            {
+              "kind": "text",
+              "text": " pixels for "
+            },
+            {
+              "kind": "code",
+              "text": "R"
+            },
+            {
+              "kind": "text",
+              "text": " rows over "
+            },
+            {
+              "kind": "code",
+              "text": "Δφ"
+            },
+            {
+              "kind": "text",
+              "text": " radians of latitude "
+            },
+            {
+              "kind": "code",
+              "text": "φ"
+            },
+            {
+              "kind": "text",
+              "text": ". That is "
+            },
+            {
+              "kind": "code",
+              "text": "tan φ · L² / (8 · 6378 km)"
+            },
+            {
+              "kind": "text",
+              "text": " for a picture "
+            },
+            {
+              "kind": "code",
+              "text": "L"
+            },
+            {
+              "kind": "text",
+              "text": " tall: about 0.1 m for 2 km and 0.6 m for 5 km at 49°, growing with the square of the height. In pixels, it stays under half a pixel for 4096 rows over 3 km at mid latitudes; above that, or nearer the poles, reproject the picture to Web Mercator first."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A photo in UTM or a national grid is north up only along one meridian of its zone: its grid north turns away from true north elsewhere, and its rows do not run along parallels. Reproject it to Web Mercator whatever its size ("
+            },
+            {
+              "kind": "code",
+              "text": "gdalwarp -t_srs EPSG:3857"
+            },
+            {
+              "kind": "text",
+              "text": ", say), and give the corners of the reprojected image as "
+            },
+            {
+              "kind": "code",
+              "text": "bounds"
+            },
+            {
+              "kind": "text",
+              "text": ", in degrees."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Each picture is one WebGL texture. A side longer than the GPU's maximum texture size draws nothing, or a black rectangle, and the map hears of no error. 4096 px a side is safe on nearly every GPU; lay a larger image as several pictures."
             }
           ]
         }

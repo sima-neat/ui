@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   ENCODING,
   LOOK,
+  openProblem,
   OUTPUT,
   parseArgs,
   PICTURE,
@@ -17,6 +18,12 @@ const AREA = readFileSync(
   new URL('../projects/showcase/src/app/examples/map/area.ts', import.meta.url),
   'utf8',
 );
+
+/** The README of the showcase's tiles, which says how the picture was drawn, on one line. */
+const README = readFileSync(
+  new URL('../projects/showcase/public/map/README.md', import.meta.url),
+  'utf8',
+).replace(/\s+/g, ' ');
 
 test('computes the bounds MapLibre shows for the view', () => {
   // `map.getBounds()` of MapLibre 6.22 in Chrome, for a 1024 px square canvas at this view.
@@ -46,11 +53,11 @@ test('gives the bounds the examples’ AREA_PICTURE holds, and its address is th
   const number = String.raw`([\d.]+)`;
   const written = AREA.match(
     new RegExp(
-      String.raw`url: 'map/showcase-picture\.webp',\s*bounds: \{ ` +
+      String.raw`src: 'map/showcase-picture\.webp',\s*bounds: \{ ` +
         `west: ${number}, south: ${number}, east: ${number}, north: ${number} \\}`,
     ),
   );
-  assert.ok(written, 'area.ts holds AREA_PICTURE with its url and bounds');
+  assert.ok(written, 'area.ts holds AREA_PICTURE with its src and bounds');
   assert.deepEqual(written.slice(1).map(Number), [
     bounds.west,
     bounds.south,
@@ -67,8 +74,36 @@ test('rounds to six decimals', () => {
   });
 });
 
-test('encodes lossy at its smallest effort', () => {
-  assert.deepEqual(ENCODING, { quality: 75, effort: 6 });
+test('is described in the README of the tiles as it draws: the view, the look, the encoding, the bounds', () => {
+  const { center, zoom, size } = PICTURE;
+  const { west, south, east, north } = roundBounds(pictureBounds(PICTURE));
+  for (const said of [
+    `\`${LOOK.basemap}\` with \`basemapLabels\` \`${LOOK.basemapLabels}\``,
+    `centered on the middle of the area (${center.lon}, ${center.lat})`,
+    `sets the map's \`zoom\` to ${zoom}`,
+    `${size} × ${size} CSS px`,
+    `quality ${ENCODING.quality} at effort ${ENCODING.effort}`,
+    `west ${west}, south ${south}, east ${east}, north ${north}`,
+  ]) {
+    assert.ok(README.includes(said), `the README says: ${said}`);
+  }
+});
+
+test('says what to do when the dev server is not there, and the first line of another error', () => {
+  const address = 'http://localhost:4200/capture/map/looks';
+  const refused = new Error(
+    `page.goto: net::ERR_CONNECTION_REFUSED at ${address}\nCall log:\n  - navigating`,
+  );
+  assert.equal(
+    openProblem(refused, address),
+    `No dev server answers at ${address}: start it with \`npx ng serve showcase\`, or pass ` +
+      '--url with its address',
+  );
+  const other = new Error('page.goto: net::ERR_NAME_NOT_RESOLVED at http://x/\nCall log:');
+  assert.equal(
+    openProblem(other, 'http://x/'),
+    'Could not open http://x/: page.goto: net::ERR_NAME_NOT_RESOLVED at http://x/',
+  );
 });
 
 test('reads its options: the dev server, the output and the browser', () => {
@@ -87,7 +122,6 @@ test('reads its options: the dev server, the output and the browser', () => {
 
 test('takes the map only in the picture’s view, and names what differs otherwise', () => {
   const view = { ...LOOK, center: { ...PICTURE.center }, zoom: PICTURE.zoom };
-  assert.deepEqual(LOOK, { basemap: 'full', basemapLabels: 'none' });
   assert.equal(viewProblem(view), null);
   // The Looks example's own view, as a renamed field would leave it: its first look and its center.
   const looks = { basemap: 'full', basemapLabels: 'auto', center: { lat: 48.77866, lon: 9.17793 } };

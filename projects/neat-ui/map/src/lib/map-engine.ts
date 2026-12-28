@@ -1438,7 +1438,15 @@ export class MapEngine {
     this.options.onBusy(busy);
   }
 
-  private readonly onMapError = (event: ErrorEvent): void => {
+  /**
+   * MapLibre reports an error: said to the app once. One of a base source's (a picture that could
+   * not be fetched or decoded, a tile that failed) also asks for a frame while the map is busy:
+   * MapLibre then counts the source as loaded but draws nothing anew, as an error is no change, so
+   * on a still map no `render` would come to end `aria-busy`.
+   */
+  private readonly onMapError = (event: ErrorEvent & { sourceId?: string }): void => {
+    const { sourceId } = event;
+    if (this.busy && sourceId !== undefined && !isDataSource(sourceId)) this.map.triggerRepaint();
     this.report(event.error?.message ?? 'The map reported an error');
   };
 

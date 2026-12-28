@@ -76,10 +76,10 @@ pixel ratio of 1, waits until the map is no longer `aria-busy`, takes it with it
 hidden, and encodes it with sharp (libwebp) as lossy WebP, quality 75 at effort 6: 177 kB, about
 1.4 m a pixel. It prints the bounds of that view, computed as MapLibre lays it out and rounded to
 six decimals (about 0.1 m): west 9.177713, south 48.767454, east 9.197135, north 48.780254.
-`AREA_PICTURE` in the examples' `area.ts` holds them, and the tool's test fails when the two
-differ. Drawn on 2026-12-27; drawn again by the tool, it came out byte for byte the same. A
-picture of a map compresses poorly as WebP, so keep it near 200 kB: a larger one needs fewer pixels
-or a smaller area.
+`AREA_PICTURE` in the examples' `area.ts` holds them. The tool's test fails when the two differ,
+and when this section's view, look, encoding or bounds are not the tool's. Drawn on 2026-12-27;
+drawn again by the tool, it came out byte for byte the same. A picture of a map compresses poorly as
+WebP, so keep it near 200 kB: a larger one needs fewer pixels or a smaller area.
 
 ## License
 

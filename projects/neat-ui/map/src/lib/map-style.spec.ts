@@ -71,22 +71,31 @@ const withTerrain = (basemap: 'full' | 'quiet' | 'none') => ({
 
 /** A picture as `NeatMap` hands it to the style: its address resolved against the document. */
 const PICTURE_GIVEN = {
-  url: 'https://h/area.webp',
+  src: 'https://h/area.webp',
   bounds: { west: 9.18, south: 48.77, east: 9.19, north: 48.78 },
 };
 /** A second picture, a detail inside the first. */
 const DETAIL_GIVEN = {
-  url: 'https://h/detail.png',
+  src: 'https://h/detail.png',
   bounds: { west: 9.182, south: 48.772, east: 9.184, north: 48.774 },
 };
 const withPictures = (
   basemap: 'full' | 'quiet' | 'none',
-  pictures: readonly ({ url: string; bounds: typeof PICTURE_GIVEN.bounds } | null)[] = [
+  pictures: readonly ({ src: string; bounds: typeof PICTURE_GIVEN.bounds } | null)[] = [
     PICTURE_GIVEN,
   ],
 ) => ({ ...input(basemap), pictures });
 /** Whether a source's or a layer's id is one of the pictures'. */
 const isPicture = (id: string) => id.startsWith('picture-');
+/**
+ * The layer the pictures follow in each look: the last of the areas (the flat buildings' outline)
+ * over the base map's land use, parks, water and hillshade, or the background without a base map.
+ */
+const PICTURES_AFTER = {
+  full: 'building-line',
+  quiet: 'building-line',
+  none: 'background',
+} as const;
 
 /** A layer as the specs read it: any property, since the style spec's own types are a union. */
 interface Layer {
@@ -845,7 +854,7 @@ describe('mapStyle, the pictures', () => {
       expect(layers(style).filter((l) => isPicture(l.id))).toEqual([]);
     });
 
-    it(`lays a picture over the ${basemap} background, under everything else`, () => {
+    it(`lays a picture over the ${basemap} look's ground, under the rest`, () => {
       const style = mapStyle(withPictures(basemap));
       expect(style.sources[pictureId(0)]).toEqual({
         type: 'image',
@@ -858,10 +867,11 @@ describe('mapStyle, the pictures', () => {
           [9.18, 48.77],
         ],
       });
-      const [background, picture] = layers(style);
-      expect(background.id).toBe('background');
+      const ids = layers(style).map((l) => l.id);
+      const at = ids.indexOf(pictureId(0));
+      expect(ids[at - 1]).toBe(PICTURES_AFTER[basemap]);
       // No fade: the frame that ends `aria-busy` shows the picture whole, not on its way in.
-      expect(picture).toEqual({
+      expect(layers(style)[at]).toEqual({
         id: pictureId(0),
         type: 'raster',
         source: pictureId(0),
@@ -870,14 +880,12 @@ describe('mapStyle, the pictures', () => {
       expect(layers(style).filter((l) => l.source === pictureId(0))).toHaveLength(1);
     });
 
-    it(`lays the pictures in the list’s order over the ${basemap} background, the first lowest`, () => {
+    it(`lays the pictures in the list’s order over the ${basemap} look's ground, the first lowest`, () => {
       const style = mapStyle(withPictures(basemap, [PICTURE_GIVEN, DETAIL_GIVEN]));
-      const [background, first, second, next] = layers(style);
-      expect([background.id, first.id, second.id]).toEqual([
-        'background',
-        pictureId(0),
-        pictureId(1),
-      ]);
+      const all = layers(style);
+      const at = all.findIndex((l) => l.id === PICTURES_AFTER[basemap]);
+      const [first, second, next] = all.slice(at + 1);
+      expect([first.id, second.id]).toEqual([pictureId(0), pictureId(1)]);
       expect(isPicture(next.id)).toBe(false);
       expect(first).toMatchObject({ source: pictureId(0), paint: { 'raster-fade-duration': 0 } });
       expect(second).toMatchObject({ source: pictureId(1), paint: { 'raster-fade-duration': 0 } });
@@ -895,9 +903,10 @@ describe('mapStyle, the pictures', () => {
 
     it(`draws nothing for a picture drawn as nothing in ${basemap}, the others under their own ids`, () => {
       const style = mapStyle(withPictures(basemap, [null, DETAIL_GIVEN]));
+      const ids = layers(style).map((l) => l.id);
       expect(Object.keys(style.sources).filter(isPicture)).toEqual([pictureId(1)]);
-      expect(layers(style).map((l) => l.id)[1]).toBe(pictureId(1));
-      expect(layers(style).filter((l) => isPicture(l.id))).toHaveLength(1);
+      expect(ids[ids.indexOf(PICTURES_AFTER[basemap]) + 1]).toBe(pictureId(1));
+      expect(ids.filter(isPicture)).toHaveLength(1);
     });
 
     it(`changes nothing else of the ${basemap} style`, () => {
@@ -912,16 +921,31 @@ describe('mapStyle, the pictures', () => {
     });
   }
 
-  it('lie under the extras and the hillshade, which the full and quiet looks draw over the land', () => {
-    const style = mapStyle({
-      ...withExtras('full'),
-      terrain: TERRAIN_SPEC,
-      pictures: [PICTURE_GIVEN, DETAIL_GIVEN],
+  for (const basemap of ['full', 'quiet'] as const) {
+    it(`lie in ${basemap} over the areas and the hillshade, under the extras, the roads, the labels and the 3D buildings`, () => {
+      const given = { ...withExtras(basemap), terrain: TERRAIN_SPEC };
+      const plain = layers(mapStyle(given)).map((l) => l.id);
+      const order = layers(mapStyle({ ...given, pictures: [PICTURE_GIVEN, DETAIL_GIVEN] })).map(
+        (l) => l.id,
+      );
+      const cut = plain.indexOf('building-line') + 1;
+      const [under, over] = [plain.slice(0, cut), plain.slice(cut)];
+      expect(order).toEqual([...under, pictureId(0), pictureId(1), ...over]);
+      for (const id of ['landuse-alt', 'park', 'hillshade', 'water', 'waterway', 'building']) {
+        expect(under, id).toContain(id);
+      }
+      for (const id of [
+        'extras-hedge-area',
+        'extras-tree',
+        'road-tunnel-service-casing',
+        'road-major-fill',
+        'rail',
+        'boundary',
+        'road-name',
+        'building-3d',
+      ]) {
+        expect(over, id).toContain(id);
+      }
     });
-    const order = layers(style).map((l) => l.id);
-    expect(order.indexOf(pictureId(0))).toBe(1);
-    expect(order.indexOf(pictureId(1))).toBe(2);
-    expect(order.indexOf('hillshade')).toBeGreaterThan(2);
-    expect(order.indexOf('extras-tree')).toBeGreaterThan(2);
-  });
+  }
 });

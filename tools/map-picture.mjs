@@ -117,18 +117,42 @@ export function viewProblem(shown, picture = PICTURE, look = LOOK) {
   );
 }
 
+/**
+ * Why the dev server's page at `address` could not be opened, from Playwright's `error`: a refused
+ * connection names the dev server and `--url`; any other error is its first line.
+ */
+export function openProblem(error, address) {
+  const [first] = String(error?.message ?? error).split('\n');
+  if (first.includes('ERR_CONNECTION_REFUSED')) {
+    return (
+      `No dev server answers at ${address}: start it with \`npx ng serve showcase\`, ` +
+      'or pass --url with its address'
+    );
+  }
+  return `Could not open ${address}: ${first}`;
+}
+
 /** Resolves once the map has not been `aria-busy` for a second, or throws after a minute. */
 async function settled(page) {
+  const unsettled = () => new Error('The map did not settle within a minute');
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
-    await page.waitForFunction(
-      () => !document.querySelector('neat-map')?.hasAttribute('aria-busy'),
-    );
+    try {
+      // At least 1 ms: Playwright takes a timeout of 0 for none.
+      await page.waitForFunction(
+        () => !document.querySelector('neat-map')?.hasAttribute('aria-busy'),
+        undefined,
+        { timeout: Math.max(1, deadline - Date.now()) },
+      );
+    } catch (error) {
+      if (error?.name === 'TimeoutError') throw unsettled();
+      throw error;
+    }
     await page.waitForTimeout(1000);
     if (await page.evaluate(() => !document.querySelector('neat-map').hasAttribute('aria-busy')))
       return;
   }
-  throw new Error('The map did not settle within a minute');
+  throw unsettled();
 }
 
 /** Draws the picture from the dev server at `url` into `out`; resolves with its bytes' length. */
@@ -144,13 +168,20 @@ export async function drawPicture({ url, out, channel }) {
       deviceScaleFactor: 1,
     });
     await page.addInitScript((key) => localStorage.setItem(key, 'light'), SCHEME_KEY);
-    await page.goto(`${url}/capture/map/looks`);
+    const address = `${url}/capture/map/looks`;
+    try {
+      await page.goto(address);
+    } catch (error) {
+      throw new Error(openProblem(error, address));
+    }
     await page.waitForSelector('neat-map canvas');
     await page.evaluate(
       ({ center, size, look }) => {
         const { ng } = globalThis;
         if (!ng?.getComponent) throw new Error('No Angular dev-mode API: run the dev server');
-        const looks = ng.getComponent(document.querySelector('app-looks'));
+        const example = document.querySelector('app-looks');
+        if (!example) throw new Error('The capture route shows no Looks example (`app-looks`)');
+        const looks = ng.getComponent(example);
         looks.looks = [{ basemap: look.basemap, labels: look.basemapLabels, name: 'picture' }];
         looks.center = center;
         ng.applyChanges(looks);
@@ -198,7 +229,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.error(error.message);
     process.exit(2);
   }
-  const bytes = await drawPicture(options);
-  console.log(`${options.out}: ${Math.round(bytes / 1000)} kB`);
-  console.log(`bounds: ${JSON.stringify(roundBounds(pictureBounds(PICTURE)))}`);
+  drawPicture(options).then(
+    (bytes) => {
+      console.log(`${options.out}: ${Math.round(bytes / 1000)} kB`);
+      console.log(`bounds: ${JSON.stringify(roundBounds(pictureBounds(PICTURE)))}`);
+    },
+    (error) => {
+      console.error(error.message);
+      process.exit(1);
+    },
+  );
 }

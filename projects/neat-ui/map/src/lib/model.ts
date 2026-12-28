@@ -86,15 +86,31 @@ export interface NeatMapBounds {
 }
 
 /**
- * One of the map's base pictures (`NeatMap`'s `pictures`): the app's own image, laid under
- * everything else, such as an aerial or satellite photo of an area, or a site's plan; north up,
- * over a rectangle of the earth.
+ * One of the map's base pictures (`NeatMap`'s `pictures`): the app's own image, such as an aerial
+ * or satellite photo of an area or a site's plan, laid north up over a rectangle of the earth.
  *
  * Its top edge lies on `bounds.north` and its left edge on `bounds.west`, and the map stretches it
- * to the rectangle, turning and tilting it with the map. The map places it as it places its tiles,
- * in Web Mercator. A photo taken straight down whose rows are evenly spaced in latitude differs
- * from that by far less than a pixel over a few kilometers; reproject a picture of a whole region
- * to Web Mercator first.
+ * to the rectangle, turning and tilting it with the map. In `full` and `quiet` it lies over the base
+ * map's areas (land use, parks, water, the flat buildings, the hillshade) and under its roads,
+ * labels and buildings in 3D; with `basemap` `none` it is the whole base.
+ *
+ * MapLibre places the image as it places its tiles, linearly in Web Mercator between its corners.
+ * So the image must be north up, its rows along parallels and its columns along meridians. It fits
+ * exactly when its rows are evenly spaced in Web Mercator (EPSG:3857). One whose rows are evenly
+ * spaced in latitude (EPSG:4326) is off most in its middle row, by about `R · Δφ · tan φ / 8`
+ * pixels for `R` rows over `Δφ` radians of latitude `φ`. That is `tan φ · L² / (8 · 6378 km)` for a
+ * picture `L` tall: about 0.1 m for 2 km and 0.6 m for 5 km at 49°, growing with the square of the
+ * height. In pixels, it stays under half a pixel for 4096 rows over 3 km at mid latitudes; above
+ * that, or nearer the poles, reproject the picture to Web Mercator first.
+ *
+ * A photo in UTM or a national grid is north up only along one meridian of its zone: its grid
+ * north turns away from true north elsewhere, and its rows do not run along parallels. Reproject
+ * it to Web Mercator whatever its size (`gdalwarp -t_srs EPSG:3857`, say), and give the corners of
+ * the reprojected image as `bounds`, in degrees.
+ *
+ * Each picture is one WebGL texture. A side longer than the GPU's maximum texture size draws
+ * nothing, or a black rectangle, and the map hears of no error. 4096 px a side is safe on nearly
+ * every GPU; lay a larger image as several pictures.
  */
 export interface NeatMapPicture {
   /**
@@ -102,8 +118,13 @@ export interface NeatMapPicture {
    * `tiles` is. On another origin its server must allow the page's origin (CORS), since the map
    * fetches it.
    */
-  readonly url: string;
-  /** The rectangle it covers: west below east, south below north, within the map's latitudes. */
+  readonly src: string;
+  /**
+   * The rectangle it covers: west below east, south below north, latitudes within the map's
+   * (±85.051129), and at most 360° of longitude whose middle, halfway from west to east, is -180 or
+   * more and below 180. A picture across the antimeridian takes an east beyond 180, such as west
+   * 170 and east 185.
+   */
   readonly bounds: NeatMapBounds;
 }
 
@@ -246,7 +267,10 @@ export interface NeatMapGrid {
   readonly columns: number;
   /** How many cells down, north to south: a whole number above 0. */
   readonly rows: number;
-  /** The rectangle the cells cover. */
+  /**
+   * The rectangle the cells cover, by the rule a base picture's bounds follow
+   * (`NeatMapPicture.bounds`): a grid outside it is drawn as nothing.
+   */
   readonly bounds: NeatMapBounds;
 }
 

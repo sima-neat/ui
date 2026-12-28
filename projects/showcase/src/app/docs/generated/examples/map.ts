@@ -118,7 +118,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -338,7 +338,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -564,7 +564,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -696,7 +696,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -859,7 +859,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -1227,7 +1227,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -1595,7 +1595,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -1830,7 +1830,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -2036,7 +2036,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -2380,7 +2380,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -2633,7 +2633,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -2839,7 +2839,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -3154,7 +3154,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -3449,7 +3449,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -3803,7 +3803,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -4106,7 +4106,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],
@@ -4355,7 +4355,23 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " no tile is drawn over them. Here a list of one, with a track round the loop; several are drawn in the list's order, a later one over an earlier one, such as a sharper photo of a detail over a wider one."
+            "text": " they are the whole base. In "
+          },
+          {
+            "kind": "code",
+            "text": "full"
+          },
+          {
+            "kind": "text",
+            "text": " and "
+          },
+          {
+            "kind": "code",
+            "text": "quiet"
+          },
+          {
+            "kind": "text",
+            "text": " the base map's roads and labels would lie over them. Here a list of one, with a track round the loop; several are drawn in the list's order, a later one over an earlier one, such as a sharper photo of a detail over a wider one."
           }
         ]
       },
@@ -4364,7 +4380,15 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves, so the map needs no tiles and no network. Without a base map the map credits no tiles; the app credits the picture's sources in "
+            "text": "The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves. Without a base map the map reads no tile ("
+          },
+          {
+            "kind": "code",
+            "text": "tiles"
+          },
+          {
+            "kind": "text",
+            "text": " is required, and not read), so it needs no network. It credits no tiles either; the app credits the picture's sources in "
           },
           {
             "kind": "code",
@@ -4433,7 +4457,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_TERRAIN: NeatMapTerrain = { tiles: "],["string","'map/showcase-terrain.pmtiles'"],["text"," };\n\n"],
           ["comment","/**\n * A picture of the middle of the area, north up, standing in for an aerial photo: the showcase's\n * own tiles drawn once in the `full` look, light and without labels, 1024 px square at about 1.4 m\n * a pixel, saved as one WebP file (the README of the tiles says how).\n */"],
           ["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  url: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," AREA_PICTURE: NeatMapPicture = {\n  src: "],
           ["string","'map/showcase-picture.webp'"],["text",",\n  bounds: { west: 9.177713, south: 48.767454, east: 9.197135, north: 48.780254 },\n};\n\n"],
           ["comment","/**\n * The picture's credits, which the app gives in `attribution`: it is drawn from the tiles, whose\n * data and schema the map credits itself only while it draws them.\n */"],
           ["text","\n"],

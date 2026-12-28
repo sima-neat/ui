@@ -5,9 +5,11 @@
  * and no layer until then; a style given over a loaded one is applied at once as a diff, which
  * keeps a source whose description is unchanged (a GeoJSON source's data set anew, as MapLibre's
  * diff does) and fires `style.load` when anything changed. It fires `dataloading` where MapLibre
- * does for what the engine reads: a style loaded from scratch (`dataType` `style`) and a GeoJSON
- * source given data (`dataType` `source`, with its `sourceId`); a source is loaded (`loaded`,
- * which `isSourceLoaded` reads) until a spec says otherwise.
+ * does for what the engine reads: a style loaded from scratch (`dataType` `style`), a GeoJSON
+ * source given data and an image source made with a `url` (`dataType` `source`, with its
+ * `sourceId`). A source is loaded (`loaded`, which `isSourceLoaded` reads) until a spec says
+ * otherwise, but for an image source with a `url`: it loads when the spec says (`finishImage`),
+ * and a failed one is loaded too, with an `error` naming its source, as MapLibre counts it.
  *
  * Custom layers live as MapLibre keeps them: `addLayer` calls a custom layer's `onAdd` with the
  * map's WebGL context (a `FakeGL`), `removeLayer` its `onRemove`; a diff keeps them, each after the
@@ -92,6 +94,17 @@ function checkLngLat([lng, lat]: readonly number[]): void {
     throw new Error('Invalid LngLat latitude value: must be between -90 and 90');
 }
 
+/**
+ * Throws as MapLibre's `setCoordinates` does for corners whose middle is off the world: it keeps an
+ * image in the tile around the middle of its corners (`getCoordinatesCenterTileID`), and a tile's x
+ * must lie on the world, 0 or more and below 1 in Web Mercator.
+ */
+function checkMiddle(coordinates: readonly number[][]): void {
+  const xs = coordinates.map(([lng]) => (180 + lng) / 360);
+  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+  if (!(middle >= 0 && middle < 1)) throw new Error(`x=${middle} outside of bounds`);
+}
+
 /** Throws for bounds MapLibre's `LngLat` refuses: a NaN corner, or a latitude beyond ±90. */
 function checkBounds(bounds: unknown): void {
   if (bounds) (bounds as number[][]).forEach(checkLngLat);
@@ -127,7 +140,8 @@ export class FakeGeoJSONSource extends FakeSourceBase {
 
 /**
  * An image source of the fake map: the image and corners it holds, and each `updateImage` and
- * `setCoordinates`.
+ * `setCoordinates`. One made with a `url` loads its image, as MapLibre's does: not loaded until the
+ * map's `finishImage`.
  */
 export class FakeImageSource extends FakeSourceBase {
   readonly type = 'image';
@@ -141,10 +155,15 @@ export class FakeImageSource extends FakeSourceBase {
   ) {
     super();
     coordinates.forEach(checkLngLat);
+    this.loaded = !('url' in spec && spec.url !== undefined);
   }
-  /** As MapLibre's: four corners, each a valid position; the image is not uploaded again. */
+  /**
+   * As MapLibre's: four corners, each a valid position, whose middle lies on the world; the image is
+   * not uploaded again.
+   */
   setCoordinates(coordinates: number[][]): this {
     coordinates.forEach(checkLngLat);
+    checkMiddle(coordinates);
     this.moves.push(coordinates);
     this.coordinates = coordinates;
     return this;
@@ -489,8 +508,7 @@ export class FakeMap {
     const style = this.pendingStyle;
     if (!style) throw new Error('No style waits to load');
     this.pendingStyle = null;
-    for (const [id, spec] of Object.entries(style.sources))
-      this.sources.set(id, this.makeSource(id, spec));
+    for (const [id, spec] of Object.entries(style.sources)) this.putSource(id, spec);
     this.layers = style.layers.map((layer) => structuredClone(layer));
     this.terrain = style.terrain ?? null;
     this.styleLoaded = true;
@@ -520,15 +538,38 @@ export class FakeMap {
     return this.terrain ? this.elevation(lngLat[0], lngLat[1]) : null;
   }
 
-  /** A source of `spec` known as `id`, whose loads this map fires as MapLibre's map does. */
-  private makeSource(id: string, spec: SourceSpecification): FakeAnySource {
-    if (spec.type === 'geojson') {
-      return new FakeGeoJSONSource(spec, spec.data, () =>
-        this.fire('dataloading', { dataType: 'source', sourceId: id }),
-      );
+  /**
+   * Ends the load of the image source `id`, made with a `url`, as MapLibre's ends when the image
+   * arrives or its request fails: the source is loaded either way, and a failed one fires `error`
+   * with its `sourceId`, as MapLibre's map hears of it.
+   */
+  finishImage(id: string, { failed = false } = {}): void {
+    const source = this.sources.get(id);
+    if (!(source instanceof FakeImageSource) || source.loaded) {
+      throw new Error(`No image source "${id}" is loading`);
     }
-    if (spec.type === 'image') return new FakeImageSource(spec, spec.coordinates as number[][]);
-    return new FakeSource(spec);
+    source.loaded = true;
+    if (failed) {
+      const url = 'url' in source.spec ? source.spec.url : undefined;
+      this.fire('error', { error: new Error(`Could not load image ${url}`), sourceId: id });
+    }
+  }
+
+  /**
+   * Puts a source of `spec` into the style as `id`, whose loads this map fires as MapLibre's map
+   * does: an image source with a `url` starts loading once it is in the style.
+   */
+  private putSource(id: string, spec: SourceSpecification): void {
+    const loading = () => this.fire('dataloading', { dataType: 'source', sourceId: id });
+    if (spec.type === 'geojson') {
+      this.sources.set(id, new FakeGeoJSONSource(spec, spec.data, loading));
+    } else if (spec.type === 'image') {
+      const source = new FakeImageSource(spec, spec.coordinates as number[][]);
+      this.sources.set(id, source);
+      if (!source.loaded) loading();
+    } else {
+      this.sources.set(id, new FakeSource(spec));
+    }
   }
 
   private applyDiff(style: StyleSpecification): void {
@@ -550,7 +591,7 @@ export class FakeMap {
         }
         continue;
       }
-      this.sources.set(id, this.makeSource(id, spec));
+      this.putSource(id, spec);
       changed = true;
     }
     const own = this.layers.filter((layer) => !isCustom(layer));
@@ -608,7 +649,7 @@ export class FakeMap {
     this.checkLoaded();
     if (this.sources.has(id)) throw new Error(`Source "${id}" already exists.`);
     this.record('addSource', [id, spec]);
-    this.sources.set(id, this.makeSource(id, spec));
+    this.putSource(id, spec);
     return this;
   }
   removeSource(id: string): this {

@@ -218,16 +218,18 @@ function modelAddress(address: string, assets: string, base: string): string {
  * OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the
  * app cuts with the kit's profile (below), drawn in `full` and `quiet`.
  *
- * `pictures` lays base pictures, the app's own images, under everything else, each north up over
- * its bounds: an aerial or satellite photo of the area, or a site's plan. Several are drawn in the
- * list's order, a later one over an earlier one. With `basemap` `none` they are the whole base,
- * which the app serves as files, with no tiles; credit their sources in `attribution`.
+ * `pictures` lays base pictures, the app's own images, each north up over its bounds: an aerial or
+ * satellite photo of the area, or a site's plan. In `full` and `quiet` they lie over the base map's
+ * areas and under its roads and labels, so a photo shows with the streets and names over it. With
+ * `basemap` `none` they are the whole base, which the app serves as files, and no tile is read.
+ * Several are drawn in the list's order, a later one over an earlier one. Credit their sources in
+ * `attribution`.
  *
  * ```html
  * <neat-map
  *   [tiles]="tiles"
  *   basemap="none"
- *   [pictures]="[{ url: 'site.webp', bounds: siteBounds }]"
+ *   [pictures]="[{ src: 'site.webp', bounds: siteBounds }]"
  *   [attribution]="['Imagery: Survey office']"
  *   label="The site"
  *   [center]="center"
@@ -383,8 +385,9 @@ function modelAddress(address: string, assets: string, base: string): string {
  * changes at most once a second.
  *
  * While it loads the base map (the style, its tiles and their fonts, the extras' tiles and the
- * pictures), the figure is `aria-busy`, until they are loaded and drawn. The app's data never makes
- * it busy, so frames at 20 Hz leave it as it is.
+ * pictures), the figure is `aria-busy`, until they are loaded and drawn; a picture or a tile that
+ * fails to load ends it too. The app's data never makes it busy, so frames at 20 Hz leave it as it
+ * is.
  *
  * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
  * map." instead.
@@ -503,6 +506,9 @@ export class NeatMap {
   /**
    * The tile source: `NEAT_MAP_OPENFREEMAP`, a TileJSON address, or the address of a `.pmtiles`
    * file, absolute or relative to the document.
+   *
+   * With `basemap` `none` the map reads no tile, so this is required but not read: any value does,
+   * such as `NEAT_MAP_OPENFREEMAP`, which then fetches nothing.
    */
   readonly tiles = input.required<NeatMapTiles>();
   /**
@@ -535,20 +541,32 @@ export class NeatMap {
    */
   readonly terrain = input<NeatMapTerrain | null>(null);
   /**
-   * The base pictures (`NeatMapPicture`): the app's own images laid under everything else, such as
-   * aerial or satellite photos of the area, or a site's plan, each north up over its `bounds`. They
-   * are drawn in the list's order, the first lowest, so a later one lies over an earlier one where
-   * they meet: a sharper photo of a detail over a wider one. With `basemap` `none` they are the
-   * whole base, which needs no tiles and no network when the app serves the files; in `full` and
-   * `quiet` the base map's areas, roads and labels lie over them. The app's data draws over them in
-   * every look. They are the same in both schemes, as a photo is.
+   * The base pictures (`NeatMapPicture`): the app's own images, such as aerial or satellite photos
+   * of the area, or a site's plan, each north up over its `bounds`. They are drawn in the list's
+   * order, the first lowest, so a later one lies over an earlier one where they meet: a sharper
+   * photo of a detail over a wider one.
    *
-   * While they load, the figure is `aria-busy`, until every one is loaded and drawn, as for the
-   * base map's tiles. A picture whose bounds are outside the world draws nothing, said once in dev
-   * mode with its index; the others still draw. The map knows a picture by its index, so one
-   * inserted or removed before others makes the map load the later ones again. The map credits
-   * nothing for them: give their sources' credits in `attribution`. The empty list, the default,
-   * draws none.
+   * In `full` and `quiet` they lie over the base map's areas (land use, parks, water, the flat
+   * buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its
+   * labels and its buildings in 3D: a photo with the streets and names over it. With `basemap`
+   * `none` they are the whole base, and the map reads no tile (`tiles` is still required), so it
+   * needs no network when the app serves the files. The app's data draws over them in every look.
+   * They are the same in both schemes, as a photo is.
+   *
+   * While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed,
+   * as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS
+   * request, an image that does not decode) draws nothing and is said once in dev mode. A picture
+   * whose bounds are outside the world draws nothing, said once in dev mode with its index; the
+   * others still draw.
+   *
+   * The map knows a picture by its index. A picture whose `src` or bounds change, and every picture
+   * after one inserted, removed or moved, is loaded again as a new image: until it is drawn, its
+   * rectangle shows what lies under it.
+   *
+   * Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a
+   * side; `NeatMapPicture` says more, and when to reproject a photo to Web Mercator. The map
+   * credits nothing for them: give their sources' credits in `attribution`. The empty list, the
+   * default, draws none.
    */
   readonly pictures = input<readonly NeatMapPicture[]>([]);
   /**
@@ -899,8 +917,8 @@ export class NeatMap {
   /**
    * The picture at `index` in `pictures` as the style draws it, its address resolved against
    * `baseURI` as `tiles` is; null for one whose bounds are outside the world, which is said once
-   * per index in dev mode: MapLibre throws for a corner that is no number and cannot place one
-   * beyond its latitudes.
+   * per index in dev mode: MapLibre throws for a corner that is no number or for a middle
+   * longitude off the world, and cannot place one beyond its latitudes.
    */
   private drawnPicture(
     picture: NeatMapPicture,
@@ -913,7 +931,7 @@ export class NeatMap {
       sayOnce(this.said, `picture ${index} bounds`, words);
       return null;
     }
-    return { url: new URL(picture.url, baseURI).href, bounds: picture.bounds };
+    return { src: new URL(picture.src, baseURI).href, bounds: picture.bounds };
   }
 
   /**

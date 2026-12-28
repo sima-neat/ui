@@ -1496,31 +1496,52 @@ and a style language are where a renderer's years go.
   extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s doc holds the how-to for an
   app's own tiles (the map region command, below). The showcase's extras are
   `showcase-extras.pmtiles`, 80 kB.
-- **The base pictures** (`pictures`, a list of `NeatMapPicture`: an address and north-up `bounds`
-  each) are the app's own images as the base, such as aerial or satellite photos or a site's plan:
-  for each an image source and a raster layer, `picture-<index>` (`pictureId`, from `PICTURE`), that
-  `mapStyle` puts right after the background in the list's order, the first lowest, under everything
-  else, in every look. In `full` and `quiet` the base map's areas, roads and labels lie over them;
-  with `none` they are the whole base, files the app serves, with no tiles. Why a list: an app lays
+- **The base pictures** (`pictures`, a list of `NeatMapPicture`: a `src` and north-up `bounds` each)
+  are the app's own images as the base, such as aerial or satellite photos or a site's plan: for
+  each an image source and a raster layer, `picture-<index>` (`pictureId`, from `PICTURE`), in the
+  list's order, the first lowest, in every look. In `full` and `quiet` `mapStyle` puts them right
+  after the base map's areas (`areas`: land use, parks, water and waterways, the flat buildings and
+  their outlines, and the hillshade), so they lie under the extras, the roads, paths, rails and
+  boundaries, the labels and the buildings in 3D: a photo with the streets and names over it, the
+  usual satellite view. With `none` they lie just over the background and are the whole base, files
+  the app serves, with no tiles read (`tiles` is still required). The app's data lies over them in
+  every look. Why over the areas (decided 2026-12-28; first they lay under everything of the base
+  map): the areas are opaque fills, so in `full` and `quiet` they hid most of a photo. Why the
+  hillshade under them: a photo shows the ground's own light and shade, a hillshade over it would
+  shade it twice, and under them it still shades the land around them. Why a list: an app lays
   several, such as a sharper photo of a detail over a wider one. Each is one image MapLibre loads
-  whole, so a large photo cut into a tile pyramid is not a list of pictures but would be an input of
-  its own. Why in the style and not a source the engine adds as it adds a grid's: the pictures
-  change rarely, so a new style's diff replaces a picture's source only when its address or bounds
-  change, a scheme switch leaves them, and they are base sources like the tiles, so they count for
-  `aria-busy` with no code of their own: the figure is busy until every one is loaded and drawn. The
-  ids follow the index, so a picture inserted or removed before others gives the later ones new ids,
-  and MapLibre loads them again. Each address resolves against `document.baseURI` as the tiles'
-  does. Their layers have no fade, so the frame that ends `aria-busy` shows them whole, and
-  `docs:capture`, which waits for that, takes them whole. A picture whose bounds are outside the
-  world (`boundsProblem` in `mercator.ts`, the check a grid's image takes too) draws nothing and is
-  said once per map and index in dev mode, since MapLibre throws for a corner that is no number; the
-  others still draw, each under its own index's id, so a picture's source stays when one before it
-  is drawn as nothing. The map credits nothing for them: the app gives their sources' credits in
-  `attribution`. MapLibre places an image linearly in Web Mercator, which a north-up photo whose
-  rows are evenly spaced in latitude matches to far below a pixel over a few kilometers. The
-  showcase's base picture, `showcase-picture.webp` (177 kB), is its own tiles drawn by
-  `tools/map-picture.mjs` (which its README says how to run, and whose test holds the examples'
-  `AREA_PICTURE` to the bounds it prints).
+  whole, one WebGL texture: a side over the GPU's maximum texture size draws nothing or black, with
+  no error MapLibre reports, and 4096 px a side is safe on nearly every GPU. So a large photo cut
+  into a tile pyramid is not a list of pictures but would be an input of its own. Why in the style
+  and not a source the engine adds as it adds a grid's: the pictures change rarely, so a new style's
+  diff replaces a picture's source only when its address or bounds change, a scheme switch leaves
+  them, and they are base sources like the tiles, so they count for `aria-busy` with no busy
+  logic of their own: the figure is busy until every one is loaded and drawn. A picture that fails to load (a
+  404, a refused CORS request, an image that does not decode) ends its load too: MapLibre counts the
+  source as loaded and fires `error` with its `sourceId`, but draws no frame for it, so the engine
+  asks for one (`triggerRepaint`) on an error of a base source while busy, or a still map would stay
+  busy. The ids follow the index, so a picture inserted, removed or moved before others gives the
+  later ones new ids, and a picture whose `src` or bounds change gets a new source: MapLibre loads
+  each again as a new image, and until it is drawn its rectangle shows what lies under it. Each
+  address resolves against `document.baseURI` as the tiles' does. Their layers have no fade, so the
+  frame that ends `aria-busy` shows them whole, and `docs:capture`, which waits for that, takes them
+  whole. A picture whose bounds are outside the world (`boundsProblem` in `mercator.ts`, the check a
+  grid's image takes too) draws nothing and is said once per map and index in dev mode; the others
+  still draw, each under its own index's id, so a picture's source stays when one before it is drawn
+  as nothing. The check holds what MapLibre can place: finite edges, west below east, south below
+  north, the latitudes within the projection's, and a longitude middle of -180 or more and below
+  180, since MapLibre keeps an image in the tile around its middle and throws for a middle off the
+  world; the kit also caps the width at 360° of longitude, its own limit, not MapLibre's (so 170 to 185 crosses the antimeridian, and 175 to 185 is refused). A grid
+  whose bounds fail it is dropped before the engine, whose `setCoordinates` would throw out of the
+  frame. The map credits nothing for the pictures: the app gives their sources' credits in
+  `attribution`. MapLibre places an image linearly in Web Mercator between its corners, so a picture
+  must be north up with rows along parallels; it is exact with rows evenly spaced in Web Mercator,
+  and one whose rows are evenly spaced in latitude is off in its middle by about
+  `tan φ · L² / (8 · 6378 km)` for a height `L` (0.1 m over 2 km and 0.6 m over 5 km at 49°). A
+  photo in UTM or a national grid is reprojected to Web Mercator first, whatever its size;
+  `NeatMapPicture`'s doc says it for apps. The showcase's base picture, `showcase-picture.webp` (177
+  kB), is its own tiles drawn by `tools/map-picture.mjs` (which its README says how to run, and
+  whose test holds the examples' `AREA_PICTURE` and the README's numbers to it).
 - **The map region command** (`npx neat-map-region`, the package's `bin` entry) cuts an app's own
   tiles in one call: for shapes (`--box` in degrees, `--around` a point with a width and height in
   meters, or a named region of `bin/map-regions.json`, the map areas of nuScenes, each with the
@@ -1589,8 +1610,8 @@ and a style language are where a renderer's years go.
   `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
   `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
   road's segments overlap where they meet, and a half transparent road showed a darker bead at every
-  join. `none` is the land's color with no tile source, so it fetches no tile; the base pictures lie
-  just over the land in every look.
+  join. `none` is the land's color with no tile source, so it fetches no tile. The base pictures
+  lie over the areas and under the roads in `full` and `quiet`, and just over the land in `none`.
 - **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
   land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium, path,
   rail, boundary, tree, barrier, label, label-muted, label-water and label-halo. The land is the
@@ -1606,10 +1627,11 @@ and a style language are where a renderer's years go.
   another worker address is said once in dev mode, and the first one stays. The figure is
   `aria-busy` from the map's start and from each load of a style built from scratch, of the base
   map's tiles or of the pictures, until they are loaded and a frame has drawn them (MapLibre's
-  `render` or `idle` with the style and every base source loaded). The app's data and grids never
-  make it busy: each `setData` is a load in MapLibre, and counting them turned `aria-busy` and
-  change detection on and off with every frame, or kept it on under a steady stream, where `idle`
-  never comes.
+  `render` or `idle` with the style and every base source loaded, a failed one counting as
+  loaded; on an error of a base source the engine asks for that frame). The app's data and grids
+  never make it busy: each `setData` is a load in MapLibre, and counting them turned `aria-busy`
+  and change detection on and off with every frame, or kept it on under a steady stream, where
+  `idle` never comes.
   The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
   each model it changed once per animation frame, back in Angular's zone, and an app's write equal
   to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is

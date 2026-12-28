@@ -14,25 +14,33 @@ export const holdLatitude = (lat: number): number =>
   Math.min(Math.max(lat, -MAX_LATITUDE), MAX_LATITUDE);
 
 /**
- * Why an image cannot be laid over `bounds` (a grid's, the picture's), in words with its values;
- * null where it can: west below east, south below north, every edge a finite number and the
- * latitudes within the projection's.
+ * Why an image cannot be laid over `bounds` (a grid's, a base picture's), in words with its values;
+ * null where it can: every edge a finite number, west below east, south below north, the latitudes
+ * within the projection's, and at most 360° of longitude whose middle lies at -180 or more and
+ * below 180. Why the middle: MapLibre keeps an image in the tile around its middle and throws for a
+ * middle off the world (`x=… outside of bounds`), so a rectangle across the antimeridian is laid
+ * with an east beyond 180, as long as its middle stays below 180 (170 to 185, not 175 to 185).
  */
 export function boundsProblem(bounds: NeatMapBounds): string | null {
   const { west, south, east, north } = bounds;
   const onMap = (lat: number) => Math.abs(lat) <= MAX_LATITUDE;
+  const middle = (west + east) / 2;
   if (
     [west, south, east, north].every(Number.isFinite) &&
     west < east &&
     south < north &&
     onMap(south) &&
-    onMap(north)
+    onMap(north) &&
+    east - west <= 360 &&
+    middle >= -180 &&
+    middle < 180
   ) {
     return null;
   }
   return (
     `its bounds (west ${west}, south ${south}, east ${east}, north ${north}) are outside the ` +
-    `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}`
+    `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}, at most 360° ` +
+    `of longitude, and the middle of west and east at -180 or more and below 180`
   );
 }
 

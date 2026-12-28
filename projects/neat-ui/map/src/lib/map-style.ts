@@ -121,8 +121,9 @@ export interface MapStyleInput {
   terrain: ReturnType<typeof terrainSource> | null;
   /**
    * The app's pictures (`NeatMap`'s `pictures`), each address resolved against the document, in the
-   * list's order: drawn in every look, just over the background, the first lowest. A null is a
-   * picture drawn as nothing; it keeps its place, so the others keep their ids (`pictureId`).
+   * list's order, the first lowest: drawn in every look, in `full` and `quiet` over the areas and
+   * under the extras and the roads, in `none` just over the background. A null is a picture drawn
+   * as nothing; it keeps its place, so the others keep their ids (`pictureId`).
    */
   pictures: readonly (NeatMapPicture | null)[];
   /** How the buildings stand on a tilted map. */
@@ -167,7 +168,7 @@ export const pictureId = (index: number): string => `${PICTURE}-${index}`;
 
 /** A picture's image source: its address, over its bounds. */
 function pictureSource(picture: NeatMapPicture): ImageSourceSpecification {
-  return { type: 'image', url: picture.url, coordinates: boundsCoordinates(picture.bounds) };
+  return { type: 'image', url: picture.src, coordinates: boundsCoordinates(picture.bounds) };
 }
 
 /**
@@ -301,7 +302,10 @@ function hillshade(c: MapColors): LayerSpecification {
   };
 }
 
-/** The land and the areas on it, bottom up. */
+/**
+ * The land and the areas on it, bottom up: what fills the ground, with the hillshade under the water,
+ * the waterways and the flat buildings. The base pictures lie over all of it (`mapStyle`).
+ */
 function areas(c: MapColors, shade: boolean): LayerSpecification[] {
   return [
     fill(
@@ -748,9 +752,13 @@ function labels(c: MapColors, set: BasemapLabelSet): LayerSpecification[] {
  * - `quiet`: the same; its paler colors are the ones it is given (`QUIET_MIXED`).
  * - `none`: the land's color alone, with no tile source, so no tile is fetched, and no labels.
  *
- * With the app's pictures, every look lays them just over its background and under everything
- * else, in the list's order, the first lowest: in `full` and `quiet` the base map's areas, roads
- * and labels lie over them, and in `none` they are the whole base.
+ * With the app's pictures, every look lays them in the list's order, the first lowest. In `full`
+ * and `quiet` they lie over the base map's areas (`areas`: land use, parks, water and waterways, the
+ * flat buildings and the hillshade) and under the extras, the roads, paths, rails and boundaries,
+ * the labels and the buildings in 3D, so a photo shows with the streets and names over it. In
+ * `none` they lie just over the background and are the whole base. Why the hillshade under them: a
+ * photo shows the ground's own light and shade, and a hillshade over it would shade it twice; under
+ * them it still shades the land around them.
  *
  * The labels are the set `labels` names: `all`, `major` (major roads and places from a town up,
  * no points of interest) or `none`.
@@ -773,18 +781,20 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
   const pictureSources: StyleSpecification['sources'] = Object.fromEntries(
     drawnPictures.map(({ id, picture }) => [id, pictureSource(picture)]),
   );
-  /** The background, and the pictures just over it, under everything else. */
-  const base: LayerSpecification[] = [
-    { id: 'background', type: 'background', paint: { 'background-color': c['neat-map-land'] } },
-    ...drawnPictures.map(({ id }) => pictureLayer(id)),
-  ];
+  const background: LayerSpecification = {
+    id: 'background',
+    type: 'background',
+    paint: { 'background-color': c['neat-map-land'] },
+  };
+  const pictureLayers = drawnPictures.map(({ id }) => pictureLayer(id));
   if (basemap === 'none') {
     return {
       version: 8,
       glyphs,
       sources: { ...pictureSources, ...terrainSources, ...dataSources() },
       layers: [
-        ...base,
+        background,
+        ...pictureLayers,
         ...dataLayers('background'),
         ...routeStyleLayers(c),
         ...dataLayers('frame'),
@@ -793,7 +803,12 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       ],
     };
   }
-  const drawn = [...areas(c, terrain !== null), ...(extras ? extrasOf(c) : []), ...roads(c)];
+  const drawn = [
+    ...areas(c, terrain !== null),
+    ...pictureLayers,
+    ...(extras ? extrasOf(c) : []),
+    ...roads(c),
+  ];
   return {
     version: 8,
     glyphs,
@@ -806,7 +821,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       ...dataSources(),
     },
     layers: [
-      ...base,
+      background,
       ...drawn,
       ...dataLayers('background'),
       ...routeStyleLayers(c),

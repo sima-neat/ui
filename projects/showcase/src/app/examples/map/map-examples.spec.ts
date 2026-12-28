@@ -171,7 +171,7 @@ describe('the map examples', () => {
     const fixture = await render(BasePicture);
     const [map] = maps(fixture);
     expect(map.pictures()).toEqual([AREA_PICTURE]);
-    expect(map.pictures()[0].url).toBe('map/showcase-picture.webp');
+    expect(map.pictures()[0].src).toBe('map/showcase-picture.webp');
     expect(map.basemap()).toBe('none');
     expect(map.panBounds()).toEqual(AREA_PICTURE.bounds);
     const [track] = map.frame()?.lines ?? [];
