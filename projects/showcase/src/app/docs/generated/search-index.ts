@@ -3985,6 +3985,138 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "part",
+    "name": "NeatDock",
+    "partKind": "component",
+    "text": "Panels in groups of tabs, side by side and one over another, which the user arranges:"
+  },
+  {
+    "kind": "member",
+    "name": "panelTypes",
+    "part": "NeatDock",
+    "text": "The app's panel components, by panel type."
+  },
+  {
+    "kind": "member",
+    "name": "defaultLayout",
+    "part": "NeatDock",
+    "text": "The layout the dock starts from, and that reset() brings back."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatDock",
+    "text": "The dock region's accessible name (\"Live view\")."
+  },
+  {
+    "kind": "member",
+    "name": "entries",
+    "part": "NeatDock",
+    "text": "The panels the Panels menu (neat-dock-menu) offers, in the order it lists them."
+  },
+  {
+    "kind": "member",
+    "name": "storageKey",
+    "part": "NeatDock",
+    "text": "Where the dock keeps its layout in the browser (localStorage), read at its first render; without one, it keeps none."
+  },
+  {
+    "kind": "member",
+    "name": "openPanels",
+    "part": "NeatDock",
+    "text": "The open panels, in the order they were opened."
+  },
+  {
+    "kind": "member",
+    "name": "open",
+    "part": "NeatDock",
+    "text": "Opens the panel as a new tab of the active group (a new group if there is none), or brings it to the front if a panel of its id is open."
+  },
+  {
+    "kind": "member",
+    "name": "reset",
+    "part": "NeatDock",
+    "text": "Replaces the layout with defaultLayout, keeping open the panels that cannot be closed (closable: false): one the default layout lacks opens…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatDockEntry",
+    "partKind": "interface",
+    "text": "A menu entry: a panel the dock's Panels menu offers, with its text there (\"Camera ▸ down\")."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatDockEntry",
+    "text": "The menu's text for the panel."
+  },
+  {
+    "kind": "part",
+    "name": "NeatDockInputValue",
+    "partKind": "type",
+    "text": "A value a panel's input may take."
+  },
+  {
+    "kind": "part",
+    "name": "NeatDockMenu",
+    "partKind": "component",
+    "text": "A dock's Panels menu: the panels the app offers, and \"Reset layout\"."
+  },
+  {
+    "kind": "member",
+    "name": "dock",
+    "part": "NeatDockMenu",
+    "text": "The dock the menu acts on: <neat-dock #dock=\"neatDock\">."
+  },
+  {
+    "kind": "part",
+    "name": "NeatDockNode",
+    "partKind": "type",
+    "text": "A dock's default layout: rows and columns of groups, each group a list of tabs."
+  },
+  {
+    "kind": "part",
+    "name": "NeatDockPanel",
+    "partKind": "interface",
+    "text": "One panel of a dock: a component of the app's, shown as a tab of a group."
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatDockPanel",
+    "text": "Names the panel in the dock and in its layout; unique in the dock."
+  },
+  {
+    "kind": "member",
+    "name": "title",
+    "part": "NeatDockPanel",
+    "text": "The tab's text."
+  },
+  {
+    "kind": "member",
+    "name": "type",
+    "part": "NeatDockPanel",
+    "text": "The panel type: a key of the dock's panelTypes, which names the component shown."
+  },
+  {
+    "kind": "member",
+    "name": "inputs",
+    "part": "NeatDockPanel",
+    "text": "The component's inputs, by input name, set with setInput, so signal inputs (input(), input.required()) take them."
+  },
+  {
+    "kind": "member",
+    "name": "closable",
+    "part": "NeatDockPanel",
+    "text": "Whether the user can close the panel; it can when this is absent."
+  },
+  {
+    "kind": "part",
+    "name": "NeatDockPanelTypes",
+    "partKind": "type",
+    "text": "The app's panel components, by panel type: { camera: CameraPanel, status: StatusPanel }."
+  },
+  {
+    "kind": "part",
     "name": "NeatDropZone",
     "partKind": "component",
     "text": "A place to drop files, or to click for the system's file chooser:"
@@ -4672,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "NeatLine",
     "partKind": "directive",
     "text": "One line of a neatLineList, its parts side by side."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NeatLineEnd",
@@ -4804,10 +4939,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "routes",
     "part": "NeatMap",
     "text": "Routes drawn as a navigation app draws them (NeatMapRoute): each path a cased line over the roads and under the street names, the part…"
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "styles",
@@ -7075,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "label",
     "part": "NeatOverlayClassStyle",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "color",
@@ -7207,10 +7342,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatRoiSwatch",
     "partKind": "component",
     "text": "A dot in the outline color of a region type, as neat-roi-editor draws it on the video."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "type",
@@ -8093,6 +8225,27 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "dialog",
     "id": "component-with-inputs",
     "text": "A component as the dialog's content, which takes values for its inputs from the opener."
+  },
+  {
+    "kind": "example",
+    "name": "Panels",
+    "topic": "dock",
+    "id": "panels",
+    "text": "Four panels in a default layout: the two cameras as tabs of one group, and the status over the log beside them."
+  },
+  {
+    "kind": "example",
+    "name": "Menu entries",
+    "topic": "dock",
+    "id": "entries",
+    "text": "The Panels menu (neat-dock-menu) lists the panels the app offers (entries), with a check mark beside each open one."
+  },
+  {
+    "kind": "example",
+    "name": "Saved layout",
+    "topic": "dock",
+    "id": "kept",
+    "text": "A dock with a storageKey keeps its layout in the browser: rearrange the panels, open or close some, then reload the page, and the dock…"
   },
   {
     "kind": "example",

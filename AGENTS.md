@@ -205,6 +205,10 @@ look happens in one place. Every rule here protects that.
     `grid` (`NeatGrid`, `neat-grid`: lays its children out in columns and rows, by areas, shares
     and fixed tracks, and arranges them anew from widths of its own (`layouts`); `NeatGridCell`
     names a child for an area; how it lays out is under "How the grid lays out" below),
+    `dock` (`NeatDock`, `neat-dock`: panels in groups of tabs, side by side and one over another,
+    which the user arranges as in an editor, on dockview-core; `NeatDockMenu`, `neat-dock-menu`, its
+    Panels menu; its types `NeatDockPanel`, `NeatDockEntry`, `NeatDockNode`, `NeatDockPanelTypes`
+    and `NeatDockInputValue`; how it works is under "How the dock works" below),
     `toast` (`NeatToasts` and `neat-toast-host`), `search-palette` (`NeatSearchPalette`,
     `neat-search-palette`: a search over the whole app, its trigger for the top bar
     (`neatTopbarEnd`) with Ctrl K, ⌘K on a Mac, and the palette it opens, the CDK's own `Dialog`
@@ -942,6 +946,79 @@ gauges in a side panel), and arranges them anew from widths of the grid itself, 
   mode, and in production too the grid shows its children in one column, in order, rather than a
   broken arrangement. Nothing but numbers, `rem`, `px`, `auto` and identifiers reaches the
   stylesheet, so an app's value cannot inject a rule.
+
+**How the dock works.** `dock` holds the views of a desktop page that the user arranges to the
+task at hand, as in an editor (`neat-dock`): a camera beside a map beside a log, in groups of tabs
+side by side and one over another. Where the grid places parts by the app's arrangement, the dock
+lets the user move them, and it is the kit's way for a page to hold several panels that each
+scroll on their own (the page itself does not scroll around a dock).
+
+- **Its inputs are the app's panels.** `panelTypes` (`NeatDockPanelTypes`) names each panel
+  component by its panel type. A panel (`NeatDockPanel`) is an id unique in the dock, its tab's
+  title, its panel type, its inputs and `closable`; the inputs are `NeatDockInputValue`s (plain
+  JSON), since the saved layout keeps them. `defaultLayout` (`NeatDockNode`) is rows and columns of
+  groups, with `shares` as the grid's tracks have them. `entries` (`NeatDockEntry`, a panel with its
+  `label`) fill the Panels menu and nothing else: the app may change them at any time, and no panel
+  closes because its entry is gone. `open()` opens a panel or brings it to the front, `reset()`
+  brings back `defaultLayout`, and `openPanels` says what is open. The dock fills its container: a
+  page's body with `padding="none"`, never a fixed height.
+- **A mistake throws in dev mode and is left out otherwise.** A default layout with a panel id
+  twice or `shares` that do not fit its children, a panel (in `defaultLayout`, `entries` or
+  `open()`) of a panel type the dock lacks or with an input its component does not declare, two
+  entries of one id: in dev mode each throws an error that starts with `neat-dock:`; outside dev
+  mode the dock leaves that panel out (`shares` that do not fit are shared equally) and shows the
+  rest.
+- **The saved layout.** With `storageKey`, the dock keeps its layout in `localStorage` under that
+  key whenever it changes, and starts from it on the next visit (`layout-store.ts`, through the
+  primary's `neatStoredSignal`: dockview's layout JSON with the format's version). A kept
+  panel keeps its panel type, inputs and `closable`, so it comes back whether or not the app offers
+  it then. A kept panel of a panel type the app no longer has, or with an input its component no
+  longer declares, is left out; a kept layout that cannot be read, of another version or with no
+  panel left gives way to `defaultLayout`, and a kept pop-out group is dropped. What the dock cannot
+  tell from outside (a new required input, a value that now means something else) is the app's: a
+  release that changes a panel type's inputs so that kept panels no longer fit changes
+  `storageKey`, and the layouts kept under the old key are not read. Without a key the dock keeps
+  nothing; two docks need two keys. Storage that refuses never throws: the dock starts from
+  `defaultLayout` each time.
+- **What the user does.** Drag a tab with the pointer onto another group's tabs, or to an edge of a
+  group or of the dock to split it; drag a sash to resize. Each tab has its close button ("Close
+  Camera"), and Delete or Backspace closes the focused tab. A panel with `closable: false` has no
+  close button and ignores those keys, `reset()` keeps it open (it opens again as `open()` opens it
+  where the default layout lacks it), and the menu never closes a panel; it still moves, tabs and
+  floats. Each group's header ends in "Float", which puts the group in a window over the dock,
+  "Dock" (while floating), which puts it back at the dock's right edge, not where it came from, and
+  "Maximize", which lets it fill the dock until "Restore" (a floating group has none).
+- **A desktop part, arranged by pointer, with no pop-outs.** The dock does nothing special below
+  48rem: an editor's layout makes no sense on a phone. Panels move only by pointer; moving them by
+  keyboard (a "Move to…" menu) is not built yet, while the tabs, their buttons, the header buttons
+  and the Panels menu all work from the keyboard. Pop-out windows (a group in a browser window of
+  its own) are not offered, and dockview's pop-out API is never called: the kit's overlays (a
+  select, a tooltip, a popover) open in the CDK overlay container of the main window's document,
+  the theme class and media queries are the main window's, and a playing video moved to another
+  document usually pauses. Making every part work in a second window is a change to the whole kit,
+  not to the dock.
+- **dockview-core, not its Angular binding.** dockview lays out the groups, tabs, sashes, floating
+  groups and drag and drop. `dockview-angular` assigns a panel's inputs as plain properties
+  (`instance[key] = value`) and never calls `setInput`, which overwrites signal inputs (`input()`,
+  `input.required()`). So the dock renders into dockview's elements itself: each panel's component,
+  each tab (the kit's `DockTab`) and each group's header buttons are made with Angular's
+  `createComponent` and given their inputs with `setInput` (`mountComponent` in
+  `component-host.ts`), attached to the application so change detection reaches them wherever
+  dockview moves them. Why the import is kept to the entry: "dockview-core belongs to the dock
+  entry" above.
+- **dockview's own elements are styled by `dock-dom.css`**, as the map's MapLibre elements are by
+  `maplibre-dom.css`: dockview makes them itself, so the component's encapsulated sheet cannot reach
+  them, and `neat-ui.tailwind.css` imports the file into the kit stylesheet. Every rule is scoped
+  under `neat-dock` and every color is a theme token, held by Stylelint. dockview's own stylesheet
+  (`dockview-core/dist/styles/dockview.css`) is never imported, by the kit or by apps: its themes
+  carry color literals and style features the dock leaves off; the rules the dock needs are adapted
+  from it (MIT, in `THIRD-PARTY-NOTICES.md`). The cost: about 14 kB of the minified kit stylesheet,
+  in every app, whether a page shows a dock or not, as the map's rules are.
+- **The Panels menu reuses `neat-popover`.** `neat-dock-menu` is the kit's small text button
+  "Panels" and a `neat-popover` of `neatPopoverItem` rows, so it looks and behaves as the kit's
+  other menus: the entries in order, a check mark (and ", open" in the row's name) beside an open
+  panel, the open panels without an entry below them, then "Reset layout". It takes the dock as an
+  input (`[dock]="dock"`, from `#dock="neatDock"`), so the page puts it where it keeps its controls.
 
 **How the charts are drawn.** Every chart in `charts` but the heatmap is an SVG with
 `viewBox="0 0 600 100"`, `preserveAspectRatio="none"` and `overflow: visible`, so it fills
@@ -2757,7 +2834,8 @@ above). Escape hatch: none; a component that needs no styles simply has no style
 **Pages fill the shell's content area and own at most one scroll context.**
 Why: nested scroll containers and hard-coded heights break on other screen sizes and in kiosk mode,
 where the shell's size is not yours to know. Do not measure or hard-code the shell's size. The
-supported other scroll contexts are the page's aside and its page nav (below). Escape hatch:
+supported other scroll contexts are the page's aside and its page nav (below), and the panels of a
+dock (`neat-dock`, which fills the page's body). Escape hatch:
 if a page needs another independently scrolling region (for example a log pane beside a form), raise
 it as a kit change so the layout is a supported component, not an ad hoc one. The shell fills the
 viewport, or the bounded box it is placed in (its `max-height` is 100% of the parent, which does

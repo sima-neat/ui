@@ -14,6 +14,7 @@ import { API as CONFIRM } from './generated/api/confirm';
 import { API as DETAILS } from './generated/api/details';
 import { API as DIAGRAM } from './generated/api/diagram';
 import { API as DIALOG } from './generated/api/dialog';
+import { API as DOCK } from './generated/api/dock';
 import { API as DROP_ZONE } from './generated/api/drop-zone';
 import { API as EMPTY } from './generated/api/empty';
 import { API as FIELD } from './generated/api/field';
@@ -98,6 +99,7 @@ export const KIT_ENTRIES: readonly DocsEntry[] = [
   DETAILS,
   DIAGRAM,
   DIALOG,
+  DOCK,
   DROP_ZONE,
   EMPTY,
   FIELD,

@@ -1,0 +1,36 @@
+/* A panel fills the box the dock gives it, and pads its own content. */
+:host {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--neat-space-3);
+}
+
+/* The camera's stand-in for its video: its name, centered on the muted fill inside a border. */
+.picture {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--neat-text-sm);
+}
+
+.log {
+  display: grid;
+  gap: var(--neat-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--neat-text-sm);
+}
+
+.log time {
+  margin-inline-end: var(--neat-space-2);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}

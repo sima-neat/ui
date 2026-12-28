@@ -1,0 +1,14 @@
+/*
+ * A dock fills its container, so the examples give it a height; on an app's page it fills the
+ * page's body instead (`padding="none"`).
+ */
+neat-dock {
+  height: 24rem;
+}
+
+/* The Panels menu at the end of a row above the dock, where a page keeps its controls. */
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--neat-space-2);
+}

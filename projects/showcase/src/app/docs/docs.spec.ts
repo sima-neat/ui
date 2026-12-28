@@ -142,7 +142,7 @@ describe('the docs topics', () => {
       GROUPS.map((group) => [group.id, group.topics?.length, group.categories?.length]),
     ).toEqual([
       ['theme', 4, undefined],
-      ['layout', 7, undefined],
+      ['layout', 8, undefined],
       ['components', undefined, 8],
     ]);
     expect(GROUPS[2].categories?.map((category) => category.label)).toEqual([
@@ -156,7 +156,7 @@ describe('the docs topics', () => {
       'Video',
     ]);
     expect(placedTopics(GROUPS[2])).toHaveLength(66);
-    expect(topics).toHaveLength(77);
+    expect(topics).toHaveLength(78);
   });
 
   it("lists each category's topics in alphabetical order, so a reader finds a part by its name", () => {

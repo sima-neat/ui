@@ -17,6 +17,7 @@ For how to write for the kit, see [writing.md](writing.md); for its words, [glos
 - [Page](layout/page.md)
 - [Aside](layout/aside.md)
 - [Grid](layout/grid.md)
+- [Dock](layout/dock.md)
 - [Prose](layout/prose.md)
 - [Typography](layout/typography.md)
 - [Expand](layout/expand.md)

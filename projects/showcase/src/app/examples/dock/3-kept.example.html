@@ -1,0 +1,11 @@
+<div class="controls">
+  <neat-dock-menu [dock]="dock" />
+</div>
+<neat-dock
+  #dock="neatDock"
+  label="Survey flight"
+  storageKey="neat-ui-showcase:dock-layout"
+  [panelTypes]="types"
+  [defaultLayout]="layout"
+  [entries]="entries"
+/>

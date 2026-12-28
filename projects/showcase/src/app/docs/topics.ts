@@ -249,6 +249,27 @@ export const GROUPS: readonly TopicGroup[] = [
         },
       },
       {
+        id: 'dock',
+        label: 'Dock',
+        parts: [
+          'NeatDock',
+          'NeatDockMenu',
+          'NeatDockPanel',
+          'NeatDockEntry',
+          'NeatDockNode',
+          'NeatDockPanelTypes',
+          'NeatDockInputValue',
+        ],
+        leads: ['NeatDock', 'NeatDockMenu'],
+        load: async () => {
+          const [api, examples] = await Promise.all([
+            import('./generated/api/dock'),
+            import('./generated/examples/dock'),
+          ]);
+          return { entries: [api.API], examples: examples.EXAMPLES };
+        },
+      },
+      {
         id: 'prose',
         label: 'Prose',
         parts: ['NeatProse'],

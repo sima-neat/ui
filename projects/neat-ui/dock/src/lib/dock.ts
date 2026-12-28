@@ -63,16 +63,22 @@ const THEME: DockviewTheme = {
  * };
  * ```
  *
- * For a page of several views the user arranges to the task at hand, as in an editor: a camera
- * beside a map beside a log. Each panel is a component of the app's, named by its panel type in
- * `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The dock
- * starts from `defaultLayout`.
+ * For a desktop page of several views the user arranges to the task at hand, as in an editor: a
+ * camera beside a map beside a log. Each panel is a component of the app's, named by its panel
+ * type in `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The
+ * dock starts from `defaultLayout`.
  *
- * The user arranges the panels by dragging their tabs: onto another group's tabs, or to an edge of
- * a group or of the dock to split it. Each tab has its close button ("Close Camera"), and Delete
- * closes the focused tab. Each group's header ends in two buttons: "Float" puts the group in a
- * window over the dock, which "Dock" puts back, and "Maximize" lets it fill the dock until
- * "Restore".
+ * The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs,
+ * or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the
+ * tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button
+ * ("Close Camera"), and Delete closes the focused tab. A panel with `closable: false` has no close
+ * button, Delete leaves it open, and `reset()` keeps it open, so the user cannot close it. Each
+ * group's header ends in two buttons: "Float" puts the group in a window over the dock, and "Dock"
+ * puts it back at the dock's right edge, not where it came from; "Maximize" lets a group fill the
+ * dock until "Restore". Pop-out windows (a group in a browser window of its own) are not offered.
+ *
+ * The dock is a desktop part: on a narrow screen (below 48rem) it does nothing different. Its look
+ * comes with the kit's stylesheet; an app imports no stylesheet of dockview's.
  *
  * The app offers panels through `entries`, which the dock's Panels menu (`neat-dock-menu`, placed
  * where the page keeps its controls) lists with "Reset layout". Several entries may share a panel
@@ -93,6 +99,12 @@ const THEME: DockviewTheme = {
  *
  * The dock fills its container, which gives it its size: a page's body with `padding="none"`, or
  * any box with a height of its own. It is a region named by `label`.
+ *
+ * In dev mode, a mistake in what the app gives the dock throws an error that starts with
+ * `neat-dock:`: a default layout with a panel id twice or `shares` that do not fit its children,
+ * a panel (in `defaultLayout`, `entries` or `open()`) of a panel type `panelTypes` lacks or with an
+ * input its component does not declare, two entries of one id. Outside dev mode the dock leaves
+ * the bad part out and shows the rest; `shares` that do not fit are shared equally.
  */
 @Component({
   selector: 'neat-dock',
@@ -105,7 +117,11 @@ const THEME: DockviewTheme = {
 export class NeatDock {
   /** The app's panel components, by panel type. */
   readonly panelTypes = input.required<NeatDockPanelTypes>();
-  /** The layout the dock starts from, and that `reset()` brings back. */
+  /**
+   * The layout the dock starts from, and that `reset()` brings back. A panel id named twice, a
+   * panel the dock cannot show or `shares` that do not fit throw in dev mode; otherwise the dock
+   * leaves the panel out, or shares equally.
+   */
   readonly defaultLayout = input.required<NeatDockNode>();
   /** The dock region's accessible name ("Live view"). */
   readonly label = input.required<string>();
@@ -189,8 +205,9 @@ export class NeatDock {
 
   /**
    * Opens the panel as a new tab of the active group (a new group if there is none), or brings it
-   * to the front if a panel of its id is open. The dock holds panels from its first render on;
-   * before it, this does nothing.
+   * to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks,
+   * an input its component does not declare) throws in dev mode, and is not opened otherwise. The
+   * dock holds panels from its first render on; before it, this does nothing.
    */
   open(panel: NeatDockPanel): void {
     const api = this.api;

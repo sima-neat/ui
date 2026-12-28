@@ -199,6 +199,13 @@ Also: Tokens, Icon finder.
 </picture></a><br>
 <a href="docs/layout/grid.md"><b>Grid</b></a>
 </td>
+<td align="center" valign="top" width="33%">
+<a href="docs/layout/dock.md"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/dock/panels.dark.webp">
+<img src="docs/images/dock/panels.light.webp" alt="Dock: Panels">
+</picture></a><br>
+<a href="docs/layout/dock.md"><b>Dock</b></a>
+</td>
 </tr>
 </table>
 
