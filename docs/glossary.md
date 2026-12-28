@@ -317,6 +317,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | floating group  | a group in a window over the dock, which the user moves and resizes; its "Dock" button puts it back in the dock's rows and columns | `floating`                      | floating window, undocked panel     |
 | maximized group | a group that fills the dock, the others hidden behind it until its "Restore" button                                                | `maximized`                     | zoomed, full screen                 |
 | default layout  | the arrangement a dock starts from and `reset()` brings back: rows and columns of groups                                           | `defaultLayout`, `NeatDockNode` | preset, initial layout              |
+| saved layout    | the layout a dock keeps in the browser under its `storageKey` and starts from on the next visit, until `reset()`                   | `storageKey`                    | persisted layout, stored state      |
 | share           | the relative size of a child of a default layout's row or column                                                                   | `shares`                        | weight, ratio, flex                 |
 | menu entry      | a panel the dock's Panels menu offers, with the menu's text for it; not an entry point                                             | `NeatDockEntry`, `entries`      | menu item                           |
 

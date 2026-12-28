@@ -129,6 +129,36 @@ describe('dockviewLayout', () => {
       expect(panelOf(panelOptions(panel))).toStrictEqual(panel);
   });
 
+  it('reads no panel from params the dock did not write', () => {
+    for (const params of [
+      {},
+      { type: 7 },
+      { type: 'note', inputs: 'down' },
+      { type: 'note', inputs: ['down'] },
+      { type: 'note', inputs: null },
+      { type: 'note', inputs: { camera: { name: 'down' } } },
+      { type: 'note', inputs: { camera: undefined } },
+      { type: 'note', closable: 'no' },
+      { type: 'note', closable: null },
+      'note',
+      undefined,
+    ]) {
+      expect(panelOf({ id: 'x', title: 'X', params }), JSON.stringify(params)).toBeUndefined();
+    }
+    expect(
+      panelOf({
+        id: 'x',
+        params: { type: 'note', inputs: { a: 'down', b: 2, c: false, d: null }, closable: true },
+      }),
+    ).toStrictEqual({
+      id: 'x',
+      title: 'x',
+      type: 'note',
+      inputs: { a: 'down', b: 2, c: false, d: null },
+      closable: true,
+    });
+  });
+
   describe('in dev mode', () => {
     const twoGroups = (shares: readonly number[]) => ({
       row: [{ tabs: [A] }, { tabs: [B] }],

@@ -29,25 +29,50 @@ export function panelOptions(panel: NeatDockPanel) {
   return { id, title, component: type, params };
 }
 
-/** The panel a dockview panel shows, read back from its `params`. */
-export function panelOf(panel: {
-  readonly id: string;
-  readonly title?: string;
-  readonly params?: object;
-}): NeatDockPanel {
-  const { type, inputs, closable } = panel.params as PanelParams;
+/**
+ * A panel's `params` as the dock writes them, read from dockview, or undefined where they are not
+ * (an older or hand-edited saved layout): a `type` that is not a string, `inputs` that are not
+ * values by name, or a `closable` that is not a boolean.
+ */
+export function paramsOf(params: unknown): PanelParams | undefined {
+  if (!isRecord(params)) return undefined;
+  const { type, inputs, closable } = params;
+  if (typeof type !== 'string') return undefined;
+  if (inputs !== undefined && !(isRecord(inputs) && Object.values(inputs).every(isInputValue))) {
+    return undefined;
+  }
+  if (closable !== undefined && typeof closable !== 'boolean') return undefined;
   return {
-    id: panel.id,
-    title: panel.title ?? panel.id,
     type,
-    ...(inputs ? { inputs } : {}),
+    ...(inputs ? { inputs: inputs as Record<string, NeatDockInputValue> } : {}),
     ...(closable === undefined ? {} : { closable }),
   };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isInputValue(value: unknown): value is NeatDockInputValue {
+  return value === null || ['string', 'number', 'boolean'].includes(typeof value);
+}
+
+/**
+ * The panel a dockview panel shows, read back from its `params`; undefined where the params are
+ * not the dock's (`paramsOf`).
+ */
+export function panelOf(panel: {
+  readonly id: string;
+  readonly title?: string;
+  readonly params?: unknown;
+}): NeatDockPanel | undefined {
+  const params = paramsOf(panel.params);
+  return params && { id: panel.id, title: panel.title ?? panel.id, ...params };
+}
+
 /** Whether the user may close a panel, from its `params`: unless the app said it may not. */
-export function closableOf(params: object | undefined): boolean {
-  return (params as PanelParams | undefined)?.closable !== false;
+export function closableOf(params: unknown): boolean {
+  return paramsOf(params)?.closable !== false;
 }
 
 /**

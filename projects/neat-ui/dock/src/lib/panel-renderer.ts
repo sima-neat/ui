@@ -1,13 +1,30 @@
-import type { ComponentRef } from '@angular/core';
+import type { ComponentRef, Type } from '@angular/core';
 import type { GroupPanelPartInitParameters, IContentRenderer } from 'dockview-core';
 import { type ComponentHost, mountComponent } from './component-host';
-import type { PanelParams } from './dock-layout';
-import type { NeatDockPanelTypes } from './dock-model';
+import { paramsOf } from './dock-layout';
+import type { NeatDockInputValue, NeatDockPanelTypes } from './dock-model';
 
 /** What a panel renderer needs of its dock: the host of its components, and its panel types. */
 export interface PanelHost extends ComponentHost {
   /** The dock's panel types as they are now. */
   readonly types: () => NeatDockPanelTypes;
+}
+
+/** What shows a panel: the component of its panel type, and the inputs it is given. */
+interface PanelContent {
+  readonly component: Type<unknown>;
+  readonly inputs?: Readonly<Record<string, NeatDockInputValue>>;
+}
+
+/**
+ * What shows a panel of these `params` among `types`; undefined where the params are not the
+ * dock's (`paramsOf`) or `types` has no component of their panel type, as for a saved layout's
+ * panel of a type the app no longer has.
+ */
+export function contentOf(types: NeatDockPanelTypes, params: unknown): PanelContent | undefined {
+  const panel = paramsOf(params);
+  if (!panel || !Object.hasOwn(types, panel.type)) return undefined;
+  return { component: types[panel.type], inputs: panel.inputs };
 }
 
 /**
@@ -16,7 +33,8 @@ export interface PanelHost extends ComponentHost {
  * nothing else; dockview's own Angular binding assigns inputs as plain properties, which
  * overwrites them, which is why the dock renders its panels itself. The component is attached to
  * the application, so change detection reaches it wherever dockview puts the element, and is
- * destroyed when dockview disposes of the panel.
+ * destroyed when dockview disposes of the panel. A panel nothing shows (`contentOf`) stays empty,
+ * and the dock removes it once its layout is loaded.
  */
 export class PanelRenderer implements IContentRenderer {
   /** The panel's element in dockview, the component's host inside it. */
@@ -29,10 +47,9 @@ export class PanelRenderer implements IContentRenderer {
   }
 
   init({ params }: GroupPanelPartInitParameters): void {
-    const { type, inputs } = params as PanelParams;
-    const component = this.host.types()[type];
-    if (!component) throw new Error(`neat-dock: no panel type "${type}" in panelTypes`);
-    this.component = mountComponent(this.host, component, this.element, inputs);
+    const content = contentOf(this.host.types(), params);
+    if (!content) return;
+    this.component = mountComponent(this.host, content.component, this.element, content.inputs);
   }
 
   dispose(): void {

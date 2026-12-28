@@ -10,6 +10,7 @@ import {
   inject,
   Injector,
   input,
+  isDevMode,
   signal,
 } from '@angular/core';
 import {
@@ -17,11 +18,13 @@ import {
   type DockviewApi,
   type DockviewIDisposable,
   type DockviewTheme,
+  type SerializedDockview,
 } from 'dockview-core';
-import { dockviewLayout, panelOf, panelOptions } from './dock-layout';
+import { dockviewLayout, type PanelParams, panelOf, panelOptions } from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
-import { type PanelHost, PanelRenderer } from './panel-renderer';
+import { layoutStore } from './layout-store';
+import { contentOf, type PanelHost, PanelRenderer } from './panel-renderer';
 import { TabRenderer } from './tab';
 import { keepUnclosablePanelsOpen } from './unclosable-keys';
 
@@ -68,6 +71,14 @@ const THEME: DockviewTheme = {
  * window over the dock, which "Dock" puts back, and "Maximize" lets it fill the dock until
  * "Restore".
  *
+ * With a `storageKey`, the dock keeps its layout in the browser's `localStorage` under that key
+ * whenever it changes, and starts from it on the next visit; `reset()` brings back
+ * `defaultLayout`. A kept panel keeps its panel type, inputs and `closable`, so it comes back
+ * whether or not the app offers it at the moment. A kept panel of a panel type the app no longer
+ * has is left out; a kept layout that cannot be read, or of which no panel is left, gives way to
+ * `defaultLayout`. Where the browser keeps nothing (storage disabled or full), the dock works
+ * the same and starts from `defaultLayout` each time. Two docks need two keys.
+ *
  * The dock fills its container, which gives it its size: a page's body with `padding="none"`, or
  * any box with a height of its own. It is a region named by `label`.
  */
@@ -88,7 +99,10 @@ export class NeatDock {
   readonly label = input.required<string>();
   /** The menu entries: the panels the Panels menu offers, in the order it lists them. */
   readonly entries = input<readonly NeatDockEntry[]>([]);
-  /** Where the dock keeps its layout in the browser; without one, it keeps none. */
+  /**
+   * Where the dock keeps its layout in the browser (`localStorage`), read at its first render;
+   * without one, it keeps none.
+   */
   readonly storageKey = input<string>();
 
   private readonly opened = signal<readonly NeatDockPanel[]>([]);
@@ -121,13 +135,22 @@ export class NeatDock {
         createTabComponent: () => new TabRenderer(host),
         createRightHeaderActionComponent: (group) => new HeaderActionsRenderer(host, group),
       });
-      api.onDidAddPanel((panel) => this.opened.update((open) => [...open, panelOf(panel)]));
+      api.onDidAddPanel((added) => {
+        // A panel of a saved layout whose params are not the dock's is removed right after.
+        const panel = panelOf(added);
+        if (panel) this.opened.update((open) => [...open, panel]);
+      });
       api.onDidRemovePanel((panel) =>
         this.opened.update((open) => open.filter((each) => each.id !== panel.id)),
       );
       this.api = api;
       this.keys = keepUnclosablePanelsOpen(element, api);
-      this.reset();
+      const key = this.storageKey();
+      const store = key === undefined ? undefined : layoutStore(key);
+      if (!store?.saved || !this.restore(api, store.saved)) this.reset();
+      // dockview reports to a listener only the changes after it subscribed, so the layout just
+      // loaded is not saved again.
+      if (store) api.onDidLayoutChange(() => store.save(api.toJSON()));
     });
     inject(DestroyRef).onDestroy(() => {
       this.keys?.dispose();
@@ -145,13 +168,59 @@ export class NeatDock {
     if (!api) return;
     const open = api.getPanel(panel.id);
     if (open) open.api.setActive();
-    else api.addPanel(panelOptions(panel));
+    else if (this.checkType(panel.type)) api.addPanel(panelOptions(panel));
   }
 
-  /** Replaces the layout with `defaultLayout`. Before the dock's first render, does nothing. */
+  /**
+   * Replaces the layout with `defaultLayout`, keeping open the panels that cannot be closed
+   * (`closable: false`): one the default layout lacks opens again as `open()` opens it. Before
+   * the dock's first render, does nothing.
+   */
   reset(): void {
     const api = this.api;
     if (!api) return;
-    api.fromJSON(dockviewLayout(this.defaultLayout(), api.width, api.height));
+    const layout = dockviewLayout(this.defaultLayout(), api.width, api.height);
+    // `dockviewLayout` wrote these params from the app's panels, so each names its type.
+    const types = Object.values(layout.panels).map(({ params }) => (params as PanelParams).type);
+    for (const type of types) this.checkType(type);
+    const unclosable = this.opened().filter((panel) => panel.closable === false);
+    this.load(api, layout);
+    for (const panel of unclosable) if (!api.getPanel(panel.id)) this.open(panel);
+  }
+
+  /**
+   * Loads a saved layout; false, for the default to replace it, where dockview cannot load it or
+   * none of its panels is left. An empty layout, as the user may leave it, loads.
+   */
+  private restore(api: DockviewApi, layout: SerializedDockview): boolean {
+    try {
+      return this.load(api, layout) === 0 || api.panels.length > 0;
+    } catch {
+      // dockview could not load it; the default replaces whatever it left.
+      return false;
+    }
+  }
+
+  /**
+   * Loads `layout` into dockview, then removes the panels nothing shows (`contentOf`): a saved
+   * panel of a type the app no longer has, or whose params are not the dock's. dockview's layout
+   * itself is never edited. Answers how many it removed.
+   */
+  private load(api: DockviewApi, layout: SerializedDockview): number {
+    api.fromJSON(layout);
+    const types = this.panelTypes();
+    const stray = api.panels.filter((panel) => !contentOf(types, panel.params));
+    for (const panel of stray) api.removePanel(panel);
+    return stray.length;
+  }
+
+  /**
+   * Whether `panelTypes` has the type of a panel the app gives the dock. One it does not have
+   * throws in dev mode; otherwise the dock leaves the panel out.
+   */
+  private checkType(type: string): boolean {
+    if (Object.hasOwn(this.panelTypes(), type)) return true;
+    if (isDevMode()) throw new Error(`neat-dock: no panel type "${type}" in panelTypes`);
+    return false;
   }
 }

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, Directive, inject, input, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DockviewApi } from 'dockview-core';
+import type { DockviewApi, SerializedDockview } from 'dockview-core';
 import { NeatDock } from './dock';
 import domSheet from './dock-dom.css' with { loader: 'text' };
 import type { NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
@@ -72,17 +72,33 @@ const LAYOUT: NeatDockNode = {
 
 @Component({
   imports: [NeatDock],
-  template: `<neat-dock label="Live view" [panelTypes]="types" [defaultLayout]="layout()" />`,
+  template: `
+    <neat-dock
+      label="Live view"
+      [panelTypes]="types()"
+      [defaultLayout]="layout()"
+      [storageKey]="key()"
+    />
+  `,
 })
 class DockHost {
-  readonly types = TYPES;
+  readonly types = signal<NeatDockPanelTypes>(TYPES);
   readonly layout = signal<NeatDockNode>(LAYOUT);
+  readonly key = signal<string | undefined>(undefined);
   readonly dock = viewChild.required(NeatDock);
 }
 
-async function render(layout: NeatDockNode = LAYOUT) {
+/** Where the dock keeps its layout, and its panel types: by default no key, and `TYPES`. */
+interface Options {
+  readonly key?: string;
+  readonly types?: NeatDockPanelTypes;
+}
+
+async function render(layout: NeatDockNode = LAYOUT, { key, types = TYPES }: Options = {}) {
   const fixture = TestBed.createComponent(DockHost);
   fixture.componentInstance.layout.set(layout);
+  fixture.componentInstance.key.set(key);
+  fixture.componentInstance.types.set(types);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
   const tabs = (): HTMLElement[] => Array.from(root.querySelectorAll('[role="tab"]'));
@@ -94,6 +110,11 @@ async function render(layout: NeatDockNode = LAYOUT) {
     host: root.querySelector('neat-dock') as HTMLElement,
     tabs,
     tab,
+    /** The groups, each as its tabs' titles. */
+    groups: (): string[][] =>
+      Array.from(root.querySelectorAll('[role="tablist"]'), (list) =>
+        Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'), titleOf),
+      ),
   };
 }
 
@@ -392,6 +413,249 @@ describe('NeatDock', () => {
       const { dock } = await render(layout);
 
       expect(dock.openPanels()).toStrictEqual([A, F, C]);
+    });
+
+    it('stays open across reset(), where a panel without the flag closes', async () => {
+      const G: NeatDockPanel = { id: 'g', title: 'G', type: 'gamma', closable: false };
+      const H: NeatDockPanel = { id: 'h', title: 'H', type: 'camera', inputs: { camera: 'rear' } };
+      const { fixture, dock, groups } = await render(layout);
+
+      dock.open(G);
+      dock.open(H);
+      await fixture.whenStable();
+      dock.reset();
+      await fixture.whenStable();
+
+      expect(groups()).toEqual([['A', 'F', 'G'], ['C']]);
+      expect(dock.openPanels()).toStrictEqual([A, F, C, G]);
+    });
+  });
+
+  it('throws, in dev mode, for a panel type the dock does not have', async () => {
+    const { fixture, dock, tabs } = await render();
+    const stray: NeatDockPanel = { id: 's', title: 'S', type: 'stray' };
+
+    expect(() => dock.open(stray)).toThrow('neat-dock: no panel type "stray" in panelTypes');
+    fixture.componentInstance.layout.set({ tabs: [A, stray] });
+    await fixture.whenStable();
+    expect(() => dock.reset()).toThrow('neat-dock: no panel type "stray" in panelTypes');
+    expect(tabs().map(titleOf)).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  describe('the layout kept per browser', () => {
+    const KEY = 'test.dock';
+    const O: NeatDockPanel = { id: 'o', title: 'O', type: 'old' };
+    const saved = (key = KEY) => JSON.parse(localStorage.getItem(key)!);
+
+    beforeEach(() => localStorage.clear());
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      localStorage.clear();
+    });
+
+    /** Moves panel `id` into the group of panel `into`, as a drag onto its tabs would. */
+    async function move(
+      { fixture, dock }: Awaited<ReturnType<typeof render>>,
+      id: string,
+      into: string,
+    ) {
+      const api = dockviewOf(dock);
+      api.getPanel(id)!.api.moveTo({ group: api.getPanel(into)!.group, position: 'center' });
+      await fixture.whenStable();
+    }
+
+    it('keeps the layout across a reload', async () => {
+      const first = await render(LAYOUT, { key: KEY });
+      await move(first, 'b', 'c');
+      first.fixture.destroy();
+
+      const { groups } = await render(LAYOUT, { key: KEY });
+
+      expect(groups()).toEqual([['A'], ['C', 'B'], ['D']]);
+    });
+
+    it('reset restores the default and keeps it', async () => {
+      const first = await render(LAYOUT, { key: KEY });
+      await move(first, 'b', 'c');
+
+      first.dock.reset();
+      await first.fixture.whenStable();
+
+      expect(first.groups()).toEqual([['A', 'B'], ['C'], ['D']]);
+      const { version, layout } = saved();
+      expect(version).toBe(1);
+      expect(Object.keys(layout.panels).sort()).toEqual(['a', 'b', 'c', 'd']);
+      first.fixture.destroy();
+
+      const { groups } = await render(LAYOUT, { key: KEY });
+      expect(groups()).toEqual([['A', 'B'], ['C'], ['D']]);
+    });
+
+    it('drops panels whose type is gone', async () => {
+      const layout: NeatDockNode = {
+        row: [{ tabs: [A, B, O] }, { column: [{ tabs: [C] }, { tabs: [D] }] }],
+      };
+      const first = await render(layout, { key: KEY, types: { ...TYPES, old: DeltaPanel } });
+      await move(first, 'b', 'c');
+      first.fixture.destroy();
+      const error = vi.spyOn(console, 'error');
+
+      const { dock, groups } = await render(LAYOUT, { key: KEY });
+
+      expect(groups()).toEqual([['A'], ['C', 'B'], ['D']]);
+      expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a', 'c', 'b', 'd']);
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('drops saved panels whose params the dock did not write', async () => {
+      const first = await render(
+        { row: [{ tabs: [A, B] }, { tabs: [C, D] }, { tabs: [E] }] },
+        {
+          key: KEY,
+        },
+      );
+      await move(first, 'a', 'e');
+      first.fixture.destroy();
+      const stored = saved();
+      const params = (id: string, value: unknown) => (stored.layout.panels[id].params = value);
+      params('b', { type: 7 });
+      params('c', { type: 'gamma', inputs: { camera: { name: 'down' } } });
+      params('d', { type: 'delta', closable: 'no' });
+      params('e', { type: 'constructor' });
+      localStorage.setItem(KEY, JSON.stringify(stored));
+      const error = vi.spyOn(console, 'error');
+      made = [];
+
+      const { dock, groups } = await render(LAYOUT, { key: KEY });
+
+      expect(groups()).toEqual([['A']]);
+      expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a']);
+      expect(names(made)).toEqual(['Alpha']);
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the default where none of the saved panels is left', async () => {
+      const first = await render({ tabs: [O] }, { key: KEY, types: { ...TYPES, old: DeltaPanel } });
+      dockviewOf(first.dock).getPanel('o')!.api.setTitle('Old');
+      await first.fixture.whenStable();
+      first.fixture.destroy();
+      expect(Object.keys(saved().layout.panels)).toEqual(['o']);
+
+      const { groups } = await render(LAYOUT, { key: KEY });
+
+      expect(groups()).toEqual([['A', 'B'], ['C'], ['D']]);
+    });
+
+    it('restores a layout the user left empty', async () => {
+      const first = await render({ tabs: [A] }, { key: KEY });
+      first.root.querySelector<HTMLButtonElement>('button[aria-label="Close A"]')!.click();
+      await first.fixture.whenStable();
+      first.fixture.destroy();
+
+      const { groups } = await render(LAYOUT, { key: KEY });
+
+      expect(groups()).toEqual([]);
+    });
+
+    it('falls back to the default for an unreadable layout', async () => {
+      for (const text of ['{', '{"version":2,"layout":{}}', '{"version":1,"layout":42}']) {
+        localStorage.setItem(KEY, text);
+
+        const dock = await render(LAYOUT, { key: KEY });
+
+        expect(dock.groups(), text).toEqual([['A', 'B'], ['C'], ['D']]);
+        await move(dock, 'b', 'c');
+        expect(saved().version, text).toBe(1);
+        dock.fixture.destroy();
+      }
+    });
+
+    it('falls back to the default for a layout dockview cannot load', async () => {
+      const broken: SerializedDockview = {
+        grid: {
+          root: { type: 'branch', data: [{ type: 'leaf', data: { views: ['a'] } }] },
+          width: 100,
+          height: 100,
+          orientation: 'HORIZONTAL',
+        },
+        panels: { a: { id: 'a', contentComponent: 'alpha', params: { type: 'alpha' } } },
+      } as unknown as SerializedDockview;
+      localStorage.setItem(KEY, JSON.stringify({ version: 1, layout: broken }));
+      // dockview reports the layout it cannot load before it throws; the dock then shows the default.
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      const { groups } = await render(LAYOUT, { key: KEY });
+
+      expect(error).toHaveBeenCalledWith(
+        'dockview: failed to deserialize layout. Reverting changes',
+        expect.any(Error),
+      );
+      expect(groups()).toEqual([['A', 'B'], ['C'], ['D']]);
+    });
+
+    it('works without storage', async () => {
+      vi.stubGlobal('localStorage', {
+        getItem: () => {
+          throw new DOMException('denied', 'SecurityError');
+        },
+        setItem: () => {
+          throw new DOMException('full', 'QuotaExceededError');
+        },
+      });
+
+      const dock = await render(LAYOUT, { key: KEY });
+      expect(dock.groups()).toEqual([['A', 'B'], ['C'], ['D']]);
+      await move(dock, 'b', 'c');
+
+      expect(dock.groups()).toEqual([['A'], ['C', 'B'], ['D']]);
+    });
+
+    it('keeps nothing without a key', async () => {
+      const dock = await render();
+      await move(dock, 'b', 'c');
+      dock.dock.reset();
+      await dock.fixture.whenStable();
+
+      expect(localStorage.length).toBe(0);
+    });
+
+    it('two docks keep their own layouts', async () => {
+      const a = await render(LAYOUT, { key: 'a' });
+      const b = await render(LAYOUT, { key: 'b' });
+
+      await move(a, 'b', 'c');
+      expect(saved('b')).toBeNull();
+      const kept = localStorage.getItem('a');
+      await move(b, 'a', 'd');
+
+      expect(localStorage.getItem('a')).toBe(kept);
+      expect(Object.keys(saved('a').layout.panels).sort()).toEqual(['a', 'b', 'c', 'd']);
+      a.fixture.destroy();
+      b.fixture.destroy();
+      expect((await render(LAYOUT, { key: 'a' })).groups()).toEqual([['A'], ['C', 'B'], ['D']]);
+      expect((await render(LAYOUT, { key: 'b' })).groups()).toEqual([['B'], ['C'], ['D', 'A']]);
+    });
+
+    it('restored panels get their inputs', async () => {
+      const front: NeatDockPanel = {
+        id: 'front',
+        title: 'Front',
+        type: 'camera',
+        inputs: { camera: 'front' },
+      };
+      const first = await render({ tabs: [A] }, { key: KEY });
+      first.dock.open(front);
+      await first.fixture.whenStable();
+      first.fixture.destroy();
+      made = [];
+
+      const { dock, root } = await render({ tabs: [A] }, { key: KEY });
+
+      const [camera] = made.filter((panel) => panel instanceof CameraPanel) as CameraPanel[];
+      expect(camera.camera()).toBe('front');
+      expect(root.textContent).toContain('Camera front');
+      expect(dock.openPanels()).toStrictEqual([A, front]);
     });
   });
 });
