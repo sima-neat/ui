@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { DockviewApi, SerializedDockview } from 'dockview-core';
 import { NeatDock } from './dock';
 import domSheet from './dock-dom.css' with { loader: 'text' };
-import type { NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
+import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 
 /** The panel components the dock made and destroyed. */
 let made: RecordedPanel[] = [];
@@ -78,6 +78,7 @@ const LAYOUT: NeatDockNode = {
       [panelTypes]="types()"
       [defaultLayout]="layout()"
       [storageKey]="key()"
+      [entries]="entries()"
     />
   `,
 })
@@ -85,6 +86,7 @@ class DockHost {
   readonly types = signal<NeatDockPanelTypes>(TYPES);
   readonly layout = signal<NeatDockNode>(LAYOUT);
   readonly key = signal<string | undefined>(undefined);
+  readonly entries = signal<readonly NeatDockEntry[]>([]);
   readonly dock = viewChild.required(NeatDock);
 }
 
@@ -404,6 +406,31 @@ describe('NeatDock', () => {
 
       expect(image?.querySelector('neat-dock-group-ghost .title')?.textContent?.trim()).toBe('C');
       expect(image?.querySelector('.more')).toBeNull();
+    });
+  });
+
+  describe('with every panel closed', () => {
+    const heading = (root: HTMLElement) =>
+      root.querySelector('neat-dock neat-empty [role="heading"]')?.textContent?.trim();
+
+    it('says so, and where to open one when the dock offers panels', async () => {
+      const { dock, fixture, root } = await render({ tabs: [A] });
+      expect(heading(root)).toBeUndefined();
+
+      dockviewOf(dock).getPanel('a')!.api.close();
+      await fixture.whenStable();
+      expect(heading(root)).toBe('All panels are closed');
+      expect(root.querySelector('neat-dock neat-empty')!.textContent).not.toContain('Panels.');
+
+      fixture.componentInstance.entries.set([{ ...A, label: 'A' }]);
+      await fixture.whenStable();
+      expect(root.querySelector('neat-dock neat-empty')!.textContent).toContain(
+        'Open one from Panels.',
+      );
+
+      dock.open(A);
+      await fixture.whenStable();
+      expect(heading(root)).toBeUndefined();
     });
   });
 

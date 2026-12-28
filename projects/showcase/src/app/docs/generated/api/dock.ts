@@ -118,7 +118,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", placed where the page keeps its controls) lists with \"Reset layout\". Several entries may share a panel type with different inputs (\"Camera ▸ down\", \"Camera ▸ front\"). The entries only fill the menu: the app may change them at any time, and no panel closes because its entry is gone."
+              "text": ", placed where the page keeps its controls) lists with \"Reset layout\". Several entries may share a panel type with different inputs (\"Camera ▸ down\", \"Camera ▸ front\"). The entries only fill the menu: the app may change them at any time, and no panel closes because its entry is gone. Once every panel is closed, the dock says so, and, where it has entries, that the Panels menu opens them again."
             }
           ]
         },

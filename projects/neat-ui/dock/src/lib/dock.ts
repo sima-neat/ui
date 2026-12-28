@@ -37,6 +37,7 @@ import { menuEntriesOf } from './menu-entries';
 import { checkPanel, contentOf, type PanelHost, PanelRenderer } from './panel-renderer';
 import { TabRenderer } from './tab';
 import { keepUnclosablePanelsOpen } from './unclosable-keys';
+import { WatermarkRenderer } from './watermark';
 
 /**
  * How dockview draws the dock. Its look is the kit stylesheet's `dock-dom.css`, which sets
@@ -94,6 +95,8 @@ const THEME: DockviewTheme = {
  * where the page keeps its controls) lists with "Reset layout". Several entries may share a panel
  * type with different inputs ("Camera ▸ down", "Camera ▸ front"). The entries only fill the menu:
  * the app may change them at any time, and no panel closes because its entry is gone.
+ * Once every panel is closed, the dock says so, and, where it has entries, that the Panels menu
+ * opens them again.
  *
  * With a `storageKey`, the dock keeps its layout in the browser's `localStorage` under that key
  * whenever it changes, and starts from it on the next visit; `reset()` brings back
@@ -158,6 +161,8 @@ export class NeatDock {
   readonly menuEntries = computed(() =>
     menuEntriesOf(this.entries(), this.panelTypes(), isDevMode()),
   );
+  /** Whether the Panels menu offers panels, which the dock's empty state then points to. */
+  private readonly offersPanels = computed(() => this.menuEntries().length > 0);
 
   private readonly opened = signal<readonly NeatDockPanel[]>([]);
   /** The open panels, in the order they were opened. */
@@ -195,6 +200,8 @@ export class NeatDock {
         createRightHeaderActionComponent: (group) => new HeaderActionsRenderer(host, group),
         // The picture under the pointer while a group is dragged by its header.
         createGroupDragGhostComponent: () => new GroupGhostRenderer(host),
+        // What the dock shows with every panel closed.
+        createWatermarkComponent: () => new WatermarkRenderer(host, this.offersPanels),
       });
       // dockview lays a dock out at its element's size; one that has none yet (inside a hidden
       // container) it leaves unlaid, its groups each at their smallest, and a layout saved then

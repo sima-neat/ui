@@ -1,0 +1,5 @@
+/* The empty state fills the dock. */
+:host {
+  display: flex;
+  height: 100%;
+}

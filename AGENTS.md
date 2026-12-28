@@ -992,6 +992,8 @@ scroll on their own (the page itself does not scroll around a dock).
   A group dragged by its header shows the kit's picture under the pointer (`group-ghost.ts`): its
   front panel's title and, for a group of several, how many more ("Camera +2"), never dockview's
   "Multiple Panels" pill.
+  With every panel closed, the dock shows the kit's empty state (`watermark.ts`, `neat-empty`): "All
+  panels are closed", and "Open one from Panels." where it has `entries`.
 - **A desktop part, arranged by pointer, with no pop-outs.** The dock does nothing special below
   48rem: an editor's layout makes no sense on a phone. Panels move only by pointer; moving them by
   keyboard (a "Move to…" menu) is not built yet, while the tabs, their buttons, the header buttons

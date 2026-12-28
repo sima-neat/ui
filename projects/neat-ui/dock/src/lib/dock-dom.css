@@ -54,8 +54,8 @@ neat-dock .dv-dockview {
   position: relative;
 }
 
-neat-dock .dv-watermark {
-  display: flex;
+/* The kit's empty state (`WatermarkRenderer`) fills the dock while no group holds a panel. */
+neat-dock .neat-dock-watermark-part {
   height: 100%;
 }
 
