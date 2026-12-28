@@ -92,8 +92,9 @@ describe('gridImage', () => {
       { ...BOUNDS, west: 8.1, east: 8 },
       { ...BOUNDS, north: 86 },
       { ...BOUNDS, south: -90 },
-      { ...BOUNDS, west: 175, east: 185 },
-      { ...BOUNDS, west: 500, east: 520 },
+      { ...BOUNDS, west: -180, east: 181 },
+      // Too small for MapLibre's deepest tile: 0.3 m a side.
+      { west: 8, south: 49, east: 8 + 360 / 2 ** 27, north: 49 + 360 / 2 ** 27 },
     ];
     for (const bounds of outside) {
       expect(image(grid({ label: 'outside', bounds }))).toBeNull();
@@ -124,12 +125,19 @@ describe('gridImage', () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  it('draws a grid across the antimeridian, its east past 180 and its middle below 180', () => {
-    const across = grid({ bounds: { west: 179.9, south: 49, east: 180.05, north: 49.1 } });
-    expect(image(across)).not.toBeNull();
+  it('draws a grid across the antimeridian, or on another copy of the world', () => {
+    for (const [west, east] of [
+      [179.9, 180.05],
+      [179.9, 180.1],
+      [-180.1, -179.9],
+      [530, 545],
+    ]) {
+      expect(
+        image(grid({ bounds: { ...BOUNDS, west, east } })),
+        `${west} to ${east}`,
+      ).not.toBeNull();
+    }
     expect(warn).not.toHaveBeenCalled();
-    // Its middle at 180 is off the world, where MapLibre cannot place an image.
-    expect(image(grid({ bounds: { ...across.bounds, east: 180.1 } }))).toBeNull();
   });
   it('gives the last image back for the same cells array, size and color, and else a new one', () => {
     const g = grid();

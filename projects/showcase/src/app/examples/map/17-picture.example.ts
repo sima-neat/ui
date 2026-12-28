@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap, type NeatMapFrame } from '@sima-palette/ui/map';
-import { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS, AREA_TILES } from './area';
+import { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS } from './area';
 import { LOOP } from './tracks';
 
 /**
@@ -12,8 +12,8 @@ import { LOOP } from './tracks';
  *
  * The picture stands in for an aerial or satellite photo of the area: it is the showcase's own
  * tiles, drawn once and saved as one WebP file the showcase serves. Without a base map the map
- * reads no tile (`tiles` is required, and not read), so it needs no network. It credits no tiles
- * either; the app credits the picture's sources in `attribution`.
+ * reads no tile, so it is given no `tiles` and needs no network. It credits no tiles either; the
+ * app credits the picture's sources in `attribution`.
  *
  * Drag to pan and use the wheel to zoom. Switch the page to dark: the picture stays as it is, as a
  * photo would, and the track keeps its color.
@@ -26,7 +26,6 @@ import { LOOP } from './tracks';
   styleUrl: './map.example.css',
 })
 export class BasePicture {
-  protected readonly tiles = AREA_TILES;
   protected readonly pictures = [AREA_PICTURE] as const;
   protected readonly credits = AREA_PICTURE_CREDITS;
   protected readonly center = AREA_CENTER;

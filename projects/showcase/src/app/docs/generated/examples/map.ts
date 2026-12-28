@@ -4380,7 +4380,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves. Without a base map the map reads no tile ("
+            "text": "The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves. Without a base map the map reads no tile, so it is given no "
           },
           {
             "kind": "code",
@@ -4388,7 +4388,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " is required, and not read), so it needs no network. It credits no tiles either; the app credits the picture's sources in "
+            "text": " and needs no network. It credits no tiles either; the app credits the picture's sources in "
           },
           {
             "kind": "code",
@@ -4420,13 +4420,12 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatMap, "],["keyword","type"],["text"," NeatMapFrame } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/map'"],["text",";\n"],
-          ["keyword","import"],["text"," { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS, AREA_TILES } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
+          ["keyword","import"],["text"," { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS } "],["keyword","from"],["text"," "],["string","'./area'"],["text",";\n"],
           ["keyword","import"],["text"," { LOOP } "],["keyword","from"],["text"," "],["string","'./tracks'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-picture'"],["text",",\n  imports: [NeatMap],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./17-picture.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./map.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," BasePicture {\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tiles = AREA_TILES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," pictures = [AREA_PICTURE] "],["keyword","as"],["text"," "],["keyword","const"],["text",";\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," credits = AREA_PICTURE_CREDITS;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," center = AREA_CENTER;\n  "],
@@ -4438,7 +4437,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "17-picture.example.html",
         "code": [
-          ["text","<neat-map\n  label=\"A base picture of the showcase's area, with a track round the loop\"\n  [tiles]=\"tiles\"\n  basemap=\"none\"\n  [pictures]=\"pictures\"\n  [attribution]=\"credits\"\n  [center]=\"center\"\n  [zoom]=\"16\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"pictures[0].bounds\"\n  [frame]=\"frame\"\n  interactive\n/>\n"]
+          ["text","<neat-map\n  label=\"A base picture of the showcase's area, with a track round the loop\"\n  basemap=\"none\"\n  [pictures]=\"pictures\"\n  [attribution]=\"credits\"\n  [center]=\"center\"\n  [zoom]=\"16\"\n  [zoomExtent]=\"zooms\"\n  [panBounds]=\"pictures[0].bounds\"\n  [frame]=\"frame\"\n  interactive\n/>\n"]
         ]
       },
       {

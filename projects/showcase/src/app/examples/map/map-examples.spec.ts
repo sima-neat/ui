@@ -167,12 +167,13 @@ describe('the map examples', () => {
     }
   });
 
-  it('lays a base picture of the showcase’s area under a track, with no base map, crediting its sources', async () => {
+  it('lays a base picture of the showcase’s area under a track, with no base map and no tiles, crediting its sources', async () => {
     const fixture = await render(BasePicture);
     const [map] = maps(fixture);
     expect(map.pictures()).toEqual([AREA_PICTURE]);
     expect(map.pictures()[0].src).toBe('map/showcase-picture.webp');
     expect(map.basemap()).toBe('none');
+    expect(map.tiles()).toBeNull();
     expect(map.panBounds()).toEqual(AREA_PICTURE.bounds);
     const [track] = map.frame()?.lines ?? [];
     expect(track).toMatchObject({ lonLat: LOOP, closed: true });

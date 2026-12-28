@@ -114,6 +114,14 @@ export interface NeatMapBounds {
  */
 export interface NeatMapPicture {
   /**
+   * What identifies it, stable across updates: the map then knows it by this, so it keeps the
+   * picture's image loaded while it moves in the list or others are inserted or removed; a new
+   * `src` or new bounds still load it again. Without an id the map knows it by its index in
+   * `pictures`. A second picture with an id already given, even by a picture drawn as nothing, is
+   * drawn as nothing, said once in dev mode.
+   */
+  readonly id?: string;
+  /**
    * The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as
    * `tiles` is. On another origin its server must allow the page's origin (CORS), since the map
    * fetches it.
@@ -121,9 +129,11 @@ export interface NeatMapPicture {
   readonly src: string;
   /**
    * The rectangle it covers: west below east, south below north, latitudes within the map's
-   * (±85.051129), and at most 360° of longitude whose middle, halfway from west to east, is -180 or
-   * more and below 180. A picture across the antimeridian takes an east beyond 180, such as west
-   * 170 and east 185.
+   * (±85.051129), at most 360° of longitude, and its longer side more than about 0.6 m at the
+   * equator (less nearer the poles), the smallest image MapLibre can place. A picture across the
+   * antimeridian takes an east beyond 180, such as west 175 and east 185 (or a west below -180);
+   * longitudes on another copy of the world, such as 535 to 545, are laid where they are on the
+   * globe.
    */
   readonly bounds: NeatMapBounds;
 }

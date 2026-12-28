@@ -5356,6 +5356,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "id",
+    "part": "NeatMapPicture",
+    "text": "What identifies it, stable across updates: the map then knows it by this, so it keeps the picture's image loaded while it moves in the list…"
+  },
+  {
+    "kind": "member",
     "name": "src",
     "part": "NeatMapPicture",
     "text": "The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as tiles is."
@@ -5364,7 +5370,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "bounds",
     "part": "NeatMapPicture",
-    "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), and at most 360° of longitude whose…"
+    "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its…"
   },
   {
     "kind": "part",
@@ -7201,16 +7207,16 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "highlighted",
     "part": "NeatRoiEditor",
     "text": "The index in regions of the region to highlight, as the pointer or the app set it."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "regionsChange",
     "part": "NeatRoiEditor",
     "text": "A new region appended to regions, or regions without a deleted one, in a new array."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatRoiPolygon",

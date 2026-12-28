@@ -95,14 +95,30 @@ function checkLngLat([lng, lat]: readonly number[]): void {
 }
 
 /**
- * Throws as MapLibre's `setCoordinates` does for corners whose middle is off the world: it keeps an
- * image in the tile around the middle of its corners (`getCoordinatesCenterTileID`), and a tile's x
- * must lie on the world, 0 or more and below 1 in Web Mercator.
+ * Throws as MapLibre's `setCoordinates` does for corners it cannot keep in a tile: it keeps an image
+ * in the tile around the middle of its corners (`getCoordinatesCenterTileID`), at the deepest zoom
+ * whose tiles are as large as the corners' longer side in Web Mercator, and a tile must lie on the
+ * world (x and y 0 or more and below 1) at a zoom of 25 or less (`CanonicalTileID`).
  */
-function checkMiddle(coordinates: readonly number[][]): void {
+function checkCenterTile(coordinates: readonly number[][]): void {
   const xs = coordinates.map(([lng]) => (180 + lng) / 360);
-  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
-  if (!(middle >= 0 && middle < 1)) throw new Error(`x=${middle} outside of bounds`);
+  const ys = coordinates.map(
+    ([, lat]) =>
+      (180 - (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))) / 360,
+  );
+  const [minX, maxX, minY, maxY] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const z = Math.max(0, Math.floor(-Math.log(Math.max(maxX - minX, maxY - minY)) / Math.LN2));
+  const tiles = 2 ** z;
+  const x = Math.floor(((minX + maxX) / 2) * tiles);
+  const y = Math.floor(((minY + maxY) / 2) * tiles);
+  if (z > 25 || x < 0 || x >= tiles || y < 0 || y >= tiles) {
+    throw new Error(`x=${x}, y=${y}, z=${z} outside of bounds`);
+  }
 }
 
 /** Throws for bounds MapLibre's `LngLat` refuses: a NaN corner, or a latitude beyond ±90. */
@@ -158,12 +174,12 @@ export class FakeImageSource extends FakeSourceBase {
     this.loaded = !('url' in spec && spec.url !== undefined);
   }
   /**
-   * As MapLibre's: four corners, each a valid position, whose middle lies on the world; the image is
-   * not uploaded again.
+   * As MapLibre's: four corners, each a valid position, which it can keep in a tile (whose middle
+   * lies on the world, not too small); the image is not uploaded again.
    */
   setCoordinates(coordinates: number[][]): this {
     coordinates.forEach(checkLngLat);
-    checkMiddle(coordinates);
+    checkCenterTile(coordinates);
     this.moves.push(coordinates);
     this.coordinates = coordinates;
     return this;

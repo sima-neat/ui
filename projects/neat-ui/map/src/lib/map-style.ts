@@ -101,8 +101,11 @@ export interface MapStyleInput {
   basemap: NeatMapBasemap;
   /** The base map's labels drawn, `auto` resolved (`basemapLabelSet`); ignored without a base map. */
   labels: BasemapLabelSet;
-  /** The tile source: a TileJSON address (a `pmtiles://` one for a file). */
-  source: { type: 'vector'; url: string };
+  /**
+   * The tile source: a TileJSON address (a `pmtiles://` one for a file), or null for none, with
+   * which every look draws as `none` does.
+   */
+  source: { type: 'vector'; url: string } | null;
   /** The glyph (font) address with its `{fontstack}` and `{range}`. */
   glyphs: string;
   /** The attribution, shown in every look that has a source. */
@@ -160,11 +163,16 @@ export const HILLSHADE_EXAGGERATION = 0.4;
 export const PICTURE = 'picture';
 
 /**
- * The id of the picture at `index` in `pictures`, both its image source's and its raster layer's:
- * `picture-0`, `picture-1` and so on. Taken from its place in the list, so a picture keeps its id
- * while one before it is drawn as nothing.
+ * The id of the picture at `index` in `pictures`, both its image source's and its raster layer's.
+ * A picture with an id of its own is named after it, `picture:` and the id (`picture:site west`),
+ * so it keeps its source, and its image, wherever it moves in the list. One without is named after
+ * its place in the list, `picture-0`, `picture-1` and so on, so it keeps its id while one before it
+ * is drawn as nothing. Whatever an app's id holds, its name is no other source's or layer's: an
+ * index follows `picture-`, an id `picture:`, and no source or layer of the style or of the app's
+ * data starts with either.
  */
-export const pictureId = (index: number): string => `${PICTURE}-${index}`;
+export const pictureId = (picture: Pick<NeatMapPicture, 'id'>, index: number): string =>
+  picture.id === undefined ? `${PICTURE}-${index}` : `${PICTURE}:${picture.id}`;
 
 /** A picture's image source: its address, over its bounds. */
 function pictureSource(picture: NeatMapPicture): ImageSourceSpecification {
@@ -751,6 +759,7 @@ function labels(c: MapColors, set: BasemapLabelSet): LayerSpecification[] {
  * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
  * - `quiet`: the same; its paler colors are the ones it is given (`QUIET_MIXED`).
  * - `none`: the land's color alone, with no tile source, so no tile is fetched, and no labels.
+ *   Without a tile source (`source` null) every look draws so.
  *
  * With the app's pictures, every look lays them in the list's order, the first lowest. In `full`
  * and `quiet` they lie over the base map's areas (`areas`: land use, parks, water and waterways, the
@@ -776,7 +785,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
   const elevation = terrain && { ...terrain, attribution: TERRAIN_CREDIT };
   const terrainSources: StyleSpecification['sources'] = elevation ? { [TERRAIN]: elevation } : {};
   const drawnPictures = pictures.flatMap((picture, index) =>
-    picture ? [{ id: pictureId(index), picture }] : [],
+    picture ? [{ id: pictureId(picture, index), picture }] : [],
   );
   const pictureSources: StyleSpecification['sources'] = Object.fromEntries(
     drawnPictures.map(({ id, picture }) => [id, pictureSource(picture)]),
@@ -787,7 +796,7 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
     paint: { 'background-color': c['neat-map-land'] },
   };
   const pictureLayers = drawnPictures.map(({ id }) => pictureLayer(id));
-  if (basemap === 'none') {
+  if (basemap === 'none' || source === null) {
     return {
       version: 8,
       glyphs,

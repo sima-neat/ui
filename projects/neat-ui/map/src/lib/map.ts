@@ -105,15 +105,36 @@ import {
  * attribution wraps, never ends a line on a lone "©".
  */
 
+/** One of the map's own credits in its corner: its words, and where it links. */
+interface MapCredit {
+  readonly text: string;
+  readonly href: string;
+}
+
 /** The attribution OpenStreetMap's license (ODbL) asks for, and where it links. */
-const OSM_ATTRIBUTION = '©\u00a0OpenStreetMap contributors';
-const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+const OSM_CREDIT: MapCredit = {
+  text: '©\u00a0OpenStreetMap contributors',
+  href: 'https://www.openstreetmap.org/copyright',
+};
 /**
  * The attribution of the OpenMapTiles schema (CC-BY), which every tile source the style draws
  * follows, and where it links.
  */
-const OPENMAPTILES_ATTRIBUTION = '©\u00a0OpenMapTiles';
-const OPENMAPTILES_SITE = 'https://openmaptiles.org/';
+const OPENMAPTILES_CREDIT: MapCredit = {
+  text: '©\u00a0OpenMapTiles',
+  href: 'https://openmaptiles.org/',
+};
+/** The credit of OpenFreeMap's tiles, shown with them, and where it links. */
+const OPENFREEMAP_CREDIT: MapCredit = { text: 'OpenFreeMap', href: 'https://openfreemap.org' };
+/** The terrain's credit, shown while `terrain` is set, whatever its tiles (`NeatMapTerrain`). */
+const TERRAIN_MAP_CREDIT: MapCredit = { text: TERRAIN_CREDIT, href: TERRAIN_CREDIT_SITE };
+
+/**
+ * What a credit says, to tell two that say the same: its text without the spaces at its ends, each
+ * run of spaces (no-break ones too, as the map's own credits join "©" by one) a single space, in
+ * lower case.
+ */
+const creditSaid = (credit: string): string => credit.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
  * How far a press may move, CSS px, and still be a click (or a tap): MapLibre's own rule for its
@@ -208,9 +229,11 @@ function modelAddress(address: string, assets: string, base: string): string {
  * />
  * ```
  *
- * `tiles`, the tile source, is required: OpenFreeMap's tiles (`NEAT_MAP_OPENFREEMAP`), with no
- * setup but online and on a free service with no guarantees, or the address of the app's own
- * `.pmtiles` file, which works offline. The server of the file must answer range requests.
+ * `tiles`, the tile source, has no default, so an app picks one on purpose: OpenFreeMap's tiles
+ * (`NEAT_MAP_OPENFREEMAP`), with no setup but online and on a free service with no guarantees, or
+ * the address of the app's own `.pmtiles` file, which works offline. The server of the file must
+ * answer range requests. A map with `basemap` `none` reads no tile and needs none; one in `full`
+ * or `quiet` without tiles draws as `none` does, said once in dev mode.
  *
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
  * app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full
@@ -221,13 +244,12 @@ function modelAddress(address: string, assets: string, base: string): string {
  * `pictures` lays base pictures, the app's own images, each north up over its bounds: an aerial or
  * satellite photo of the area, or a site's plan. In `full` and `quiet` they lie over the base map's
  * areas and under its roads and labels, so a photo shows with the streets and names over it. With
- * `basemap` `none` they are the whole base, which the app serves as files, and no tile is read.
- * Several are drawn in the list's order, a later one over an earlier one. Credit their sources in
- * `attribution`.
+ * `basemap` `none` they are the whole base, which the app serves as files, and the map needs no
+ * tiles. Several are drawn in the list's order, a later one over an earlier one. Credit their
+ * sources in `attribution`.
  *
  * ```html
  * <neat-map
- *   [tiles]="tiles"
  *   basemap="none"
  *   [pictures]="[{ src: 'site.webp', bounds: siteBounds }]"
  *   [attribution]="['Imagery: Survey office']"
@@ -377,7 +399,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  * height of its own: give it a height, or it shows nothing. The attribution in its corner credits
  * what the map shows: "© OpenStreetMap contributors" and "© OpenMapTiles" (the tiles' schema) for
  * the base map in `full` and `quiet`, and the app's own in `attribution` in every look. Without a
- * base map (`none`) no tile shows, so only the app's credits and the terrain's stay.
+ * base map (`none`, or no `tiles`) no tile shows, so only the app's credits and the terrain's
+ * stay. A credit of the app's that says what one of the map's own says is shown once.
  *
  * A screen reader hears a summary of the objects, pins and navigation chevron in view, such as
  * "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on
@@ -468,33 +491,14 @@ function modelAddress(address: string, assets: string, base: string): string {
     <!-- What the map shows is credited: the tiles only while their base map is drawn. -->
     @if (credited()) {
       <p class="attribution">
-        @if (tilesShown()) {
+        @for (credit of mapCredits(); track credit.href) {
           <span
-            ><a [href]="osmCopyright" target="_blank" rel="noopener noreferrer">{{
-              osmAttribution
-            }}</a></span
-          >
-          <span
-            ><a [href]="openMapTilesSite" target="_blank" rel="noopener noreferrer">{{
-              openMapTilesAttribution
-            }}</a></span
-          >
-          @if (openFreeMap()) {
-            <span
-              ><a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer"
-                >OpenFreeMap</a
-              ></span
-            >
-          }
-        }
-        @if (terrain()) {
-          <span
-            ><a [href]="terrainSite" target="_blank" rel="noopener noreferrer">{{
-              terrainAttribution
+            ><a [href]="credit.href" target="_blank" rel="noopener noreferrer">{{
+              credit.text
             }}</a></span
           >
         }
-        @for (part of attribution(); track $index) {
+        @for (part of appCredits(); track $index) {
           <span>{{ part }}</span>
         }
       </p>
@@ -507,10 +511,12 @@ export class NeatMap {
    * The tile source: `NEAT_MAP_OPENFREEMAP`, a TileJSON address, or the address of a `.pmtiles`
    * file, absolute or relative to the document.
    *
-   * With `basemap` `none` the map reads no tile, so this is required but not read: any value does,
-   * such as `NEAT_MAP_OPENFREEMAP`, which then fetches nothing.
+   * Null, the default, is no tile source: a map with `basemap` `none` reads no tile and needs none,
+   * and one in `full` or `quiet` draws as `none` does (the background, the pictures and the app's
+   * data, credited as `none` is), said once in dev mode. There is no default service, so an app
+   * that depends on one, and on the network, says so.
    */
-  readonly tiles = input.required<NeatMapTiles>();
+  readonly tiles = input<NeatMapTiles | null>(null);
   /**
    * The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's
    * Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to
@@ -549,19 +555,23 @@ export class NeatMap {
    * In `full` and `quiet` they lie over the base map's areas (land use, parks, water, the flat
    * buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its
    * labels and its buildings in 3D: a photo with the streets and names over it. With `basemap`
-   * `none` they are the whole base, and the map reads no tile (`tiles` is still required), so it
-   * needs no network when the app serves the files. The app's data draws over them in every look.
+   * `none` they are the whole base, and the map reads no tile, so it needs no `tiles` and no
+   * network when the app serves the files. The app's data draws over them in every look.
    * They are the same in both schemes, as a photo is.
    *
    * While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed,
    * as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS
    * request, an image that does not decode) draws nothing and is said once in dev mode. A picture
-   * whose bounds are outside the world draws nothing, said once in dev mode with its index; the
-   * others still draw.
+   * whose bounds are outside the world or too small for MapLibre to place (`NeatMapPicture.bounds`)
+   * draws nothing, said once in dev mode with its index; the others still draw. Bounds across the
+   * antimeridian, or on another copy of the world, are drawn where they are on the globe.
    *
-   * The map knows a picture by its index. A picture whose `src` or bounds change, and every picture
-   * after one inserted, removed or moved, is loaded again as a new image: until it is drawn, its
-   * rectangle shows what lies under it.
+   * The map knows a picture by its `id`, or by its index where it has none. A picture with an id
+   * keeps its image loaded while it moves in the list and others are inserted or removed; one
+   * without is loaded again as a new image when its index changes. A new `src` or new bounds load
+   * a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give
+   * ids to pictures an app reorders, inserts or removes. A second picture with an id already given
+   * is drawn as nothing, said once in dev mode.
    *
    * Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a
    * side; `NeatMapPicture` says more, and when to reproject a photo to Web Mercator. The map
@@ -632,6 +642,12 @@ export class NeatMap {
    * The app's own credits, each shown as text in the map's corner in every look, after the map's
    * own credits for what it draws (the base map's tiles, the terrain): for the app's data, its
    * tiles or its `pictures`.
+   *
+   * A credit that says what one shown before it says is left out, so each shows once: one of the
+   * map's own while the map shows it, such as "© OpenStreetMap contributors" for OpenStreetMap data
+   * on a `none` map switched to `full`, or one the list repeats, of which the first stays. Two say
+   * the same where they are equal but for case, the spaces at their ends and the kind and number of
+   * spaces between words.
    */
   readonly attribution = input<readonly string[]>([]);
   /**
@@ -748,18 +764,35 @@ export class NeatMap {
    */
   readonly followControl = input<NeatMapFollowControl>('auto');
 
-  protected readonly osmAttribution = OSM_ATTRIBUTION;
-  protected readonly osmCopyright = OSM_COPYRIGHT;
-  protected readonly openMapTilesAttribution = OPENMAPTILES_ATTRIBUTION;
-  protected readonly openMapTilesSite = OPENMAPTILES_SITE;
-  protected readonly terrainAttribution = TERRAIN_CREDIT;
-  protected readonly terrainSite = TERRAIN_CREDIT_SITE;
-  protected readonly openFreeMap = computed(() => this.tiles() === NEAT_MAP_OPENFREEMAP);
-  /** Whether the tiles' base map is drawn, and so credited: in every look but `none`. */
-  protected readonly tilesShown = computed(() => this.basemap() !== 'none');
+  /**
+   * The map's own credits its corner shows now, linked, before the app's: the tiles' while their
+   * base map is drawn, in every look but `none` and only with `tiles` (OpenFreeMap's with its
+   * tiles), and the terrain's while it is set.
+   */
+  protected readonly mapCredits = computed(() => {
+    const tilesShown = this.drawnBasemap() !== 'none';
+    return [
+      ...(tilesShown ? [OSM_CREDIT, OPENMAPTILES_CREDIT] : []),
+      ...(tilesShown && this.tiles() === NEAT_MAP_OPENFREEMAP ? [OPENFREEMAP_CREDIT] : []),
+      ...(this.terrain() !== null ? [TERRAIN_MAP_CREDIT] : []),
+    ];
+  });
+  /**
+   * The app's credits the corner shows: `attribution` without each that says what a credit shown
+   * before it says (`creditSaid`), the map's own or an earlier one of the list.
+   */
+  protected readonly appCredits = computed(() => {
+    const said = new Set(this.mapCredits().map(({ text }) => creditSaid(text)));
+    return this.attribution().filter((credit) => {
+      const words = creditSaid(credit);
+      if (said.has(words)) return false;
+      said.add(words);
+      return true;
+    });
+  });
   /** Whether the corner credits anything: the tiles, the terrain or the app's own. */
   protected readonly credited = computed(
-    () => this.tilesShown() || this.terrain() !== null || this.attribution().length > 0,
+    () => this.mapCredits().length > 0 || this.appCredits().length > 0,
   );
   /** Whether the browser could not draw the map: the figure says so in its place. */
   protected readonly unavailable = signal(false);
@@ -891,47 +924,70 @@ export class NeatMap {
     );
   });
 
+  /**
+   * The look drawn: `basemap`, but `none` without `tiles`, as no base map can be drawn from none;
+   * said once in dev mode for `full` and `quiet`.
+   */
+  private readonly drawnBasemap = computed<NeatMapBasemap>(() => {
+    const basemap = this.basemap();
+    if (basemap === 'none' || this.tiles() !== null) return basemap;
+    sayOnce(
+      this.said,
+      'tiles',
+      `basemap "${basemap}" draws no base map, as tiles is missing: it draws as "none" does`,
+    );
+    return 'none';
+  });
+
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
   private readonly style = computed(() => {
     if (!this.made()) return null;
-    const basemap = this.basemap();
+    const basemap = this.drawnBasemap();
     const colors = mapColors(this.themeColors(), basemap);
     if (!colors) return null;
     const base = this.document.baseURI;
+    // Read only for a base map, so a `none` map's style never changes with them.
+    const tiles = basemap === 'none' ? null : this.tiles();
     const extras = this.extras();
     const terrain = this.terrain();
     return mapStyle({
       colors,
       basemap,
       labels: basemapLabelSet(basemap, this.basemapLabels()),
-      source: tileSource(this.tiles(), base),
+      source: tiles === null ? null : tileSource(tiles, base),
       glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
-      attribution: OSM_ATTRIBUTION,
+      attribution: OSM_CREDIT.text,
       extras: extras === null ? null : tileSource(extras, base),
       terrain: terrain === null ? null : terrainSource(terrain, base),
-      pictures: this.pictures().map((picture, index) => this.drawnPicture(picture, index, base)),
+      pictures: this.drawnPictures(base),
       buildings: this.buildings(),
     });
   });
 
   /**
-   * The picture at `index` in `pictures` as the style draws it, its address resolved against
-   * `baseURI` as `tiles` is; null for one whose bounds are outside the world, which is said once
-   * per index in dev mode: MapLibre throws for a corner that is no number or for a middle
-   * longitude off the world, and cannot place one beyond its latitudes.
+   * `pictures` as the style draws them, each address resolved against `baseURI` as `tiles` is; null
+   * for one drawn as nothing, said once in dev mode: one whose id an earlier picture has (said once
+   * per id), and one whose bounds MapLibre cannot place (`boundsProblem`, said once per index): it
+   * throws for a corner that is no number or an image smaller than its deepest tile, and cannot
+   * place one beyond its latitudes.
    */
-  private drawnPicture(
-    picture: NeatMapPicture,
-    index: number,
-    baseURI: string,
-  ): NeatMapPicture | null {
-    const outside = boundsProblem(picture.bounds);
-    if (outside !== null) {
-      const words = `pictures[${index}] is drawn as nothing: ${outside}`;
-      sayOnce(this.said, `picture ${index} bounds`, words);
-      return null;
-    }
-    return { src: new URL(picture.src, baseURI).href, bounds: picture.bounds };
+  private drawnPictures(baseURI: string): (NeatMapPicture | null)[] {
+    const ids = new Set<string>();
+    return this.pictures().map(({ id, src, bounds }, index) => {
+      const nothing = (key: string, why: string): null => {
+        sayOnce(this.said, key, `pictures[${index}] is drawn as nothing: ${why}`);
+        return null;
+      };
+      if (id !== undefined) {
+        if (ids.has(id)) {
+          return nothing(`picture id ${id}`, `its id ${JSON.stringify(id)} is an earlier one’s`);
+        }
+        ids.add(id);
+      }
+      const outside = boundsProblem(bounds);
+      if (outside !== null) return nothing(`picture ${index} bounds`, outside);
+      return { id, src: new URL(src, baseURI).href, bounds };
+    });
   }
 
   /**

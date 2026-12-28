@@ -149,7 +149,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", the tile source, is required: OpenFreeMap's tiles ("
+              "text": ", the tile source, has no default, so an app picks one on purpose: OpenFreeMap's tiles ("
             },
             {
               "kind": "ref",
@@ -166,7 +166,47 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " file, which works offline. The server of the file must answer range requests."
+              "text": " file, which works offline. The server of the file must answer range requests. A map with "
+            },
+            {
+              "kind": "code",
+              "text": "basemap"
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " reads no tile and needs none; one in "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " without tiles draws as "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " does, said once in dev mode."
             }
           ]
         },
@@ -280,7 +320,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " they are the whole base, which the app serves as files, and no tile is read. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in "
+              "text": " they are the whole base, which the app serves as files, and the map needs no tiles. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in "
             },
             {
               "kind": "code",
@@ -295,7 +335,7 @@ export const API: DocsEntry = {
         {
           "kind": "code",
           "language": "html",
-          "code": "<neat-map\n  [tiles]=\"tiles\"\n  basemap=\"none\"\n  [pictures]=\"[{ src: 'site.webp', bounds: siteBounds }]\"\n  [attribution]=\"['Imagery: Survey office']\"\n  label=\"The site\"\n  [center]=\"center\"\n/>"
+          "code": "<neat-map\n  basemap=\"none\"\n  [pictures]=\"[{ src: 'site.webp', bounds: siteBounds }]\"\n  [attribution]=\"['Imagery: Survey office']\"\n  label=\"The site\"\n  [center]=\"center\"\n/>"
         },
         {
           "kind": "paragraph",
@@ -1215,7 +1255,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ") no tile shows, so only the app's credits and the terrain's stay."
+              "text": ", or no "
+            },
+            {
+              "kind": "code",
+              "text": "tiles"
+            },
+            {
+              "kind": "text",
+              "text": ") no tile shows, so only the app's credits and the terrain's stay. A credit of the app's that says what one of the map's own says is shown once."
             }
           ]
         },
@@ -1258,8 +1306,8 @@ export const API: DocsEntry = {
       "inputs": [
         {
           "name": "tiles",
-          "type": "NeatMapTiles",
-          "required": true,
+          "type": "NeatMapTiles | null",
+          "default": "null",
           "doc": [
             {
               "kind": "paragraph",
@@ -1292,7 +1340,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "With "
+                  "text": "Null, the default, is no tile source: a map with "
                 },
                 {
                   "kind": "code",
@@ -1308,16 +1356,39 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " the map reads no tile, so this is required but not read: any value does, such as "
+                  "text": " reads no tile and needs none, and one in "
                 },
                 {
-                  "kind": "ref",
-                  "text": "NEAT_MAP_OPENFREEMAP",
-                  "name": "NEAT_MAP_OPENFREEMAP"
+                  "kind": "code",
+                  "text": "full"
                 },
                 {
                   "kind": "text",
-                  "text": ", which then fetches nothing."
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": " draws as "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " does (the background, the pictures and the app's data, credited as "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so."
                 }
               ]
             }
@@ -1648,7 +1719,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " they are the whole base, and the map reads no tile ("
+                  "text": " they are the whole base, and the map reads no tile, so it needs no "
                 },
                 {
                   "kind": "code",
@@ -1656,7 +1727,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " is still required), so it needs no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is."
+                  "text": " and no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is."
                 }
               ]
             },
@@ -1673,7 +1744,17 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world draws nothing, said once in dev mode with its index; the others still draw."
+                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world or too small for MapLibre to place ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture.bounds",
+                  "name": "NeatMapPicture",
+                  "member": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": ") draws nothing, said once in dev mode with its index; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe."
                 }
               ]
             },
@@ -1682,7 +1763,15 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The map knows a picture by its index. A picture whose "
+                  "text": "The map knows a picture by its "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or by its index where it has none. A picture with an id keeps its image loaded while it moves in the list and others are inserted or removed; one without is loaded again as a new image when its index changes. A new "
                 },
                 {
                   "kind": "code",
@@ -1690,7 +1779,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " or bounds change, and every picture after one inserted, removed or moved, is loaded again as a new image: until it is drawn, its rectangle shows what lies under it."
+                  "text": " or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode."
                 }
               ]
             },
@@ -2065,6 +2154,31 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A credit that says what one shown before it says is left out, so each shows once: one of the map's own while the map shows it, such as \"© OpenStreetMap contributors\" for OpenStreetMap data on a "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " map switched to "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or one the list repeats, of which the first stays. Two say the same where they are equal but for case, the spaces at their ends and the kind and number of spaces between words."
                 }
               ]
             }
@@ -4390,6 +4504,38 @@ export const API: DocsEntry = {
       "kind": "interface",
       "members": [
         {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What identifies it, stable across updates: the map then knows it by this, so it keeps the picture's image loaded while it moves in the list or others are inserted or removed; a new "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " or new bounds still load it again. Without an id the map knows it by its index in "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A second picture with an id already given, even by a picture drawn as nothing, is drawn as nothing, said once in dev mode."
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "src",
           "type": "string",
           "doc": [
@@ -4421,7 +4567,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), and at most 360° of longitude whose middle, halfway from west to east, is -180 or more and below 180. A picture across the antimeridian takes an east beyond 180, such as west 170 and east 185."
+                  "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its longer side more than about 0.6 m at the equator (less nearer the poles), the smallest image MapLibre can place. A picture across the antimeridian takes an east beyond 180, such as west 175 and east 185 (or a west below -180); longitudes on another copy of the world, such as 535 to 545, are laid where they are on the globe."
                 }
               ]
             }

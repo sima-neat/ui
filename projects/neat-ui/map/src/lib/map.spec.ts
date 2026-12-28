@@ -110,7 +110,7 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
   </neat-map>`,
 })
 class Host {
-  readonly tiles = signal('map/area.pmtiles');
+  readonly tiles = signal<string | null>('map/area.pmtiles');
   readonly extras = signal<string | null>(null);
   readonly terrain = signal<NeatMapTerrain | null>(null);
   readonly pictures = signal<readonly NeatMapPicture[]>([]);
@@ -431,6 +431,53 @@ describe('NeatMap', () => {
       host.assets.set('https://cdn.example/map/');
       await settle();
       expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
+    });
+
+    it('needs no tiles without a base map: it fetches no tile and credits none', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.basemap.set('none');
+      await settle();
+      const count = styles().length;
+      host.tiles.set(null);
+      await settle();
+      // A map without a base map never reads its tiles, so its style is the same.
+      expect(styles()).toHaveLength(count);
+      expect(map().getSource('openmaptiles')).toBeUndefined();
+      expect(element.querySelector('.attribution')).toBeNull();
+      host.attribution.set(['Imagery: Survey office']);
+      await settle();
+      expect(element.querySelector('.attribution')?.textContent?.trim()).toBe(
+        'Imagery: Survey office',
+      );
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('draws as none in full and quiet without tiles, credits as none does, and says so once in dev mode', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.basemap.set('none');
+      await settle();
+      const none = styles().at(-1)!;
+      const count = styles().length;
+      host.basemap.set('full');
+      host.tiles.set(null);
+      await settle();
+      // The same style as `none`'s, so none is set anew.
+      expect(styles()).toHaveLength(count);
+      expect(map().getSource('openmaptiles')).toBeUndefined();
+      expect(element.querySelector('.attribution')).toBeNull();
+      host.basemap.set('quiet');
+      await settle();
+      expect(styles().at(-1)).toBe(none);
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0][0]).toBe(
+        'neat-map: basemap "full" draws no base map, as tiles is missing: it draws as "none" does',
+      );
+      host.tiles.set('map/area.pmtiles');
+      await settle();
+      expect(styles().at(-1)!.sources['openmaptiles']).toMatchObject({
+        url: expect.stringMatching(/area\.pmtiles$/),
+      });
+      expect(element.querySelectorAll('.attribution > *')).toHaveLength(2);
     });
 
     it('sets a new style for new base map labels, its colors still the look’s', async () => {
@@ -772,19 +819,61 @@ describe('NeatMap', () => {
       ]);
     });
 
+    it('shows each credit once: none of the app’s that one of the map’s shown says, nor one the list repeats', async () => {
+      const parts = () =>
+        [...element.querySelectorAll('.attribution > *')].map((part) => part.textContent?.trim());
+      host.basemap.set('none');
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      // OpenStreetMap data on a map without a base map: the app credits it itself.
+      host.attribution.set([
+        '© OpenStreetMap contributors',
+        'Fleet data',
+        ' fleet\u00a0\u00a0DATA ',
+        'openfreemap',
+        'Terrain: Mapterhorn',
+        'FLEET   data',
+      ]);
+      await settle();
+      expect(parts()).toEqual([
+        '© OpenStreetMap contributors',
+        'Fleet data',
+        'openfreemap',
+        'Terrain: Mapterhorn',
+      ]);
+      // The map's own credits now say what three of the app's say.
+      host.basemap.set('full');
+      host.terrain.set({ tiles: 'map/dem.pmtiles' });
+      await settle();
+      expect(parts()).toEqual([
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
+        'OpenFreeMap',
+        'Terrain:\u00a0Mapterhorn',
+        'Fleet data',
+      ]);
+      host.tiles.set('map/area.pmtiles');
+      await settle();
+      expect(parts()).toEqual([
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
+        'Terrain:\u00a0Mapterhorn',
+        'Fleet data',
+        'openfreemap',
+      ]);
+    });
+
     describe('the pictures', () => {
       const AREA = { west: 9.17, south: 48.77, east: 9.19, north: 48.79 };
       const DETAIL = { west: 9.175, south: 48.775, east: 9.18, north: 48.78 };
       const OUTSIDE =
         'its bounds (west 9.17, south 48.77, east 9.19, north 90) are outside the world: west ' +
-        'below east, south below north, latitudes within ±85.051129, at most 360° of longitude, ' +
-        'and the middle of west and east at -180 or more and below 180';
+        'below east, south below north, latitudes within ±85.051129, and at most 360° of longitude';
       const picture = (index = 0) =>
         map().getSource(`picture-${index}`) as FakeImageSource | undefined;
       const pictureLayers = () =>
         map()
           .layers.map((layer) => layer.id)
-          .filter((id) => id.startsWith('picture-'));
+          .filter((id) => /^picture[-:]/.test(id));
       const corners = ({ west, south, east, north }: NeatMapBounds) => [
         [west, north],
         [east, north],
@@ -956,6 +1045,124 @@ describe('NeatMap', () => {
         expect(warn.mock.calls[0][0]).toBe(`neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`);
       });
 
+      it('knows a picture with an id by it: moved, or with others inserted or removed, it keeps its loaded image', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        const area = { id: 'area', src: 'map/area.webp', bounds: AREA };
+        const detail = { id: 'detail', src: 'map/detail.png', bounds: DETAIL };
+        const byId = (id: string) =>
+          map().getSource(`picture:${id}`) as FakeImageSource | undefined;
+        host.pictures.set([area, detail]);
+        await settle();
+        map().finishImage('picture:area');
+        map().finishImage('picture:detail');
+        const held = [byId('area'), byId('detail')];
+        expect(held.every((source) => source instanceof FakeImageSource && source.loaded)).toBe(
+          true,
+        );
+        expect(pictureLayers()).toEqual(['picture:area', 'picture:detail']);
+        // Moved: the same sources, loaded, their layers in the new order.
+        host.pictures.set([detail, area]);
+        await settle();
+        expect([byId('area'), byId('detail')]).toEqual(held);
+        expect(byId('area')).toBe(held[0]);
+        expect(byId('detail')).toBe(held[1]);
+        expect(held.every((source) => source?.loaded)).toBe(true);
+        expect(pictureLayers()).toEqual(['picture:detail', 'picture:area']);
+        // One without an id inserted before them, then one removed: the others stay.
+        host.pictures.set([{ src: 'map/wide.webp', bounds: AREA }, detail, area]);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture-0', 'picture:detail', 'picture:area']);
+        host.pictures.set([area]);
+        await settle();
+        expect(byId('area')).toBe(held[0]);
+        expect(byId('area')?.loaded).toBe(true);
+        expect(byId('detail')).toBeUndefined();
+        expect(pictureLayers()).toEqual(['picture:area']);
+        // A new address loads it again.
+        host.pictures.set([{ ...area, src: 'map/area-2026.webp' }]);
+        await settle();
+        expect(byId('area')).not.toBe(held[0]);
+        expect(byId('area')?.loaded).toBe(false);
+        expect(byId('area')?.spec).toMatchObject({ url: 'https://h/ui/map/area-2026.webp' });
+      });
+
+      it('draws a second picture with an id already given as nothing, said once in dev mode', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const pictures = [
+          { id: 'site', src: 'map/area.webp', bounds: AREA },
+          { src: 'map/plain.webp', bounds: AREA },
+          { id: 'site', src: 'map/detail.png', bounds: DETAIL },
+        ];
+        host.pictures.set(pictures);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture:site', 'picture-1']);
+        expect(map().getSource('picture:site')?.spec).toMatchObject({
+          url: expect.stringMatching(/area\.webp$/),
+        });
+        host.pictures.set([...pictures]);
+        await settle();
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toBe(
+          'neat-map: pictures[2] is drawn as nothing: its id "site" is an earlier one\u2019s',
+        );
+        // The first holds its id even while it is drawn as nothing, so the outcome does not flip
+        // with its bounds; an id is quoted as JSON, whatever it holds.
+        host.pictures.set([
+          { id: 'say "hi"', src: 'map/area.webp', bounds: { ...AREA, north: 90 } },
+          { id: 'say "hi"', src: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(pictureLayers()).toEqual([]);
+        expect(warn.mock.calls.slice(1).map(([words]) => words)).toEqual([
+          `neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`,
+          'neat-map: pictures[1] is drawn as nothing: its id "say \\"hi\\"" is an earlier one\u2019s',
+        ]);
+      });
+
+      it('lays a picture across the antimeridian, or on another copy of the world, where it is on the globe', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const band = { south: 60, north: 70 };
+        host.pictures.set([
+          { src: 'map/strait.webp', bounds: { ...band, west: 175, east: 185 } },
+          { src: 'map/far.webp', bounds: { ...band, west: 530, east: 545 } },
+        ]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({
+          coordinates: corners({ ...band, west: -185, east: -175 }),
+        });
+        expect(picture(1)?.spec).toMatchObject({
+          coordinates: corners({ ...band, west: 170, east: 185 }),
+        });
+        expect(warn).not.toHaveBeenCalled();
+      });
+
+      it('draws no picture too small for MapLibre to place, said once in dev mode', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        // 0.3 m a side at the equator, under MapLibre's 0.6 m.
+        const side = 360 / 2 ** 27;
+        const tiny = { west: 8, south: 0, east: 8 + side, north: side };
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/speck.webp', bounds: tiny },
+        ]);
+        await settle();
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/speck.webp', bounds: { ...tiny } },
+        ]);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture-0']);
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toMatch(
+          /^neat-map: pictures\[1\] is drawn as nothing: its bounds .* are too small for MapLibre to place an image: its longer side in Web Mercator must be more than 2⁻²⁶ of the world, 0\.6 m at the equator$/,
+        );
+        // Twice that, 1.2 m, is drawn.
+        host.pictures.set([{ src: 'map/speck.webp', bounds: { ...tiny, east: 8 + 4 * side } }]);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture-0']);
+        expect(picture(0)?.spec).toMatchObject({ url: expect.stringMatching(/speck\.webp$/) });
+      });
+
       it('still draws the other pictures when one of two leaves the world, saying which, once for each', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         host.pictures.set([
@@ -1040,7 +1247,7 @@ describe('NeatMap', () => {
       // The style has loaded, so the engine gives a source its data at once.
       beforeEach(() => map().loadStyle());
 
-      it('drops a grid whose corners move off the world, with no throw out of the frame', async () => {
+      it('drops a grid whose corners shrink below what MapLibre can place, with no throw out of the frame', async () => {
         vi.stubGlobal('ImageData', FakeImageData);
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         const cells = new Uint8Array([0, 255, 255, 0]);
@@ -1055,13 +1262,20 @@ describe('NeatMap', () => {
             },
           ],
         });
-        host.frame.set(gridAt(179.97, 179.99));
+        host.frame.set(gridAt(9.17, 9.19));
         await settle();
         runFrames();
         expect(map().getSource('neat-grid-frame-0')).toBeInstanceOf(FakeImageSource);
-        // The same cells across the antimeridian, their middle at 180: MapLibre's `setCoordinates`
-        // throws for it, so the grid must not reach it.
-        host.frame.set(gridAt(179.99, 180.01));
+        // The same cells over 0.3 m: MapLibre's `setCoordinates` throws for an image smaller than its
+        // deepest tile, so the grid must not reach it.
+        host.frame.set({
+          grids: [
+            {
+              ...gridAt(0, 0).grids![0],
+              bounds: { west: 9.17, south: 0, east: 9.17 + 360 / 2 ** 27, north: 360 / 2 ** 27 },
+            },
+          ],
+        });
         await settle();
         expect(runFrames).not.toThrow();
         expect(map().getSource('neat-grid-frame-0')).toBeUndefined();
@@ -1069,6 +1283,39 @@ describe('NeatMap', () => {
         expect(warn.mock.calls[0][0]).toContain(
           'a grid of "drivable" is drawn as nothing: its bounds',
         );
+      });
+
+      it('draws a grid across the antimeridian on the copy of the world MapLibre places it on, as it moves', async () => {
+        vi.stubGlobal('ImageData', FakeImageData);
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const cells = new Uint8Array([0, 255, 255, 0]);
+        const gridAt = (west: number, east: number): NeatMapFrame => ({
+          grids: [
+            {
+              label: 'drivable',
+              cells,
+              columns: 2,
+              rows: 2,
+              bounds: { west, south: 60, east, north: 60.02 },
+            },
+          ],
+        });
+        host.frame.set(gridAt(179.97, 179.99));
+        await settle();
+        runFrames();
+        const grid = map().getSource('neat-grid-frame-0') as FakeImageSource;
+        // Its middle moves to 180: MapLibre's `setCoordinates` throws for that, not for it a world west.
+        host.frame.set(gridAt(179.99, 180.01));
+        await settle();
+        expect(runFrames).not.toThrow();
+        expect(map().getSource('neat-grid-frame-0')).toBe(grid);
+        expect(grid.coordinates).toEqual([
+          [-180.01, 60.02],
+          [-179.99, 60.02],
+          [-179.99, 60],
+          [-180.01, 60],
+        ]);
+        expect(warn).not.toHaveBeenCalled();
       });
 
       it('sets each of a new frame’s sources once, and nothing for the same frame again', async () => {

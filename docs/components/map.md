@@ -6585,7 +6585,7 @@ neat-slider {
 
 A base picture under the app's data: `pictures` lays the app's own images north up over their bounds, and with `basemap="none"` they are the whole base. In `full` and `quiet` the base map's roads and labels would lie over them. Here a list of one, with a track round the loop; several are drawn in the list's order, a later one over an earlier one, such as a sharper photo of a detail over a wider one.
 
-The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves. Without a base map the map reads no tile (`tiles` is required, and not read), so it needs no network. It credits no tiles either; the app credits the picture's sources in `attribution`.
+The picture stands in for an aerial or satellite photo of the area: it is the showcase's own tiles, drawn once and saved as one WebP file the showcase serves. Without a base map the map reads no tile, so it is given no `tiles` and needs no network. It credits no tiles either; the app credits the picture's sources in `attribution`.
 
 Drag to pan and use the wheel to zoom. Switch the page to dark: the picture stays as it is, as a photo would, and the track keeps its color.
 
@@ -6602,7 +6602,7 @@ Drag to pan and use the wheel to zoom. Switch the page to dark: the picture stay
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NeatMap, type NeatMapFrame } from '@sima-palette/ui/map';
-import { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS, AREA_TILES } from './area';
+import { AREA_CENTER, AREA_PICTURE, AREA_PICTURE_CREDITS } from './area';
 import { LOOP } from './tracks';
 
 @Component({
@@ -6613,7 +6613,6 @@ import { LOOP } from './tracks';
   styleUrl: './map.example.css',
 })
 export class BasePicture {
-  protected readonly tiles = AREA_TILES;
   protected readonly pictures = [AREA_PICTURE] as const;
   protected readonly credits = AREA_PICTURE_CREDITS;
   protected readonly center = AREA_CENTER;
@@ -6629,7 +6628,6 @@ export class BasePicture {
 ```html
 <neat-map
   label="A base picture of the showcase's area, with a track round the loop"
-  [tiles]="tiles"
   basemap="none"
   [pictures]="pictures"
   [attribution]="credits"
@@ -6844,15 +6842,14 @@ figcaption {
 
 Component from `@sima-palette/ui/map`, selector `neat-map`.
 
-`tiles`, the tile source, is required: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests.
+`tiles`, the tile source, has no default, so an app picks one on purpose: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests. A map with `basemap` `none` reads no tile and needs none; one in `full` or `quiet` without tiles draws as `none` does, said once in dev mode.
 
 `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
 
-`pictures` lays base pictures, the app's own images, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. In `full` and `quiet` they lie over the base map's areas and under its roads and labels, so a photo shows with the streets and names over it. With `basemap` `none` they are the whole base, which the app serves as files, and no tile is read. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in `attribution`.
+`pictures` lays base pictures, the app's own images, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. In `full` and `quiet` they lie over the base map's areas and under its roads and labels, so a photo shows with the streets and names over it. With `basemap` `none` they are the whole base, which the app serves as files, and the map needs no tiles. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in `attribution`.
 
 ```html
 <neat-map
-  [tiles]="tiles"
   basemap="none"
   [pictures]="[{ src: 'site.webp', bounds: siteBounds }]"
   [attribution]="['Imagery: Survey office']"
@@ -6921,7 +6918,7 @@ The view is four models, set by the app and following the user: `center`, `zoom`
 
 The map is still by default. With `interactive`, a drag pans it, the wheel and a pinch zoom it, and a right-drag or two fingers turn and tilt it. With the keyboard's focus on it, the arrow keys pan, `+` and `-` zoom, and Shift with the arrows turns and tilts. No key resets the view, as `0` does in the bird's-eye view and the diagram: an app that wants a reset sets the models. `wheel` says whether a plain wheel zooms the map (`capture`, the default, as the bird's-eye view and the diagram do) or scrolls the page, zooming only with Ctrl or ⌘ held (`ctrl`, for a map in a page that scrolls). With `ctrl` on a touch screen, one finger scrolls the page and two move the map. Turned, an interactive map shows a north button in its top right corner, which turns it back to north (`northControl`, and `turnNorth()` for an app's own button).
 
-The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution in its corner credits what the map shows: "© OpenStreetMap contributors" and "© OpenMapTiles" (the tiles' schema) for the base map in `full` and `quiet`, and the app's own in `attribution` in every look. Without a base map (`none`) no tile shows, so only the app's credits and the terrain's stay.
+The host is a `figure` named by `label`. The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution in its corner credits what the map shows: "© OpenStreetMap contributors" and "© OpenMapTiles" (the tiles' schema) for the base map in `full` and `quiet`, and the app's own in `attribution` in every look. Without a base map (`none`, or no `tiles`) no tile shows, so only the app's credits and the terrain's stay. A credit of the app's that says what one of the map's own says is shown once.
 
 A screen reader hears a summary of the objects, pins and navigation chevron in view, such as "3 car, 1 pin in view". It counts their positions inside the rectangle around what shows, so on a turned or tilted map it counts a little more than shows, toward the horizon most. The summary changes at most once a second.
 
@@ -6931,11 +6928,11 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 **Inputs**
 
-- **`tiles`** `NeatMapTiles`, required
+- **`tiles`** `NeatMapTiles | null`, default `null`
 
   The tile source: [`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap), a TileJSON address, or the address of a `.pmtiles` file, absolute or relative to the document.
 
-  With `basemap` `none` the map reads no tile, so this is required but not read: any value does, such as [`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap), which then fetches nothing.
+  Null, the default, is no tile source: a map with `basemap` `none` reads no tile and needs none, and one in `full` or `quiet` draws as `none` does (the background, the pictures and the app's data, credited as `none` is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so.
 
 - **`extras`** `NeatMapTiles | null`, default `null`
 
@@ -6957,11 +6954,11 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The base pictures ([`NeatMapPicture`](../components/map.md#neatmappicture)): the app's own images, such as aerial or satellite photos of the area, or a site's plan, each north up over its `bounds`. They are drawn in the list's order, the first lowest, so a later one lies over an earlier one where they meet: a sharper photo of a detail over a wider one.
 
-  In `full` and `quiet` they lie over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its labels and its buildings in 3D: a photo with the streets and names over it. With `basemap` `none` they are the whole base, and the map reads no tile (`tiles` is still required), so it needs no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is.
+  In `full` and `quiet` they lie over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its labels and its buildings in 3D: a photo with the streets and names over it. With `basemap` `none` they are the whole base, and the map reads no tile, so it needs no `tiles` and no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is.
 
-  While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world draws nothing, said once in dev mode with its index; the others still draw.
+  While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing and is said once in dev mode. A picture whose bounds are outside the world or too small for MapLibre to place ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)) draws nothing, said once in dev mode with its index; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe.
 
-  The map knows a picture by its index. A picture whose `src` or bounds change, and every picture after one inserted, removed or moved, is loaded again as a new image: until it is drawn, its rectangle shows what lies under it.
+  The map knows a picture by its `id`, or by its index where it has none. A picture with an id keeps its image loaded while it moves in the list and others are inserted or removed; one without is loaded again as a new image when its index changes. A new `src` or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode.
 
   Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a side; [`NeatMapPicture`](../components/map.md#neatmappicture) says more, and when to reproject a photo to Web Mercator. The map credits nothing for them: give their sources' credits in `attribution`. The empty list, the default, draws none.
 
@@ -7020,6 +7017,8 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 - **`attribution`** `readonly string[]`, default `[]`
 
   The app's own credits, each shown as text in the map's corner in every look, after the map's own credits for what it draws (the base map's tiles, the terrain): for the app's data, its tiles or its `pictures`.
+
+  A credit that says what one shown before it says is left out, so each shows once: one of the map's own while the map shows it, such as "© OpenStreetMap contributors" for OpenStreetMap data on a `none` map switched to `full`, or one the list repeats, of which the first stays. Two say the same where they are equal but for case, the spaces at their ends and the kind and number of spaces between words.
 
 - **`assets`** `string`, default `'neat-map/'`
 
@@ -7197,13 +7196,17 @@ Each picture is one WebGL texture. A side longer than the GPU's maximum texture 
 
 **Members**
 
+- **`id`** `string`, optional
+
+  What identifies it, stable across updates: the map then knows it by this, so it keeps the picture's image loaded while it moves in the list or others are inserted or removed; a new `src` or new bounds still load it again. Without an id the map knows it by its index in `pictures`. A second picture with an id already given, even by a picture drawn as nothing, is drawn as nothing, said once in dev mode.
+
 - **`src`** `string`
 
   The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as `tiles` is. On another origin its server must allow the page's origin (CORS), since the map fetches it.
 
 - **`bounds`** `NeatMapBounds`
 
-  The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), and at most 360° of longitude whose middle, halfway from west to east, is -180 or more and below 180. A picture across the antimeridian takes an east beyond 180, such as west 170 and east 185.
+  The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its longer side more than about 0.6 m at the equator (less nearer the poles), the smallest image MapLibre can place. A picture across the antimeridian takes an east beyond 180, such as west 175 and east 185 (or a west below -180); longitudes on another copy of the world, such as 535 to 545, are laid where they are on the globe.
 
 ### `NeatMapBasemap`
 
