@@ -8,20 +8,25 @@ import { isDevMode } from '@angular/core';
 import type { NeatDockInputValue, NeatDockNode, NeatDockPanel } from './dock-model';
 
 /**
- * What a panel carries inside dockview (its `params`): its panel type and its inputs, if it has
- * any, so that dockview's layout JSON holds all a panel needs to be shown again.
+ * What a panel carries inside dockview (its `params`): its panel type, its inputs and whether it
+ * can be closed, each as the app gave it, so that dockview's layout JSON holds all a panel needs
+ * to be shown again.
  */
 export interface PanelParams {
   readonly type: string;
   readonly inputs?: Readonly<Record<string, NeatDockInputValue>>;
+  readonly closable?: boolean;
 }
 
 /** A panel's options for dockview's `addPanel`, and its state in dockview's layout JSON. */
 export function panelOptions(panel: NeatDockPanel) {
-  const params: PanelParams = panel.inputs
-    ? { type: panel.type, inputs: panel.inputs }
-    : { type: panel.type };
-  return { id: panel.id, title: panel.title, component: panel.type, params };
+  const { id, title, type, inputs, closable } = panel;
+  const params: PanelParams = {
+    type,
+    ...(inputs ? { inputs } : {}),
+    ...(closable === undefined ? {} : { closable }),
+  };
+  return { id, title, component: type, params };
 }
 
 /** The panel a dockview panel shows, read back from its `params`. */
@@ -30,9 +35,19 @@ export function panelOf(panel: {
   readonly title?: string;
   readonly params?: object;
 }): NeatDockPanel {
-  const { type, inputs } = panel.params as PanelParams;
-  const shown = { id: panel.id, title: panel.title ?? panel.id, type };
-  return inputs ? { ...shown, inputs } : shown;
+  const { type, inputs, closable } = panel.params as PanelParams;
+  return {
+    id: panel.id,
+    title: panel.title ?? panel.id,
+    type,
+    ...(inputs ? { inputs } : {}),
+    ...(closable === undefined ? {} : { closable }),
+  };
+}
+
+/** Whether the user may close a panel, from its `params`: unless the app said it may not. */
+export function closableOf(params: object | undefined): boolean {
+  return (params as PanelParams | undefined)?.closable !== false;
 }
 
 /**

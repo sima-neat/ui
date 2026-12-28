@@ -12,12 +12,17 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { createDockview, type DockviewApi, type DockviewTheme } from 'dockview-core';
+import {
+  createDockview,
+  type DockviewApi,
+  type DockviewIDisposable,
+  type DockviewTheme,
+} from 'dockview-core';
 import { dockviewLayout, panelOf, panelOptions } from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
 import { type PanelHost, PanelRenderer } from './panel-renderer';
-import { TabRenderer } from './tab';
+import { keepUnclosablePanelsOpen, TabRenderer } from './tab';
 
 /**
  * How dockview draws the dock. Its look is the kit stylesheet's `dock-dom.css`, which sets
@@ -90,6 +95,8 @@ export class NeatDock {
   readonly openPanels = this.opened.asReadonly();
 
   private api?: DockviewApi;
+  /** The dock's guard on the keys that close a tab, for the panels that cannot be closed. */
+  private keys?: DockviewIDisposable;
 
   constructor() {
     const element: HTMLElement = inject(ElementRef).nativeElement;
@@ -118,9 +125,13 @@ export class NeatDock {
         this.opened.update((open) => open.filter((each) => each.id !== panel.id)),
       );
       this.api = api;
+      this.keys = keepUnclosablePanelsOpen(element, api);
       this.reset();
     });
-    inject(DestroyRef).onDestroy(() => this.api?.dispose());
+    inject(DestroyRef).onDestroy(() => {
+      this.keys?.dispose();
+      this.api?.dispose();
+    });
   }
 
   /**

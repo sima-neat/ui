@@ -1,5 +1,5 @@
 import type { SerializedGridObject } from 'dockview-core';
-import { dockviewLayout } from './dock-layout';
+import { dockviewLayout, panelOf, panelOptions } from './dock-layout';
 import type { NeatDockPanel } from './dock-model';
 
 const A: NeatDockPanel = { id: 'a', title: 'A', type: 'note' };
@@ -115,6 +115,18 @@ describe('dockviewLayout', () => {
       params: { type: 'camera', inputs: { camera: 'down' } },
     });
     expect(layout.panels['a'].params).toStrictEqual({ type: 'note' });
+  });
+
+  it('keeps a panel that cannot be closed so, and leaves the flag out where the app did', () => {
+    const pinned: NeatDockPanel = { id: 'p', title: 'P', type: 'note', closable: false };
+    const open: NeatDockPanel = { id: 'o', title: 'O', type: 'note', closable: true };
+    const layout = dockviewLayout({ tabs: [A, pinned, open] }, 1000, 500);
+
+    expect(layout.panels['p'].params).toStrictEqual({ type: 'note', closable: false });
+    expect(layout.panels['o'].params).toStrictEqual({ type: 'note', closable: true });
+    expect(layout.panels['a'].params).toStrictEqual({ type: 'note' });
+    for (const panel of [A, C, pinned, open])
+      expect(panelOf(panelOptions(panel))).toStrictEqual(panel);
   });
 
   describe('in dev mode', () => {

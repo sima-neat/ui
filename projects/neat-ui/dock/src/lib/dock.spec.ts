@@ -339,6 +339,56 @@ describe('NeatDock', () => {
     expect(press.defaultPrevented).toBe(true);
     expect(selected(tab('B'))).toBe(false);
   });
+  describe('a panel that cannot be closed', () => {
+    const F: NeatDockPanel = { id: 'f', title: 'F', type: 'delta', closable: false };
+    const layout: NeatDockNode = { row: [{ tabs: [A, F] }, { tabs: [C] }] };
+
+    it('has no close button', async () => {
+      const { root } = await render(layout);
+
+      expect(root.querySelector('button[aria-label="Close F"]')).toBeNull();
+      expect(root.querySelector('button[aria-label="Close A"]')).not.toBeNull();
+    });
+
+    it('stays open on Delete or Backspace on its tab, where a panel without the flag closes', async () => {
+      const { fixture, dock, tab } = await render(layout);
+      const press = (title: string, key: string) => {
+        tab(title).focus();
+        tab(title).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      };
+
+      press('F', 'Delete');
+      press('F', 'Backspace');
+      await fixture.whenStable();
+      expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a', 'f', 'c']);
+
+      press('A', 'Delete');
+      await fixture.whenStable();
+      expect(dock.openPanels().map((panel) => panel.id)).toEqual(['f', 'c']);
+      expect(names(destroyed)).toEqual(['Alpha']);
+    });
+
+    it('stays so across a move and a float', async () => {
+      const { fixture, dock, root } = await render(layout);
+      const api = dockviewOf(dock);
+
+      api.getPanel('f')!.api.moveTo({ group: api.getPanel('c')!.group, position: 'center' });
+      await fixture.whenStable();
+      api.addFloatingGroup(api.getPanel('f')!.group);
+      await fixture.whenStable();
+
+      expect(api.getPanel('f')!.group.api.location.type).toBe('floating');
+      expect(root.querySelector('button[aria-label="Close F"]')).toBeNull();
+      expect(root.querySelector('button[aria-label="Close C"]')).not.toBeNull();
+      expect(dock.openPanels().find((panel) => panel.id === 'f')).toStrictEqual(F);
+    });
+
+    it('comes back from openPanels() as the app gave it', async () => {
+      const { dock } = await render(layout);
+
+      expect(dock.openPanels()).toStrictEqual([A, F, C]);
+    });
+  });
 });
 
 describe('dock-dom.css', () => {
