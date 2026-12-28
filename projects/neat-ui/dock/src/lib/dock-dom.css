@@ -268,13 +268,16 @@ neat-dock .dv-scrollable > .dv-tabs-container {
   overflow: hidden;
 }
 
-/* A tab: its title and its close button, divided from its neighbor by a line. */
+/*
+ * A tab: dockview's element (the tab role, its focus, its drag) around the kit's `DockTab`, the
+ * title and the close button. Divided from its neighbor by a line.
+ */
 
 neat-dock .dv-tab {
   position: relative;
   flex-shrink: 0;
   box-sizing: border-box;
-  padding: 0 var(--neat-space-2);
+  padding: 0 calc(var(--neat-space-2) / 2) 0 var(--neat-space-2);
   outline: none;
   cursor: pointer;
   user-select: none;
@@ -325,59 +328,12 @@ neat-dock .dv-tab.dv-tab-dragging {
   background-color: var(--dv-activegroup-visiblepanel-tab-background-color);
 }
 
-neat-dock .dv-tab .dv-default-tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
+/* The kit's tab content (`DockTab`) fills the tab's height. */
+neat-dock .neat-dock-tab-part {
   height: 100%;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-neat-dock .dv-tab .dv-default-tab .dv-default-tab-content {
-  flex-grow: 1;
-  margin-inline-end: calc(var(--neat-space-2) / 2);
-}
-
-/* The close button shows on the front tab, and on another while the pointer is on it. */
-neat-dock .dv-tab .dv-default-tab .dv-default-tab-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: calc(var(--neat-space-2) / 2);
-  border: none;
-  border-radius: calc(var(--radius) - 2px);
-  color: inherit;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-neat-dock .dv-tab .dv-default-tab .dv-default-tab-action:hover {
-  background-color: var(--dv-icon-hover-background-color);
-}
-
-neat-dock .dv-tab.dv-active-tab .dv-default-tab .dv-default-tab-action {
-  visibility: visible;
-}
-
-neat-dock .dv-tab.dv-inactive-tab .dv-default-tab .dv-default-tab-action {
-  visibility: hidden;
-}
-
-neat-dock .dv-tab.dv-inactive-tab .dv-default-tab:hover .dv-default-tab-action {
-  visibility: visible;
-}
-
-@media (hover: none) {
-  neat-dock .dv-tab.dv-inactive-tab .dv-default-tab .dv-default-tab-action {
-    visibility: visible;
-  }
-}
-
-/* dockview's own glyphs (a tab's close, the overflow chevron) draw in the text color. */
+/* dockview's one glyph left in the dock, the overflow chevron, draws in the text color. */
 neat-dock .dv-svg {
   display: inline-block;
   line-height: 1;

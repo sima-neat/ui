@@ -269,16 +269,75 @@ describe('NeatDock', () => {
     expect(root.textContent).toContain('Camera down');
   });
 
-  it("a tab's close button closes the panel", async () => {
+  it("a tab's close button is the kit's and closes the panel", async () => {
     const { fixture, dock, root, tabs } = await render();
-    const close = root.querySelector<HTMLElement>('[role="button"][aria-label="Close A"]')!;
+    const close = root.querySelector<HTMLButtonElement>('button[aria-label="Close A"]')!;
 
+    expect(close.querySelector('neat-icon')!.getAttribute('data-icon')).toBe('close');
+    expect(close.closest('[role="tab"]')).toBe(root.querySelector('[role="tab"]'));
+    expect(close.tabIndex).toBe(-1);
     close.click();
     await fixture.whenStable();
 
     expect(tabs().map(titleOf)).toEqual(['B', 'C', 'D']);
     expect(dock.openPanels().map((panel) => panel.id)).toEqual(['b', 'c', 'd']);
     expect(names(destroyed)).toEqual(['Alpha']);
+  });
+
+  it('Delete on a focused tab closes its panel', async () => {
+    const { fixture, dock, tab, tabs } = await render();
+
+    tab('B').focus();
+    tab('B').dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    await fixture.whenStable();
+
+    expect(tabs().map(titleOf)).toEqual(['A', 'C', 'D']);
+    expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a', 'c', 'd']);
+    expect(names(destroyed)).toEqual(['Beta']);
+  });
+
+  it("shows no part of dockview's default tab", async () => {
+    const { root, tabs } = await render();
+
+    expect(tabs()).toHaveLength(4);
+    expect(root.querySelector('.dv-default-tab')).toBeNull();
+    expect(root.querySelector('svg.dv-svg')).toBeNull();
+  });
+
+  it("a tab follows its panel's title", async () => {
+    const { fixture, dock, root, tabs } = await render();
+
+    dockviewOf(dock).getPanel('a')!.api.setTitle('Alpha');
+    await fixture.whenStable();
+
+    expect(tabs().map(titleOf)).toEqual(['Alpha', 'B', 'C', 'D']);
+    expect(root.querySelector('button[aria-label="Close Alpha"]')).not.toBeNull();
+  });
+
+  it("leaves a press on a tab's title to dockview, which drags and selects tabs", async () => {
+    const { fixture, tab } = await render();
+    const title = tab('B').querySelector('neat-dock-tab')!.firstElementChild as HTMLElement;
+    const press = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+
+    title.dispatchEvent(press);
+    // dockview selects a pressed tab on the next frame, once the press is not a drag.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await fixture.whenStable();
+
+    expect(press.defaultPrevented).toBe(false);
+    expect(tab('B').draggable).toBe(true);
+    expect(selected(tab('B'))).toBe(true);
+  });
+
+  it("a press on an inactive tab's close button does not select it first", async () => {
+    const { tab } = await render();
+    const close = tab('B').querySelector<HTMLButtonElement>('button[aria-label="Close B"]')!;
+    const press = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+
+    close.dispatchEvent(press);
+
+    expect(press.defaultPrevented).toBe(true);
+    expect(selected(tab('B'))).toBe(false);
   });
 });
 

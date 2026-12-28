@@ -17,6 +17,7 @@ import { dockviewLayout, panelOf, panelOptions } from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
 import { type PanelHost, PanelRenderer } from './panel-renderer';
+import { TabRenderer } from './tab';
 
 /**
  * How dockview draws the dock. Its look is the kit stylesheet's `dock-dom.css`, which sets
@@ -56,9 +57,10 @@ const THEME: DockviewTheme = {
  * starts from `defaultLayout`.
  *
  * The user arranges the panels by dragging their tabs: onto another group's tabs, or to an edge of
- * a group or of the dock to split it. Each tab has its close button ("Close Camera"), and each
- * group's header ends in two buttons: "Float" puts the group in a window over the dock, which
- * "Dock" puts back, and "Maximize" lets it fill the dock until "Restore".
+ * a group or of the dock to split it. Each tab has its close button ("Close Camera"), and Delete
+ * closes the focused tab. Each group's header ends in two buttons: "Float" puts the group in a
+ * window over the dock, which "Dock" puts back, and "Maximize" lets it fill the dock until
+ * "Restore".
  *
  * The dock fills its container, which gives it its size: a page's body with `padding="none"`, or
  * any box with a height of its own. It is a region named by `label`.
@@ -106,6 +108,9 @@ export class NeatDock {
         floatingGroupBounds: 'boundedWithinViewport',
         floatingGroupDragHandle: 'tabbar',
         createComponent: () => new PanelRenderer(host),
+        // Every tab is the kit's: dockview asks for a tab component only when one is named.
+        defaultTabComponent: 'neat',
+        createTabComponent: () => new TabRenderer(host),
         createRightHeaderActionComponent: (group) => new HeaderActionsRenderer(host, group),
       });
       api.onDidAddPanel((panel) => this.opened.update((open) => [...open, panelOf(panel)]));

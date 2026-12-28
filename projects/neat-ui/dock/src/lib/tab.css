@@ -1,0 +1,32 @@
+/* The title, then the close button, centered in the tab's height. */
+:host {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--neat-space-2) / 2);
+  height: 100%;
+  white-space: nowrap;
+}
+
+.title {
+  flex-grow: 1;
+}
+
+/*
+ * The close button shows on the front tab (dockview marks its tab `dv-active-tab`, in the header
+ * and in the overflow list), and on another tab while the pointer is on it. Without hover (touch)
+ * it always shows, since there is no pointer to reveal it.
+ */
+button {
+  visibility: hidden;
+}
+
+:host-context(.dv-active-tab) button,
+:host(:hover) button {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  button {
+    visibility: visible;
+  }
+}
