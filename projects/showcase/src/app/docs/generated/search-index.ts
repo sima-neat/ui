@@ -2520,6 +2520,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "text": "The suggestions' group's accessible name, such as the question they answer (\"Which car\"); \"Suggestions\" by default."
   },
   {
+    "kind": "member",
+    "name": "suggestionsSize",
+    "part": "NeatChatMessage",
+    "text": "The size of the suggestions' buttons (NeatButtonSize); small, the default, keeps them compact, touch makes each a 48 px target."
+  },
+  {
     "kind": "part",
     "name": "NeatChatMessageFooter",
     "partKind": "template",
@@ -2649,7 +2655,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "suggestionChosen",
     "part": "NeatChatTranscript",
-    "text": "A suggestion under a message was tapped: the message, and the suggestion as it is in the message's suggestions."
+    "text": "A suggestion under a message was tapped (NeatSuggestionPick): the message, and the suggestion as it is in the message's suggestions."
   },
   {
     "kind": "part",
@@ -2758,6 +2764,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "suggestionsLayout",
     "part": "NeatMessageBox",
     "text": "How the suggestions are laid out (NeatSuggestionsLayout); auto, the default, by them."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsSize",
+    "part": "NeatMessageBox",
+    "text": "The size of the suggestions' buttons (NeatButtonSize): small, the default, keeps the box compact; touch makes each a 48 px target, for a…"
   },
   {
     "kind": "member",
@@ -2883,7 +2895,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "label",
     "part": "NeatSuggestion",
-    "text": "The text on its button; also the image's alternative text."
+    "text": "The text on its button and the button's name, which a voice command says; also the image's alternative text."
   },
   {
     "kind": "member",
@@ -2896,6 +2908,30 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "image",
     "part": "NeatSuggestion",
     "text": "A picture shown above the label, such as a crop of the object it names: an address an img shows, a data URL included."
+  },
+  {
+    "kind": "member",
+    "name": "description",
+    "part": "NeatSuggestion",
+    "text": "What the suggestion stands for, said by a screen reader after the label (the button's description), never shown: what a number or a picture…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestionPick",
+    "partKind": "interface",
+    "text": "A suggestion under a message that a tap (or Enter or Space) chose: the message, and the suggestion as it is in the message's suggestions."
+  },
+  {
+    "kind": "member",
+    "name": "message",
+    "part": "NeatSuggestionPick",
+    "text": "The message the suggestion is under, as it is in messages."
+  },
+  {
+    "kind": "member",
+    "name": "suggestion",
+    "part": "NeatSuggestionPick",
+    "text": "The suggestion tapped, as it is in the message's suggestions."
   },
   {
     "kind": "part",
@@ -2925,17 +2961,23 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "chosen",
     "part": "NeatSuggestions",
-    "text": "The suggestion to show as chosen, pressed, also while disabled: one of suggestions, the same object."
+    "text": "The suggestion to show as chosen, pressed, also while disabled: one of suggestions, the same object (given twice, its first button)."
   },
   {
     "kind": "member",
     "name": "label",
     "part": "NeatSuggestions",
-    "text": "The group's accessible name, such as the question the suggestions answer."
+    "text": "The group's accessible name, such as the question the suggestions answer (\"Which car\"); \"Suggestions\" when none is given, or an empty one."
   },
   {
     "kind": "member",
-    "name": "choose",
+    "name": "size",
+    "part": "NeatSuggestions",
+    "text": "The buttons' size (NeatButtonSize): small, the default, keeps the group compact; touch makes each a 48 px target, for a kiosk or a phone."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionChosen",
     "part": "NeatSuggestions",
     "text": "A suggestion was tapped: the suggestion itself, as it is in suggestions."
   },
@@ -4762,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "videoBufferMs",
     "part": "NeatInsightChannelOptions",
     "text": "How long the video is held before it shows a frame, in ms, so each frame's metadata has arrived when it is drawn."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "log",
@@ -4804,10 +4849,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "bitsPerSecond",
     "part": "NeatInsightVideoStats",
     "text": "The video's bitrate over the last second, in bits per second."
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "neatInsightChannel",
@@ -7165,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "evicted",
     "part": "NeatMetadataQueueStats",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "untimestampedReceived",
@@ -7207,10 +7252,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "recentLatenessMedianMs",
     "part": "NeatMetadataSnapshot",
     "text": "Null while the window holds no late message whose frame is still remembered."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "recentLatenessP90Ms",

@@ -110,7 +110,23 @@ export const EXAMPLES: readonly DocsExample[] = [
           },
           {
             "kind": "text",
-            "text": " lays its group out as tiles, each the picture above its label; the label is the picture's alternative text too. The app hands the pictures over as any address an "
+            "text": " lays its group out as tiles, each the picture above its label. The label is the button's name, which a voice command says (\"click 3\"), and each suggestion's "
+          },
+          {
+            "kind": "code",
+            "text": "description"
+          },
+          {
+            "kind": "text",
+            "text": " tells a screen reader which car it is (\"3, the white van\"), as the message's "
+          },
+          {
+            "kind": "code",
+            "text": "suggestionsLabel"
+          },
+          {
+            "kind": "text",
+            "text": " names the group (\"Which car\"). The app hands the pictures over as any address an "
           },
           {
             "kind": "code",
@@ -144,11 +160,13 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["string","'3'"],["text",", image: "],["string","'examples/car-3.svg'"],["text",", name: "],["string","'the white van'"],["text"," },\n  { label: "],
           ["string","'4'"],["text",", image: "],["string","'examples/car-4.svg'"],["text",", name: "],["string","'the dark pickup truck'"],["text"," },\n] "],
           ["keyword","as"],["text"," "],["keyword","const"],["text",";\n\n"],
-          ["comment","/** The board's question, with a suggestion per car: its picture above its number. */"],["text","\n"],
+          ["comment","/**\n * The board's question, with a suggestion per car: its picture above its number, and what the\n * board calls it as the description a screen reader says after the number.\n */"],
+          ["text","\n"],
           ["keyword","const"],["text"," QUESTION: NeatChatMessage = {\n  id: "],
           ["string","'which-car'"],["text",",\n  role: "],
           ["string","'assistant'"],["text",",\n  text: "],
-          ["string","'I see 4 cars. Which one?'"],["text",",\n  suggestions: CARS.map(({ label, image, name }) => ({ label, image, value: name })),\n};\n\n@Component({\n  selector: "],
+          ["string","'I see 4 cars. Which one?'"],["text",",\n  suggestions: CARS.map(({ label, image, name }) => ({\n    label,\n    image,\n    description: name,\n    value: name,\n  })),\n  suggestionsLabel: "],
+          ["string","'Which car'"],["text",",\n};\n\n@Component({\n  selector: "],
           ["string","'app-pictures-under-a-message'"],["text",",\n  imports: [NeatChatTranscript],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-pictures-under-a-message.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./pictures-under-a-message.example.css'"],["text",",\n})\n"],
@@ -413,7 +431,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "5-one-answer.example.html",
         "code": [
-          ["text","<p>Which car should the board follow?</p>\n<neat-suggestions\n  label=\"Which car\"\n  [suggestions]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (choose)=\"picked.set($event)\"\n/>\n@if (picked(); as car) {\n  <p>Following car {{ car.label }} (track {{ car.value }}).</p>\n  <button neatButton class=\"again\" type=\"button\" variant=\"text\" (click)=\"picked.set(null)\">\n    Ask again\n  </button>\n}\n"]
+          ["text","<p>Which car should the board follow?</p>\n<neat-suggestions\n  label=\"Which car\"\n  [suggestions]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (suggestionChosen)=\"picked.set($event)\"\n/>\n@if (picked(); as car) {\n  <p>Following car {{ car.label }} (track {{ car.value }}).</p>\n  <button neatButton class=\"again\" type=\"button\" variant=\"text\" (click)=\"picked.set(null)\">\n    Ask again\n  </button>\n}\n"]
         ]
       },
       {

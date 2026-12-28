@@ -51,8 +51,19 @@ describe('the suggestions examples', () => {
     const host = fixture.nativeElement as HTMLElement;
     const group = host.querySelector('neat-suggestions')!;
     expect(group.getAttribute('data-layout')).toBe('tiles');
+    expect(group.getAttribute('aria-label')).toBe('Which car');
     const images = [...group.querySelectorAll('img')];
     expect(images.map((image) => image.alt)).toEqual(['1', '2', '3', '4']);
+    // Each car's name, said after its number, from a description outside the button.
+    const described = buttonsOf(group).map((b) =>
+      host.querySelector(`[id="${b.getAttribute('aria-describedby')}"]`)?.textContent?.trim(),
+    );
+    expect(described).toEqual([
+      'the red sedan',
+      'the blue hatchback',
+      'the white van',
+      'the dark pickup truck',
+    ]);
     expect(images.map((image) => image.getAttribute('src'))).toEqual(
       [1, 2, 3, 4].map((n) => `examples/car-${n}.svg`),
     );

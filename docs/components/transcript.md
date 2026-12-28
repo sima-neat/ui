@@ -692,9 +692,9 @@ Component from `@sima-palette/ui/chat`, selector `neat-chat-transcript`.
 
 **It scrolls itself**, as the page's one scroll area (put it in `neat-page scroll="none"` with its parent giving it the height): it follows a growing reply (and a picture that loads) while the reader is at the end, stops as soon as they scroll up, and then shows Latest, which goes back to the end and follows again. A question the visitor sends brings it back to the end too.
 
-**Suggestions:** a message's `suggestions` ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion)) show under it, after the app's footer, once it is `done` or `stopped`, as a `neat-suggestions` group laid out by the message's `suggestionsLayout` and named by its `suggestionsLabel`; `suggestionChosen` reports a tap with its message, and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen suggestion shown as pressed. A message with `suggestionsStay` keeps its group active and marks nothing. Either way a group stops taking taps once a later message is in the conversation. `suggestionsActive` lets the app overrule both rules for any message. The chosen suggestion is kept by message id, so it survives new copies of the messages, and is forgotten when the message's suggestions change (other labels or images) or the message goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard.
+**Suggestions:** a message's `suggestions` ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion)) show under it, after the app's footer, once it is `done` or `stopped`, as a `neat-suggestions` group laid out by the message's `suggestionsLayout`, named by its `suggestionsLabel` and sized by its `suggestionsSize`; `suggestionChosen` reports a tap with its message ([`NeatSuggestionPick`](../components/suggestions.md#neatsuggestionpick)), and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen suggestion shown as pressed. A message with `suggestionsStay` keeps its group active and marks nothing. Either way a group stops taking taps once a later message is in the conversation. `suggestionsActive` lets the app overrule both rules for any message. The chosen suggestion is kept by message id, so it survives new copies of the messages, and is forgotten when the message's suggestions change (other labels or images), when the message is seen waiting or streaming again (a reply asked again comes back with its suggestions active) or when it goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the browser's judgment (`:focus-visible`): a screen reader's browse mode and voice control tap as a pointer does and keep their own place.
 
-**For assistive technology** it is a `log` named by `label` that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads "Reply finished:" and its beginning, and "Reply failed:" and why when it fails. Suggestions are announced by their number ("3 suggestions"), not read out, once when they appear taking taps and once when a group starts taking taps again (the app's `suggestionsActive`). Latest leaves the focus on the log.
+**For assistive technology** it is a `log` named by `label` that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads "Reply finished:" and its beginning, and "Reply failed:" and why when it fails. Suggestions are announced by their number, after the group's name when the message gives one ("Which car: 4 suggestions"), not read out, once when they appear taking taps and once when a group starts taking taps again (the app's `suggestionsActive`, a later message gone); groups that come in the same render are each announced. The conversation the transcript is first drawn with announces nothing; one that arrives after a first render without messages (loaded later) announces the suggestions taking taps, usually its last message's. Latest leaves the focus on the log.
 
 **Inputs**
 
@@ -754,9 +754,9 @@ Component from `@sima-palette/ui/chat`, selector `neat-chat-transcript`.
 
 **Outputs**
 
-- **`suggestionChosen`** `{ message: NeatChatMessage; suggestion: NeatSuggestion }`
+- **`suggestionChosen`** `NeatSuggestionPick`
 
-  A suggestion under a message was tapped: the message, and the suggestion as it is in the message's `suggestions`.
+  A suggestion under a message was tapped ([`NeatSuggestionPick`](../components/suggestions.md#neatsuggestionpick)): the message, and the suggestion as it is in the message's `suggestions`.
 
 ### `NeatChatMessage`
 
@@ -796,7 +796,7 @@ One message of a conversation, plain data the app owns: a question or a reply. W
 
 - **`suggestions`** `readonly NeatSuggestion[]`, optional
 
-  Suggestions under the message ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion)), shown once it is `done` or `stopped`: the board's candidates to pick from, questions to ask next. The transcript reports a tap (`suggestionChosen`), shows the suggestion chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other suggestions (other labels or images) starts the group afresh; other values alone keep the suggestion chosen, so a new question takes a new message (id) or new labels or images.
+  Suggestions under the message ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion)), shown once it is `done` or `stopped`: the board's candidates to pick from, questions to ask next. The transcript reports a tap (`suggestionChosen`), shows the suggestion chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other suggestions (other labels or images) starts the group afresh, as does the reply asked again (seen `waiting` or `streaming` again); other values alone keep the suggestion chosen, so a new question takes a new message (id), new labels or images, or the reply asked again.
 
 - **`suggestionsStay`** `boolean`, optional
 
@@ -809,6 +809,10 @@ One message of a conversation, plain data the app owns: a question or a reply. W
 - **`suggestionsLabel`** `string`, optional
 
   The suggestions' group's accessible name, such as the question they answer ("Which car"); "Suggestions" by default. Not shown: the message above them is their visible question.
+
+- **`suggestionsSize`** `NeatButtonSize`, optional
+
+  The size of the suggestions' buttons ([`NeatButtonSize`](../components/button.md#neatbuttonsize)); `small`, the default, keeps them compact, `touch` makes each a 48 px target.
 
 ### `NeatChatRole`
 

@@ -13,19 +13,30 @@ const CARS = [
   { label: '4', image: 'examples/car-4.svg', name: 'the dark pickup truck' },
 ] as const;
 
-/** The board's question, with a suggestion per car: its picture above its number. */
+/**
+ * The board's question, with a suggestion per car: its picture above its number, and what the
+ * board calls it as the description a screen reader says after the number.
+ */
 const QUESTION: NeatChatMessage = {
   id: 'which-car',
   role: 'assistant',
   text: 'I see 4 cars. Which one?',
-  suggestions: CARS.map(({ label, image, name }) => ({ label, image, value: name })),
+  suggestions: CARS.map(({ label, image, name }) => ({
+    label,
+    image,
+    description: name,
+    value: name,
+  })),
+  suggestionsLabel: 'Which car',
 };
 
 /**
  * Suggestions with pictures: the board offers a crop of each car it sees, so the visitor picks by
  * looking rather than by number. A suggestion with an `image` lays its group out as tiles, each the
- * picture above its label; the label is the picture's alternative text too. The app hands the
- * pictures over as any address an `img` shows (a crop from the board would come as a data URL).
+ * picture above its label. The label is the button's name, which a voice command says ("click 3"),
+ * and each suggestion's `description` tells a screen reader which car it is ("3, the white van"),
+ * as the message's `suggestionsLabel` names the group ("Which car"). The app hands the pictures
+ * over as any address an `img` shows (a crop from the board would come as a data URL).
  *
  * @gallery
  */

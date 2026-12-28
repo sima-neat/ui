@@ -289,7 +289,23 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "), shows the suggestion chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other suggestions (other labels or images) starts the group afresh; other values alone keep the suggestion chosen, so a new question takes a new message (id) or new labels or images."
+                  "text": "), shows the suggestion chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other suggestions (other labels or images) starts the group afresh, as does the reply asked again (seen "
+                },
+                {
+                  "kind": "code",
+                  "text": "waiting"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "streaming"
+                },
+                {
+                  "kind": "text",
+                  "text": " again); other values alone keep the suggestion chosen, so a new question takes a new message (id), new labels or images, or the reply asked again."
                 }
               ]
             }
@@ -355,6 +371,47 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The suggestions' group's accessible name, such as the question they answer (\"Which car\"); \"Suggestions\" by default. Not shown: the message above them is their visible question."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsSize",
+          "type": "NeatButtonSize",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The size of the suggestions' buttons ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatButtonSize",
+                  "name": "NeatButtonSize"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, keeps them compact, "
+                },
+                {
+                  "kind": "code",
+                  "text": "touch"
+                },
+                {
+                  "kind": "text",
+                  "text": " makes each a 48 px target."
                 }
               ]
             }
@@ -957,11 +1014,19 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " and named by its "
+              "text": ", named by its "
             },
             {
               "kind": "code",
               "text": "suggestionsLabel"
+            },
+            {
+              "kind": "text",
+              "text": " and sized by its "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsSize"
             },
             {
               "kind": "text",
@@ -973,7 +1038,16 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " reports a tap with its message, and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen suggestion shown as pressed. A message with "
+              "text": " reports a tap with its message ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatSuggestionPick",
+              "name": "NeatSuggestionPick"
+            },
+            {
+              "kind": "text",
+              "text": "), and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen suggestion shown as pressed. A message with "
             },
             {
               "kind": "code",
@@ -989,7 +1063,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " lets the app overrule both rules for any message. The chosen suggestion is kept by message id, so it survives new copies of the messages, and is forgotten when the message's suggestions change (other labels or images) or the message goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard."
+              "text": " lets the app overrule both rules for any message. The chosen suggestion is kept by message id, so it survives new copies of the messages, and is forgotten when the message's suggestions change (other labels or images), when the message is seen waiting or streaming again (a reply asked again comes back with its suggestions active) or when it goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the browser's judgment ("
+            },
+            {
+              "kind": "code",
+              "text": ":focus-visible"
+            },
+            {
+              "kind": "text",
+              "text": "): a screen reader's browse mode and voice control tap as a pointer does and keep their own place."
             }
           ]
         },
@@ -1019,7 +1101,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Suggestions are announced by their number (\"3 suggestions\"), not read out, once when they appear taking taps and once when a group starts taking taps again (the app's "
+              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Suggestions are announced by their number, after the group's name when the message gives one (\"Which car: 4 suggestions\"), not read out, once when they appear taking taps and once when a group starts taking taps again (the app's "
             },
             {
               "kind": "code",
@@ -1027,7 +1109,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "). Latest leaves the focus on the log."
+              "text": ", a later message gone); groups that come in the same render are each announced. The conversation the transcript is first drawn with announces nothing; one that arrives after a first render without messages (loaded later) announces the suggestions taking taps, usually its last message's. Latest leaves the focus on the log."
             }
           ]
         }
@@ -1408,14 +1490,23 @@ export const API: DocsEntry = {
       "outputs": [
         {
           "name": "suggestionChosen",
-          "type": "{ message: NeatChatMessage; suggestion: NeatSuggestion }",
+          "type": "NeatSuggestionPick",
           "doc": [
             {
               "kind": "paragraph",
               "spans": [
                 {
                   "kind": "text",
-                  "text": "A suggestion under a message was tapped: the message, and the suggestion as it is in the message's "
+                  "text": "A suggestion under a message was tapped ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestionPick",
+                  "name": "NeatSuggestionPick"
+                },
+                {
+                  "kind": "text",
+                  "text": "): the message, and the suggestion as it is in the message's "
                 },
                 {
                   "kind": "code",
@@ -1839,6 +1930,14 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
+              "text": " and sized by "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsSize"
+            },
+            {
+              "kind": "text",
               "text": ", under a heading when "
             },
             {
@@ -1879,7 +1978,39 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " stop taps too; while the board works they keep taking them, since what a tap does is the app's. The chosen one is kept while the suggestions stay the same (the same labels and images: a copy keeps it) and forgotten when they change. So to offer the same suggestions again, clear them first (an empty set) or change a label: given again as they were, they are still answered. A group that stops taking taps or goes while the keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Suggestions that come taking taps are announced once by their number (\"3 suggestions\"), not those the box is first drawn with. None draw nothing."
+              "text": " stop taps too; while the board works they keep taking them, since what a tap does is the app's. The chosen one is kept while the app gives the same array and forgotten when it gives another, even one with the same labels: a new array is a new question. So to ask again, give the suggestions as a new array ("
+            },
+            {
+              "kind": "code",
+              "text": "[...questions]"
+            },
+            {
+              "kind": "text",
+              "text": "); the same array given again, as a constant is, is still answered. A group that stops taking taps or goes while the keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the browser's judgment ("
+            },
+            {
+              "kind": "code",
+              "text": ":focus-visible"
+            },
+            {
+              "kind": "text",
+              "text": "): a screen reader's browse mode and voice control tap as a pointer does. Suggestions are announced once by their number, after their heading when they have one (\"You could ask: 3 suggestions\"), when they come taking taps and when they start taking taps again ("
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsDisabled"
+            },
+            {
+              "kind": "text",
+              "text": " turned off), not those the box is first drawn with. None draw nothing."
             }
           ]
         },
@@ -2204,7 +2335,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "); none, the default, draw none. The same labels and images given again are still answered: clear them first to ask again."
+                  "text": "); none, the default, draw none. A new array is a new question, its suggestions taking taps again; the same array given again keeps its chosen one."
                 }
               ]
             }
@@ -2270,6 +2401,47 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": ", the default, by them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsSize",
+          "type": "NeatButtonSize",
+          "default": "'small'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The size of the suggestions' buttons ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatButtonSize",
+                  "name": "NeatButtonSize"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, keeps the box compact; "
+                },
+                {
+                  "kind": "code",
+                  "text": "touch"
+                },
+                {
+                  "kind": "text",
+                  "text": " makes each a 48 px target, for a kiosk or a phone."
                 }
               ]
             }
@@ -3034,7 +3206,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The text on its button; also the image's alternative text."
+                  "text": "The text on its button and the button's name, which a voice command says; also the image's alternative text."
                 }
               ]
             }
@@ -3102,6 +3274,22 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the suggestion stands for, said by a screen reader after the label (the button's description), never shown: what a number or a picture means, such as \"the red sedan\" for car 1. The label stays the button's name."
+                }
+              ]
+            }
+          ]
         }
       ],
       "doc": [
@@ -3142,6 +3330,78 @@ export const API: DocsEntry = {
       "source": "projects/neat-ui/chat/src/lib/types.ts"
     },
     {
+      "name": "NeatSuggestionPick",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "message",
+          "type": "NeatChatMessage",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The message the suggestion is under, as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "messages"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestion",
+          "type": "NeatSuggestion",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestion tapped, as it is in the message's "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A suggestion under a message that a tap (or Enter or Space) chose: the message, and the suggestion as it is in the message's "
+            },
+            {
+              "kind": "code",
+              "text": "suggestions"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
+    },
+    {
       "name": "NeatSuggestions",
       "kind": "component",
       "typeParameters": [
@@ -3161,7 +3421,7 @@ export const API: DocsEntry = {
         {
           "kind": "code",
           "language": "html",
-          "code": "<neat-suggestions\n  label=\"Which car\"\n  [suggestions]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (choose)=\"follow($event)\"\n/>"
+          "code": "<neat-suggestions\n  label=\"Which car\"\n  [suggestions]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (suggestionChosen)=\"follow($event)\"\n/>"
         },
         {
           "kind": "code",
@@ -3182,7 +3442,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ": a label, a value of any type, an optional image) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more."
+              "text": ": a label, a value of any type, an optional image and description) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more."
             }
           ]
         },
@@ -3259,7 +3519,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", one button per suggestion, so Tab reaches each and Enter or Space taps it. An image's alternative text is its label."
+              "text": ", one button per suggestion, so Tab reaches each and Enter or Space taps it. A button's name is its label, also as a tile (the image's alternative text), so a voice command says what the button shows; a suggestion's "
+            },
+            {
+              "kind": "code",
+              "text": "description"
+            },
+            {
+              "kind": "text",
+              "text": " is said after it, as the button's description (the car a number stands for)."
             }
           ]
         },
@@ -3297,7 +3565,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", the buttons take no tap and leave the Tab order."
+              "text": ", the buttons take no tap and leave the Tab order. A group that stops taking taps while the keyboard's focus is on one of its buttons hands the focus on to where Tab would go next, which a disabled button would drop to the page; a finger's or a mouse's tap leaves the focus alone. Whether the focus came from the keyboard is the browser's judgment ("
+            },
+            {
+              "kind": "code",
+              "text": ":focus-visible"
+            },
+            {
+              "kind": "text",
+              "text": "): a screen reader in browse mode or a voice command that taps a suggestion counts as a pointer, so the focus is left alone, and those tools keep their own place on the page."
             }
           ]
         },
@@ -3323,14 +3599,6 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " and "
-            },
-            {
-              "kind": "code",
-              "text": "small"
-            },
-            {
-              "kind": "text",
               "text": " (an outline shows on a card in both themes, where the "
             },
             {
@@ -3339,7 +3607,31 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " fill is the card's own color in dark), with "
+              "text": " fill is the card's own color in dark) and "
+            },
+            {
+              "kind": "code",
+              "text": "small"
+            },
+            {
+              "kind": "text",
+              "text": " unless "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " says otherwise ("
+            },
+            {
+              "kind": "code",
+              "text": "touch"
+            },
+            {
+              "kind": "text",
+              "text": " for a kiosk or a phone), with "
             },
             {
               "kind": "code",
@@ -3486,7 +3778,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", the same object. One that is not among them (the app replaced the suggestions) marks nothing. While one is shown, every button of the group says whether it is the chosen one ("
+                  "text": ", the same object (given twice, its first button). One that is not among them (the app replaced the suggestions) marks nothing. While one is shown, every button of the group says whether it is the chosen one ("
                 },
                 {
                   "kind": "code",
@@ -3503,14 +3795,54 @@ export const API: DocsEntry = {
         {
           "name": "label",
           "type": "string",
-          "default": "'Suggestions'",
           "doc": [
             {
               "kind": "paragraph",
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The group's accessible name, such as the question the suggestions answer."
+                  "text": "The group's accessible name, such as the question the suggestions answer (\"Which car\"); \"Suggestions\" when none is given, or an empty one."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "type": "NeatButtonSize",
+          "default": "'small'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The buttons' size ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatButtonSize",
+                  "name": "NeatButtonSize"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, keeps the group compact; "
+                },
+                {
+                  "kind": "code",
+                  "text": "touch"
+                },
+                {
+                  "kind": "text",
+                  "text": " makes each a 48 px target, for a kiosk or a phone."
                 }
               ]
             }
@@ -3519,7 +3851,7 @@ export const API: DocsEntry = {
       ],
       "outputs": [
         {
-          "name": "choose",
+          "name": "suggestionChosen",
           "type": "NeatSuggestion<T>",
           "doc": [
             {

@@ -1930,6 +1930,23 @@ export const API: DocsEntry = {
                   "text": "The primary, success and danger variants are solid fills already, so their pressed look is the least distinct. Against its resting fill, primary's is 2.78:1 in dark, success's 2.86:1 in light and 2.0:1 in dark, and danger's 2.87:1 in light and 2.48:1 in dark. Put toggles on the other variants."
                 }
               ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A pressed button that is "
+                },
+                {
+                  "kind": "code",
+                  "text": "disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": " keeps the pressed look undimmed, so a choice stays readable once it can no longer be changed. In forced colors the pressed look is the system's highlight."
+                }
+              ]
             }
           ]
         },

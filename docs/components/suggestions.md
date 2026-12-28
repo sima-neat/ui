@@ -12,7 +12,7 @@ A group of suggestions: what the visitor taps instead of typing, such as the num
   [suggestions]="cars"
   [chosen]="picked()"
   [disabled]="picked() !== null"
-  (choose)="follow($event)"
+  (suggestionChosen)="follow($event)"
 />
 ```
 
@@ -110,7 +110,7 @@ export class UnderAMessage {
 
 ### Pictures under a message
 
-Suggestions with pictures: the board offers a crop of each car it sees, so the visitor picks by looking rather than by number. A suggestion with an `image` lays its group out as tiles, each the picture above its label; the label is the picture's alternative text too. The app hands the pictures over as any address an `img` shows (a crop from the board would come as a data URL).
+Suggestions with pictures: the board offers a crop of each car it sees, so the visitor picks by looking rather than by number. A suggestion with an `image` lays its group out as tiles, each the picture above its label. The label is the button's name, which a voice command says ("click 3"), and each suggestion's `description` tells a screen reader which car it is ("3, the white van"), as the message's `suggestionsLabel` names the group ("Which car"). The app hands the pictures over as any address an `img` shows (a crop from the board would come as a data URL).
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/suggestions/pictures-under-a-message.dark.webp">
@@ -138,12 +138,21 @@ const CARS = [
   { label: '4', image: 'examples/car-4.svg', name: 'the dark pickup truck' },
 ] as const;
 
-/** The board's question, with a suggestion per car: its picture above its number. */
+/**
+ * The board's question, with a suggestion per car: its picture above its number, and what the
+ * board calls it as the description a screen reader says after the number.
+ */
 const QUESTION: NeatChatMessage = {
   id: 'which-car',
   role: 'assistant',
   text: 'I see 4 cars. Which one?',
-  suggestions: CARS.map(({ label, image, name }) => ({ label, image, value: name })),
+  suggestions: CARS.map(({ label, image, name }) => ({
+    label,
+    image,
+    description: name,
+    value: name,
+  })),
+  suggestionsLabel: 'Which car',
 };
 
 @Component({
@@ -415,7 +424,7 @@ export class OneAnswer {
   [suggestions]="cars"
   [chosen]="picked()"
   [disabled]="picked() !== null"
-  (choose)="picked.set($event)"
+  (suggestionChosen)="picked.set($event)"
 />
 @if (picked(); as car) {
   <p>Following car {{ car.label }} (track {{ car.value }}).</p>
@@ -458,15 +467,15 @@ follow(suggestion: NeatSuggestion<number>): void {
 }
 ```
 
-The app sets every suggestion ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion): a label, a value of any type, an optional image) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more.
+The app sets every suggestion ([`NeatSuggestion`](../components/suggestions.md#neatsuggestion): a label, a value of any type, an optional image and description) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more.
 
 **Layout** follows the content unless `layout` says otherwise ([`NeatSuggestionsLayout`](../components/suggestions.md#neatsuggestionslayout)): the labels side by side in a row that wraps, each button as wide as its label, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). A label wider than the place wraps inside its button. A `column` of full-width buttons, one per line, is the app's to ask for. Images show only as tiles: a `row` or `column` the app forces shows the labels alone.
 
-**Keyboard and screen readers:** a group named by `label`, one button per suggestion, so Tab reaches each and Enter or Space taps it. An image's alternative text is its label.
+**Keyboard and screen readers:** a group named by `label`, one button per suggestion, so Tab reaches each and Enter or Space taps it. A button's name is its label, also as a tile (the image's alternative text), so a voice command says what the button shows; a suggestion's `description` is said after it, as the button's description (the car a number stands for).
 
-**After a tap** the app decides: to take one answer, it sets `chosen` to the tapped suggestion and `disabled`, and the group stays in view with the chosen suggestion shown as pressed; to keep the group active (a "Show more"), it sets neither. While `disabled`, the buttons take no tap and leave the Tab order.
+**After a tap** the app decides: to take one answer, it sets `chosen` to the tapped suggestion and `disabled`, and the group stays in view with the chosen suggestion shown as pressed; to keep the group active (a "Show more"), it sets neither. While `disabled`, the buttons take no tap and leave the Tab order. A group that stops taking taps while the keyboard's focus is on one of its buttons hands the focus on to where Tab would go next, which a disabled button would drop to the page; a finger's or a mouse's tap leaves the focus alone. Whether the focus came from the keyboard is the browser's judgment (`:focus-visible`): a screen reader in browse mode or a voice command that taps a suggestion counts as a pointer, so the focus is left alone, and those tools keep their own place on the page.
 
-Its buttons are the kit's [`NeatButton`](../components/button.md#neatbutton), `outlined` and `small` (an outline shows on a card in both themes, where the `secondary` fill is the card's own color in dark), with `wrap`, since an app or a model writes the labels and their length is not known, and as tiles `stacked`.
+Its buttons are the kit's [`NeatButton`](../components/button.md#neatbutton), `outlined` (an outline shows on a card in both themes, where the `secondary` fill is the card's own color in dark) and `small` unless `size` says otherwise (`touch` for a kiosk or a phone), with `wrap`, since an app or a model writes the labels and their length is not known, and as tiles `stacked`.
 
 An empty `suggestions` draws nothing, and the host is no group then.
 
@@ -486,15 +495,19 @@ An empty `suggestions` draws nothing, and the host is no group then.
 
 - **`chosen`** `NeatSuggestion<T> | null`, default `null`
 
-  The suggestion to show as chosen, pressed, also while `disabled`: one of `suggestions`, the same object. One that is not among them (the app replaced the suggestions) marks nothing. While one is shown, every button of the group says whether it is the chosen one (`aria-pressed`).
+  The suggestion to show as chosen, pressed, also while `disabled`: one of `suggestions`, the same object (given twice, its first button). One that is not among them (the app replaced the suggestions) marks nothing. While one is shown, every button of the group says whether it is the chosen one (`aria-pressed`).
 
-- **`label`** `string`, default `'Suggestions'`
+- **`label`** `string`
 
-  The group's accessible name, such as the question the suggestions answer.
+  The group's accessible name, such as the question the suggestions answer ("Which car"); "Suggestions" when none is given, or an empty one.
+
+- **`size`** `NeatButtonSize`, default `'small'`
+
+  The buttons' size ([`NeatButtonSize`](../components/button.md#neatbuttonsize)): `small`, the default, keeps the group compact; `touch` makes each a 48 px target, for a kiosk or a phone.
 
 **Outputs**
 
-- **`choose`** `NeatSuggestion<T>`
+- **`suggestionChosen`** `NeatSuggestion<T>`
 
   A suggestion was tapped: the suggestion itself, as it is in `suggestions`.
 
@@ -508,7 +521,7 @@ A suggestion: something the visitor can tap instead of typing, such as a number 
 
 - **`label`** `string`
 
-  The text on its button; also the image's alternative text.
+  The text on its button and the button's name, which a voice command says; also the image's alternative text.
 
 - **`value`** `T`
 
@@ -517,6 +530,26 @@ A suggestion: something the visitor can tap instead of typing, such as a number 
 - **`image`** `string`, optional
 
   A picture shown above the label, such as a crop of the object it names: an address an `img` shows, a data URL included. A suggestion with an image lays an `auto` group out as tiles; a `row` or `column` the app forces shows no images.
+
+- **`description`** `string`, optional
+
+  What the suggestion stands for, said by a screen reader after the label (the button's description), never shown: what a number or a picture means, such as "the red sedan" for car 1. The label stays the button's name.
+
+### `NeatSuggestionPick`
+
+Interface from `@sima-palette/ui/chat`.
+
+A suggestion under a message that a tap (or Enter or Space) chose: the message, and the suggestion as it is in the message's `suggestions`.
+
+**Members**
+
+- **`message`** `NeatChatMessage`
+
+  The message the suggestion is under, as it is in `messages`.
+
+- **`suggestion`** `NeatSuggestion`
+
+  The suggestion tapped, as it is in the message's `suggestions`.
 
 ### `NeatSuggestionsLayout`
 
