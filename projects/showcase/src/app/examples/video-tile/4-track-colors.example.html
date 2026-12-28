@@ -1,3 +1,6 @@
+<div class="showcase-row">
+  <button neatSwitch [(checked)]="exactOverlays">Exact overlays</button>
+</div>
 <div class="track-colors">
   <div class="cell">
     <neat-video-tile
@@ -5,6 +8,7 @@
       [source]="road"
       label="1"
       status="Road · 640×360"
+      [exactOverlays]="exactOverlays()"
       [frameListener]="listTracks"
     />
   </div>

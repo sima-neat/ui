@@ -587,12 +587,22 @@ export const EXAMPLES: readonly DocsExample[] = [
             "text": ", so it follows the picture. It writes its signal only when the tracks change. Hidden rows fill it to four, so the card keeps its height. Watch a vehicle leave on the right: it comes back on the left as a new track, in a color of its own."
           }
         ]
+      },
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "Turn on Exact overlays and the tile draws the picture together with its boxes, so a box does not reach the screen after its vehicle has moved on. It costs the page more work per frame."
+          }
+        ]
       }
     ],
     "shows": [
       "@sima-palette/ui#NeatNote",
       "@sima-palette/ui#NeatSwatch",
       "@sima-palette/ui/card#NeatCard",
+      "@sima-palette/ui/switch#NeatSwitch",
       "@sima-palette/ui/table#NeatTable",
       "@sima-palette/ui/video#NeatTileFrame",
       "@sima-palette/ui/video#NeatVideoTile"
@@ -605,6 +615,7 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatNote, NeatSwatch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatCard } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/card'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatSwitch } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/switch'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatTable } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/table'"],["text",";\n"],
           ["keyword","import"],["text"," { "],["keyword","type"],["text"," NeatTileFrame, NeatVideoTile } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/video'"],["text",";\n"],
           ["keyword","import"],["text"," { TrackSource } "],["keyword","from"],["text"," "],["string","'./track-source'"],["text",";\n\n"],
@@ -614,11 +625,12 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","readonly"],["text"," label: "],["keyword","string"],["text",";\n}\n\n"],
           ["keyword","function"],["text"," sameTracks(a: "],["keyword","readonly"],["text"," Track[], b: "],["keyword","readonly"],["text"," Track[]): "],["keyword","boolean"],["text"," {\n  "],
           ["keyword","return"],["text"," a.length === b.length && a.every((track, i) => track.id === b[i].id);\n}\n\n@Component({\n  selector: "],
-          ["string","'app-track-colors'"],["text",",\n  imports: [NeatCard, NeatNote, NeatSwatch, NeatTable, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'app-track-colors'"],["text",",\n  imports: [NeatCard, NeatNote, NeatSwatch, NeatSwitch, NeatTable, NeatVideoTile],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./4-track-colors.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./track-colors.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," TrackColors {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," road = "],["keyword","new"],["text"," TrackSource();\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," exactOverlays = signal("],["keyword","false"],["text",");\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," tracks = signal<"],["keyword","readonly"],["text"," Track[]>([], { equal: sameTracks });\n  "],
           ["comment","/** Placeholder rows that bring the list to four, the road's four vehicles. */"],["text","\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," fillers = computed(() =>\n    Array.from({ length: Math.max(0, 4 - Math.max(1, "],
@@ -637,7 +649,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "4-track-colors.example.html",
         "code": [
-          ["text","<div class=\"track-colors\">\n  <div class=\"cell\">\n    <neat-video-tile\n      #tile\n      [source]=\"road\"\n      label=\"1\"\n      status=\"Road · 640×360\"\n      [frameListener]=\"listTracks\"\n    />\n  </div>\n  <neat-card class=\"tracks\" title=\"Tracks\">\n    <table neatTable aria-label=\"Tracks on screen\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Track</th>\n          <th scope=\"col\">Object</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (track of tracks(); track track.id) {\n          <tr>\n            <td>\n              <span class=\"track\">\n                @if (tile.colorOf('tracking', track); as color) {\n                  <neat-swatch [color]=\"color\" />\n                }\n                #{{ track.id }}\n              </span>\n            </td>\n            <td>{{ track.label }}</td>\n          </tr>\n        } @empty {\n          <tr>\n            <td colspan=\"2\" neatNote>Nothing tracked in this frame.</td>\n          </tr>\n        }\n        @for (filler of fillers(); track filler) {\n          <tr class=\"filler\">\n            <td>&nbsp;</td>\n            <td>&nbsp;</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  </neat-card>\n</div>\n"]
+          ["text","<div class=\"showcase-row\">\n  <button neatSwitch [(checked)]=\"exactOverlays\">Exact overlays</button>\n</div>\n<div class=\"track-colors\">\n  <div class=\"cell\">\n    <neat-video-tile\n      #tile\n      [source]=\"road\"\n      label=\"1\"\n      status=\"Road · 640×360\"\n      [exactOverlays]=\"exactOverlays()\"\n      [frameListener]=\"listTracks\"\n    />\n  </div>\n  <neat-card class=\"tracks\" title=\"Tracks\">\n    <table neatTable aria-label=\"Tracks on screen\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Track</th>\n          <th scope=\"col\">Object</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (track of tracks(); track track.id) {\n          <tr>\n            <td>\n              <span class=\"track\">\n                @if (tile.colorOf('tracking', track); as color) {\n                  <neat-swatch [color]=\"color\" />\n                }\n                #{{ track.id }}\n              </span>\n            </td>\n            <td>{{ track.label }}</td>\n          </tr>\n        } @empty {\n          <tr>\n            <td colspan=\"2\" neatNote>Nothing tracked in this frame.</td>\n          </tr>\n        }\n        @for (filler of fillers(); track filler) {\n          <tr class=\"filler\">\n            <td>&nbsp;</td>\n            <td>&nbsp;</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  </neat-card>\n</div>\n"]
         ]
       },
       {
@@ -647,9 +659,9 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","import"],["text"," { CanvasSource, HEIGHT, WIDTH } "],["keyword","from"],["text"," "],["string","'./canvas-source'"],["text",";\n\n"],
           ["comment","/** The vehicles on the road, each in its lane, pixels per frame, and size. */"],["text","\n"],
           ["keyword","const"],["text"," VEHICLES = [\n  { label: "],
-          ["string","'car'"],["text",", lane: 0, speed: 3, width: 90, height: 50, start: 120 },\n  { label: "],
+          ["string","'car'"],["text",", lane: 0, speed: 6, width: 90, height: 50, start: 120 },\n  { label: "],
           ["string","'truck'"],["text",", lane: 1, speed: 2, width: 150, height: 70, start: 260 },\n  { label: "],
-          ["string","'car'"],["text",", lane: 0, speed: 3, width: 80, height: 46, start: 380 },\n  { label: "],
+          ["string","'car'"],["text",", lane: 0, speed: 6, width: 80, height: 46, start: 380 },\n  { label: "],
           ["string","'car'"],["text",", lane: 1, speed: 2, width: 90, height: 50, start: 560 },\n] "],
           ["keyword","as"],["text"," "],["keyword","const"],["text",";\n"],
           ["keyword","const"],["text"," LANES = [120, 250];\n"],
@@ -727,6 +739,7 @@ export const EXAMPLES: readonly DocsExample[] = [
       {
         "name": "track-colors.example.css",
         "code": [
+          ["text",":host {\n  display: flex;\n  flex-direction: column;\n  gap: var(--neat-space-3);\n}\n\n"],
           ["comment","/* The tile and the list side by side, the list below the tile where they do not fit. */"],["text","\n.track-colors {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: var(--neat-space-4);\n  align-items: start;\n}\n\n"],
           ["comment","/* A tile fills its cell, so the cell gives it a size: a 16:9 box as wide as the grid column. */"],["text","\n.cell {\n  aspect-ratio: 16 / 9;\n}\n\n"],
           ["comment","/*\n * A track's swatch before its id, as in a legend. A block-level flex box, so it takes no part in\n * the cell's line: as an inline-flex box its baseline follows the empty swatch's bottom edge, and\n * Firefox made a row with a swatch half a pixel taller than one without.\n */"],

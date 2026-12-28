@@ -3,9 +3,9 @@ import { CanvasSource, HEIGHT, WIDTH } from './canvas-source';
 
 /** The vehicles on the road, each in its lane, pixels per frame, and size. */
 const VEHICLES = [
-  { label: 'car', lane: 0, speed: 3, width: 90, height: 50, start: 120 },
+  { label: 'car', lane: 0, speed: 6, width: 90, height: 50, start: 120 },
   { label: 'truck', lane: 1, speed: 2, width: 150, height: 70, start: 260 },
-  { label: 'car', lane: 0, speed: 3, width: 80, height: 46, start: 380 },
+  { label: 'car', lane: 0, speed: 6, width: 80, height: 46, start: 380 },
   { label: 'car', lane: 1, speed: 2, width: 90, height: 50, start: 560 },
 ] as const;
 const LANES = [120, 250];
