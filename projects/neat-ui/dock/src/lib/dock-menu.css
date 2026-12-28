@@ -1,0 +1,10 @@
+/* An entry's row: its label, then the check mark of an open panel at the row's end. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--neat-space-2);
+}
+
+.label {
+  flex-grow: 1;
+}

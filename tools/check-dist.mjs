@@ -108,7 +108,7 @@ export const SECONDARY_ENTRIES = {
     '[neatDiagramNoteBox]',
   ],
   dialog: ['neat-dialog-panel', 'neat-dialog-body', 'neat-dialog-actions'],
-  dock: ['neat-dock'],
+  dock: ['neat-dock', 'neat-dock-menu'],
   'drop-zone': ['neat-drop-zone'],
   empty: ['neat-empty'],
   field: ['neat-field', 'neat-error-note'],

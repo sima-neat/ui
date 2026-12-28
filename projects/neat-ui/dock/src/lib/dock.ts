@@ -71,6 +71,11 @@ const THEME: DockviewTheme = {
  * window over the dock, which "Dock" puts back, and "Maximize" lets it fill the dock until
  * "Restore".
  *
+ * The app offers panels through `entries`, which the dock's Panels menu (`neat-dock-menu`, placed
+ * where the page keeps its controls) lists with "Reset layout". Several entries may share a panel
+ * type with different inputs ("Camera ▸ down", "Camera ▸ front"). The entries only fill the menu:
+ * the app may change them at any time, and no panel closes because its entry is gone.
+ *
  * With a `storageKey`, the dock keeps its layout in the browser's `localStorage` under that key
  * whenever it changes, and starts from it on the next visit; `reset()` brings back
  * `defaultLayout`. A kept panel keeps its panel type, inputs and `closable`, so it comes back
@@ -101,7 +106,10 @@ export class NeatDock {
   readonly defaultLayout = input.required<NeatDockNode>();
   /** The dock region's accessible name ("Live view"). */
   readonly label = input.required<string>();
-  /** The menu entries: the panels the Panels menu offers, in the order it lists them. */
+  /**
+   * The panels the Panels menu (`neat-dock-menu`) offers, in the order it lists them. Changing
+   * them closes no panel.
+   */
   readonly entries = input<readonly NeatDockEntry[]>([]);
   /**
    * Where the dock keeps its layout in the browser (`localStorage`), read at its first render;
