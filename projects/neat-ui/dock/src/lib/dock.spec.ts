@@ -405,6 +405,120 @@ describe('NeatDock', () => {
     expect(root.textContent).toContain('Camera down');
   });
 
+  /*
+   * A browser forgets where an element was scrolled to whenever it, or an element around it, is put
+   * into the document, even when it is only moved, and shows it from the top (Chromium and Firefox
+   * alike). jsdom keeps no scroll position at all, so the specs stand in a position on the panel's
+   * box that is forgotten each time dockview inserts the box or an element around it.
+   */
+  describe('a panel behind another tab', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    /** The box of the panel whose content says `text`, which scrolls what overflows. */
+    function scrollableBox(root: HTMLElement, text: string) {
+      const box = Array.from(root.querySelectorAll<HTMLElement>('.neat-dock-panel')).find((each) =>
+        each.textContent?.includes(text),
+      )!;
+      const position = { top: 0, left: 0 };
+      Object.defineProperty(box, 'scrollTop', {
+        get: () => position.top,
+        set: (value: number) => (position.top = value),
+      });
+      Object.defineProperty(box, 'scrollLeft', {
+        get: () => position.left,
+        set: (value: number) => (position.left = value),
+      });
+      const forgetIfAround = (node: Node) => {
+        if (node.contains(box)) Object.assign(position, { top: 0, left: 0 });
+      };
+      const { appendChild, insertBefore } = Node.prototype;
+      vi.spyOn(Node.prototype, 'appendChild').mockImplementation(function <T extends Node>(
+        this: Node,
+        child: T,
+      ): T {
+        appendChild.call(this, child);
+        forgetIfAround(child);
+        return child;
+      });
+      vi.spyOn(Node.prototype, 'insertBefore').mockImplementation(function <T extends Node>(
+        this: Node,
+        child: T,
+        before: Node | null,
+      ): T {
+        insertBefore.call(this, child, before);
+        forgetIfAround(child);
+        return child;
+      });
+      return {
+        box,
+        position,
+        /** The user scrolls the box. */
+        scroll(top: number, left: number) {
+          Object.assign(position, { top, left });
+          box.dispatchEvent(new Event('scroll'));
+        },
+      };
+    }
+
+    it('keeps its scroll position until its tab is in front again', async () => {
+      const { fixture, dock, root } = await render();
+      const api = dockviewOf(dock);
+      const alpha = scrollableBox(root, 'Alpha content');
+      alpha.scroll(240, 30);
+
+      api.getPanel('b')!.api.setActive();
+      await fixture.whenStable();
+      expect(alpha.box.isConnected, 'out of the document behind B').toBe(false);
+      api.getPanel('a')!.api.setActive();
+      await fixture.whenStable();
+
+      expect(alpha.box.isConnected).toBe(true);
+      expect(alpha.position).toStrictEqual({ top: 240, left: 30 });
+    });
+
+    it('keeps it across a move to another group and a float', async () => {
+      // dockview lays a floating window out once its ResizeObserver first reports the window's
+      // size, as a browser's does when the window is in the document: a stand-in reports it.
+      const observed: { report: () => void }[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(private readonly callback: ResizeObserverCallback) {}
+          observe = (target: Element) =>
+            observed.push({
+              report: () =>
+                this.callback(
+                  [{ target, contentRect: { width: 300, height: 200 } } as ResizeObserverEntry],
+                  this as unknown as ResizeObserver,
+                ),
+            });
+          unobserve = () => undefined;
+          disconnect = () => undefined;
+        },
+      );
+      const { fixture, dock, root } = await render();
+      const api = dockviewOf(dock);
+      const alpha = scrollableBox(root, 'Alpha content');
+      alpha.scroll(240, 0);
+
+      api.getPanel('a')!.api.moveTo({ group: api.getPanel('c')!.group });
+      await fixture.whenStable();
+      expect(alpha.position, 'after the move').toStrictEqual({ top: 240, left: 0 });
+      const before = observed.length;
+      api.addFloatingGroup(api.getPanel('a')!.group);
+      for (const { report } of observed.slice(before)) report();
+      // dockview lays out in the next animation frame.
+      await new Promise((frame) => requestAnimationFrame(frame));
+      await fixture.whenStable();
+
+      expect(alpha.box.isConnected).toBe(true);
+      expect(alpha.position, 'after the float').toStrictEqual({ top: 240, left: 0 });
+    });
+  });
+
   describe('from a tab to its panel', () => {
     /** The element a tab's `aria-controls` names. */
     const controlled = (tab: HTMLElement): HTMLElement | null =>

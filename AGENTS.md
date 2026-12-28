@@ -1029,7 +1029,11 @@ scroll on their own (the page itself does not scroll around a dock).
   (dockview's default `onlyWhenVisible` renderer) until its tab comes to the front, its component
   alive. A part that keeps state in its elements comes back from that: the video tile plays its
   stream again, which the browser paused, and the canvases (the bird's-eye view, the map, the
-  tile's overlay) are drawn again at their size once their `ResizeObserver` reports it.
+  tile's overlay) are drawn again at their size once their `ResizeObserver` reports it. A browser
+  shows an element from the top whenever it, or an element around it, is put into the document,
+  even when only moved, so the panel's box (`PanelRenderer`'s element, which scrolls) remembers
+  its scroll position from its `scroll` events and goes back there when dockview shows it
+  (`onShow`, behind a tab) and lays it out (`layout`, after a move or a float of its group).
 - **dockview's own elements are styled by `dock-dom.css`**, as the map's MapLibre elements are by
   `maplibre-dom.css`: dockview makes them itself, so the component's encapsulated sheet cannot reach
   them, and `neat-ui.tailwind.css` imports the file into the kit stylesheet. Every rule is scoped

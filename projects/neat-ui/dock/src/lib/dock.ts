@@ -122,7 +122,8 @@ const THEME: DockviewTheme = {
  * its front tab, so a page or a test reaches a panel's content from its tab: through the tab's
  * `aria-controls`, or as the tab panel named by the panel's title (Playwright's
  * `getByRole('tabpanel', { name: 'Camera' })`). A panel behind another tab is taken out of the
- * document until its tab comes to the front; its component lives on.
+ * document until its tab comes to the front; its component lives on, and the panel comes back
+ * scrolled where it was, after a move or a float too.
  *
  * In dev mode, a mistake in what the app gives the dock throws an error that starts with
  * `neat-dock:`: a default layout with a panel id twice or `shares` that do not fit its children,

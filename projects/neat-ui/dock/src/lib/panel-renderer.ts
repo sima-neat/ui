@@ -1,4 +1,4 @@
-import { type ComponentRef, reflectComponentType, type Type } from '@angular/core';
+import { type ComponentRef, NgZone, reflectComponentType, type Type } from '@angular/core';
 import type { GroupPanelPartInitParameters, IContentRenderer } from 'dockview-core';
 import { type ComponentHost, mountComponent } from './component-host';
 import { paramsOf } from './dock-layout';
@@ -73,21 +73,56 @@ function undeclaredInput(
  * the application, so change detection reaches it wherever dockview puts the element, and is
  * destroyed when dockview disposes of the panel. A panel nothing shows (`contentOf`) stays empty,
  * and the dock removes it once its layout is loaded.
+ *
+ * The element is the panel's box, which scrolls what overflows. A browser shows an element from
+ * the top whenever it, or an element around it, is put into the document, even when it is only
+ * moved: dockview takes the box out while the panel is behind another tab and puts it in again to
+ * show it, and moves it, or its group's element, when the user moves or floats the panel. So the box
+ * remembers where it was scrolled to from its own `scroll` events, outside Angular, and goes back
+ * there each time dockview shows it (`onShow`, right after it is put in; `onHide` comes once it is
+ * out, when the position is already gone) and lays it out (`layout`, which follows a move of its
+ * group, as a float). Where nothing was lost, going back is no change.
  */
 export class PanelRenderer implements IContentRenderer {
   /** The panel's element in dockview, the component's host inside it. */
   readonly element: HTMLElement;
   private component?: ComponentRef<unknown>;
+  /** Where the box was last scrolled to, kept while it is out of the document. */
+  private scrolled = { top: 0, left: 0 };
 
   constructor(private readonly host: PanelHost) {
-    this.element = host.document.createElement('div');
-    this.element.className = 'neat-dock-panel';
+    const element = host.document.createElement('div');
+    element.className = 'neat-dock-panel';
+    host.environmentInjector
+      .get(NgZone)
+      .runOutsideAngular(() =>
+        element.addEventListener(
+          'scroll',
+          () => (this.scrolled = { top: element.scrollTop, left: element.scrollLeft }),
+          { passive: true },
+        ),
+      );
+    this.element = element;
   }
 
   init({ params }: GroupPanelPartInitParameters): void {
     const content = contentOf(this.host.types(), params);
     if (!content) return;
     this.component = mountComponent(this.host, content.component, this.element, content.inputs);
+  }
+
+  onShow(): void {
+    this.scrollBack();
+  }
+
+  layout(): void {
+    this.scrollBack();
+  }
+
+  /** Puts the box back where it was scrolled to. */
+  private scrollBack(): void {
+    this.element.scrollTop = this.scrolled.top;
+    this.element.scrollLeft = this.scrolled.left;
   }
 
   dispose(): void {

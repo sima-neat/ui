@@ -265,7 +265,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": "). A panel behind another tab is taken out of the document until its tab comes to the front; its component lives on."
+              "text": "). A panel behind another tab is taken out of the document until its tab comes to the front; its component lives on, and the panel comes back scrolled where it was, after a move or a float too."
             }
           ]
         },
