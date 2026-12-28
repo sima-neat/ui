@@ -2731,6 +2731,9 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   resting fill of every variant but `primary`, `success` and `danger`, whose solid fills leave no
   room: put toggles on the others. A name that stays the same while the state changes is a
   toggle's; a button whose label changes with the state is not one, so leave `pressed` unset.
+  Pressed and `disabled` (a choice kept once it can no longer change) keeps the look undimmed,
+  since helm's half opacity brings its text below 4.5:1; in forced colors, where the browser
+  replaces the theme's fills, the pressed look is the system's `Highlight` and `HighlightText`.
 - **A button whose label may be long binds `wrap`; a picture above its caption binds `stacked`.
   No part overrides a `neatButton`'s geometry in its own stylesheet.** Helm's button is one line at
   a fixed height (`whitespace-nowrap`, `h-*`), a centered row with padding. `wrap` makes the size's

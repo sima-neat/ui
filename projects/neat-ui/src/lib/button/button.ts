@@ -162,9 +162,17 @@ const STACKED = 'h-auto flex-col items-stretch justify-start gap-0 p-0 overflow-
  * It sets the color in all four chains the variants use (rest, hover, dark, dark hover) so that
  * the merge replaces whatever the variant's classes set there. Hover does not change a pressed
  * button: a lighter or darker fill would fall back towards the rest look.
+ *
+ * A pressed button that is also `disabled` (a choice kept after its group stopped taking taps)
+ * keeps the look undimmed: helm's half opacity would bring its text to 3.7:1 in light, below the
+ * 4.5:1 above, and make the choice hard to tell from the dimmed buttons beside it.
+ *
+ * In forced colors (Windows' contrast themes) the browser replaces the theme's colors, and a fill is
+ * all that tells pressed from not: the system's highlight pair (`Highlight` fill, `HighlightText`
+ * text) stands for it there, as a selected item shows in the user's own colors.
  */
 const PRESSED =
-  'bg-foreground text-background hover:bg-foreground hover:text-background dark:bg-foreground dark:text-background dark:hover:bg-foreground dark:hover:text-background';
+  'bg-foreground text-background hover:bg-foreground hover:text-background dark:bg-foreground dark:text-background dark:hover:bg-foreground dark:hover:text-background data-disabled:opacity-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]';
 
 /**
  * The look of a button that is `aria-disabled` rather than `disabled`: dimmed as helm dims a
@@ -248,6 +256,9 @@ export class NeatButton {
    * least distinct. Against its resting fill, primary's is 2.78:1 in dark, success's 2.86:1 in
    * light and 2.0:1 in dark, and danger's 2.87:1 in light and 2.48:1 in dark. Put toggles on the
    * other variants.
+   *
+   * A pressed button that is `disabled` keeps the pressed look undimmed, so a choice stays readable
+   * once it can no longer be changed. In forced colors the pressed look is the system's highlight.
    */
   readonly pressed = input<boolean | undefined>(undefined);
 

@@ -144,10 +144,11 @@ const TOKEN_COLOR = /^([a-z-]+?)(?:\/(\d+))?$/;
 /** The variant chains the cascade below models. */
 const MODELED_VARIANTS = ['', 'dark', 'hover', 'dark:hover'];
 /**
- * States the contrast test does not cover, each one helm's button uses today: an open menu
- * (`aria-expanded`), keyboard focus and pressing. A color class carrying one is skipped.
+ * States the contrast test does not cover, each one helm's button or the kit's uses today: an open
+ * menu (`aria-expanded`), keyboard focus, pressing, and forced colors, where the browser replaces
+ * the theme's colors with the user's system colors. A color class carrying one is skipped.
  */
-const UNCOVERED_STATES = ['aria-expanded', 'focus-visible', 'active'];
+const UNCOVERED_STATES = ['aria-expanded', 'focus-visible', 'active', 'forced-colors'];
 /**
  * Variants that only scope a class to a child or an attribute, such as helm's
  * `[&_neat-icon:not([class*='text-'])]:text-[length:…]`. Skipped too, unless they mention dark or
@@ -757,6 +758,47 @@ describe('NeatButton', () => {
           }
         }
       }
+    },
+  );
+
+  it.each(VARIANTS)(
+    '%s: pressed and disabled keeps the pressed look undimmed, the others dimmed as before',
+    async (variant) => {
+      const { fixture, host, button } = await renderButton((host) => {
+        host.variant.set(variant);
+        host.disabled.set(true);
+      });
+      // Not pressed: helm's half opacity, as any disabled button.
+      expect(button.classList).toContain('data-disabled:opacity-50');
+      expect(button.classList).not.toContain('data-disabled:opacity-100');
+
+      host.pressed.set(true);
+      await settle(fixture);
+      expect(button.hasAttribute('data-disabled')).toBe(true);
+      // Full opacity replaces the dimming (tailwind-merge drops the conflicting class), so the
+      // pressed text keeps its 4.5:1, which half opacity would bring to 3.7:1 in light.
+      expect(button.classList).toContain('data-disabled:opacity-100');
+      expect(button.classList).not.toContain('data-disabled:opacity-50');
+      // Still out of reach: no pointer, no Tab stop.
+      expect(button.disabled).toBe(true);
+      expect(button.classList).toContain('data-disabled:pointer-events-none');
+    },
+  );
+
+  it.each(VARIANTS)(
+    '%s: pressed shows in forced colors as the system highlight, which a theme fill cannot',
+    async (variant) => {
+      const pressed = await classesOf(variant, true);
+      expect(pressed).toEqual(
+        expect.arrayContaining([
+          'forced-colors:bg-[Highlight]',
+          'forced-colors:text-[HighlightText]',
+        ]),
+      );
+      // Only the pressed look: a button that is not pressed keeps the browser's forced colors.
+      expect(
+        (await classesOf(variant, false)).some((name) => name.startsWith('forced-colors:')),
+      ).toBe(false);
     },
   );
 
