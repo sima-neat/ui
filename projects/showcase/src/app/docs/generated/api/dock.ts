@@ -458,7 +458,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", say), it is done right after it, once the dock holds its first layout."
+                  "text": ", say), it is done right after it, once the dock holds its first layout. Called from the app's effect, it neither makes the effect depend on the dock's state nor runs the dock's work inside it."
                 }
               ]
             }
@@ -505,7 +505,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "."
+                  "text": ". Called from the app's effect, it neither makes the effect depend on the dock's state nor runs the dock's work inside it."
                 }
               ]
             }

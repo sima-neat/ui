@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   Directive,
+  effect,
   inject,
   input,
   signal,
@@ -60,7 +61,19 @@ class CameraPanel extends RecordedPanel {
   readonly camera = input.required<string>();
 }
 
+/** A panel that watches something of its own with an effect, as many app components do. */
+@Component({ selector: 'neat-test-watching', template: 'Watching' })
+class WatchingPanel extends RecordedPanel {
+  readonly name = 'Watching';
+
+  constructor() {
+    super();
+    effect(() => undefined);
+  }
+}
+
 const TYPES: NeatDockPanelTypes = {
+  watching: WatchingPanel,
   alpha: AlphaPanel,
   beta: BetaPanel,
   gamma: GammaPanel,
@@ -118,6 +131,26 @@ class EarlyHost implements AfterViewInit {
       if (call === 'open') this.dock().open(E);
       else this.dock().reset();
     }
+  }
+}
+
+/** An app that opens a panel or resets the dock from an effect of its own, when `ask` says. */
+@Component({
+  imports: [NeatDock],
+  template: `<neat-dock label="Live view" [panelTypes]="types" [defaultLayout]="layout" />`,
+})
+class EffectHost {
+  readonly types = TYPES;
+  readonly layout: NeatDockNode = { row: [] };
+  readonly ask = signal<NeatDockPanel | 'reset' | undefined>(undefined);
+  readonly dock = viewChild.required(NeatDock);
+
+  constructor() {
+    effect(() => {
+      const ask = this.ask();
+      if (ask === 'reset') this.dock().reset();
+      else if (ask) this.dock().open(ask);
+    });
   }
 }
 
@@ -482,6 +515,81 @@ describe('NeatDock', () => {
       dock.open(A);
       await fixture.whenStable();
       expect(heading(root)).toBeUndefined();
+    });
+
+    it('says nothing while a floating window holds the open panels', async () => {
+      const { dock, fixture, root } = await render({ row: [{ tabs: [A] }, { tabs: [C] }] });
+      const api = dockviewOf(dock);
+      api.addFloatingGroup(api.getPanel('c')!.group);
+      await fixture.whenStable();
+
+      api.getPanel('a')!.api.close();
+      await fixture.whenStable();
+      expect(heading(root)).toBeUndefined();
+
+      api.getPanel('c')!.api.close();
+      await fixture.whenStable();
+      expect(heading(root)).toBe('All panels are closed');
+    });
+
+    it('says nothing in a group of its own that holds no panel', async () => {
+      const { dock, fixture, root } = await render();
+
+      dockviewOf(dock).addGroup({ direction: 'right' });
+      await fixture.whenStable();
+
+      expect(root.querySelectorAll('.dv-groupview')).toHaveLength(4);
+      expect(heading(root)).toBeUndefined();
+    });
+  });
+
+  describe('called from an effect of the app', () => {
+    async function ask(fixture: ComponentFixture<EffectHost>, what: NeatDockPanel | 'reset') {
+      fixture.componentInstance.ask.set(what);
+      await fixture.whenStable();
+    }
+
+    it('opens and resets an empty dock without an error', async () => {
+      const fixture = TestBed.createComponent(EffectHost);
+      await fixture.whenStable();
+
+      await ask(fixture, 'reset');
+      await ask(fixture, E);
+      await ask(fixture, 'reset');
+      await ask(fixture, C);
+
+      const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
+      expect(Array.from(tabs, titleOf)).toEqual(['C']);
+    });
+
+    it('opens a panel whose component has an effect of its own', async () => {
+      const fixture = TestBed.createComponent(EffectHost);
+      await fixture.whenStable();
+
+      await ask(fixture, { id: 'w', title: 'W', type: 'watching' });
+
+      expect(names(made)).toEqual(['Watching']);
+    });
+
+    it("does not make the app's effect depend on what the dock holds", async () => {
+      const fixture = TestBed.createComponent(EffectHost);
+      await fixture.whenStable();
+      await ask(fixture, E);
+      const { dock } = fixture.componentInstance;
+
+      // reset() reads the open panels; were that read the effect's, closing E would run it again
+      // and open E once more.
+      dockviewOf(dock()).getPanel('e')!.api.close();
+      await fixture.whenStable();
+      await ask(fixture, 'reset');
+      dock().open(A);
+      await fixture.whenStable();
+
+      expect(
+        dock()
+          .openPanels()
+          .map((panel) => panel.id),
+      ).toEqual(['a']);
     });
   });
 

@@ -14,6 +14,7 @@ import {
   input,
   isDevMode,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   createDockview,
@@ -163,12 +164,18 @@ export class NeatDock {
   readonly menuEntries = computed(() =>
     menuEntriesOf(this.entries(), this.panelTypes(), isDevMode()),
   );
-  /** Whether the Panels menu offers panels, which the dock's empty state then points to. */
-  private readonly offersPanels = computed(() => this.menuEntries().length > 0);
 
   private readonly opened = signal<readonly NeatDockPanel[]>([]);
   /** The open panels, in the order they were opened. */
   readonly openPanels = this.opened.asReadonly();
+  /**
+   * What the dock's empty state says: whether every panel is closed (not only those of the grid),
+   * and whether the Panels menu offers panels, which it then points to.
+   */
+  private readonly emptiness = computed(() => ({
+    closed: this.opened().length === 0,
+    offered: this.menuEntries().length > 0,
+  }));
 
   private api?: DockviewApi;
   /** What `open()` and `reset()` were asked before the dock's first render, done after it. */
@@ -205,7 +212,7 @@ export class NeatDock {
         // The picture under the pointer while a group is dragged by its header.
         createGroupDragGhostComponent: () => new GroupGhostRenderer(host),
         // What the dock shows with every panel closed.
-        createWatermarkComponent: () => new WatermarkRenderer(host, this.offersPanels),
+        createWatermarkComponent: () => new WatermarkRenderer(host, this.emptiness),
       });
       // dockview lays a dock out at its element's size; one that has none yet (inside a hidden
       // container) it leaves unlaid, its groups each at their smallest, and a layout saved then
@@ -243,38 +250,45 @@ export class NeatDock {
    * to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks,
    * an input its component does not declare) throws in dev mode, and is not opened otherwise.
    * Asked before the dock's first render (from an `ngAfterViewInit`, say), it is done right after
-   * it, once the dock holds its first layout.
+   * it, once the dock holds its first layout. Called from the app's effect, it neither makes the
+   * effect depend on the dock's state nor runs the dock's work inside it.
    */
   open(panel: NeatDockPanel): void {
-    const api = this.api;
-    if (!api) {
-      if (this.checkPanel(panel)) this.pending.push(() => this.open(panel));
-      return;
-    }
-    const open = api.getPanel(panel.id);
-    if (open) open.api.setActive();
-    else if (this.checkPanel(panel)) api.addPanel(panelOptions(panel));
+    untracked(() => {
+      const api = this.api;
+      if (!api) {
+        if (this.checkPanel(panel)) this.pending.push(() => this.open(panel));
+        return;
+      }
+      const open = api.getPanel(panel.id);
+      if (open) open.api.setActive();
+      else if (this.checkPanel(panel)) api.addPanel(panelOptions(panel));
+    });
   }
 
   /**
    * Replaces the layout with `defaultLayout`, keeping open the panels that cannot be closed
    * (`closable: false`): one the default layout lacks opens again as `open()` opens it. Asked
-   * before the dock's first render, it is done right after it, in order with `open()`.
+   * before the dock's first render, it is done right after it, in order with `open()`. Called
+   * from the app's effect, it neither makes the effect depend on the dock's state nor runs the
+   * dock's work inside it.
    */
   reset(): void {
-    const api = this.api;
-    if (!api) {
-      this.pending.push(() => this.reset());
-      return;
-    }
-    const layout = this.defaultDockviewLayout(api.width, api.height);
-    const types = this.panelTypes();
-    // One whose panel type is gone, or has changed its inputs, since it was opened stays closed.
-    const unclosable = this.opened().filter(
-      (panel) => panel.closable === false && contentOf(types, panel),
-    );
-    this.load(api, layout);
-    for (const panel of unclosable) if (!api.getPanel(panel.id)) this.open(panel);
+    untracked(() => {
+      const api = this.api;
+      if (!api) {
+        this.pending.push(() => this.reset());
+        return;
+      }
+      const layout = this.defaultDockviewLayout(api.width, api.height);
+      const types = this.panelTypes();
+      // One whose panel type is gone, or has changed its inputs, since it was opened stays closed.
+      const unclosable = this.opened().filter(
+        (panel) => panel.closable === false && contentOf(types, panel),
+      );
+      this.load(api, layout);
+      for (const panel of unclosable) if (!api.getPanel(panel.id)) this.open(panel);
+    });
   }
 
   /**
