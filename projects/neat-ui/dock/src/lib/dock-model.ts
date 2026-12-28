@@ -31,7 +31,7 @@ export interface NeatDockPanel {
   readonly inputs?: Readonly<Record<string, NeatDockInputValue>>;
 }
 
-/** A panel the dock's Panels menu offers, with the text the menu shows for it ("Camera ▸ down"). */
+/** A menu entry: a panel the dock's Panels menu offers, with its text there ("Camera ▸ down"). */
 export interface NeatDockEntry extends NeatDockPanel {
   /** The menu's text for the panel. */
   readonly label: string;

@@ -114,6 +114,71 @@ describe('dockviewLayout', () => {
       contentComponent: 'camera',
       params: { type: 'camera', inputs: { camera: 'down' } },
     });
-    expect(layout.panels['a'].params).toEqual({ type: 'note', inputs: {} });
+    expect(layout.panels['a'].params).toStrictEqual({ type: 'note' });
+  });
+
+  describe('in dev mode', () => {
+    const twoGroups = (shares: readonly number[]) => ({
+      row: [{ tabs: [A] }, { tabs: [B] }],
+      shares,
+    });
+
+    it('throws for shares that are not one positive number for each child', () => {
+      for (const shares of [[0, 1], [-1, 2], [1, Number.NaN], [1, Infinity], [1], [1, 2, 3]]) {
+        expect(() => dockviewLayout(twoGroups(shares), 1000, 500, true), String(shares)).toThrow(
+          `neat-dock: a row's shares must be one positive number for each of its 2 children, not [${shares.join(', ')}]`,
+        );
+      }
+      expect(() =>
+        dockviewLayout({ column: [{ tabs: [A] }, { tabs: [B] }], shares: [0, 0] }, 1000, 500, true),
+      ).toThrow("neat-dock: a column's shares must be one positive number");
+    });
+
+    it('throws for a panel id the layout names twice', () => {
+      const again = { ...A, title: 'A again' };
+      expect(() =>
+        dockviewLayout({ row: [{ tabs: [A] }, { tabs: [B, again] }] }, 1000, 500, true),
+      ).toThrow('neat-dock: the default layout has the panel id "a" twice');
+      const named = { ...A, id: 'constructor' };
+      expect(() => dockviewLayout({ tabs: [named] }, 1000, 500, true)).not.toThrow();
+    });
+  });
+
+  describe('outside dev mode', () => {
+    it('shares equally where the shares are wrong', () => {
+      const { grid } = dockviewLayout(
+        { row: [{ tabs: [A] }, { tabs: [B] }], shares: [0, 1] },
+        1000,
+        500,
+        false,
+      );
+
+      expect(shape(grid.root)).toEqual({
+        size: 500,
+        split: [
+          { size: 500, views: ['a'] },
+          { size: 500, views: ['b'] },
+        ],
+      });
+    });
+
+    it('leaves out a panel whose id the layout already has', () => {
+      const again = { ...A, title: 'A again' };
+      const layout = dockviewLayout(
+        { row: [{ tabs: [A] }, { tabs: [B, again] }] },
+        1000,
+        500,
+        false,
+      );
+
+      expect(shape(layout.grid.root)).toEqual({
+        size: 500,
+        split: [
+          { size: 500, views: ['a'] },
+          { size: 500, views: ['b'] },
+        ],
+      });
+      expect(layout.panels['a'].title).toBe('A');
+    });
   });
 });

@@ -156,6 +156,42 @@ describe('NeatDock', () => {
     expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 
+  it('open() puts a new panel into the active group', async () => {
+    const { fixture, dock, tab } = await render();
+    const groupOf = (title: string) => tab(title).closest('[role="tablist"]');
+
+    dock.open(C);
+    dock.open(E);
+    await fixture.whenStable();
+
+    expect(groupOf('E')).toBe(groupOf('C'));
+    expect(groupOf('E')).not.toBe(groupOf('A'));
+    expect(selected(tab('E'))).toBe(true);
+  });
+
+  it('open() makes a group for a panel when the dock has none', async () => {
+    const { fixture, dock, root, tabs } = await render({ row: [] });
+    expect(root.querySelectorAll('[role="tablist"]')).toHaveLength(0);
+
+    dock.open(E);
+    await fixture.whenStable();
+
+    expect(root.querySelectorAll('[role="tablist"]')).toHaveLength(1);
+    expect(tabs().map(titleOf)).toEqual(['E']);
+  });
+
+  it('openPanels() gives each panel back as the app gave it', async () => {
+    const camera: NeatDockPanel = {
+      id: 'down',
+      title: 'Down',
+      type: 'camera',
+      inputs: { camera: 'down' },
+    };
+    const { dock } = await render({ tabs: [A, camera] });
+
+    expect(dock.openPanels()).toStrictEqual([A, camera]);
+  });
+
   it('destroying the dock destroys its panels', async () => {
     const { fixture } = await render();
     expect(names(made)).toEqual(['Alpha', 'Beta', 'Delta', 'Gamma']);

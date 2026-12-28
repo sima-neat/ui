@@ -4,20 +4,23 @@ import {
   type SerializedDockview,
   type SerializedGridObject,
 } from 'dockview-core';
+import { isDevMode } from '@angular/core';
 import type { NeatDockInputValue, NeatDockNode, NeatDockPanel } from './dock-model';
 
 /**
- * What a panel carries inside dockview (its `params`): its panel type and its inputs, so that
- * dockview's layout JSON holds all a panel needs to be shown again.
+ * What a panel carries inside dockview (its `params`): its panel type and its inputs, if it has
+ * any, so that dockview's layout JSON holds all a panel needs to be shown again.
  */
 export interface PanelParams {
   readonly type: string;
-  readonly inputs: Readonly<Record<string, NeatDockInputValue>>;
+  readonly inputs?: Readonly<Record<string, NeatDockInputValue>>;
 }
 
 /** A panel's options for dockview's `addPanel`, and its state in dockview's layout JSON. */
 export function panelOptions(panel: NeatDockPanel) {
-  const params: PanelParams = { type: panel.type, inputs: panel.inputs ?? {} };
+  const params: PanelParams = panel.inputs
+    ? { type: panel.type, inputs: panel.inputs }
+    : { type: panel.type };
   return { id: panel.id, title: panel.title, component: panel.type, params };
 }
 
@@ -28,7 +31,8 @@ export function panelOf(panel: {
   readonly params?: object;
 }): NeatDockPanel {
   const { type, inputs } = panel.params as PanelParams;
-  return { id: panel.id, title: panel.title ?? panel.id, type, inputs };
+  const shown = { id: panel.id, title: panel.title ?? panel.id, type };
+  return inputs ? { ...shown, inputs } : shown;
 }
 
 /**
@@ -45,13 +49,31 @@ type GroupState =
 interface Split {
   readonly orientation: Orientation;
   readonly children: readonly NeatDockNode[];
-  readonly shares?: readonly number[];
+  /** Each child's share, one positive number for each. */
+  readonly shares: readonly number[];
 }
 
-function splitOf(node: Exclude<NeatDockNode, { tabs: unknown }>): Split {
-  return 'row' in node
-    ? { orientation: Orientation.HORIZONTAL, children: node.row, shares: node.shares }
-    : { orientation: Orientation.VERTICAL, children: node.column, shares: node.shares };
+/**
+ * The split a row or a column is. Its `shares` must be one positive number for each child: where
+ * they are not, the split throws in dev mode (`strict`), and its children share equally otherwise.
+ */
+function splitOf(node: Exclude<NeatDockNode, { tabs: unknown }>, strict: boolean): Split {
+  const [kind, orientation, children] =
+    'row' in node
+      ? (['row', Orientation.HORIZONTAL, node.row] as const)
+      : (['column', Orientation.VERTICAL, node.column] as const);
+  const equal = children.map(() => 1);
+  const { shares = equal } = node;
+  if (shares.length === children.length && shares.every((share) => share > 0 && share < Infinity)) {
+    return { orientation, children, shares };
+  }
+  if (strict) {
+    throw new Error(
+      `neat-dock: a ${kind}'s shares must be one positive number for each of its ` +
+        `${children.length} children, not [${shares.join(', ')}]`,
+    );
+  }
+  return { orientation, children, shares: equal };
 }
 
 /** A split's child as dockview's grid takes it: a group, or a split of the other orientation. */
@@ -64,27 +86,29 @@ type Part =
  * orientation (a row in a row) is spliced in with its own children, since dockview's grid
  * alternates rows and columns from one level to the next.
  */
-function parts(split: Split): Part[] {
-  const shares = split.children.map((_, index) => split.shares?.[index] ?? 1);
-  const total = shares.reduce((sum, share) => sum + share, 0);
+function parts(split: Split, strict: boolean): Part[] {
+  const total = split.shares.reduce((sum, share) => sum + share, 0);
   return split.children.flatMap((child, index): Part[] => {
-    const fraction = shares[index] / total;
+    const fraction = split.shares[index] / total;
     if ('tabs' in child) return [{ fraction, tabs: child.tabs }];
-    const inner = splitOf(child);
+    const inner = splitOf(child, strict);
     if (inner.orientation !== split.orientation) return [{ fraction, split: inner }];
-    return parts(inner).map((part) => ({ ...part, fraction: part.fraction * fraction }));
+    return parts(inner, strict).map((part) => ({ ...part, fraction: part.fraction * fraction }));
   });
 }
 
 /**
  * The layout JSON dockview's `fromJSON` takes for a `NeatDockNode`, laid out at `width` by
  * `height` (the dock's size, or a nominal one where it has none). Each group's first panel is in
- * front, and the first group is the active one.
+ * front, and the first group is the active one. What is wrong in the layout (shares that are not
+ * one positive number for each child, a panel id named twice) throws in dev mode (`strict`);
+ * otherwise those children share equally, and a panel whose id is taken already is left out.
  */
 export function dockviewLayout(
   root: NeatDockNode,
   width: number,
   height: number,
+  strict = isDevMode(),
 ): SerializedDockview {
   const panels: Record<string, GroupviewPanelState> = {};
   let groups = 0;
@@ -93,10 +117,15 @@ export function dockviewLayout(
     tabs: readonly NeatDockPanel[],
     size: number,
   ): SerializedGridObject<GroupState> => {
-    const views = tabs.map((panel) => panel.id);
+    const views: string[] = [];
     for (const panel of tabs) {
       const { id, title, component, params } = panelOptions(panel);
+      if (Object.hasOwn(panels, id)) {
+        if (strict) throw new Error(`neat-dock: the default layout has the panel id "${id}" twice`);
+        continue;
+      }
       panels[id] = { id, title, contentComponent: component, params: { ...params } };
+      views.push(id);
     }
     return { type: 'leaf', size, data: { id: String(++groups), views, activeView: views[0] } };
   };
@@ -109,7 +138,7 @@ export function dockviewLayout(
   ): SerializedGridObject<GroupState> => ({
     type: 'branch',
     size,
-    data: parts(split).map((part) =>
+    data: parts(split, strict).map((part) =>
       'tabs' in part
         ? group(part.tabs, part.fraction * length)
         : branch(part.split, part.fraction * length, size),
@@ -118,7 +147,9 @@ export function dockviewLayout(
 
   // dockview's grid is a split at its root: a lone group is a row of one.
   const top: Split =
-    'tabs' in root ? { orientation: Orientation.HORIZONTAL, children: [root] } : splitOf(root);
+    'tabs' in root
+      ? { orientation: Orientation.HORIZONTAL, children: [root], shares: [1] }
+      : splitOf(root, strict);
   const w = width || NOMINAL_SIZE;
   const h = height || NOMINAL_SIZE;
   const [length, across] = top.orientation === Orientation.HORIZONTAL ? [w, h] : [h, w];

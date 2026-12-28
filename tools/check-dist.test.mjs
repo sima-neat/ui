@@ -530,3 +530,29 @@ test('check-dist leaves alone names that only start with maplibre-gl, pmtiles or
     'import { z } from "three-mesh-bvh";';
   assert.deepEqual(findProblems(distWith({ ...SHIPPABLE, [SEGMENTED]: code })), []);
 });
+
+const DOCK_TYPES = 'types/sima-palette-ui-dock.d.ts';
+
+test('check-dist fails the dock’s types that import dockview-core’s', () => {
+  for (const types of [
+    "import type { DockviewApi } from 'dockview-core';",
+    'import { createDockview } from "dockview-core";',
+    'export declare const api: import("dockview-core").DockviewApi;',
+    "export type Layout = import( 'dockview-core/dist/cjs/index' ).SerializedDockview;",
+    '/// <reference types="dockview-core" />',
+  ]) {
+    const problems = findProblems(distWith({ ...SHIPPABLE, [DOCK_TYPES]: types }));
+    assert.equal(problems.length, 1, types);
+    assert.match(problems[0], /imports dockview-core.*; the dock's types are the kit's own/, types);
+  }
+});
+
+test('check-dist leaves the dock’s module importing dockview-core, and its types naming it in words, alone', () => {
+  const code = 'import { createDockview } from "dockview-core";\n';
+  const types =
+    '/** Wraps dockview-core, whose types stay out of the API. */\nexport declare class NeatDock {}\n';
+  assert.deepEqual(
+    findProblems(distWith({ ...SHIPPABLE, [entryFesm('dock')]: code, [DOCK_TYPES]: types })),
+    [],
+  );
+});

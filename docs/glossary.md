@@ -315,7 +315,7 @@ kit's bubble, `NeatBubble`: the code and the docs call it "helm's bubble" or "th
 | group          | the panels of a dock that share one place, one in front and the others behind their tabs; not a diagram's group | `tabs` in `NeatDockNode`        | tab group, tabset, pane             |
 | default layout | the arrangement a dock starts from and `reset()` brings back: rows and columns of groups                        | `defaultLayout`, `NeatDockNode` | preset, initial layout              |
 | share          | the relative size of a child of a default layout's row or column                                                | `shares`                        | weight, ratio, flex                 |
-| dock entry     | a panel the dock's Panels menu offers, with the menu's text for it; not an entry point                          | `NeatDockEntry`, `entries`      | menu item                           |
+| menu entry     | a panel the dock's Panels menu offers, with the menu's text for it; not an entry point                          | `NeatDockEntry`, `entries`      | menu item                           |
 
 ## Words for shapes, not things
 

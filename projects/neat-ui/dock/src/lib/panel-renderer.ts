@@ -46,7 +46,9 @@ export class PanelRenderer implements IContentRenderer {
       environmentInjector: this.host.environmentInjector,
       elementInjector: this.host.elementInjector,
     });
-    for (const [name, value] of Object.entries(inputs)) this.component.setInput(name, value);
+    for (const [name, value] of Object.entries(inputs ?? {})) {
+      this.component.setInput(name, value);
+    }
     this.element.append(this.component.location.nativeElement);
     this.host.appRef.attachView(this.component.hostView);
   }

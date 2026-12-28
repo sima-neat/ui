@@ -58,7 +58,7 @@ export class NeatDock {
   readonly defaultLayout = input.required<NeatDockNode>();
   /** The dock region's accessible name ("Live view"). */
   readonly label = input.required<string>();
-  /** The panels the Panels menu offers, in the order it lists them. */
+  /** The menu entries: the panels the Panels menu offers, in the order it lists them. */
   readonly entries = input<readonly NeatDockEntry[]>([]);
   /** Where the dock keeps its layout in the browser; without one, it keeps none. */
   readonly storageKey = input<string>();

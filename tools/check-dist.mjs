@@ -267,15 +267,24 @@ const THREE_STATIC = new RegExp(
  */
 const MAP_TYPES = /(^|\/)types\/sima-palette-ui-map\.d\.ts$/;
 /**
- * The ways a declaration file reaches a package's types: an import or export statement (`from`),
- * a type declaration emit writes inline for an inferred type (`import("maplibre-gl").X`), and a
- * triple-slash reference.
+ * The ways a declaration file reaches the types of one of `packages` (a regex alternation): an
+ * import or export statement (`from`), a type declaration emit writes inline for an inferred type
+ * (`import("maplibre-gl").X`), and a triple-slash reference. The package, with any path, is the
+ * match's group 1.
  */
-const MAP_TYPES_FORBIDDEN = new RegExp(
-  String.raw`(?:\bfrom\s*|\bimport\s*\(\s*|<reference\s+types\s*=\s*)` +
-    String.raw`['"]((?:maplibre-gl|three|geojson|@types\/geojson)(?:\/[^'"]*)?)['"]`,
-  'g',
-);
+const typesReaching = (packages) =>
+  new RegExp(
+    String.raw`(?:\bfrom\s*|\bimport\s*\(\s*|<reference\s+types\s*=\s*)` +
+      String.raw`['"]((?:${packages})(?:\/[^'"]*)?)['"]`,
+    'g',
+  );
+const MAP_TYPES_FORBIDDEN = typesReaching(String.raw`maplibre-gl|three|geojson|@types\/geojson`);
+/**
+ * The dock's published types import none of dockview-core's (AGENTS.md "dockview-core belongs to
+ * the dock entry"): apps describe panels and layouts in the kit's own types, never dockview's.
+ */
+const DOCK_TYPES = /(^|\/)types\/sima-palette-ui-dock\.d\.ts$/;
+const DOCK_TYPES_FORBIDDEN = typesReaching('dockview-core');
 const GRAMMAR_FINGERPRINT = 'scopeName';
 const CODE_BLOCK_FILES =
   /(^|\/)(fesm2022\/sima-palette-ui-code-block\.mjs|types\/sima-palette-ui-code-block\.d\.ts)$/;
@@ -412,6 +421,13 @@ export function findProblems(dist) {
           );
         }
       }
+      if (DOCK_TYPES.test(path)) {
+        for (const [, specifier] of source.matchAll(DOCK_TYPES_FORBIDDEN)) {
+          problems.push(
+            `${file} imports ${specifier}, a type of the library the dock wraps; the dock's types are the kit's own`,
+          );
+        }
+      }
       if (path.endsWith('.mjs') && source.includes(GRAMMAR_FINGERPRINT)) {
         problems.push(
           `${file} contains a TextMate grammar (${GRAMMAR_FINGERPRINT}); grammars load through import() on first use`,
@@ -435,6 +451,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, compiled stylesheet, favicon, the map's fonts, worker, models, extras profile and region command, license and notices present.",
+    "dist/neat-ui: every entry point built, no secondary entry code in the primary, no helm alias, dev-only imports, bench seam, static Shiki, MapLibre, pmtiles or three outside the map, no static three in it, no MapLibre, three or GeoJSON types in the map's, no dockview types in the dock's, compiled stylesheet, favicon, the map's fonts, worker, models, extras profile and region command, license and notices present.",
   );
 }
