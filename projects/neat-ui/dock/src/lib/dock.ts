@@ -3,8 +3,10 @@ import {
   ApplicationRef,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   DOCUMENT,
+  effect,
   ElementRef,
   EnvironmentInjector,
   inject,
@@ -24,7 +26,8 @@ import { dockviewLayout, type PanelParams, panelOf, panelOptions } from './dock-
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
 import { layoutStore } from './layout-store';
-import { contentOf, type PanelHost, PanelRenderer, undeclaredInput } from './panel-renderer';
+import { menuEntriesOf } from './menu-entries';
+import { checkPanel, contentOf, type PanelHost, PanelRenderer } from './panel-renderer';
 import { TabRenderer } from './tab';
 import { keepUnclosablePanelsOpen } from './unclosable-keys';
 
@@ -108,7 +111,9 @@ export class NeatDock {
   readonly label = input.required<string>();
   /**
    * The panels the Panels menu (`neat-dock-menu`) offers, in the order it lists them. Changing
-   * them closes no panel.
+   * them closes no panel. An entry the dock cannot show (a panel type it lacks, an input its
+   * component does not declare), or a second entry of one id, throws in dev mode; otherwise the
+   * menu leaves it out.
    */
   readonly entries = input<readonly NeatDockEntry[]>([]);
   /**
@@ -118,6 +123,14 @@ export class NeatDock {
    * layouts kept under the old key are then not read.
    */
   readonly storageKey = input<string>();
+
+  /**
+   * @internal The entries the Panels menu lists (`menuEntriesOf`): an entry the dock cannot show,
+   * or a second of one id, throws in dev mode and is left out otherwise. Apps never read it.
+   */
+  readonly menuEntries = computed(() =>
+    menuEntriesOf(this.entries(), this.panelTypes(), isDevMode()),
+  );
 
   private readonly opened = signal<readonly NeatDockPanel[]>([]);
   /** The open panels, in the order they were opened. */
@@ -136,6 +149,8 @@ export class NeatDock {
       elementInjector: inject(Injector),
       appRef: inject(ApplicationRef),
     };
+    // The entries are checked when the app sets them, not only when the menu lists them.
+    effect(() => this.menuEntries());
     afterNextRender(() => {
       const api = createDockview(element, {
         theme: THEME,
@@ -231,20 +246,10 @@ export class NeatDock {
   }
 
   /**
-   * Whether the dock can show a panel the app gives it: `panelTypes` has its type, and that
-   * component declares each of its inputs. Where not, it throws in dev mode; otherwise the dock
-   * leaves the panel out.
+   * Whether the dock can show a panel the app gives it (`checkPanel`): where not, it throws in dev
+   * mode; otherwise the dock leaves the panel out.
    */
-  private checkPanel({ type, inputs }: PanelParams): boolean {
-    const types = this.panelTypes();
-    let problem: string | undefined;
-    if (!Object.hasOwn(types, type)) problem = `no panel type "${type}" in panelTypes`;
-    else {
-      const input = undeclaredInput(types[type], inputs);
-      if (input !== undefined) problem = `the panel type "${type}" has no input "${input}"`;
-    }
-    if (problem === undefined) return true;
-    if (isDevMode()) throw new Error(`neat-dock: ${problem}`);
-    return false;
+  private checkPanel(panel: PanelParams): boolean {
+    return checkPanel(this.panelTypes(), panel, isDevMode());
   }
 }

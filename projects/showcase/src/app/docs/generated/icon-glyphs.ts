@@ -30,6 +30,7 @@ export const ICON_GLYPHS: Readonly<Record<NeatIconName, string>> = {
   float: 'picture-in-picture-2',
   dock: 'panels-top-left',
   restore: 'shrink',
+  panels: 'layout-panel-left',
   palette: 'palette',
   shapes: 'shapes',
   blocks: 'blocks',

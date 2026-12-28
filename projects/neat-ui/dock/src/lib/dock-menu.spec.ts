@@ -163,9 +163,10 @@ describe('NeatDockMenu', () => {
       'Panel B, open',
       'Panel D, open',
       'Panel E',
-      'C',
+      'C, open',
       'Reset layout',
     ]);
+    expect(checked(item('C, open'))).toBe(true);
     // C, below the entries, by its title, after a divider of its own.
     expect(rows()).toEqual([
       'Panel A, open',
@@ -173,11 +174,11 @@ describe('NeatDockMenu', () => {
       'Panel D, open',
       'Panel E',
       '—',
-      'C',
+      'C, open',
       '—',
       'Reset layout',
     ]);
-    item('C').click();
+    item('C, open').click();
     await settle();
     expect(panel()).toBeNull();
 
@@ -191,7 +192,63 @@ describe('NeatDockMenu', () => {
 
     await openMenu();
 
-    expect(rows()).toEqual(['A', 'B', 'C', 'D', '—', 'Reset layout']);
+    expect(rows()).toEqual(['A, open', 'B, open', 'C, open', 'D, open', '—', 'Reset layout']);
+  });
+
+  it('shows a panel that cannot be closed as open, and choosing it again only fronts it', async () => {
+    const pinned: NeatDockEntry = { ...entry('P'), closable: false };
+    const { choose, openMenu, tab, tabs, dock } = await render([pinned, A]);
+
+    await choose('Panel P');
+    await choose('Panel A, open');
+    expect(selected(tab('P'))).toBe(false);
+
+    await choose('Panel P, open');
+    expect(selected(tab('P'))).toBe(true);
+    expect(tabs().filter((each) => nameOf(each) === 'P')).toHaveLength(1);
+    await openMenu();
+    expect(checked(item('Panel P, open'))).toBe(true);
+    expect(
+      dock()
+        .openPanels()
+        .map((each) => each.id),
+    ).toContain('p');
+  });
+
+  it('checks the entries, in dev mode, when the app sets them', async () => {
+    const { fixture } = await render();
+    // Angular's ErrorHandler logs the error as well as rejecting; asserted, not left in the output.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    fixture.componentInstance.entries.set([A, { ...entry('R'), type: 'radar' }]);
+
+    try {
+      await expect(fixture.whenStable()).rejects.toThrow(
+        'neat-dock: no panel type "radar" in panelTypes',
+      );
+      expect(error).toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('closes the menu before it opens the panel', async () => {
+    const { fixture, openMenu, settle, dock } = await render();
+    const menu: NeatDockMenu = fixture.debugElement.query(
+      (each) => each.name === 'neat-dock-menu',
+    ).componentInstance;
+    // Whether the menu was still open when the dock was asked to open the panel.
+    let openWhenChosen: boolean | undefined;
+    vi.spyOn(dock(), 'open').mockImplementation(() => {
+      openWhenChosen = menu['open']();
+    });
+
+    await openMenu();
+    item('Panel E').click();
+    await settle();
+
+    expect(openWhenChosen).toBe(false);
+    expect(panel()).toBeNull();
   });
 
   it('entries with the same type and different inputs', async () => {
@@ -245,6 +302,7 @@ describe('NeatDockMenu', () => {
 
     expect(trigger.tagName).toBe('BUTTON');
     expect(nameOf(trigger)).toBe('Panels');
+    expect(trigger.querySelector('neat-icon[data-icon="panels"]')).not.toBeNull();
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
 
     trigger.focus();

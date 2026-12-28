@@ -2,7 +2,7 @@ import { type ComponentRef, reflectComponentType, type Type } from '@angular/cor
 import type { GroupPanelPartInitParameters, IContentRenderer } from 'dockview-core';
 import { type ComponentHost, mountComponent } from './component-host';
 import { paramsOf } from './dock-layout';
-import type { NeatDockInputValue, NeatDockPanelTypes } from './dock-model';
+import type { NeatDockInputValue, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 
 /** What a panel renderer needs of its dock: the host of its components, and its panel types. */
 export interface PanelHost extends ComponentHost {
@@ -31,10 +31,31 @@ export function contentOf(types: NeatDockPanelTypes, params: unknown): PanelCont
 }
 
 /**
+ * Whether `types` can show a panel of this type and these inputs: it has the panel type, and that
+ * component declares each of the inputs. Where not, it throws (`neat-dock: …`) when `strict`, as
+ * the dock is in dev mode, and gives false otherwise, for the dock to leave the panel out.
+ */
+export function checkPanel(
+  types: NeatDockPanelTypes,
+  { type, inputs }: Pick<NeatDockPanel, 'type' | 'inputs'>,
+  strict: boolean,
+): boolean {
+  let problem: string | undefined;
+  if (!Object.hasOwn(types, type)) problem = `no panel type "${type}" in panelTypes`;
+  else {
+    const input = undeclaredInput(types[type], inputs);
+    if (input !== undefined) problem = `the panel type "${type}" has no input "${input}"`;
+  }
+  if (problem === undefined) return true;
+  if (strict) throw new Error(`neat-dock: ${problem}`);
+  return false;
+}
+
+/**
  * The first of `inputs` that `component` does not declare, by the name `setInput` takes (an
  * alias where it has one); undefined where it declares them all.
  */
-export function undeclaredInput(
+function undeclaredInput(
   component: Type<unknown>,
   inputs: Readonly<Record<string, unknown>> = {},
 ): string | undefined {
