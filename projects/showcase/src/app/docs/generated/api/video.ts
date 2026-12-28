@@ -2129,6 +2129,15 @@ export const API: DocsEntry = {
               "text": " once none has arrived for the stale timeout, about 1.8 s. It plays again when frames return."
             }
           ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A tile nobody can see gets no frames from the browser: in a hidden browser tab, or taken out of the document, as a dock does with a panel behind another tab. It keeps its state then, and once it is seen again it stops a full timeout later if no frame has come."
+            }
+          ]
         }
       ],
       "source": "projects/neat-ui/video/src/lib/tile/video-tile.ts"
@@ -2430,6 +2439,15 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": " on a tile as well: Angular refuses a directive twice on one element in dev mode. The same live tile is shown, so the video plays on and the overlays take the new size."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A tile taken out of the document, as a dock does with a panel behind another tab, has its video paused by the browser, which leaves it paused when the tile comes back. The tile plays it again once it is back. A pause made while the tile is in the document, such as the user's from the video's context menu, it leaves alone."
             }
           ]
         },

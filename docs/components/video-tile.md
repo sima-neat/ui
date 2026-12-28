@@ -1953,6 +1953,8 @@ With `expandControl` on, a button in the tile's top-left corner shows it over th
 
 The tile's own `expanded` model is that state, so an app can open the tile from a control of its own and follow it: `[(expanded)]="large"`. Do not put `neatExpand` on a tile as well: Angular refuses a directive twice on one element in dev mode. The same live tile is shown, so the video plays on and the overlays take the new size.
 
+A tile taken out of the document, as a dock does with a panel behind another tab, has its video paused by the browser, which leaves it paused when the tile comes back. The tile plays it again once it is back. A pause made while the tile is in the document, such as the user's from the video's context menu, it leaves alone.
+
 The frame loop, and for encoded frames their decoding, runs outside Angular and touches no signal. Per frame, it matches the queued metadata to the presented frame, holds a type that is missing for a moment, and draws. The component sees a state change and, at most once a second, `frameStats`. Inputs the loop needs are copied into fields when they change, so a frame never reads an input or resolves settings.
 
 **Inputs**
@@ -2218,6 +2220,8 @@ Type from `@sima-palette/ui/video`.
 Where the tile's stream is: `empty`, `playing` or `stopped`.
 
 It is `empty` until the stream, or the run of encoded frames, presents its first frame, and `playing` while frames arrive. It is `stopped` once none has arrived for the stale timeout, about 1.8 s. It plays again when frames return.
+
+A tile nobody can see gets no frames from the browser: in a hidden browser tab, or taken out of the document, as a dock does with a panel behind another tab. It keeps its state then, and once it is seen again it stops a full timeout later if no frame has come.
 
 ```ts
 type NeatTileState = 'empty' | 'playing' | 'stopped'

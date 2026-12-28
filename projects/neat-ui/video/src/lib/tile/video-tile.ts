@@ -53,6 +53,7 @@ import type { PresentedFrame } from './frame-loop';
 import { startFrameLoop } from './frame-loop';
 import type { DecodedFrame } from './frame-scheduler';
 import { startFrameScheduler } from './frame-scheduler';
+import { resumeOnReturn } from './resume-on-return';
 import type { NeatEncodedFrames, NeatTileSource } from './tile-source';
 
 /** What a tile with bars says without video, while it has no `notice`. */
@@ -71,6 +72,10 @@ const MAX_CANVAS_DPR = 2;
  * It is `empty` until the stream, or the run of encoded frames, presents its first frame, and
  * `playing` while frames arrive. It is `stopped` once none has arrived for the stale timeout, about
  * 1.8 s. It plays again when frames return.
+ *
+ * A tile nobody can see gets no frames from the browser: in a hidden browser tab, or taken out of
+ * the document, as a dock does with a panel behind another tab. It keeps its state then, and once
+ * it is seen again it stops a full timeout later if no frame has come.
  */
 export type NeatTileState = 'empty' | 'playing' | 'stopped';
 
@@ -197,6 +202,11 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
  * own and follow it: `[(expanded)]="large"`. Do not put `neatExpand` on a tile as well: Angular
  * refuses a directive twice on one element in dev mode. The same live tile is shown, so the video
  * plays on and the overlays take the new size.
+ *
+ * A tile taken out of the document, as a dock does with a panel behind another tab, has its video
+ * paused by the browser, which leaves it paused when the tile comes back. The tile plays it again
+ * once it is back. A pause made while the tile is in the document, such as the user's from the
+ * video's context menu, it leaves alone.
  *
  * The frame loop, and for encoded frames their decoding, runs outside Angular and touches no
  * signal. Per frame, it matches the queued metadata to the presented frame, holds a type that is
@@ -390,6 +400,7 @@ export class NeatVideoTile {
   private readonly overlay = computed(() => createOverlayState(this.channel(), this.colors));
   private readonly zone = inject(NgZone);
   private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   // What the frame loop reads. Plain fields, written when the inputs change, never signals.
   private frameSettings: NeatOverlaySettings = NEAT_OVERLAY_DEFAULTS;
@@ -431,8 +442,11 @@ export class NeatVideoTile {
   /** When the current stream last presented a frame; null until its first. */
   private lastFrameAt: number | null = null;
   private staleTimer: ReturnType<typeof setTimeout> | null = null;
-  /** The last stale check found the tab hidden, so the frame time it would judge is from before. */
-  private staleCheckSawHidden = false;
+  /**
+   * The last stale check found the tile unseen (the tab hidden, or the tile out of the document),
+   * so the frame time it would judge is from before.
+   */
+  private staleCheckSawUnseen = false;
   private messagesThisSecond = 0;
   private warnedUnreadable = false;
   private warnedPlayback = false;
@@ -471,7 +485,6 @@ export class NeatVideoTile {
       this.overlayState = this.overlay();
     });
 
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.canvas = this.canvasElement().nativeElement;
@@ -486,7 +499,7 @@ export class NeatVideoTile {
             this.updateVideoBox();
           }),
       );
-      observer.observe(host);
+      observer.observe(this.host);
       destroyRef.onDestroy(() => observer.disconnect());
 
       // The video's size is known after its metadata loads and changes with the stream's
@@ -598,7 +611,7 @@ export class NeatVideoTile {
     this.context ??= this.canvasElement().nativeElement.getContext('2d');
     this.queue = createMetadataQueue();
     this.lastFrameAt = null;
-    this.staleCheckSawHidden = false;
+    this.staleCheckSawUnseen = false;
     this.messagesThisSecond = 0;
     const unsubscribe = source.onMetadata((text, receivedAt) => this.receive(text, receivedAt));
     const statsTimer = this.zone.runOutsideAngular(() =>
@@ -625,6 +638,8 @@ export class NeatVideoTile {
     const replay = () => this.startPlayback(video);
     const tracks = stream.getVideoTracks();
     for (const track of tracks) track.addEventListener('unmute', replay);
+    // Paused by the browser for leaving the document (a dock's background tab); play on return.
+    const stopResuming = this.zone.runOutsideAngular(() => resumeOnReturn(video, replay));
     const stopFrames = this.zone.runOutsideAngular(() =>
       startFrameLoop(
         video,
@@ -637,6 +652,7 @@ export class NeatVideoTile {
     );
     return () => {
       stopFrames();
+      stopResuming();
       for (const track of tracks) track.removeEventListener('unmute', replay);
       video.srcObject = null;
     };
@@ -773,19 +789,21 @@ export class NeatVideoTile {
 
   /**
    * One timer at a time, re-armed for the remainder instead of on every frame, so a stream that
-   * plays costs one timeout per stale period. A hidden tab presents no frames, so the check waits
-   * there instead of stopping a stream that is still running. The first check after the tab
-   * returns waits a full period too: the last frame time is from before the tab was hidden, and a
-   * check right after the return, before the first new frame, would stop a live stream. A dead one
-   * stops a period later.
+   * plays costs one timeout per stale period. A hidden tab presents no frames, and neither does a
+   * tile out of the document (a dock's background tab), whose video the browser pauses. So the
+   * check waits there instead of stopping a stream that is still running. The first check after
+   * the tile is seen again waits a full period too: the last frame time is from before, and a check
+   * right after the return, before the first new frame, would stop a live stream. A dead one stops
+   * a period later.
    */
   private checkStale(): void {
     this.staleTimer = null;
     // Armed by a presented frame and cleared with its stream, so a frame time is always known.
     if (this.lastFrameAt === null) return;
     const idle = performance.now() - this.lastFrameAt;
-    if (this.document.hidden || this.staleCheckSawHidden) {
-      this.staleCheckSawHidden = this.document.hidden;
+    const unseen = this.document.hidden || !this.host.isConnected;
+    if (unseen || this.staleCheckSawUnseen) {
+      this.staleCheckSawUnseen = unseen;
       this.staleTimer = setTimeout(() => this.checkStale(), NEAT_STREAM_STALE_MS);
       return;
     }

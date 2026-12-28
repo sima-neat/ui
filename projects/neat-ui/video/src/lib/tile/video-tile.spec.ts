@@ -127,7 +127,9 @@ class FakeResizeObserver {
     this.disconnected = true;
   }
 
+  /** Reports a size, as a browser does only while the observer observes something. */
   resize(width: number, height: number): void {
+    if (this.observed.length === 0) return;
     const entry = {
       target: this.observed[0],
       contentRect: { width, height },
@@ -1055,6 +1057,108 @@ describe('NeatVideoTile', () => {
     render();
     track.dispatchEvent(new Event('unmute'));
     expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  /*
+   * A dock removes the panels of a group's background tabs from the document, and a browser pauses
+   * a video removed from the document and leaves it paused when it comes back (Chromium and
+   * Firefox both fire `pause` while it is still out). jsdom plays no media and pauses nothing, so
+   * these specs remove and re-insert the tile for real and dispatch the `pause` a browser fires.
+   */
+  describe('taken out of the document and put back, as a dock does with a background tab', () => {
+    let parent: Node;
+
+    /** The observer the tile makes to notice its video coming back. */
+    const returnObserver = (): FakeResizeObserver | undefined =>
+      FakeResizeObserver.instances.find((o) => o.target?.localName === 'video');
+
+    function playing(): void {
+      create();
+      startStream();
+      present(1);
+      render();
+    }
+
+    /** Takes the tile out; the browser then pauses its video while it is still out. */
+    function takeOut(): void {
+      const element = tileElement();
+      const paused = video();
+      parent = element.parentNode as Node;
+      element.remove();
+      paused.dispatchEvent(new Event('pause'));
+    }
+
+    function putBack(element: HTMLElement): void {
+      parent.appendChild(element);
+      returnObserver()?.resize(640, 480);
+    }
+
+    it('plays its stream again once it is back, after the browser paused it for leaving', () => {
+      playing();
+      expect(play).toHaveBeenCalledTimes(1);
+      const element = tileElement();
+
+      takeOut();
+      expect(play, 'not while it is out of the document').toHaveBeenCalledTimes(1);
+      putBack(element);
+
+      expect(play).toHaveBeenCalledTimes(2);
+    });
+
+    it('leaves a pause made while it is in the document alone', () => {
+      playing();
+
+      video().dispatchEvent(new Event('pause'));
+
+      expect(returnObserver()).toBeUndefined();
+      expect(play).toHaveBeenCalledTimes(1);
+    });
+
+    it('plays nothing on its return once the stream is gone', () => {
+      playing();
+      const element = tileElement();
+      takeOut();
+
+      source.stream.set(null);
+      render();
+      putBack(element);
+
+      expect(returnObserver()?.disconnected).toBe(true);
+      expect(play).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays playing while it is out, as in a hidden tab, and plays on once frames return', () => {
+      playing();
+      const element = tileElement();
+      takeOut();
+      advance(5 * NEAT_STREAM_STALE_MS);
+      expect(element.getAttribute('data-state')).toBe('playing');
+
+      putBack(element);
+      for (let frame = 2; frame <= 20; frame += 1) {
+        advance(250);
+        present(frame);
+      }
+      render();
+
+      expect(tileState()).toBe('playing');
+      expect(host().states, 'no state change at all').toStrictEqual(['playing']);
+    });
+
+    it('stops a stream that presents nothing one full period after the first check that sees it back', () => {
+      playing();
+      const element = tileElement();
+      takeOut();
+      advance(5 * NEAT_STREAM_STALE_MS);
+      putBack(element);
+
+      advance(NEAT_STREAM_STALE_MS);
+      expect(tileState(), 'the first check that sees it back only re-arms').toBe('playing');
+      advance(NEAT_STREAM_STALE_MS);
+
+      expect(tileState()).toBe('stopped');
+      expect(host().states).toStrictEqual(['playing', 'stopped']);
+    });
   });
 
   it('warns once when the video refuses to play, but not when a newer stream interrupted it', async () => {
