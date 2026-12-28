@@ -1,4 +1,4 @@
-import type { ComponentRef, Type } from '@angular/core';
+import { type ComponentRef, reflectComponentType, type Type } from '@angular/core';
 import type { GroupPanelPartInitParameters, IContentRenderer } from 'dockview-core';
 import { type ComponentHost, mountComponent } from './component-host';
 import { paramsOf } from './dock-layout';
@@ -18,13 +18,30 @@ interface PanelContent {
 
 /**
  * What shows a panel of these `params` among `types`; undefined where the params are not the
- * dock's (`paramsOf`) or `types` has no component of their panel type, as for a saved layout's
- * panel of a type the app no longer has.
+ * dock's (`paramsOf`), `types` has no component of their panel type, or the component declares
+ * not every input they set (`undeclaredInput`): as for a saved layout's panel of a type the app
+ * no longer has, or whose inputs an app release renamed.
  */
 export function contentOf(types: NeatDockPanelTypes, params: unknown): PanelContent | undefined {
   const panel = paramsOf(params);
   if (!panel || !Object.hasOwn(types, panel.type)) return undefined;
-  return { component: types[panel.type], inputs: panel.inputs };
+  const component = types[panel.type];
+  if (undeclaredInput(component, panel.inputs) !== undefined) return undefined;
+  return { component, inputs: panel.inputs };
+}
+
+/**
+ * The first of `inputs` that `component` does not declare, by the name `setInput` takes (an
+ * alias where it has one); undefined where it declares them all.
+ */
+export function undeclaredInput(
+  component: Type<unknown>,
+  inputs: Readonly<Record<string, unknown>> = {},
+): string | undefined {
+  const declared = new Set(
+    reflectComponentType(component)?.inputs.map((each) => each.templateName),
+  );
+  return Object.keys(inputs).find((name) => !declared.has(name));
 }
 
 /**

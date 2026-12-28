@@ -429,6 +429,24 @@ describe('NeatDock', () => {
       expect(groups()).toEqual([['A', 'F', 'G'], ['C']]);
       expect(dock.openPanels()).toStrictEqual([A, F, C, G]);
     });
+
+    it('is left closed by reset() once its panel type is gone, and the others reopen', async () => {
+      const gone: NeatDockPanel = { id: 'x', title: 'X', type: 'camera', closable: false };
+      const G: NeatDockPanel = { id: 'g', title: 'G', type: 'gamma', closable: false };
+      const { fixture, dock, groups } = await render(layout);
+      dock.open({ ...gone, inputs: { camera: 'down' } });
+      dock.open(G);
+      await fixture.whenStable();
+      const types = Object.entries(TYPES).filter(([type]) => type !== 'camera');
+      fixture.componentInstance.types.set(Object.fromEntries(types));
+      await fixture.whenStable();
+
+      dock.reset();
+      await fixture.whenStable();
+
+      expect(groups()).toEqual([['A', 'F', 'G'], ['C']]);
+      expect(dock.openPanels()).toStrictEqual([A, F, C, G]);
+    });
   });
 
   it('throws, in dev mode, for a panel type the dock does not have', async () => {
@@ -439,6 +457,18 @@ describe('NeatDock', () => {
     fixture.componentInstance.layout.set({ tabs: [A, stray] });
     await fixture.whenStable();
     expect(() => dock.reset()).toThrow('neat-dock: no panel type "stray" in panelTypes');
+    expect(tabs().map(titleOf)).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('throws, in dev mode, for an input its panel type does not declare', async () => {
+    const { fixture, dock, tabs } = await render();
+    const lens: NeatDockPanel = { id: 'l', title: 'L', type: 'camera', inputs: { lens: 'wide' } };
+    const message = 'neat-dock: the panel type "camera" has no input "lens"';
+
+    expect(() => dock.open(lens)).toThrow(message);
+    fixture.componentInstance.layout.set({ tabs: [A, lens] });
+    await fixture.whenStable();
+    expect(() => dock.reset()).toThrow(message);
     expect(tabs().map(titleOf)).toEqual(['A', 'B', 'C', 'D']);
   });
 
@@ -697,6 +727,32 @@ describe('NeatDock', () => {
       b.fixture.destroy();
       expect((await render(LAYOUT, { key: 'a' })).groups()).toEqual([['A'], ['C', 'B'], ['D']]);
       expect((await render(LAYOUT, { key: 'b' })).groups()).toEqual([['B'], ['C'], ['D', 'A']]);
+    });
+
+    it('drops saved panels with an input their component does not declare', async () => {
+      const front: NeatDockPanel = {
+        id: 'front',
+        title: 'Front',
+        type: 'camera',
+        inputs: { camera: 'front' },
+      };
+      const first = await render({ tabs: [A] }, { key: KEY });
+      first.dock.open(front);
+      await first.fixture.whenStable();
+      first.fixture.destroy();
+      // As an older release of the app saved it, before the input was renamed to `camera`.
+      const stored = saved();
+      stored.layout.panels.front.params.inputs = { source: 'front' };
+      localStorage.setItem(KEY, JSON.stringify(stored));
+      const error = vi.spyOn(console, 'error');
+      made = [];
+
+      const { dock, groups } = await render({ tabs: [A] }, { key: KEY });
+
+      expect(groups()).toEqual([['A']]);
+      expect(dock.openPanels()).toStrictEqual([A]);
+      expect(names(made)).toEqual(['Alpha']);
+      expect(error).not.toHaveBeenCalled();
     });
 
     it('restored panels get their inputs', async () => {

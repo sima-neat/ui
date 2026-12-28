@@ -1,5 +1,6 @@
 import { neatStoredSignal } from '@sima-palette/ui';
 import type { SerializedDockview } from 'dockview-core';
+import { isRecord } from './dock-layout';
 
 /** The version of the format a dock keeps its layout in. A layout of another is not read. */
 const VERSION = 1;
@@ -17,11 +18,10 @@ export interface SavedLayout {
  * and all: the dock never opens a window of its own, and only a hand-edited layout has them.
  */
 export function savedLayoutOf(stored: unknown): SavedLayout | undefined {
-  if (typeof stored !== 'object' || stored === null) return undefined;
-  const { version, layout } = stored as Record<string, unknown>;
-  if (version !== VERSION) return undefined;
-  if (typeof layout !== 'object' || layout === null || Array.isArray(layout)) return undefined;
-  const docked: SerializedDockview = { ...(layout as SerializedDockview) };
+  if (!isRecord(stored)) return undefined;
+  const { version, layout } = stored;
+  if (version !== VERSION || !isRecord(layout)) return undefined;
+  const docked = { ...layout } as unknown as SerializedDockview;
   delete docked.popoutGroups;
   return { version, layout: docked };
 }

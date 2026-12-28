@@ -24,7 +24,7 @@ import { dockviewLayout, type PanelParams, panelOf, panelOptions } from './dock-
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
 import { layoutStore } from './layout-store';
-import { contentOf, type PanelHost, PanelRenderer } from './panel-renderer';
+import { contentOf, type PanelHost, PanelRenderer, undeclaredInput } from './panel-renderer';
 import { TabRenderer } from './tab';
 import { keepUnclosablePanelsOpen } from './unclosable-keys';
 
@@ -75,9 +75,13 @@ const THEME: DockviewTheme = {
  * whenever it changes, and starts from it on the next visit; `reset()` brings back
  * `defaultLayout`. A kept panel keeps its panel type, inputs and `closable`, so it comes back
  * whether or not the app offers it at the moment. A kept panel of a panel type the app no longer
- * has is left out; a kept layout that cannot be read, or of which no panel is left, gives way to
- * `defaultLayout`. Where the browser keeps nothing (storage disabled or full), the dock works
- * the same and starts from `defaultLayout` each time. Two docks need two keys.
+ * has, or with an input its component no longer declares, is left out; a kept layout that cannot
+ * be read, or of which no panel is left, gives way to `defaultLayout`. What the dock cannot tell
+ * from outside, such as a new required input or a value that now means something else, is the
+ * app's to handle: a release that changes a panel type's inputs so that kept panels no longer fit
+ * changes `storageKey`, so the layouts kept before are not read. Where the browser keeps nothing
+ * (storage disabled or full), the dock works the same and starts from `defaultLayout` each time.
+ * Two docks need two keys.
  *
  * The dock fills its container, which gives it its size: a page's body with `padding="none"`, or
  * any box with a height of its own. It is a region named by `label`.
@@ -101,7 +105,9 @@ export class NeatDock {
   readonly entries = input<readonly NeatDockEntry[]>([]);
   /**
    * Where the dock keeps its layout in the browser (`localStorage`), read at its first render;
-   * without one, it keeps none.
+   * without one, it keeps none. Change it in the release that changes a panel type's inputs so
+   * that kept panels no longer fit (a new required input, a value of another meaning): the
+   * layouts kept under the old key are then not read.
    */
   readonly storageKey = input<string>();
 
@@ -168,7 +174,7 @@ export class NeatDock {
     if (!api) return;
     const open = api.getPanel(panel.id);
     if (open) open.api.setActive();
-    else if (this.checkType(panel.type)) api.addPanel(panelOptions(panel));
+    else if (this.checkPanel(panel)) api.addPanel(panelOptions(panel));
   }
 
   /**
@@ -180,10 +186,13 @@ export class NeatDock {
     const api = this.api;
     if (!api) return;
     const layout = dockviewLayout(this.defaultLayout(), api.width, api.height);
-    // `dockviewLayout` wrote these params from the app's panels, so each names its type.
-    const types = Object.values(layout.panels).map(({ params }) => (params as PanelParams).type);
-    for (const type of types) this.checkType(type);
-    const unclosable = this.opened().filter((panel) => panel.closable === false);
+    // `dockviewLayout` wrote these params from the app's panels.
+    for (const { params } of Object.values(layout.panels)) this.checkPanel(params as PanelParams);
+    const types = this.panelTypes();
+    // One whose panel type is gone, or has changed its inputs, since it was opened stays closed.
+    const unclosable = this.opened().filter(
+      (panel) => panel.closable === false && contentOf(types, panel),
+    );
     this.load(api, layout);
     for (const panel of unclosable) if (!api.getPanel(panel.id)) this.open(panel);
   }
@@ -214,12 +223,20 @@ export class NeatDock {
   }
 
   /**
-   * Whether `panelTypes` has the type of a panel the app gives the dock. One it does not have
-   * throws in dev mode; otherwise the dock leaves the panel out.
+   * Whether the dock can show a panel the app gives it: `panelTypes` has its type, and that
+   * component declares each of its inputs. Where not, it throws in dev mode; otherwise the dock
+   * leaves the panel out.
    */
-  private checkType(type: string): boolean {
-    if (Object.hasOwn(this.panelTypes(), type)) return true;
-    if (isDevMode()) throw new Error(`neat-dock: no panel type "${type}" in panelTypes`);
+  private checkPanel({ type, inputs }: PanelParams): boolean {
+    const types = this.panelTypes();
+    let problem: string | undefined;
+    if (!Object.hasOwn(types, type)) problem = `no panel type "${type}" in panelTypes`;
+    else {
+      const input = undeclaredInput(types[type], inputs);
+      if (input !== undefined) problem = `the panel type "${type}" has no input "${input}"`;
+    }
+    if (problem === undefined) return true;
+    if (isDevMode()) throw new Error(`neat-dock: ${problem}`);
     return false;
   }
 }
