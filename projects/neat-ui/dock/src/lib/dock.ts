@@ -74,7 +74,9 @@ const THEME: DockviewTheme = {
  * For a desktop page of several views the user arranges to the task at hand, as in an editor: a
  * camera beside a map beside a log. Each panel is a component of the app's, named by its panel
  * type in `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The
- * dock starts from `defaultLayout`.
+ * dock starts from `defaultLayout`. A panel's box is its group's content area, which scrolls what
+ * overflows; a component that should fill it (a video, a map) sets `:host { display: block;
+ * height: 100% }`.
  *
  * The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs,
  * or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the

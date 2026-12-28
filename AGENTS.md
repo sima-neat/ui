@@ -965,6 +965,8 @@ scroll on their own (the page itself does not scroll around a dock).
   height.
   Asked before the dock's first render (from an `ngAfterViewInit`), `open()` and `reset()` are done
   right after it, in order.
+  A panel's box is its group's content area, which scrolls what overflows; a component that should
+  fill it (a video, a map) sets `:host { display: block; height: 100% }`.
 - **A mistake throws in dev mode and is left out otherwise.** A default layout with a panel id
   twice or `shares` that do not fit its children, a panel (in `defaultLayout`, `entries` or
   `open()`) of a panel type the dock lacks or with an input its component does not declare, two

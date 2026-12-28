@@ -8,7 +8,8 @@ export type NeatDockInputValue = string | number | boolean | null;
 
 /**
  * The app's panel components, by panel type: `{ camera: CameraPanel, status: StatusPanel }`. A
- * panel names its component by the key (`NeatDockPanel.type`).
+ * panel names its component by the key (`NeatDockPanel.type`). A component that should fill its
+ * panel's box sets `:host { display: block; height: 100% }`.
  */
 export type NeatDockPanelTypes = Readonly<Record<string, Type<unknown>>>;
 

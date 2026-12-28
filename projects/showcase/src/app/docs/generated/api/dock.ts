@@ -59,6 +59,14 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
+              "text": ". A panel's box is its group's content area, which scrolls what overflows; a component that should fill it (a video, a map) sets "
+            },
+            {
+              "kind": "code",
+              "text": ":host { display: block; height: 100% }"
+            },
+            {
+              "kind": "text",
               "text": "."
             }
           ]
@@ -907,7 +915,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ")."
+              "text": "). A component that should fill its panel's box sets "
+            },
+            {
+              "kind": "code",
+              "text": ":host { display: block; height: 100% }"
+            },
+            {
+              "kind": "text",
+              "text": "."
             }
           ]
         }

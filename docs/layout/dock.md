@@ -511,7 +511,7 @@ readonly layout: NeatDockNode = {
 };
 ```
 
-For a desktop page of several views the user arranges to the task at hand, as in an editor: a camera beside a map beside a log. Each panel is a component of the app's, named by its panel type in `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The dock starts from `defaultLayout`.
+For a desktop page of several views the user arranges to the task at hand, as in an editor: a camera beside a map beside a log. Each panel is a component of the app's, named by its panel type in `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The dock starts from `defaultLayout`. A panel's box is its group's content area, which scrolls what overflows; a component that should fill it (a video, a map) sets `:host { display: block; height: 100% }`.
 
 The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs, or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button ("Close Camera"), and Delete or Backspace closes the focused tab. A panel with `closable: false` has no close button, Delete and Backspace leave it open, and `reset()` keeps it open, so the user cannot close it. Each group's header ends in two buttons: "Float" puts the group in a window over the dock, and "Maximize" lets it fill the dock until "Restore". A floating group has only "Dock", which puts it back at the dock's right edge, not where it came from; it has no "Maximize". Pop-out windows (a group in a browser window of its own) are not offered. A group dragged by its header shows its front panel's title under the pointer, and how many more it holds ("Camera +2").
 
@@ -658,7 +658,7 @@ type NeatDockNode = | { readonly row: readonly NeatDockNode[]; readonly shares?:
 
 Type from `@sima-palette/ui/dock`.
 
-The app's panel components, by panel type: `{ camera: CameraPanel, status: StatusPanel }`. A panel names its component by the key ([`NeatDockPanel.type`](../layout/dock.md#neatdockpanel)).
+The app's panel components, by panel type: `{ camera: CameraPanel, status: StatusPanel }`. A panel names its component by the key ([`NeatDockPanel.type`](../layout/dock.md#neatdockpanel)). A component that should fill its panel's box sets `:host { display: block; height: 100% }`.
 
 ```ts
 type NeatDockPanelTypes = Readonly<Record<string, Type<unknown>>>
