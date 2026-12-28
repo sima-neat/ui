@@ -934,7 +934,9 @@ describe('dock-dom.css', () => {
     const rule = rules().find(
       ({ selector }) => selector === 'neat-dock .dv-tabs-and-actions-container .dv-void-container',
     );
-    expect(rule?.body).toMatch(/min-width:\s*var\(--neat-space-\d+\)/);
+    // The rule is there under this selector: a renamed one fails here, not on its declarations.
+    expect(rule).toBeDefined();
+    expect(rule!.body).toMatch(/min-width:\s*var\(--neat-space-\d+\)/);
   });
 
   it('never overrides with !important', () => {
