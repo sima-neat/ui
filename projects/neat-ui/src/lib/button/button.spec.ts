@@ -503,6 +503,24 @@ describe('NeatButton', () => {
     },
   );
 
+  it('stacked without wrap keeps its caption on one line, the column growing with its content', async () => {
+    const { button } = await renderButton((host) => {
+      host.size.set('small');
+      host.stacked.set(true);
+    });
+
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining(['flex-col', 'items-stretch', 'p-0', 'overflow-hidden', 'h-auto']),
+    );
+    // One line, as a button without wrap: the label neither wraps nor caps the button's width,
+    // and no least height of wrap's is set.
+    expect(button.classList).toContain('whitespace-nowrap');
+    expect(button.classList).not.toContain('whitespace-normal');
+    expect(button.classList).not.toContain('max-w-full');
+    expect(button.classList).not.toContain('min-h-8');
+    expect(button.classList).not.toContain('h-8');
+  });
+
   it('rounded makes the button a pill (a circle when iconOnly)', async () => {
     const { fixture, host, button } = await renderButton();
     expect(button.classList).not.toContain('rounded-full');
