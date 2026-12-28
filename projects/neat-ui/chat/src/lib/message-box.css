@@ -2,8 +2,13 @@
  * The frame is the box's 2px edge, where the glow shows, the inner part its card: the look of the
  * message box mockup the glows were chosen in.
  */
+/*
+ * Positioned, so the screen-reader-only live region after the frame stays inside the box and
+ * cannot add scrolling to the page around it.
+ */
 :host {
   display: block;
+  position: relative;
 }
 
 .frame {
