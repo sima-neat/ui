@@ -22,6 +22,15 @@ describe('savedLayoutOf', () => {
     });
   });
 
+  it('leaves out pop-out groups, which the dock never opens', () => {
+    const popoutGroups = [{ data: { id: '9', views: ['p'] }, position: null }];
+
+    expect(savedLayoutOf({ version: 1, layout: { ...LAYOUT, popoutGroups } })).toStrictEqual({
+      version: 1,
+      layout: LAYOUT,
+    });
+  });
+
   it('refuses another version, a layout that is not an object, and what is not the format', () => {
     for (const stored of [
       { version: 2, layout: LAYOUT },

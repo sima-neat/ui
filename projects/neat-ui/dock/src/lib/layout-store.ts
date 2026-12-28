@@ -13,14 +13,17 @@ export interface SavedLayout {
 /**
  * The saved layout in what `localStorage` holds, or undefined where it holds none of this
  * version. Only the format is checked here: what is inside `layout` is dockview's to read, and
- * the dock falls back to its default where dockview cannot.
+ * the dock falls back to its default where dockview cannot. Pop-out groups are left out, panels
+ * and all: the dock never opens a window of its own, and only a hand-edited layout has them.
  */
 export function savedLayoutOf(stored: unknown): SavedLayout | undefined {
   if (typeof stored !== 'object' || stored === null) return undefined;
   const { version, layout } = stored as Record<string, unknown>;
   if (version !== VERSION) return undefined;
   if (typeof layout !== 'object' || layout === null || Array.isArray(layout)) return undefined;
-  return { version, layout: layout as SerializedDockview };
+  const docked: SerializedDockview = { ...(layout as SerializedDockview) };
+  delete docked.popoutGroups;
+  return { version, layout: docked };
 }
 
 /** Where a dock keeps its layout. */

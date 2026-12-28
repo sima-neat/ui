@@ -190,11 +190,12 @@ export class NeatDock {
 
   /**
    * Loads a saved layout; false, for the default to replace it, where dockview cannot load it or
-   * none of its panels is left. An empty layout, as the user may leave it, loads.
+   * none of its panels is shown. An empty layout, as the user may leave it, loads.
    */
   private restore(api: DockviewApi, layout: SerializedDockview): boolean {
     try {
-      return this.load(api, layout) === 0 || api.panels.length > 0;
+      this.load(api, layout);
+      return api.panels.length > 0 || Object.keys(layout.panels).length === 0;
     } catch {
       // dockview could not load it; the default replaces whatever it left.
       return false;
@@ -203,15 +204,13 @@ export class NeatDock {
 
   /**
    * Loads `layout` into dockview, then removes the panels nothing shows (`contentOf`): a saved
-   * panel of a type the app no longer has, or whose params are not the dock's. dockview's layout
-   * itself is never edited. Answers how many it removed.
+   * panel of a type the app no longer has, or whose params are not the dock's.
    */
-  private load(api: DockviewApi, layout: SerializedDockview): number {
+  private load(api: DockviewApi, layout: SerializedDockview): void {
     api.fromJSON(layout);
     const types = this.panelTypes();
     const stray = api.panels.filter((panel) => !contentOf(types, panel.params));
     for (const panel of stray) api.removePanel(panel);
-    return stray.length;
   }
 
   /**

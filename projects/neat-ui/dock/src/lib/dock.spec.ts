@@ -571,6 +571,68 @@ describe('NeatDock', () => {
       }
     });
 
+    describe('with pop-out groups, which the dock never opens', () => {
+      /** The saved layout with a pop-out window holding panel P, a fourth panel of the spec's. */
+      const withPopout = (layout: SerializedDockview): SerializedDockview => ({
+        ...layout,
+        panels: {
+          ...layout.panels,
+          p: { id: 'p', title: 'P', contentComponent: 'alpha', params: { type: 'alpha' } },
+        },
+        popoutGroups: [
+          {
+            data: { id: '99', views: ['p'], activeView: 'p' },
+            gridReferenceGroup: '1',
+            url: '/popout.html',
+            position: { top: 0, left: 0, width: 400, height: 300 },
+          },
+        ],
+      });
+
+      /** Renders a dock from `layout` as saved, and waits out dockview's delay for pop-outs. */
+      async function restored(layout: SerializedDockview) {
+        localStorage.setItem(KEY, JSON.stringify({ version: 1, layout }));
+        const dock = await render(LAYOUT, { key: KEY });
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await dock.fixture.whenStable();
+        return dock;
+      }
+
+      it('restores the grid and opens no window', async () => {
+        const first = await render(LAYOUT, { key: KEY });
+        await move(first, 'b', 'c');
+        first.fixture.destroy();
+        const open = vi.fn(() => null);
+        vi.spyOn(window, 'open').mockImplementation(open);
+        const error = vi.spyOn(console, 'error');
+        const warn = vi.spyOn(console, 'warn');
+
+        const { dock, groups } = await restored(withPopout(saved().layout));
+
+        expect(groups()).toEqual([['A'], ['C', 'B'], ['D']]);
+        expect(dock.openPanels().map((panel) => panel.id)).toEqual(['a', 'c', 'b', 'd']);
+        expect(open).not.toHaveBeenCalled();
+        expect(error).not.toHaveBeenCalled();
+        expect(warn).not.toHaveBeenCalled();
+      });
+
+      it('falls back to the default where only a pop-out held panels', async () => {
+        const first = await render({ row: [] }, { key: KEY });
+        first.dock.open(E);
+        await first.fixture.whenStable();
+        first.root.querySelector<HTMLButtonElement>('button[aria-label="Close E"]')!.click();
+        await first.fixture.whenStable();
+        first.fixture.destroy();
+        const open = vi.fn(() => null);
+        vi.spyOn(window, 'open').mockImplementation(open);
+
+        const { groups } = await restored(withPopout(saved().layout));
+
+        expect(groups()).toEqual([['A', 'B'], ['C'], ['D']]);
+        expect(open).not.toHaveBeenCalled();
+      });
+    });
+
     it('falls back to the default for a layout dockview cannot load', async () => {
       const broken: SerializedDockview = {
         grid: {
