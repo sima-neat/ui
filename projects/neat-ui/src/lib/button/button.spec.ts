@@ -780,7 +780,7 @@ describe('NeatButton', () => {
   );
 
   it.each(VARIANTS)(
-    '%s: pressed and disabled keeps the pressed look undimmed, the others dimmed as before',
+    '%s: pressed and disabled is dimmed to 75%%, less than the others, its text still 4.5:1',
     async (variant) => {
       const { fixture, host, button } = await renderButton((host) => {
         host.variant.set(variant);
@@ -788,15 +788,29 @@ describe('NeatButton', () => {
       });
       // Not pressed: helm's half opacity, as any disabled button.
       expect(button.classList).toContain('data-disabled:opacity-50');
-      expect(button.classList).not.toContain('data-disabled:opacity-100');
+      expect(button.classList).not.toContain('data-disabled:opacity-75');
 
       host.pressed.set(true);
       await settle(fixture);
       expect(button.hasAttribute('data-disabled')).toBe(true);
-      // Full opacity replaces the dimming (tailwind-merge drops the conflicting class), so the
-      // pressed text keeps its 4.5:1, which half opacity would bring to 3.7:1 in light.
-      expect(button.classList).toContain('data-disabled:opacity-100');
-      expect(button.classList).not.toContain('data-disabled:opacity-50');
+      // 75% replaces the dimming (tailwind-merge drops the conflicting class): still a disabled
+      // look, and apart from the half-dimmed buttons beside it.
+      const classes = [...button.classList];
+      const dimmed = classes.filter((name) => name.startsWith('data-disabled:opacity-'));
+      expect(dimmed).toEqual(['data-disabled:opacity-75']);
+      // The element's opacity blends its fill and its text with the surface alike.
+      const opacity = 0.75;
+      for (const scheme of SCHEMES) {
+        for (const surface of SURFACES) {
+          const under = spartanThemeTokens(scheme)[surface];
+          const { fill, text } = colorsOf(classes, { scheme, hover: false }, surface);
+          const [shownFill, shownText] = [fill, text].map((c) => composite(c, opacity, under));
+          expect(
+            contrastRatio(shownText, shownFill),
+            `${variant}, ${scheme}, over ${surface}: ${shownText} on ${shownFill}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
       // Still out of reach: no pointer, no Tab stop.
       expect(button.disabled).toBe(true);
       expect(button.classList).toContain('data-disabled:pointer-events-none');
@@ -804,13 +818,16 @@ describe('NeatButton', () => {
   );
 
   it.each(VARIANTS)(
-    '%s: pressed shows in forced colors as the system highlight, which a theme fill cannot',
+    '%s: pressed shows in forced colors as the system highlight, hovered too, which a theme fill cannot',
     async (variant) => {
       const pressed = await classesOf(variant, true);
       expect(pressed).toEqual(
         expect.arrayContaining([
           'forced-colors:bg-[Highlight]',
           'forced-colors:text-[HighlightText]',
+          // The pressed look's own hover classes outrank the plain ones above.
+          'forced-colors:hover:bg-[Highlight]',
+          'forced-colors:hover:text-[HighlightText]',
         ]),
       );
       // Only the pressed look: a button that is not pressed keeps the browser's forced colors.

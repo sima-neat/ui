@@ -163,16 +163,20 @@ const STACKED = 'h-auto flex-col items-stretch justify-start gap-0 p-0 overflow-
  * the merge replaces whatever the variant's classes set there. Hover does not change a pressed
  * button: a lighter or darker fill would fall back towards the rest look.
  *
- * A pressed button that is also `disabled` (a choice kept after its group stopped taking taps)
- * keeps the look undimmed: helm's half opacity would bring its text to 3.7:1 in light, below the
- * 4.5:1 above, and make the choice hard to tell from the dimmed buttons beside it.
+ * A pressed button that is also `disabled` (a choice kept after its group stopped taking taps, a
+ * selected place whose pin is hidden) is dimmed less than other disabled buttons, to 75% rather
+ * than helm's 50%: it still reads as disabled, and it stands out from the half-dimmed buttons
+ * beside it. Helm's 50% would bring its text to 3.7:1 in light; at 75% the spec holds it to 4.5:1
+ * in both schemes, over background and card.
  *
  * In forced colors (Windows' contrast themes) the browser replaces the theme's colors, and a fill is
  * all that tells pressed from not: the system's highlight pair (`Highlight` fill, `HighlightText`
- * text) stands for it there, as a selected item shows in the user's own colors.
+ * text) stands for it there, as a selected item shows in the user's own colors, hovered too: the
+ * `hover:` classes above outrank a plain `forced-colors:` one, so the hover has its own, which
+ * comes after `dark:hover:` at the same specificity and wins in both schemes.
  */
 const PRESSED =
-  'bg-foreground text-background hover:bg-foreground hover:text-background dark:bg-foreground dark:text-background dark:hover:bg-foreground dark:hover:text-background data-disabled:opacity-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]';
+  'bg-foreground text-background hover:bg-foreground hover:text-background dark:bg-foreground dark:text-background dark:hover:bg-foreground dark:hover:text-background data-disabled:opacity-75 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:hover:bg-[Highlight] forced-colors:hover:text-[HighlightText]';
 
 /**
  * The look of a button that is `aria-disabled` rather than `disabled`: dimmed as helm dims a
@@ -257,8 +261,9 @@ export class NeatButton {
    * light and 2.0:1 in dark, and danger's 2.87:1 in light and 2.48:1 in dark. Put toggles on the
    * other variants.
    *
-   * A pressed button that is `disabled` keeps the pressed look undimmed, so a choice stays readable
-   * once it can no longer be changed. In forced colors the pressed look is the system's highlight.
+   * A pressed button that is `disabled` is dimmed to 75%, less than other disabled buttons (50%),
+   * so a choice that can no longer change stands out and still reads as disabled. In forced colors
+   * the pressed look is the system's highlight, at rest and hovered.
    */
   readonly pressed = input<boolean | undefined>(undefined);
 

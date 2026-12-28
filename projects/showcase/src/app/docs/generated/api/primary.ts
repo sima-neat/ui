@@ -1944,7 +1944,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " keeps the pressed look undimmed, so a choice stays readable once it can no longer be changed. In forced colors the pressed look is the system's highlight."
+                  "text": " is dimmed to 75%, less than other disabled buttons (50%), so a choice that can no longer change stands out and still reads as disabled. In forced colors the pressed look is the system's highlight, at rest and hovered."
                 }
               ]
             }

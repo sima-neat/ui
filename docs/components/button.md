@@ -617,7 +617,7 @@ A button that waits keeps the focus with `[attr.aria-disabled]="true"`: it is di
 
   The primary, success and danger variants are solid fills already, so their pressed look is the least distinct. Against its resting fill, primary's is 2.78:1 in dark, success's 2.86:1 in light and 2.0:1 in dark, and danger's 2.87:1 in light and 2.48:1 in dark. Put toggles on the other variants.
 
-  A pressed button that is `disabled` keeps the pressed look undimmed, so a choice stays readable once it can no longer be changed. In forced colors the pressed look is the system's highlight.
+  A pressed button that is `disabled` is dimmed to 75%, less than other disabled buttons (50%), so a choice that can no longer change stands out and still reads as disabled. In forced colors the pressed look is the system's highlight, at rest and hovered.
 
 - **`disabled`** `string | boolean | null | undefined`
 
