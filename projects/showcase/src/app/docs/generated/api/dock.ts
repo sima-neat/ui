@@ -68,7 +68,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs, or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button (\"Close Camera\"), and Delete closes the focused tab. A panel with "
+              "text": "The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs, or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button (\"Close Camera\"), and Delete or Backspace closes the focused tab. A panel with "
             },
             {
               "kind": "code",
@@ -76,7 +76,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " has no close button, Delete leaves it open, and "
+              "text": " has no close button, Delete and Backspace leave it open, and "
             },
             {
               "kind": "code",
@@ -84,7 +84,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " keeps it open, so the user cannot close it. Each group's header ends in two buttons: \"Float\" puts the group in a window over the dock, and \"Dock\" puts it back at the dock's right edge, not where it came from; \"Maximize\" lets a group fill the dock until \"Restore\". Pop-out windows (a group in a browser window of its own) are not offered."
+              "text": " keeps it open, so the user cannot close it. Each group's header ends in two buttons: \"Float\" puts the group in a window over the dock, and \"Maximize\" lets it fill the dock until \"Restore\". A floating group has only \"Dock\", which puts it back at the dock's right edge, not where it came from; it has no \"Maximize\". Pop-out windows (a group in a browser window of its own) are not offered."
             }
           ]
         },
@@ -208,7 +208,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", or any box with a height of its own. It is a region named by "
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "scroll=\"none\""
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "code",
+              "text": "<neat-page padding=\"none\" scroll=\"none\">"
+            },
+            {
+              "kind": "text",
+              "text": "), or any box with a height of its own. It is a region named by "
             },
             {
               "kind": "code",
@@ -819,7 +835,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " has no close button and cannot be closed by the user (Delete on its tab does nothing either); it can still be moved, tabbed and floated."
+                  "text": " has no close button and cannot be closed by the user (Delete or Backspace on its tab does nothing either); it can still be moved, tabbed and floated."
                 }
               ]
             }

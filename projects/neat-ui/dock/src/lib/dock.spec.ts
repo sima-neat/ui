@@ -1,5 +1,5 @@
 import { Component, DestroyRef, Directive, inject, input, signal, viewChild } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { DockviewApi, SerializedDockview } from 'dockview-core';
 import { NeatDock } from './dock';
 import domSheet from './dock-dom.css' with { loader: 'text' };
@@ -449,14 +449,34 @@ describe('NeatDock', () => {
     });
   });
 
+  /**
+   * Sets the host's default layout and expects the dock to reject it in dev mode with `message`
+   * (Angular's ErrorHandler logs it as well; asserted, not left in the output).
+   */
+  async function expectDefaultRejected(
+    fixture: ComponentFixture<DockHost>,
+    layout: NeatDockNode,
+    message: string,
+  ) {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      fixture.componentInstance.layout.set(layout);
+      await expect(fixture.whenStable()).rejects.toThrow(message);
+      expect(error).toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  }
+
   it('throws, in dev mode, for a panel type the dock does not have', async () => {
     const { fixture, dock, tabs } = await render();
     const stray: NeatDockPanel = { id: 's', title: 'S', type: 'stray' };
 
-    expect(() => dock.open(stray)).toThrow('neat-dock: no panel type "stray" in panelTypes');
-    fixture.componentInstance.layout.set({ tabs: [A, stray] });
-    await fixture.whenStable();
-    expect(() => dock.reset()).toThrow('neat-dock: no panel type "stray" in panelTypes');
+    const message = 'neat-dock: no panel type "stray" in panelTypes';
+
+    expect(() => dock.open(stray)).toThrow(message);
+    await expectDefaultRejected(fixture, { tabs: [A, stray] }, message);
+    expect(() => dock.reset()).toThrow(message);
     expect(tabs().map(titleOf)).toEqual(['A', 'B', 'C', 'D']);
   });
 
@@ -466,8 +486,7 @@ describe('NeatDock', () => {
     const message = 'neat-dock: the panel type "camera" has no input "lens"';
 
     expect(() => dock.open(lens)).toThrow(message);
-    fixture.componentInstance.layout.set({ tabs: [A, lens] });
-    await fixture.whenStable();
+    await expectDefaultRejected(fixture, { tabs: [A, lens] }, message);
     expect(() => dock.reset()).toThrow(message);
     expect(tabs().map(titleOf)).toEqual(['A', 'B', 'C', 'D']);
   });
@@ -503,6 +522,25 @@ describe('NeatDock', () => {
       const { groups } = await render(LAYOUT, { key: KEY });
 
       expect(groups()).toEqual([['A'], ['C', 'B'], ['D']]);
+    });
+
+    it('checks the default layout in dev mode though a saved layout stands in for it', async () => {
+      const first = await render(LAYOUT, { key: KEY });
+      await move(first, 'b', 'c');
+      first.fixture.destroy();
+
+      const reset = vi.spyOn(NeatDock.prototype, 'reset');
+      const fixture = TestBed.createComponent(DockHost);
+      fixture.componentInstance.key.set(KEY);
+
+      await expectDefaultRejected(
+        fixture,
+        { tabs: [A, { id: 's', title: 'S', type: 'stray' }] },
+        'neat-dock: no panel type "stray" in panelTypes',
+      );
+      // The check is the dock's when the layout is set: `reset()`, which a saved layout spares, did
+      // not run.
+      expect(reset).not.toHaveBeenCalled();
     });
 
     it('reset restores the default and keeps it', async () => {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NeatDetails } from '@sima-palette/ui/details';
-import type { NeatDockEntry, NeatDockPanelTypes } from '@sima-palette/ui/dock';
+import type { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } from '@sima-palette/ui/dock';
 
 /**
  * A camera's panel. An app's would show the camera's video; this one names the camera on the muted
@@ -58,25 +58,26 @@ export const PANEL_TYPES: NeatDockPanelTypes = {
   log: LogPanel,
 };
 
-/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */
-export const DOWN: NeatDockEntry = {
+/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */
+export const DOWN: NeatDockPanel = {
   id: 'down',
   title: 'Down camera',
-  label: 'Camera ▸ Down',
   type: 'camera',
   inputs: { camera: 'Down' },
 };
-export const FRONT: NeatDockEntry = {
+export const FRONT: NeatDockPanel = {
   id: 'front',
   title: 'Front camera',
-  label: 'Camera ▸ Front',
   type: 'camera',
   inputs: { camera: 'Front' },
 };
-export const STATUS: NeatDockEntry = {
-  id: 'status',
-  title: 'Status',
-  label: 'Status',
-  type: 'status',
-};
-export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type: 'log' };
+export const STATUS: NeatDockPanel = { id: 'status', title: 'Status', type: 'status' };
+export const LOG: NeatDockPanel = { id: 'log', title: 'Log', type: 'log' };
+
+/** The panels the examples' Panels menu offers, each with its text there. */
+export const ENTRIES: readonly NeatDockEntry[] = [
+  { ...DOWN, label: 'Camera ▸ Down' },
+  { ...FRONT, label: 'Camera ▸ Front' },
+  { ...STATUS, label: 'Status' },
+  { ...LOG, label: 'Log' },
+];

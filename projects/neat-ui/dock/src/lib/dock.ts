@@ -71,11 +71,12 @@ const THEME: DockviewTheme = {
  * The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs,
  * or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the
  * tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button
- * ("Close Camera"), and Delete closes the focused tab. A panel with `closable: false` has no close
- * button, Delete leaves it open, and `reset()` keeps it open, so the user cannot close it. Each
- * group's header ends in two buttons: "Float" puts the group in a window over the dock, and "Dock"
- * puts it back at the dock's right edge, not where it came from; "Maximize" lets a group fill the
- * dock until "Restore". Pop-out windows (a group in a browser window of its own) are not offered.
+ * ("Close Camera"), and Delete or Backspace closes the focused tab. A panel with `closable: false`
+ * has no close button, Delete and Backspace leave it open, and `reset()` keeps it open, so the user
+ * cannot close it. Each group's header ends in two buttons: "Float" puts the group in a window over
+ * the dock, and "Maximize" lets it fill the dock until "Restore". A floating group has only "Dock",
+ * which puts it back at the dock's right edge, not where it came from; it has no "Maximize". Pop-out
+ * windows (a group in a browser window of its own) are not offered.
  *
  * The dock is a desktop part: on a narrow screen (below 48rem) it does nothing different. Its look
  * comes with the kit's stylesheet; an app imports no stylesheet of dockview's.
@@ -97,8 +98,9 @@ const THEME: DockviewTheme = {
  * (storage disabled or full), the dock works the same and starts from `defaultLayout` each time.
  * Two docks need two keys.
  *
- * The dock fills its container, which gives it its size: a page's body with `padding="none"`, or
- * any box with a height of its own. It is a region named by `label`.
+ * The dock fills its container, which gives it its size: a page's body with `padding="none"` and
+ * `scroll="none"` (`<neat-page padding="none" scroll="none">`), or any box with a height of its
+ * own. It is a region named by `label`.
  *
  * In dev mode, a mistake in what the app gives the dock throws an error that starts with
  * `neat-dock:`: a default layout with a panel id twice or `shares` that do not fit its children,
@@ -165,8 +167,11 @@ export class NeatDock {
       elementInjector: inject(Injector),
       appRef: inject(ApplicationRef),
     };
-    // The entries are checked when the app sets them, not only when the menu lists them.
+    // The entries are checked when the app sets them, not only when the menu lists them; in dev
+    // mode the default layout is too, not only when the dock loads it (a saved layout may stand in
+    // for it until Reset layout).
     effect(() => this.menuEntries());
+    if (isDevMode()) effect(() => this.defaultDockviewLayout(0, 0));
     afterNextRender(() => {
       const api = createDockview(element, {
         theme: THEME,
@@ -225,9 +230,7 @@ export class NeatDock {
   reset(): void {
     const api = this.api;
     if (!api) return;
-    const layout = dockviewLayout(this.defaultLayout(), api.width, api.height);
-    // `dockviewLayout` wrote these params from the app's panels.
-    for (const { params } of Object.values(layout.panels)) this.checkPanel(params as PanelParams);
+    const layout = this.defaultDockviewLayout(api.width, api.height);
     const types = this.panelTypes();
     // One whose panel type is gone, or has changed its inputs, since it was opened stays closed.
     const unclosable = this.opened().filter(
@@ -235,6 +238,17 @@ export class NeatDock {
     );
     this.load(api, layout);
     for (const panel of unclosable) if (!api.getPanel(panel.id)) this.open(panel);
+  }
+
+  /**
+   * `defaultLayout` as dockview's layout JSON at `width` by `height`, its panels checked
+   * (`checkPanel`): what is wrong in it throws in dev mode (`dockviewLayout`, `checkPanel`).
+   */
+  private defaultDockviewLayout(width: number, height: number): SerializedDockview {
+    const layout = dockviewLayout(this.defaultLayout(), width, height);
+    // `dockviewLayout` wrote these params from the app's panels.
+    for (const { params } of Object.values(layout.panels)) this.checkPanel(params as PanelParams);
+    return layout;
   }
 
   /**

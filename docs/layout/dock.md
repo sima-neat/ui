@@ -72,7 +72,7 @@ export class Panels {
 ```ts
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NeatDetails } from '@sima-palette/ui/details';
-import type { NeatDockEntry, NeatDockPanelTypes } from '@sima-palette/ui/dock';
+import type { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } from '@sima-palette/ui/dock';
 
 /**
  * A camera's panel. An app's would show the camera's video; this one names the camera on the muted
@@ -130,28 +130,29 @@ export const PANEL_TYPES: NeatDockPanelTypes = {
   log: LogPanel,
 };
 
-/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */
-export const DOWN: NeatDockEntry = {
+/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */
+export const DOWN: NeatDockPanel = {
   id: 'down',
   title: 'Down camera',
-  label: 'Camera ▸ Down',
   type: 'camera',
   inputs: { camera: 'Down' },
 };
-export const FRONT: NeatDockEntry = {
+export const FRONT: NeatDockPanel = {
   id: 'front',
   title: 'Front camera',
-  label: 'Camera ▸ Front',
   type: 'camera',
   inputs: { camera: 'Front' },
 };
-export const STATUS: NeatDockEntry = {
-  id: 'status',
-  title: 'Status',
-  label: 'Status',
-  type: 'status',
-};
-export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type: 'log' };
+export const STATUS: NeatDockPanel = { id: 'status', title: 'Status', type: 'status' };
+export const LOG: NeatDockPanel = { id: 'log', title: 'Log', type: 'log' };
+
+/** The panels the examples' Panels menu offers, each with its text there. */
+export const ENTRIES: readonly NeatDockEntry[] = [
+  { ...DOWN, label: 'Camera ▸ Down' },
+  { ...FRONT, label: 'Camera ▸ Front' },
+  { ...STATUS, label: 'Status' },
+  { ...LOG, label: 'Log' },
+];
 ```
 
 `dock.example.css`
@@ -159,7 +160,7 @@ export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type:
 ```css
 /*
  * A dock fills its container, so the examples give it a height; on an app's page it fills the
- * page's body instead (`padding="none"`).
+ * page's body instead (`<neat-page padding="none" scroll="none">`).
  */
 neat-dock {
   height: 24rem;
@@ -193,13 +194,8 @@ Choose Camera ▸ Front to open it, or an open panel to bring it to the front. R
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  NeatDock,
-  type NeatDockEntry,
-  NeatDockMenu,
-  type NeatDockNode,
-} from '@sima-palette/ui/dock';
-import { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
+import { NeatDock, NeatDockMenu, type NeatDockNode } from '@sima-palette/ui/dock';
+import { DOWN, ENTRIES, PANEL_TYPES, STATUS } from './panels';
 
 @Component({
   selector: 'app-menu-entries',
@@ -210,7 +206,7 @@ import { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
 })
 export class MenuEntries {
   protected readonly types = PANEL_TYPES;
-  protected readonly entries: readonly NeatDockEntry[] = [DOWN, FRONT, STATUS, LOG];
+  protected readonly entries = ENTRIES;
   protected readonly layout: NeatDockNode = {
     row: [{ tabs: [DOWN] }, { tabs: [STATUS] }],
     shares: [2, 1],
@@ -238,7 +234,7 @@ export class MenuEntries {
 ```ts
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NeatDetails } from '@sima-palette/ui/details';
-import type { NeatDockEntry, NeatDockPanelTypes } from '@sima-palette/ui/dock';
+import type { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } from '@sima-palette/ui/dock';
 
 /**
  * A camera's panel. An app's would show the camera's video; this one names the camera on the muted
@@ -296,28 +292,29 @@ export const PANEL_TYPES: NeatDockPanelTypes = {
   log: LogPanel,
 };
 
-/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */
-export const DOWN: NeatDockEntry = {
+/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */
+export const DOWN: NeatDockPanel = {
   id: 'down',
   title: 'Down camera',
-  label: 'Camera ▸ Down',
   type: 'camera',
   inputs: { camera: 'Down' },
 };
-export const FRONT: NeatDockEntry = {
+export const FRONT: NeatDockPanel = {
   id: 'front',
   title: 'Front camera',
-  label: 'Camera ▸ Front',
   type: 'camera',
   inputs: { camera: 'Front' },
 };
-export const STATUS: NeatDockEntry = {
-  id: 'status',
-  title: 'Status',
-  label: 'Status',
-  type: 'status',
-};
-export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type: 'log' };
+export const STATUS: NeatDockPanel = { id: 'status', title: 'Status', type: 'status' };
+export const LOG: NeatDockPanel = { id: 'log', title: 'Log', type: 'log' };
+
+/** The panels the examples' Panels menu offers, each with its text there. */
+export const ENTRIES: readonly NeatDockEntry[] = [
+  { ...DOWN, label: 'Camera ▸ Down' },
+  { ...FRONT, label: 'Camera ▸ Front' },
+  { ...STATUS, label: 'Status' },
+  { ...LOG, label: 'Log' },
+];
 ```
 
 `dock.example.css`
@@ -325,7 +322,7 @@ export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type:
 ```css
 /*
  * A dock fills its container, so the examples give it a height; on an app's page it fills the
- * page's body instead (`padding="none"`).
+ * page's body instead (`<neat-page padding="none" scroll="none">`).
  */
 neat-dock {
   height: 24rem;
@@ -345,11 +342,6 @@ neat-dock {
 
 A dock with a `storageKey` keeps its layout in the browser: rearrange the panels, open or close some, then reload the page, and the dock starts from the layout you left. Reset layout, in the Panels menu, brings back the default layout.
 
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="../images/dock/kept.dark.webp">
-<img src="../images/dock/kept.light.webp" alt="Dock: Saved layout" width="900">
-</picture>
-
 <details>
 <summary>Code</summary>
 
@@ -357,13 +349,8 @@ A dock with a `storageKey` keeps its layout in the browser: rearrange the panels
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  NeatDock,
-  type NeatDockEntry,
-  NeatDockMenu,
-  type NeatDockNode,
-} from '@sima-palette/ui/dock';
-import { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
+import { NeatDock, NeatDockMenu, type NeatDockNode } from '@sima-palette/ui/dock';
+import { DOWN, ENTRIES, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
 
 @Component({
   selector: 'app-saved-layout',
@@ -374,7 +361,7 @@ import { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
 })
 export class SavedLayout {
   protected readonly types = PANEL_TYPES;
-  protected readonly entries: readonly NeatDockEntry[] = [DOWN, FRONT, STATUS, LOG];
+  protected readonly entries = ENTRIES;
   protected readonly layout: NeatDockNode = {
     row: [{ tabs: [DOWN, FRONT] }, { column: [{ tabs: [STATUS] }, { tabs: [LOG] }] }],
     shares: [2, 1],
@@ -403,7 +390,7 @@ export class SavedLayout {
 ```ts
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NeatDetails } from '@sima-palette/ui/details';
-import type { NeatDockEntry, NeatDockPanelTypes } from '@sima-palette/ui/dock';
+import type { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } from '@sima-palette/ui/dock';
 
 /**
  * A camera's panel. An app's would show the camera's video; this one names the camera on the muted
@@ -461,28 +448,29 @@ export const PANEL_TYPES: NeatDockPanelTypes = {
   log: LogPanel,
 };
 
-/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */
-export const DOWN: NeatDockEntry = {
+/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */
+export const DOWN: NeatDockPanel = {
   id: 'down',
   title: 'Down camera',
-  label: 'Camera ▸ Down',
   type: 'camera',
   inputs: { camera: 'Down' },
 };
-export const FRONT: NeatDockEntry = {
+export const FRONT: NeatDockPanel = {
   id: 'front',
   title: 'Front camera',
-  label: 'Camera ▸ Front',
   type: 'camera',
   inputs: { camera: 'Front' },
 };
-export const STATUS: NeatDockEntry = {
-  id: 'status',
-  title: 'Status',
-  label: 'Status',
-  type: 'status',
-};
-export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type: 'log' };
+export const STATUS: NeatDockPanel = { id: 'status', title: 'Status', type: 'status' };
+export const LOG: NeatDockPanel = { id: 'log', title: 'Log', type: 'log' };
+
+/** The panels the examples' Panels menu offers, each with its text there. */
+export const ENTRIES: readonly NeatDockEntry[] = [
+  { ...DOWN, label: 'Camera ▸ Down' },
+  { ...FRONT, label: 'Camera ▸ Front' },
+  { ...STATUS, label: 'Status' },
+  { ...LOG, label: 'Log' },
+];
 ```
 
 `dock.example.css`
@@ -490,7 +478,7 @@ export const LOG: NeatDockEntry = { id: 'log', title: 'Log', label: 'Log', type:
 ```css
 /*
  * A dock fills its container, so the examples give it a height; on an app's page it fills the
- * page's body instead (`padding="none"`).
+ * page's body instead (`<neat-page padding="none" scroll="none">`).
  */
 neat-dock {
   height: 24rem;
@@ -525,7 +513,7 @@ readonly layout: NeatDockNode = {
 
 For a desktop page of several views the user arranges to the task at hand, as in an editor: a camera beside a map beside a log. Each panel is a component of the app's, named by its panel type in `panelTypes`, with its inputs set through `setInput`, so signal inputs take them. The dock starts from `defaultLayout`.
 
-The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs, or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button ("Close Camera"), and Delete closes the focused tab. A panel with `closable: false` has no close button, Delete leaves it open, and `reset()` keeps it open, so the user cannot close it. Each group's header ends in two buttons: "Float" puts the group in a window over the dock, and "Dock" puts it back at the dock's right edge, not where it came from; "Maximize" lets a group fill the dock until "Restore". Pop-out windows (a group in a browser window of its own) are not offered.
+The user arranges the panels by dragging their tabs with the pointer: onto another group's tabs, or to an edge of a group or of the dock to split it. Panels do not move by keyboard yet; the tabs, their buttons and the Panels menu work from the keyboard. Each tab has its close button ("Close Camera"), and Delete or Backspace closes the focused tab. A panel with `closable: false` has no close button, Delete and Backspace leave it open, and `reset()` keeps it open, so the user cannot close it. Each group's header ends in two buttons: "Float" puts the group in a window over the dock, and "Maximize" lets it fill the dock until "Restore". A floating group has only "Dock", which puts it back at the dock's right edge, not where it came from; it has no "Maximize". Pop-out windows (a group in a browser window of its own) are not offered.
 
 The dock is a desktop part: on a narrow screen (below 48rem) it does nothing different. Its look comes with the kit's stylesheet; an app imports no stylesheet of dockview's.
 
@@ -533,7 +521,7 @@ The app offers panels through `entries`, which the dock's Panels menu (`neat-doc
 
 With a `storageKey`, the dock keeps its layout in the browser's `localStorage` under that key whenever it changes, and starts from it on the next visit; `reset()` brings back `defaultLayout`. A kept panel keeps its panel type, inputs and `closable`, so it comes back whether or not the app offers it at the moment. A kept panel of a panel type the app no longer has, or with an input its component no longer declares, is left out; a kept layout that cannot be read, or of which no panel is left, gives way to `defaultLayout`. What the dock cannot tell from outside, such as a new required input or a value that now means something else, is the app's to handle: a release that changes a panel type's inputs so that kept panels no longer fit changes `storageKey`, so the layouts kept before are not read. Where the browser keeps nothing (storage disabled or full), the dock works the same and starts from `defaultLayout` each time. Two docks need two keys.
 
-The dock fills its container, which gives it its size: a page's body with `padding="none"`, or any box with a height of its own. It is a region named by `label`.
+The dock fills its container, which gives it its size: a page's body with `padding="none"` and `scroll="none"` (`<neat-page padding="none" scroll="none">`), or any box with a height of its own. It is a region named by `label`.
 
 In dev mode, a mistake in what the app gives the dock throws an error that starts with `neat-dock:`: a default layout with a panel id twice or `shares` that do not fit its children, a panel (in `defaultLayout`, `entries` or `open()`) of a panel type `panelTypes` lacks or with an input its component does not declare, two entries of one id. Outside dev mode the dock leaves the bad part out and shows the rest; `shares` that do not fit are shared equally.
 
@@ -631,7 +619,7 @@ One panel of a dock: a component of the app's, shown as a tab of a group. Its `i
 
 - **`closable`** `boolean`, optional
 
-  Whether the user can close the panel; it can when this is absent. A panel with `closable: false` has no close button and cannot be closed by the user (Delete on its tab does nothing either); it can still be moved, tabbed and floated.
+  Whether the user can close the panel; it can when this is absent. A panel with `closable: false` has no close button and cannot be closed by the user (Delete or Backspace on its tab does nothing either); it can still be moved, tabbed and floated.
 
 ### `NeatDockEntry`
 

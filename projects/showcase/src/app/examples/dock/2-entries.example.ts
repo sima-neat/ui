@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  NeatDock,
-  type NeatDockEntry,
-  NeatDockMenu,
-  type NeatDockNode,
-} from '@sima-palette/ui/dock';
-import { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
+import { NeatDock, NeatDockMenu, type NeatDockNode } from '@sima-palette/ui/dock';
+import { DOWN, ENTRIES, PANEL_TYPES, STATUS } from './panels';
 
 /**
  * The Panels menu (`neat-dock-menu`) lists the panels the app offers (`entries`), with a check
@@ -26,7 +21,7 @@ import { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } from './panels';
 })
 export class MenuEntries {
   protected readonly types = PANEL_TYPES;
-  protected readonly entries: readonly NeatDockEntry[] = [DOWN, FRONT, STATUS, LOG];
+  protected readonly entries = ENTRIES;
   protected readonly layout: NeatDockNode = {
     row: [{ tabs: [DOWN] }, { tabs: [STATUS] }],
     shares: [2, 1],

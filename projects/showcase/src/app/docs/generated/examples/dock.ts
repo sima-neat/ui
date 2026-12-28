@@ -77,7 +77,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, input } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDockEntry, NeatDockPanelTypes } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n\n"],
           ["comment","/**\n * A camera's panel. An app's would show the camera's video; this one names the camera on the muted\n * fill. Which camera is a signal input, which the dock sets from the panel's `inputs`.\n */"],
           ["text","\n@Component({\n  selector: "],
           ["string","'app-camera-panel'"],["text",",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  styleUrl: "],
@@ -100,31 +100,31 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","class"],["text"," LogPanel {}\n\n"],
           ["comment","/** The examples' panel components, by panel type. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," PANEL_TYPES: NeatDockPanelTypes = {\n  camera: CameraPanel,\n  status: StatusPanel,\n  log: LogPanel,\n};\n\n"],
-          ["comment","/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," DOWN: NeatDockEntry = {\n  id: "],
+          ["comment","/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," DOWN: NeatDockPanel = {\n  id: "],
           ["string","'down'"],["text",",\n  title: "],
-          ["string","'Down camera'"],["text",",\n  label: "],
-          ["string","'Camera ▸ Down'"],["text",",\n  type: "],
+          ["string","'Down camera'"],["text",",\n  type: "],
           ["string","'camera'"],["text",",\n  inputs: { camera: "],
           ["string","'Down'"],["text"," },\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," FRONT: NeatDockEntry = {\n  id: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," FRONT: NeatDockPanel = {\n  id: "],
           ["string","'front'"],["text",",\n  title: "],
-          ["string","'Front camera'"],["text",",\n  label: "],
-          ["string","'Camera ▸ Front'"],["text",",\n  type: "],
+          ["string","'Front camera'"],["text",",\n  type: "],
           ["string","'camera'"],["text",",\n  inputs: { camera: "],
           ["string","'Front'"],["text"," },\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," STATUS: NeatDockEntry = {\n  id: "],
-          ["string","'status'"],["text",",\n  title: "],
-          ["string","'Status'"],["text",",\n  label: "],
-          ["string","'Status'"],["text",",\n  type: "],
-          ["string","'status'"],["text",",\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOG: NeatDockEntry = { id: "],["string","'log'"],["text",", title: "],["string","'Log'"],["text",", label: "],["string","'Log'"],["text",", type: "],["string","'log'"],["text"," };\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," STATUS: NeatDockPanel = { id: "],["string","'status'"],["text",", title: "],["string","'Status'"],["text",", type: "],["string","'status'"],["text"," };\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOG: NeatDockPanel = { id: "],["string","'log'"],["text",", title: "],["string","'Log'"],["text",", type: "],["string","'log'"],["text"," };\n\n"],
+          ["comment","/** The panels the examples' Panels menu offers, each with its text there. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," ENTRIES: "],["keyword","readonly"],["text"," NeatDockEntry[] = [\n  { ...DOWN, label: "],
+          ["string","'Camera ▸ Down'"],["text"," },\n  { ...FRONT, label: "],
+          ["string","'Camera ▸ Front'"],["text"," },\n  { ...STATUS, label: "],
+          ["string","'Status'"],["text"," },\n  { ...LOG, label: "],
+          ["string","'Log'"],["text"," },\n];\n"]
         ]
       },
       {
         "name": "dock.example.css",
         "code": [
-          ["comment","/*\n * A dock fills its container, so the examples give it a height; on an app's page it fills the\n * page's body instead (`padding=\"none\"`).\n */"],
+          ["comment","/*\n * A dock fills its container, so the examples give it a height; on an app's page it fills the\n * page's body instead (`<neat-page padding=\"none\" scroll=\"none\">`).\n */"],
           ["text","\nneat-dock {\n  height: 24rem;\n}\n\n"],
           ["comment","/* The Panels menu at the end of a row above the dock, where a page keeps its controls. */"],["text","\n.controls {\n  display: flex;\n  justify-content: flex-end;\n  margin-block-end: var(--neat-space-2);\n}\n"]
         ]
@@ -174,7 +174,6 @@ export const EXAMPLES: readonly DocsExample[] = [
     ],
     "shows": [
       "@sima-palette/ui/dock#NeatDock",
-      "@sima-palette/ui/dock#NeatDockEntry",
       "@sima-palette/ui/dock#NeatDockMenu",
       "@sima-palette/ui/dock#NeatDockNode"
     ],
@@ -183,17 +182,14 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "2-entries.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," {\n  NeatDock,\n  "],
-          ["keyword","type"],["text"," NeatDockEntry,\n  NeatDockMenu,\n  "],
-          ["keyword","type"],["text"," NeatDockNode,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n"],
-          ["keyword","import"],["text"," { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } "],["keyword","from"],["text"," "],["string","'./panels'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatDock, NeatDockMenu, "],["keyword","type"],["text"," NeatDockNode } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n"],
+          ["keyword","import"],["text"," { DOWN, ENTRIES, PANEL_TYPES, STATUS } "],["keyword","from"],["text"," "],["string","'./panels'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-menu-entries'"],["text",",\n  imports: [NeatDock, NeatDockMenu],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./2-entries.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./dock.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," MenuEntries {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," types = PANEL_TYPES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," entries: "],["keyword","readonly"],["text"," NeatDockEntry[] = [DOWN, FRONT, STATUS, LOG];\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," entries = ENTRIES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," layout: NeatDockNode = {\n    row: [{ tabs: [DOWN] }, { tabs: [STATUS] }],\n    shares: [2, 1],\n  };\n}\n"]
         ]
       },
@@ -208,7 +204,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, input } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDockEntry, NeatDockPanelTypes } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n\n"],
           ["comment","/**\n * A camera's panel. An app's would show the camera's video; this one names the camera on the muted\n * fill. Which camera is a signal input, which the dock sets from the panel's `inputs`.\n */"],
           ["text","\n@Component({\n  selector: "],
           ["string","'app-camera-panel'"],["text",",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  styleUrl: "],
@@ -231,31 +227,31 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","class"],["text"," LogPanel {}\n\n"],
           ["comment","/** The examples' panel components, by panel type. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," PANEL_TYPES: NeatDockPanelTypes = {\n  camera: CameraPanel,\n  status: StatusPanel,\n  log: LogPanel,\n};\n\n"],
-          ["comment","/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," DOWN: NeatDockEntry = {\n  id: "],
+          ["comment","/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," DOWN: NeatDockPanel = {\n  id: "],
           ["string","'down'"],["text",",\n  title: "],
-          ["string","'Down camera'"],["text",",\n  label: "],
-          ["string","'Camera ▸ Down'"],["text",",\n  type: "],
+          ["string","'Down camera'"],["text",",\n  type: "],
           ["string","'camera'"],["text",",\n  inputs: { camera: "],
           ["string","'Down'"],["text"," },\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," FRONT: NeatDockEntry = {\n  id: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," FRONT: NeatDockPanel = {\n  id: "],
           ["string","'front'"],["text",",\n  title: "],
-          ["string","'Front camera'"],["text",",\n  label: "],
-          ["string","'Camera ▸ Front'"],["text",",\n  type: "],
+          ["string","'Front camera'"],["text",",\n  type: "],
           ["string","'camera'"],["text",",\n  inputs: { camera: "],
           ["string","'Front'"],["text"," },\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," STATUS: NeatDockEntry = {\n  id: "],
-          ["string","'status'"],["text",",\n  title: "],
-          ["string","'Status'"],["text",",\n  label: "],
-          ["string","'Status'"],["text",",\n  type: "],
-          ["string","'status'"],["text",",\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOG: NeatDockEntry = { id: "],["string","'log'"],["text",", title: "],["string","'Log'"],["text",", label: "],["string","'Log'"],["text",", type: "],["string","'log'"],["text"," };\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," STATUS: NeatDockPanel = { id: "],["string","'status'"],["text",", title: "],["string","'Status'"],["text",", type: "],["string","'status'"],["text"," };\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOG: NeatDockPanel = { id: "],["string","'log'"],["text",", title: "],["string","'Log'"],["text",", type: "],["string","'log'"],["text"," };\n\n"],
+          ["comment","/** The panels the examples' Panels menu offers, each with its text there. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," ENTRIES: "],["keyword","readonly"],["text"," NeatDockEntry[] = [\n  { ...DOWN, label: "],
+          ["string","'Camera ▸ Down'"],["text"," },\n  { ...FRONT, label: "],
+          ["string","'Camera ▸ Front'"],["text"," },\n  { ...STATUS, label: "],
+          ["string","'Status'"],["text"," },\n  { ...LOG, label: "],
+          ["string","'Log'"],["text"," },\n];\n"]
         ]
       },
       {
         "name": "dock.example.css",
         "code": [
-          ["comment","/*\n * A dock fills its container, so the examples give it a height; on an app's page it fills the\n * page's body instead (`padding=\"none\"`).\n */"],
+          ["comment","/*\n * A dock fills its container, so the examples give it a height; on an app's page it fills the\n * page's body instead (`<neat-page padding=\"none\" scroll=\"none\">`).\n */"],
           ["text","\nneat-dock {\n  height: 24rem;\n}\n\n"],
           ["comment","/* The Panels menu at the end of a row above the dock, where a page keeps its controls. */"],["text","\n.controls {\n  display: flex;\n  justify-content: flex-end;\n  margin-block-end: var(--neat-space-2);\n}\n"]
         ]
@@ -266,6 +262,7 @@ export const EXAMPLES: readonly DocsExample[] = [
     "id": "kept",
     "title": "Saved layout",
     "component": SavedLayout,
+    "unpictured": true,
     "caption": [
       {
         "kind": "paragraph",
@@ -287,7 +284,6 @@ export const EXAMPLES: readonly DocsExample[] = [
     ],
     "shows": [
       "@sima-palette/ui/dock#NeatDock",
-      "@sima-palette/ui/dock#NeatDockEntry",
       "@sima-palette/ui/dock#NeatDockMenu",
       "@sima-palette/ui/dock#NeatDockNode"
     ],
@@ -296,17 +292,14 @@ export const EXAMPLES: readonly DocsExample[] = [
         "name": "3-kept.example.ts",
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
-          ["keyword","import"],["text"," {\n  NeatDock,\n  "],
-          ["keyword","type"],["text"," NeatDockEntry,\n  NeatDockMenu,\n  "],
-          ["keyword","type"],["text"," NeatDockNode,\n} "],
-          ["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n"],
-          ["keyword","import"],["text"," { DOWN, FRONT, LOG, PANEL_TYPES, STATUS } "],["keyword","from"],["text"," "],["string","'./panels'"],["text",";\n\n@Component({\n  selector: "],
+          ["keyword","import"],["text"," { NeatDock, NeatDockMenu, "],["keyword","type"],["text"," NeatDockNode } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n"],
+          ["keyword","import"],["text"," { DOWN, ENTRIES, FRONT, LOG, PANEL_TYPES, STATUS } "],["keyword","from"],["text"," "],["string","'./panels'"],["text",";\n\n@Component({\n  selector: "],
           ["string","'app-saved-layout'"],["text",",\n  imports: [NeatDock, NeatDockMenu],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
           ["string","'./3-kept.example.html'"],["text",",\n  styleUrl: "],
           ["string","'./dock.example.css'"],["text",",\n})\n"],
           ["keyword","export"],["text"," "],["keyword","class"],["text"," SavedLayout {\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," types = PANEL_TYPES;\n  "],
-          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," entries: "],["keyword","readonly"],["text"," NeatDockEntry[] = [DOWN, FRONT, STATUS, LOG];\n  "],
+          ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," entries = ENTRIES;\n  "],
           ["keyword","protected"],["text"," "],["keyword","readonly"],["text"," layout: NeatDockNode = {\n    row: [{ tabs: [DOWN, FRONT] }, { column: [{ tabs: [STATUS] }, { tabs: [LOG] }] }],\n    shares: [2, 1],\n  };\n}\n"]
         ]
       },
@@ -321,7 +314,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["keyword","import"],["text"," { ChangeDetectionStrategy, Component, input } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
           ["keyword","import"],["text"," { NeatDetails } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/details'"],["text",";\n"],
-          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDockEntry, NeatDockPanelTypes } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n\n"],
+          ["keyword","import"],["text"," "],["keyword","type"],["text"," { NeatDockEntry, NeatDockPanel, NeatDockPanelTypes } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui/dock'"],["text",";\n\n"],
           ["comment","/**\n * A camera's panel. An app's would show the camera's video; this one names the camera on the muted\n * fill. Which camera is a signal input, which the dock sets from the panel's `inputs`.\n */"],
           ["text","\n@Component({\n  selector: "],
           ["string","'app-camera-panel'"],["text",",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  styleUrl: "],
@@ -344,31 +337,31 @@ export const EXAMPLES: readonly DocsExample[] = [
           ["keyword","export"],["text"," "],["keyword","class"],["text"," LogPanel {}\n\n"],
           ["comment","/** The examples' panel components, by panel type. */"],["text","\n"],
           ["keyword","export"],["text"," "],["keyword","const"],["text"," PANEL_TYPES: NeatDockPanelTypes = {\n  camera: CameraPanel,\n  status: StatusPanel,\n  log: LogPanel,\n};\n\n"],
-          ["comment","/** The examples' panels, each with its text in the Panels menu: two cameras of one panel type. */"],["text","\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," DOWN: NeatDockEntry = {\n  id: "],
+          ["comment","/** The examples' panels: two cameras of one panel type, with different inputs, and two more. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," DOWN: NeatDockPanel = {\n  id: "],
           ["string","'down'"],["text",",\n  title: "],
-          ["string","'Down camera'"],["text",",\n  label: "],
-          ["string","'Camera ▸ Down'"],["text",",\n  type: "],
+          ["string","'Down camera'"],["text",",\n  type: "],
           ["string","'camera'"],["text",",\n  inputs: { camera: "],
           ["string","'Down'"],["text"," },\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," FRONT: NeatDockEntry = {\n  id: "],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," FRONT: NeatDockPanel = {\n  id: "],
           ["string","'front'"],["text",",\n  title: "],
-          ["string","'Front camera'"],["text",",\n  label: "],
-          ["string","'Camera ▸ Front'"],["text",",\n  type: "],
+          ["string","'Front camera'"],["text",",\n  type: "],
           ["string","'camera'"],["text",",\n  inputs: { camera: "],
           ["string","'Front'"],["text"," },\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," STATUS: NeatDockEntry = {\n  id: "],
-          ["string","'status'"],["text",",\n  title: "],
-          ["string","'Status'"],["text",",\n  label: "],
-          ["string","'Status'"],["text",",\n  type: "],
-          ["string","'status'"],["text",",\n};\n"],
-          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOG: NeatDockEntry = { id: "],["string","'log'"],["text",", title: "],["string","'Log'"],["text",", label: "],["string","'Log'"],["text",", type: "],["string","'log'"],["text"," };\n"]
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," STATUS: NeatDockPanel = { id: "],["string","'status'"],["text",", title: "],["string","'Status'"],["text",", type: "],["string","'status'"],["text"," };\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," LOG: NeatDockPanel = { id: "],["string","'log'"],["text",", title: "],["string","'Log'"],["text",", type: "],["string","'log'"],["text"," };\n\n"],
+          ["comment","/** The panels the examples' Panels menu offers, each with its text there. */"],["text","\n"],
+          ["keyword","export"],["text"," "],["keyword","const"],["text"," ENTRIES: "],["keyword","readonly"],["text"," NeatDockEntry[] = [\n  { ...DOWN, label: "],
+          ["string","'Camera ▸ Down'"],["text"," },\n  { ...FRONT, label: "],
+          ["string","'Camera ▸ Front'"],["text"," },\n  { ...STATUS, label: "],
+          ["string","'Status'"],["text"," },\n  { ...LOG, label: "],
+          ["string","'Log'"],["text"," },\n];\n"]
         ]
       },
       {
         "name": "dock.example.css",
         "code": [
-          ["comment","/*\n * A dock fills its container, so the examples give it a height; on an app's page it fills the\n * page's body instead (`padding=\"none\"`).\n */"],
+          ["comment","/*\n * A dock fills its container, so the examples give it a height; on an app's page it fills the\n * page's body instead (`<neat-page padding=\"none\" scroll=\"none\">`).\n */"],
           ["text","\nneat-dock {\n  height: 24rem;\n}\n\n"],
           ["comment","/* The Panels menu at the end of a row above the dock, where a page keeps its controls. */"],["text","\n.controls {\n  display: flex;\n  justify-content: flex-end;\n  margin-block-end: var(--neat-space-2);\n}\n"]
         ]

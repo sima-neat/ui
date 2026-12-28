@@ -31,8 +31,8 @@ export interface NeatDockPanel {
   readonly inputs?: Readonly<Record<string, NeatDockInputValue>>;
   /**
    * Whether the user can close the panel; it can when this is absent. A panel with
-   * `closable: false` has no close button and cannot be closed by the user (Delete on its tab does
-   * nothing either); it can still be moved, tabbed and floated.
+   * `closable: false` has no close button and cannot be closed by the user (Delete or Backspace on
+   * its tab does nothing either); it can still be moved, tabbed and floated.
    */
   readonly closable?: boolean;
 }
