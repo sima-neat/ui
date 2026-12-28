@@ -375,10 +375,11 @@ describe('NeatSuggestions', () => {
 
     it('lays the tiles out as a grid, each image square, filled and at the tile’s top', () => {
       expect(rule(":host([data-layout='tiles'])")).toMatch(/display:\s*grid/);
-      // Columns of at most 9rem, as many as fit, so a phone's narrow row does not stretch one
-      // tile across it; at least 7rem, or the whole row where it is narrower.
-      expect(rule(":host([data-layout='tiles'])")).toMatch(
-        /grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(100%, 7rem\), 9rem\)\)/,
+      // Columns of at most 9rem and at most half the row, as many as fit, so a phone's narrow row
+      // takes two tiles and no row stretches one across it; at least 7rem, or the whole row where
+      // it is narrower. (jsdom lays nothing out: the widths are measured in a browser.)
+      expect(rule(":host([data-layout='tiles'])")?.replace(/\s+/g, ' ')).toContain(
+        'grid-template-columns: repeat( auto-fill, minmax(min(100%, 7rem), min(9rem, (100% - var(--neat-space-2)) / 2)) );',
       );
       const image = rule('.image');
       expect(image).toMatch(/aspect-ratio:\s*1/);

@@ -307,8 +307,9 @@ look happens in one place. Every rule here protects that.
     `listeningMotion` and `recorded`) and its suggestions above the text (`suggestions` with
     `suggestionsLabel`, `suggestionsDisabled`, `suggestionsLayout`, `suggestionsSize`,
     `suggestionsStay` and `suggestionChosen`); and `NeatPushToTalk`, `neat-push-to-talk`, the
-    button held or tapped to ask by voice, alone or in the box, with `recording`, `transcribing`, `disabled`, `maxSeconds`,
-    `recorded` and its `listeningMotion` (a `NeatListeningMotion` of `NEAT_LISTENING_MOTIONS`);
+    button held or tapped to ask by voice, alone or in the box, with `recording`, `transcribing`,
+    `disabled`, `maxSeconds`, `recorded` and its `listeningMotion` (a `NeatListeningMotion` of
+    `NEAT_LISTENING_MOTIONS`);
     and `NeatSuggestions`, `neat-suggestions`, a group of suggestions (`NeatSuggestion`: a
     label, a value of the app's, an optional image and description) with `suggestions`, `layout`
     (a `NeatSuggestionsLayout`; `auto` tiles when any has an image, else a row; a column only when
@@ -2218,8 +2219,11 @@ owns, the kit draws it.
   where `secondary`'s fill is the card's own color in dark) and `small` unless `size` (the
   message's and the box's `suggestionsSize`) asks for another of the kit's sizes, `touch` for a
   48 px target, with `wrap`, and as tiles `stacked`; its stylesheet lays out the group (a row that
-  wraps, a column, a grid of tiles 9rem wide, down to 7rem where two do not fit, never wider, so a
-  phone's narrow row does not stretch one picture across it; a placeholder square for a tile
+  wraps, a column, a grid of tiles at most 9rem and at most half the row wide, so a phone's row
+  takes two side by side (two of 116 px in a 240 px row, an app's at a 320 px screen) and no row
+  stretches one picture across it, at least 7rem, one tile in a row narrower than two of those
+  (232 px); a grid counts its columns by their widest size, so 9rem alone gave rows under 19rem
+  a single column; a placeholder square for a tile
   without an image, a tint of `--muted-foreground` over the tile's own fill, since no opaque token
   stands apart from the outlined tile at rest, hovered and pressed in both themes) and never the
   buttons. `auto` picks tiles when any suggestion has an image, else a row, each button as wide as
