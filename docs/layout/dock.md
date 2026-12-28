@@ -561,7 +561,7 @@ In dev mode, a mistake in what the app gives the dock throws an error that start
   open(panel: NeatDockPanel): void
   ```
 
-  Opens the panel as a new tab of the active group (a new group if there is none), or brings it to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks, an input its component does not declare) throws in dev mode, and is not opened otherwise. The dock holds panels from its first render on; before it, this does nothing.
+  Opens the panel as a new tab of the active group (a new group if there is none), or brings it to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks, an input its component does not declare) throws in dev mode, and is not opened otherwise. Asked before the dock's first render (from an `ngAfterViewInit`, say), it is done right after it, once the dock holds its first layout.
 
 - **`reset`**
 
@@ -569,7 +569,7 @@ In dev mode, a mistake in what the app gives the dock throws an error that start
   reset(): void
   ```
 
-  Replaces the layout with `defaultLayout`, keeping open the panels that cannot be closed (`closable: false`): one the default layout lacks opens again as `open()` opens it. Before the dock's first render, does nothing.
+  Replaces the layout with `defaultLayout`, keeping open the panels that cannot be closed (`closable: false`): one the default layout lacks opens again as `open()` opens it. Asked before the dock's first render, it is done right after it, in order with `open()`.
 
 ### `NeatDockMenu`
 

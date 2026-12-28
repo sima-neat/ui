@@ -442,7 +442,15 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Opens the panel as a new tab of the active group (a new group if there is none), or brings it to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks, an input its component does not declare) throws in dev mode, and is not opened otherwise. The dock holds panels from its first render on; before it, this does nothing."
+                  "text": "Opens the panel as a new tab of the active group (a new group if there is none), or brings it to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks, an input its component does not declare) throws in dev mode, and is not opened otherwise. Asked before the dock's first render (from an "
+                },
+                {
+                  "kind": "code",
+                  "text": "ngAfterViewInit"
+                },
+                {
+                  "kind": "text",
+                  "text": ", say), it is done right after it, once the dock holds its first layout."
                 }
               ]
             }
@@ -481,7 +489,15 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " opens it. Before the dock's first render, does nothing."
+                  "text": " opens it. Asked before the dock's first render, it is done right after it, in order with "
+                },
+                {
+                  "kind": "code",
+                  "text": "open()"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }

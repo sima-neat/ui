@@ -1,4 +1,13 @@
-import { Component, DestroyRef, Directive, inject, input, signal, viewChild } from '@angular/core';
+import {
+  type AfterViewInit,
+  Component,
+  DestroyRef,
+  Directive,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { DockviewApi, SerializedDockview } from 'dockview-core';
 import { NeatDock } from './dock';
@@ -88,6 +97,28 @@ class DockHost {
   readonly key = signal<string | undefined>(undefined);
   readonly entries = signal<readonly NeatDockEntry[]>([]);
   readonly dock = viewChild.required(NeatDock);
+}
+
+/**
+ * An app that opens a panel, then resets the layout, in its `ngAfterViewInit`: before the dock's
+ * first render, which comes after.
+ */
+@Component({
+  imports: [NeatDock],
+  template: `<neat-dock label="Live view" [panelTypes]="types" [defaultLayout]="layout" />`,
+})
+class EarlyHost implements AfterViewInit {
+  readonly types = TYPES;
+  readonly layout: NeatDockNode = { tabs: [A] };
+  readonly calls = signal<readonly ('open' | 'reset')[]>(['open']);
+  readonly dock = viewChild.required(NeatDock);
+
+  ngAfterViewInit(): void {
+    for (const call of this.calls()) {
+      if (call === 'open') this.dock().open(E);
+      else this.dock().reset();
+    }
+  }
 }
 
 /** Where the dock keeps its layout, and its panel types: by default no key, and `TYPES`. */
@@ -361,6 +392,26 @@ describe('NeatDock', () => {
 
     expect(press.defaultPrevented).toBe(true);
     expect(selected(tab('B'))).toBe(false);
+  });
+
+  describe('before its first render', () => {
+    it('opens a panel asked for, once the dock is there', async () => {
+      const fixture = TestBed.createComponent(EarlyHost);
+      await fixture.whenStable();
+
+      const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
+      expect(Array.from(tabs, titleOf)).toEqual(['A', 'E']);
+      expect(fixture.componentInstance.dock().openPanels()).toStrictEqual([A, E]);
+    });
+
+    it('does what it was asked in order', async () => {
+      const fixture = TestBed.createComponent(EarlyHost);
+      fixture.componentInstance.calls.set(['open', 'reset']);
+      await fixture.whenStable();
+
+      const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
+      expect(Array.from(tabs, titleOf)).toEqual(['A']);
+    });
   });
 
   describe('dragging a group', () => {

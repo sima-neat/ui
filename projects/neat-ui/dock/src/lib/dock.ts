@@ -169,6 +169,8 @@ export class NeatDock {
   readonly openPanels = this.opened.asReadonly();
 
   private api?: DockviewApi;
+  /** What `open()` and `reset()` were asked before the dock's first render, done after it. */
+  private pending: (() => void)[] = [];
   /** The dock's guard on the keys that close a tab, for the panels that cannot be closed. */
   private keys?: DockviewIDisposable;
 
@@ -226,6 +228,7 @@ export class NeatDock {
       // dockview reports to a listener only the changes after it subscribed, so the layout just
       // loaded is not saved again.
       if (store) api.onDidLayoutChange(() => store.save(api.toJSON()));
+      for (const action of this.pending.splice(0)) action();
     });
     inject(DestroyRef).onDestroy(() => {
       this.keys?.dispose();
@@ -236,12 +239,16 @@ export class NeatDock {
   /**
    * Opens the panel as a new tab of the active group (a new group if there is none), or brings it
    * to the front if a panel of its id is open. A panel the dock cannot show (a panel type it lacks,
-   * an input its component does not declare) throws in dev mode, and is not opened otherwise. The
-   * dock holds panels from its first render on; before it, this does nothing.
+   * an input its component does not declare) throws in dev mode, and is not opened otherwise.
+   * Asked before the dock's first render (from an `ngAfterViewInit`, say), it is done right after
+   * it, once the dock holds its first layout.
    */
   open(panel: NeatDockPanel): void {
     const api = this.api;
-    if (!api) return;
+    if (!api) {
+      if (this.checkPanel(panel)) this.pending.push(() => this.open(panel));
+      return;
+    }
     const open = api.getPanel(panel.id);
     if (open) open.api.setActive();
     else if (this.checkPanel(panel)) api.addPanel(panelOptions(panel));
@@ -249,12 +256,15 @@ export class NeatDock {
 
   /**
    * Replaces the layout with `defaultLayout`, keeping open the panels that cannot be closed
-   * (`closable: false`): one the default layout lacks opens again as `open()` opens it. Before
-   * the dock's first render, does nothing.
+   * (`closable: false`): one the default layout lacks opens again as `open()` opens it. Asked
+   * before the dock's first render, it is done right after it, in order with `open()`.
    */
   reset(): void {
     const api = this.api;
-    if (!api) return;
+    if (!api) {
+      this.pending.push(() => this.reset());
+      return;
+    }
     const layout = this.defaultDockviewLayout(api.width, api.height);
     const types = this.panelTypes();
     // One whose panel type is gone, or has changed its inputs, since it was opened stays closed.
