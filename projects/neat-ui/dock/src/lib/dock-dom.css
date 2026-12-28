@@ -207,9 +207,14 @@ neat-dock .dv-tabs-and-actions-container {
   box-shadow: inset 0 -1px 0 var(--dv-tab-divider-color);
 }
 
+/*
+ * The empty part of the header, by which the user moves the group (a floating window too): it
+ * keeps some room however many tabs the group has, the tabs scrolling into their overflow list.
+ */
 neat-dock .dv-tabs-and-actions-container .dv-void-container {
   display: flex;
   flex-grow: 1;
+  min-width: var(--neat-space-6);
   user-select: none;
   touch-action: none;
 }

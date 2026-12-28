@@ -817,15 +817,27 @@ describe('NeatDock', () => {
 });
 
 describe('dock-dom.css', () => {
-  /** Each rule's selectors, comments left out, the media queries' rules included. */
+  /** Each rule's selector and declarations, comments left out, the media queries' rules included. */
+  const rules = (): { selector: string; body: string }[] =>
+    [...domSheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+      ([, selector, body]) => ({ selector: selector.trim(), body }),
+    );
+  /** Each rule's selectors. */
   const selectors = (): string[] =>
-    [...domSheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)]
-      .flatMap((rule) => rule[1].split(','))
-      .map((selector) => selector.trim());
+    rules().flatMap(({ selector }) => selector.split(',').map((each) => each.trim()));
 
   it('styles dockview only inside a dock', () => {
     expect(selectors().length).toBeGreaterThan(0);
     for (const selector of selectors()) expect(selector).toMatch(/^neat-dock /);
+  });
+
+  it('keeps part of every header empty, to move its group by however many tabs it has', () => {
+    // dockview moves a group, and a floating window, by the empty part of its header (its void
+    // container), which tabs that fill the header would leave no room for.
+    const rule = rules().find(
+      ({ selector }) => selector === 'neat-dock .dv-tabs-and-actions-container .dv-void-container',
+    );
+    expect(rule?.body).toMatch(/min-width:\s*var\(--neat-space-\d+\)/);
   });
 
   it('never overrides with !important', () => {
