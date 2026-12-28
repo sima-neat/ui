@@ -2226,7 +2226,9 @@ owns, the kit draws it.
   a single column. The tiles take the row's width whatever sizes the group (an end-aligned item,
   a flex row, an inline block would size it by its content, and the halves would count against
   that), their empty columns collapsing (`auto-fit`), and under a visitor's message the transcript
-  lines them up at the end (`justify-content`, in its own stylesheet, which knows the side); a
+  lines them up at the end (`justify-content`, in its own stylesheet, which knows the side), but
+  a box around the group that is itself sized by its content leaves them one column (the class doc
+  says to give it a width); a
   placeholder square for a tile
   without an image, a tint of `--muted-foreground` over the tile's own fill, since no opaque token
   stands apart from the outlined tile at rest, hovered and pressed in both themes) and never the

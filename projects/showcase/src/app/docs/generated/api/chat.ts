@@ -3497,7 +3497,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " the app forces shows the labels alone."
+              "text": " the app forces shows the labels alone. Tiles take the width of the box around the group, so give that box a width: in a box sized by its content (an inline block, a flex item without a width) they stand in one column."
             }
           ]
         },

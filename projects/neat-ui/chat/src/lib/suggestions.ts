@@ -60,7 +60,8 @@ function autoLayout(
  * tiles, each its image above its label (a suggestion without one gets a placeholder). A label
  * wider than the place wraps inside its button. A `column` of full-width buttons, one per line, is
  * the app's to ask for. Images show only as tiles: a `row` or `column` the app forces shows the
- * labels alone.
+ * labels alone. Tiles take the width of the box around the group, so give that box a width: in a
+ * box sized by its content (an inline block, a flex item without a width) they stand in one column.
  *
  * **Keyboard and screen readers:** a group named by `label`, one button per suggestion, so Tab
  * reaches each and Enter or Space taps it. A button's name is its label, also as a tile (the
