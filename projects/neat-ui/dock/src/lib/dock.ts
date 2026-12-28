@@ -118,6 +118,12 @@ const THEME: DockviewTheme = {
  * `scroll="none"` (`<neat-page padding="none" scroll="none">`), or any box with a height of its
  * own. It is a region named by `label`.
  *
+ * Each group's tabs control one tab panel, which shows the group's front panel and is named by
+ * its front tab, so a page or a test reaches a panel's content from its tab: through the tab's
+ * `aria-controls`, or as the tab panel named by the panel's title (Playwright's
+ * `getByRole('tabpanel', { name: 'Camera' })`). A panel behind another tab is taken out of the
+ * document until its tab comes to the front; its component lives on.
+ *
  * In dev mode, a mistake in what the app gives the dock throws an error that starts with
  * `neat-dock:`: a default layout with a panel id twice or `shares` that do not fit its children,
  * a panel (in `defaultLayout`, `entries` or `open()`) of a panel type `panelTypes` lacks or with an

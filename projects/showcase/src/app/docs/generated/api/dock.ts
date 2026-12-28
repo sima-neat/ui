@@ -249,6 +249,31 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Each group's tabs control one tab panel, which shows the group's front panel and is named by its front tab, so a page or a test reaches a panel's content from its tab: through the tab's "
+            },
+            {
+              "kind": "code",
+              "text": "aria-controls"
+            },
+            {
+              "kind": "text",
+              "text": ", or as the tab panel named by the panel's title (Playwright's "
+            },
+            {
+              "kind": "code",
+              "text": "getByRole('tabpanel', { name: 'Camera' })"
+            },
+            {
+              "kind": "text",
+              "text": "). A panel behind another tab is taken out of the document until its tab comes to the front; its component lives on."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "In dev mode, a mistake in what the app gives the dock throws an error that starts with "
             },
             {

@@ -1019,6 +1019,17 @@ scroll on their own (the page itself does not scroll around a dock).
   `component-host.ts`), attached to the application so change detection reaches them wherever
   dockview moves them. Why the import is kept to the entry: "dockview-core belongs to the dock
   entry" above.
+- **From a tab to its panel.** dockview makes each group's tab list and its one tab panel (the
+  group's content area, which holds the front panel): every tab's `aria-controls` names that tab
+  panel and the front tab labels it, with ids no other dock on the page has (dockview's
+  counters). The dock adds nothing to it: a tab panel of its own per panel would sit inside
+  dockview's and give two tab panels one name. `dock.spec.ts` holds dockview to it, as pages and
+  apps' tests rely on it to reach a panel without dockview's class names
+  (`getByRole('tabpanel', { name: title })`). A panel behind another tab is out of the document
+  (dockview's default `onlyWhenVisible` renderer) until its tab comes to the front, its component
+  alive. A part that keeps state in its elements comes back from that: the video tile plays its
+  stream again, which the browser paused, and the canvases (the bird's-eye view, the map, the
+  tile's overlay) are drawn again at their size once their `ResizeObserver` reports it.
 - **dockview's own elements are styled by `dock-dom.css`**, as the map's MapLibre elements are by
   `maplibre-dom.css`: dockview makes them itself, so the component's encapsulated sheet cannot reach
   them, and `neat-ui.tailwind.css` imports the file into the kit stylesheet. Every rule is scoped

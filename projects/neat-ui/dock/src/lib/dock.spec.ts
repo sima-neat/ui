@@ -12,6 +12,7 @@ import {
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { DockviewApi, SerializedDockview } from 'dockview-core';
 import { NeatDock } from './dock';
+import { panelOptions } from './dock-layout';
 import domSheet from './dock-dom.css' with { loader: 'text' };
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 
@@ -402,6 +403,76 @@ describe('NeatDock', () => {
     expect(destroyed).toEqual([]);
     expect(component.camera()).toBe('down');
     expect(root.textContent).toContain('Camera down');
+  });
+
+  describe('from a tab to its panel', () => {
+    /** The element a tab's `aria-controls` names. */
+    const controlled = (tab: HTMLElement): HTMLElement | null =>
+      document.getElementById(tab.getAttribute('aria-controls') ?? '');
+
+    /** Each front tab controls the tabpanel that holds its panel's content, named by the tab. */
+    function expectFrontTabsControlTheirPanels(tabs: HTMLElement[], contents: string[]): void {
+      const front = tabs.filter(selected);
+      expect(front.map((tab) => controlled(tab)?.textContent?.trim())).toEqual(contents);
+      for (const tab of front) {
+        const panel = controlled(tab)!;
+        expect(panel.getAttribute('role')).toBe('tabpanel');
+        expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
+        expect(
+          tab.getAttribute('aria-label'),
+          'the tab, and so its tabpanel, is named by the title',
+        ).toBe(titleOf(tab));
+      }
+    }
+
+    it('goes through the tab’s aria-controls to a tabpanel named by the tab', async () => {
+      const { tabs } = await render();
+
+      expectFrontTabsControlTheirPanels(tabs(), [
+        'Alpha content',
+        'Gamma content',
+        'Delta content',
+      ]);
+    });
+
+    it('follows the tab brought to the front', async () => {
+      const { fixture, dock, tabs, tab } = await render();
+
+      dockviewOf(dock).getPanel('b')!.api.setActive();
+      await fixture.whenStable();
+
+      expect(selected(tab('B'))).toBe(true);
+      expectFrontTabsControlTheirPanels(tabs(), ['Beta content', 'Gamma content', 'Delta content']);
+    });
+
+    it('holds after a move, a float and a panel opened into a new group', async () => {
+      const { fixture, dock, tabs } = await render();
+      const api = dockviewOf(dock);
+
+      api.getPanel('c')!.api.moveTo({ group: api.getPanel('a')!.group });
+      api.addFloatingGroup(api.getPanel('d')!.group);
+      await fixture.whenStable();
+      api.addPanel({ ...panelOptions(E), position: { direction: 'right' } });
+      await fixture.whenStable();
+
+      // The floating window comes after the grid.
+      expectFrontTabsControlTheirPanels(tabs(), [
+        'Gamma content',
+        'Alpha content',
+        'Delta content',
+      ]);
+    });
+
+    it('names each tab and tabpanel by an id no other dock on the page has', async () => {
+      const first = await render();
+      const second = await render();
+
+      const ids = [first.root, second.root].flatMap((root) =>
+        Array.from(root.querySelectorAll('[role="tab"], [role="tabpanel"]'), (each) => each.id),
+      );
+      expect(ids.every((id) => id !== '')).toBe(true);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
   });
 
   it("a tab's close button is the kit's and closes the panel", async () => {
