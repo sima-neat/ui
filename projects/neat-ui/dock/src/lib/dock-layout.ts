@@ -77,11 +77,11 @@ export function closableOf(params: unknown): boolean {
 }
 
 /**
- * The size, in pixels, a layout is built at along a side the dock has no size on yet (in jsdom,
- * or while hidden): dockview scales the layout to the dock's size once it has one, so only the
- * proportions matter.
+ * The size, in pixels, a layout is built and laid out at along a side the dock has no size on yet
+ * (in jsdom, or while hidden): dockview scales the layout to the dock's size once it has one, so
+ * only the proportions matter.
  */
-const NOMINAL_SIZE = 1000;
+export const NOMINAL_SIZE = 1000;
 
 type GroupState =
   SerializedDockview['grid']['root'] extends SerializedGridObject<infer T> ? T : never;

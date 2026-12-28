@@ -524,6 +524,22 @@ describe('NeatDock', () => {
       expect(groups()).toEqual([['A'], ['C', 'B'], ['D']]);
     });
 
+    it('keeps the proportions of a layout changed before the dock has a size', async () => {
+      // jsdom lays nothing out: the dock has no size, as inside a hidden container.
+      const first = await render(
+        { row: [{ tabs: [A] }, { tabs: [C] }], shares: [3, 1] },
+        { key: KEY },
+      );
+      first.dock.open(B);
+      await first.fixture.whenStable();
+
+      const { grid } = saved().layout;
+      const [left, right] = grid.root.data.map((child: { size: number }) => child.size);
+      expect(grid.width).toBeGreaterThan(0);
+      expect(grid.height).toBeGreaterThan(0);
+      expect(left / (left + right)).toBeCloseTo(0.75, 2);
+    });
+
     it('checks the default layout in dev mode though a saved layout stands in for it', async () => {
       const first = await render(LAYOUT, { key: KEY });
       await move(first, 'b', 'c');

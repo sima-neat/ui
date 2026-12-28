@@ -22,7 +22,13 @@ import {
   type DockviewTheme,
   type SerializedDockview,
 } from 'dockview-core';
-import { dockviewLayout, type PanelParams, panelOf, panelOptions } from './dock-layout';
+import {
+  dockviewLayout,
+  NOMINAL_SIZE,
+  type PanelParams,
+  panelOf,
+  panelOptions,
+} from './dock-layout';
 import type { NeatDockEntry, NeatDockNode, NeatDockPanel, NeatDockPanelTypes } from './dock-model';
 import { HeaderActionsRenderer } from './header-actions';
 import { layoutStore } from './layout-store';
@@ -185,6 +191,13 @@ export class NeatDock {
         createTabComponent: () => new TabRenderer(host),
         createRightHeaderActionComponent: (group) => new HeaderActionsRenderer(host, group),
       });
+      // dockview lays a dock out at its element's size; one that has none yet (inside a hidden
+      // container) it leaves unlaid, its groups each at their smallest, and a layout saved then
+      // would lose its proportions. It is laid out at the nominal size instead, which dockview
+      // scales to the dock's own once it has one.
+      if (element.clientWidth === 0 || element.clientHeight === 0) {
+        api.layout(NOMINAL_SIZE, NOMINAL_SIZE);
+      }
       api.onDidAddPanel((added) => {
         // A panel of a saved layout whose params are not the dock's is removed right after.
         const panel = panelOf(added);
