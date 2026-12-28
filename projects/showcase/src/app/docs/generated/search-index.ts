@@ -7489,6 +7489,12 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "exactOverlays",
+    "part": "NeatVideoTile",
+    "text": "Draws each frame's picture and its overlays together, so they appear on the same screen refresh."
+  },
+  {
+    "kind": "member",
     "name": "frameListener",
     "part": "NeatVideoTile",
     "text": "Called once for each presented frame, with what the overlay drew (NeatTileFrame)."

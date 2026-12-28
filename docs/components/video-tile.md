@@ -2013,6 +2013,30 @@ The frame loop, and for encoded frames their decoding, runs outside Angular and 
 
   The video and every overlay flip vertically, while overlay text, such as labels and plates, stays upright: a box's label stands above the box as it shows on screen. Together with `mirror` it is the picture turned 180°. The bar, the no-video note and the `neatTileOverlay` layer are not flipped. Content projected there reads the app's own `flipVertical` value to follow. `videoBox` is the same with and without it. The region-of-interest editor does not follow `flipVertical`: it works in the unflipped picture.
 
+- **`exactOverlays`** `boolean`, default `false`, transform `booleanAttribute`
+
+  Draws each frame's picture and its overlays together, so they appear on the same screen refresh. Off by default.
+
+  By default the browser shows the video itself, and the tile draws the overlays on a canvas over it. The two reach the screen separately. When a new frame appears, its overlays can follow a screen refresh later, or two while the page is busy. Until then the screen shows the new picture with the overlays of the frame before, so a box around something fast seems to trail it. The overlays are matched to the same frame either way; only when they appear differs.
+
+  With `exactOverlays`, the tile copies each presented frame onto a canvas just before it draws the overlays, so the picture and its overlays change in one step:
+
+  ```html
+  <neat-video-tile [source]="source" exactOverlays />
+  ```
+
+  In recordings of one 15 fps tile on a laptop, a box was one frame behind for 28 to 38 % of the time without it, and for less than 1 % with it.
+
+  The trade-off:
+
+  - **More work.** Each frame costs a copy on the page's main thread, on top of playing the video. That adds up with many tiles, large pictures or a slow CPU, so measure it with your own.
+  - **The picture waits for the page.** While something blocks the main thread, the picture stands still, where the video alone would play on.
+  - **A little more delay.** The copy reaches the screen with the overlays, so expect the picture a screen refresh or so later than the video alone.
+
+  Turn it on where an overlay must sit exactly on its frame, such as a few large tiles or a review view. Leave it off in a dense grid, or where the picture must never stall.
+
+  It changes nothing for encoded frames ([`NeatTileSource.frames`](../components/video-tile.md#neattilesource)), which the tile always draws together with their overlays. Turned on while a stream plays, it applies from the next frame.
+
 - **`frameListener`** `NeatTileFrameListener | null`, default `null`
 
   Called once for each presented frame, with what the overlay drew ([`NeatTileFrame`](../components/video-tile.md#neattileframe)).

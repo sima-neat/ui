@@ -160,6 +160,7 @@ function hostObserver(): FakeResizeObserver {
       [selected]="selected()"
       [mirror]="mirror()"
       [flipVertical]="flipVertical()"
+      [exactOverlays]="exactOverlays()"
       [frameListener]="frameListener()"
       [expandControl]="expandControl()"
       [(expanded)]="expanded"
@@ -184,6 +185,7 @@ class Host {
   readonly selected = signal(false);
   readonly mirror = signal(false);
   readonly flipVertical = signal(false);
+  readonly exactOverlays = signal(false);
   readonly frameListener = signal<NeatTileFrameListener | null>(null);
   readonly expandControl = signal(false);
   readonly expanded = signal(false);
@@ -1505,6 +1507,232 @@ describe('NeatVideoTile', () => {
       render();
 
       expect(button()?.getAttribute('aria-label')).toBe('Expand');
+    });
+  });
+
+  describe('exactOverlays', () => {
+    /** The frames canvas's context; the overlay canvas's stays `context`. */
+    let picture: RecordingContext;
+    /** Which canvas each draw went to, in order, across both. */
+    let drawn: string[];
+
+    const pictureCanvas = (): HTMLCanvasElement =>
+      tileElement().querySelector('canvas.frames') as HTMLCanvasElement;
+    const display = (test: (selector: string) => boolean) =>
+      rulesFor(test).map((rule) => rule.style.display);
+
+    /** Makes `recording` note each `op` it draws in `drawn`, so the order across canvases shows. */
+    function noteDraws(recording: RecordingContext, op: 'drawImage' | 'strokeRect'): void {
+      const original = recording[op].bind(recording);
+      recording[op] = (...args: unknown[]) => {
+        drawn.push(op);
+        original(...args);
+      };
+    }
+
+    function startExact(): void {
+      create();
+      host().exactOverlays.set(true);
+      render();
+      startStream();
+    }
+
+    beforeEach(() => {
+      drawn = [];
+      vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (
+        this: HTMLCanvasElement,
+      ) {
+        const recording = new RecordingContext(this);
+        if (this.classList.contains('frames')) {
+          picture = recording;
+          noteDraws(recording, 'drawImage');
+        } else {
+          context = recording;
+          noteDraws(recording, 'strokeRect');
+        }
+        return recording.context;
+      } as unknown as HTMLCanvasElement['getContext']);
+    });
+
+    it('is off by default: the picture is the video, and no frame is copied', () => {
+      create();
+      startStream();
+      source.send(detection(1, [10, 10, 20, 20]));
+      present(1);
+
+      expect(tileElement().hasAttribute('data-exact')).toBe(false);
+      expect(drawn).toStrictEqual(['strokeRect']);
+    });
+
+    it('copies each presented frame into the frames canvas, then draws its overlays', () => {
+      startExact();
+      expect(tileElement().hasAttribute('data-exact')).toBe(true);
+      expect(tileElement().hasAttribute('data-frames'), 'frames mode is for encoded frames').toBe(
+        false,
+      );
+
+      source.send(detection(1, [10, 10, 20, 20]));
+      present(1);
+
+      expect(drawn, 'the picture first, so both change in one commit').toStrictEqual([
+        'drawImage',
+        'strokeRect',
+      ]);
+      const [copy] = picture.ops('drawImage');
+      expect(copy.args).toStrictEqual([video(), 0, 0]);
+      expect([pictureCanvas().width, pictureCanvas().height]).toStrictEqual([640, 480]);
+
+      drawn.length = 0;
+      source.send(detection(2, [30, 30, 20, 20]));
+      present(2);
+      expect(drawn).toStrictEqual(['drawImage', 'strokeRect']);
+    });
+
+    it('shows the frames canvas over the video, which stays rendered under it', () => {
+      startExact();
+
+      // The stylesheet hides the frames canvas unless a mode uses it, and hides the video only
+      // in frames mode: here both show, and the canvas, after the video in the DOM, covers it.
+      expect(
+        display((s) => s.includes(':not([data-frames])') && /\.frames\b/.test(s)),
+        'one rule hides the frames canvas, and neither mode names it',
+      ).toStrictEqual(['none']);
+      const hidesCanvas = rulesFor(
+        (s) => s.includes(':not([data-frames])') && /\.frames\b/.test(s),
+      );
+      expect(hidesCanvas[0].selectorText).toContain(':not([data-exact])');
+      expect(display((s) => s.includes('[data-frames]') && /\.video\b/.test(s))).toStrictEqual([
+        'none',
+      ]);
+      const order = Array.from(tileElement().children).map((child) => child.className);
+      expect(order.indexOf('frames')).toBeGreaterThan(order.indexOf('video'));
+
+      const exact = rulesFor(
+        (s) => s.includes('[data-exact]') && !s.includes(':not([data-exact])'),
+      );
+      for (const { selectorText, style } of exact) {
+        expect(selectorText, 'no rule of the mode reaches the video').not.toMatch(/\.video\b/);
+        expect([style.display, style.visibility, style.opacity]).toStrictEqual(['', '', '']);
+      }
+      expect(
+        exact.map((rule) => rule.style.pointerEvents),
+        'the video under the canvas keeps its hits',
+      ).toStrictEqual(['none']);
+    });
+
+    it('sets the canvas’s size only when the picture’s changes', () => {
+      startExact();
+      const setWidth = vi.spyOn(pictureCanvas(), 'width', 'set');
+      present(1);
+      present(2);
+      present(3);
+      expect(setWidth.mock.calls).toStrictEqual([[640]]);
+    });
+
+    it('drops the copy when the stream is swapped or gone, so no old frame covers the next', () => {
+      startExact();
+      present(1);
+      expect(pictureCanvas().width).toBe(640);
+
+      source.stream.set(STREAM_B);
+      render();
+      expect(pictureCanvas().width, 'swapped').toBe(0);
+      present(2);
+      expect(pictureCanvas().width).toBe(640);
+
+      host().source.set(null);
+      render();
+      expect(pictureCanvas().width, 'gone').toBe(0);
+    });
+
+    it('shows no encoded frame over a stream that follows it, also when turned on later', async () => {
+      const animationFrames: FrameRequestCallback[] = [];
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+        animationFrames.push(callback),
+      );
+      vi.stubGlobal('createImageBitmap', () =>
+        Promise.resolve({ width: 800, height: 600, close: vi.fn() }),
+      );
+      const both = new FakeFramesSource();
+      const run = new FakeRun();
+      create(both);
+      both.frames.set(run);
+      render();
+      run.emit(1);
+      for (const callback of animationFrames.splice(0)) callback(performance.now());
+      await flushPromises();
+      render();
+      expect(pictureCanvas().width, 'the encoded frame is drawn').toBe(800);
+
+      both.frames.set(null);
+      startStream();
+      present(2);
+      host().exactOverlays.set(true);
+      render();
+      expect(tileElement().hasAttribute('data-exact')).toBe(true);
+      expect(pictureCanvas().width, 'nothing covers the video until the first copy').toBe(0);
+    });
+
+    it('sizes the frames canvas to the video and again when its resolution changes', () => {
+      startExact();
+      present(1);
+      expect([pictureCanvas().width, pictureCanvas().height]).toStrictEqual([640, 480]);
+
+      videoWidth.mockReturnValue(1280);
+      videoHeight.mockReturnValue(720);
+      present(2);
+      expect([pictureCanvas().width, pictureCanvas().height]).toStrictEqual([1280, 720]);
+      expect(picture.ops('drawImage')).toHaveLength(2);
+    });
+
+    it('draws nothing while the video holds no current frame or has no size', () => {
+      startExact();
+      present(1);
+      picture.calls.length = 0;
+
+      readyState.mockReturnValue(HTMLMediaElement.HAVE_METADATA);
+      present(2);
+      expect(picture.ops('drawImage'), 'no current frame').toHaveLength(0);
+
+      readyState.mockReturnValue(HTMLMediaElement.HAVE_ENOUGH_DATA);
+      videoWidth.mockReturnValue(0);
+      present(3);
+      expect(picture.ops('drawImage'), 'a video with no size').toHaveLength(0);
+    });
+
+    it('follows the input while the stream plays: off stops the copies, on starts them again', () => {
+      startExact();
+      present(1);
+      expect(picture.ops('drawImage')).toHaveLength(1);
+
+      host().exactOverlays.set(false);
+      render();
+      expect(tileElement().hasAttribute('data-exact')).toBe(false);
+      expect(pictureCanvas().width, 'the copy is dropped, so none shows later').toBe(0);
+      picture.calls.length = 0;
+      present(2);
+      expect(picture.ops('drawImage'), 'no copy while off').toHaveLength(0);
+
+      host().exactOverlays.set(true);
+      render();
+      expect(tileElement().hasAttribute('data-exact')).toBe(true);
+      present(3);
+      expect(picture.ops('drawImage')).toHaveLength(1);
+      expect(pictureCanvas().width).toBe(640);
+    });
+
+    it('has no effect on encoded frames, which are always drawn with their overlays', () => {
+      vi.stubGlobal('createImageBitmap', () =>
+        Promise.resolve({ width: 640, height: 480, close: vi.fn() }),
+      );
+      vi.stubGlobal('requestAnimationFrame', () => 1);
+      create(new FakeFramesSource());
+      host().exactOverlays.set(true);
+      (source as FakeFramesSource).frames.set(new FakeRun());
+      render();
+
+      expect(tileElement().hasAttribute('data-frames')).toBe(true);
+      expect(tileElement().hasAttribute('data-exact')).toBe(false);
     });
   });
 
