@@ -1115,7 +1115,7 @@ export const API: DocsEntry = {
               },
               {
                 "kind": "text",
-                "text": " 2 or more) is ignored, so a double-click is its first click plus a close."
+                "text": " 2 or more) is ignored, so a double-click is its first click plus a close. While a click would close it, a ring marks the first point."
               }
             ],
             [

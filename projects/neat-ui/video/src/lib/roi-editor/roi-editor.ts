@@ -75,6 +75,8 @@ const STROKE_TOLERANCE_PX = 1.5;
 const MIN_STROKE_AREA_PX = 100;
 const MIN_POLYGON_POINTS = 3;
 const STROKE_WIDTH = 2;
+/** The ring that marks where a click closes the polygon (CSS pixels). */
+const CLOSE_RING_RADIUS_PX = 8;
 const HIGHLIGHT_STROKE_WIDTH = 3;
 
 function clamp01(value: number): number {
@@ -94,6 +96,13 @@ function sameSize(a: Size | null, b: Size | null): boolean {
 /** The distance between two normalized points as the user sees it, so a wide image is not skewed. */
 function distancePx(a: RoiPoint, b: RoiPoint, box: NeatVideoBox): number {
   return Math.hypot((a.x - b.x) * box.width, (a.y - b.y) * box.height);
+}
+
+/** Whether a click at `point` closes the open `points`: three or more, and it lands on the first. */
+function closesPolygon(points: readonly RoiPoint[], point: RoiPoint, box: NeatVideoBox): boolean {
+  return (
+    points.length >= MIN_POLYGON_POINTS && distancePx(points[0], point, box) <= CLOSE_DISTANCE_PX
+  );
 }
 
 function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string {
@@ -131,7 +140,8 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
  * With a `mode` of `inclusion` or `exclusion`, each click adds a point:
  * - A click within 10 px of the first point closes the polygon once it has three. So does a
  *   double-click. The second click of a double-click (`detail` 2 or more) is ignored, so a
- *   double-click is its first click plus a close.
+ *   double-click is its first click plus a close. While a click would close it, a ring marks the
+ *   first point.
  * - `regionsChange` emits when a polygon closes, with it appended to `regions`. The editor never
  *   changes `regions` itself.
  * - A right-click or Backspace removes the open polygon's last point, and the polygon with its only
@@ -224,6 +234,18 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
           />
           @if (draft.start; as start) {
             <circle [attr.cx]="start.x" [attr.cy]="start.y" r="4" [attr.fill]="draft.stroke" />
+          }
+          @if (closeRing(); as ring) {
+            <circle
+              class="close-ring"
+              [attr.cx]="ring.x"
+              [attr.cy]="ring.y"
+              [attr.r]="ringRadius"
+              [attr.stroke]="draft.stroke"
+              [attr.stroke-width]="strokeWidth"
+              fill="none"
+              pointer-events="none"
+            />
           }
         }
       </svg>
@@ -373,6 +395,18 @@ export class NeatRoiEditor {
     };
   });
 
+  /** Where the ring goes, in box pixels: the open polygon's first point while a click would close it. */
+  protected readonly closeRing = computed(() => {
+    const box = this.box();
+    const pointer = this.pointer();
+    const points = this.open();
+    if (box === null || pointer === null || !closesPolygon(points, pointer, box)) return null;
+    return { x: points[0].x * box.width, y: points[0].y * box.height };
+  });
+
+  protected readonly ringRadius = CLOSE_RING_RADIUS_PX;
+  protected readonly strokeWidth = STROKE_WIDTH;
+
   /**
    * The Delete button's name, the region named as an app's list names it: "Delete Inclusion 2".
    * None for an index past the list, which `openMenu` already refuses.
@@ -486,10 +520,7 @@ export class NeatRoiEditor {
     const { point, box } = located;
     const points = this.open();
 
-    if (
-      points.length >= MIN_POLYGON_POINTS &&
-      distancePx(points[0], point, box) <= CLOSE_DISTANCE_PX
-    ) {
+    if (closesPolygon(points, point, box)) {
       this.close(mode, points);
       return;
     }

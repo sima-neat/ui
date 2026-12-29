@@ -327,7 +327,7 @@ The full box is meant for a tile with `bars` off. With bars on, the no-video not
 
 With a `mode` of `inclusion` or `exclusion`, each click adds a point:
 
-- A click within 10 px of the first point closes the polygon once it has three. So does a double-click. The second click of a double-click (`detail` 2 or more) is ignored, so a double-click is its first click plus a close.
+- A click within 10 px of the first point closes the polygon once it has three. So does a double-click. The second click of a double-click (`detail` 2 or more) is ignored, so a double-click is its first click plus a close. While a click would close it, a ring marks the first point.
 - `regionsChange` emits when a polygon closes, with it appended to `regions`. The editor never changes `regions` itself.
 - A right-click or Backspace removes the open polygon's last point, and the polygon with its only point.
 - Escape cancels the whole polygon. So does a new `mode` or `regions` from outside, or the box it is drawn on changing between the image and the tile.

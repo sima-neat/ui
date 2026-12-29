@@ -1591,6 +1591,136 @@ describe('NeatRoiEditor', () => {
     });
   });
 
+  describe('close ring', () => {
+    const ring = (): SVGCircleElement | null => editor().querySelector('circle.close-ring');
+    /** The open triangle's first point, in tile coordinates. */
+    const FIRST = { x: BOX.x + 0.1 * BOX.width, y: BOX.y + 0.1 * BOX.height };
+
+    it('marks the first point while the pointer is within a closing click of it', async () => {
+      await create();
+      await drawOpenTriangle();
+      expect(ring()).toBeNull();
+
+      await mouse('pointermove', FIRST.x + 8, FIRST.y);
+
+      const element = ring();
+      expect(element).not.toBeNull();
+      expect(element?.getAttribute('fill')).toBe('none');
+      expect(element?.getAttribute('stroke')).toBe(OVERLAY_ROI_COLORS.inclusion.stroke);
+      expect(element?.getAttribute('stroke-width')).toBe('2');
+      expect(Number(element?.getAttribute('cx'))).toBe(0.1 * BOX.width);
+      expect(Number(element?.getAttribute('cy'))).toBe(0.1 * BOX.height);
+      expect(Number(element?.getAttribute('r'))).toBeGreaterThan(
+        Number(editor().querySelector('circle:not(.close-ring)')?.getAttribute('r')),
+      );
+    });
+
+    it('takes the color of the mode', async () => {
+      await create();
+      host().mode.set('exclusion');
+      await fixture.whenStable();
+      await drawOpenTriangle();
+      await mouse('pointermove', FIRST.x, FIRST.y);
+
+      expect(ring()?.getAttribute('stroke')).toBe(OVERLAY_ROI_COLORS.exclusion.stroke);
+    });
+
+    it('leaves the pointer events to what is under it', async () => {
+      await create();
+      await drawOpenTriangle();
+      await mouse('pointermove', FIRST.x, FIRST.y);
+
+      expect(ring()?.getAttribute('pointer-events')).toBe('none');
+    });
+
+    it('goes when the pointer moves out of reach and comes back when it returns', async () => {
+      await create();
+      await drawOpenTriangle();
+
+      await mouse('pointermove', FIRST.x + 8, FIRST.y);
+      expect(ring()).not.toBeNull();
+
+      await mouse('pointermove', FIRST.x + 12, FIRST.y);
+      expect(ring()).toBeNull();
+
+      await mouse('pointermove', FIRST.x + 8, FIRST.y);
+      expect(ring()).not.toBeNull();
+    });
+
+    it('is there exactly where a click closes the polygon', async () => {
+      await create();
+      await drawOpenTriangle();
+
+      await mouse('pointermove', FIRST.x + 10, FIRST.y);
+      expect(ring()).not.toBeNull();
+      await mouse('pointermove', FIRST.x + 10.5, FIRST.y);
+      expect(ring()).toBeNull();
+    });
+
+    it('is not there with two points, where a click could not close', async () => {
+      await create();
+      await clickAt(BOX, 0.1, 0.1);
+      await clickAt(BOX, 0.9, 0.1);
+
+      await mouse('pointermove', FIRST.x, FIRST.y);
+
+      expect(ring()).toBeNull();
+    });
+
+    it('measures the distance on screen, not as a share of the box', async () => {
+      const wide: NeatVideoBox = { x: 0, y: 0, width: 400, height: 100 };
+      await create(wide);
+      await clickAt(wide, 0.1, 0.1);
+      await clickAt(wide, 0.9, 0.1);
+      await clickAt(wide, 0.9, 0.9);
+
+      await mouse('pointermove', 0.1 * wide.width + 8, 0.1 * wide.height);
+
+      expect(ring()).not.toBeNull();
+
+      await mouse('pointermove', 0.1 * wide.width, 0.1 * wide.height + 12);
+
+      expect(ring()).toBeNull();
+    });
+
+    it('goes with the draft when the closing click lands', async () => {
+      await create();
+      await drawOpenTriangle();
+      await mouse('pointermove', FIRST.x + 8, FIRST.y);
+
+      await click(FIRST.x + 8, FIRST.y);
+
+      expect(host().emitted).toHaveLength(1);
+      expect(ring()).toBeNull();
+      expect(draft()).toBeNull();
+    });
+
+    it('is not there during a stroke', async () => {
+      await create();
+      const start = { x: 90, y: 50 };
+      for (const [type, x, y] of [
+        ['pointerdown', start.x, start.y],
+        ['pointermove', start.x + 40, start.y],
+        ['pointermove', start.x + 40, start.y + 40],
+        ['pointermove', start.x + 4, start.y + 2],
+      ] as const) {
+        surface().dispatchEvent(
+          new PointerEvent(type, {
+            clientX: x,
+            clientY: y,
+            pointerId: 1,
+            isPrimary: true,
+            bubbles: true,
+          }),
+        );
+        await fixture.whenStable();
+      }
+
+      expect(draft()).not.toBeNull();
+      expect(ring()).toBeNull();
+    });
+  });
+
   describe('change detection', () => {
     /** Moves the pointer and returns how many application ticks that caused. */
     async function ticksForPointerMove(): Promise<number> {
