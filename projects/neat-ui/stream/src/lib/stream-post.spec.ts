@@ -129,7 +129,7 @@ describe('neatStreamPost', () => {
     expect(seen).toEqual([{ a: 1 }]);
     expect(error).toBeInstanceOf(NeatStreamError);
     expect(error.code).toBe('connection_lost');
-    expect(error.status).toBeNull();
+    expect(error.status).toBe(200);
   });
 
   it('raises connection_lost when no answer comes at all', async () => {
@@ -139,6 +139,7 @@ describe('neatStreamPost', () => {
     const error = await collect(neatStreamPost('/v1/chat', {}, { fetch })).catch((e) => e);
     expect(error).toBeInstanceOf(NeatStreamError);
     expect(error.code).toBe('connection_lost');
+    expect(error.status).toBeNull();
   });
 
   it('raises the error a data line carries, with its code and message, before any token', async () => {
@@ -179,6 +180,7 @@ describe('neatStreamPost', () => {
     expect(seen).toEqual([{ a: 1 }]);
     expect(error).toBeInstanceOf(NeatStreamError);
     expect(error.code).toBe('connection_lost');
+    expect(error.status).toBe(200);
   });
 
   it('raises invalid_reply on a data line that is not JSON', async () => {
@@ -189,6 +191,7 @@ describe('neatStreamPost', () => {
     const error = await reading.catch((e) => e);
     expect(error).toBeInstanceOf(NeatStreamError);
     expect(error.code).toBe('invalid_reply');
+    expect(error.status).toBe(200);
   });
 
   it('sends the body as JSON with Content-Type application/json and the given headers', async () => {
