@@ -220,7 +220,7 @@ async function render(setup: (host: TabsHost) => void = () => undefined) {
   return { fixture, host: fixture.componentInstance, root, list, tabs, panels, shown };
 }
 
-/** Brain's tab list moves with CDK's key manager, which reads the legacy `keyCode` browsers set. */
+/** The tab list moves with CDK's key manager, which reads the legacy `keyCode` browsers set. */
 const KEY_CODES: Record<string, number> = { ArrowLeft: 37, ArrowRight: 39, Home: 36, End: 35 };
 const key = (element: HTMLElement, name: string) =>
   element.dispatchEvent(
@@ -414,6 +414,35 @@ describe('NeatTabs', () => {
     await fixture.whenStable();
     expect(host.tab()).toBe('aux');
     expect([...host.log.alive]).toEqual(['aux']);
+  });
+
+  it.each<[string, (host: TabsHost, tabs: HTMLElement[]) => void]>([
+    ['the user clicked', (_, tabs) => tabs[0].click()],
+    ['the app opened', (host) => host.tab.set('metadata')],
+  ])('keyboard: after the arrows were used, they go on from the tab %s', async (_, open) => {
+    const { fixture, host, tabs } = await render();
+    key(tabs()[0], 'ArrowRight');
+    await fixture.whenStable();
+    key(tabs()[1], 'ArrowRight');
+    await fixture.whenStable();
+    expect(host.tab()).toBe('aux');
+
+    open(host, tabs());
+    await fixture.whenStable();
+    tabs()[0].focus();
+    key(tabs()[0], 'ArrowRight');
+    await fixture.whenStable();
+    expect(host.tab()).toBe('general');
+    expect(document.activeElement).toBe(tabs()[1]);
+  });
+
+  it('keyboard: a key that moves nowhere opens nothing', async () => {
+    const { fixture, host, tabs } = await render((host) => host.tab.set('unknown'));
+    tabs()[0].focus();
+    key(tabs()[0], 'Shift');
+    key(tabs()[0], 'ArrowDown');
+    await fixture.whenStable();
+    expect(host.changes).toEqual([]);
   });
 
   it('a disabled tab cannot be opened and is out of the tab order', async () => {
@@ -614,7 +643,7 @@ describe('NeatTabs', () => {
 
     it('the arrow keys walk the new set, from the first tab of it', async () => {
       const { fixture, host, root, tabs, change } = await renderChanging('a');
-      // Use the old list's keys first, so a stale key manager would be the one built and in use.
+      // Use the keys on the old set first, so a key manager that kept it would show.
       tabs()[0].focus();
       key(tabs()[0], 'ArrowRight');
       await fixture.whenStable();
@@ -656,15 +685,19 @@ describe('NeatTabs', () => {
       expect(host.value()).toBe('d');
     });
 
-    it('keeps its list while the set of tabs is the same', async () => {
-      const { fixture, root, tabs, change } = await renderChanging('a');
+    it('keeps its list and the focus in it as tabs come and go, and the keys follow', async () => {
+      const { fixture, host, root, tabs, change } = await renderChanging('b');
       const list = root.querySelector('[role="tablist"]');
+      tabs()[1].focus();
 
-      await change(['a', 'b', 'c']);
-      await fixture.whenStable();
-
+      await change(['z', 'a', 'b', 'c']);
       expect(root.querySelector('[role="tablist"]')).toBe(list);
-      expect(tabs()).toHaveLength(3);
+      expect(selected(tabs())).toEqual(['false', 'false', 'true', 'false']);
+      expect(document.activeElement).toBe(tabs()[2]);
+
+      key(tabs()[2], 'ArrowRight');
+      await fixture.whenStable();
+      expect(host.value()).toBe('c');
     });
   });
 

@@ -2683,6 +2683,10 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   A disabled tab is never open: when `value` names one, the first enabled tab is open, as when it
   names none, `value` stays the app's, and focus in the tabs goes to the tab that opens. An app that
   wants its user to stay on a tab (a device that went away) leaves it enabled and says so inside it.
+  The tab list is the kit's own, on CDK's `FocusKeyManager`, not brain's `BrnTabsList`: brain's
+  reads the open tab at its first key press only and then keeps a place of its own, so after a click
+  or a new `value` the arrow keys went on from the wrong tab. The kit's moves from the tab that has
+  the focus.
   The tab list sits in a strip that scrolls sideways (`overflow-x-auto`) when the tabs do not fit
   their container, as in an aside: the tabs neither wrap nor push the page sideways, and the
   strip, not the page, moves to show the open tab.

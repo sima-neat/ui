@@ -9,6 +9,7 @@ import {
   contentChildren,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   model,
@@ -16,8 +17,10 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { FocusKeyManager } from '@angular/cdk/a11y';
+import { Directionality } from '@angular/cdk/bidi';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';
+import { BrnTabs, BrnTabsContent, BrnTabsTrigger } from '@spartan-ng/brain/tabs';
 import { ɵhlm as hlm, ɵlistVariants as listVariants } from '@sima-palette/ui';
 
 /**
@@ -159,27 +162,31 @@ let nextTabsId = 0;
  */
 @Component({
   selector: 'neat-tabs',
-  imports: [BrnTabsList, BrnTabsTrigger, BrnTabsContent, NgTemplateOutlet],
+  imports: [BrnTabsTrigger, BrnTabsContent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [BrnTabs],
   host: { '[class]': 'rootClasses' },
   template: `
-    @for (set of [tabSet()]; track set) {
-      <div #strip [class]="stripClasses">
-        <div brnTabsList data-variant="line" [attr.aria-label]="label()" [class]="listClasses">
-          @for (tab of tabs(); track tab.value(); let index = $index) {
-            <button
-              #trigger
-              [brnTabsTrigger]="key(index)"
-              [disabled]="tab.disabled()"
-              [class]="triggerClasses"
-            >
-              {{ tab.label() }}
-            </button>
-          }
-        </div>
+    <div #strip [class]="stripClasses">
+      <div
+        role="tablist"
+        aria-orientation="horizontal"
+        data-variant="line"
+        [attr.aria-label]="label()"
+        [class]="listClasses"
+      >
+        @for (tab of tabs(); track tab.value(); let index = $index) {
+          <button
+            [brnTabsTrigger]="key(index)"
+            [disabled]="tab.disabled()"
+            [class]="triggerClasses"
+            (keydown)="onKeydown($event, index)"
+          >
+            {{ tab.label() }}
+          </button>
+        }
       </div>
-    }
+    </div>
     @for (tab of tabs(); track tab.value(); let index = $index) {
       <div [brnTabsContent]="key(index)" [class]="contentClasses">
         @let visited = opened().has(tab.value());
@@ -191,14 +198,16 @@ let nextTabsId = 0;
   `,
 })
 export class NeatTabs implements AfterContentChecked {
-  // Brain's tabs are the host directive; its list, trigger and content directives give the tab
-  // roles, the keyboard handling and the panel's labeling. Brain derives element ids from the tab
-  // keys alone (`brn-tabs-label-<key>`) and puts them in ids and `aria-controls` as they are. The
-  // kit's keys are the instance's prefix and the tab's place in the list, so two tab sets with the
-  // same values do not share ids and a value with spaces ("Board 1") is still a valid id. The tab
-  // list is built anew when the set of tabs changes, so the keys follow tabs added or removed while
-  // mounted. Brain's lazy content always keeps a visited panel alive, so the kit puts the
-  // template in its panel itself: the open tab's, and a visited tab's only with `keepViews`.
+  // Brain's tabs are the host directive; its trigger and content directives give the tabs and
+  // panels their roles, ids and labeling. Brain derives element ids from the tab keys alone
+  // (`brn-tabs-label-<key>`) and puts them in ids and `aria-controls` as they are. The kit's keys
+  // are the instance's prefix and the tab's place in the list, so two tab sets with the same values
+  // do not share ids and a value with spaces ("Board 1") is still a valid id. Brain's lazy content
+  // always keeps a visited panel alive, so the kit puts the template in its panel itself: the open
+  // tab's, and a visited tab's only with `keepViews`.
+  // The tab list is the kit's own, not brain's `BrnTabsList`: that one reads the open tab at its
+  // first key press only and then keeps a place of its own, so after a click the arrow keys went on
+  // from the wrong tab, and it never sees tabs added or removed later.
 
   /** The open tab's `value`. */
   readonly value = model<string>();
@@ -206,13 +215,6 @@ export class NeatTabs implements AfterContentChecked {
   readonly label = input.required<string>();
 
   protected readonly tabs = contentChildren(NeatTab);
-  /**
-   * The tabs' values in order, as one string. The tab list is drawn once per distinct value of it
-   * (a one-item `@for` tracked by it): brain's list builds its key manager from the triggers it
-   * has when it starts and never sees tabs added or removed later, so the arrow keys would walk
-   * the old set. A new list is a new key manager. A label or `disabled` change keeps the list.
-   */
-  protected readonly tabSet = computed(() => JSON.stringify(this.tabs().map((tab) => tab.value())));
   /**
    * Keeps a tab's view once the tab has been open: it stays rendered, in its `hidden` panel, while
    * another tab is open, and shows again as it was. Use it for tabs that one switches back and
@@ -252,9 +254,15 @@ export class NeatTabs implements AfterContentChecked {
       return new Set(open === undefined ? kept : [...kept, open]);
     },
   });
-  /** The strip is drawn once per tab set, like the list in it. */
-  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
-  private readonly triggers = viewChildren<ElementRef<HTMLElement>>('trigger');
+  private readonly strip = viewChild.required<ElementRef<HTMLElement>>('strip');
+  private readonly triggers = viewChildren(BrnTabsTrigger);
+  /** Moves the focus along the tabs; brain's trigger opens its tab as it takes the focus. */
+  private readonly keys = new FocusKeyManager(this.triggers, inject(Injector))
+    .withHorizontalOrientation(inject(Directionality).value)
+    .withVerticalOrientation(false)
+    .withHomeAndEnd()
+    .withPageUpDown()
+    .withWrap();
   protected readonly rootClasses: string = TABS_HELM_CLASSES.root;
   protected readonly stripClasses: string = STRIP_CLASSES;
   protected readonly listClasses: string = LIST_CLASSES;
@@ -278,10 +286,9 @@ export class NeatTabs implements AfterContentChecked {
       const open = this.openIndex();
       tabs.activeTab.set(open < 0 ? undefined : this.key(open));
       this.drawn = { tab: this.openTab(), value: this.value() };
-      const trigger = this.triggers()[open]?.nativeElement;
-      const strip = this.strip()?.nativeElement;
-      if (trigger && strip) {
-        reveal(trigger, strip);
+      const trigger: HTMLElement | undefined = this.triggers()[open]?.elementRef.nativeElement;
+      if (trigger) {
+        reveal(trigger, this.strip().nativeElement);
         if (this.takesFocus) trigger.focus({ preventScroll: true });
       }
       this.takesFocus = false;
@@ -307,6 +314,12 @@ export class NeatTabs implements AfterContentChecked {
     const { drawn } = this;
     if (!drawn?.tab || drawn.tab === this.openTab() || drawn.value !== this.value()) return;
     this.takesFocus = this.host.contains(this.document.activeElement);
+  }
+
+  /** Moves from the tab at `index`, which has the focus, however it got it: a key, a click or Tab. */
+  protected onKeydown(event: KeyboardEvent, index: number): void {
+    this.keys.updateActiveItem(index);
+    this.keys.onKeydown(event);
   }
 
   /** The key brain knows a tab by: its place in the list, prefixed per instance. */
