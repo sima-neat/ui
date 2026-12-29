@@ -235,6 +235,8 @@ describe('the public API', () => {
       'ɵseriesToken',
       'ɵseriesTokenName',
       'ɵstyleFor',
+      'ɵtabbable',
+      'ɵtabbableAfter',
     ]);
   });
 });

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="224" height="224">
+  <title>A red sedan</title>
+  <rect width="112" height="112" fill="#e8e3d9"/>
+  <rect y="74" width="112" height="38" fill="#7a766f"/>
+  <rect x="6" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <rect x="45" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <rect x="84" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <path d="M34 58 L44 43 H70 L83 58 Z" fill="#b8332b"/>
+  <path d="M38 57 L46 46 H56 V57 Z M59 57 V46 H69 L78 57 Z" fill="#bcd3dc"/>
+  <rect x="12" y="56" width="88" height="22" rx="7" fill="#b8332b"/>
+  <rect x="94" y="62" width="6" height="4" rx="1" fill="#f3d27a"/>
+  <circle cx="32" cy="80" r="9" fill="#2b2a28"/><circle cx="32" cy="80" r="3.5" fill="#c9c5bd"/>
+  <circle cx="80" cy="80" r="9" fill="#2b2a28"/><circle cx="80" cy="80" r="3.5" fill="#c9c5bd"/>
+</svg>

@@ -110,15 +110,31 @@ export class OverlayFocus {
 
   /** The first tabbable element after the trigger in the page, outside the overlay container. */
   private tabbableAfterTrigger(): HTMLElement | null {
-    const walker = tabbableWalker(
+    return tabbableAfter(
       this.document,
       this.interactivity,
-      this.document.body,
+      this.trigger(),
       this.overlayContainer.getContainerElement(),
     );
-    walker.currentNode = this.trigger();
-    return walker.nextNode() as HTMLElement | null;
   }
+}
+
+/**
+ * The first tabbable element after `element` in the page's document order, where Tab would go from
+ * it (its own tabbable descendants first), leaving out `excluded`'s subtree; null when there is
+ * none. Judged as `tabbablesIn` judges. `OverlayFocus` carries the Tab order past a panel with it,
+ * and the chat's transcript and message box move the focus on from suggestions that stop taking a
+ * tap.
+ */
+export function tabbableAfter(
+  document: Document,
+  interactivity: InteractivityChecker,
+  element: Node,
+  excluded: Element | null = null,
+): HTMLElement | null {
+  const walker = tabbableWalker(document, interactivity, document.body, excluded);
+  walker.currentNode = element;
+  return walker.nextNode() as HTMLElement | null;
 }
 
 /**
@@ -154,11 +170,19 @@ function tabbableWalker(
     if (node === excluded) {
       return NodeFilter.FILTER_REJECT;
     }
-    const element = node as HTMLElement;
-    return interactivity.isTabbable(element) && !interactivity.isDisabled(element) && drawn(element)
+    return tabbable(interactivity, node as HTMLElement)
       ? NodeFilter.FILTER_ACCEPT
       : NodeFilter.FILTER_SKIP;
   });
+}
+
+/**
+ * Whether Tab stops at `element`, as `tabbablesIn` and `tabbableAfter` judge: tabbable by CDK's
+ * `InteractivityChecker`, not disabled, and drawn. The chat's suggestions ask it of the element
+ * they noted as following a group before handing the focus to it.
+ */
+export function tabbable(interactivity: InteractivityChecker, element: HTMLElement): boolean {
+  return interactivity.isTabbable(element) && !interactivity.isDisabled(element) && drawn(element);
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   inject,
   input,
   NgZone,
+  output,
   signal,
   TemplateRef,
   untracked,
@@ -39,8 +40,11 @@ import { NeatChatOrb } from './orb';
 import { HeardArrival } from './heard';
 import { SpeechStripView } from './speech-strip';
 import { type NeatPictureMotion, PictureReading } from './picture-reading';
+import { ChatLiveRegion } from './live-region';
+import { NeatSuggestions } from './suggestions';
+import { keepSuggestionFocus, sameSuggestions, suggestionsSaid } from './suggestion-groups';
 import { TRANSCRIPT_CLASSES } from './transcript-classes';
-import type { NeatChatMessage, NeatChatState } from './types';
+import type { NeatChatMessage, NeatChatState, NeatSuggestion, NeatSuggestionPick } from './types';
 
 /** What a message's template is given: the message, as `$implicit`. */
 interface MessageContext {
@@ -112,6 +116,27 @@ interface Reading {
 /** How much of a finished reply the announcement reads. */
 const ANNOUNCED_CHARACTERS = 200;
 
+/** The states in which a message shows its suggestions: complete, or cut short by the visitor. */
+const SHOWS_SUGGESTIONS: ReadonlySet<NeatChatState> = new Set(['done', 'stopped']);
+
+/** A message's suggestions as the transcript draws them. */
+interface SuggestionGroup {
+  readonly suggestions: readonly NeatSuggestion[];
+  /** The suggestion shown as chosen, one of `suggestions` (the same object), or null. */
+  readonly chosen: NeatSuggestion | null;
+  /** Whether the group takes a tap. */
+  readonly active: boolean;
+}
+
+/**
+ * The suggestion chosen under a message: its place among the suggestions it was chosen from, so it
+ * is found again in the message's next copy, and dropped when the suggestions change.
+ */
+interface Choice {
+  readonly suggestions: readonly NeatSuggestion[];
+  readonly index: number;
+}
+
 /**
  * A conversation with a model, drawn from the app's messages on Spartan's message: the visitor's
  * questions with their pictures on a tint of the primary at the end side, the model's replies as
@@ -155,10 +180,34 @@ const ANNOUNCED_CHARACTERS = 200;
  * the reader is at the end, stops as soon as they scroll up, and then shows Latest, which goes back
  * to the end and follows again. A question the visitor sends brings it back to the end too.
  *
+ * **Suggestions:** a message's `suggestions` (`NeatSuggestion`) show under it, after the app's
+ * footer, once it is `done` or `stopped`, as a `neat-suggestions` group laid out by the message's
+ * `suggestionsLayout`, named by its `suggestionsLabel` and sized by its `suggestionsSize`;
+ * `suggestionChosen` reports a tap with its message (`NeatSuggestionPick`), and the app decides
+ * what the tap does (send the label as a question, or anything else). By default a group takes one
+ * answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen
+ * suggestion shown as pressed. A message with `suggestionsStay` keeps its group active and marks
+ * nothing. Either way a group stops taking taps once a later message is in the conversation.
+ * `suggestionsActive` lets the app overrule both rules for any message. The chosen suggestion is
+ * kept by message id, so it survives new copies of the messages, and is forgotten when the
+ * message's suggestions change (other labels or images), when the message is seen waiting or
+ * streaming again (a reply asked again comes back with its suggestions active) or when it goes. A
+ * group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab
+ * would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the
+ * focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the
+ * browser's judgment (`:focus-visible`): a screen reader's browse mode and voice control tap as a
+ * pointer does and keep their own place.
+ *
  * **For assistive technology** it is a `log` named by `label` that is not live, so a reply is not
  * read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite
  * announcement reads "Reply finished:" and its beginning, and "Reply failed:" and why when it
- * fails. Latest leaves the focus on the log.
+ * fails. Suggestions are announced by their number, after the group's name when the message gives
+ * one ("Which car: 4 suggestions"), not read out, once when they appear taking taps and once when
+ * a group starts taking taps again (the app's `suggestionsActive`, a later message gone); groups
+ * that come in the same render are each announced. The conversation the transcript is first drawn
+ * with announces nothing; one that arrives after a first render without messages (loaded later)
+ * announces the suggestions taking taps, usually its last message's. Latest leaves the focus on the
+ * log.
  */
 @Component({
   selector: 'neat-chat-transcript',
@@ -174,6 +223,8 @@ const ANNOUNCED_CHARACTERS = 200;
     PictureReading,
     HeardArrival,
     SpeechStripView,
+    NeatSuggestions,
+    ChatLiveRegion,
   ],
   host: { '[style.--neat-picture-scale]': 'pictureScale()' },
   templateUrl: './transcript.html',
@@ -227,6 +278,25 @@ export class NeatChatTranscript {
    * Under reduced motion every motion is `sentence`.
    */
   readonly speakingMotion = input<NeatSpeakingMotion>('sentence');
+  /**
+   * The app's say over whether a message's suggestions take a tap, asked for each message that
+   * shows them: true makes them active, false inactive, and undefined (or no function, the
+   * default) leaves the transcript's rule, active until one is chosen (unless `suggestionsStay`)
+   * and while no later message exists. It may read signals: the transcript asks again when they
+   * change.
+   *
+   * ```ts
+   * // The board still waits for an answer to its question, whatever came after it.
+   * readonly suggestionsActive = (message: NeatChatMessage) =>
+   *   message.id === this.board.openQuestion() || undefined;
+   * ```
+   */
+  readonly suggestionsActive = input<(message: NeatChatMessage) => boolean | undefined>();
+  /**
+   * A suggestion under a message was tapped (`NeatSuggestionPick`): the message, and the
+   * suggestion as it is in the message's `suggestions`.
+   */
+  readonly suggestionChosen = output<NeatSuggestionPick>();
 
   /** The classes of helm's message and helm's bubble, as the transcript takes them. */
   protected readonly classes = TRANSCRIPT_CLASSES;
@@ -234,7 +304,30 @@ export class NeatChatTranscript {
   protected readonly errorActions = contentChild(NeatChatErrorActions);
   /** True while the reader has scrolled up, away from the end: Latest shows. */
   protected readonly away = signal(false);
-  protected readonly announcement = signal('');
+  /** Where the finished replies and the suggestions that come are announced. */
+  private readonly liveRegion = viewChild.required(ChatLiveRegion);
+  /** The suggestion chosen under each message, by message id. */
+  private readonly choices = signal<ReadonlyMap<string, Choice>>(new Map());
+  /** The suggestions each message shows, by message id: only messages that show some. */
+  protected readonly suggestionGroups = computed(() => {
+    const messages = this.messages();
+    const choices = this.choices();
+    const override = this.suggestionsActive();
+    const groups = new Map<string, SuggestionGroup>();
+    messages.forEach((message, index) => {
+      const suggestions = message.suggestions;
+      if (!suggestions?.length || !SHOWS_SUGGESTIONS.has(this.stateOf(message))) return;
+      const choice = choices.get(message.id);
+      // Suggestions that stay mark nothing, also when `suggestionsStay` comes after a tap.
+      const chosen =
+        choice && !message.suggestionsStay && sameSuggestions(choice.suggestions, suggestions)
+          ? (suggestions[choice.index] ?? null)
+          : null;
+      const active = override?.(message) ?? (chosen === null && index === messages.length - 1);
+      groups.set(message.id, { suggestions, chosen, active });
+    });
+    return groups;
+  });
   /** The questions whose pictures are being read, by question id. */
   protected readonly readings = signal<ReadonlyMap<string, Reading>>(new Map());
   /** The heard questions arriving, by question id. */
@@ -251,6 +344,11 @@ export class NeatChatTranscript {
   private readonly seen = new Map<string, NeatChatState>();
   /** The replies seen waiting or streaming in a render: theirs is the text motion. */
   private readonly moving = new Set<string>();
+  /**
+   * The suggestions each message showed in the last render, to announce new ones once, and groups
+   * that start taking taps again.
+   */
+  private readonly shownGroups = new Map<string, SuggestionGroup>();
   private rendered = false;
   private readingCount = 0;
 
@@ -278,7 +376,7 @@ export class NeatChatTranscript {
     });
     afterRenderEffect({
       write: () => {
-        const asked = this.noteChanges(this.messages());
+        const asked = this.noteChanges(this.messages(), this.suggestionGroups());
         if (focusInside && document.activeElement === document.body) {
           this.scrollBox().nativeElement.focus({ preventScroll: true });
         }
@@ -288,6 +386,9 @@ export class NeatChatTranscript {
         else this.follow?.contentChanged();
       },
     });
+    // A group that stops taking taps (a suggestion chosen, a later message, the app's say) while
+    // the keyboard's focus is on it hands the focus on, else to the log.
+    keepSuggestionFocus(host, this.suggestionGroups, () => this.scrollBox().nativeElement);
   }
 
   protected stateOf(message: NeatChatMessage): NeatChatState {
@@ -331,6 +432,17 @@ export class NeatChatTranscript {
     this.readings.set(next);
   }
 
+  /** A suggestion was tapped: reports it, marked chosen unless the message's suggestions stay. */
+  protected choose(message: NeatChatMessage, suggestion: NeatSuggestion): void {
+    if (!message.suggestionsStay) {
+      const suggestions = message.suggestions ?? [];
+      const choices = new Map(this.choices());
+      choices.set(message.id, { suggestions, index: suggestions.indexOf(suggestion) });
+      this.choices.set(choices);
+    }
+    this.suggestionChosen.emit({ message, suggestion });
+  }
+
   /** Back to the end; the focus goes to the conversation, since the button it was on goes. */
   protected latest(): void {
     this.follow?.latest();
@@ -338,11 +450,17 @@ export class NeatChatTranscript {
   }
 
   /**
-   * Announces a reply that went from waiting or streaming to done or to a failure, once, starts and
-   * ends the readings of the questions' pictures, and says whether the visitor sent a question
-   * since the last render (not counting the first render, a conversation the app restored).
+   * Announces a reply that went from waiting or streaming to done or to a failure, once, and
+   * suggestions that appear taking taps or start taking taps again, starts and ends the readings of
+   * the questions' pictures, forgets the suggestions chosen under messages whose suggestions
+   * changed or that went, and says whether the visitor sent a question since the last render (not
+   * counting the first render, a conversation the app restored, which announces nothing). Runs
+   * when the messages change and when the groups do (a suggestion chosen, the app's say).
    */
-  private noteChanges(messages: readonly NeatChatMessage[]): boolean {
+  private noteChanges(
+    messages: readonly NeatChatMessage[],
+    groups: ReadonlyMap<string, SuggestionGroup>,
+  ): boolean {
     const first = this.seen.size === 0 && !this.rendered;
     this.rendered = true;
     const present = new Set<string>();
@@ -350,10 +468,39 @@ export class NeatChatTranscript {
     let readingsChanged = false;
     const arrivals = new Set(untracked(this.arrivals));
     let arrivalsChanged = false;
+    const choices = new Map(untracked(this.choices));
+    let choicesChanged = false;
     let asked = false;
-    messages.forEach((message, index) => {
+    let said: string | null = null;
+    const suggested: string[] = [];
+    for (const [index, message] of messages.entries()) {
       present.add(message.id);
       const state = this.stateOf(message);
+      const choice = choices.get(message.id);
+      // A choice is forgotten when the suggestions change, when they stay (which marks nothing),
+      // and when the message is seen waiting or streaming again: a reply asked again is a new
+      // question, its suggestions active again once it is done.
+      if (
+        choice &&
+        (message.suggestionsStay ||
+          state === 'waiting' ||
+          state === 'streaming' ||
+          !sameSuggestions(choice.suggestions, message.suggestions ?? []))
+      ) {
+        choices.delete(message.id);
+        choicesChanged = true;
+      }
+      const group = groups.get(message.id);
+      const shown = this.shownGroups.get(message.id);
+      if (group) {
+        this.shownGroups.set(message.id, group);
+        const appeared = !shown || !sameSuggestions(shown.suggestions, group.suggestions);
+        if (group.active && (appeared || !shown.active) && !first) {
+          suggested.push(suggestionsSaid(group.suggestions.length, message.suggestionsLabel));
+        }
+      } else {
+        this.shownGroups.delete(message.id);
+      }
       const before = this.seen.get(message.id);
       this.seen.set(message.id, state);
       if (message.role === 'user') {
@@ -364,7 +511,7 @@ export class NeatChatTranscript {
           arrivals.add(message.id);
           arrivalsChanged = true;
         }
-        return;
+        continue;
       }
       if (state === 'waiting' || state === 'streaming') this.moving.add(message.id);
       const question = messages[index - 1];
@@ -382,18 +529,27 @@ export class NeatChatTranscript {
       }
       const was = before === 'waiting' || before === 'streaming';
       if (was && state === 'done') {
-        this.announcement.set(
-          `Reply finished: ${plainText(message.text).slice(0, ANNOUNCED_CHARACTERS)}`,
-        );
+        said = `Reply finished: ${plainText(message.text).slice(0, ANNOUNCED_CHARACTERS)}`;
       } else if (was && state === 'error') {
-        this.announcement.set(`Reply failed: ${message.error ?? ''}`.trim());
+        said = `Reply failed: ${message.error ?? ''}`.trim();
       }
-    });
+    }
+    const announced = [...(said ? [said] : []), ...suggested];
+    if (announced.length) this.liveRegion().say(sentences(announced));
     for (const id of [...this.seen.keys()]) {
       if (present.has(id)) continue;
       this.seen.delete(id);
       this.moving.delete(id);
     }
+    for (const id of [...this.shownGroups.keys()]) {
+      if (!present.has(id)) this.shownGroups.delete(id);
+    }
+    for (const id of choices.keys()) {
+      if (present.has(id)) continue;
+      choices.delete(id);
+      choicesChanged = true;
+    }
+    if (choicesChanged) this.choices.set(choices);
     for (const [id, reading] of readings) {
       if (!present.has(id)) {
         readings.delete(id);
@@ -437,6 +593,13 @@ export class NeatChatTranscript {
       pictures: new Set(question.pictures.map((picture) => picture.id)),
     };
   }
+}
+
+/** Parts of one announcement as sentences, each but the last ending in a stop for a pause. */
+function sentences(parts: readonly string[]): string {
+  return parts
+    .map((part, i) => (i < parts.length - 1 && !/[.!?…]$/.test(part) ? `${part}.` : part))
+    .join(' ');
 }
 
 /** Markdown's text without its marks, for an announcement. */

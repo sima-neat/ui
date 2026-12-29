@@ -328,6 +328,18 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "wrap",
+    "part": "NeatButton",
+    "text": "The label may take more lines: it wraps to the button's container, even inside a long word, reads from the start, and the button grows with…"
+  },
+  {
+    "kind": "member",
+    "name": "stacked",
+    "part": "NeatButton",
+    "text": "The content in a column, edge to edge, such as a picture above its caption: no padding and no gap, the picture clipped by the button's…"
+  },
+  {
+    "kind": "member",
     "name": "pressed",
     "part": "NeatButton",
     "text": "A toggle's state: aria-pressed and the pressed look."
@@ -2389,7 +2401,10 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "NEAT_LISTENING_MOTIONS",
     "partKind": "const",
     "text": "Every listening motion, the default first, for a picker."
-  },
+  }
+];
+
+const CHUNK_1: readonly DocsSearchEntry[] = [
   {
     "kind": "part",
     "name": "NEAT_MESSAGE_BOX_GLOWS",
@@ -2401,10 +2416,7 @@ const CHUNK_0: readonly DocsSearchEntry[] = [
     "name": "NEAT_PICTURE_MOTIONS",
     "partKind": "const",
     "text": "Every picture motion, in the order a picker lists them."
-  }
-];
-
-const CHUNK_1: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "part",
     "name": "NeatChatDraft",
@@ -2482,6 +2494,36 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "speech",
     "part": "NeatChatMessage",
     "text": "What read aloud is saying of this reply now (NeatSpeech): keep it on the last sentence played until the next begins, and clear it when…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestions",
+    "part": "NeatChatMessage",
+    "text": "Suggestions under the message (NeatSuggestion), shown once it is done or stopped: the board's candidates to pick from, questions to ask…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsStay",
+    "part": "NeatChatMessage",
+    "text": "The suggestions stay active after a tap, nothing marked as chosen: for suggestions with an effect of their own that may be tapped again,…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsLayout",
+    "part": "NeatChatMessage",
+    "text": "How the suggestions are laid out (NeatSuggestionsLayout); auto, the default, picks from them."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsLabel",
+    "part": "NeatChatMessage",
+    "text": "The suggestions' group's accessible name, such as the question they answer (\"Which car\"); \"Suggestions\" by default."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsSize",
+    "part": "NeatChatMessage",
+    "text": "The size of the suggestions' buttons (NeatButtonSize); small, the default, keeps them compact, touch makes each a 48 px target."
   },
   {
     "kind": "part",
@@ -2604,6 +2646,18 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "text": "How a reply being read aloud (its speech) shows how far the voice got (NeatSpeakingMotion): sentence, the default and the still form,…"
   },
   {
+    "kind": "member",
+    "name": "suggestionsActive",
+    "part": "NeatChatTranscript",
+    "text": "The app's say over whether a message's suggestions take a tap, asked for each message that shows them: true makes them active, false…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestionChosen",
+    "part": "NeatChatTranscript",
+    "text": "A suggestion under a message was tapped (NeatSuggestionPick): the message, and the suggestion as it is in the message's suggestions."
+  },
+  {
     "kind": "part",
     "name": "NeatListeningMotion",
     "partKind": "type",
@@ -2689,6 +2743,42 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "suggestions",
+    "part": "NeatMessageBox",
+    "text": "Suggestions above the text, one button each (NeatSuggestion); none, the default, draw none."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsLabel",
+    "part": "NeatMessageBox",
+    "text": "The suggestions' heading, such as \"You could ask\", which names their group; none by default."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsDisabled",
+    "part": "NeatMessageBox",
+    "text": "The suggestions take no tap: they stay in view, dimmed and out of the Tab order."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsLayout",
+    "part": "NeatMessageBox",
+    "text": "How the suggestions are laid out (NeatSuggestionsLayout); auto, the default, by them."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsSize",
+    "part": "NeatMessageBox",
+    "text": "The size of the suggestions' buttons (NeatButtonSize): small, the default, keeps the box compact; touch makes each a 48 px target, for a…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestionsStay",
+    "part": "NeatMessageBox",
+    "text": "The suggestions stay active after a tap, nothing marked as chosen, as for a \"Show more\"."
+  },
+  {
+    "kind": "member",
     "name": "text",
     "part": "NeatMessageBox",
     "text": "The draft's text."
@@ -2728,6 +2818,12 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "stopSpeaking",
     "part": "NeatMessageBox",
     "text": "Stop reading aloud was pressed."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionChosen",
+    "part": "NeatMessageBox",
+    "text": "A suggestion was tapped: the suggestion itself, as it is in suggestions."
   },
   {
     "kind": "part",
@@ -2788,6 +2884,108 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "recorded",
     "part": "NeatPushToTalk",
     "text": "A finished recording, the browser's audio (WebM/Opus in Chrome)."
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestion",
+    "partKind": "interface",
+    "text": "A suggestion: something the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatSuggestion",
+    "text": "The text on its button and the button's name, which a voice command says; also the image's alternative text."
+  },
+  {
+    "kind": "member",
+    "name": "value",
+    "part": "NeatSuggestion",
+    "text": "What the app needs to act on the tap: any type, never read by the kit."
+  },
+  {
+    "kind": "member",
+    "name": "image",
+    "part": "NeatSuggestion",
+    "text": "A picture shown above the label, such as a crop of the object it names: an address an img shows, a data URL included."
+  },
+  {
+    "kind": "member",
+    "name": "description",
+    "part": "NeatSuggestion",
+    "text": "What the suggestion stands for, said by a screen reader after the label (the button's description), never shown: what a number or a picture…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestionPick",
+    "partKind": "interface",
+    "text": "A suggestion under a message that a tap (or Enter or Space) chose: the message, and the suggestion as it is in the message's suggestions."
+  },
+  {
+    "kind": "member",
+    "name": "message",
+    "part": "NeatSuggestionPick",
+    "text": "The message the suggestion is under, as it is in messages."
+  },
+  {
+    "kind": "member",
+    "name": "suggestion",
+    "part": "NeatSuggestionPick",
+    "text": "The suggestion tapped, as it is in the message's suggestions."
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestions",
+    "partKind": "component",
+    "text": "A group of suggestions: what the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or questions to…"
+  },
+  {
+    "kind": "member",
+    "name": "suggestions",
+    "part": "NeatSuggestions",
+    "text": "The suggestions, in their order: one button each."
+  },
+  {
+    "kind": "member",
+    "name": "layout",
+    "part": "NeatSuggestions",
+    "text": "How they are laid out (NeatSuggestionsLayout): auto, the default, picks tiles when any suggestion has an image, else row."
+  },
+  {
+    "kind": "member",
+    "name": "disabled",
+    "part": "NeatSuggestions",
+    "text": "No tap: the buttons stay in view, dimmed and out of the Tab order."
+  },
+  {
+    "kind": "member",
+    "name": "chosen",
+    "part": "NeatSuggestions",
+    "text": "The suggestion to show as chosen, pressed, also while disabled: one of suggestions, the same object (given twice, its first button)."
+  },
+  {
+    "kind": "member",
+    "name": "label",
+    "part": "NeatSuggestions",
+    "text": "The group's accessible name, such as the question the suggestions answer (\"Which car\"); \"Suggestions\" when none is given, or an empty one."
+  },
+  {
+    "kind": "member",
+    "name": "size",
+    "part": "NeatSuggestions",
+    "text": "The buttons' size (NeatButtonSize): small, the default, keeps the group compact; touch makes each a 48 px target, for a kiosk or a phone."
+  },
+  {
+    "kind": "member",
+    "name": "suggestionChosen",
+    "part": "NeatSuggestions",
+    "text": "A suggestion was tapped: the suggestion itself, as it is in suggestions."
+  },
+  {
+    "kind": "part",
+    "name": "NeatSuggestionsLayout",
+    "partKind": "type",
+    "text": "How a group of suggestions is laid out:"
   },
   {
     "kind": "part",
@@ -4606,7 +4804,10 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "videoBufferMs",
     "part": "NeatInsightChannelOptions",
     "text": "How long the video is held before it shows a frame, in ms, so each frame's metadata has arrived when it is drawn."
-  },
+  }
+];
+
+const CHUNK_2: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "log",
@@ -4804,10 +5005,7 @@ const CHUNK_1: readonly DocsSearchEntry[] = [
     "name": "routes",
     "part": "NeatMap",
     "text": "Routes drawn as a navigation app draws them (NeatMapRoute): each path a cased line over the roads and under the street names, the part…"
-  }
-];
-
-const CHUNK_2: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "styles",
@@ -7009,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "evicted",
     "part": "NeatMetadataQueueStats",
     "text": ""
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "untimestampedReceived",
@@ -7207,10 +7408,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatRoiSwatch",
     "partKind": "component",
     "text": "A dot in the outline color of a region type, as neat-roi-editor draws it on the video."
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "type",
@@ -7757,6 +7955,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "button",
     "id": "on-a-card",
     "text": "Every variant on the card surface, which differs from the page's background in dark mode."
+  },
+  {
+    "kind": "example",
+    "name": "Long labels and pictures",
+    "topic": "button",
+    "id": "long-labels-and-pictures",
+    "text": "A label of unknown length, such as one an app or a model writes, binds wrap: it takes more lines, even inside a word as long as an address,…"
   },
   {
     "kind": "example",
@@ -8961,6 +9166,41 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "streams",
     "id": "event-stream",
     "text": "An app server's events, each a JSON object with a type: on calls a listener for one type, connected says whether the stream is open, and the…"
+  },
+  {
+    "kind": "example",
+    "name": "Under a message",
+    "topic": "suggestions",
+    "id": "under-a-message",
+    "text": "Suggestions under a message: the board asks which car to follow and offers the numbers of the cars it sees."
+  },
+  {
+    "kind": "example",
+    "name": "Pictures under a message",
+    "topic": "suggestions",
+    "id": "pictures-under-a-message",
+    "text": "Suggestions with pictures: the board offers a crop of each car it sees, so the visitor picks by looking rather than by number."
+  },
+  {
+    "kind": "example",
+    "name": "Above the message box",
+    "topic": "suggestions",
+    "id": "above-the-message-box",
+    "text": "Suggestions above the message box, under a heading (suggestionsLabel): questions the visitor could ask next, or starters when a chat begins."
+  },
+  {
+    "kind": "example",
+    "name": "Layouts",
+    "topic": "suggestions",
+    "id": "layouts",
+    "text": "How a group lays itself out, here in a column as narrow as a phone's."
+  },
+  {
+    "kind": "example",
+    "name": "One answer",
+    "topic": "suggestions",
+    "id": "one-answer",
+    "text": "neat-suggestions on its own, outside the transcript and the message box: the app keeps the suggestion tapped, shows it as chosen and sets…"
   },
   {
     "kind": "example",

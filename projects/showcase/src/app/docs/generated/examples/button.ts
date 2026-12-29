@@ -6,6 +6,7 @@ import { TextActions } from '../../../examples/button/3-text-actions.example';
 import { States } from '../../../examples/button/4-states.example';
 import { Pressed } from '../../../examples/button/5-pressed.example';
 import { OnACard } from '../../../examples/button/6-on-a-card.example';
+import { LongLabelsAndPictures } from '../../../examples/button/7-long-labels-and-pictures.example';
 
 export const EXAMPLES: readonly DocsExample[] = [
   {
@@ -448,6 +449,67 @@ export const EXAMPLES: readonly DocsExample[] = [
         "code": [
           ["comment","/*\n * A card as an app draws one: its own surface, which differs from the page's in dark mode, so a\n * fill that is visible on the page is checked on it too.\n */"],
           ["text","\n.card {\n  --neat-surface: var(--card);\n\n  padding: var(--neat-space-4);\n  border: 1px solid var(--border);\n  border-radius: var(--radius);\n  background: var(--card);\n  color: var(--card-foreground);\n}\n"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "long-labels-and-pictures",
+    "title": "Long labels and pictures",
+    "component": LongLabelsAndPictures,
+    "caption": [
+      {
+        "kind": "paragraph",
+        "spans": [
+          {
+            "kind": "text",
+            "text": "A label of unknown length, such as one an app or a model writes, binds "
+          },
+          {
+            "kind": "code",
+            "text": "wrap"
+          },
+          {
+            "kind": "text",
+            "text": ": it takes more lines, even inside a word as long as an address, reads from the start, and the button grows with it, never wider than its container. A picture above its caption binds "
+          },
+          {
+            "kind": "code",
+            "text": "stacked"
+          },
+          {
+            "kind": "text",
+            "text": ": the content in a column, edge to edge, the button's rounded corners clipping the picture; the caption's own padding spaces it. Here in a column as narrow as a phone's."
+          }
+        ]
+      }
+    ],
+    "shows": [
+      "@sima-palette/ui#NeatButton"
+    ],
+    "files": [
+      {
+        "name": "7-long-labels-and-pictures.example.ts",
+        "code": [
+          ["keyword","import"],["text"," { ChangeDetectionStrategy, Component } "],["keyword","from"],["text"," "],["string","'@angular/core'"],["text",";\n"],
+          ["keyword","import"],["text"," { NeatButton } "],["keyword","from"],["text"," "],["string","'@sima-palette/ui'"],["text",";\n\n@Component({\n  selector: "],
+          ["string","'app-long-labels-and-pictures'"],["text",",\n  imports: [NeatButton],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: "],
+          ["string","'./7-long-labels-and-pictures.example.html'"],["text",",\n  styleUrl: "],
+          ["string","'./long-labels-and-pictures.example.css'"],["text",",\n})\n"],
+          ["keyword","export"],["text"," "],["keyword","class"],["text"," LongLabelsAndPictures {}\n"]
+        ]
+      },
+      {
+        "name": "7-long-labels-and-pictures.example.html",
+        "code": [
+          ["text","<button neatButton type=\"button\" variant=\"outlined\" wrap>\n  Describe the truck at the crossing in more detail, and what it carries\n</button>\n<button neatButton type=\"button\" variant=\"outlined\" wrap>\n  https://board.local/recordings/camera-3/2026-12-25T10-42-07Z/clip-000412.mp4\n</button>\n<button neatButton type=\"button\" variant=\"outlined\" class=\"tile\" stacked wrap>\n  <img src=\"examples/shelf.webp\" alt=\"\" />\n  <span class=\"caption\">Kitchen shelf</span>\n</button>\n"]
+        ]
+      },
+      {
+        "name": "long-labels-and-pictures.example.css",
+        "code": [
+          ["comment","/* A column as narrow as a phone's, its buttons one under the other at their own widths. */"],["text","\n:host {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: var(--neat-space-3);\n  max-width: 16rem;\n}\n\n"],
+          ["comment","/* A tile's size is the app's: the button takes its content's. */"],["text","\n.tile {\n  inline-size: 9rem;\n}\n\n.tile img {\n  display: block;\n  inline-size: 100%;\n  aspect-ratio: 3 / 2;\n  object-fit: cover;\n}\n\n.caption {\n  padding: var(--neat-space-2);\n  text-align: center;\n}\n"]
         ]
       }
     ]

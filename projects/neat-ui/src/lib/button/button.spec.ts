@@ -57,6 +57,8 @@ const HELM_VARIANT_MARKERS: Record<NeatButtonVariant, string[]> = {
       [size]="size()"
       [iconOnly]="iconOnly()"
       [rounded]="rounded()"
+      [wrap]="wrap()"
+      [stacked]="stacked()"
       [disabled]="disabled()"
       [pressed]="pressed()"
       [attr.aria-disabled]="held() || null"
@@ -71,6 +73,8 @@ class ButtonHost {
   readonly size = signal<NeatButtonSize>('medium');
   readonly iconOnly = signal(false);
   readonly rounded = signal(false);
+  readonly wrap = signal(false);
+  readonly stacked = signal(false);
   readonly disabled = signal(false);
   readonly pressed = signal<boolean | undefined>(undefined);
   readonly held = signal(false);
@@ -140,10 +144,11 @@ const TOKEN_COLOR = /^([a-z-]+?)(?:\/(\d+))?$/;
 /** The variant chains the cascade below models. */
 const MODELED_VARIANTS = ['', 'dark', 'hover', 'dark:hover'];
 /**
- * States the contrast test does not cover, each one helm's button uses today: an open menu
- * (`aria-expanded`), keyboard focus and pressing. A color class carrying one is skipped.
+ * States the contrast test does not cover, each one helm's button or the kit's uses today: an open
+ * menu (`aria-expanded`), keyboard focus, pressing, and forced colors, where the browser replaces
+ * the theme's colors with the user's system colors. A color class carrying one is skipped.
  */
-const UNCOVERED_STATES = ['aria-expanded', 'focus-visible', 'active'];
+const UNCOVERED_STATES = ['aria-expanded', 'focus-visible', 'active', 'forced-colors'];
 /**
  * Variants that only scope a class to a child or an attribute, such as helm's
  * `[&_neat-icon:not([class*='text-'])]:text-[length:…]`. Skipped too, unless they mention dark or
@@ -414,6 +419,108 @@ describe('NeatButton', () => {
     expect(button.classList).not.toContain('min-h-12');
   });
 
+  it.each<[NeatButtonSize, string, string]>([
+    ['small', 'h-8', 'min-h-8'],
+    ['medium', 'h-9', 'min-h-9'],
+    ['large', 'h-10', 'min-h-10'],
+    ['touch', 'h-10', 'min-h-12'],
+  ])(
+    'wrap lets a %s button’s label take more lines, the button growing from its one-line %s',
+    async (size, height, minHeight) => {
+      const { fixture, host, button } = await renderButton((host) => host.size.set(size));
+      expect(button.classList).toContain('whitespace-nowrap');
+      expect(button.classList).not.toContain('min-h-8');
+
+      host.wrap.set(true);
+      await settle(fixture);
+
+      // The one-line height becomes the least one; the label wraps, even inside a word longer
+      // than the line, and reads from the start; the button is never wider than its container.
+      expect(button.classList).not.toContain(height);
+      expect([...button.classList]).toEqual(
+        expect.arrayContaining([
+          'h-auto',
+          minHeight,
+          'py-1',
+          'whitespace-normal',
+          'wrap-anywhere',
+          'text-start',
+          'justify-start',
+          'max-w-full',
+        ]),
+      );
+      expect(button.classList).not.toContain('whitespace-nowrap');
+      expect(button.classList).not.toContain('justify-center');
+    },
+  );
+
+  it('wrap leaves an icon-only button as it is: an icon has no lines', async () => {
+    const { button } = await renderButton((host) => {
+      host.iconOnly.set(true);
+      host.wrap.set(true);
+    });
+
+    expect(button.classList).toContain('size-9');
+    expect(button.classList).toContain('whitespace-nowrap');
+    expect(button.classList).not.toContain('h-auto');
+  });
+
+  it('stacked leaves an icon-only button as it is: an icon alone keeps its square', async () => {
+    const { button } = await renderButton((host) => {
+      host.iconOnly.set(true);
+      host.stacked.set(true);
+    });
+
+    expect(button.classList).toContain('size-9');
+    expect(button.classList).not.toContain('flex-col');
+    expect(button.classList).not.toContain('p-0');
+    expect(button.classList).not.toContain('h-auto');
+  });
+
+  it.each<NeatButtonSize>(['small', 'medium', 'large', 'touch'])(
+    'stacked puts a %s button’s content in a column, edge to edge: a picture above its caption',
+    async (size) => {
+      const { button } = await renderButton((host) => {
+        host.size.set(size);
+        host.wrap.set(true);
+        host.stacked.set(true);
+      });
+
+      expect([...button.classList]).toEqual(
+        expect.arrayContaining([
+          'flex-col',
+          'items-stretch',
+          'justify-start',
+          'gap-0',
+          'p-0',
+          'overflow-hidden',
+          'h-auto',
+        ]),
+      );
+      // Its content touches the edges, so no padding of the size or of wrap is left.
+      expect([...button.classList].filter((name) => /^(p[xy]?|gap)-(?!0$)/.test(name))).toEqual([]);
+      expect(button.classList).not.toContain('items-center');
+    },
+  );
+
+  it('stacked without wrap keeps its caption on one line, the column growing with its content', async () => {
+    const { button } = await renderButton((host) => {
+      host.size.set('small');
+      host.stacked.set(true);
+    });
+
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining(['flex-col', 'items-stretch', 'p-0', 'overflow-hidden', 'h-auto']),
+    );
+    // One line, as a button without wrap: the label neither wraps nor caps the button's width,
+    // and no least height of wrap's is set.
+    expect(button.classList).toContain('whitespace-nowrap');
+    expect(button.classList).not.toContain('whitespace-normal');
+    expect(button.classList).not.toContain('max-w-full');
+    expect(button.classList).not.toContain('min-h-8');
+    expect(button.classList).not.toContain('h-8');
+  });
+
   it('rounded makes the button a pill (a circle when iconOnly)', async () => {
     const { fixture, host, button } = await renderButton();
     expect(button.classList).not.toContain('rounded-full');
@@ -669,6 +776,64 @@ describe('NeatButton', () => {
           }
         }
       }
+    },
+  );
+
+  it.each(VARIANTS)(
+    '%s: pressed and disabled is dimmed to 75%%, less than the others, its text still 4.5:1',
+    async (variant) => {
+      const { fixture, host, button } = await renderButton((host) => {
+        host.variant.set(variant);
+        host.disabled.set(true);
+      });
+      // Not pressed: helm's half opacity, as any disabled button.
+      expect(button.classList).toContain('data-disabled:opacity-50');
+      expect(button.classList).not.toContain('data-disabled:opacity-75');
+
+      host.pressed.set(true);
+      await settle(fixture);
+      expect(button.hasAttribute('data-disabled')).toBe(true);
+      // 75% replaces the dimming (tailwind-merge drops the conflicting class): still a disabled
+      // look, and apart from the half-dimmed buttons beside it.
+      const classes = [...button.classList];
+      const dimmed = classes.filter((name) => name.startsWith('data-disabled:opacity-'));
+      expect(dimmed).toEqual(['data-disabled:opacity-75']);
+      // The element's opacity blends its fill and its text with the surface alike.
+      const opacity = 0.75;
+      for (const scheme of SCHEMES) {
+        for (const surface of SURFACES) {
+          const under = spartanThemeTokens(scheme)[surface];
+          const { fill, text } = colorsOf(classes, { scheme, hover: false }, surface);
+          const [shownFill, shownText] = [fill, text].map((c) => composite(c, opacity, under));
+          expect(
+            contrastRatio(shownText, shownFill),
+            `${variant}, ${scheme}, over ${surface}: ${shownText} on ${shownFill}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      // Still out of reach: no pointer, no Tab stop.
+      expect(button.disabled).toBe(true);
+      expect(button.classList).toContain('data-disabled:pointer-events-none');
+    },
+  );
+
+  it.each(VARIANTS)(
+    '%s: pressed shows in forced colors as the system highlight, hovered too, which a theme fill cannot',
+    async (variant) => {
+      const pressed = await classesOf(variant, true);
+      expect(pressed).toEqual(
+        expect.arrayContaining([
+          'forced-colors:bg-[Highlight]',
+          'forced-colors:text-[HighlightText]',
+          // The pressed look's own hover classes outrank the plain ones above.
+          'forced-colors:hover:bg-[Highlight]',
+          'forced-colors:hover:text-[HighlightText]',
+        ]),
+      );
+      // Only the pressed look: a button that is not pressed keeps the browser's forced colors.
+      expect(
+        (await classesOf(variant, false)).some((name) => name.startsWith('forced-colors:')),
+      ).toBe(false);
     },
   );
 

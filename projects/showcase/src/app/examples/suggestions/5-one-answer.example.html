@@ -1,0 +1,14 @@
+<p>Which car should the board follow?</p>
+<neat-suggestions
+  label="Which car"
+  [suggestions]="cars"
+  [chosen]="picked()"
+  [disabled]="picked() !== null"
+  (suggestionChosen)="picked.set($event)"
+/>
+@if (picked(); as car) {
+  <p>Following car {{ car.label }} (track {{ car.value }}).</p>
+  <button neatButton class="again" type="button" variant="text" (click)="picked.set(null)">
+    Ask again
+  </button>
+}

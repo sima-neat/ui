@@ -1315,6 +1315,24 @@ export const GROUPS: readonly TopicGroup[] = [
             },
           },
           {
+            id: 'suggestions',
+            label: 'Suggestions',
+            parts: [
+              'NeatSuggestions',
+              'NeatSuggestion',
+              'NeatSuggestionPick',
+              'NeatSuggestionsLayout',
+            ],
+            leads: ['NeatSuggestions'],
+            load: async () => {
+              const [api, examples] = await Promise.all([
+                import('./generated/api/chat'),
+                import('./generated/examples/suggestions'),
+              ]);
+              return { entries: [api.API], examples: examples.EXAMPLES };
+            },
+          },
+          {
             id: 'transcript',
             label: 'Transcript',
             parts: [
