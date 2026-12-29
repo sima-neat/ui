@@ -41,6 +41,14 @@ describe('neatStoredSignal', () => {
     expect(parse).toHaveBeenCalledExactlyOnceWith({ show: true, extra: 1 });
   });
 
+  it('starts at a stored null that parse accepts, not at its initial value', () => {
+    localStorage.setItem(KEY, 'null');
+
+    expect(neatStoredSignal<string | null>(KEY, 'initial', (stored) =>
+      stored === null || typeof stored === 'string' ? stored : undefined,
+    )()).toBeNull();
+  });
+
   it('keeps a set value for a new signal on the same key', () => {
     const first = neatStoredSignal(KEY, 3, level);
 

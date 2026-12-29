@@ -24,7 +24,8 @@ export function neatStoredSignal<T>(
   initial: T,
   parse: (stored: unknown) => T | undefined,
 ): WritableSignal<T> {
-  const value = signal(read(key, parse) ?? initial);
+  const stored = read(key, parse);
+  const value = signal(stored === undefined ? initial : stored.value);
   const set = value.set;
   // The signal itself, with its writes stored: it stays a real signal (`isSignal`, `asReadonly`).
   value.set = (next: T) => {
@@ -35,7 +36,9 @@ export function neatStoredSignal<T>(
   return value;
 }
 
-function read<T>(key: string, parse: (stored: unknown) => T | undefined): T | undefined {
+// The box keeps an accepted null apart from a refusal: parse answers undefined to refuse, and
+// null can be the value itself, so the two must not collapse into one another.
+function read<T>(key: string, parse: (stored: unknown) => T | undefined): { value: T } | undefined {
   const text = safeStorage.get(key);
   if (text === null) return undefined;
   let stored: unknown;
@@ -44,7 +47,8 @@ function read<T>(key: string, parse: (stored: unknown) => T | undefined): T | un
   } catch {
     return undefined; // Not JSON: as if nothing were stored.
   }
-  return parse(stored);
+  const value = parse(stored);
+  return value === undefined ? undefined : { value };
 }
 
 function write(key: string, value: unknown): void {
