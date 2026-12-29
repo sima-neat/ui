@@ -86,7 +86,7 @@ export async function* neatStreamPost(
         chunk = await reader.read();
       } catch (error) {
         if (signal?.aborted) return;
-        throw new NeatStreamError('connection_lost', describe(error));
+        throw new NeatStreamError('connection_lost', describe(error), answer.status);
       }
       if (signal?.aborted) return;
       if (chunk.done) break;
@@ -105,7 +105,7 @@ export async function* neatStreamPost(
     if (last === '[DONE]') return;
     if (last !== null) yield chunkOf(last, answer.status);
     // A complete reply ends with [DONE]; an answer that just stops was cut off.
-    throw new NeatStreamError('connection_lost', 'The reply was cut off.', null);
+    throw new NeatStreamError('connection_lost', 'The reply was cut off.', answer.status);
   } finally {
     signal?.removeEventListener('abort', cancel);
     cancel();
@@ -128,7 +128,7 @@ function chunkOf(data: string, status: number): unknown {
   try {
     chunk = JSON.parse(data);
   } catch {
-    throw new NeatStreamError('invalid_reply', 'The server sent a reply that is not JSON.');
+    throw new NeatStreamError('invalid_reply', 'The server sent a reply that is not JSON.', status);
   }
   const error = (chunk as { error?: { code?: unknown; message?: unknown } } | null)?.error;
   if (error && typeof error === 'object') {
