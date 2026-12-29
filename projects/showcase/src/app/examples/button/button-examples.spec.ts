@@ -6,6 +6,7 @@ import { TextActions } from './3-text-actions.example';
 import { States } from './4-states.example';
 import { Pressed } from './5-pressed.example';
 import { OnACard } from './6-on-a-card.example';
+import { LongLabelsAndPictures } from './7-long-labels-and-pictures.example';
 import { VARIANTS } from './variants';
 
 async function render<T>(component: new () => T): Promise<ComponentFixture<T>> {
@@ -129,5 +130,18 @@ describe('the button examples', () => {
     expect(Array.from(row.querySelectorAll('button'), (b) => b.textContent?.trim())).toEqual(
       VARIANTS,
     );
+  });
+
+  it('wrap long labels and stack a picture above its caption', async () => {
+    const fixture = await render(LongLabelsAndPictures);
+    const [sentence, address, tile] = buttons(fixture);
+
+    for (const button of [sentence, address, tile]) {
+      expect(button.classList).toContain('whitespace-normal');
+    }
+    expect(address.textContent?.trim()).toMatch(/^https:\/\/\S+$/);
+    expect(tile.classList).toContain('flex-col');
+    expect(tile.querySelector('img')?.getAttribute('src')).toBe('examples/shelf.webp');
+    expect(tile.textContent?.trim()).toBe('Kitchen shelf');
   });
 });

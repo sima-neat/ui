@@ -245,6 +245,177 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "suggestions",
+          "type": "readonly NeatSuggestion[]",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Suggestions under the message ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestion",
+                  "name": "NeatSuggestion"
+                },
+                {
+                  "kind": "text",
+                  "text": "), shown once it is "
+                },
+                {
+                  "kind": "code",
+                  "text": "done"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "stopped"
+                },
+                {
+                  "kind": "text",
+                  "text": ": the board's candidates to pick from, questions to ask next. The transcript reports a tap ("
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestionChosen"
+                },
+                {
+                  "kind": "text",
+                  "text": "), shows the suggestion chosen and stops the group taking taps; they stop too once a later message is in the conversation. Replacing them with other suggestions (other labels or images) starts the group afresh, as does the reply asked again (seen "
+                },
+                {
+                  "kind": "code",
+                  "text": "waiting"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "streaming"
+                },
+                {
+                  "kind": "text",
+                  "text": " again); other values alone keep the suggestion chosen, so a new question takes a new message (id), new labels or images, or the reply asked again."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsStay",
+          "type": "boolean",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions stay active after a tap, nothing marked as chosen: for suggestions with an effect of their own that may be tapped again, such as \"Show more\". A later message still ends them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLayout",
+          "type": "NeatSuggestionsLayout",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the suggestions are laid out ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestionsLayout",
+                  "name": "NeatSuggestionsLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, picks from them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions' group's accessible name, such as the question they answer (\"Which car\"); \"Suggestions\" by default. Not shown: the message above them is their visible question."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsSize",
+          "type": "NeatButtonSize",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The size of the suggestions' buttons ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatButtonSize",
+                  "name": "NeatButtonSize"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, keeps them compact, "
+                },
+                {
+                  "kind": "code",
+                  "text": "touch"
+                },
+                {
+                  "kind": "text",
+                  "text": " makes each a 48 px target."
+                }
+              ]
+            }
+          ]
         }
       ],
       "doc": [
@@ -789,6 +960,126 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
+              "text": "Suggestions:",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " a message's "
+            },
+            {
+              "kind": "code",
+              "text": "suggestions"
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatSuggestion",
+              "name": "NeatSuggestion"
+            },
+            {
+              "kind": "text",
+              "text": ") show under it, after the app's footer, once it is "
+            },
+            {
+              "kind": "code",
+              "text": "done"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "stopped"
+            },
+            {
+              "kind": "text",
+              "text": ", as a "
+            },
+            {
+              "kind": "code",
+              "text": "neat-suggestions"
+            },
+            {
+              "kind": "text",
+              "text": " group laid out by the message's "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsLayout"
+            },
+            {
+              "kind": "text",
+              "text": ", named by its "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsLabel"
+            },
+            {
+              "kind": "text",
+              "text": " and sized by its "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsSize"
+            },
+            {
+              "kind": "text",
+              "text": "; "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionChosen"
+            },
+            {
+              "kind": "text",
+              "text": " reports a tap with its message ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatSuggestionPick",
+              "name": "NeatSuggestionPick"
+            },
+            {
+              "kind": "text",
+              "text": "), and the app decides what the tap does (send the label as a question, or anything else). By default a group takes one answer: the tap marks the suggestion chosen and the group stops taking taps, the chosen suggestion shown as pressed. A message with "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsStay"
+            },
+            {
+              "kind": "text",
+              "text": " keeps its group active and marks nothing. Either way a group stops taking taps once a later message is in the conversation. "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsActive"
+            },
+            {
+              "kind": "text",
+              "text": " lets the app overrule both rules for any message. The chosen suggestion is kept by message id, so it survives new copies of the messages, and is forgotten when the message's suggestions change (other labels or images), when the message is seen waiting or streaming again (a reply asked again comes back with its suggestions active) or when it goes. A group that stops taking taps while the keyboard's focus is on it hands the focus on to where Tab would go next (usually the message box), or to the log; a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the browser's judgment ("
+            },
+            {
+              "kind": "code",
+              "text": ":focus-visible"
+            },
+            {
+              "kind": "text",
+              "text": "): a screen reader's browse mode and voice control tap as a pointer does and keep their own place."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
               "text": "For assistive technology",
               "strong": true
             },
@@ -810,7 +1101,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Latest leaves the focus on the log."
+              "text": " that is not live, so a reply is not read token by token, and a tab stop, so it scrolls by keys; once a reply is done, a polite announcement reads \"Reply finished:\" and its beginning, and \"Reply failed:\" and why when it fails. Suggestions are announced by their number, after the group's name when the message gives one (\"Which car: 4 suggestions\"), not read out, once when they appear taking taps and once when a group starts taking taps again (the app's "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsActive"
+            },
+            {
+              "kind": "text",
+              "text": ", a later message gone); groups that come in the same render are each announced. The conversation the transcript is first drawn with announces nothing; one that arrives after a first render without messages (loaded later) announces the suggestions taking taps, usually its last message's. Latest leaves the focus on the log."
             }
           ]
         }
@@ -1150,6 +1449,68 @@ export const API: DocsEntry = {
                 {
                   "kind": "code",
                   "text": "sentence"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsActive",
+          "type": "(message: NeatChatMessage) => boolean | undefined",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's say over whether a message's suggestions take a tap, asked for each message that shows them: true makes them active, false inactive, and undefined (or no function, the default) leaves the transcript's rule, active until one is chosen (unless "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestionsStay"
+                },
+                {
+                  "kind": "text",
+                  "text": ") and while no later message exists. It may read signals: the transcript asks again when they change."
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "language": "ts",
+              "code": "// The board still waits for an answer to its question, whatever came after it.\nreadonly suggestionsActive = (message: NeatChatMessage) =>\n  message.id === this.board.openQuestion() || undefined;"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "suggestionChosen",
+          "type": "NeatSuggestionPick",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A suggestion under a message was tapped ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestionPick",
+                  "name": "NeatSuggestionPick"
+                },
+                {
+                  "kind": "text",
+                  "text": "): the message, and the suggestion as it is in the message's "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
                 },
                 {
                   "kind": "text",
@@ -1530,6 +1891,133 @@ export const API: DocsEntry = {
           "kind": "paragraph",
           "spans": [
             {
+              "kind": "text",
+              "text": "Suggestions",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " ("
+            },
+            {
+              "kind": "code",
+              "text": "suggestions"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatSuggestion",
+              "name": "NeatSuggestion"
+            },
+            {
+              "kind": "text",
+              "text": "): questions to ask or anything else to tap instead of typing, such as starters when a chat begins, shown above the pictures and the text, inside the box's edge, as a "
+            },
+            {
+              "kind": "code",
+              "text": "neat-suggestions"
+            },
+            {
+              "kind": "text",
+              "text": " group laid out by "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsLayout"
+            },
+            {
+              "kind": "text",
+              "text": " and sized by "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsSize"
+            },
+            {
+              "kind": "text",
+              "text": ", under a heading when "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsLabel"
+            },
+            {
+              "kind": "text",
+              "text": " gives one. The box reports a tap ("
+            },
+            {
+              "kind": "code",
+              "text": "suggestionChosen"
+            },
+            {
+              "kind": "text",
+              "text": "); the app decides what it does (send the label as a question, or anything else) and when the suggestions go. By default they take one answer: the tap marks the suggestion chosen and the group stops taking taps; with "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsStay"
+            },
+            {
+              "kind": "text",
+              "text": " it stays active and marks nothing (a \"Show more\"). "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsDisabled"
+            },
+            {
+              "kind": "text",
+              "text": " and the box's "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " stop taps too; while the board works they keep taking them, since what a tap does is the app's. The chosen one is kept while the app gives the same array and forgotten when it gives another, even one with the same labels: a new array is a new question. So to ask again, give the suggestions as a new array ("
+            },
+            {
+              "kind": "code",
+              "text": "[...questions]"
+            },
+            {
+              "kind": "text",
+              "text": "); the same array given again, as a constant is, is still answered. A group that stops taking taps or goes while the keyboard's focus is on it hands the focus on to where Tab goes next (the text, usually, also when the app clears the suggestions in answer to the tap); a finger's or a mouse's tap leaves the focus alone, so a phone opens no keyboard. Whether the focus came from the keyboard is the browser's judgment ("
+            },
+            {
+              "kind": "code",
+              "text": ":focus-visible"
+            },
+            {
+              "kind": "text",
+              "text": "): a screen reader's browse mode and voice control tap as a pointer does. Suggestions are announced once by their number, after their heading when they have one (\"You could ask: 3 suggestions\"), when they come taking taps and when they start taking taps again ("
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "suggestionsDisabled"
+            },
+            {
+              "kind": "text",
+              "text": " turned off), not those the box is first drawn with. None draw nothing."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
               "kind": "code",
               "text": "text"
             },
@@ -1827,6 +2315,154 @@ export const API: DocsEntry = {
               ]
             }
           ]
+        },
+        {
+          "name": "suggestions",
+          "type": "readonly NeatSuggestion[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Suggestions above the text, one button each ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestion",
+                  "name": "NeatSuggestion"
+                },
+                {
+                  "kind": "text",
+                  "text": "); none, the default, draw none. A new array is a new question, its suggestions taking taps again; the same array given again keeps its chosen one."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions' heading, such as \"You could ask\", which names their group; none by default."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsDisabled",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions take no tap: they stay in view, dimmed and out of the Tab order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsLayout",
+          "type": "NeatSuggestionsLayout",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How the suggestions are laid out ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestionsLayout",
+                  "name": "NeatSuggestionsLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, by them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsSize",
+          "type": "NeatButtonSize",
+          "default": "'small'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The size of the suggestions' buttons ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatButtonSize",
+                  "name": "NeatButtonSize"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, keeps the box compact; "
+                },
+                {
+                  "kind": "code",
+                  "text": "touch"
+                },
+                {
+                  "kind": "text",
+                  "text": " makes each a 48 px target, for a kiosk or a phone."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionsStay",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions stay active after a tap, nothing marked as chosen, as for a \"Show more\"."
+                }
+              ]
+            }
+          ]
         }
       ],
       "models": [
@@ -1935,6 +2571,29 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "Stop reading aloud was pressed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestionChosen",
+          "type": "NeatSuggestion",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A suggestion was tapped: the suggestion itself, as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
                 }
               ]
             }
@@ -2530,6 +3189,778 @@ export const API: DocsEntry = {
         }
       ],
       "source": "projects/neat-ui/chat/src/lib/push-to-talk.ts"
+    },
+    {
+      "name": "NeatSuggestion",
+      "kind": "interface",
+      "typeParameters": [
+        "T = unknown"
+      ],
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The text on its button and the button's name, which a voice command says; also the image's alternative text."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "type": "T",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the app needs to act on the tap: any type, never read by the kit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A picture shown above the label, such as a crop of the object it names: an address an "
+                },
+                {
+                  "kind": "code",
+                  "text": "img"
+                },
+                {
+                  "kind": "text",
+                  "text": " shows, a data URL included. A suggestion with an image lays an "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": " group out as tiles; a "
+                },
+                {
+                  "kind": "code",
+                  "text": "row"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "column"
+                },
+                {
+                  "kind": "text",
+                  "text": " the app forces shows no images."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What the suggestion stands for, said by a screen reader after the label (the button's description), never shown: what a number or a picture means, such as \"the red sedan\" for car 1. The label stays the button's name."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A suggestion: something the visitor can tap instead of typing, such as a number to pick a candidate by or a question to ask next. The app sets every suggestion and handles its tap; the kit only shows "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": " (and "
+            },
+            {
+              "kind": "code",
+              "text": "image"
+            },
+            {
+              "kind": "text",
+              "text": ") and hands the suggestion back as it was given, "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " untouched."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
+    },
+    {
+      "name": "NeatSuggestionPick",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "message",
+          "type": "NeatChatMessage",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The message the suggestion is under, as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "messages"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "suggestion",
+          "type": "NeatSuggestion",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestion tapped, as it is in the message's "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A suggestion under a message that a tap (or Enter or Space) chose: the message, and the suggestion as it is in the message's "
+            },
+            {
+              "kind": "code",
+              "text": "suggestions"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
+    },
+    {
+      "name": "NeatSuggestions",
+      "kind": "component",
+      "typeParameters": [
+        "T = unknown"
+      ],
+      "selector": "neat-suggestions",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A group of suggestions: what the visitor taps instead of typing, such as the numbers of the candidates a board asks about, or questions to ask next."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-suggestions\n  label=\"Which car\"\n  [suggestions]=\"cars\"\n  [chosen]=\"picked()\"\n  [disabled]=\"picked() !== null\"\n  (suggestionChosen)=\"follow($event)\"\n/>"
+        },
+        {
+          "kind": "code",
+          "language": "ts",
+          "code": "readonly cars: NeatSuggestion<number>[] = [\n  { label: '1', value: 11 },\n  { label: '2', value: 12 },\n];\nreadonly picked = signal<NeatSuggestion<number> | null>(null);\n\nfollow(suggestion: NeatSuggestion<number>): void {\n  this.picked.set(suggestion);\n  this.board.follow(suggestion.value);\n}"
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "The app sets every suggestion ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatSuggestion",
+              "name": "NeatSuggestion"
+            },
+            {
+              "kind": "text",
+              "text": ": a label, a value of any type, an optional image and description) and decides what a tap does: send the label as a question, or anything else. The kit shows them and emits the tapped suggestion as it was given, nothing more."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Layout",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " follows the content unless "
+            },
+            {
+              "kind": "code",
+              "text": "layout"
+            },
+            {
+              "kind": "text",
+              "text": " says otherwise ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatSuggestionsLayout",
+              "name": "NeatSuggestionsLayout"
+            },
+            {
+              "kind": "text",
+              "text": "): the labels side by side in a row that wraps, each button as wide as its label, and an image makes it tiles, each its image above its label (a suggestion without one gets a placeholder). A label wider than the place wraps inside its button. A "
+            },
+            {
+              "kind": "code",
+              "text": "column"
+            },
+            {
+              "kind": "text",
+              "text": " of full-width buttons, one per line, is the app's to ask for. Images show only as tiles: a "
+            },
+            {
+              "kind": "code",
+              "text": "row"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "column"
+            },
+            {
+              "kind": "text",
+              "text": " the app forces shows the labels alone. Tiles take the width of the box around the group, so give that box a width: in a box sized by its content (an inline block, a flex item without a width) they stand in one column."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Keyboard and screen readers:",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " a group named by "
+            },
+            {
+              "kind": "code",
+              "text": "label"
+            },
+            {
+              "kind": "text",
+              "text": ", one button per suggestion, so Tab reaches each and Enter or Space taps it. A button's name is its label, also as a tile (the image's alternative text), so a voice command says what the button shows; a suggestion's "
+            },
+            {
+              "kind": "code",
+              "text": "description"
+            },
+            {
+              "kind": "text",
+              "text": " is said after it, as the button's description (the car a number stands for)."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "After a tap",
+              "strong": true
+            },
+            {
+              "kind": "text",
+              "text": " the app decides: to take one answer, it sets "
+            },
+            {
+              "kind": "code",
+              "text": "chosen"
+            },
+            {
+              "kind": "text",
+              "text": " to the tapped suggestion and "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": ", and the group stays in view with the chosen suggestion shown as pressed; to keep the group active (a \"Show more\"), it sets neither. While "
+            },
+            {
+              "kind": "code",
+              "text": "disabled"
+            },
+            {
+              "kind": "text",
+              "text": ", the buttons take no tap and leave the Tab order. A group that stops taking taps while the keyboard's focus is on one of its buttons hands the focus on to where Tab would go next, which a disabled button would drop to the page; a finger's or a mouse's tap leaves the focus alone. Whether the focus came from the keyboard is the browser's judgment ("
+            },
+            {
+              "kind": "code",
+              "text": ":focus-visible"
+            },
+            {
+              "kind": "text",
+              "text": "): a screen reader in browse mode or a voice command that taps a suggestion counts as a pointer, so the focus is left alone, and those tools keep their own place on the page."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Its buttons are the kit's "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatButton",
+              "name": "NeatButton"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "outlined"
+            },
+            {
+              "kind": "text",
+              "text": " (an outline shows on a card in both themes, where the "
+            },
+            {
+              "kind": "code",
+              "text": "secondary"
+            },
+            {
+              "kind": "text",
+              "text": " fill is the card's own color in dark) and "
+            },
+            {
+              "kind": "code",
+              "text": "small"
+            },
+            {
+              "kind": "text",
+              "text": " unless "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " says otherwise ("
+            },
+            {
+              "kind": "code",
+              "text": "touch"
+            },
+            {
+              "kind": "text",
+              "text": " for a kiosk or a phone), with "
+            },
+            {
+              "kind": "code",
+              "text": "wrap"
+            },
+            {
+              "kind": "text",
+              "text": ", since an app or a model writes the labels and their length is not known, and as tiles "
+            },
+            {
+              "kind": "code",
+              "text": "stacked"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "An empty "
+            },
+            {
+              "kind": "code",
+              "text": "suggestions"
+            },
+            {
+              "kind": "text",
+              "text": " draws nothing, and the host is no group then."
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "suggestions",
+          "type": "readonly NeatSuggestion<T>[]",
+          "required": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestions, in their order: one button each."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "layout",
+          "type": "NeatSuggestionsLayout",
+          "default": "'auto'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "How they are laid out ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatSuggestionsLayout",
+                  "name": "NeatSuggestionsLayout"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "auto"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, picks "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " when any suggestion has an image, else "
+                },
+                {
+                  "kind": "code",
+                  "text": "row"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "transform": "booleanAttribute",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "No tap: the buttons stay in view, dimmed and out of the Tab order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "chosen",
+          "type": "NeatSuggestion<T> | null",
+          "default": "null",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The suggestion to show as chosen, pressed, also while "
+                },
+                {
+                  "kind": "code",
+                  "text": "disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": ": one of "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the same object (given twice, its first button). One that is not among them (the app replaced the suggestions) marks nothing. While one is shown, every button of the group says whether it is the chosen one ("
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-pressed"
+                },
+                {
+                  "kind": "text",
+                  "text": ")."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The group's accessible name, such as the question the suggestions answer (\"Which car\"); \"Suggestions\" when none is given, or an empty one."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "type": "NeatButtonSize",
+          "default": "'small'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The buttons' size ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatButtonSize",
+                  "name": "NeatButtonSize"
+                },
+                {
+                  "kind": "text",
+                  "text": "): "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the default, keeps the group compact; "
+                },
+                {
+                  "kind": "code",
+                  "text": "touch"
+                },
+                {
+                  "kind": "text",
+                  "text": " makes each a 48 px target, for a kiosk or a phone."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "suggestionChosen",
+          "type": "NeatSuggestion<T>",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A suggestion was tapped: the suggestion itself, as it is in "
+                },
+                {
+                  "kind": "code",
+                  "text": "suggestions"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/suggestions.ts"
+    },
+    {
+      "name": "NeatSuggestionsLayout",
+      "kind": "type",
+      "definition": "'auto' | 'row' | 'column' | 'tiles'",
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "How a group of suggestions is laid out:"
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "code",
+                "text": "auto"
+              },
+              {
+                "kind": "text",
+                "text": ", the default: "
+              },
+              {
+                "kind": "code",
+                "text": "tiles"
+              },
+              {
+                "kind": "text",
+                "text": " when any suggestion has an image, else "
+              },
+              {
+                "kind": "code",
+                "text": "row"
+              },
+              {
+                "kind": "text",
+                "text": ";"
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "row"
+              },
+              {
+                "kind": "text",
+                "text": ": side by side, wrapping onto the next line, each as wide as its label, labels alone (no images);"
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "column"
+              },
+              {
+                "kind": "text",
+                "text": ": one per line, across the width, labels alone (no images); never picked by "
+              },
+              {
+                "kind": "code",
+                "text": "auto"
+              },
+              {
+                "kind": "text",
+                "text": ";"
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "tiles"
+              },
+              {
+                "kind": "text",
+                "text": ": a grid of tiles, each its image above its label, a placeholder where a suggestion has none."
+              }
+            ]
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/chat/src/lib/types.ts"
     },
     {
       "name": "pictureFromFile",

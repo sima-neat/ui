@@ -224,6 +224,7 @@ export interface NeatFrameStats extends NeatMetadataQueueStats {
     '[attr.data-mirrored]': 'mirror() ? "" : null',
     '[attr.data-flipped]': 'flipVertical() ? "" : null',
     '[attr.data-frames]': 'playsFrames() ? "" : null',
+    '[attr.data-exact]': 'exactOverlays() && !playsFrames() ? "" : null',
   },
   template: `
     <video #video class="video" autoplay playsinline [muted]="true"></video>
@@ -330,6 +331,43 @@ export class NeatVideoTile {
    */
   readonly flipVertical = input(false);
   /**
+   * Draws each frame's picture and its overlays together, so they appear on the same screen
+   * refresh. Off by default.
+   *
+   * By default the browser shows the video itself, and the tile draws the overlays on a canvas over
+   * it. The two reach the screen separately. When a new frame appears, its overlays can follow a
+   * screen refresh later, or two while the page is busy. Until then the screen shows the new
+   * picture with the overlays of the frame before, so a box around something fast seems to trail
+   * it. The overlays are matched to the same frame either way; only when they appear differs.
+   *
+   * With `exactOverlays`, the tile copies each presented frame onto a canvas just before it draws
+   * the overlays, so the picture and its overlays change in one step:
+   *
+   * ```html
+   * <neat-video-tile [source]="source" exactOverlays />
+   * ```
+   *
+   * In recordings of one 15 fps tile on a laptop, a box was one frame behind for 28 to 38 % of the
+   * time without it, and for less than 1 % with it.
+   *
+   * The trade-off:
+   *
+   * - **More work.** Each frame costs a copy on the page's main thread, on top of playing the
+   *   video. That adds up with many tiles, large pictures or a slow CPU, so measure it with your
+   *   own.
+   * - **The picture waits for the page.** While something blocks the main thread, the picture
+   *   stands still, where the video alone would play on.
+   * - **A little more delay.** The copy reaches the screen with the overlays, so expect the picture
+   *   a screen refresh or so later than the video alone.
+   *
+   * Turn it on where an overlay must sit exactly on its frame, such as a few large tiles or a
+   * review view. Leave it off in a dense grid, or where the picture must never stall.
+   *
+   * It changes nothing for encoded frames (`NeatTileSource.frames`), which the tile always draws
+   * together with their overlays. Turned on while a stream plays, it applies from the next frame.
+   */
+  readonly exactOverlays = input(false, { transform: booleanAttribute });
+  /**
    * Called once for each presented frame, with what the overlay drew (`NeatTileFrame`).
    *
    * It is for an app that acts on a frame's metadata in step with the picture, such as counting
@@ -395,13 +433,16 @@ export class NeatVideoTile {
   private frameSettings: NeatOverlaySettings = NEAT_OVERLAY_DEFAULTS;
   private frameRetentionMs = 0;
   private frameListenerFn: NeatTileFrameListener | null = null;
+  private exactPicture = false;
   private overlayState: NeatOverlayState | null = null;
   private currentState: NeatTileState = 'empty';
 
   private canvas: HTMLCanvasElement | null = null;
   private context: CanvasRenderingContext2D | null = null;
-  /** The frames canvas's context, taken on the first run of encoded frames. */
+  /** The frames canvas's context, taken on the first encoded frames or the first copy. */
   private framesContext: CanvasRenderingContext2D | null = null;
+  /** Whether the frames canvas holds a copy of a stream's frame, which `exactOverlays` made. */
+  private pictureCopied = false;
   /**
    * The shown picture's size in either mode, 0 before it is known: the video's, or the last drawn
    * frame's.
@@ -448,6 +489,8 @@ export class NeatVideoTile {
       this.view.mirror = this.mirror();
       this.view.flipVertical = this.flipVertical();
       this.frameListenerFn = this.frameListener();
+      this.exactPicture = this.exactOverlays();
+      if (!this.exactPicture) untracked(() => this.releasePicture());
     });
     // After render, so the bar `bars` adds is in the document. The query is read untracked: it
     // only changes with `bars`, and tracking it would reschedule this on every teardown too.
@@ -630,6 +673,7 @@ export class NeatVideoTile {
         video,
         (frame) => {
           this.setPictureSize(video.videoWidth, video.videoHeight);
+          if (this.exactPicture) this.copyPicture(video);
           this.present(frame);
         },
         () => this.clearOverlays(),
@@ -657,6 +701,8 @@ export class NeatVideoTile {
     return () => {
       stopFrames();
       this.playsFrames.set(false);
+      // `exactOverlays` shows this canvas over a stream, which the last frame must not cover.
+      this.sizePictureCanvas(0, 0);
     };
   }
 
@@ -682,13 +728,39 @@ export class NeatVideoTile {
   private drawPicture({ bitmap, rtpTimestamp, now }: DecodedFrame): void {
     if (bitmap.width !== this.pictureWidth || bitmap.height !== this.pictureHeight) {
       this.setPictureSize(bitmap.width, bitmap.height);
-      const canvas = this.framesElement().nativeElement;
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
+      this.sizePictureCanvas(bitmap.width, bitmap.height);
       this.updateVideoBox();
     }
     this.framesContext?.drawImage(bitmap, 0, 0);
     this.present({ now, rtpTimestamp });
+  }
+
+  /**
+   * Copies the video's current frame onto the frames canvas, for `exactOverlays`: the canvas covers
+   * the video, so the picture changes in the same step as the overlays drawn right after.
+   */
+  private copyPicture(video: HTMLVideoElement): void {
+    const { videoWidth, videoHeight } = video;
+    if (videoWidth === 0 || videoHeight === 0) return;
+    this.sizePictureCanvas(videoWidth, videoHeight);
+    this.framesContext ??= this.framesElement().nativeElement.getContext('2d');
+    this.framesContext?.drawImage(video, 0, 0);
+    this.pictureCopied = true;
+  }
+
+  /** Empties the frames canvas of the copies `exactOverlays` made, so none shows later. */
+  private releasePicture(): void {
+    if (!this.pictureCopied) return;
+    this.pictureCopied = false;
+    this.sizePictureCanvas(0, 0);
+  }
+
+  /** The frames canvas's backing store is the picture's own size, set only when that changes. */
+  private sizePictureCanvas(width: number, height: number): void {
+    const canvas = this.framesElement().nativeElement;
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width;
+    canvas.height = height;
   }
 
   /**
@@ -710,6 +782,7 @@ export class NeatVideoTile {
     this.playing.stop();
     this.playing = null;
     this.setPictureSize(0, 0);
+    this.releasePicture();
     if (this.staleTimer !== null) clearTimeout(this.staleTimer);
     this.staleTimer = null;
     this.clearOverlays();

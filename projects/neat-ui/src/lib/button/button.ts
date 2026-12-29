@@ -102,22 +102,49 @@ const VARIANTS: Record<
   },
 };
 
-/** The kit's sizes in Spartan's vocabulary, for buttons with a label and for icon-only ones. */
+/**
+ * The kit's sizes in Spartan's vocabulary, for buttons with a label and for icon-only ones, and
+ * each size's one-line height as the least height of a `wrap` button (helm's `h-*` as `min-h-*`).
+ */
 const SIZES: Record<
   NeatButtonSize,
-  { spartan: SpartanSize; spartanIconOnly: SpartanSize; extra?: string; extraIconOnly?: string }
+  {
+    spartan: SpartanSize;
+    spartanIconOnly: SpartanSize;
+    minHeight: string;
+    extra?: string;
+    extraIconOnly?: string;
+  }
 > = {
-  small: { spartan: 'sm', spartanIconOnly: 'icon-sm' },
-  medium: { spartan: 'default', spartanIconOnly: 'icon' },
-  large: { spartan: 'lg', spartanIconOnly: 'icon-lg' },
+  small: { spartan: 'sm', spartanIconOnly: 'icon-sm', minHeight: 'min-h-8' },
+  medium: { spartan: 'default', spartanIconOnly: 'icon', minHeight: 'min-h-9' },
+  large: { spartan: 'lg', spartanIconOnly: 'icon-lg', minHeight: 'min-h-10' },
   // Spartan stops at 2.5rem. These replace its height (tailwind-merge drops the conflicting class).
   touch: {
     spartan: 'lg',
     spartanIconOnly: 'icon-lg',
+    minHeight: 'min-h-12',
     extra: 'h-auto min-h-12 min-w-12',
     extraIconOnly: 'size-12',
   },
 };
+
+/**
+ * A label that may take more lines (`wrap`): the size's height becomes its least one (`min-h-*`,
+ * from `SIZES`) and the button grows with its lines, a little room above and below them. The label
+ * wraps, even inside a word longer than the line (an address), reads from the start as text does,
+ * and the button is never wider than its container. Helm's button is one line at a fixed height
+ * (`whitespace-nowrap`, `h-*`), which a label an app or a model writes, of a length no one knows,
+ * overflows.
+ */
+const WRAP = 'h-auto py-1 whitespace-normal wrap-anywhere text-start justify-start max-w-full';
+
+/**
+ * Content in a column, edge to edge (`stacked`): a picture above its caption, the picture reaching
+ * the button's edges, which its rounded corners clip. The content's own elements set their spacing.
+ * Helm's button is a centered row with padding, for a label and an icon beside it.
+ */
+const STACKED = 'h-auto flex-col items-stretch justify-start gap-0 p-0 overflow-hidden';
 
 /**
  * The pressed look, the same for every variant: the page's inverse (`foreground` fill, `background`
@@ -135,9 +162,21 @@ const SIZES: Record<
  * It sets the color in all four chains the variants use (rest, hover, dark, dark hover) so that
  * the merge replaces whatever the variant's classes set there. Hover does not change a pressed
  * button: a lighter or darker fill would fall back towards the rest look.
+ *
+ * A pressed button that is also `disabled` (a choice kept after its group stopped taking taps, a
+ * selected place whose pin is hidden) is dimmed less than other disabled buttons, to 75% rather
+ * than helm's 50%: it still reads as disabled, and it stands out from the half-dimmed buttons
+ * beside it. Helm's 50% would bring its text to 3.7:1 in light; at 75% the spec holds it to 4.5:1
+ * in both schemes, over background and card.
+ *
+ * In forced colors (Windows' contrast themes) the browser replaces the theme's colors, and a fill is
+ * all that tells pressed from not: the system's highlight pair (`Highlight` fill, `HighlightText`
+ * text) stands for it there, as a selected item shows in the user's own colors, hovered too: the
+ * `hover:` classes above outrank a plain `forced-colors:` one, so the hover has its own, which
+ * comes after `dark:hover:` at the same specificity and wins in both schemes.
  */
 const PRESSED =
-  'bg-foreground text-background hover:bg-foreground hover:text-background dark:bg-foreground dark:text-background dark:hover:bg-foreground dark:hover:text-background';
+  'bg-foreground text-background hover:bg-foreground hover:text-background dark:bg-foreground dark:text-background dark:hover:bg-foreground dark:hover:text-background data-disabled:opacity-75 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:hover:bg-[Highlight] forced-colors:hover:text-[HighlightText]';
 
 /**
  * The look of a button that is `aria-disabled` rather than `disabled`: dimmed as helm dims a
@@ -159,6 +198,10 @@ const HELD = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
  *
  * Its content is the label, a `neat-icon`, or both. An icon-only button needs an `aria-label`, and
  * usually a `neatTooltip` with the same text.
+ *
+ * A label is one line by default. Set `wrap` for a label of unknown length (a suggestion a model
+ * wrote): it takes more lines and the button grows with it. Set `stacked` for a picture above its
+ * caption, edge to edge.
  *
  * A toggle button binds `pressed`, which sets `aria-pressed` and the pressed look. Leave `pressed`
  * unset on a button that is no toggle: `aria-pressed="false"` would announce it as one.
@@ -194,6 +237,20 @@ export class NeatButton {
   /** Fully rounded ends: a pill, or a circle when `iconOnly`. */
   readonly rounded = input(false, { transform: booleanAttribute });
   /**
+   * The label may take more lines: it wraps to the button's container, even inside a long word,
+   * reads from the start, and the button grows with it, at least the size's one-line height. For a
+   * label whose length the app does not know, such as a suggestion a model wrote. No effect with
+   * `iconOnly`.
+   */
+  readonly wrap = input(false, { transform: booleanAttribute });
+  /**
+   * The content in a column, edge to edge, such as a picture above its caption: no padding and no
+   * gap, the picture clipped by the button's rounded corners. The content's own elements set their
+   * spacing (the caption's padding). With `wrap`, the caption wraps too. No effect with
+   * `iconOnly`: an icon alone keeps its square.
+   */
+  readonly stacked = input(false, { transform: booleanAttribute });
+  /**
    * A toggle's state: `aria-pressed` and the pressed look.
    *
    * Leave it undefined for a button that is not a toggle. It is only for `button[neatButton]`:
@@ -203,6 +260,10 @@ export class NeatButton {
    * least distinct. Against its resting fill, primary's is 2.78:1 in dark, success's 2.86:1 in
    * light and 2.0:1 in dark, and danger's 2.87:1 in light and 2.48:1 in dark. Put toggles on the
    * other variants.
+   *
+   * A pressed button that is `disabled` is dimmed to 75%, less than other disabled buttons (50%),
+   * so a choice that can no longer change stands out and still reads as disabled. In forced colors
+   * the pressed look is the system's highlight, at rest and hovered.
    */
   readonly pressed = input<boolean | undefined>(undefined);
 
@@ -220,6 +281,9 @@ export class NeatButton {
       variant.focus,
       HELD,
       iconOnly ? size.extraIconOnly : size.extra,
+      this.wrap() && !iconOnly && WRAP,
+      this.wrap() && !iconOnly && size.minHeight,
+      this.stacked() && !iconOnly && STACKED,
       this.rounded() && 'rounded-full',
       this.pressed() && PRESSED,
     );

@@ -477,6 +477,13 @@ Also: [Code block](docs/components/code-block.md), [Collapsible](docs/components
 <table>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="docs/components/suggestions.md"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/suggestions/pictures-under-a-message.dark.webp">
+<img src="docs/images/suggestions/pictures-under-a-message.light.webp" alt="Suggestions: Pictures under a message">
+</picture></a><br>
+<a href="docs/components/suggestions.md"><b>Suggestions</b></a>
+</td>
+<td align="center" valign="top" width="33%">
 <a href="docs/components/transcript.md"><picture>
 <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/transcript/conversation.dark.webp">
 <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/transcript/conversation.light.webp">

@@ -10,13 +10,13 @@ import {
   type NeatSpeech,
   type NeatTextMotion,
 } from '@sima-palette/ui/markdown';
-import { steppedFrames } from './chat.testing';
+import { steppedFrames, tabTo, pressEnter, tapByKeys, tapByPointer } from './chat.testing';
 import { CHAT_CLOCK } from './chat-clock';
 import { HeardArrival } from './heard';
 import { type NeatPictureMotion, PictureReading } from './picture-reading';
 import { NeatChatErrorActions, NeatChatMessageFooter, NeatChatTranscript } from './transcript';
 import { TRANSCRIPT_CLASSES } from './transcript-classes';
-import type { NeatChatMessage } from './types';
+import type { NeatChatMessage, NeatSuggestion, NeatSuggestionPick } from './types';
 import transcriptStyles from './transcript.css' with { loader: 'text' };
 
 @Component({
@@ -32,6 +32,8 @@ import transcriptStyles from './transcript.css' with { loader: 'text' };
       [speakingMotion]="speakingMotion()"
       [pictureScale]="pictureScale()"
       [emptyHint]="emptyHint()"
+      [suggestionsActive]="suggestionsActive()"
+      (suggestionChosen)="chosen.push($event)"
     >
       <ng-template neatChatMessageFooter let-message>
         <span class="footer">footer of {{ message.id }}</span>
@@ -40,6 +42,9 @@ import transcriptStyles from './transcript.css' with { loader: 'text' };
         <button type="button" class="new-chat">New chat after {{ message.id }}</button>
       </ng-template>
     </neat-chat-transcript>
+    @if (boxAfter()) {
+      <textarea class="box-after" aria-label="Message"></textarea>
+    }
   `,
 })
 class Host {
@@ -52,6 +57,12 @@ class Host {
   readonly speakingMotion = signal<NeatSpeakingMotion>('sentence');
   readonly pictureScale = signal(1);
   readonly emptyHint = signal('Type or speak to start a conversation.');
+  readonly suggestionsActive = signal<
+    ((message: NeatChatMessage) => boolean | undefined) | undefined
+  >(undefined);
+  /** What comes after the transcript in the Tab order, as a message box would. */
+  readonly boxAfter = signal(true);
+  readonly chosen: NeatSuggestionPick[] = [];
 }
 
 function render(messages: NeatChatMessage[], motion: NeatTextMotion = 'plain') {
@@ -774,6 +785,455 @@ describe('NeatChatTranscript', () => {
       t.set([question]);
       await t.fixture.whenStable();
       expect(strips(t.element)).toHaveLength(0);
+    });
+  });
+
+  describe('suggestions', () => {
+    const cars: NeatSuggestion<number>[] = [
+      { label: '1', value: 11 },
+      { label: '2', value: 12 },
+      { label: '3', value: 13 },
+      { label: '4', value: 14 },
+    ];
+    const asking: NeatChatMessage = {
+      id: 'b1',
+      role: 'assistant',
+      text: 'I see 4 cars. Which one?',
+      suggestions: cars,
+    };
+    const answer: NeatChatMessage = { id: 'q2', role: 'user', text: '2' };
+    const live = (element: HTMLElement) =>
+      element.querySelector('[aria-live="polite"]')!.textContent!.trim();
+    const groupOf = (element: HTMLElement, id: string) =>
+      element.querySelector<HTMLElement>(`[data-message="${id}"] neat-suggestions`);
+    const buttonsOf = (element: HTMLElement, id: string) => [
+      ...groupOf(element, id)!.querySelectorAll('button'),
+    ];
+    const button = (element: HTMLElement, id: string, label: string) =>
+      buttonsOf(element, id).find((b) => b.textContent!.trim() === label)!;
+    const pressed = (element: HTMLElement, id: string) =>
+      buttonsOf(element, id)
+        .filter((b) => b.getAttribute('aria-pressed') === 'true')
+        .map((b) => b.textContent!.trim());
+    const active = (element: HTMLElement, id: string) =>
+      buttonsOf(element, id).every((b) => !b.disabled);
+    /** A copy of every message and suggestion, as a store that rebuilds its state hands over. */
+    const copies = (messages: NeatChatMessage[]) =>
+      messages.map((message) => ({
+        ...message,
+        suggestions: message.suggestions?.map((suggestion) => ({ ...suggestion })),
+      }));
+    function inDocument(messages: NeatChatMessage[]) {
+      const rendered = render(messages);
+      document.body.append(rendered.fixture.nativeElement);
+      onTestFinished(() => rendered.fixture.nativeElement.remove());
+      return rendered;
+    }
+    it("draws a message's suggestions under it, after the app's footer, once it is done or stopped", () => {
+      for (const state of [undefined, 'done', 'stopped'] as const) {
+        const { element } = render([question, { ...asking, state }]);
+        const group = groupOf(element, 'b1')!;
+        expect(group, state).not.toBeNull();
+        expect(group.getAttribute('role')).toBe('group');
+        expect(group.getAttribute('aria-label')).toBe('Suggestions');
+        expect(buttonsOf(element, 'b1').map((b) => b.textContent!.trim())).toEqual([
+          '1',
+          '2',
+          '3',
+          '4',
+        ]);
+        // In the message's content, after the footer, so an app's footer keeps its place.
+        expect(group.parentElement!.getAttribute('data-slot')).toBe('message-content');
+        expect(group.previousElementSibling!.getAttribute('data-slot')).toBe('message-footer');
+        expect(group.getAttribute('data-slot')).toBe('message-suggestions');
+      }
+      for (const state of ['waiting', 'streaming', 'error'] as const) {
+        const { element } = render([question, { ...asking, state, error: 'Lost' }]);
+        expect(groupOf(element, 'b1'), state).toBeNull();
+      }
+      expect(groupOf(render([question, { ...asking, suggestions: [] }]).element, 'b1')).toBeNull();
+    });
+
+    it("lays them out by the message's suggestionsLayout and names them by its suggestionsLabel", () => {
+      const { element } = render([question, asking]);
+      expect(groupOf(element, 'b1')!.getAttribute('data-layout')).toBe('row');
+      const which = {
+        ...asking,
+        suggestionsLayout: 'column',
+        suggestionsLabel: 'Which car',
+      } as const;
+      const group = groupOf(render([question, which]).element, 'b1')!;
+      expect(group.getAttribute('data-layout')).toBe('column');
+      expect(group.getAttribute('aria-label')).toBe('Which car');
+      // An empty label is no name: the default one stays.
+      const unnamed = { ...asking, suggestionsLabel: '' };
+      expect(groupOf(render([question, unnamed]).element, 'b1')!.getAttribute('aria-label')).toBe(
+        'Suggestions',
+      );
+    });
+
+    it("sizes their buttons by the message's suggestionsSize, small by default", () => {
+      const small = render([question, asking]).element;
+      expect(buttonsOf(small, 'b1').every((b) => b.classList.contains('min-h-8'))).toBe(true);
+      const touch = render([question, { ...asking, suggestionsSize: 'touch' }]).element;
+      expect(buttonsOf(touch, 'b1').every((b) => b.classList.contains('min-h-12'))).toBe(true);
+    });
+
+    it('shows them once a streaming reply is done', () => {
+      const { element, set } = render([question, { ...asking, state: 'streaming' }]);
+      expect(groupOf(element, 'b1')).toBeNull();
+      set([question, asking]);
+      expect(groupOf(element, 'b1')).not.toBeNull();
+      expect(active(element, 'b1')).toBe(true);
+    });
+
+    it('a tap reports the message and the suggestion as given, marks it chosen and ends the group', () => {
+      const { fixture, element } = render([question, asking]);
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      const host = fixture.componentInstance;
+      expect(host.chosen).toHaveLength(1);
+      expect(host.chosen[0].message).toBe(fixture.componentInstance.messages()[1]);
+      expect(host.chosen[0].suggestion).toBe(cars[1]);
+      expect(pressed(element, 'b1')).toEqual(['2']);
+      expect(active(element, 'b1')).toBe(false);
+      // An inactive group takes no more taps.
+      button(element, 'b1', '3').click();
+      fixture.detectChanges();
+      expect(host.chosen).toHaveLength(1);
+    });
+
+    it('suggestionsStay keeps the group active after a tap, nothing marked', () => {
+      const { fixture, element } = render([question, { ...asking, suggestionsStay: true }]);
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.chosen.map((c) => c.suggestion.label)).toEqual(['2', '2']);
+      expect(pressed(element, 'b1')).toEqual([]);
+      expect(buttonsOf(element, 'b1').some((b) => b.hasAttribute('aria-pressed'))).toBe(false);
+      expect(active(element, 'b1')).toBe(true);
+    });
+
+    it('a later message makes them inactive, whoever wrote it, with or without suggestionsStay', () => {
+      for (const later of [answer, { id: 'b2', role: 'assistant', text: 'Lost it.' } as const]) {
+        for (const suggestionsStay of [false, true]) {
+          const { element, set } = render([question, { ...asking, suggestionsStay }]);
+          expect(active(element, 'b1')).toBe(true);
+          set([question, { ...asking, suggestionsStay }, later]);
+          expect(active(element, 'b1'), `${later.id} ${suggestionsStay}`).toBe(false);
+          expect(pressed(element, 'b1')).toEqual([]);
+        }
+      }
+    });
+
+    it('the chosen suggestion survives new copies of the messages', () => {
+      const { fixture, element, set } = render([question, asking]);
+      button(element, 'b1', '3').click();
+      fixture.detectChanges();
+      set(copies([question, asking]));
+      expect(pressed(element, 'b1')).toEqual(['3']);
+      expect(active(element, 'b1')).toBe(false);
+      // And the app's answer that follows it, as the tap's question.
+      set(copies([question, asking, answer]));
+      expect(pressed(element, 'b1')).toEqual(['3']);
+    });
+
+    it("suggestions replaced by others start the group afresh, and the old choice doesn't return", () => {
+      const others: NeatSuggestion[] = [
+        { label: 'Left', value: 'l' },
+        { label: 'Right', value: 'r' },
+      ];
+      const { fixture, element, set } = render([question, asking]);
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      set([question, { ...asking, suggestions: others }]);
+      expect(pressed(element, 'b1')).toEqual([]);
+      expect(active(element, 'b1')).toBe(true);
+      set([question, asking]);
+      expect(pressed(element, 'b1')).toEqual([]);
+      expect(active(element, 'b1')).toBe(true);
+      // An image that changes is another suggestion too.
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      set([
+        question,
+        { ...asking, suggestions: cars.map((car) => ({ ...car, image: 'blob:car' })) },
+      ]);
+      expect(active(element, 'b1')).toBe(true);
+      expect(groupOf(element, 'b1')!.querySelector('[aria-pressed="true"]')).toBeNull();
+    });
+
+    it('a reply asked again comes back with its suggestions active, the old choice forgotten', () => {
+      const { fixture, element, set } = render([question, asking]);
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      expect(active(element, 'b1')).toBe(false);
+      // Regenerated: the same message, waiting and streaming again, then done with the same
+      // suggestions.
+      set([question, { ...asking, text: '', state: 'waiting' }]);
+      expect(groupOf(element, 'b1')).toBeNull();
+      set([question, { ...asking, text: 'I see', state: 'streaming' }]);
+      set([question, asking]);
+      expect(pressed(element, 'b1')).toEqual([]);
+      expect(active(element, 'b1')).toBe(true);
+      expect(live(element)).toBe('Reply finished: I see 4 cars. Which one? 4 suggestions');
+    });
+
+    it('suggestionsStay turned on after a choice clears the pressed look of an active group', () => {
+      const { fixture, element, set } = render([question, asking]);
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      set([question, { ...asking, suggestionsStay: true }]);
+      expect(active(element, 'b1')).toBe(true);
+      expect(buttonsOf(element, 'b1').some((b) => b.hasAttribute('aria-pressed'))).toBe(false);
+      // And turned off again: the old choice does not come back.
+      set([question, asking]);
+      expect(pressed(element, 'b1')).toEqual([]);
+      expect(active(element, 'b1')).toBe(true);
+    });
+
+    it('a suggestion given twice marks one button when chosen', () => {
+      const twice = { ...asking, suggestions: [cars[0], cars[0], cars[1]] };
+      const { fixture, element } = render([question, twice]);
+      buttonsOf(element, 'b1')[1].click();
+      fixture.detectChanges();
+      expect(buttonsOf(element, 'b1').map((b) => b.getAttribute('aria-pressed'))).toEqual([
+        'true',
+        'false',
+        'false',
+      ]);
+    });
+
+    it('draws suggestions under a visitor’s message too, on its side', () => {
+      const offered = { ...answer, suggestions: [cars[0]], suggestionsLabel: 'Send again' };
+      const { element } = render([question, offered]);
+      const group = groupOf(element, 'q2')!;
+      expect(group.getAttribute('aria-label')).toBe('Send again');
+      expect(group.getAttribute('data-slot')).toBe('message-suggestions');
+      expect(group.parentElement!.getAttribute('data-slot')).toBe('message-content');
+      expect(active(element, 'q2')).toBe(true);
+    });
+
+    it('lines tiles under a visitor’s message up at its end, as the question is', () => {
+      const pictured = cars.map((car) => ({ ...car, image: 'blob:car' }));
+      const { element } = render([{ ...answer, suggestions: pictured }]);
+      const group = groupOf(element, 'q2')!;
+      // The tiles' group spans the row to count its columns, so the transcript lines the tiles up
+      // at the end; the rule's selector matches the message and the group as drawn. (jsdom lays
+      // nothing out: where the tiles land is measured in a browser.)
+      const selector = ".message[data-align='end'] neat-suggestions[data-layout='tiles']";
+      expect(group.matches(selector)).toBe(true);
+      const rule = new RegExp(`${selector.replace(/[.[\]()]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(
+        transcriptStyles,
+      )?.[1];
+      expect(rule).toMatch(/justify-content:\s*end/);
+      // A reply's tiles stay at the start.
+      const reply = render([question, { ...asking, suggestions: pictured }]).element;
+      expect(groupOf(reply, 'b1')!.matches(selector)).toBe(false);
+    });
+
+    it('a message that goes takes its choice with it', () => {
+      const { fixture, element, set } = render([question, asking]);
+      button(element, 'b1', '2').click();
+      fixture.detectChanges();
+      set([question]);
+      set([question, asking]);
+      expect(pressed(element, 'b1')).toEqual([]);
+      expect(active(element, 'b1')).toBe(true);
+    });
+
+    it("suggestionsActive overrules the transcript's rule, true or false, and undefined leaves it", () => {
+      const open = signal<string | null>(null);
+      const { fixture, element, set } = render([question, asking, answer]);
+      fixture.componentInstance.suggestionsActive.set((message) =>
+        message.id === open() ? true : message.id === 'b2' ? false : undefined,
+      );
+      fixture.detectChanges();
+      // Undefined: the rule, a later message ends b1.
+      expect(active(element, 'b1')).toBe(false);
+      // True, read from a signal the transcript follows: active although a message came after.
+      open.set('b1');
+      fixture.detectChanges();
+      expect(active(element, 'b1')).toBe(true);
+      // ... and after a tap that would end it.
+      button(element, 'b1', '1').click();
+      fixture.detectChanges();
+      expect(pressed(element, 'b1')).toEqual(['1']);
+      expect(active(element, 'b1')).toBe(true);
+      // False: inactive although it is the last message.
+      set([question, asking, answer, { ...asking, id: 'b2' }]);
+      expect(active(element, 'b2')).toBe(false);
+      fixture.componentInstance.suggestionsActive.set(undefined);
+      fixture.detectChanges();
+      expect(active(element, 'b1')).toBe(false);
+      expect(active(element, 'b2')).toBe(true);
+    });
+
+    it('announces suggestions that appear once, by their number, with a reply that finishes', () => {
+      const { element, set } = render([question, { ...asking, state: 'streaming' }]);
+      set([question, asking]);
+      expect(live(element)).toBe('Reply finished: I see 4 cars. Which one? 4 suggestions');
+      // Not again for a copy of the same message, nor for its suggestions going inactive.
+      set(copies([question, asking]));
+      set([question, asking, answer]);
+      expect(live(element)).toBe('Reply finished: I see 4 cars. Which one? 4 suggestions');
+    });
+
+    it('announces a group the app turns active again, once, with the messages unchanged', () => {
+      const open = signal(false);
+      const { fixture, element } = render([question, asking, answer]);
+      fixture.componentInstance.suggestionsActive.set((message) =>
+        message.id === 'b1' ? open() : undefined,
+      );
+      fixture.detectChanges();
+      expect(live(element)).toBe('');
+      open.set(true);
+      fixture.detectChanges();
+      expect(live(element)).toBe('4 suggestions');
+      const said = element.querySelector('[aria-live="polite"] > span');
+      // Not again while it stays active, a tap included, nor when it goes inactive.
+      button(element, 'b1', '1').click();
+      fixture.detectChanges();
+      open.set(false);
+      fixture.detectChanges();
+      expect(element.querySelector('[aria-live="polite"] > span')).toBe(said);
+      // Turned active once more: said again.
+      open.set(true);
+      fixture.detectChanges();
+      expect(element.querySelector('[aria-live="polite"] > span')).not.toBe(said);
+      expect(live(element)).toBe('4 suggestions');
+    });
+
+    it('announces the suggestions of a message that comes done, again for the same number next time', () => {
+      const { element, set } = render([question]);
+      set([question, { ...asking, text: 'Which car' }]);
+      expect(live(element)).toBe('4 suggestions');
+      const first = element.querySelector('[aria-live="polite"] > span');
+      set([question, asking, answer, { ...asking, id: 'b2' }]);
+      // The same words as a new element, so a screen reader says them again.
+      expect(live(element)).toBe('4 suggestions');
+      expect(element.querySelector('[aria-live="polite"] > span')).not.toBe(first);
+      set([
+        question,
+        asking,
+        answer,
+        { ...asking, id: 'b2' },
+        { ...asking, id: 'b3', suggestions: [cars[0]] },
+      ]);
+      expect(live(element)).toBe('1 suggestion');
+    });
+
+    it('names the group in the announcement when the message gives it a label', () => {
+      const { element, set } = render([question]);
+      set([question, { ...asking, suggestionsLabel: 'Which car' }]);
+      expect(live(element)).toBe('Which car: 4 suggestions');
+    });
+
+    it('announces every group that starts taking taps in the same render', () => {
+      const open = signal(false);
+      const older = { ...asking, id: 'b0', suggestionsLabel: 'Which car' };
+      const { fixture, element } = render([older, question, asking, answer]);
+      fixture.componentInstance.suggestionsActive.set((message) =>
+        message.id === 'b0' || message.id === 'b1' ? open() : undefined,
+      );
+      fixture.detectChanges();
+      open.set(true);
+      fixture.detectChanges();
+      expect(live(element)).toBe('Which car: 4 suggestions. 4 suggestions');
+    });
+
+    it('announces a group again once the later messages that ended it are gone', () => {
+      const { element, set } = render([question]);
+      set([question, asking]);
+      const first = element.querySelector('[aria-live="polite"] > span');
+      set([question, asking, answer]);
+      expect(active(element, 'b1')).toBe(false);
+      expect(element.querySelector('[aria-live="polite"] > span')).toBe(first);
+      // The app takes the answer back: the question takes taps again, and says so.
+      set([question, asking]);
+      expect(active(element, 'b1')).toBe(true);
+      expect(element.querySelector('[aria-live="polite"] > span')).not.toBe(first);
+      expect(live(element)).toBe('4 suggestions');
+    });
+
+    it('a conversation loaded after a first render without messages announces the suggestions taking taps, nothing else', () => {
+      const { element, set } = render([]);
+      set([question, { ...asking, id: 'b0' }, answer, { ...asking, state: 'done' }]);
+      // Only the last message's group takes taps; no reply finished while the page watched.
+      expect(live(element)).toBe('4 suggestions');
+    });
+
+    it("doesn't announce the suggestions of a restored conversation, nor suggestions that come inactive", () => {
+      const { element, set } = render([question, asking]);
+      expect(live(element)).toBe('');
+      set([question, asking, { ...asking, id: 'b2' }, answer]);
+      expect(live(element)).toBe('');
+    });
+
+    it('a tap by keys that ends the group hands the focus on to where Tab goes next, the message box', () => {
+      const { fixture, element } = inDocument([question, asking]);
+      tapByKeys(fixture, button(element, 'b1', '2'));
+      expect(active(element, 'b1')).toBe(false);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+    });
+
+    it('with nothing after it, the focus goes to the log', () => {
+      const { fixture, element } = inDocument([question, asking]);
+      fixture.componentInstance.boxAfter.set(false);
+      fixture.detectChanges();
+      tapByKeys(fixture, button(element, 'b1', '2'));
+      expect(document.activeElement).toBe(element.querySelector('[role="log"]'));
+    });
+
+    it('the focus moves on too when the app answers the tap with the next messages', () => {
+      const { fixture, element, set } = inDocument([question, asking]);
+      const target = button(element, 'b1', '2');
+      tabTo(target);
+      pressEnter(target);
+      set([question, asking, answer, { id: 'b2', role: 'assistant', text: '', state: 'waiting' }]);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+    });
+
+    it('a later message moves the focus off a suggestion it ends', () => {
+      const { fixture, element, set } = inDocument([question, asking]);
+      tabTo(button(element, 'b1', '3'));
+      set([question, asking, { id: 'b2', role: 'assistant', text: 'Never mind.' }]);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+    });
+
+    it('suggestions the app takes away hand on a keyboard focus that was on one, as ended ones do', () => {
+      const { fixture, element, set } = inDocument([question, asking]);
+      tapByKeys(fixture, button(element, 'b1', '2'));
+      set([question, { ...asking, suggestions: undefined }]);
+      expect(groupOf(element, 'b1')).toBeNull();
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+      // And while the keyboard rests on one, before a tap: a shorter set has no button there.
+      set([question, asking]);
+      tabTo(button(element, 'b1', '3'));
+      set([question, { ...asking, suggestions: [cars[0]] }]);
+      expect(buttonsOf(element, 'b1')).toHaveLength(1);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.box-after'));
+    });
+
+    it('a tap on suggestions that stay leaves the focus on the tapped suggestion', () => {
+      const { fixture, element } = inDocument([question, { ...asking, suggestionsStay: true }]);
+      const target = button(element, 'b1', '2');
+      tapByKeys(fixture, target);
+      expect(document.activeElement).toBe(target);
+    });
+
+    it("a tap by finger or mouse leaves the focus alone: the message box would open a phone's keyboard", () => {
+      const { fixture, element, set } = inDocument([question, asking]);
+      const target = button(element, 'b1', '2');
+      tapByPointer(fixture, target);
+      expect(active(element, 'b1')).toBe(false);
+      // jsdom keeps the focus on a disabled button, where a browser drops it to the page: either
+      // way the transcript did not move it, to the box or to the log.
+      expect(document.activeElement).toBe(target);
+      // Nor when the app answers the tap with the next messages.
+      set([question, asking, answer]);
+      expect(document.activeElement).toBe(target);
     });
   });
 });

@@ -295,15 +295,26 @@ look happens in one place. Every rule here protects that.
     `ng-template[neatChatMessageFooter]` and `ng-template[neatChatErrorActions]`, its replies'
     `textMotion` (with `cloudWords` and `cloudBox`), passed to `neat-markdown`, its questions'
     `pictureMotion` (a `NeatPictureMotion` of `NEAT_PICTURE_MOTIONS`) with `pictureFlight` and
-    `pictureScale`, its replies' `speech` with `speakingMotion`, and `emptyTitle` and `emptyHint`
+    `pictureScale`, its replies' `speech` with `speakingMotion`, its messages' suggestions
+    (`suggestions` with `suggestionsStay`, `suggestionsLayout`, `suggestionsLabel` and
+    `suggestionsSize`, the transcript's `suggestionsActive` and `suggestionChosen`, a
+    `NeatSuggestionPick`), and `emptyTitle` and `emptyHint`
     before the first message;
     `NeatMessageBox`, `neat-message-box`, the message box with pictures (`pictureFromFile`), Send
     and Stop, Stop reading aloud while the app reads a reply aloud (`speaking`, `stopSpeaking`), its
     `glow` (a `NeatMessageBoxGlow`, one of `NEAT_MESSAGE_BOX_GLOWS` or `none`), `camera` (a Camera
-    button and its dialog) and `talk` (push-to-talk beside Send, with `recording`, `transcribing`,
-    `listeningMotion` and `recorded`); and `NeatPushToTalk`, `neat-push-to-talk`, the button held or tapped to ask by
-    voice, alone or in the box, with `recording`, `transcribing`, `disabled`, `maxSeconds`,
-    `recorded` and its `listeningMotion` (a `NeatListeningMotion` of `NEAT_LISTENING_MOTIONS`);
+    button and its dialog), `talk` (push-to-talk beside Send, with `recording`, `transcribing`,
+    `listeningMotion` and `recorded`) and its suggestions above the text (`suggestions` with
+    `suggestionsLabel`, `suggestionsDisabled`, `suggestionsLayout`, `suggestionsSize`,
+    `suggestionsStay` and `suggestionChosen`); and `NeatPushToTalk`, `neat-push-to-talk`, the
+    button held or tapped to ask by voice, alone or in the box, with `recording`, `transcribing`,
+    `disabled`, `maxSeconds`, `recorded` and its `listeningMotion` (a `NeatListeningMotion` of
+    `NEAT_LISTENING_MOTIONS`);
+    and `NeatSuggestions`, `neat-suggestions`, a group of suggestions (`NeatSuggestion`: a
+    label, a value of the app's, an optional image and description) with `suggestions`, `layout`
+    (a `NeatSuggestionsLayout`; `auto` tiles when any has an image, else a row; a column only when
+    asked for), `chosen`, `disabled`, `label`, `size` and `suggestionChosen`, which
+    the transcript and the message box draw and an app can use on its own;
     how they are drawn is under "How the chat parts are drawn" below) and `charts` (live
     metric charts, drawn as SVG but for the heatmap, the score bars and the label timeline, which are
     HTML: `NeatSparkline`, `NeatTimeChart`,
@@ -393,6 +404,21 @@ look happens in one place. Every rule here protects that.
     frame that does not decode is skipped, said once per tile; a draw that throws is an uncaught
     error. `frameStats` runs in frames mode too, its `video` describing the frames canvas
     (`NeatFrameStats`).
+    `exactOverlays` (off by default) puts a stream's picture on that same frames canvas, so the
+    picture and its overlays change in one main-thread commit. Why: the browser composites the
+    `<video>` apart from the overlay canvas, which the main thread draws in the video frame
+    callback, so the overlays can reach the screen a refresh (17 ms at 60 Hz) after their frame, two
+    under load. In recordings of a headless compositor's output (Chrome on sway, one 15 fps tile, 1x
+    and 4x CPU, with and without a busy main thread), a box was one frame behind for 28 to 38 % of
+    the time without it and for less than 1 % with it. The frame handler copies the video with
+    `drawImage` before it draws the overlays (`copyPicture`). The canvas covers the video under
+    `data-exact`, not `data-frames`, which hides the video: the video stays rendered under it, since
+    a browser may stop delivering frames for a video that is not (Chrome goes on even with
+    `display: none`; others are unchecked). Whatever used the canvas empties it when it ends (a run
+    of encoded frames, a stream, the input turned off), so no old picture covers a stream. Why
+    opt-in: it costs a copy per frame on the main thread, and the picture then waits for that
+    thread, where the video alone plays on while the page is blocked. It changes nothing for encoded
+    frames, which draw together with their overlays already.
     `barHeight` (a signal beside `videoBox`) is the bar's laid-out height in CSS pixels, 0 without a
     bar, for content in the `neatTileOverlay` layer that keeps clear of it.
     `expandControl` puts the kit's Expand button (`ɵNeatExpandButton`, below) in the tile's
@@ -1333,15 +1359,17 @@ gives a node's card), `ɵTONE_DOT_COLORS` (the color each tone's dot takes, whic
 `collapsible`'s status dot share), `ɵOverlayFocus` and `ɵPANEL_SURFACE_CLASSES` and
 `ɵPOPOVER_HELM_CLASSES` (the Tab-order rules and surface of a panel in the overlay, which
 `neat-popover` shares with the shell's collapsed-rail menu, and the surface with `neat-bubble`; the
-second is the helm popover's own classes, which the popover's drift spec reads), `ɵBROWSER_CLOCK`,
-its type `ɵFrameClock` and `ɵreducedMotion` (the browser's frame clock and the reduced-motion
-check, which `charts`' label timeline, the `markdown` and `chat` motions and the `gauge`'s closing
-motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost` (the motions'
-frames: one at a time while something moves, none while the page is hidden, starting again back in
-view, which the `markdown` text motions, the `chat` picture reading, listening and speaking motions
-and the `gauge`'s closing motion share), `ɵELAPSED_CLOCK` (the clock `neat-elapsed` counts by, the
-browser's unless a spec provides one that it steps by hand; the `chat` orb reads its start from it
-so it and its figure agree, and the chat's specs step it),
+second is the helm popover's own classes, which the popover's drift spec reads), `ɵtabbable` and
+`ɵtabbableAfter` (whether Tab stops at an element and where Tab goes from one, which `OverlayFocus`
+shares with `chat`'s suggestions, the transcript's and the message box's),
+`ɵBROWSER_CLOCK`, its type `ɵFrameClock` and `ɵreducedMotion` (the browser's frame clock and the
+reduced-motion check, which `charts`' label timeline, the `markdown` and `chat` motions and the
+`gauge`'s closing motion share with `neatEased`), `ɵFrameLoop` and its host's type `ɵFrameLoopHost`
+(the motions' frames: one at a time while something moves, none while the page is hidden, starting
+again back in view, which the `markdown` text motions, the `chat` picture reading, listening and
+speaking motions and the `gauge`'s closing motion share), `ɵELAPSED_CLOCK` (the clock `neat-elapsed`
+counts by, the browser's unless a spec provides one that it steps by hand; the `chat` orb reads its
+start from it so it and its figure agree, and the chat's specs step it),
 `ɵSEPARATOR_HELM_CLASSES` (helm's own `hlmSeparatorClass`, which the popover's divider shares with
 the rail's and the toolbar's, each merging its own classes over it with `hlm`; the vertical and
 horizontal variants need `data-vertical` or `data-horizontal` on the host, which brain's separator
@@ -2323,7 +2351,106 @@ owns, the kit draws it.
   lets go and shows Latest, which goes back and follows again. Growth, a clamp and its own scroll
   never let go, since none moves the box up. It is a `log` that is not live, and a polite region
   says "Reply finished:" and the reply's beginning once a reply goes from waiting or streaming to
-  done, so a screen reader hears no tokens.
+  done, so a screen reader hears no tokens. The region is `live-region.ts`, which the message box
+  has too: each announcement is a new element in it, so the same words said twice ("4 suggestions"
+  for the next question) are heard twice.
+- **A group of suggestions is the kit's buttons in a layout of its own.** `neat-suggestions`
+  draws each suggestion as a `NeatButton`, `outlined` (an outline shows on a card in both themes,
+  where `secondary`'s fill is the card's own color in dark) and `small` unless `size` (the
+  message's and the box's `suggestionsSize`) asks for another of the kit's sizes, `touch` for a
+  48 px target, with `wrap`, and as tiles `stacked`; its stylesheet lays out the group (a row that
+  wraps, a column, a grid of tiles at most 9rem and at most half the row wide, so a phone's row
+  takes two side by side (two of 116 px in a 240 px row, an app's at a 320 px screen) and no row
+  stretches one picture across it, at least 7rem, one tile in a row narrower than two of those
+  (232 px); a grid counts its columns by their widest size, so 9rem alone gave rows under 19rem
+  a single column. The tiles take the row's width whatever sizes the group (an end-aligned item,
+  a flex row, an inline block would size it by its content, and the halves would count against
+  that), their empty columns collapsing (`auto-fit`), and under a visitor's message the transcript
+  lines them up at the end (`justify-content`, in its own stylesheet, which knows the side), but
+  a box around the group that is itself sized by its content leaves them one column (the class doc
+  says to give it a width); a
+  placeholder square for a tile
+  without an image, a tint of `--muted-foreground` over the tile's own fill, since no opaque token
+  stands apart from the outlined tile at rest, hovered and pressed in both themes) and never the
+  buttons. `auto` picks tiles when any suggestion has an image, else a row, each button as wide as
+  its label and a label wider than the place wrapping inside its button; a column is only ever the
+  app's choice (`layout`), so the group stays compact, above all in the message box. A button's
+  name is its label (a tile's image takes it as its alternative text, its caption hidden), so a
+  voice command says what it shows; a suggestion's `description` (what a number or a picture
+  stands for) is the button's description, a `hidden` element outside the button that
+  `aria-describedby` names, so it is said after the label and never shown, text and tile alike.
+  The group's name is `label`, "Suggestions" when it is empty or not given, which the transcript
+  and the box pass on as they have it. The group shows and emits: which suggestion is chosen
+  (`chosen`, the kit's pressed look; a suggestion given twice marks its first button) and whether
+  it takes taps (`disabled`) are its user's, so "one answer" and "stays active" are the
+  transcript's and the message box's rules, below, and an app's when it uses the group alone. What
+  the group does itself is keep the keyboard's focus: a button disabled under it would drop the
+  focus to the page, so it goes on where Tab goes (`keepSuggestionFocus`, below), the one-answer
+  pattern of an app included. "Suggestion" is the feature's word throughout, since "reply" is the
+  model's message (the glossary).
+- **A message's suggestions are the transcript's, not the footer's.** A message's `suggestions`
+  show under it, after the app's footer, once it is `done` or `stopped`, as a `neat-suggestions`
+  group (`data-slot="message-suggestions"`, so it takes the message's side), laid out by the
+  message's `suggestionsLayout`, sized by its `suggestionsSize` and named by its `suggestionsLabel`
+  ("Suggestions" by default; the message above is the visible question, so the name is not shown).
+  Why built in rather than left to the footer slot: every app would write the same rules, and the
+  rules are the hard part. A group takes one answer: a tap marks the suggestion chosen and the
+  group takes no more taps, unless the message has `suggestionsStay` (a "Show more"), which marks
+  nothing, also when it comes after a tap. A later message, of either role, ends a group too, since
+  the conversation has moved on. `suggestionsActive`, a function of the message returning true,
+  false or undefined, overrules both rules for any message; undefined keeps them. A function rather
+  than a set of ids, since one line covers ids (`(m) => open().get(m.id)`) and a rule by the
+  message's content as well, and the signals it reads are followed like any other the transcript
+  reads. `suggestionChosen` hands over a `NeatSuggestionPick` (the message and the suggestion), a
+  named type as the kit's other picks are (`NeatMapPick`). The chosen suggestion is kept by message
+  id and its place among the suggestions, so it survives new copies of the messages, and is dropped
+  when the message's labels or images change (its values are the app's and not compared), when the
+  message is seen waiting or streaming again (a reply asked again is a new question and comes back
+  active) or when it goes; a new question therefore needs a new message id, new labels or images,
+  or the reply asked again. A group that stops taking taps while the keyboard's focus is on it
+  would leave the focus on a disabled button, which the browser drops to the page's body: the
+  focus goes on where Tab would go from it (`ɵtabbableAfter`, shared with `OverlayFocus`), the
+  message box in the usual layout, or to the log when nothing follows. A suggestion that goes while
+  it has the keyboard's focus (the app takes the suggestions away, or a new set has no button
+  there) would take the focus with it: it goes to what followed the group, noted before the
+  suggestions are drawn. The group runs the same hand-on for its own buttons, and the transcript's
+  covers the group that goes and the log; whichever runs first moves the focus, and the other finds
+  it moved on. Only the keyboard's focus (`:focus-visible`): a finger or a mouse also focuses the
+  button it taps, and the message box focused after a tap would open a phone's keyboard, the typing
+  the suggestion was there to save. That test is the browser's heuristic: a screen reader's browse
+  mode and voice control tap as a pointer does, so the focus is left alone, and those tools keep
+  their own place. Suggestions are announced by their number, after the group's name when the
+  message gives one ("Which car: 4 suggestions"; after "Reply finished:" when they come with it),
+  once when they appear taking taps and once when a group starts taking taps again (the app's
+  `suggestionsActive` turning it on, a later message gone); groups that do so in the same render
+  are each said, in the conversation's order. The announcing runs when the messages change and
+  when the groups do. The conversation the transcript is first drawn with announces nothing, no
+  finished reply either; one that arrives after a first render without messages (loaded
+  asynchronously) announces the suggestions taking taps, its last message's unless
+  `suggestionsActive` says otherwise, and no finished reply. What the group, the transcript and the
+  box share (when two sets of suggestions are the same, the words "Which car: 3 suggestions", and
+  the focus handed on) is `suggestion-groups.ts`.
+- **The message box's suggestions are the same group above its text.** `suggestions` show at the top
+  of the box's card, inside its edge, above the pictures and the text, so the glow runs round them
+  and the box as one, and the box keeps its geometry; the group lays itself out
+  (`suggestionsLayout`, `suggestionsSize`), under a heading in the muted small type of a hint when
+  `suggestionsLabel` gives one. The heading names the group and is hidden from assistive
+  technology, so it is said once. The rules are the transcript's, with no message to hang them on:
+  one answer unless `suggestionsStay`; the chosen one kept by its place while the app gives the
+  same array, and forgotten when it gives another (the same labels included: a new array is a new
+  question) or `suggestionsStay` changes (a `linkedSignal` on both). Identity rather than labels,
+  since an app asking the same question again ("Yes", "No") would otherwise find it answered, and
+  clearing first does not help when it clears and asks in one handler: the input sees only the
+  last value. The same array given again (a constant) keeps its choice; to ask again, an app gives
+  a new array (`[...questions]`). `suggestionsDisabled`, and the box's `disabled`, stop taps. While
+  the board works they keep taking taps, since a tap's effect is the app's and need not be a
+  question; an app that sends them as questions clears or disables them. The keyboard's focus goes
+  on as in the transcript, to the text in the usual box (to a picture's Remove when the draft has
+  pictures, as Tab goes; to Picture when the box is disabled), also when the app clears the
+  suggestions in answer to the tap. Suggestions are announced in the box's own live region, named
+  by the heading when there is one, when they come taking taps (a new array) and when they start
+  taking taps again (`disabled` or `suggestionsDisabled` turned off), as the transcript's are; not
+  those it is first drawn with.
 - **The message box's glow** is two gradients behind its card that show on its 2px edge, their
   angle a registered custom property (`--neat-glow-angle`, in `chat/src/lib/glow.css`, which the kit
   stylesheet imports, since an encapsulated sheet must not register a global), its pace
@@ -2783,6 +2910,22 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   resting fill of every variant but `primary`, `success` and `danger`, whose solid fills leave no
   room: put toggles on the others. A name that stays the same while the state changes is a
   toggle's; a button whose label changes with the state is not one, so leave `pressed` unset.
+  Pressed and `disabled` (a choice kept once it can no longer change, a selected place whose pin
+  is hidden) is dimmed to 75%, not helm's 50%: it still reads as disabled, stands out from the
+  half-dimmed buttons beside it, and keeps its text at 4.5:1 (helm's 50% brought it to 3.7:1 in
+  light). In forced colors, where the browser replaces the theme's fills, the pressed look is the
+  system's `Highlight` and `HighlightText`, hovered too: the look's `hover:` classes outrank a
+  plain `forced-colors:` one, so the hover has its own.
+- **A button whose label may be long binds `wrap`; a picture above its caption binds `stacked`.
+  No part overrides a `neatButton`'s geometry in its own stylesheet.** Helm's button is one line at
+  a fixed height (`whitespace-nowrap`, `h-*`), a centered row with padding. `wrap` makes the size's
+  height its least one (`min-h-*`, stated per size beside it in `SIZES`), wraps the label even
+  inside a long word, starts it at the inline start and caps the button at its container's width;
+  it does nothing with `iconOnly`. `stacked` lays the content out as a column, edge to edge (no
+  padding, no gap, `overflow-hidden` so the rounded corners clip a picture), and the content's own
+  elements set their spacing; it too does nothing with `iconOnly`. Why inputs: a label an app or a
+  model writes has no known length (suggestions), and a part that restyled the button's box in
+  its own stylesheet would bypass the tokens and the sizes, and break with the next helm update.
 - **`NeatSlider` takes `describedBy`, an element id, for notes about the slider; it lands on the
   thumb, with `aria-disabled` mirrored there.** Why: brain puts `aria-disabled` on the root and
   assistive technology moves focus to the thumb, so a description or a disabled state on the root

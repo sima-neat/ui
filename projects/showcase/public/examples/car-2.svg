@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="224" height="224">
+  <title>A blue hatchback</title>
+  <rect width="112" height="112" fill="#e8e3d9"/>
+  <rect y="74" width="112" height="38" fill="#7a766f"/>
+  <rect x="6" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <rect x="45" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <rect x="84" y="100" width="22" height="3" fill="#e8e3d9"/>
+  <path d="M28 58 L36 41 H64 L80 58 Z" fill="#2f5d8c"/>
+  <path d="M32 57 L39 44 H49 V57 Z M52 57 V44 H63 L75 57 Z" fill="#bcd3dc"/>
+  <rect x="18" y="56" width="76" height="22" rx="7" fill="#2f5d8c"/>
+  <rect x="88" y="62" width="6" height="4" rx="1" fill="#f3d27a"/>
+  <circle cx="34" cy="80" r="9" fill="#2b2a28"/><circle cx="34" cy="80" r="3.5" fill="#c9c5bd"/>
+  <circle cx="76" cy="80" r="9" fill="#2b2a28"/><circle cx="76" cy="80" r="3.5" fill="#c9c5bd"/>
+</svg>

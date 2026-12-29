@@ -1,8 +1,8 @@
 /*
  * Public API surface of @sima-palette/ui/chat: a conversation with a model, its transcript, its
- * message box and push-to-talk. A secondary entry point, so an app's main bundle carries it only
- * if a page it loads imports it. It imports the primary and other entries by package name; the
- * primary never imports it. Every export added here is a promise to consumers.
+ * message box, push-to-talk and suggestions. A secondary entry point, so an app's main bundle
+ * carries it only if a page it loads imports it. It imports the primary and other entries by
+ * package name; the primary never imports it. Every export added here is a promise to consumers.
  */
 export {
   NEAT_MESSAGE_BOX_GLOWS,
@@ -17,6 +17,7 @@ export {
   NeatPushToTalk,
   type NeatListeningMotion,
 } from './lib/push-to-talk';
+export { NeatSuggestions } from './lib/suggestions';
 export { NeatChatErrorActions, NeatChatMessageFooter, NeatChatTranscript } from './lib/transcript';
 export type {
   NeatChatDraft,
@@ -24,4 +25,7 @@ export type {
   NeatChatPicture,
   NeatChatRole,
   NeatChatState,
+  NeatSuggestion,
+  NeatSuggestionPick,
+  NeatSuggestionsLayout,
 } from './lib/types';

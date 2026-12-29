@@ -118,6 +118,18 @@
               <ng-container *ngTemplateOutlet="footer.template; context: { $implicit: message }" />
             </div>
           }
+          @if (suggestionGroups().get(message.id); as group) {
+            <neat-suggestions
+              data-slot="message-suggestions"
+              [suggestions]="group.suggestions"
+              [layout]="message.suggestionsLayout ?? 'auto'"
+              [label]="message.suggestionsLabel"
+              [size]="message.suggestionsSize ?? 'small'"
+              [chosen]="group.chosen"
+              [disabled]="!group.active"
+              (suggestionChosen)="choose(message, $event)"
+            />
+          }
         </div>
       </div>
     }
@@ -136,4 +148,4 @@
     Latest
   </button>
 }
-<span class="sr-only" aria-live="polite">{{ announcement() }}</span>
+<neat-chat-live-region />

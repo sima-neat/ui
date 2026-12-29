@@ -1,0 +1,7 @@
+<neat-chat-transcript [messages]="messages()" />
+<neat-message-box
+  suggestionsLabel="You could ask"
+  [suggestions]="suggestions()"
+  (suggestionChosen)="choose($event)"
+  (send)="ask($event.text)"
+/>
