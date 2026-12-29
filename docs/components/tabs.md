@@ -146,7 +146,7 @@ Component from `@sima-palette/ui/tabs`, selector `neat-tabs`.
 
 Use tabs for views that are not addresses, such as a dialog's sections. A page's route-linked views are its rail item's `children` or links in its page nav, never tabs.
 
-The open tab is underlined. The tab list is named by `label`. When `value` names no tab, or is unset, the first enabled tab is open, so the list stays reachable.
+The open tab is underlined. The tab list is named by `label`. When `value` names no tab or a disabled one, or is unset, the first enabled tab is open, so the list stays reachable. `value` stays as it is: the tab it names opens once it is there and enabled, unless the user has opened another. Focus in the tabs then goes to the tab that opens. While every tab is disabled, none is open.
 
 The arrow keys move to the next or previous tab and open it, skipping disabled tabs and wrapping. Home and End jump to the ends. The open tab is the only tab stop.
 
@@ -198,4 +198,4 @@ The panel's content is created only while the tab is open, and destroyed when an
 
 - **`disabled`** `boolean`, default `false`, transform `booleanAttribute`
 
-  Turns the tab off: it is shown dimmed and cannot be opened, and the arrow keys skip it.
+  Turns the tab off: it is shown dimmed and cannot be opened, and the arrow keys skip it. The open tab, turned off, gives way to the first enabled one.

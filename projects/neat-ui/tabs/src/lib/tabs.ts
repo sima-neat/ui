@@ -1,4 +1,5 @@
 import {
+  type AfterContentChecked,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -15,7 +16,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';
 import { ɵhlm as hlm, ɵlistVariants as listVariants } from '@sima-palette/ui';
 
@@ -88,7 +89,10 @@ export class NeatTab {
   readonly label = input.required<string>();
   /** Identifies the tab in `neat-tabs`' `value`; unique within one `neat-tabs`. */
   readonly value = input.required<string>();
-  /** Turns the tab off: it is shown dimmed and cannot be opened, and the arrow keys skip it. */
+  /**
+   * Turns the tab off: it is shown dimmed and cannot be opened, and the arrow keys skip it. The open
+   * tab, turned off, gives way to the first enabled one.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
    * @internal The panel template, which `neat-tabs` renders while this tab is open; apps never
@@ -132,8 +136,11 @@ let nextTabsId = 0;
  * Use tabs for views that are not addresses, such as a dialog's sections. A page's route-linked
  * views are its rail item's `children` or links in its page nav, never tabs.
  *
- * The open tab is underlined. The tab list is named by `label`. When `value` names no tab, or is
- * unset, the first enabled tab is open, so the list stays reachable.
+ * The open tab is underlined. The tab list is named by `label`. When `value` names no tab or a
+ * disabled one, or is unset, the first enabled tab is open, so the list stays reachable. `value`
+ * stays as it is: the tab it names opens once it is there and enabled, unless the user has opened
+ * another. Focus in the tabs then goes to the tab that opens. While every tab is disabled, none is
+ * open.
  *
  * The arrow keys move to the next or previous tab and open it, skipping disabled tabs and wrapping.
  * Home and End jump to the ends. The open tab is the only tab stop.
@@ -183,7 +190,7 @@ let nextTabsId = 0;
     }
   `,
 })
-export class NeatTabs {
+export class NeatTabs implements AfterContentChecked {
   // Brain's tabs are the host directive; its list, trigger and content directives give the tab
   // roles, the keyboard handling and the panel's labeling. Brain derives element ids from the tab
   // keys alone (`brn-tabs-label-<key>`) and puts them in ids and `aria-controls` as they are. The
@@ -218,12 +225,16 @@ export class NeatTabs {
    */
   readonly keepViews = input(false, { transform: booleanAttribute });
 
-  /** The place of the tab shown open: the one `value` names, else the first enabled one; -1 for none. */
+  /**
+   * The place of the tab shown open: the one `value` names if it is enabled, else the first enabled
+   * one; -1 for none.
+   */
   protected readonly openIndex = computed(() => {
     const tabs = this.tabs();
-    const named = tabs.findIndex((tab) => tab.value() === this.value());
+    const named = tabs.findIndex((tab) => tab.value() === this.value() && !tab.disabled());
     return named >= 0 ? named : tabs.findIndex((tab) => !tab.disabled());
   });
+  private readonly openTab = computed((): NeatTab | undefined => this.tabs()[this.openIndex()]);
   /**
    * The values of the tabs that have been open, pruned to those still in the set. It is read by
    * every panel, so it follows the open tab whether or not `keepViews` is on.
@@ -252,6 +263,13 @@ export class NeatTabs {
 
   private readonly prefix = `neat-tabs-${++nextTabsId}-`;
 
+  private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** The open tab as last drawn, and the `value` it was drawn for. */
+  private drawn: { tab: NeatTab | undefined; value: string | undefined } | null = null;
+  /** Whether the tab about to be drawn takes the focus. */
+  private takesFocus = false;
+
   constructor() {
     const tabs = inject(BrnTabs);
     // After render, not in a plain effect: tabs a template creates (`@for` over `neat-tab` with
@@ -259,11 +277,14 @@ export class NeatTabs {
     afterRenderEffect(() => {
       const open = this.openIndex();
       tabs.activeTab.set(open < 0 ? undefined : this.key(open));
+      this.drawn = { tab: this.openTab(), value: this.value() };
       const trigger = this.triggers()[open]?.nativeElement;
       const strip = this.strip()?.nativeElement;
       if (trigger && strip) {
         reveal(trigger, strip);
+        if (this.takesFocus) trigger.focus({ preventScroll: true });
       }
+      this.takesFocus = false;
     });
     // Brain's output lives on this same host, so the subscription ends with it.
     tabs.tabActivated.subscribe((key) => {
@@ -272,6 +293,20 @@ export class NeatTabs {
         this.value.set(tab.value());
       }
     });
+  }
+
+  /**
+   * Notes the focus before another tab is drawn open that neither the user nor the app chose: the
+   * open one was turned off or taken away, or the one `value` names is on again. The old tab's
+   * trigger is then disabled and its view gone or hidden, which would drop the focus to the page.
+   *
+   * This hook, and not an effect as elsewhere in the kit, since it runs once the tabs have their
+   * inputs, also those a template's `@for` creates, and still before the panels are drawn.
+   */
+  ngAfterContentChecked(): void {
+    const { drawn } = this;
+    if (!drawn?.tab || drawn.tab === this.openTab() || drawn.value !== this.value()) return;
+    this.takesFocus = this.host.contains(this.document.activeElement);
   }
 
   /** The key brain knows a tab by: its place in the list, prefixed per instance. */

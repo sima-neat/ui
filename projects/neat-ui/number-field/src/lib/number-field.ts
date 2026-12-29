@@ -156,9 +156,10 @@ function wholeNumber(text: string): number {
  * down or up at once, held to `min` and `max` (3 less a step of 5 is 1 with `min` 1). They step
  * from what was typed when it is whole digits within the bounds, else from `value`, so + and −
  * always move the number shown the way they say. A button that cannot step (at a bound, or with no
- * number shown) is `aria-disabled` and does nothing. Holding a button steps once. The input is then
- * a spinbutton (WAI-ARIA): ArrowUp and ArrowDown step as the buttons do, and the buttons are for
- * the pointer only (no tab stops), so the field stays one tab stop.
+ * number shown) is `aria-disabled` and does nothing. From a `value` outside the bounds only the step
+ * back toward them works (40 with `max` 30: + is off, − commits 30). Holding a button steps once.
+ * The input is then a spinbutton (WAI-ARIA): ArrowUp and ArrowDown step as the buttons do, and the
+ * buttons are for the pointer only (no tab stops), so the field stays one tab stop.
  *
  * ```html
  * <neat-number-field label="Frames per second" [showLabel]="false" [value]="rate" [step]="5"
@@ -362,11 +363,16 @@ export class NeatNumberField {
 
   /**
    * Whether the button or arrow key for `direction` steps: the field is on, it shows a number (typed
-   * or `value`), and that number is not at the bound.
+   * or `value`), and the step moves it in `direction`. It does not at the bound, nor from a `value`
+   * past it, which the bound would pull back the other way.
    */
   protected canStep(direction: 1 | -1): boolean {
     const from = this.shown();
-    return !this.disabled() && from !== null && this.stepped(from, direction) !== from;
+    return (
+      !this.disabled() &&
+      from !== null &&
+      Math.sign(this.stepped(from, direction) - from) === direction
+    );
   }
 
   /**

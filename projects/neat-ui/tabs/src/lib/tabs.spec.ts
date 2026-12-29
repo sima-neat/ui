@@ -186,6 +186,27 @@ class KeepTabsHost {
   readonly log = inject(PanelLog);
 }
 
+/** Tabs an app turns off and on while they are mounted, as when a device goes away. */
+@Component({
+  imports: [NeatTabs, NeatTab],
+  template: `
+    <neat-tabs label="Settings" [(value)]="value" [keepViews]="keep()">
+      @for (name of names(); track name) {
+        <neat-tab [label]="name" [value]="name" [disabled]="off().includes(name)">
+          <ng-template><input [attr.aria-label]="name + ' name'" /></ng-template>
+        </neat-tab>
+      }
+    </neat-tabs>
+    <button type="button" class="outside">Outside</button>
+  `,
+})
+class SwitchedTabsHost {
+  readonly names = signal(['general', 'device', 'logs']);
+  readonly off = signal<string[]>([]);
+  readonly value = signal<string | undefined>('device');
+  readonly keep = signal(false);
+}
+
 async function render(setup: (host: TabsHost) => void = () => undefined) {
   const fixture = TestBed.createComponent(TabsHost);
   setup(fixture.componentInstance);
@@ -404,6 +425,121 @@ describe('NeatTabs', () => {
     roi.click();
     await fixture.whenStable();
     expect(host.tab()).toBe('metadata');
+  });
+
+  describe('when value names a disabled tab', () => {
+    async function switched(setup: (host: SwitchedTabsHost) => void = () => undefined) {
+      const fixture = TestBed.createComponent(SwitchedTabsHost);
+      const host = fixture.componentInstance;
+      setup(host);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const tabs = () => Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const turnOff = async (...names: string[]) => {
+        host.off.set(names);
+        await fixture.whenStable();
+      };
+      /** The open view's field; null while no tab is open. */
+      const field = () => openPanel(root)?.querySelector('input') ?? null;
+      return { fixture, host, root, tabs, turnOff, field };
+    }
+
+    it('opens the first enabled tab, the only tab stop, and leaves value as it is', async () => {
+      const { host, tabs, field } = await switched((h) => h.off.set(['general', 'device']));
+
+      expect(selected(tabs())).toEqual(['false', 'false', 'true']);
+      expect(tabs().map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
+      expect(field()?.getAttribute('aria-label')).toBe('logs name');
+      expect(host.value()).toBe('device');
+    });
+
+    it('leaves the open tab when it is turned off, and returns once it is on again', async () => {
+      const { host, tabs, turnOff } = await switched();
+      expect(selected(tabs())).toEqual(['false', 'true', 'false']);
+
+      await turnOff('device');
+      expect(selected(tabs())).toEqual(['true', 'false', 'false']);
+      expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+      expect(host.value()).toBe('device');
+
+      await turnOff();
+      expect(selected(tabs())).toEqual(['false', 'true', 'false']);
+    });
+
+    it('stays on a tab the user opened meanwhile, the one shown included', async () => {
+      const { fixture, host, tabs, turnOff } = await switched();
+      await turnOff('device');
+
+      tabs()[0].click();
+      await fixture.whenStable();
+      await turnOff();
+
+      expect(host.value()).toBe('general');
+      expect(selected(tabs())).toEqual(['true', 'false', 'false']);
+    });
+
+    it.each([
+      ['its only tab', ['device']],
+      ['every tab', ['general', 'device', 'logs']],
+    ])('opens none while %s is disabled', async (_, names) => {
+      const { root, tabs, turnOff } = await switched((h) => {
+        h.names.set(names);
+        h.off.set(names);
+      });
+
+      expect(tabs().every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true);
+      expect(tabs().every((tab) => tab.tabIndex === -1)).toBe(true);
+      expect(openPanel(root)).toBeNull();
+
+      await turnOff();
+      expect(selected(tabs())[names.indexOf('device')]).toBe('true');
+    });
+
+    describe('focus', () => {
+      it('goes from the tab turned off to the one that opens', async () => {
+        const { host, tabs, turnOff } = await switched();
+        tabs()[1].focus();
+
+        await turnOff('device');
+
+        expect(document.activeElement).toBe(tabs()[0]);
+        expect(host.value()).toBe('device');
+      });
+
+      it.each([false, true])(
+        'goes from the view of the tab turned off to the tab that opens, keepViews %s',
+        async (keep) => {
+          const { tabs, turnOff, field } = await switched((h) => h.keep.set(keep));
+          field()!.focus();
+
+          await turnOff('device');
+
+          expect(document.activeElement).toBe(tabs()[0]);
+        },
+      );
+
+      it('goes along when the tab is on again and opens by itself', async () => {
+        const { tabs, turnOff, field } = await switched((h) => h.off.set(['device']));
+        field()!.focus();
+
+        await turnOff();
+
+        expect(document.activeElement).toBe(tabs()[1]);
+      });
+
+      it('stays outside the tabs, and in a view that stays open', async () => {
+        const { root, turnOff, field } = await switched();
+        const outside = root.querySelector<HTMLElement>('.outside')!;
+        outside.focus();
+        await turnOff('device');
+        expect(document.activeElement).toBe(outside);
+
+        const open = field()!;
+        open.focus();
+        await turnOff('device', 'logs');
+        expect(document.activeElement).toBe(open);
+      });
+    });
   });
 
   it('keeps ids unique across tab sets with the same values, each wired to its own panel', async () => {

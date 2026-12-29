@@ -134,7 +134,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "Turns the tab off: it is shown dimmed and cannot be opened, and the arrow keys skip it."
+                  "text": "Turns the tab off: it is shown dimmed and cannot be opened, and the arrow keys skip it. The open tab, turned off, gives way to the first enabled one."
                 }
               ]
             }
@@ -200,7 +200,15 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " names no tab, or is unset, the first enabled tab is open, so the list stays reachable."
+              "text": " names no tab or a disabled one, or is unset, the first enabled tab is open, so the list stays reachable. "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " stays as it is: the tab it names opens once it is there and enabled, unless the user has opened another. Focus in the tabs then goes to the tab that opens. While every tab is disabled, none is open."
             }
           ]
         },
