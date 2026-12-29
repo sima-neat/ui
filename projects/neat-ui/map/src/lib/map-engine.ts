@@ -15,9 +15,9 @@ import type {
 } from 'maplibre-gl';
 import { hitFootprint, hitPolyline } from './box-hit';
 import {
+  boundsCoordinates,
   FRAME_LAST,
   GRID_BEFORE,
-  gridCoordinates,
   gridId,
   gridLayer,
   gridSource,
@@ -40,7 +40,6 @@ import type {
   NeatMapObjectId,
   NeatMapPosition,
   NeatMapRouteId,
-  NeatMapTiles,
   NeatMapWheel,
 } from './model';
 import { ModelStore } from './model-template';
@@ -58,7 +57,7 @@ import {
 } from './route-layers';
 import { type MapRouteLine, type RouteLineColors, RouteLinesLayer } from './route-lines-layer';
 import { loadThree, type ThreeModules } from './three-modules';
-import { resolveTiles } from './tiles';
+import { tilesUrl } from './tiles';
 
 /*
  * The one unit that holds MapLibre and the pmtiles reader. It knows no Angular and runs outside
@@ -163,6 +162,12 @@ export interface MapEngineOptions {
   readonly onCamera: () => void;
   /** MapLibre's error messages, and the custom layers', each distinct one once. */
   readonly onError: (message: string) => void;
+  /**
+   * Each error MapLibre reports for a source of the base map's (its tiles, a picture, the
+   * terrain), not the app's data's: the source's id and the message, every time, outside Angular.
+   * A picture whose image did not load is told so (`NeatMap`'s `pictureFailed`).
+   */
+  readonly onBaseSourceError: (sourceId: string, message: string) => void;
   /**
    * When the user starts a pan (a drag of a mouse or fingers, the arrow keys) or a turn (a
    * right-drag, two fingers, Shift with the arrows), outside Angular; zooms and tilts are not told.
@@ -343,12 +348,12 @@ function setWorker(module: MapLibreModule, address: string): string | null {
 }
 
 /**
- * The style's vector source for `tiles`: a `.pmtiles` file goes through the `pmtiles` protocol and
- * both kinds are resolved against `baseURI`, so a relative address follows the document's base, as
- * under a sub-path deployment (`/ui/`), not the origin.
+ * The style's vector source for tiles at `address`, absolute (`resolveAddress` resolved it against
+ * the document, so a relative one follows its base, as under a sub-path deployment, `/ui/`, not
+ * the origin): a `.pmtiles` file goes through the `pmtiles` protocol (`tilesUrl`).
  */
-export function tileSource(tiles: NeatMapTiles, baseURI: string): { type: 'vector'; url: string } {
-  return { type: 'vector', url: resolveTiles(tiles, baseURI) };
+export function tileSource(address: string): { type: 'vector'; url: string } {
+  return { type: 'vector', url: tilesUrl(address) };
 }
 
 function boundsOf(given: NeatMapBounds | null): [[number, number], [number, number]] | null {
@@ -1311,9 +1316,9 @@ export class MapEngine {
       }
       if (fed && fed.image === grid.image) {
         // Only the corners moved (an occupancy grid following a vehicle): no new texture.
-        source.setCoordinates(gridCoordinates(grid.bounds));
+        source.setCoordinates(boundsCoordinates(grid.bounds));
       } else {
-        source.updateImage({ image: grid.image, coordinates: gridCoordinates(grid.bounds) });
+        source.updateImage({ image: grid.image, coordinates: boundsCoordinates(grid.bounds) });
       }
       this.fed.set(source, grid);
     }
@@ -1438,8 +1443,21 @@ export class MapEngine {
     this.options.onBusy(busy);
   }
 
-  private readonly onMapError = (event: ErrorEvent): void => {
-    this.report(event.error?.message ?? 'The map reported an error');
+  /**
+   * MapLibre reports an error: said to the app once. One of a base source's (a picture that could
+   * not be fetched or decoded, a tile that failed) is also told with its source every time
+   * (`onBaseSourceError`), and asks for a frame while the map is busy: MapLibre then counts the
+   * source as loaded but draws nothing anew, as an error is no change, so on a still map no
+   * `render` would come to end `aria-busy`.
+   */
+  private readonly onMapError = (event: ErrorEvent & { sourceId?: string }): void => {
+    const { sourceId } = event;
+    const message = event.error?.message ?? 'The map reported an error';
+    if (sourceId !== undefined && !isDataSource(sourceId)) {
+      if (this.busy) this.map.triggerRepaint();
+      if (!this.destroyed) this.options.onBaseSourceError(sourceId, message);
+    }
+    this.report(message);
   };
 
   /** Tells the app of an error, each distinct message once. */

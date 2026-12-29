@@ -7,7 +7,9 @@ OpenMapTiles schema leaves out (single trees, tree rows, hedges, fences, walls),
 `showcase-terrain.pmtiles` holds the terrain, the elevation around the area (4 km × 4 km, zoom 12
 to 14, Terrarium-encoded 512 px tiles from Mapterhorn). Each is one file that the showcase serves as
 a static asset, read with HTTP range requests, so the docs and their pictures need no tile server
-and no network.
+and no network. `showcase-picture.webp` is a base picture of the middle of the area, drawn from
+`showcase.pmtiles`, which the Base picture example lays under its track as an aerial photo would
+lie.
 
 ## How it was made
 
@@ -53,11 +55,39 @@ tilted map; as Mapterhorn has them (`--terrain-smooth 0`) the file was 1.9 MB. I
 because zoom 15 made the file 5.9 MB, and a zoom 14 pixel (about 5 m) is finer than most of
 Mapterhorn's sources, which MapLibre enlarges above it.
 
+## The picture
+
+`showcase-picture.webp` is the base picture of the Base picture example: the showcase's own map,
+drawn once from `showcase.pmtiles` and saved as one file. Make it again with the kit's tool, which
+needs the showcase's dev server:
+
+```sh
+npx ng serve showcase              # in one terminal, until it serves at http://localhost:4200
+node tools/map-picture.mjs         # in another: writes showcase-picture.webp, prints its bounds
+```
+
+`tools/map-picture.mjs` opens the Looks example's capture route in Chrome, in the light scheme. It
+gives the example one look, `full` with `basemapLabels` `none` (the street and place names would
+name the area, which the examples never do), centered on the middle of the area (9.187424,
+48.773854), and sets the map's `zoom` to 15.178. These are the map's public inputs and models,
+reached through the example's bindings and Angular's dev-mode `ng` API, which a production build
+leaves out; that is why it needs the dev server. It sizes the map to 1024 × 1024 CSS px at a device
+pixel ratio of 1, waits until the map is no longer `aria-busy`, takes it with its attribution
+hidden, and encodes it with sharp (libwebp) as lossy WebP, quality 75 at effort 6: 177 kB, about
+1.4 m a pixel. It prints the bounds of that view, computed as MapLibre lays it out and rounded to
+six decimals (about 0.1 m): west 9.177713, south 48.767454, east 9.197135, north 48.780254.
+`AREA_PICTURE` in the examples' `area.ts` holds them. The tool's test fails when the two differ,
+and when this section's view, look, encoding or bounds are not the tool's. Drawn on 2026-12-27;
+drawn again by the tool, it came out byte for byte the same. A picture of a map compresses poorly as
+WebP, so keep it near 200 kB: a larger one needs fewer pixels or a smaller area.
+
 ## License
 
 The map data is © OpenStreetMap contributors, available under the
 [Open Database License](https://www.openstreetmap.org/copyright) (ODbL). The tiles follow the
 [OpenMapTiles](https://openmaptiles.org/) schema, © OpenMapTiles (CC-BY 4.0). `neat-map` shows both
-credits, linked, on every map. The terrain is © [Mapterhorn](https://mapterhorn.com/attribution),
-which combines open elevation sources, each under its own license (listed on that page); `neat-map`
-shows the credit "Terrain: Mapterhorn", linked there, while `terrain` is set.
+credits, linked, on every map that draws the base map. The base picture is drawn from the same
+data, so the Base picture example, whose map draws no base map, gives both in `attribution`. The
+terrain is © [Mapterhorn](https://mapterhorn.com/attribution), which combines open elevation
+sources, each under its own license (listed on that page); `neat-map` shows the credit "Terrain:
+Mapterhorn", linked there, while `terrain` is set.

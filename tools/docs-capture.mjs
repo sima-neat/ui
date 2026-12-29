@@ -178,7 +178,7 @@ const VIDEO_QUIET_MS = 200;
 const STREAMS = new Set(['media', 'eventsource', 'websocket']);
 
 /** The kit's stored color scheme (ThemeService). */
-const SCHEME_KEY = 'neat-ui:color-scheme';
+export const SCHEME_KEY = 'neat-ui:color-scheme';
 
 /**
  * What is pictured: an example's live area on its capture route (trimmed to what the example

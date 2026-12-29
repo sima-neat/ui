@@ -5,7 +5,7 @@ import * as three from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { dataLayers, dataSources, gridCoordinates } from './data-layers';
+import { boundsCoordinates, DATA_SOURCES, dataLayers, dataSources } from './data-layers';
 import {
   ALTERNATIVES_SOURCE,
   ROUTE_CASING_EXTRA,
@@ -60,18 +60,15 @@ const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0
 const WORKER = 'https://h/ui/neat-map/maplibre-gl-worker.mjs';
 
 describe('tileSource', () => {
-  it('resolves a relative pmtiles address against the document base, sub-path included', () => {
-    expect(tileSource('map/a.pmtiles', 'https://h/ui/')).toEqual({
+  it('sends a pmtiles file through the pmtiles protocol, and keeps a TileJSON address', () => {
+    expect(tileSource('https://h/ui/map/a.pmtiles')).toEqual({
       type: 'vector',
       url: 'pmtiles://https://h/ui/map/a.pmtiles',
     });
-  });
-
-  it('keeps an absolute pmtiles address and a TileJSON address', () => {
-    expect(tileSource('https://x.org/a.pmtiles?v=2', 'https://h/ui/').url).toBe(
+    expect(tileSource('https://x.org/a.pmtiles?v=2').url).toBe(
       'pmtiles://https://x.org/a.pmtiles?v=2',
     );
-    expect(tileSource(NEAT_MAP_OPENFREEMAP, 'https://h/ui/').url).toBe(NEAT_MAP_OPENFREEMAP);
+    expect(tileSource(NEAT_MAP_OPENFREEMAP).url).toBe(NEAT_MAP_OPENFREEMAP);
   });
 });
 
@@ -80,6 +77,7 @@ describe('MapEngine', () => {
   let frames: FrameRequestCallback[];
   let views: Mock<(view: MapView) => void>;
   let errors: Mock<(message: string) => void>;
+  let sourceErrors: Mock<(sourceId: string, message: string) => void>;
   let busy: Mock<(busy: boolean) => void>;
   let cameras: Mock<() => void>;
   let engines: MapEngine[];
@@ -97,6 +95,7 @@ describe('MapEngine', () => {
         panBounds: null,
         onView: views,
         onError: errors,
+        onBaseSourceError: sourceErrors,
         onBusy: busy,
         onCamera: cameras,
         ...over,
@@ -131,6 +130,7 @@ describe('MapEngine', () => {
     engines = [];
     views = vi.fn<(view: MapView) => void>();
     errors = vi.fn<(message: string) => void>();
+    sourceErrors = vi.fn<(sourceId: string, message: string) => void>();
     busy = vi.fn<(busy: boolean) => void>();
     cameras = vi.fn<() => void>();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
@@ -588,6 +588,31 @@ describe('MapEngine', () => {
     expect(errors.mock.calls).toEqual([['glyph 404'], ['tiles 500']]);
   });
 
+  it('tells each error of a base source with its id, every time, and none of the app’s data', () => {
+    const engine = make();
+    const failed = (sourceId: string, message: string) =>
+      map().fire('error', { error: new Error(message), sourceId });
+    failed('picture-0', 'Could not load image a.webp');
+    failed('picture-0', 'Could not load image a.webp');
+    failed('openmaptiles', 'tiles 500');
+    failed(DATA_SOURCES[0], 'bad data');
+    map().fire('error', { error: new Error('glyph 404') });
+    expect(sourceErrors.mock.calls).toEqual([
+      ['picture-0', 'Could not load image a.webp'],
+      ['picture-0', 'Could not load image a.webp'],
+      ['openmaptiles', 'tiles 500'],
+    ]);
+    expect(errors.mock.calls).toEqual([
+      ['Could not load image a.webp'],
+      ['tiles 500'],
+      ['bad data'],
+      ['glyph 404'],
+    ]);
+    engine.destroy();
+    failed('picture-0', 'late');
+    expect(sourceErrors).toHaveBeenCalledTimes(3);
+  });
+
   it('tells the rectangle the map shows, in degrees', () => {
     const engine = make();
     map().shownBounds = { west: 9.1, south: 48.7, east: 9.3, north: 48.85 };
@@ -837,7 +862,7 @@ describe('MapEngine', () => {
       map().loadStyle();
       expect(geojson('neat-foreground-areas').data).toEqual(data);
       expect(image('a').image).toBe(grid.image);
-      expect(image('a').coordinates).toEqual(gridCoordinates(BOUNDS));
+      expect(image('a').coordinates).toEqual(boundsCoordinates(BOUNDS));
       expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
       expect(shown()).toContain(OBJECTS_LAYER);
       expect(errors).not.toHaveBeenCalled();
@@ -848,11 +873,11 @@ describe('MapEngine', () => {
       const grid = { id: 'a', image: picture('a'), bounds: BOUNDS };
       engine.setGrids([grid]);
       expect(map().argsOf('addSource')).toEqual([
-        ['neat-grid-a', { type: 'image', coordinates: gridCoordinates(BOUNDS) }],
+        ['neat-grid-a', { type: 'image', coordinates: boundsCoordinates(BOUNDS) }],
       ]);
       expect(shown().indexOf('neat-grid-a')).toBe(shown().indexOf('neat-frame-areas') + 1);
       expect(image('a').updates).toEqual([
-        { image: grid.image, coordinates: gridCoordinates(BOUNDS) },
+        { image: grid.image, coordinates: boundsCoordinates(BOUNDS) },
       ]);
       expect(errors).not.toHaveBeenCalled();
     });
@@ -873,7 +898,7 @@ describe('MapEngine', () => {
         image('a')
           .updates.slice(1)
           .map((u) => u['coordinates']),
-      ).toEqual([gridCoordinates(BOUNDS), gridCoordinates(moved)]);
+      ).toEqual([boundsCoordinates(BOUNDS), boundsCoordinates(moved)]);
       expect(map().argsOf('addSource')).toHaveLength(1);
     });
 
@@ -887,9 +912,9 @@ describe('MapEngine', () => {
       engine.setGrids([{ ...grid, bounds: moved }]);
       engine.setGrids([{ ...grid, bounds: moved2 }]);
       expect(image('a').updates).toHaveLength(1);
-      expect(image('a').moves).toEqual([gridCoordinates(moved), gridCoordinates(moved2)]);
+      expect(image('a').moves).toEqual([boundsCoordinates(moved), boundsCoordinates(moved2)]);
       expect(image('a').image).toBe(grid.image);
-      expect(image('a').coordinates).toEqual(gridCoordinates(moved2));
+      expect(image('a').coordinates).toEqual(boundsCoordinates(moved2));
     });
 
     it('removes a grid that is gone, its layer and its source', () => {
@@ -1459,6 +1484,7 @@ describe('MapEngine', () => {
           attribution: 'OSM',
           extras: null,
           terrain: null,
+          pictures: [],
           buildings: 'solid',
         });
       const shown = () => map().layers.map((layer) => layer.id);
@@ -1619,6 +1645,7 @@ describe('MapEngine', () => {
             attribution: 'OSM',
             extras: null,
             terrain: DEM,
+            pictures: [],
             buildings: 'solid',
           });
         const calls = () => map().argsOf('setTerrain');

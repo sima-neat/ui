@@ -15,7 +15,8 @@ interface Look {
  *
  * `full` draws everything the tiles have. `quiet` is paler, with only the major labels and no
  * points of interest, so the app's data stands out, as in a driving demo. `none` draws nothing but
- * the background, for an app whose data is the whole picture. The attribution stays in every look.
+ * the background, for an app whose data is the whole picture, and credits no tiles, since it draws
+ * none.
  *
  * `basemapLabels` chooses the labels apart from the colors: the last map is `full`'s colors with
  * `quiet`'s labels (`major`). It also takes `all` and `none`; `auto`, the default, is each look's

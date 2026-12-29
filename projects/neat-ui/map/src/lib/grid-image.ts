@@ -2,13 +2,13 @@
  * A grid's cells as the image the map lays over its bounds, by the bird's-eye view's rule: a pixel
  * per cell in the label's color, as opaque as the cell's value (0 to 255) times the grids' alpha,
  * a cell of 0 clear. A grid the map cannot place (cells that do not fill it, bounds outside the
- * world) or color (a label's color that does not resolve to numbers) is drawn as nothing and said
- * in dev mode, once per map, label and kind of problem, never thrown for: a half-built frame still
- * draws what it can.
+ * world or too small for MapLibre, `boundsProblem`) or color (a label's color that does not resolve
+ * to numbers) is drawn as nothing and said in dev mode, once per map, label and kind of problem,
+ * never thrown for: a half-built frame still draws what it can.
  */
 import { ɵGRID_ALPHA as GRID_ALPHA, type ɵLabelLook as LabelLook } from '@sima-palette/ui';
 
-import { MAX_LATITUDE } from './mercator';
+import { boundsProblem } from './mercator';
 import type { NeatMapGrid } from './model';
 import { sayOnce, unresolvedColor } from './say-once';
 
@@ -33,19 +33,8 @@ function problemOf({ columns, rows, cells, bounds }: NeatMapGrid): [ProblemKind,
       `its cells hold ${cells.length} values, not columns × rows = ${columns * rows}`,
     ];
   }
-  const { west, south, east, north } = bounds;
-  const onMap = (lat: number) => Math.abs(lat) <= MAX_LATITUDE;
-  if (
-    ![west, south, east, north].every(Number.isFinite) ||
-    !(west < east && south < north && onMap(south) && onMap(north))
-  ) {
-    return [
-      'bounds',
-      `its bounds (west ${west}, south ${south}, east ${east}, north ${north}) are outside the ` +
-        `world: west below east, south below north, latitudes within ±${MAX_LATITUDE}`,
-    ];
-  }
-  return null;
+  const outside = boundsProblem(bounds);
+  return outside === null ? null : ['bounds', outside];
 }
 
 /**

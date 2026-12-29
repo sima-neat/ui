@@ -23,6 +23,7 @@ import type {
   RasterLayerSpecification,
 } from 'maplibre-gl';
 
+import { boundsOnWorld } from './mercator';
 import type { NeatMapBounds } from './model';
 import { ROUTE_DATA_SOURCES } from './route-layers';
 
@@ -156,9 +157,13 @@ const DATA_SOURCE_IDS: ReadonlySet<string> = new Set(DATA_SOURCES);
 export const isDataSource = (id: string): boolean =>
   DATA_SOURCE_IDS.has(id) || id.startsWith(GRID_PREFIX);
 
-/** The corners of `bounds` as an image source takes them: clockwise from the north-west. */
-export function gridCoordinates(bounds: NeatMapBounds): ImageSourceSpecification['coordinates'] {
-  const { west, south, east, north } = bounds;
+/**
+ * The corners of `bounds` as an image source takes them: clockwise from the north-west, on the copy
+ * of the world MapLibre places an image on (`boundsOnWorld`), so a grid's or a picture's bounds
+ * across the antimeridian, or on another copy, are drawn where they are on the globe.
+ */
+export function boundsCoordinates(bounds: NeatMapBounds): ImageSourceSpecification['coordinates'] {
+  const { west, south, east, north } = boundsOnWorld(bounds);
   return [
     [west, north],
     [east, north],
@@ -169,7 +174,7 @@ export function gridCoordinates(bounds: NeatMapBounds): ImageSourceSpecification
 
 /** A grid's image source over `bounds`, empty until the engine gives it its image. */
 export function gridSource(bounds: NeatMapBounds): ImageSourceSpecification {
-  return { type: 'image', coordinates: gridCoordinates(bounds) };
+  return { type: 'image', coordinates: boundsCoordinates(bounds) };
 }
 
 /**

@@ -336,7 +336,7 @@ look happens in one place. Every rule here protects that.
     `NeatMapBuildings`, `NeatMapBounds`, `NeatMapWheel`, `NeatMapPosition`, `NeatMapFrame`,
     `NeatMapObject`, `NeatMapObjectId`, `NeatMapPoints`, `NeatMapLine`, `NeatMapGrid`, `NeatMapLayer`,
     `NeatMapGeometry`, `NeatMapFeature`, `NeatMapFeatureCollection`, `NeatMapMarker`, `NeatMapPin`,
-    `NeatMapPinShape`, `NeatMapPinStyle`,
+    `NeatMapPinShape`, `NeatMapPinStyle`, `NeatMapPicture`,
     `NeatMapModels`, `NeatMapRoute`, `NeatMapRouteId`, `NeatMapWaypoint` and `NeatMapPick`; and
     `NEAT_MAP_OPENFREEMAP`, OpenFreeMap's address, and `NEAT_MAP_SEDAN`, the sedan's; tilted, it
     is a 3D view; how it draws is under "How the map is drawn" below), `diagram`
@@ -1493,8 +1493,8 @@ theme's colors, and the app's data over it (`neat-map`). Why MapLibre: raster ti
 kit's colors, and labels (placement, collision, text along a road), smooth zoom between tile levels
 and a style language are where a renderer's years go.
 
-- **The tile source is the app's.** `tiles` is required, with no default, so each app decides on
-  purpose whether it depends on a service and whether it works offline: `NEAT_MAP_OPENFREEMAP`
+- **The tile source is the app's.** `tiles` has no default source (it is null), so each app decides
+  on purpose whether it depends on a service and whether it works offline: `NEAT_MAP_OPENFREEMAP`
   (OpenFreeMap's planet, online, a free service with no guarantees, built to zoom 14), another
   TileJSON address, or the address of a `.pmtiles` file. A `.pmtiles` file is one static file read
   with HTTP range requests, so the app's static assets host it with no tile server, and its server
@@ -1504,7 +1504,32 @@ and a style language are where a renderer's years go.
   of 2 km × 2 km of a city, zoom 12 to 16, and its extras (below), named neutrally
   (`showcase.pmtiles`, `showcase-extras.pmtiles`), as the examples speak of "the showcase's area"
   and "the loop" and name no place; its README says how they were made, with the flag the 3D
-  buildings need (below).
+  buildings need (below). A map with `basemap` `none` reads no tile, so it needs none (its style
+  does not even read `tiles`, nor change with them); one in `full` or `quiet` without tiles draws
+  as `none` does (`drawnBasemap`: the background, the pictures and the data, credited as `none`
+  is), said once in dev mode. Why optional (decided 2026-12-28, with the base pictures; before, it
+  was required): a map of pictures alone reads no tile, and a required input it never read made
+  every such app pass a dummy.
+- **A malformed address counts as not given.** Every address the map takes (`tiles`, `extras`,
+  `terrain.tiles`, `assets`, a model in `models`, a picture's `src`) is resolved against
+  `document.baseURI` in one place, `resolveAddress` (`address.ts`), which gives the parser's words
+  instead of throwing for one `new URL` refuses (`http://[`); `NeatMap`'s `address` says it once in
+  dev mode, naming the input and the address, and takes it as not given: `tiles` as none (the map
+  draws as `none`), `extras` as null, terrain with such tiles as no terrain (nothing drawn or
+  credited), `assets` as its default `neat-map/` (the glyphs, the worker and the navigation
+  chevron's model), a label's model as none (a box), and a picture as not drawn, a `load` failure
+  for `pictureFailed` whose message is the parser's (said once per index). The resolved addresses
+  are computeds of their own (`tilesAddress`, `extrasAddress`, `terrainGiven`, `assetsAddress`,
+  `modelAddresses`, and `pictureEntries`' `href`), and `tileSource`, `terrainSource` and `tilesUrl`
+  take an address already resolved. Where the document's base is no base for a relative address (an
+  `about:blank` frame, `baseless`), the warning names the base, not the address; and where not even
+  the default assets folder resolves, the map has no worker and no fonts, so it cannot draw: said
+  once, the figure shows its note as without WebGL, and nothing is tried again (`make`). Why that
+  and not a guess: no address would serve, and a map that tried would fail in MapLibre instead,
+  unsaid. Why (decided 2026-12-29, after a review): `new URL` threw inside the computeds and effects
+  that read these inputs, so one bad picture address lost the whole style, its valid sibling
+  pictures with it, and `pictureFailed` never fired; one rule for every address keeps an app's typo
+  from taking the map down.
 - **The extras** are the details the OpenMapTiles schema leaves out: single trees, tree rows,
   hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
   without them fetches nothing), cut with the kit's Planetiler profile,
@@ -1524,6 +1549,91 @@ and a style language are where a renderer's years go.
   extras' tiles count for `aria-busy` as the base map's do. `NeatMap`'s doc holds the how-to for an
   app's own tiles (the map region command, below). The showcase's extras are
   `showcase-extras.pmtiles`, 80 kB.
+- **The base pictures** (`pictures`, a list of `NeatMapPicture`: a `src` and north-up `bounds` each)
+  are the app's own images as the base, such as aerial or satellite photos or a site's plan: for
+  each an image source and a raster layer, in the list's order, the first lowest, in every look. In
+  `full` and `quiet` `mapStyle` puts them right after the base map's areas (`areas`: land use,
+  parks, water and waterways, the flat buildings and their outlines, and the hillshade), so they lie
+  under the extras, the roads, paths, rails and boundaries, the labels and the buildings in 3D: a
+  photo with the streets and names over it, the usual satellite view. With `none` they lie just over
+  the background and are the whole base, files the app serves, with no tiles read (and none needed).
+  The app's data lies over them in every look. Why over the areas (decided 2026-12-28; first they
+  lay under everything of the base map): the areas are opaque fills, so in `full` and `quiet` they
+  hid most of a photo. Why the hillshade under them: a photo shows the ground's own light and shade,
+  a hillshade over it would shade it twice, and under them it still shades the land around them. Why
+  a list: an app lays several, such as a sharper photo of a detail over a wider one. Each is one
+  image MapLibre loads whole, one WebGL texture: a side over the GPU's maximum texture size draws
+  nothing or black, with no error MapLibre reports, and 4096 px a side is safe on nearly every GPU.
+  So a large photo cut into a tile pyramid is not a list of pictures but would be an input of its
+  own. Why in the style and not a source the engine adds as it adds a grid's: the pictures change
+  rarely, so a new style's diff replaces a picture's source only when its address or bounds change,
+  a scheme switch leaves them, and they are base sources like the tiles, so they count for
+  `aria-busy` with no busy logic of their own: the figure is busy until every one is loaded and
+  drawn. A picture that fails to load (a 404, a refused CORS request, an image that does not decode)
+  ends its load too: MapLibre counts the source as loaded and fires `error` with its `sourceId`, but
+  draws no frame for it, so the engine asks for one (`triggerRepaint`) on an error of a base source
+  while busy, or a still map would stay busy. Every picture the map does not draw is told by the
+  output `pictureFailed` (`NeatMapPictureFailure`: the app's own picture object, its index, the
+  reason, `load`, `bounds` or `id`, and a message for a log), beside the dev-mode warnings, which
+  reach a developer and never the app's user. A `load` failure comes from the engine's
+  `onBaseSourceError` (each error MapLibre reports for a source that is not the app's data's, with
+  its id) and is matched to a picture by its source's name (`pictureId`), so an error of the tiles'
+  or the terrain's sources never is one, and only while that source is the one the last style
+  applied made for the picture as `pictures` holds it now (`appliedPictures`): a picture replaced
+  while no style can be made (the theme's colors unresolved) keeps its old source under the same
+  name, whose error is not the new picture's. `bounds` and `id` come from `pictureEntries`, the
+  pictures as the map takes them, and are told after the render the change makes
+  (`afterNextRender`), not inside the effect that found them, only if `pictures` still holds them
+  then (an app's effect may mend a picture in the same pass), at their index then, and never once
+  the map is destroyed. Each failure is told once per picture key (its id, or its index without one,
+  its `src` and its bounds) while a picture of that key stays in the list: a scheme or look switch,
+  or MapLibre telling the same error again for a style built anew, tells nothing again, and a new
+  `src` or new bounds that fail again are told. Why one output for every reason (decided
+  2026-12-28): an app learns of every picture its user does not see from one place, and can say so,
+  try another address or drop the picture. A picture is named (`pictureId`, from `PICTURE`) after
+  its optional `id`, `picture:<id>`, or else after its index, `picture-<index>`; the two prefixes
+  keep an app's id, whatever it holds, from any other source's or layer's name. A new style's diff
+  (MapLibre's `setStyle` with `diff`, which runs `diff` of `@maplibre/maplibre-gl-style-spec`) keeps
+  a source whose description is the same: an id-named picture moved in the list only has its layer
+  removed and added at its new place, and the image source keeps its image (its tile is reloaded
+  from the image it holds, with no request). So a picture with an id keeps its image as it moves or
+  others come and go; one without gets a new name when its index changes, so a new source, and
+  MapLibre loads it again, as it does any picture whose `src` or bounds change; until it is drawn
+  its rectangle shows what lies under it. Why ids optional (decided 2026-12-28): the kit knows the
+  frame's objects the same way, by their `id` or else their index (`ɵobjectIndex`), and a list of
+  one, the usual case, or one the app never reorders, needs none. A second picture with an id
+  already given is drawn as nothing, said once per map and id in dev mode, as a repeated route id is
+  left out. Each address resolves against `document.baseURI` as the tiles' does. Their layers have
+  no fade, so the frame that ends `aria-busy` shows them whole, and `docs:capture`, which waits for
+  that, takes them whole. A picture whose bounds MapLibre cannot place (`boundsProblem` in
+  `mercator.ts`, the check a grid's image takes too) draws nothing and is said once per map and
+  index in dev mode; the others still draw, each under its own name, so a picture's source stays
+  when one before it is drawn as nothing. The check holds finite edges, west below east, south below
+  north, the latitudes within the projection's, at most 360° of longitude (the kit's own limit, not
+  MapLibre's), and a size MapLibre can place: it keeps an image in the one tile around its middle
+  (`getCoordinatesCenterTileID`), at the deepest zoom whose tiles are as large as the image's longer
+  side in Web Mercator, and throws for a zoom past its deepest, 25 (`CanonicalTileID`). So that side
+  must be more than 2⁻²⁶ of the world (`imageTileZoom`), 0.597 m at the equator and less by the
+  cosine of the latitude elsewhere; a spec holds the check to MapLibre's own `ImageSource`. MapLibre
+  also throws for a middle longitude off the world, so the kit lays every image's corners
+  (`boundsCoordinates`) a whole number of worlds east or west until the middle is at -180 or more
+  and below 180 (`boundsOnWorld`): the same place on the globe, so 175 to 185 draws as -185 to -175
+  and 530 to 545 as 170 to 185. The worlds are counted in degrees and checked on MapLibre's terms,
+  the middle in Web Mercator, as the two round apart within about 1e-13° of ±180: one more world
+  where that middle is still off, and `boundsProblem` refuses what is off the world on every copy (a
+  fuzz against MapLibre's rule found none placeable there). Why lay them, not refuse them (decided
+  2026-12-28; first such bounds were refused): an app's rectangle across the antimeridian is as
+  valid one way as the other, and only MapLibre's choice of tile made one of them fail. A grid whose
+  bounds fail the check is dropped before the engine, whose `setCoordinates` would throw out of the
+  frame. The map credits nothing for the pictures: the app gives their sources' credits in
+  `attribution`. MapLibre places an image linearly in Web Mercator between its corners, so a picture
+  must be north up with rows along parallels; it is exact with rows evenly spaced in Web Mercator,
+  and one whose rows are evenly spaced in latitude is off in its middle by about
+  `tan φ · L² / (8 · 6378 km)` for a height `L` (0.1 m over 2 km and 0.6 m over 5 km at 49°). A
+  photo in UTM or a national grid is reprojected to Web Mercator first, whatever its size;
+  `NeatMapPicture`'s doc says it for apps. The showcase's base picture, `showcase-picture.webp` (177
+  kB), is its own tiles drawn by `tools/map-picture.mjs` (which its README says how to run, and
+  whose test holds the examples' `AREA_PICTURE` and the README's numbers to it).
 - **The map region command** (`npx neat-map-region`, the package's `bin` entry) cuts an app's own
   tiles in one call: for shapes (`--box` in degrees, `--around` a point with a width and height in
   meters, or a named region of `bin/map-regions.json`, the map areas of nuScenes, each with the
@@ -1592,7 +1702,8 @@ and a style language are where a renderer's years go.
   `full` and `quiet` as they were before the palette was made 1.8 times stronger; mixed by
   `neat-map` before it makes the style). Why mixed and not half transparent: the round caps of a
   road's segments overlap where they meet, and a half transparent road showed a darker bead at every
-  join. `none` is the land's color with no source, so it fetches no tile.
+  join. `none` is the land's color with no tile source, so it fetches no tile. The base pictures
+  lie over the areas and under the roads in `full` and `quiet`, and just over the land in `none`.
 - **The colors are the theme's** `--neat-map-*` tokens (`mapTokens` in `spartan-theme.ts`): land,
   land-alt, green, water, building, building-line, road, road-casing, road-major, road-medium, path,
   rail, boundary, tree, barrier, label, label-muted, label-water and label-halo. The land is the
@@ -1606,11 +1717,13 @@ and a style language are where a renderer's years go.
   worker address set once per page, with MapLibre's version as `v` as MapLibre's own default has
   it, so a cached older worker never pairs with a newer main bundle; a later map that asks for
   another worker address is said once in dev mode, and the first one stays. The figure is
-  `aria-busy` from the map's start and from each load of a style built from scratch or of the base
-  map's tiles, until they are loaded and a frame has drawn them (MapLibre's `render` or `idle`
-  with the style and every base source loaded). The app's data and grids never make it busy: each
-  `setData` is a load in MapLibre, and counting them turned `aria-busy` and change detection on and
-  off with every frame, or kept it on under a steady stream, where `idle` never comes.
+  `aria-busy` from the map's start and from each load of a style built from scratch, of the base
+  map's tiles or of the pictures, until they are loaded and a frame has drawn them (MapLibre's
+  `render` or `idle` with the style and every base source loaded, a failed one counting as
+  loaded; on an error of a base source the engine asks for that frame). The app's data and grids
+  never make it busy: each `setData` is a load in MapLibre, and counting them turned `aria-busy`
+  and change detection on and off with every frame, or kept it on under a steady stream, where
+  `idle` never comes.
   The view is four models (`center`, `zoom`, `bearing` and `pitch`); a move of the user's writes
   each model it changed once per animation frame, back in Angular's zone, and an app's write equal
   to what shows moves nothing, so the two cannot feed each other. A value the camera cannot take is
@@ -1644,12 +1757,23 @@ and a style language are where a renderer's years go.
   never committed: `npm run build` copies the installed one in (`tools/copy-into-package.mjs`), so
   it is always of the MapLibre the map's module was built with, and `npm run check:dist` fails a
   package whose worker is missing or not byte for byte the installed one.
-- **The attribution** stays in the map's corner in every look, `none` included: "© OpenStreetMap
-  contributors" (the data's license, ODbL), linked to OpenStreetMap's copyright page, and "©
-  OpenMapTiles" (the schema's, CC-BY), linked to its site, then "OpenFreeMap" with OpenFreeMap's
-  tiles and the app's own in `attribution`. Each "©" is joined to its name by a no-break space, so
-  a narrow map never ends a line on it. It is the kit's own element, not MapLibre's control, so it
-  takes the kit's look.
+- **The attribution** in the map's corner credits what the map shows. In `full` and `quiet` it is
+  "© OpenStreetMap contributors" (the data's license, ODbL), linked to OpenStreetMap's copyright
+  page, and "© OpenMapTiles" (the schema's, CC-BY), linked to its site, then "OpenFreeMap" with
+  OpenFreeMap's tiles; then, in every look, the terrain's credit while `terrain` is set and the
+  app's own in `attribution`. With `none` (or no `tiles`) no tile is drawn, so the tiles' three
+  credits are left out, and the corner shows nothing while nothing else is credited. Why (decided
+  2026-12-27, with the picture; before, the tiles' credits stayed in every look): a map that draws
+  the app's pictures and no tile would credit data it does not show, beside the pictures' own
+  credits. An app that shows OpenStreetMap data on a `none` map so credits it itself, so the corner
+  shows each credit once: the map's own are one list (`mapCredits`, each text and link) that the
+  template shows and `appCredits` reads, and an entry of `attribution` that says what a credit shown
+  before it says, one of the map's own shown now or an earlier entry, is left out. Two say the same
+  where they are equal after trimming, folding each run of whitespace (no-break spaces included, as
+  the kit's own credits join "©" by one) to one space, and ignoring case. Why (decided 2026-12-28):
+  such an app switched to `full` showed "© OpenStreetMap contributors" twice. Each "©" is joined to
+  its name by a no-break space, so a narrow map never ends a line on it. It is the kit's own
+  element, not MapLibre's control, so it takes the kit's look.
 - **Without WebGL** (an old browser, a board without GPU support, jsdom) MapLibre cannot make the
   map: `neat-map` catches it and the figure says "This browser cannot draw the map." instead, and
   nothing is tried again. The showcase's example specs run in jsdom and see that note.
@@ -1688,8 +1812,9 @@ and a style language are where a renderer's years go.
   position that is no finite number is left out (an object with it, a line or a polygon left too
   short drawn as nothing), as the markers, the extent and the summary leave it out, since MapLibre
   would take it as NaN. A grid is an image, a pixel per cell (`grid-image.ts`), on an image source
-  over its bounds. A grid whose cells do not fill it, whose bounds leave the world or whose label's
-  color does not resolve to numbers draws nothing and is said in dev mode once per map, label and
+  over its bounds. A grid whose cells do not fill it, whose bounds MapLibre cannot place
+  (`boundsProblem`: off the world, or too small) or whose label's color does not resolve to numbers
+  draws nothing and is said in dev mode once per map, label and
   kind of problem (`say-once.ts`), never thrown for. `MapData` (`map-data.ts`) sets each source at
   most once an animation frame, and only for a part whose input changed: a new object, new style
   rows, or a label whose class color changed under it, as the view draws again. A source that was

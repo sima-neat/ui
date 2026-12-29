@@ -86,6 +86,81 @@ export interface NeatMapBounds {
 }
 
 /**
+ * One of the map's base pictures (`NeatMap`'s `pictures`): the app's own image, such as an aerial
+ * or satellite photo of an area or a site's plan, laid north up over a rectangle of the earth.
+ *
+ * Its top edge lies on `bounds.north` and its left edge on `bounds.west`, and the map stretches it
+ * to the rectangle, turning and tilting it with the map. In `full` and `quiet` it lies over the base
+ * map's areas (land use, parks, water, the flat buildings, the hillshade) and under its roads,
+ * labels and buildings in 3D; with `basemap` `none` it is the whole base.
+ *
+ * MapLibre places the image as it places its tiles, linearly in Web Mercator between its corners.
+ * So the image must be north up, its rows along parallels and its columns along meridians. It fits
+ * exactly when its rows are evenly spaced in Web Mercator (EPSG:3857). One whose rows are evenly
+ * spaced in latitude (EPSG:4326) is off most in its middle row, by about `R · Δφ · tan φ / 8`
+ * pixels for `R` rows over `Δφ` radians of latitude `φ`. That is `tan φ · L² / (8 · 6378 km)` for a
+ * picture `L` tall: about 0.1 m for 2 km and 0.6 m for 5 km at 49°, growing with the square of the
+ * height. In pixels, it stays under half a pixel for 4096 rows over 3 km at mid latitudes; above
+ * that, or nearer the poles, reproject the picture to Web Mercator first.
+ *
+ * A photo in UTM or a national grid is north up only along one meridian of its zone: its grid
+ * north turns away from true north elsewhere, and its rows do not run along parallels. Reproject
+ * it to Web Mercator whatever its size (`gdalwarp -t_srs EPSG:3857`, say), and give the corners of
+ * the reprojected image as `bounds`, in degrees.
+ *
+ * Each picture is one WebGL texture. A side longer than the GPU's maximum texture size draws
+ * nothing, or a black rectangle, and the map hears of no error. 4096 px a side is safe on nearly
+ * every GPU; lay a larger image as several pictures.
+ */
+export interface NeatMapPicture {
+  /**
+   * What identifies it, stable across updates: the map then knows it by this, so it keeps the
+   * picture's image loaded while it moves in the list or others are inserted or removed; a new
+   * `src` or new bounds still load it again. Without an id the map knows it by its index in
+   * `pictures`. A second picture with an id already given, even by a picture drawn as nothing, is
+   * drawn as nothing, said once in dev mode.
+   */
+  readonly id?: string;
+  /**
+   * The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as
+   * `tiles` is. On another origin its server must allow the page's origin (CORS), since the map
+   * fetches it. A malformed address draws nothing, a `load` failure (`pictureFailed`).
+   */
+  readonly src: string;
+  /**
+   * The rectangle it covers: west below east, south below north, latitudes within the map's
+   * (±85.051129), at most 360° of longitude, and its longer side more than about 0.6 m at the
+   * equator (less nearer the poles), the smallest image MapLibre can place. A picture across the
+   * antimeridian takes an east beyond 180, such as west 175 and east 185 (or a west below -180);
+   * longitudes on another copy of the world, such as 535 to 545, are laid where they are on the
+   * globe.
+   */
+  readonly bounds: NeatMapBounds;
+}
+
+/**
+ * A picture of `NeatMap`'s `pictures` the map does not draw, and why: what `pictureFailed` emits,
+ * so an app can tell its user, try another address or drop the picture.
+ */
+export interface NeatMapPictureFailure {
+  /** The app's own picture, the object given in `pictures`: an app finds it so, or by its `id`. */
+  readonly picture: NeatMapPicture;
+  /** Its index in `pictures` when it failed. */
+  readonly index: number;
+  /**
+   * Why it is not drawn: `load`, its image did not load (a wrong address, a refused CORS request,
+   * an image that does not decode, or an address the browser cannot parse); `bounds`, the map
+   * cannot place its bounds (`NeatMapPicture.bounds`); `id`, an earlier picture has its id.
+   */
+  readonly reason: 'load' | 'bounds' | 'id';
+  /**
+   * What went wrong, in words for a log, not for a user: for `bounds` and `id` the words the map
+   * says in dev mode, for `load` MapLibre's error (or, for a malformed address, the parser's).
+   */
+  readonly message: string;
+}
+
+/**
  * What a plain mouse wheel does over an interactive map: `ctrl` scrolls the page and zooms the map
  * only with Ctrl or ⌘ held, so a map in a long page does not catch the wheel; `capture` zooms the
  * map on every wheel turn.
@@ -224,7 +299,10 @@ export interface NeatMapGrid {
   readonly columns: number;
   /** How many cells down, north to south: a whole number above 0. */
   readonly rows: number;
-  /** The rectangle the cells cover. */
+  /**
+   * The rectangle the cells cover, by the rule a base picture's bounds follow
+   * (`NeatMapPicture.bounds`): a grid outside it is drawn as nothing.
+   */
   readonly bounds: NeatMapBounds;
 }
 

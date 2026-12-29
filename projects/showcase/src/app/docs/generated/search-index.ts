@@ -4948,6 +4948,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
   },
   {
     "kind": "member",
+    "name": "pictures",
+    "part": "NeatMap",
+    "text": "The base pictures (NeatMapPicture): the app's own images, such as aerial or satellite photos of the area, or a site's plan, each north up…"
+  },
+  {
+    "kind": "member",
     "name": "buildings",
     "part": "NeatMap",
     "text": "How the base map's buildings stand on a tilted map: solid (the default), which hides what is behind them, or see-through, so a vehicle or a…"
@@ -5022,7 +5028,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "attribution",
     "part": "NeatMap",
-    "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
+    "text": "The app's own credits, each shown as text in the map's corner in every look, after the map's own credits for what it draws (the base map's…"
   },
   {
     "kind": "member",
@@ -5131,6 +5137,12 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "pinHovered",
     "part": "NeatMap",
     "text": "The pin under the mouse or pen, by ID."
+  },
+  {
+    "kind": "member",
+    "name": "pictureFailed",
+    "part": "NeatMap",
+    "text": "A picture of pictures the map does not draw (NeatMapPictureFailure): the app's own picture, its index, why (load, bounds or id) and a…"
   },
   {
     "kind": "member",
@@ -5340,7 +5352,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "bounds",
     "part": "NeatMapGrid",
-    "text": "The rectangle the cells cover."
+    "text": "The rectangle the cells cover, by the rule a base picture's bounds follow (NeatMapPicture.bounds): a grid outside it is drawn as nothing."
   },
   {
     "kind": "part",
@@ -5539,6 +5551,60 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "event",
     "part": "NeatMapPick",
     "text": "The click itself, for its modifier keys."
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPicture",
+    "partKind": "interface",
+    "text": "One of the map's base pictures (NeatMap's pictures): the app's own image, such as an aerial or satellite photo of an area or a site's plan,…"
+  },
+  {
+    "kind": "member",
+    "name": "id",
+    "part": "NeatMapPicture",
+    "text": "What identifies it, stable across updates: the map then knows it by this, so it keeps the picture's image loaded while it moves in the list…"
+  },
+  {
+    "kind": "member",
+    "name": "src",
+    "part": "NeatMapPicture",
+    "text": "The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as tiles is."
+  },
+  {
+    "kind": "member",
+    "name": "bounds",
+    "part": "NeatMapPicture",
+    "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its…"
+  },
+  {
+    "kind": "part",
+    "name": "NeatMapPictureFailure",
+    "partKind": "interface",
+    "text": "A picture of NeatMap's pictures the map does not draw, and why: what pictureFailed emits, so an app can tell its user, try another address…"
+  },
+  {
+    "kind": "member",
+    "name": "picture",
+    "part": "NeatMapPictureFailure",
+    "text": "The app's own picture, the object given in pictures: an app finds it so, or by its id."
+  },
+  {
+    "kind": "member",
+    "name": "index",
+    "part": "NeatMapPictureFailure",
+    "text": "Its index in pictures when it failed."
+  },
+  {
+    "kind": "member",
+    "name": "reason",
+    "part": "NeatMapPictureFailure",
+    "text": "Why it is not drawn: load, its image did not load (a wrong address, a refused CORS request, an image that does not decode, or an address the…"
+  },
+  {
+    "kind": "member",
+    "name": "message",
+    "part": "NeatMapPictureFailure",
+    "text": "What went wrong, in words for a log, not for a user: for bounds and id the words the map says in dev mode, for load MapLibre's error (or,…"
   },
   {
     "kind": "part",
@@ -7141,7 +7207,10 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "NeatMetadataMessage",
     "partKind": "interface",
     "text": "One metadata message from the stream's data channel."
-  },
+  }
+];
+
+const CHUNK_3: readonly DocsSearchEntry[] = [
   {
     "kind": "member",
     "name": "type",
@@ -7207,10 +7276,7 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "name": "evicted",
     "part": "NeatMetadataQueueStats",
     "text": ""
-  }
-];
-
-const CHUNK_3: readonly DocsSearchEntry[] = [
+  },
   {
     "kind": "member",
     "name": "untimestampedReceived",
@@ -8682,6 +8748,13 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "topic": "map",
     "id": "navigation-chevron",
     "text": "Bind navigationChevron to the vehicle's position and compass bearing."
+  },
+  {
+    "kind": "example",
+    "name": "Base picture",
+    "topic": "map",
+    "id": "picture",
+    "text": "A base picture under the app's data: pictures lays the app's own images north up over their bounds, and with basemap=\"none\" they are the…"
   },
   {
     "kind": "example",

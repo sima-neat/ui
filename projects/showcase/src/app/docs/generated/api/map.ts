@@ -149,7 +149,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", the tile source, is required: OpenFreeMap's tiles ("
+              "text": ", the tile source, has no default, so an app picks one on purpose: OpenFreeMap's tiles ("
             },
             {
               "kind": "ref",
@@ -166,7 +166,112 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " file, which works offline. The server of the file must answer range requests."
+              "text": " file, which works offline. The server of the file must answer range requests. A map with "
+            },
+            {
+              "kind": "code",
+              "text": "basemap"
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " reads no tile and needs none; one in "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " or "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " without tiles draws as "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " does, said once in dev mode."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Every address the map takes, absolute or relative to the document ("
+            },
+            {
+              "kind": "code",
+              "text": "tiles"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "extras"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "terrain.tiles"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "assets"
+            },
+            {
+              "kind": "text",
+              "text": ", a model in "
+            },
+            {
+              "kind": "code",
+              "text": "models"
+            },
+            {
+              "kind": "text",
+              "text": ", a picture's "
+            },
+            {
+              "kind": "code",
+              "text": "src"
+            },
+            {
+              "kind": "text",
+              "text": "), counts as not given where the browser cannot parse it ("
+            },
+            {
+              "kind": "code",
+              "text": "http://["
+            },
+            {
+              "kind": "text",
+              "text": "), said once in dev mode with the input and the address; the rest of the map draws as usual."
             }
           ]
         },
@@ -238,6 +343,64 @@ export const API: DocsEntry = {
               "text": "."
             }
           ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "code",
+              "text": "pictures"
+            },
+            {
+              "kind": "text",
+              "text": " lays base pictures, the app's own images, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. In "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " they lie over the base map's areas and under its roads and labels, so a photo shows with the streets and names over it. With "
+            },
+            {
+              "kind": "code",
+              "text": "basemap"
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " they are the whole base, which the app serves as files, and the map needs no tiles. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in "
+            },
+            {
+              "kind": "code",
+              "text": "attribution"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "language": "html",
+          "code": "<neat-map\n  basemap=\"none\"\n  [pictures]=\"[{ src: 'site.webp', bounds: siteBounds }]\"\n  [attribution]=\"['Imagery: Survey office']\"\n  label=\"The site\"\n  [center]=\"center\"\n/>"
         },
         {
           "kind": "paragraph",
@@ -1125,7 +1288,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ". The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution, \"© OpenStreetMap contributors\", \"© OpenMapTiles\" (the tiles' schema) and the app's own in "
+              "text": ". The host fills the box the app gives it and has no height of its own: give it a height, or it shows nothing. The attribution in its corner credits what the map shows: \"© OpenStreetMap contributors\" and \"© OpenMapTiles\" (the tiles' schema) for the base map in "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": ", and the app's own in "
             },
             {
               "kind": "code",
@@ -1133,7 +1312,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", stays in its corner in every look."
+              "text": " in every look. Without a base map ("
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": ", or no "
+            },
+            {
+              "kind": "code",
+              "text": "tiles"
+            },
+            {
+              "kind": "text",
+              "text": ") no tile shows, so only the app's credits and the terrain's stay. A credit of the app's that says what one of the map's own says is shown once."
             }
           ]
         },
@@ -1151,7 +1346,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "While it loads the base map (the style, its tiles and their fonts, and the extras' tiles), the figure is "
+              "text": "While it loads the base map (the style, its tiles and their fonts, the extras' tiles and the pictures), the figure is "
             },
             {
               "kind": "code",
@@ -1159,7 +1354,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", until they are loaded and drawn. The app's data never makes it busy, so frames at 20 Hz leave it as it is."
+              "text": ", until they are loaded and drawn; a picture or a tile that fails to load ends it too. The app's data never makes it busy, so frames at 20 Hz leave it as it is."
             }
           ]
         },
@@ -1168,7 +1363,15 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "It draws with WebGL. Where the browser has none, the figure says \"This browser cannot draw the map.\" instead."
+              "text": "It draws with WebGL. Where the browser has none, or the map finds no assets folder ("
+            },
+            {
+              "kind": "code",
+              "text": "assets"
+            },
+            {
+              "kind": "text",
+              "text": "), the figure says \"This browser cannot draw the map.\" instead."
             }
           ]
         }
@@ -1176,8 +1379,8 @@ export const API: DocsEntry = {
       "inputs": [
         {
           "name": "tiles",
-          "type": "NeatMapTiles",
-          "required": true,
+          "type": "NeatMapTiles | null",
+          "default": "null",
           "doc": [
             {
               "kind": "paragraph",
@@ -1202,6 +1405,63 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": " file, absolute or relative to the document."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Null, the default, is no tile source: a map with "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " reads no tile and needs none, and one in "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": " draws as "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " does (the background, the pictures and the app's data, credited as "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so. A malformed address counts as none."
                 }
               ]
             }
@@ -1257,7 +1517,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing."
+                  "text": ", over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing; so does a malformed address."
                 }
               ]
             }
@@ -1458,7 +1718,191 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ". Null, the default, is the map as without terrain: nothing is fetched or drawn."
+                  "text": ". Null, the default, is the map as without terrain: nothing is fetched or drawn. So is terrain whose tiles' address is malformed, which is credited neither."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pictures",
+          "type": "readonly NeatMapPicture[]",
+          "default": "[]",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The base pictures ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture",
+                  "name": "NeatMapPicture"
+                },
+                {
+                  "kind": "text",
+                  "text": "): the app's own images, such as aerial or satellite photos of the area, or a site's plan, each north up over its "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": ". They are drawn in the list's order, the first lowest, so a later one lies over an earlier one where they meet: a sharper photo of a detail over a wider one."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "In "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "quiet"
+                },
+                {
+                  "kind": "text",
+                  "text": " they lie over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its labels and its buildings in 3D: a photo with the streets and names over it. With "
+                },
+                {
+                  "kind": "code",
+                  "text": "basemap"
+                },
+                {
+                  "kind": "text",
+                  "text": " "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " they are the whole base, and the map reads no tile, so it needs no "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " and no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "While they load, the figure is "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-busy"
+                },
+                {
+                  "kind": "text",
+                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode, a malformed address) draws nothing, is said once in dev mode and reported by "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A picture whose bounds are outside the world or too small for MapLibre to place ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture.bounds",
+                  "name": "NeatMapPicture",
+                  "member": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": ") draws nothing, is said once in dev mode with its index and reported by "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": "; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The map knows a picture by its "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or by its index where it has none. A picture with an id keeps its image loaded while it moves in the list and others are inserted or removed; one without is loaded again as a new image when its index changes. A new "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode and reported by "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Each picture is one image and one WebGL texture, which nearly every GPU takes up to 4096 px a side; "
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture",
+                  "name": "NeatMapPicture"
+                },
+                {
+                  "kind": "text",
+                  "text": " says more, and when to reproject a photo to Web Mercator. The map credits nothing for them: give their sources' credits in "
+                },
+                {
+                  "kind": "code",
+                  "text": "attribution"
+                },
+                {
+                  "kind": "text",
+                  "text": ". The empty list, the default, draws none."
                 }
               ]
             }
@@ -1798,7 +2242,40 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "More attribution after OpenStreetMap's, each shown as text: for the app's data or tiles."
+                  "text": "The app's own credits, each shown as text in the map's corner in every look, after the map's own credits for what it draws (the base map's tiles, the terrain): for the app's data, its tiles or its "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A credit that says what one shown before it says is left out, so each shows once: one of the map's own while the map shows it, such as \"© OpenStreetMap contributors\" for OpenStreetMap data on a "
+                },
+                {
+                  "kind": "code",
+                  "text": "none"
+                },
+                {
+                  "kind": "text",
+                  "text": " map switched to "
+                },
+                {
+                  "kind": "code",
+                  "text": "full"
+                },
+                {
+                  "kind": "text",
+                  "text": ", or one the list repeats, of which the first stays. Two say the same where they are equal but for case, the spaces at their ends and the kind and number of spaces between words."
                 }
               ]
             }
@@ -1807,7 +2284,7 @@ export const API: DocsEntry = {
         {
           "name": "assets",
           "type": "string",
-          "default": "'neat-map/'",
+          "default": "DEFAULT_ASSETS",
           "doc": [
             {
               "kind": "paragraph",
@@ -1855,7 +2332,23 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "). On the page's own origin neither is needed."
+                  "text": "). On the page's own origin neither is needed. A malformed address counts as not given: the default, "
+                },
+                {
+                  "kind": "code",
+                  "text": "neat-map/"
+                },
+                {
+                  "kind": "text",
+                  "text": ". In a document whose base is no base for a relative address (an "
+                },
+                {
+                  "kind": "code",
+                  "text": "about:blank"
+                },
+                {
+                  "kind": "text",
+                  "text": " frame), give an absolute one, from the map's first render on: without an assets folder the map has no worker and no fonts and cannot draw, said once in dev mode, and it is not made later."
                 }
               ]
             }
@@ -1977,7 +2470,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets."
+                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets. A label whose model's address is malformed is drawn as a box, as one without a model."
                 }
               ]
             }
@@ -2486,6 +2979,87 @@ export const API: DocsEntry = {
                 {
                   "kind": "text",
                   "text": "The pin under the mouse or pen, by ID. Null on exit or when the hovered pin is removed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pictureFailed",
+          "type": "NeatMapPictureFailure",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "A picture of "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": " the map does not draw ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPictureFailure",
+                  "name": "NeatMapPictureFailure"
+                },
+                {
+                  "kind": "text",
+                  "text": "): the app's own picture, its index, why ("
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ") and a message for a log. Every picture the map does not draw is told here, whatever the reason, so an app can tell its user."
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "It is told once for each failure of a picture as the map draws it. A picture whose "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " and bounds stay (and its index, without an id) is not told again when the map draws anew, as for a scheme or look switch; one given a new "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " or new bounds that fails again is. It is told after the change that made it, never while the map is destroyed. The dev-mode warnings stay, for an app that does not listen."
                 }
               ]
             }
@@ -3258,7 +3832,17 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "The rectangle the cells cover."
+                  "text": "The rectangle the cells cover, by the rule a base picture's bounds follow ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture.bounds",
+                  "name": "NeatMapPicture",
+                  "member": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": "): a grid outside it is drawn as nothing."
                 }
               ]
             }
@@ -4103,6 +4687,460 @@ export const API: DocsEntry = {
             {
               "kind": "text",
               "text": " is set."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPicture",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What identifies it, stable across updates: the map then knows it by this, so it keeps the picture's image loaded while it moves in the list or others are inserted or removed; a new "
+                },
+                {
+                  "kind": "code",
+                  "text": "src"
+                },
+                {
+                  "kind": "text",
+                  "text": " or new bounds still load it again. Without an id the map knows it by its index in "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": ". A second picture with an id already given, even by a picture drawn as nothing, is drawn as nothing, said once in dev mode."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as "
+                },
+                {
+                  "kind": "code",
+                  "text": "tiles"
+                },
+                {
+                  "kind": "text",
+                  "text": " is. On another origin its server must allow the page's origin (CORS), since the map fetches it. A malformed address draws nothing, a "
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": " failure ("
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": ")."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bounds",
+          "type": "NeatMapBounds",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The rectangle it covers: west below east, south below north, latitudes within the map's (±85.051129), at most 360° of longitude, and its longer side more than about 0.6 m at the equator (less nearer the poles), the smallest image MapLibre can place. A picture across the antimeridian takes an east beyond 180, such as west 175 and east 185 (or a west below -180); longitudes on another copy of the world, such as 535 to 545, are laid where they are on the globe."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "One of the map's base pictures ("
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMap",
+              "name": "NeatMap"
+            },
+            {
+              "kind": "text",
+              "text": "'s "
+            },
+            {
+              "kind": "code",
+              "text": "pictures"
+            },
+            {
+              "kind": "text",
+              "text": "): the app's own image, such as an aerial or satellite photo of an area or a site's plan, laid north up over a rectangle of the earth."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Its top edge lies on "
+            },
+            {
+              "kind": "code",
+              "text": "bounds.north"
+            },
+            {
+              "kind": "text",
+              "text": " and its left edge on "
+            },
+            {
+              "kind": "code",
+              "text": "bounds.west"
+            },
+            {
+              "kind": "text",
+              "text": ", and the map stretches it to the rectangle, turning and tilting it with the map. In "
+            },
+            {
+              "kind": "code",
+              "text": "full"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "quiet"
+            },
+            {
+              "kind": "text",
+              "text": " it lies over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under its roads, labels and buildings in 3D; with "
+            },
+            {
+              "kind": "code",
+              "text": "basemap"
+            },
+            {
+              "kind": "text",
+              "text": " "
+            },
+            {
+              "kind": "code",
+              "text": "none"
+            },
+            {
+              "kind": "text",
+              "text": " it is the whole base."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "MapLibre places the image as it places its tiles, linearly in Web Mercator between its corners. So the image must be north up, its rows along parallels and its columns along meridians. It fits exactly when its rows are evenly spaced in Web Mercator (EPSG:3857). One whose rows are evenly spaced in latitude (EPSG:4326) is off most in its middle row, by about "
+            },
+            {
+              "kind": "code",
+              "text": "R · Δφ · tan φ / 8"
+            },
+            {
+              "kind": "text",
+              "text": " pixels for "
+            },
+            {
+              "kind": "code",
+              "text": "R"
+            },
+            {
+              "kind": "text",
+              "text": " rows over "
+            },
+            {
+              "kind": "code",
+              "text": "Δφ"
+            },
+            {
+              "kind": "text",
+              "text": " radians of latitude "
+            },
+            {
+              "kind": "code",
+              "text": "φ"
+            },
+            {
+              "kind": "text",
+              "text": ". That is "
+            },
+            {
+              "kind": "code",
+              "text": "tan φ · L² / (8 · 6378 km)"
+            },
+            {
+              "kind": "text",
+              "text": " for a picture "
+            },
+            {
+              "kind": "code",
+              "text": "L"
+            },
+            {
+              "kind": "text",
+              "text": " tall: about 0.1 m for 2 km and 0.6 m for 5 km at 49°, growing with the square of the height. In pixels, it stays under half a pixel for 4096 rows over 3 km at mid latitudes; above that, or nearer the poles, reproject the picture to Web Mercator first."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A photo in UTM or a national grid is north up only along one meridian of its zone: its grid north turns away from true north elsewhere, and its rows do not run along parallels. Reproject it to Web Mercator whatever its size ("
+            },
+            {
+              "kind": "code",
+              "text": "gdalwarp -t_srs EPSG:3857"
+            },
+            {
+              "kind": "text",
+              "text": ", say), and give the corners of the reprojected image as "
+            },
+            {
+              "kind": "code",
+              "text": "bounds"
+            },
+            {
+              "kind": "text",
+              "text": ", in degrees."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Each picture is one WebGL texture. A side longer than the GPU's maximum texture size draws nothing, or a black rectangle, and the map hears of no error. 4096 px a side is safe on nearly every GPU; lay a larger image as several pictures."
+            }
+          ]
+        }
+      ],
+      "source": "projects/neat-ui/map/src/lib/model.ts"
+    },
+    {
+      "name": "NeatMapPictureFailure",
+      "kind": "interface",
+      "members": [
+        {
+          "name": "picture",
+          "type": "NeatMapPicture",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "The app's own picture, the object given in "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": ": an app finds it so, or by its "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Its index in "
+                },
+                {
+                  "kind": "code",
+                  "text": "pictures"
+                },
+                {
+                  "kind": "text",
+                  "text": " when it failed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "reason",
+          "type": "'load' | 'bounds' | 'id'",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "Why it is not drawn: "
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": ", its image did not load (a wrong address, a refused CORS request, an image that does not decode, or an address the browser cannot parse); "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": ", the map cannot place its bounds ("
+                },
+                {
+                  "kind": "ref",
+                  "text": "NeatMapPicture.bounds",
+                  "name": "NeatMapPicture",
+                  "member": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": "); "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": ", an earlier picture has its id."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "doc": [
+            {
+              "kind": "paragraph",
+              "spans": [
+                {
+                  "kind": "text",
+                  "text": "What went wrong, in words for a log, not for a user: for "
+                },
+                {
+                  "kind": "code",
+                  "text": "bounds"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "id"
+                },
+                {
+                  "kind": "text",
+                  "text": " the words the map says in dev mode, for "
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": " MapLibre's error (or, for a malformed address, the parser's)."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "doc": [
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "A picture of "
+            },
+            {
+              "kind": "ref",
+              "text": "NeatMap",
+              "name": "NeatMap"
+            },
+            {
+              "kind": "text",
+              "text": "'s "
+            },
+            {
+              "kind": "code",
+              "text": "pictures"
+            },
+            {
+              "kind": "text",
+              "text": " the map does not draw, and why: what "
+            },
+            {
+              "kind": "code",
+              "text": "pictureFailed"
+            },
+            {
+              "kind": "text",
+              "text": " emits, so an app can tell its user, try another address or drop the picture."
             }
           ]
         }

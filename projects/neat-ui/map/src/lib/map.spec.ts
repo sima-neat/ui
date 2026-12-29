@@ -1,4 +1,13 @@
-import { Component, computed, signal, type WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  Directive,
+  effect,
+  input,
+  signal,
+  untracked,
+  type WritableSignal,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ThemeService } from '@sima-palette/ui';
 import type { NeatOverlayClassStyle } from '@sima-palette/ui/video';
@@ -19,7 +28,7 @@ import {
   FAKE_PIXELS_PER_DEGREE,
   FAKE_SCREEN_CENTER,
   FakeGeoJSONSource,
-  type FakeImageSource,
+  FakeImageSource,
   type FakeMap,
   type FakeModule,
   fakeMaplibre,
@@ -39,6 +48,8 @@ import type {
   NeatMapObject,
   NeatMapObjectId,
   NeatMapPick,
+  NeatMapPicture,
+  NeatMapPictureFailure,
   NeatMapPin,
   NeatMapPosition,
   NeatMapRoute,
@@ -57,12 +68,49 @@ interface Center {
 }
 type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
 
+/**
+ * A directive on the map, which takes the map's own `pictures` binding: its effect runs in the
+ * same pass of change detection as the map's, after them and before the render hooks, and hands
+ * `seen` the pictures it sees, as an app's own effect would see them. (A map's failure emitted
+ * inside its effect is told by the time this one runs, which a spec holds.)
+ */
+@Directive({ selector: '[neatPictureProbe]' })
+class PictureProbe {
+  readonly pictures = input.required<readonly NeatMapPicture[]>();
+  readonly seen = input.required<(pictures: readonly NeatMapPicture[]) => void>({
+    alias: 'neatPictureProbe',
+  });
+
+  constructor() {
+    effect(() => {
+      const pictures = this.pictures();
+      untracked(() => this.seen()(pictures));
+    });
+  }
+}
+
+/** An address the URL parser refuses, and the parser's words for it. */
+const MALFORMED = 'http://[';
+function parserWords(): string {
+  try {
+    new URL(MALFORMED, document.baseURI);
+  } catch (error) {
+    return (error as Error).message;
+  }
+  throw new Error(`${MALFORMED} resolves`);
+}
+/** What the map says in dev mode of `MALFORMED` given as `input`. */
+const saidMalformed = (input: string) =>
+  `neat-map: ${input} ("${MALFORMED}") is no address the browser can resolve ` +
+  `(${parserWords()}), so it counts as not given`;
+
 @Component({
-  imports: [NeatMap, NeatMapMarkerTemplate],
+  imports: [NeatMap, NeatMapMarkerTemplate, PictureProbe],
   template: `<neat-map
     [tiles]="tiles()"
     [extras]="extras()"
     [terrain]="terrain()"
+    [pictures]="pictures()"
     [buildings]="buildings()"
     [basemap]="basemap()"
     [basemapLabels]="basemapLabels()"
@@ -95,6 +143,8 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
     [pins]="pins()"
     (pinActivated)="pinPicks.push($event)"
     (pinHovered)="pinHovers.push($event)"
+    (pictureFailed)="pictureFailures.push($event)"
+    [neatPictureProbe]="probe"
     [(follow)]="follow"
     [followBearing]="followBearing()"
     [(followState)]="followState"
@@ -108,9 +158,10 @@ type ViewModel = 'center' | 'zoom' | 'bearing' | 'pitch';
   </neat-map>`,
 })
 class Host {
-  readonly tiles = signal('map/area.pmtiles');
+  readonly tiles = signal<string | null>('map/area.pmtiles');
   readonly extras = signal<string | null>(null);
   readonly terrain = signal<NeatMapTerrain | null>(null);
+  readonly pictures = signal<readonly NeatMapPicture[]>([]);
   readonly buildings = signal<NeatMapBuildings>('solid');
   readonly basemap = signal<NeatMapBasemap>('full');
   readonly basemapLabels = signal<NeatMapBasemapLabels>('auto');
@@ -144,6 +195,18 @@ class Host {
   /** The ids of the markers whose button was clicked. */
   readonly pressed: (string | number)[] = [];
   readonly picks: NeatMapPick[] = [];
+  readonly pictureFailures: NeatMapPictureFailure[] = [];
+  /** How many picture failures had been told each time the probe's effect ran. */
+  readonly probed: number[] = [];
+  /** A list of pictures the probe swaps for another as it sees it, as an app's effect mends one. */
+  mend: {
+    readonly from: readonly NeatMapPicture[];
+    readonly to: readonly NeatMapPicture[];
+  } | null = null;
+  readonly probe = (pictures: readonly NeatMapPicture[]): void => {
+    this.probed.push(this.pictureFailures.length);
+    if (pictures === this.mend?.from) this.pictures.set(this.mend.to);
+  };
   readonly points: (NeatMapPosition | null)[] = [];
   /** Each model's writes, in order. */
   readonly writes: [ViewModel, unknown][] = [];
@@ -430,6 +493,53 @@ describe('NeatMap', () => {
       expect(styles()[4].glyphs).toBe('https://cdn.example/map/glyphs/{fontstack}/{range}.pbf');
     });
 
+    it('needs no tiles without a base map: it fetches no tile and credits none', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.basemap.set('none');
+      await settle();
+      const count = styles().length;
+      host.tiles.set(null);
+      await settle();
+      // A map without a base map never reads its tiles, so its style is the same.
+      expect(styles()).toHaveLength(count);
+      expect(map().getSource('openmaptiles')).toBeUndefined();
+      expect(element.querySelector('.attribution')).toBeNull();
+      host.attribution.set(['Imagery: Survey office']);
+      await settle();
+      expect(element.querySelector('.attribution')?.textContent?.trim()).toBe(
+        'Imagery: Survey office',
+      );
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('draws as none in full and quiet without tiles, credits as none does, and says so once in dev mode', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.basemap.set('none');
+      await settle();
+      const none = styles().at(-1)!;
+      const count = styles().length;
+      host.basemap.set('full');
+      host.tiles.set(null);
+      await settle();
+      // The same style as `none`'s, so none is set anew.
+      expect(styles()).toHaveLength(count);
+      expect(map().getSource('openmaptiles')).toBeUndefined();
+      expect(element.querySelector('.attribution')).toBeNull();
+      host.basemap.set('quiet');
+      await settle();
+      expect(styles().at(-1)).toBe(none);
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0][0]).toBe(
+        'neat-map: basemap "full" draws no base map, as tiles is missing: it draws as "none" does',
+      );
+      host.tiles.set('map/area.pmtiles');
+      await settle();
+      expect(styles().at(-1)!.sources['openmaptiles']).toMatchObject({
+        url: expect.stringMatching(/area\.pmtiles$/),
+      });
+      expect(element.querySelectorAll('.attribution > *')).toHaveLength(2);
+    });
+
     it('sets a new style for new base map labels, its colors still the look’s', async () => {
       const symbols = (style: StyleSpecification) => style.layers.filter(isLabel).map((l) => l.id);
       const colorsOf = (style: StyleSpecification) =>
@@ -538,6 +648,67 @@ describe('NeatMap', () => {
       host.extras.set(null);
       await settle();
       expect(styles()[2].sources).not.toHaveProperty('extras');
+    });
+
+    describe('a malformed address', () => {
+      let warn: MockInstance<typeof console.warn>;
+      const words = () => warn.mock.calls.map(([said]) => said);
+      beforeEach(() => {
+        warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      });
+
+      it('in tiles counts as no tiles: the map draws as none, credits no tiles and says so once', async () => {
+        host.basemap.set('none');
+        await settle();
+        const none = styles().at(-1)!;
+        host.basemap.set('full');
+        host.tiles.set(MALFORMED);
+        await settle();
+        host.basemap.set('quiet');
+        host.tiles.set(MALFORMED);
+        await settle();
+        expect(styles().at(-1)).toEqual(none);
+        expect(styles().at(-1)!.sources).not.toHaveProperty('openmaptiles');
+        expect(element.querySelector('.attribution')).toBeNull();
+        expect(words()).toEqual([
+          saidMalformed('tiles'),
+          'neat-map: basemap "full" draws no base map, as tiles is missing: it draws as "none" does',
+        ]);
+      });
+
+      it('in extras counts as no extras, said once', async () => {
+        host.extras.set(MALFORMED);
+        await settle();
+        host.basemap.set('quiet');
+        await settle();
+        expect(styles().at(-1)!.sources).not.toHaveProperty('extras');
+        expect(styles().at(-1)!.sources).toHaveProperty('openmaptiles');
+        expect(words()).toEqual([saidMalformed('extras')]);
+      });
+
+      it('in the terrain’s tiles counts as no terrain: none drawn, none credited, said once', async () => {
+        map().loadStyle();
+        host.pitch.set(30);
+        host.terrain.set({ tiles: MALFORMED, exaggeration: 2 });
+        await settle();
+        host.terrain.set({ tiles: MALFORMED });
+        await settle();
+        expect(styles().at(-1)!.sources).not.toHaveProperty('terrain');
+        expect(styles().at(-1)!.sources).not.toHaveProperty('hillshade');
+        expect(map().argsOf('setTerrain')).toEqual([]);
+        expect(element.querySelector('.attribution')?.textContent).not.toContain('Mapterhorn');
+        expect(words()).toEqual([saidMalformed('terrain.tiles')]);
+      });
+
+      it('in assets counts as not given: the glyphs come from the default folder, said once', async () => {
+        host.assets.set(MALFORMED);
+        await settle();
+        host.basemap.set('quiet');
+        await settle();
+        const folder = new URL('neat-map/', document.baseURI).href;
+        expect(styles().at(-1)!.glyphs).toBe(`${folder}glyphs/{fontstack}/{range}.pbf`);
+        expect(words()).toEqual([saidMalformed('assets')]);
+      });
     });
 
     it('stands the buildings solid by default, and see-through as the app says', async () => {
@@ -734,9 +905,6 @@ describe('NeatMap', () => {
         'https://openmaptiles.org/',
       );
       expect(parts()).toHaveLength(2);
-      host.basemap.set('none');
-      await settle();
-      expect(parts(), 'in every look').toHaveLength(2);
       host.tiles.set(NEAT_MAP_OPENFREEMAP);
       host.attribution.set(['<b>Survey office</b>', 'Fleet data']);
       await settle();
@@ -748,6 +916,584 @@ describe('NeatMap', () => {
         'Fleet data',
       ]);
       expect(element.querySelector('.attribution b')).toBeNull();
+    });
+
+    it('credits only what it shows without a base map: the app’s attribution and the terrain, no tiles', async () => {
+      const parts = () =>
+        [...element.querySelectorAll('.attribution > *')].map((part) => part.textContent?.trim());
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      host.basemap.set('none');
+      await settle();
+      expect(element.querySelector('.attribution'), 'nothing to credit').toBeNull();
+      host.attribution.set(['Imagery: Survey office']);
+      host.terrain.set({ tiles: 'map/dem.pmtiles' });
+      await settle();
+      expect(parts()).toEqual(['Terrain:\u00a0Mapterhorn', 'Imagery: Survey office']);
+      host.basemap.set('quiet');
+      await settle();
+      expect(parts()).toEqual([
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
+        'OpenFreeMap',
+        'Terrain:\u00a0Mapterhorn',
+        'Imagery: Survey office',
+      ]);
+    });
+
+    it('shows each credit once: none of the app’s that one of the map’s shown says, nor one the list repeats', async () => {
+      const parts = () =>
+        [...element.querySelectorAll('.attribution > *')].map((part) => part.textContent?.trim());
+      host.basemap.set('none');
+      host.tiles.set(NEAT_MAP_OPENFREEMAP);
+      // OpenStreetMap data on a map without a base map: the app credits it itself.
+      host.attribution.set([
+        '© OpenStreetMap contributors',
+        'Fleet data',
+        ' fleet\u00a0\u00a0DATA ',
+        'openfreemap',
+        'Terrain: Mapterhorn',
+        'FLEET   data',
+      ]);
+      await settle();
+      expect(parts()).toEqual([
+        '© OpenStreetMap contributors',
+        'Fleet data',
+        'openfreemap',
+        'Terrain: Mapterhorn',
+      ]);
+      // The map's own credits now say what three of the app's say.
+      host.basemap.set('full');
+      host.terrain.set({ tiles: 'map/dem.pmtiles' });
+      await settle();
+      expect(parts()).toEqual([
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
+        'OpenFreeMap',
+        'Terrain:\u00a0Mapterhorn',
+        'Fleet data',
+      ]);
+      host.tiles.set('map/area.pmtiles');
+      await settle();
+      expect(parts()).toEqual([
+        '©\u00a0OpenStreetMap contributors',
+        '©\u00a0OpenMapTiles',
+        'Terrain:\u00a0Mapterhorn',
+        'Fleet data',
+        'openfreemap',
+      ]);
+    });
+
+    describe('the pictures', () => {
+      const AREA = { west: 9.17, south: 48.77, east: 9.19, north: 48.79 };
+      const DETAIL = { west: 9.175, south: 48.775, east: 9.18, north: 48.78 };
+      const OUTSIDE =
+        'its bounds (west 9.17, south 48.77, east 9.19, north 90) are outside the world: west ' +
+        'below east, south below north, latitudes within ±85.051129, and at most 360° of longitude';
+      const picture = (index = 0) =>
+        map().getSource(`picture-${index}`) as FakeImageSource | undefined;
+      const pictureLayers = () =>
+        map()
+          .layers.map((layer) => layer.id)
+          .filter((id) => /^picture[-:]/.test(id));
+      const corners = ({ west, south, east, north }: NeatMapBounds) => [
+        [west, north],
+        [east, north],
+        [east, south],
+        [west, south],
+      ];
+
+      beforeEach(() => map().loadStyle());
+
+      it('draws none by default', () => {
+        expect(Object.keys(styles()[0].sources).filter((id) => id.startsWith('picture'))).toEqual(
+          [],
+        );
+        expect(picture()).toBeUndefined();
+        expect(pictureLayers()).toEqual([]);
+      });
+
+      it('lays a picture over its bounds, its address resolved on the document, and changes and clears it', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        host.pictures.set([{ src: 'map/area.webp', bounds: AREA }]);
+        await settle();
+        expect(styles()).toHaveLength(2);
+        expect(picture()?.spec).toEqual({
+          type: 'image',
+          url: 'https://h/ui/map/area.webp',
+          coordinates: corners(AREA),
+        });
+        expect(map().getLayer('picture-0')).toMatchObject({ type: 'raster', source: 'picture-0' });
+        const moved = { ...AREA, west: 9.16 };
+        host.pictures.set([{ src: 'https://cdn.example/flight.jpg', bounds: moved }]);
+        await settle();
+        expect(picture()?.spec).toEqual({
+          type: 'image',
+          url: 'https://cdn.example/flight.jpg',
+          coordinates: corners(moved),
+        });
+        host.pictures.set([]);
+        await settle();
+        expect(picture()).toBeUndefined();
+        expect(pictureLayers()).toEqual([]);
+      });
+
+      it('lays two pictures in the list’s order, the first lowest, over the areas and under the roads', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({ url: 'https://h/ui/map/area.webp' });
+        expect(picture(1)?.spec).toEqual({
+          type: 'image',
+          url: 'https://h/ui/map/detail.png',
+          coordinates: corners(DETAIL),
+        });
+        const shown = map().layers.map((layer) => layer.id);
+        const at = shown.indexOf('picture-0');
+        expect(shown.slice(at - 1, at + 2)).toEqual(['building-line', 'picture-0', 'picture-1']);
+        expect(shown.indexOf('road-major-fill')).toBeGreaterThan(at + 1);
+        host.basemap.set('none');
+        await settle();
+        expect(
+          map()
+            .layers.map((layer) => layer.id)
+            .slice(0, 3),
+        ).toEqual(['background', 'picture-0', 'picture-1']);
+        host.pictures.set([{ src: 'map/detail.png', bounds: DETAIL }]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({ url: 'https://h/ui/map/detail.png' });
+        expect(picture(1)).toBeUndefined();
+        expect(pictureLayers()).toEqual(['picture-0']);
+      });
+
+      it('keeps the pictures through a scheme switch, whose style leaves their sources as they were', async () => {
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        const held = [picture(0), picture(1)];
+        expect(held.every((source) => source instanceof FakeImageSource)).toBe(true);
+        const specs = held.map((source) => source?.spec);
+        TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+        await settle();
+        expect(styles()).toHaveLength(3);
+        expect(picture(0)).toBe(held[0]);
+        expect(picture(1)).toBe(held[1]);
+        expect([picture(0)?.spec, picture(1)?.spec]).toEqual(specs);
+      });
+
+      it('draws in every look', async () => {
+        host.pictures.set([{ src: 'map/area.webp', bounds: AREA }]);
+        for (const basemap of ['full', 'quiet', 'none'] as const) {
+          host.basemap.set(basemap);
+          await settle();
+          expect(picture(), basemap).toBeDefined();
+        }
+      });
+
+      it('is busy while the pictures load, as for the base map’s tiles, until a frame draws them all', async () => {
+        map().fire('render');
+        await settle();
+        expect(element.hasAttribute('aria-busy')).toBe(false);
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(element.getAttribute('aria-busy')).toBe('true');
+        map().fire('render');
+        await settle();
+        expect(element.getAttribute('aria-busy'), 'none loaded yet').toBe('true');
+        map().finishImage('picture-0');
+        map().fire('render');
+        await settle();
+        expect(element.getAttribute('aria-busy'), 'the second not loaded yet').toBe('true');
+        map().finishImage('picture-1');
+        map().fire('render');
+        await settle();
+        expect(element.hasAttribute('aria-busy')).toBe(false);
+      });
+
+      it('ends being busy for a picture that fails to load, asking for the frame that ends it, and says so once', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        map().fire('render');
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/missing.webp', bounds: DETAIL },
+        ]);
+        await settle();
+        map().finishImage('picture-0');
+        // MapLibre draws the first; the second is still on its way.
+        map().fire('render');
+        await settle();
+        expect(element.getAttribute('aria-busy')).toBe('true');
+        const asked = map().argsOf('triggerRepaint').length;
+        // Its request fails. MapLibre then counts it as loaded but draws no frame of its own.
+        map().finishImage('picture-1', { failed: true });
+        expect(map().argsOf('triggerRepaint')).toHaveLength(asked + 1);
+        // The frame asked for.
+        map().fire('render');
+        await settle();
+        expect(element.hasAttribute('aria-busy')).toBe(false);
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toMatch(/Could not load image \S+\/map\/missing\.webp/);
+      });
+
+      it('asks for no frame for an error of the app’s data, nor while it is not busy', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        map().fire('render');
+        await settle();
+        const asked = map().argsOf('triggerRepaint').length;
+        map().fire('error', { error: new Error('a tile failed'), sourceId: 'openmaptiles' });
+        map().fire('dataloading', { dataType: 'source', sourceId: 'openmaptiles' });
+        map().fire('error', { error: new Error('bad data'), sourceId: FRAME_SOURCES[0] });
+        expect(map().argsOf('triggerRepaint')).toHaveLength(asked);
+      });
+
+      it('draws no picture whose bounds leave the world, said once in dev mode, and the rest of the map', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        host.pictures.set([{ src: 'map/area.webp', bounds: { ...AREA, north: 90 } }]);
+        await settle();
+        host.pictures.set([{ src: 'map/area.webp', bounds: { ...AREA, east: Number.NaN } }]);
+        await settle();
+        expect(picture()).toBeUndefined();
+        expect(map().getLayer('background')).toBeDefined();
+        expect(element.querySelector('.note')).toBeNull();
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toBe(`neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`);
+      });
+
+      it('knows a picture with an id by it: moved, or with others inserted or removed, it keeps its loaded image', async () => {
+        vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+        const area = { id: 'area', src: 'map/area.webp', bounds: AREA };
+        const detail = { id: 'detail', src: 'map/detail.png', bounds: DETAIL };
+        const byId = (id: string) =>
+          map().getSource(`picture:${id}`) as FakeImageSource | undefined;
+        host.pictures.set([area, detail]);
+        await settle();
+        map().finishImage('picture:area');
+        map().finishImage('picture:detail');
+        const held = [byId('area'), byId('detail')];
+        expect(held.every((source) => source instanceof FakeImageSource && source.loaded)).toBe(
+          true,
+        );
+        expect(pictureLayers()).toEqual(['picture:area', 'picture:detail']);
+        // Moved: the same sources, loaded, their layers in the new order.
+        host.pictures.set([detail, area]);
+        await settle();
+        expect([byId('area'), byId('detail')]).toEqual(held);
+        expect(byId('area')).toBe(held[0]);
+        expect(byId('detail')).toBe(held[1]);
+        expect(held.every((source) => source?.loaded)).toBe(true);
+        expect(pictureLayers()).toEqual(['picture:detail', 'picture:area']);
+        // One without an id inserted before them, then one removed: the others stay.
+        host.pictures.set([{ src: 'map/wide.webp', bounds: AREA }, detail, area]);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture-0', 'picture:detail', 'picture:area']);
+        host.pictures.set([area]);
+        await settle();
+        expect(byId('area')).toBe(held[0]);
+        expect(byId('area')?.loaded).toBe(true);
+        expect(byId('detail')).toBeUndefined();
+        expect(pictureLayers()).toEqual(['picture:area']);
+        // A new address loads it again.
+        host.pictures.set([{ ...area, src: 'map/area-2026.webp' }]);
+        await settle();
+        expect(byId('area')).not.toBe(held[0]);
+        expect(byId('area')?.loaded).toBe(false);
+        expect(byId('area')?.spec).toMatchObject({ url: 'https://h/ui/map/area-2026.webp' });
+      });
+
+      it('draws a second picture with an id already given as nothing, said once in dev mode', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const pictures = [
+          { id: 'site', src: 'map/area.webp', bounds: AREA },
+          { src: 'map/plain.webp', bounds: AREA },
+          { id: 'site', src: 'map/detail.png', bounds: DETAIL },
+        ];
+        host.pictures.set(pictures);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture:site', 'picture-1']);
+        expect(map().getSource('picture:site')?.spec).toMatchObject({
+          url: expect.stringMatching(/area\.webp$/),
+        });
+        host.pictures.set([...pictures]);
+        await settle();
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toBe(
+          'neat-map: pictures[2] is drawn as nothing: its id "site" is an earlier one\u2019s',
+        );
+        // The first holds its id even while it is drawn as nothing, so the outcome does not flip
+        // with its bounds; an id is quoted as JSON, whatever it holds.
+        host.pictures.set([
+          { id: 'say "hi"', src: 'map/area.webp', bounds: { ...AREA, north: 90 } },
+          { id: 'say "hi"', src: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(pictureLayers()).toEqual([]);
+        expect(warn.mock.calls.slice(1).map(([words]) => words)).toEqual([
+          `neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`,
+          'neat-map: pictures[1] is drawn as nothing: its id "say \\"hi\\"" is an earlier one\u2019s',
+        ]);
+      });
+
+      it('lays a picture across the antimeridian, or on another copy of the world, where it is on the globe', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const band = { south: 60, north: 70 };
+        host.pictures.set([
+          { src: 'map/strait.webp', bounds: { ...band, west: 175, east: 185 } },
+          { src: 'map/far.webp', bounds: { ...band, west: 530, east: 545 } },
+        ]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({
+          coordinates: corners({ ...band, west: -185, east: -175 }),
+        });
+        expect(picture(1)?.spec).toMatchObject({
+          coordinates: corners({ ...band, west: 170, east: 185 }),
+        });
+        expect(warn).not.toHaveBeenCalled();
+      });
+
+      it('draws no picture too small for MapLibre to place, said once in dev mode', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        // 0.3 m a side at the equator, under MapLibre's 0.6 m.
+        const side = 360 / 2 ** 27;
+        const tiny = { west: 8, south: 0, east: 8 + side, north: side };
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/speck.webp', bounds: tiny },
+        ]);
+        await settle();
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/speck.webp', bounds: { ...tiny } },
+        ]);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture-0']);
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toMatch(
+          /^neat-map: pictures\[1\] is drawn as nothing: its bounds .* are too small for MapLibre to place an image: its longer side in Web Mercator must be more than 2⁻²⁶ of the world, 0\.6 m at the equator$/,
+        );
+        // Twice that, 1.2 m, is drawn.
+        host.pictures.set([{ src: 'map/speck.webp', bounds: { ...tiny, east: 8 + 4 * side } }]);
+        await settle();
+        expect(pictureLayers()).toEqual(['picture-0']);
+        expect(picture(0)?.spec).toMatchObject({ url: expect.stringMatching(/speck\.webp$/) });
+      });
+
+      describe('pictureFailed', () => {
+        const failures = () => host.pictureFailures;
+        /** The failures told, as reason, index and the picture's `src`. */
+        const told = () =>
+          failures().map(({ reason, index, picture }) => [reason, index, picture.src]);
+
+        beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => undefined));
+
+        it('tells a picture whose image did not load, once, with the app’s own picture and its index', async () => {
+          const area = { src: 'map/area.webp', bounds: AREA };
+          const missing = { src: 'map/missing.webp', bounds: DETAIL };
+          host.pictures.set([area, missing]);
+          await settle();
+          map().finishImage('picture-0');
+          expect(failures()).toEqual([]);
+          map().finishImage('picture-1', { failed: true });
+          expect(failures()).toHaveLength(1);
+          const [failure] = failures();
+          expect(failure.picture).toBe(missing);
+          expect(failure).toMatchObject({ index: 1, reason: 'load' });
+          expect(failure.message).toMatch(/^Could not load image \S+\/map\/missing\.webp$/);
+          // A scheme switch keeps the source, and MapLibre telling the same error again (as a
+          // style built anew would) tells nothing new.
+          TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+          await settle();
+          map().fire('error', {
+            error: new Error('Could not load image again'),
+            sourceId: 'picture-1',
+          });
+          host.pictures.set([area, { ...missing }]);
+          await settle();
+          expect(failures()).toHaveLength(1);
+        });
+
+        it('tells a picture given a new address that fails again, and one with an id at its index then', async () => {
+          host.pictures.set([{ id: 'site', src: 'map/missing.webp', bounds: AREA }]);
+          await settle();
+          map().finishImage('picture:site', { failed: true });
+          const moved = { id: 'site', src: 'map/still-missing.webp', bounds: AREA };
+          const plain = { src: 'map/area.webp', bounds: DETAIL };
+          host.pictures.set([plain, moved]);
+          await settle();
+          map().finishImage('picture-0');
+          map().finishImage('picture:site', { failed: true });
+          expect(told()).toEqual([
+            ['load', 0, 'map/missing.webp'],
+            ['load', 1, 'map/still-missing.webp'],
+          ]);
+          expect(failures()[1].picture).toBe(moved);
+        });
+
+        it('tells nothing for a picture that loads, nor for an error of the base map’s or the data’s sources', async () => {
+          host.terrain.set({ tiles: 'map/dem.pmtiles' });
+          host.pictures.set([{ src: 'map/area.webp', bounds: AREA }]);
+          await settle();
+          map().finishImage('picture-0');
+          for (const sourceId of [
+            'openmaptiles',
+            'terrain',
+            'hillshade',
+            FRAME_SOURCES[0],
+            'picture-1',
+          ]) {
+            map().fire('error', { error: new Error(`${sourceId} failed`), sourceId });
+          }
+          map().fire('error', { error: new Error('no source') });
+          await settle();
+          expect(failures()).toEqual([]);
+        });
+
+        it('tells a picture whose bounds the map cannot place, after the render, once while they stay', async () => {
+          const bad = { src: 'map/area.webp', bounds: { ...AREA, north: 90 } };
+          host.pictures.set([bad]);
+          await settle();
+          // Not inside the map's effect: an effect after it in the same pass still saw none told.
+          expect(host.probed.at(-1)).toBe(0);
+          expect(told()).toEqual([['bounds', 0, 'map/area.webp']]);
+          expect(failures()[0].picture).toBe(bad);
+          expect(failures()[0].message).toBe(`pictures[0] is drawn as nothing: ${OUTSIDE}`);
+          host.pictures.set([{ ...bad }]);
+          host.basemap.set('quiet');
+          await settle();
+          TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+          await settle();
+          expect(failures()).toHaveLength(1);
+          // Mended, then wrong again: told again.
+          host.pictures.set([{ ...bad, bounds: AREA }]);
+          await settle();
+          host.pictures.set([bad]);
+          await settle();
+          expect(told()).toEqual([
+            ['bounds', 0, 'map/area.webp'],
+            ['bounds', 0, 'map/area.webp'],
+          ]);
+        });
+
+        it('tells nothing of a picture mended before the render that would have told it', async () => {
+          const bad = [{ src: 'map/area.webp', bounds: { ...AREA, north: 90 } }];
+          const mended = [{ src: 'map/area.webp', bounds: AREA }];
+          host.mend = { from: bad, to: mended };
+          host.pictures.set(bad);
+          await settle();
+          expect(host.pictures()).toBe(mended);
+          expect(picture()?.spec).toMatchObject({ coordinates: corners(AREA) });
+          expect(failures()).toEqual([]);
+        });
+
+        it('tells an error of a source the app replaced before a style replaced it of none, and then the new picture’s own', async () => {
+          const missing = { src: 'map/missing.webp', bounds: AREA };
+          const site = { id: 'site', src: 'map/site.webp', bounds: DETAIL };
+          host.pictures.set([missing, site]);
+          await settle();
+          // No style can be made while the theme's colors do not resolve (its stylesheet not
+          // there yet), so the map takes the new pictures while MapLibre still holds the old
+          // sources under the same names.
+          sheet.remove();
+          TestBed.inject(ThemeService).setScheme('dark', { persist: false });
+          await settle();
+          const count = styles().length;
+          const replaced = { src: 'map/other.webp', bounds: AREA };
+          const resited = { ...site, src: 'map/site-2026.webp' };
+          host.pictures.set([replaced, resited]);
+          await settle();
+          expect(styles()).toHaveLength(count);
+          // The old sources' requests fail then: no failure of the pictures that replace them.
+          map().finishImage('picture-0', { failed: true });
+          map().finishImage('picture:site', { failed: true });
+          expect(failures()).toEqual([]);
+          document.head.append(sheet);
+          TestBed.inject(ThemeService).setScheme('light', { persist: false });
+          await settle();
+          expect(styles()).toHaveLength(count + 1);
+          map().finishImage('picture-0', { failed: true });
+          map().finishImage('picture:site', { failed: true });
+          expect(told()).toEqual([
+            ['load', 0, 'map/other.webp'],
+            ['load', 1, 'map/site-2026.webp'],
+          ]);
+        });
+
+        it('tells a picture whose src is malformed as one that did not load, and draws the others', async () => {
+          const warn = vi.mocked(console.warn);
+          const malformed = { src: MALFORMED, bounds: DETAIL };
+          host.pictures.set([{ src: 'map/area.webp', bounds: AREA }, malformed]);
+          await settle();
+          host.pictures.set([{ src: 'map/area.webp', bounds: AREA }, { ...malformed }]);
+          await settle();
+          expect(pictureLayers()).toEqual(['picture-0']);
+          expect(picture(0)?.spec).toMatchObject({ coordinates: corners(AREA) });
+          expect(failures()).toEqual([
+            { picture: malformed, index: 1, reason: 'load', message: parserWords() },
+          ]);
+          expect(warn.mock.calls.map(([said]) => said)).toEqual([
+            `neat-map: pictures[1] is drawn as nothing: its src ("${MALFORMED}") is no address the ` +
+              `browser can resolve (${parserWords()})`,
+          ]);
+        });
+
+        it('tells a second picture with an id already given', async () => {
+          const second = { id: 'site', src: 'map/detail.png', bounds: DETAIL };
+          host.pictures.set([{ id: 'site', src: 'map/area.webp', bounds: AREA }, second]);
+          await settle();
+          expect(failures()).toEqual([
+            {
+              picture: second,
+              index: 1,
+              reason: 'id',
+              message: 'pictures[1] is drawn as nothing: its id "site" is an earlier one\u2019s',
+            },
+          ]);
+        });
+
+        it('tells nothing once the map is destroyed', async () => {
+          host.pictures.set([{ src: 'map/missing.webp', bounds: AREA }]);
+          await settle();
+          const fake = map();
+          fixture.destroy();
+          fake.finishImage('picture-0', { failed: true });
+          expect(failures()).toEqual([]);
+        });
+      });
+
+      it('still draws the other pictures when one of two leaves the world, saying which, once for each', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: AREA },
+          { src: 'map/detail.png', bounds: { ...AREA, north: 90 } },
+        ]);
+        await settle();
+        expect(picture(0)?.spec).toMatchObject({ coordinates: corners(AREA) });
+        expect(picture(1)).toBeUndefined();
+        expect(pictureLayers()).toEqual(['picture-0']);
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: { ...AREA, north: 90 } },
+          { src: 'map/detail.png', bounds: { ...AREA, north: 90 } },
+        ]);
+        await settle();
+        host.pictures.set([
+          { src: 'map/area.webp', bounds: { ...AREA, north: 90 } },
+          { src: 'map/detail.png', bounds: DETAIL },
+        ]);
+        await settle();
+        expect(picture(0)).toBeUndefined();
+        expect(picture(1)?.spec).toMatchObject({ coordinates: corners(DETAIL) });
+        expect(pictureLayers()).toEqual(['picture-1']);
+        expect(warn.mock.calls.map(([words]) => words)).toEqual([
+          `neat-map: pictures[1] is drawn as nothing: ${OUTSIDE}`,
+          `neat-map: pictures[0] is drawn as nothing: ${OUTSIDE}`,
+        ]);
+      });
     });
 
     it('keeps the middle dot between two parts out of the links: a part holds its link', async () => {
@@ -803,6 +1549,77 @@ describe('NeatMap', () => {
     describe('the data', () => {
       // The style has loaded, so the engine gives a source its data at once.
       beforeEach(() => map().loadStyle());
+
+      it('drops a grid whose corners shrink below what MapLibre can place, with no throw out of the frame', async () => {
+        vi.stubGlobal('ImageData', FakeImageData);
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const cells = new Uint8Array([0, 255, 255, 0]);
+        const gridAt = (west: number, east: number): NeatMapFrame => ({
+          grids: [
+            {
+              label: 'drivable',
+              cells,
+              columns: 2,
+              rows: 2,
+              bounds: { west, south: 48.77, east, north: 48.79 },
+            },
+          ],
+        });
+        host.frame.set(gridAt(9.17, 9.19));
+        await settle();
+        runFrames();
+        expect(map().getSource('neat-grid-frame-0')).toBeInstanceOf(FakeImageSource);
+        // The same cells over 0.3 m: MapLibre's `setCoordinates` throws for an image smaller than its
+        // deepest tile, so the grid must not reach it.
+        host.frame.set({
+          grids: [
+            {
+              ...gridAt(0, 0).grids![0],
+              bounds: { west: 9.17, south: 0, east: 9.17 + 360 / 2 ** 27, north: 360 / 2 ** 27 },
+            },
+          ],
+        });
+        await settle();
+        expect(runFrames).not.toThrow();
+        expect(map().getSource('neat-grid-frame-0')).toBeUndefined();
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toContain(
+          'a grid of "drivable" is drawn as nothing: its bounds',
+        );
+      });
+
+      it('draws a grid across the antimeridian on the copy of the world MapLibre places it on, as it moves', async () => {
+        vi.stubGlobal('ImageData', FakeImageData);
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const cells = new Uint8Array([0, 255, 255, 0]);
+        const gridAt = (west: number, east: number): NeatMapFrame => ({
+          grids: [
+            {
+              label: 'drivable',
+              cells,
+              columns: 2,
+              rows: 2,
+              bounds: { west, south: 60, east, north: 60.02 },
+            },
+          ],
+        });
+        host.frame.set(gridAt(179.97, 179.99));
+        await settle();
+        runFrames();
+        const grid = map().getSource('neat-grid-frame-0') as FakeImageSource;
+        // Its middle moves to 180: MapLibre's `setCoordinates` throws for that, not for it a world west.
+        host.frame.set(gridAt(179.99, 180.01));
+        await settle();
+        expect(runFrames).not.toThrow();
+        expect(map().getSource('neat-grid-frame-0')).toBe(grid);
+        expect(grid.coordinates).toEqual([
+          [-180.01, 60.02],
+          [-179.99, 60.02],
+          [-179.99, 60],
+          [-180.01, 60],
+        ]);
+        expect(warn).not.toHaveBeenCalled();
+      });
 
       it('sets each of a new frame’s sources once, and nothing for the same frame again', async () => {
         host.frame.set({ objects: [car] });
@@ -1975,6 +2792,29 @@ describe('NeatMap', () => {
       expect(latest()).toEqual([null, 'https://h/ui/models/bus.glb', 'https://cdn.x/bike.glb']);
     });
 
+    it('draws a label whose model’s address is malformed as a box, said once', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.models.set({ bus: MALFORMED, bike: 'https://cdn.x/bike.glb' });
+      host.frame.set(frame);
+      await settle();
+      runFrames();
+      host.frame.set({ ...frame });
+      await settle();
+      runFrames();
+      expect(latest()).toEqual([null, null, 'https://cdn.x/bike.glb']);
+      expect(warn.mock.calls.map(([said]) => said)).toEqual([saidMalformed('models["bus"]')]);
+    });
+
+    it('finds the kit’s sedan in the default folder while assets is malformed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.models.set({ car: NEAT_MAP_SEDAN });
+      host.assets.set(MALFORMED);
+      host.frame.set({ objects: [car] });
+      await settle();
+      runFrames();
+      expect(latest()).toEqual(['https://h/ui/neat-map/models/sedan.glb']);
+    });
+
     it('finds the kit’s sedan in the assets folder, and follows the folder', async () => {
       host.models.set({ car: NEAT_MAP_SEDAN });
       host.frame.set({ objects: [car] });
@@ -2011,6 +2851,103 @@ describe('NeatMap', () => {
     expect(styles().at(-1)?.glyphs).toBe(
       'https://h/ui/static/neat-map/glyphs/{fontstack}/{range}.pbf',
     );
+  });
+
+  it('takes the worker and the glyphs from the default folder while assets is malformed, said once', async () => {
+    vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    TestBed.overrideProvider(MAP_ENGINE, {
+      useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+    });
+    fixture = TestBed.createComponent(Host);
+    host = fixture.componentInstance;
+    host.assets.set(MALFORMED);
+    await settle();
+    expect(styles()[0].glyphs).toBe('https://h/ui/neat-map/glyphs/{fontstack}/{range}.pbf');
+    expect(map().workerUrl).toBe(
+      `https://h/ui/neat-map/maplibre-gl-worker.mjs?v=${FAKE_MAPLIBRE_VERSION}`,
+    );
+    expect(warn.mock.calls.map(([said]) => said)).toEqual([saidMalformed('assets')]);
+  });
+
+  describe('in a document whose base is no base (an about:blank frame)', () => {
+    const BASE = 'about:blank';
+    let warn: MockInstance<typeof console.warn>;
+    beforeEach(() => {
+      vi.spyOn(document, 'baseURI', 'get').mockReturnValue(BASE);
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      TestBed.overrideProvider(MAP_ENGINE, {
+        useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+      });
+    });
+
+    it('cannot draw without an assets folder, says why once, and makes no map', async () => {
+      fixture = TestBed.createComponent(Host);
+      host = fixture.componentInstance;
+      await settle();
+      element = fixture.nativeElement.querySelector('neat-map');
+      host.basemap.set('quiet');
+      await settle();
+      expect(module.maps).toHaveLength(0);
+      expect(element.querySelector('.note')?.textContent).toBe('This browser cannot draw the map.');
+      expect(warn.mock.calls.map(([said]) => said)).toEqual([
+        `neat-map: assets ("neat-map/") cannot be resolved against the document's base (${BASE}), ` +
+          'which is no base for an address, so it counts as not given',
+        `neat-map: the document's base (${BASE}) is no base for the assets folder ("neat-map/" by ` +
+          'default), so the map has no worker and no fonts and cannot draw: give an absolute assets',
+        // The relative tiles too, as the corner's credits read them.
+        `neat-map: tiles ("map/area.pmtiles") cannot be resolved against the document's base ` +
+          `(${BASE}), which is no base for an address, so it counts as not given`,
+        'neat-map: basemap "full" draws no base map, as tiles is missing: it draws as "none" does',
+      ]);
+    });
+
+    it('draws with an absolute assets folder, a relative address said as the base’s fault', async () => {
+      fixture = TestBed.createComponent(Host);
+      host = fixture.componentInstance;
+      host.assets.set('https://cdn.x/neat-map/');
+      const relative = {
+        src: 'map/area.webp',
+        bounds: { west: 9, south: 48, east: 9.1, north: 48.1 },
+      };
+      host.pictures.set([relative]);
+      await settle();
+      expect(map().workerUrl).toBe(
+        `https://cdn.x/neat-map/maplibre-gl-worker.mjs?v=${FAKE_MAPLIBRE_VERSION}`,
+      );
+      expect(styles().at(-1)!.glyphs).toBe('https://cdn.x/neat-map/glyphs/{fontstack}/{range}.pbf');
+      // The relative tiles count as none, so the map draws as none.
+      expect(styles().at(-1)!.sources).not.toHaveProperty('openmaptiles');
+      expect(host.pictureFailures).toMatchObject([{ picture: relative, index: 0, reason: 'load' }]);
+      const why = `cannot be resolved against the document's base (${BASE}), which is no base for an address`;
+      expect(warn.mock.calls.map(([said]) => said)).toEqual(
+        expect.arrayContaining([
+          `neat-map: pictures[0] is drawn as nothing: its src ("map/area.webp") ${why}`,
+          `neat-map: tiles ("map/area.pmtiles") ${why}, so it counts as not given`,
+        ]),
+      );
+    });
+
+    it('says a malformed address as its own fault, not the base’s', async () => {
+      fixture = TestBed.createComponent(Host);
+      host = fixture.componentInstance;
+      host.assets.set('https://cdn.x/neat-map/');
+      const malformed = {
+        src: 'http://[',
+        bounds: { west: 9, south: 48, east: 9.1, north: 48.1 },
+      };
+      host.pictures.set([malformed]);
+      await settle();
+      expect(host.pictureFailures).toMatchObject([
+        { picture: malformed, index: 0, reason: 'load' },
+      ]);
+      const said = warn.mock.calls
+        .map(([words]) => String(words))
+        .find((words) => words.startsWith('neat-map: pictures[0]'));
+      expect(said).toMatch(
+        /^neat-map: pictures\[0\] is drawn as nothing: its src \("http:\/\/\["\) is no address the browser can resolve \(.+\)$/,
+      );
+    });
   });
 
   it('takes the glyphs and the worker from the assets folder, resolved against the document base', async () => {

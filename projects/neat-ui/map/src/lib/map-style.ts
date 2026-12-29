@@ -11,12 +11,19 @@
 import type {
   ExpressionSpecification,
   FilterSpecification,
+  ImageSourceSpecification,
   LayerSpecification,
+  RasterLayerSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { dataLayers, dataSources } from './data-layers';
-import type { NeatMapBasemap, NeatMapBasemapLabels, NeatMapBuildings } from './model';
+import { boundsCoordinates, dataLayers, dataSources } from './data-layers';
+import type {
+  NeatMapBasemap,
+  NeatMapBasemapLabels,
+  NeatMapBuildings,
+  NeatMapPicture,
+} from './model';
 import {
   CASED_FROM,
   CASING_EXTRA,
@@ -94,8 +101,11 @@ export interface MapStyleInput {
   basemap: NeatMapBasemap;
   /** The base map's labels drawn, `auto` resolved (`basemapLabelSet`); ignored without a base map. */
   labels: BasemapLabelSet;
-  /** The tile source: a TileJSON address (a `pmtiles://` one for a file). */
-  source: { type: 'vector'; url: string };
+  /**
+   * The tile source: a TileJSON address (a `pmtiles://` one for a file), or null for none, with
+   * which every look draws as `none` does.
+   */
+  source: { type: 'vector'; url: string } | null;
   /** The glyph (font) address with its `{fontstack}` and `{range}`. */
   glyphs: string;
   /** The attribution, shown in every look that has a source. */
@@ -112,6 +122,13 @@ export interface MapStyleInput {
    * tiles (`HILLSHADE_SOURCE`), the shading drawn just under the water.
    */
   terrain: ReturnType<typeof terrainSource> | null;
+  /**
+   * The app's pictures (`NeatMap`'s `pictures`), each address resolved against the document, in the
+   * list's order, the first lowest: drawn in every look, in `full` and `quiet` over the areas and
+   * under the extras and the roads, in `none` just over the background. A null is a picture drawn
+   * as nothing; it keeps its place, so the others keep their ids (`pictureId`).
+   */
+  pictures: readonly (NeatMapPicture | null)[];
   /** How the buildings stand on a tilted map. */
   buildings: NeatMapBuildings;
 }
@@ -142,6 +159,33 @@ export const HILLSHADE_SOURCE = 'hillshade';
  * under the app's data. The terrain's own `exaggeration` stretches the mesh alone, not this.
  */
 export const HILLSHADE_EXAGGERATION = 0.4;
+/** What the pictures' image sources and raster layers are named after (`pictureId`). */
+export const PICTURE = 'picture';
+
+/**
+ * The id of the picture at `index` in `pictures`, both its image source's and its raster layer's.
+ * A picture with an id of its own is named after it, `picture:` and the id (`picture:site west`),
+ * so it keeps its source, and its image, wherever it moves in the list. One without is named after
+ * its place in the list, `picture-0`, `picture-1` and so on, so it keeps its id while one before it
+ * is drawn as nothing. Whatever an app's id holds, its name is no other source's or layer's: an
+ * index follows `picture-`, an id `picture:`, and no source or layer of the style or of the app's
+ * data starts with either.
+ */
+export const pictureId = (picture: Pick<NeatMapPicture, 'id'>, index: number): string =>
+  picture.id === undefined ? `${PICTURE}-${index}` : `${PICTURE}:${picture.id}`;
+
+/** A picture's image source: its address, over its bounds. */
+function pictureSource(picture: NeatMapPicture): ImageSourceSpecification {
+  return { type: 'image', url: picture.src, coordinates: boundsCoordinates(picture.bounds) };
+}
+
+/**
+ * A picture's layer, with no fade: the frame that ends `aria-busy` then shows the picture whole,
+ * not on its way in, so `docs:capture`, which waits for that, takes it whole.
+ */
+function pictureLayer(id: string): RasterLayerSpecification {
+  return { id, type: 'raster', source: id, paint: { 'raster-fade-duration': 0 } };
+}
 /** The extras' source, and the one layer of `planetiler/neat-map-extras.yml`. */
 const EXTRAS = 'extras';
 /**
@@ -266,7 +310,10 @@ function hillshade(c: MapColors): LayerSpecification {
   };
 }
 
-/** The land and the areas on it, bottom up. */
+/**
+ * The land and the areas on it, bottom up: what fills the ground, with the hillshade under the water,
+ * the waterways and the flat buildings. The base pictures lie over all of it (`mapStyle`).
+ */
 function areas(c: MapColors, shade: boolean): LayerSpecification[] {
   return [
     fill(
@@ -712,6 +759,15 @@ function labels(c: MapColors, set: BasemapLabelSet): LayerSpecification[] {
  * - `full`: land, areas, water, buildings, roads, paths, rail, boundaries and labels.
  * - `quiet`: the same; its paler colors are the ones it is given (`QUIET_MIXED`).
  * - `none`: the land's color alone, with no tile source, so no tile is fetched, and no labels.
+ *   Without a tile source (`source` null) every look draws so.
+ *
+ * With the app's pictures, every look lays them in the list's order, the first lowest. In `full`
+ * and `quiet` they lie over the base map's areas (`areas`: land use, parks, water and waterways, the
+ * flat buildings and the hillshade) and under the extras, the roads, paths, rails and boundaries,
+ * the labels and the buildings in 3D, so a photo shows with the streets and names over it. In
+ * `none` they lie just over the background and are the whole base. Why the hillshade under them: a
+ * photo shows the ground's own light and shade, and a hillshade over it would shade it twice; under
+ * them it still shades the land around them.
  *
  * The labels are the set `labels` names: `all`, `major` (major roads and places from a town up,
  * no points of interest) or `none`.
@@ -725,21 +781,29 @@ function labels(c: MapColors, set: BasemapLabelSet): LayerSpecification[] {
  * tiles, `full` and `quiet` draw them too, over the areas and under the roads.
  */
 export function mapStyle(input: MapStyleInput): StyleSpecification {
-  const { colors: c, basemap, source, glyphs, attribution, extras, terrain } = input;
+  const { colors: c, basemap, source, glyphs, attribution, extras, terrain, pictures } = input;
   const elevation = terrain && { ...terrain, attribution: TERRAIN_CREDIT };
   const terrainSources: StyleSpecification['sources'] = elevation ? { [TERRAIN]: elevation } : {};
+  const drawnPictures = pictures.flatMap((picture, index) =>
+    picture ? [{ id: pictureId(picture, index), picture }] : [],
+  );
+  const pictureSources: StyleSpecification['sources'] = Object.fromEntries(
+    drawnPictures.map(({ id, picture }) => [id, pictureSource(picture)]),
+  );
   const background: LayerSpecification = {
     id: 'background',
     type: 'background',
     paint: { 'background-color': c['neat-map-land'] },
   };
-  if (basemap === 'none') {
+  const pictureLayers = drawnPictures.map(({ id }) => pictureLayer(id));
+  if (basemap === 'none' || source === null) {
     return {
       version: 8,
       glyphs,
-      sources: { ...terrainSources, ...dataSources() },
+      sources: { ...pictureSources, ...terrainSources, ...dataSources() },
       layers: [
         background,
+        ...pictureLayers,
         ...dataLayers('background'),
         ...routeStyleLayers(c),
         ...dataLayers('frame'),
@@ -748,13 +812,19 @@ export function mapStyle(input: MapStyleInput): StyleSpecification {
       ],
     };
   }
-  const drawn = [...areas(c, terrain !== null), ...(extras ? extrasOf(c) : []), ...roads(c)];
+  const drawn = [
+    ...areas(c, terrain !== null),
+    ...pictureLayers,
+    ...(extras ? extrasOf(c) : []),
+    ...roads(c),
+  ];
   return {
     version: 8,
     glyphs,
     sources: {
       [SOURCE]: { ...source, attribution },
       ...(extras && { [EXTRAS]: { ...extras, attribution } }),
+      ...pictureSources,
       ...terrainSources,
       ...(elevation && { [HILLSHADE_SOURCE]: elevation }),
       ...dataSources(),

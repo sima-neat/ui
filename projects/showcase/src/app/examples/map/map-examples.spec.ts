@@ -26,8 +26,16 @@ import { VehicleFrame } from './13-vehicle-frame.example';
 import { Routes } from './14-routes.example';
 import { Pins } from './15-pins.example';
 import { NavigationChevron } from './16-navigation-chevron.example';
+import { BasePicture } from './17-picture.example';
 import { roundAt } from './drive';
-import { AREA_BOUNDS, AREA_CENTER, AREA_EXTRAS, AREA_TERRAIN, AREA_TILES } from './area';
+import {
+  AREA_BOUNDS,
+  AREA_CENTER,
+  AREA_EXTRAS,
+  AREA_PICTURE,
+  AREA_TERRAIN,
+  AREA_TILES,
+} from './area';
 import { HEADWAY, Traffic } from './traffic';
 import { LOOP } from './tracks';
 
@@ -74,6 +82,7 @@ describe('the map examples', () => {
     Routes,
     Pins,
     NavigationChevron,
+    BasePicture,
   ];
   for (const example of examples) {
     it(`${example.name} shows maps named by their labels, and says where it cannot draw`, async () => {
@@ -156,6 +165,37 @@ describe('the map examples', () => {
       expect(Math.abs(marker.lat - AREA_CENTER.lat)).toBeLessThan(0.002);
       expect(Math.abs(marker.lon - AREA_CENTER.lon)).toBeLessThan(0.002);
     }
+  });
+
+  it('lays a base picture of the showcase’s area under a track, with no base map and no tiles, crediting its sources', async () => {
+    const fixture = await render(BasePicture);
+    const [map] = maps(fixture);
+    expect(map.pictures()).toEqual([AREA_PICTURE]);
+    expect(map.pictures()[0].src).toBe('map/showcase-picture.webp');
+    expect(map.basemap()).toBe('none');
+    expect(map.tiles()).toBeNull();
+    expect(map.panBounds()).toEqual(AREA_PICTURE.bounds);
+    const [track] = map.frame()?.lines ?? [];
+    expect(track).toMatchObject({ lonLat: LOOP, closed: true });
+    // The loop lies on the picture, and the picture within the tiles it was drawn from.
+    const { west, south, east, north } = AREA_PICTURE.bounds;
+    for (let i = 0; i < LOOP.length; i += 2) {
+      expect(LOOP[i]).toBeGreaterThan(west);
+      expect(LOOP[i]).toBeLessThan(east);
+      expect(LOOP[i + 1]).toBeGreaterThan(south);
+      expect(LOOP[i + 1]).toBeLessThan(north);
+    }
+    expect(west).toBeGreaterThan(AREA_BOUNDS.west);
+    expect(east).toBeLessThan(AREA_BOUNDS.east);
+    expect(south).toBeGreaterThan(AREA_BOUNDS.south);
+    expect(north).toBeLessThan(AREA_BOUNDS.north);
+    // The map credits no tiles without a base map: the credits are the app's, as text.
+    const attribution = figures(fixture)[0].querySelector('.attribution');
+    expect([...(attribution?.children ?? [])].map((part) => part.textContent?.trim())).toEqual([
+      '©\u00a0OpenStreetMap contributors',
+      '©\u00a0OpenMapTiles',
+    ]);
+    expect(attribution?.querySelector('a')).toBeNull();
   });
 
   it('takes its tiles from OpenFreeMap and says so in the attribution', async () => {
