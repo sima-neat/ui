@@ -227,7 +227,7 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
             [attr.stroke]="region.stroke"
             [attr.stroke-width]="region.strokeWidth"
             (pointerenter)="highlighted.set(region.index)"
-            (pointerleave)="leaveRegion()"
+            (pointerleave)="leaveRegion($event)"
             (contextmenu)="openMenu($event, region.index)"
           />
         }
@@ -345,8 +345,8 @@ export class NeatRoiEditor {
   private readonly stroke = computed(() => this.press()?.stroke ?? null);
   /** Set from a press becoming a stroke to the next press, so the click after it adds no point. */
   private swallowClick = false;
-  /** Set when the pointer left a region during the press, which the capture makes it do at once. */
-  private leftRegionInPress = false;
+  /** The region the pointer left during the press, which the capture makes it do at once. */
+  private regionLeftInPress: EventTarget | null = null;
   /** The last place the pointer was, normalized; the open polyline runs to it. */
   private readonly pointer = signal<RoiPoint | null>(null);
 
@@ -482,7 +482,7 @@ export class NeatRoiEditor {
   /** A press that may become a stroke: in a drawing mode, primary button, no polygon open. */
   protected startPress(event: PointerEvent): void {
     this.swallowClick = false;
-    this.leftRegionInPress = false;
+    this.regionLeftInPress = null;
     if (this.mode() === 'off' || event.button !== 0 || !event.isPrimary) return;
     // With a polygon open, a press is the click that places its next point.
     if (this.open().length > 0 || this.inMenu(event.target)) return;
@@ -505,6 +505,7 @@ export class NeatRoiEditor {
     const press = this.press();
     if (press === null || event.pointerId !== press.pointerId) return;
     this.press.set(null);
+    this.settleHover(event);
     const mode = this.mode();
     const box = this.box();
     // A press that stayed a click places its point on the click that follows.
@@ -524,16 +525,34 @@ export class NeatRoiEditor {
   }
 
   protected cancelPress(event: PointerEvent): void {
-    if (this.press()?.pointerId === event.pointerId) this.press.set(null);
+    if (this.press()?.pointerId !== event.pointerId) return;
+    this.press.set(null);
+    this.settleHover(event);
   }
 
   /**
    * Ends a region's hover, but not for the leave a press's capture sends at once, wherever the
-   * pointer is. The region's enter comes back after the release.
+   * pointer is. The press's end settles it instead.
    */
-  protected leaveRegion(): void {
+  protected leaveRegion(event: PointerEvent): void {
     if (this.press() === null) this.highlighted.set(null);
-    else this.leftRegionInPress = true;
+    else this.regionLeftInPress = event.target;
+  }
+
+  /**
+   * Ends the hover of the region the press left unless the pointer is still on it, since the
+   * capture sends no leave after the release. A touch leaves no hover.
+   */
+  private settleHover(event: PointerEvent): void {
+    const region = this.regionLeftInPress;
+    this.regionLeftInPress = null;
+    if (region === null) return;
+    if (
+      event.pointerType === 'touch' ||
+      this.document.elementFromPoint(event.clientX, event.clientY) !== region
+    ) {
+      this.highlighted.set(null);
+    }
   }
 
   protected onClick(event: MouseEvent): void {
@@ -676,7 +695,7 @@ export class NeatRoiEditor {
     if (moved <= press.strokeStartPx) return;
     this.swallowClick = true;
     // The pointer left a region only as the capture made it seem to; now it really is elsewhere.
-    if (this.leftRegionInPress) this.highlighted.set(null);
+    if (this.regionLeftInPress !== null) this.highlighted.set(null);
     this.press.set({ ...press, stroke: [press.start, located.point] });
     this.focusOnceDrawn();
   }

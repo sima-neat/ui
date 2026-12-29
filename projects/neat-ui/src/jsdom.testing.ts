@@ -6,6 +6,9 @@
  * for its first size then stays as it is before one, as in a browser before layout. A spec whose
  * part needs a size stands in its own observer with `vi.stubGlobal('ResizeObserver', …)`, which
  * replaces this one for that spec, and `vi.unstubAllGlobals()` brings this one back.
+ *
+ * document.elementFromPoint: finds nothing, since nothing is laid out. A spec that needs a hit
+ * stubs it with `vi.spyOn(document, 'elementFromPoint')`.
  */
 
 class NoResizeObserver implements ResizeObserver {
@@ -15,3 +18,4 @@ class NoResizeObserver implements ResizeObserver {
 }
 
 globalThis.ResizeObserver ??= NoResizeObserver;
+document.elementFromPoint ??= (): Element | null => null;

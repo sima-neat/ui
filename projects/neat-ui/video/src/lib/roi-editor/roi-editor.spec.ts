@@ -1431,6 +1431,7 @@ describe('NeatRoiEditor', () => {
       it('a click on a region keeps it highlighted through the boundary events of the capture', async () => {
         const region = await hoverRegion();
         const seen = highlights();
+        vi.spyOn(document, 'elementFromPoint').mockReturnValue(region);
 
         // What a browser sends for a captured click: the pointer leaves the region for the host
         // and comes back after the release.
@@ -1442,6 +1443,46 @@ describe('NeatRoiEditor', () => {
 
         expect(host().highlighted()).toBe(0);
         expect(seen, 'no flicker').not.toContain(null);
+        expect(document.elementFromPoint).toHaveBeenCalledWith(150, 60);
+      });
+
+      it('a click released off the region takes its highlight away', async () => {
+        const region = await hoverRegion();
+        vi.spyOn(document, 'elementFromPoint').mockReturnValue(surface());
+
+        // Less than a stroke off the region's edge; no boundary event follows the release.
+        await pointer('pointerdown', 150, 60, { target: region });
+        await boundary('pointerleave', region);
+        await pointer('pointerup', 150, 64, { target: editor() });
+        await click(150, 64);
+
+        expect(host().highlighted()).toBeNull();
+      });
+
+      it('a tap on a region takes its highlight away, as a touch leaves no hover', async () => {
+        const region = await hoverRegion();
+        const touch = { pointerType: 'touch' };
+        // The finger lifts on the region, but leaves no hover there.
+        vi.spyOn(document, 'elementFromPoint').mockReturnValue(region);
+
+        // What Chromium sends for a captured tap: the leave while the press is live, none after.
+        await pointer('pointerdown', 150, 60, { ...touch, target: region });
+        await boundary('pointerleave', region);
+        await pointer('pointerup', 150, 60, { ...touch, target: editor() });
+        await click(150, 60);
+
+        expect(host().highlighted()).toBeNull();
+      });
+
+      it('a canceled press on a region takes its highlight away once the pointer is off it', async () => {
+        const region = await hoverRegion();
+        vi.spyOn(document, 'elementFromPoint').mockReturnValue(null);
+
+        await pointer('pointerdown', 150, 60, { target: region });
+        await boundary('pointerleave', region);
+        await pointer('pointercancel', 150, 60, { target: editor() });
+
+        expect(host().highlighted()).toBeNull();
       });
 
       it('a stroke that starts on a region takes its highlight away', async () => {
