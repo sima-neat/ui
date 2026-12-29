@@ -60,6 +60,15 @@ describe('neatStoredSignal', () => {
     expect(neatStoredSignal(KEY, 3, level)()).toBe(5);
   });
 
+  it('keeps a set null, which parse accepts, for a new signal on the same key', () => {
+    const choice = (stored: unknown): string | null | undefined =>
+      stored === null || typeof stored === 'string' ? stored : undefined;
+
+    neatStoredSignal<string | null>(KEY, 'camera-1', choice).set(null);
+
+    expect(neatStoredSignal<string | null>(KEY, 'camera-1', choice)()).toBeNull();
+  });
+
   it('stays a real signal: isSignal holds and asReadonly follows a set', () => {
     const stored = neatStoredSignal(KEY, 3, level);
     const readonly = stored.asReadonly();
