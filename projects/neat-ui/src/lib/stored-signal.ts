@@ -24,7 +24,9 @@ export function neatStoredSignal<T>(
   initial: T,
   parse: (stored: unknown) => T | undefined,
 ): WritableSignal<T> {
-  const value = signal(read(key, parse) ?? initial);
+  const stored = read(key, parse);
+  // Not `??`: a null that `parse` answers is a value, only undefined refuses.
+  const value = signal(stored === undefined ? initial : stored);
   const set = value.set;
   // The signal itself, with its writes stored: it stays a real signal (`isSignal`, `asReadonly`).
   value.set = (next: T) => {
