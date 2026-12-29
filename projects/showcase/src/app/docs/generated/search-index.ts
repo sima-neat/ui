@@ -7419,7 +7419,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatRoiDrawMode",
     "partKind": "type",
-    "text": "What a click does: nothing, or places points of an inclusion or an exclusion polygon."
+    "text": "What a click or a stroke draws: nothing, or an inclusion or an exclusion region."
   },
   {
     "kind": "part",
@@ -7437,7 +7437,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "mode",
     "part": "NeatRoiEditor",
-    "text": "What a click does; off leaves the tile to what is under the editor, but for the regions."
+    "text": "What a click or a stroke draws; off leaves the tile to what is under the editor, but for the regions."
   },
   {
     "kind": "member",

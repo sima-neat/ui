@@ -982,7 +982,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "What a click does: nothing, or places points of an inclusion or an exclusion polygon."
+              "text": "What a click or a stroke draws: nothing, or an inclusion or an exclusion region."
             }
           ]
         }
@@ -1189,7 +1189,7 @@ export const API: DocsEntry = {
             [
               {
                 "kind": "text",
-                "text": "A press that moves more than 5 px from where it went down is a stroke, and its release closes it. A press that moves less is a click."
+                "text": "A press that moves more than 5 px from where it went down, 15 px for a touch or a pen, is a stroke, and its release closes it. A press that moves less is a click."
               }
             ],
             [
@@ -1374,7 +1374,7 @@ export const API: DocsEntry = {
               "spans": [
                 {
                   "kind": "text",
-                  "text": "What a click does; "
+                  "text": "What a click or a stroke draws; "
                 },
                 {
                   "kind": "code",

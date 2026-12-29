@@ -1,5 +1,6 @@
 import { afterEveryRender, Component, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { NeatRoiPolygon } from '../overlays/overlay-settings';
 import { OVERLAY_ROI_COLORS } from '../theme/overlay-palette';
 import type { NeatVideoBox } from '../tile/video-tile';
@@ -1203,20 +1204,34 @@ describe('NeatRoiEditor', () => {
   describe('strokes', () => {
     type At = readonly [number, number];
 
-    /** Dispatches a mouse pointer event at tile coordinates, on the surface or `target`. */
+    interface PointerOptions {
+      readonly button?: number;
+      readonly target?: Element;
+      readonly pointerType?: string;
+      readonly pointerId?: number;
+      readonly isPrimary?: boolean;
+    }
+
+    /** Dispatches a pointer event at tile coordinates: the mouse's, on the surface, by default. */
     async function pointer(
       type: string,
       x: number,
       y: number,
-      button = 0,
-      target: Element = surface(),
+      {
+        button = 0,
+        target = surface(),
+        pointerType = 'mouse',
+        pointerId = 1,
+        isPrimary = true,
+      }: PointerOptions = {},
     ): Promise<PointerEvent> {
       const event = new PointerEvent(type, {
         clientX: x,
         clientY: y,
         button,
-        pointerId: 1,
-        isPrimary: true,
+        pointerType,
+        pointerId,
+        isPrimary,
         bubbles: true,
         cancelable: true,
       });
@@ -1269,12 +1284,12 @@ describe('NeatRoiEditor', () => {
       CORNERS[0],
       ...CORNERS.flatMap((corner, i) => steps(corner, CORNERS[(i + 1) % 4], 5)),
     ];
+    /** RECTANGLE's region: its corners, the first not repeated at the end. */
     const RECTANGLE_REGION: readonly RoiPoint[] = [
       { x: 0.2, y: 0.2 },
       { x: 0.8, y: 0.2 },
       { x: 0.8, y: 0.8 },
       { x: 0.2, y: 0.8 },
-      { x: 0.2, y: 0.2 },
     ];
 
     /** The last region emitted, the one a stroke appended. */
@@ -1341,10 +1356,117 @@ describe('NeatRoiEditor', () => {
       expect(editor().hasAttribute('tabindex'), 'no polygon is open').toBe(false);
     });
 
+    for (const pointerType of ['touch', 'pen']) {
+      it(`a ${pointerType} press that moves 12 px stays a tap and places a point`, async () => {
+        await create();
+
+        await pointer('pointerdown', 88, 55, { pointerType });
+        await pointer('pointermove', 100, 55, { pointerType });
+
+        expect(draft(), 'no stroke yet').toBeNull();
+
+        await pointer('pointerup', 100, 55, { pointerType });
+        await click(100, 55);
+
+        expect(draft()?.getAttribute('points')).toBe('50,25 50,25');
+      });
+
+      it(`a ${pointerType} press that moves 16 px is a stroke`, async () => {
+        await create();
+
+        await pointer('pointerdown', 84, 55, { pointerType });
+        await pointer('pointermove', 100, 55, { pointerType });
+
+        expect(draft(), 'the stroke is drawn').not.toBeNull();
+        expect(editor().querySelector('circle'), 'without the start dot of a polygon').toBeNull();
+
+        await pointer('pointerup', 100, 55, { pointerType });
+        await click(100, 55);
+
+        expect(draft(), 'a line is dropped, and its tap places no point').toBeNull();
+      });
+    }
+
+    it('starts no press for a button but the primary, or for a pointer that is not the primary one', async () => {
+      await create();
+
+      await pointer('pointerdown', ...RECTANGLE[0], { button: 2 });
+      for (const at of RECTANGLE.slice(1, 10)) await pointer('pointermove', ...at);
+
+      expect(draft(), 'a right-button drag draws nothing').toBeNull();
+
+      await pointer('pointerup', ...RECTANGLE[9], { button: 2 });
+      const finger = { pointerType: 'touch', pointerId: 2, isPrimary: false };
+      await pointer('pointerdown', ...RECTANGLE[0], finger);
+      for (const at of RECTANGLE.slice(1, 10)) await pointer('pointermove', ...at, finger);
+
+      expect(draft(), 'nor does a second finger').toBeNull();
+    });
+
+    describe('and the highlight', () => {
+      /** The editor's own `highlighted`, whose emissions the host's two-way binding would see. */
+      const highlights = (): (number | null)[] => {
+        const seen: (number | null)[] = [];
+        const instance = fixture.debugElement.query(By.directive(NeatRoiEditor))
+          .componentInstance as NeatRoiEditor;
+        instance.highlighted.subscribe((index) => seen.push(index));
+        return seen;
+      };
+
+      async function boundary(type: 'pointerenter' | 'pointerleave', target: Element) {
+        target.dispatchEvent(new PointerEvent(type, { pointerId: 1, bubbles: false }));
+        await fixture.whenStable();
+      }
+
+      async function hoverRegion(): Promise<SVGPolygonElement> {
+        await create();
+        host().regions.set([INCLUSION]);
+        await fixture.whenStable();
+        const region = polygons()[0];
+        await boundary('pointerenter', region);
+        expect(host().highlighted()).toBe(0);
+        return region;
+      }
+
+      it('a click on a region keeps it highlighted through the boundary events of the capture', async () => {
+        const region = await hoverRegion();
+        const seen = highlights();
+
+        // What a browser sends for a captured click: the pointer leaves the region for the host
+        // and comes back after the release.
+        await pointer('pointerdown', 150, 60, { target: region });
+        await boundary('pointerleave', region);
+        await pointer('pointerup', 150, 60, { target: editor() });
+        await click(150, 60);
+        await boundary('pointerenter', region);
+
+        expect(host().highlighted()).toBe(0);
+        expect(seen, 'no flicker').not.toContain(null);
+      });
+
+      it('a stroke that starts on a region takes its highlight away', async () => {
+        const region = await hoverRegion();
+
+        await pointer('pointerdown', 150, 60, { target: region });
+        await boundary('pointerleave', region);
+
+        expect(host().highlighted(), 'still a click').toBe(0);
+
+        await pointer('pointermove', 170, 60, { target: editor() });
+
+        expect(host().highlighted()).toBeNull();
+      });
+    });
+
     it('a loop that ends where it began, and a figure-eight with unequal lobes, each emit one region', async () => {
       await create();
 
       await stroke(RECTANGLE);
+
+      expect(drawn()?.points).toEqual(RECTANGLE_REGION);
+
+      // An outline whose end stops 6 px short of its start ends on its last corner, too.
+      await stroke([...RECTANGLE.slice(0, 16), ...steps(CORNERS[3], [90, 56], 5)]);
 
       expect(drawn()?.points).toEqual(RECTANGLE_REGION);
 
@@ -1360,7 +1482,7 @@ describe('NeatRoiEditor', () => {
         ...around(130, 20, 0, -2 * Math.PI, 12),
       ]);
 
-      expect(host().emitted).toHaveLength(2);
+      expect(host().emitted).toHaveLength(3);
       expect(drawn()?.points.length).toBeGreaterThanOrEqual(3);
     });
 
@@ -1376,7 +1498,7 @@ describe('NeatRoiEditor', () => {
         [100, 200],
       ]);
       // The captured pointer's release goes to the host, wherever it is.
-      await pointer('pointerup', 100, 200, 0, editor());
+      await pointer('pointerup', 100, 200, { target: editor() });
       await click(100, 200);
 
       expect(capture).toHaveBeenCalledWith(1);
@@ -1508,8 +1630,12 @@ describe('NeatRoiEditor', () => {
         await fixture.whenStable();
         expect(menu.defaultPrevented, 'no browser menu mid-stroke').toBe(true);
       }
-      await press('Backspace');
+      const outside = vi.fn();
+      fixture.nativeElement.addEventListener('keydown', outside);
+      const backspace = await press('Backspace');
 
+      expect(backspace.defaultPrevented, 'no browser back-navigation').toBe(true);
+      expect(outside, 'the page does not get it either').not.toHaveBeenCalled();
       expect(editor().querySelector('button'), 'no Delete bubble').toBeNull();
 
       for (const at of RECTANGLE.slice(10)) await pointer('pointermove', ...at);

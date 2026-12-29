@@ -334,7 +334,7 @@ With a `mode` of `inclusion` or `exclusion`, each click adds a point:
 
 In the same modes, the user can also hold the button down and draw an outline:
 
-- A press that moves more than 5 px from where it went down is a stroke, and its release closes it. A press that moves less is a click.
+- A press that moves more than 5 px from where it went down, 15 px for a touch or a pen, is a stroke, and its release closes it. A press that moves less is a click.
 - A stroke starts only while no polygon is open. With one open, a press places its next point.
 - `regionsChange` emits the outline simplified, as it does a polygon. A stroke that encloses less than 100 square pixels on screen, such as a line, is dropped.
 - Loops of an outline that wind against each other, as in a figure-eight, cancel out in that area. So such an outline may count as too small.
@@ -361,7 +361,7 @@ Elsewhere, the editor leaves mode `off` to what is under it.
 
 - **`mode`** `NeatRoiDrawMode`, default `'off'`
 
-  What a click does; `off` leaves the tile to what is under the editor, but for the regions.
+  What a click or a stroke draws; `off` leaves the tile to what is under the editor, but for the regions.
 
 **Models (two-way)**
 
@@ -409,7 +409,7 @@ A region of interest. Coordinates are normalized to 0..1 of the video frame, so 
 
 Type from `@sima-palette/ui/video`.
 
-What a click does: nothing, or places points of an inclusion or an exclusion polygon.
+What a click or a stroke draws: nothing, or an inclusion or an exclusion region.
 
 ```ts
 type NeatRoiDrawMode = 'off' | 'inclusion' | 'exclusion'

@@ -1,8 +1,8 @@
 /*
  * Fills the tile's overlay layer and leaves it to what is under it: only the surface (while a mode
  * is on), the regions and the Delete bubble take pointer events. The host takes focus so Escape
- * reaches it, which is not something to ring: the dashed polyline already shows the editor is
- * mid-polygon.
+ * reaches it, which is not something to ring: the dashed line already shows the editor is drawing
+ * a polygon or a stroke.
  */
 :host {
   position: absolute;
