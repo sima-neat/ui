@@ -552,6 +552,30 @@ describe('NeatNumberField', () => {
     });
 
     it.each([
+      { side: 'above max', value: 40, off: '+', key: 'ArrowUp', back: 30 },
+      { side: 'below min', value: 0, off: '−', key: 'ArrowDown', back: 5 },
+    ])(
+      'with value $side, $off is off and the other step commits a number within the bounds',
+      async ({ value, off, key, back }) => {
+        const { input, decrease, increase, host } = await renderSteps((h) => {
+          h.max.set(30);
+          h.value.set(value);
+        });
+        const [stalled, open] = off === '+' ? [increase, decrease] : [decrease, increase];
+
+        expect(stalled.getAttribute('aria-disabled')).toBe('true');
+        expect(open.getAttribute('aria-disabled')).toBeNull();
+        stalled.click();
+        press(input, key);
+        expect(host.commits).toEqual([]);
+        expect(input.value).toBe(String(value));
+
+        open.click();
+        expect(host.commits).toEqual([back]);
+      },
+    );
+
+    it.each([
       ['0', 'below min'],
       ['abc', 'not a number'],
       ['7', 'refused by accept'],

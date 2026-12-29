@@ -209,7 +209,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", so + and − always move the number shown the way they say. A button that cannot step (at a bound, or with no number shown) is "
+              "text": ": a number typed outside them is marked invalid and not counted. A button that cannot step (at a bound, or with no number shown) is "
             },
             {
               "kind": "code",
@@ -217,7 +217,23 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " and does nothing. Holding a button steps once. The input is then a spinbutton (WAI-ARIA): ArrowUp and ArrowDown step as the buttons do, and the buttons are for the pointer only (no tab stops), so the field stays one tab stop."
+              "text": " and does nothing. From a "
+            },
+            {
+              "kind": "code",
+              "text": "value"
+            },
+            {
+              "kind": "text",
+              "text": " outside the bounds only the step back toward them works (40 with "
+            },
+            {
+              "kind": "code",
+              "text": "max"
+            },
+            {
+              "kind": "text",
+              "text": " 30: + is off, − commits 30). Holding a button steps once. The input is then a spinbutton (WAI-ARIA): ArrowUp and ArrowDown step as the buttons do, and the buttons are for the pointer only (no tab stops), so the field stays one tab stop."
             }
           ]
         },
