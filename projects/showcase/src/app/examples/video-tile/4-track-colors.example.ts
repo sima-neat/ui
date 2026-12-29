@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NeatNote, NeatSwatch } from '@sima-palette/ui';
 import { NeatCard } from '@sima-palette/ui/card';
+import { NeatSwitch } from '@sima-palette/ui/switch';
 import { NeatTable } from '@sima-palette/ui/table';
 import { type NeatTileFrame, NeatVideoTile } from '@sima-palette/ui/video';
 import { TrackSource } from './track-source';
@@ -34,17 +35,21 @@ function sameTracks(a: readonly Track[], b: readonly Track[]): boolean {
  * only when the tracks change. Hidden rows fill it to four, so the card keeps its height. Watch a vehicle leave on the right: it comes back on the left as a
  * new track, in a color of its own.
  *
+ * Turn on Exact overlays and the tile draws the picture together with its boxes, so a box does not
+ * reach the screen after its vehicle has moved on. It costs the page more work per frame.
+ *
  * @animated
  */
 @Component({
   selector: 'app-track-colors',
-  imports: [NeatCard, NeatNote, NeatSwatch, NeatTable, NeatVideoTile],
+  imports: [NeatCard, NeatNote, NeatSwatch, NeatSwitch, NeatTable, NeatVideoTile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './4-track-colors.example.html',
   styleUrl: './track-colors.example.css',
 })
 export class TrackColors {
   protected readonly road = new TrackSource();
+  protected readonly exactOverlays = signal(false);
   protected readonly tracks = signal<readonly Track[]>([], { equal: sameTracks });
   /** Placeholder rows that bring the list to four, the road's four vehicles. */
   protected readonly fillers = computed(() =>

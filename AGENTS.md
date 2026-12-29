@@ -404,6 +404,21 @@ look happens in one place. Every rule here protects that.
     frame that does not decode is skipped, said once per tile; a draw that throws is an uncaught
     error. `frameStats` runs in frames mode too, its `video` describing the frames canvas
     (`NeatFrameStats`).
+    `exactOverlays` (off by default) puts a stream's picture on that same frames canvas, so the
+    picture and its overlays change in one main-thread commit. Why: the browser composites the
+    `<video>` apart from the overlay canvas, which the main thread draws in the video frame
+    callback, so the overlays can reach the screen a refresh (17 ms at 60 Hz) after their frame, two
+    under load. In recordings of a headless compositor's output (Chrome on sway, one 15 fps tile, 1x
+    and 4x CPU, with and without a busy main thread), a box was one frame behind for 28 to 38 % of
+    the time without it and for less than 1 % with it. The frame handler copies the video with
+    `drawImage` before it draws the overlays (`copyPicture`). The canvas covers the video under
+    `data-exact`, not `data-frames`, which hides the video: the video stays rendered under it, since
+    a browser may stop delivering frames for a video that is not (Chrome goes on even with
+    `display: none`; others are unchecked). Whatever used the canvas empties it when it ends (a run
+    of encoded frames, a stream, the input turned off), so no old picture covers a stream. Why
+    opt-in: it costs a copy per frame on the main thread, and the picture then waits for that
+    thread, where the video alone plays on while the page is blocked. It changes nothing for encoded
+    frames, which draw together with their overlays already.
     `barHeight` (a signal beside `videoBox`) is the bar's laid-out height in CSS pixels, 0 without a
     bar, for content in the `neatTileOverlay` layer that keeps clear of it.
     `expandControl` puts the kit's Expand button (`ɵNeatExpandButton`, below) in the tile's

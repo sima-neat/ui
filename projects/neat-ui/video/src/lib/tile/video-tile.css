@@ -27,6 +27,11 @@
  * backing store is the picture's own size, so `object-fit: contain` letterboxes both alike. Only
  * one of the two shows: the video has no stream while frames play, and the canvas holds no picture
  * of a stream.
+ *
+ * The exception is `exactOverlays` (`data-exact`): the canvas then holds a copy of the stream's
+ * current frame and covers the video, which comes first in the DOM. The video stays rendered under
+ * it, as under the empty state's surface, since a browser may stop delivering the frames of a video
+ * that is not. The canvas lets pointer input through, so the video keeps its hits.
  */
 .video,
 .frames {
@@ -34,8 +39,12 @@
 }
 
 :host([data-frames]) .video,
-:host(:not([data-frames])) .frames {
+:host(:not([data-frames]):not([data-exact])) .frames {
   display: none;
+}
+
+:host([data-exact]) .frames {
+  pointer-events: none;
 }
 
 .overlay {

@@ -66,6 +66,22 @@ describe('the track colors example', () => {
     ]);
   });
 
+  it('gives the tile exact overlays from its switch', async () => {
+    const fixture = TestBed.createComponent(TrackColors);
+    await fixture.whenStable();
+    const tile = fixture.debugElement.query(By.directive(NeatVideoTile))
+      .componentInstance as NeatVideoTile;
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'button[role="switch"]',
+    )!;
+
+    expect(toggle.textContent).toContain('Exact overlays');
+    expect(tile.exactOverlays()).toBe(false);
+    toggle.click();
+    await fixture.whenStable();
+    expect(tile.exactOverlays()).toBe(true);
+  });
+
   it('makes a vehicle that drives on a new track, with the next id', () => {
     const ids = (frame: number) => roadTracks(frame).map(({ id }) => id);
     expect(ids(0)).toEqual([1, 2, 3, 4]);
