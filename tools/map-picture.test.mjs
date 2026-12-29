@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { relative, sep } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   ENCODING,
   LOOK,
@@ -64,7 +66,9 @@ test('gives the bounds the examples’ AREA_PICTURE holds, and its address is th
     bounds.east,
     bounds.north,
   ]);
-  assert.match(OUTPUT, /projects\/showcase\/public\/map\/showcase-picture\.webp$/);
+  // The repo's own path to it, whatever the platform's separator (`\` on Windows).
+  const fromRoot = relative(fileURLToPath(new URL('..', import.meta.url)), OUTPUT);
+  assert.equal(fromRoot.split(sep).join('/'), 'projects/showcase/public/map/showcase-picture.webp');
 });
 
 test('rounds to six decimals', () => {

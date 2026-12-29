@@ -21,8 +21,8 @@ describe('isPmtiles', () => {
 });
 
 describe('terrainSource', () => {
-  it('sends a .pmtiles file through the pmtiles protocol, resolved against the base', () => {
-    expect(terrainSource({ tiles: 'map/t.pmtiles' }, 'https://h/ui/')).toEqual({
+  it('sends a .pmtiles file through the pmtiles protocol', () => {
+    expect(terrainSource('https://h/ui/map/t.pmtiles')).toEqual({
       type: 'raster-dem',
       url: 'pmtiles://https://h/ui/map/t.pmtiles',
       encoding: 'terrarium',
@@ -30,10 +30,8 @@ describe('terrainSource', () => {
     });
   });
 
-  it('leaves a TileJSON address as resolved', () => {
-    expect(terrainSource({ tiles: NEAT_MAP_MAPTERHORN }, 'https://h/ui/').url).toBe(
-      NEAT_MAP_MAPTERHORN,
-    );
+  it('leaves a TileJSON address as it is', () => {
+    expect(terrainSource(NEAT_MAP_MAPTERHORN).url).toBe(NEAT_MAP_MAPTERHORN);
   });
 });
 

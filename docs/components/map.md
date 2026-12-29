@@ -6844,6 +6844,8 @@ Component from `@sima-palette/ui/map`, selector `neat-map`.
 
 `tiles`, the tile source, has no default, so an app picks one on purpose: OpenFreeMap's tiles ([`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap)), with no setup but online and on a free service with no guarantees, or the address of the app's own `.pmtiles` file, which works offline. The server of the file must answer range requests. A map with `basemap` `none` reads no tile and needs none; one in `full` or `quiet` without tiles draws as `none` does, said once in dev mode.
 
+Every address the map takes, absolute or relative to the document (`tiles`, `extras`, `terrain.tiles`, `assets`, a model in `models`, a picture's `src`), counts as not given where the browser cannot parse it (`http://[`), said once in dev mode with the input and the address; the rest of the map draws as usual.
+
 `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full colors with only the major labels. `extras` adds the details OpenFreeMap's and other tiles in the OpenMapTiles schema leave out (single trees, tree rows, hedges, fences, walls), from tiles the app cuts with the kit's profile (below), drawn in `full` and `quiet`.
 
 `pictures` lays base pictures, the app's own images, each north up over its bounds: an aerial or satellite photo of the area, or a site's plan. In `full` and `quiet` they lie over the base map's areas and under its roads and labels, so a photo shows with the streets and names over it. With `basemap` `none` they are the whole base, which the app serves as files, and the map needs no tiles. Several are drawn in the list's order, a later one over an earlier one. Credit their sources in `attribution`.
@@ -6924,7 +6926,7 @@ A screen reader hears a summary of the objects, pins and navigation chevron in v
 
 While it loads the base map (the style, its tiles and their fonts, the extras' tiles and the pictures), the figure is `aria-busy`, until they are loaded and drawn; a picture or a tile that fails to load ends it too. The app's data never makes it busy, so frames at 20 Hz leave it as it is.
 
-It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the map." instead.
+It draws with WebGL. Where the browser has none, or the map finds no assets folder (`assets`), the figure says "This browser cannot draw the map." instead.
 
 **Inputs**
 
@@ -6932,11 +6934,11 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   The tile source: [`NEAT_MAP_OPENFREEMAP`](../components/map.md#neat_map_openfreemap), a TileJSON address, or the address of a `.pmtiles` file, absolute or relative to the document.
 
-  Null, the default, is no tile source: a map with `basemap` `none` reads no tile and needs none, and one in `full` or `quiet` draws as `none` does (the background, the pictures and the app's data, credited as `none` is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so.
+  Null, the default, is no tile source: a map with `basemap` `none` reads no tile and needs none, and one in `full` or `quiet` draws as `none` does (the background, the pictures and the app's data, credited as `none` is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so. A malformed address counts as none.
 
 - **`extras`** `NeatMapTiles | null`, default `null`
 
-  The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to the document, as `tiles` is. Drawn in `full` and `quiet`, over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing.
+  The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to the document, as `tiles` is. Drawn in `full` and `quiet`, over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing; so does a malformed address.
 
 - **`basemap`** `NeatMapBasemap`, default `'full'`
 
@@ -6948,7 +6950,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
 - **`terrain`** `NeatMapTerrain | null`, default `null`
 
-  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set, whatever the tiles; an app with elevation from elsewhere credits it in `attribution`. Null, the default, is the map as without terrain: nothing is fetched or drawn.
+  The terrain: elevation tiles (Terrarium-encoded, 512 px, a TileJSON address such as [`NEAT_MAP_MAPTERHORN`](../components/map.md#neat_map_mapterhorn) or a `.pmtiles` file, absolute or relative to the document) and an optional `exaggeration`. Shades the relief as hillshade in `full` and `quiet`, and while the map is tilted raises the base map over it as a mesh, with the frame's points, lines and objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set, whatever the tiles; an app with elevation from elsewhere credits it in `attribution`. Null, the default, is the map as without terrain: nothing is fetched or drawn. So is terrain whose tiles' address is malformed, which is credited neither.
 
 - **`pictures`** `readonly NeatMapPicture[]`, default `[]`
 
@@ -6956,7 +6958,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   In `full` and `quiet` they lie over the base map's areas (land use, parks, water, the flat buildings, the hillshade) and under the extras, its roads, paths, rails and boundaries, its labels and its buildings in 3D: a photo with the streets and names over it. With `basemap` `none` they are the whole base, and the map reads no tile, so it needs no `tiles` and no network when the app serves the files. The app's data draws over them in every look. They are the same in both schemes, as a photo is.
 
-  While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing, is said once in dev mode and reported by `pictureFailed`. A picture whose bounds are outside the world or too small for MapLibre to place ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)) draws nothing, is said once in dev mode with its index and reported by `pictureFailed`; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe.
+  While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode, a malformed address) draws nothing, is said once in dev mode and reported by `pictureFailed`. A picture whose bounds are outside the world or too small for MapLibre to place ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)) draws nothing, is said once in dev mode with its index and reported by `pictureFailed`; the others still draw. Bounds across the antimeridian, or on another copy of the world, are drawn where they are on the globe.
 
   The map knows a picture by its `id`, or by its index where it has none. A picture with an id keeps its image loaded while it moves in the list and others are inserted or removed; one without is loaded again as a new image when its index changes. A new `src` or new bounds load a picture again either way. Until it is drawn, its rectangle shows what lies under it. Give ids to pictures an app reorders, inserts or removes. A second picture with an id already given is drawn as nothing, said once in dev mode and reported by `pictureFailed`.
 
@@ -7020,11 +7022,11 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   A credit that says what one shown before it says is left out, so each shows once: one of the map's own while the map shows it, such as "© OpenStreetMap contributors" for OpenStreetMap data on a `none` map switched to `full`, or one the list repeats, of which the first stays. Two say the same where they are equal but for case, the spaces at their ends and the kind and number of spaces between words.
 
-- **`assets`** `string`, default `'neat-map/'`
+- **`assets`** `string`, default `DEFAULT_ASSETS`
 
   Where the app serves the package's `assets/neat-map` folder (the label fonts and MapLibre's worker), relative to the document or absolute; empty is the document's own folder. The worker is the first map's of the page.
 
-  On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin neither is needed.
+  On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin neither is needed. A malformed address counts as not given: the default, `neat-map/`. In a document whose base is no base for a relative address (an `about:blank` frame), give an absolute one, from the map's first render on: without an assets folder the map has no worker and no fonts and cannot draw, said once in dev mode, and it is not made later.
 
 - **`models`** `NeatMapModels`, default `{}`
 
@@ -7032,7 +7034,7 @@ It draws with WebGL. Where the browser has none, the figure says "This browser c
 
   While the map is tilted (`pitch` above 0) each object is drawn in 3D: as the model of its label if it has one, else as a box. Flat, nothing of 3D is drawn or loaded. No label has a model unless it is named here: `{ car: NEAT_MAP_SEDAN }` draws cars as the sedan the map's assets hold, found in the assets folder wherever `assets` says it is. Each map loads a model once, on its first tilt (three.js itself is loaded once per page). One that does not load stays a box, said once in dev mode.
 
-  A model stands y up with its front toward +z, as glTF has it, and is stretched to its object: its `length` and `width`, and its `height` where the object has one; without `height` the model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets.
+  A model stands y up with its front toward +z, as glTF has it, and is stretched to its object: its `length` and `width`, and its `height` where the object has one; without `height` the model keeps its own proportion of height to length. A box without `height` is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets. A label whose model's address is malformed is drawn as a box, as one without a model.
 
 - **`markers`** `readonly NeatMapMarker[]`, default `[]`
 
@@ -7208,7 +7210,7 @@ Each picture is one WebGL texture. A side longer than the GPU's maximum texture 
 
 - **`src`** `string`
 
-  The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as `tiles` is. On another origin its server must allow the page's origin (CORS), since the map fetches it.
+  The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as `tiles` is. On another origin its server must allow the page's origin (CORS), since the map fetches it. A malformed address draws nothing, a `load` failure (`pictureFailed`).
 
 - **`bounds`** `NeatMapBounds`
 
@@ -7232,11 +7234,11 @@ A picture of [`NeatMap`](../components/map.md#neatmap)'s `pictures` the map does
 
 - **`reason`** `'load' | 'bounds' | 'id'`
 
-  Why it is not drawn: `load`, its image did not load (a wrong address, a refused CORS request, an image that does not decode); `bounds`, the map cannot place its bounds ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)); `id`, an earlier picture has its id.
+  Why it is not drawn: `load`, its image did not load (a wrong address, a refused CORS request, an image that does not decode, or an address the browser cannot parse); `bounds`, the map cannot place its bounds ([`NeatMapPicture.bounds`](../components/map.md#neatmappicture)); `id`, an earlier picture has its id.
 
 - **`message`** `string`
 
-  What went wrong, in words for a log, not for a user: for `bounds` and `id` the words the map says in dev mode, for `load` MapLibre's error.
+  What went wrong, in words for a log, not for a user: for `bounds` and `id` the words the map says in dev mode, for `load` MapLibre's error (or, for a malformed address, the parser's).
 
 ### `NeatMapBasemap`
 

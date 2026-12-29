@@ -60,18 +60,15 @@ const VIEW = { center: { lat: 48.78, lon: 9.18 }, zoom: 10, bearing: 0, pitch: 0
 const WORKER = 'https://h/ui/neat-map/maplibre-gl-worker.mjs';
 
 describe('tileSource', () => {
-  it('resolves a relative pmtiles address against the document base, sub-path included', () => {
-    expect(tileSource('map/a.pmtiles', 'https://h/ui/')).toEqual({
+  it('sends a pmtiles file through the pmtiles protocol, and keeps a TileJSON address', () => {
+    expect(tileSource('https://h/ui/map/a.pmtiles')).toEqual({
       type: 'vector',
       url: 'pmtiles://https://h/ui/map/a.pmtiles',
     });
-  });
-
-  it('keeps an absolute pmtiles address and a TileJSON address', () => {
-    expect(tileSource('https://x.org/a.pmtiles?v=2', 'https://h/ui/').url).toBe(
+    expect(tileSource('https://x.org/a.pmtiles?v=2').url).toBe(
       'pmtiles://https://x.org/a.pmtiles?v=2',
     );
-    expect(tileSource(NEAT_MAP_OPENFREEMAP, 'https://h/ui/').url).toBe(NEAT_MAP_OPENFREEMAP);
+    expect(tileSource(NEAT_MAP_OPENFREEMAP).url).toBe(NEAT_MAP_OPENFREEMAP);
   });
 });
 

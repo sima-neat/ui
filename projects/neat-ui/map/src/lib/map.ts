@@ -94,6 +94,7 @@ import type {
 } from './model';
 import type { RouteLineColors } from './route-lines-layer';
 import { sayOnce } from './say-once';
+import { type MalformedAddress, resolveAddress } from './address';
 import { SUMMARY_MS, summaryText } from './summary';
 import {
   NEAT_MAP_OPENFREEMAP,
@@ -143,6 +144,8 @@ interface PictureEntry {
   readonly index: number;
   readonly key: string;
   readonly name: string | null;
+  /** Its `src` resolved against the document; null for one not drawn. */
+  readonly href: string | null;
   readonly failure: Pick<NeatMapPictureFailure, 'reason' | 'message'> | null;
 }
 
@@ -207,6 +210,8 @@ function mapColors(
   ) as MapColors;
 }
 
+/** Where the app serves the map's assets folder unless `assets` says otherwise. */
+const DEFAULT_ASSETS = 'neat-map/';
 /** MapLibre's worker, in the map's assets folder. */
 const WORKER_FILE = 'maplibre-gl-worker.mjs';
 const NAVIGATION_MODEL = 'models/navigation-chevron.glb';
@@ -214,22 +219,43 @@ const NAVIGATION_MODEL = 'models/navigation-chevron.glb';
 const GLYPHS_PATH = 'glyphs/{fontstack}/{range}.pbf';
 
 /**
- * The assets folder's absolute address, resolved against `base`, with its final `/`. An empty one
- * is the document's own folder (`./`), not the origin's root.
+ * Whether `base` is no base for a relative address, as an `about:blank` frame's is: not even the
+ * document's own folder resolves against it.
  */
-function assetsFolder(assets: string, base: string): string {
+const baseless = (base: string): boolean => typeof resolveAddress('./', base) !== 'string';
+
+/** A base every well-formed address resolves against: tells a malformed address from a bad base. */
+const SOUND_BASE = 'https://neat-map.invalid/';
+
+/**
+ * Why `address` did not resolve against `base`, for the words said of it: the base's fault where
+ * it is no base (`baseless`) and the address would resolve against a sound one, else the
+ * address's, with the parser's `error`.
+ */
+const unresolved = (address: string, base: string, error: string): string =>
+  baseless(base) && typeof resolveAddress(address, SOUND_BASE) === 'string'
+    ? `cannot be resolved against the document's base (${base}), which is no base for an address`
+    : `is no address the browser can resolve (${error})`;
+
+/**
+ * The assets folder's absolute address, resolved against `base`, with its final `/`; the parser's
+ * words for a malformed one. An empty one is the document's own folder (`./`), not the origin's
+ * root.
+ */
+function assetsFolder(assets: string, base: string): string | MalformedAddress {
   const folder = assets === '' ? './' : assets.endsWith('/') ? assets : `${assets}/`;
-  return new URL(folder, base).href;
+  return resolveAddress(folder, base);
 }
 
 /**
  * A 3D model's absolute address: one in the map's assets (`NEAT_MAP_SEDAN`) in `assets`, the
- * folder's absolute address, and any other resolved against `base`.
+ * folder's absolute address, and any other resolved against `base`; the parser's words for a
+ * malformed one.
  */
-function modelAddress(address: string, assets: string, base: string): string {
+function modelAddress(address: string, assets: string, base: string): string | MalformedAddress {
   return address.startsWith(ASSETS_SCHEME)
     ? assets + address.slice(ASSETS_SCHEME.length)
-    : new URL(address, base).href;
+    : resolveAddress(address, base);
 }
 
 /**
@@ -251,6 +277,11 @@ function modelAddress(address: string, assets: string, base: string): string {
  * the address of the app's own `.pmtiles` file, which works offline. The server of the file must
  * answer range requests. A map with `basemap` `none` reads no tile and needs none; one in `full`
  * or `quiet` without tiles draws as `none` does, said once in dev mode.
+ *
+ * Every address the map takes, absolute or relative to the document (`tiles`, `extras`,
+ * `terrain.tiles`, `assets`, a model in `models`, a picture's `src`), counts as not given where
+ * the browser cannot parse it (`http://[`), said once in dev mode with the input and the address;
+ * the rest of the map draws as usual.
  *
  * `basemap` is how much of the base map shows: `full`, `quiet` (paler, major labels only, so the
  * app's data stands out) or `none`. `basemapLabels` chooses the labels apart from it, such as full
@@ -429,8 +460,8 @@ function modelAddress(address: string, assets: string, base: string): string {
  * fails to load ends it too. The app's data never makes it busy, so frames at 20 Hz leave it as it
  * is.
  *
- * It draws with WebGL. Where the browser has none, the figure says "This browser cannot draw the
- * map." instead.
+ * It draws with WebGL. Where the browser has none, or the map finds no assets folder (`assets`),
+ * the figure says "This browser cannot draw the map." instead.
  */
 @Component({
   selector: 'neat-map',
@@ -531,14 +562,15 @@ export class NeatMap {
    * Null, the default, is no tile source: a map with `basemap` `none` reads no tile and needs none,
    * and one in `full` or `quiet` draws as `none` does (the background, the pictures and the app's
    * data, credited as `none` is), said once in dev mode. There is no default service, so an app
-   * that depends on one, and on the network, says so.
+   * that depends on one, and on the network, says so. A malformed address counts as none.
    */
   readonly tiles = input<NeatMapTiles | null>(null);
   /**
    * The extras' tile source: the address of a `.pmtiles` file (or a TileJSON) cut with the kit's
    * Planetiler profile, `planetiler/neat-map-extras.yml` in the package, absolute or relative to
    * the document, as `tiles` is. Drawn in `full` and `quiet`, over the areas and under the roads,
-   * so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing.
+   * so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing;
+   * so does a malformed address.
    */
   readonly extras = input<NeatMapTiles | null>(null);
   /** How much of the base map shows: `full`, `quiet` or `none`. */
@@ -560,7 +592,8 @@ export class NeatMap {
    * objects lying on it and the objects in 3D standing on it. The map credits the elevation tiles
    * in its corner, "Terrain: Mapterhorn" linked to Mapterhorn's attribution page, while it is set,
    * whatever the tiles; an app with elevation from elsewhere credits it in `attribution`.
-   * Null, the default, is the map as without terrain: nothing is fetched or drawn.
+   * Null, the default, is the map as without terrain: nothing is fetched or drawn. So is terrain
+   * whose tiles' address is malformed, which is credited neither.
    */
   readonly terrain = input<NeatMapTerrain | null>(null);
   /**
@@ -578,11 +611,11 @@ export class NeatMap {
    *
    * While they load, the figure is `aria-busy`, until every one is loaded and drawn or has failed,
    * as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS
-   * request, an image that does not decode) draws nothing, is said once in dev mode and reported by
-   * `pictureFailed`. A picture whose bounds are outside the world or too small for MapLibre to
-   * place (`NeatMapPicture.bounds`) draws nothing, is said once in dev mode with its index and
-   * reported by `pictureFailed`; the others still draw. Bounds across the antimeridian, or on
-   * another copy of the world, are drawn where they are on the globe.
+   * request, an image that does not decode, a malformed address) draws nothing, is said once in
+   * dev mode and reported by `pictureFailed`. A picture whose bounds are outside the world or too
+   * small for MapLibre to place (`NeatMapPicture.bounds`) draws nothing, is said once in dev mode
+   * with its index and reported by `pictureFailed`; the others still draw. Bounds across the
+   * antimeridian, or on another copy of the world, are drawn where they are on the globe.
    *
    * The map knows a picture by its `id`, or by its index where it has none. A picture with an id
    * keeps its image loaded while it moves in the list and others are inserted or removed; one
@@ -676,9 +709,12 @@ export class NeatMap {
    * On another origin (a CDN), that server must allow the page's origin (CORS): the fonts are
    * fetched, and MapLibre starts the worker from a `blob:` script that imports it, so a Content
    * Security Policy must also allow `blob:` workers (`worker-src`). On the page's own origin
-   * neither is needed.
+   * neither is needed. A malformed address counts as not given: the default, `neat-map/`. In a
+   * document whose base is no base for a relative address (an `about:blank` frame), give an
+   * absolute one, from the map's first render on: without an assets folder the map has no
+   * worker and no fonts and cannot draw, said once in dev mode, and it is not made later.
    */
-  readonly assets = input('neat-map/');
+  readonly assets = input(DEFAULT_ASSETS);
   /**
    * The 3D models of the labels, each a glTF file (`.glb` or `.gltf`): a label to the file's
    * address, relative to the document or absolute, as `tiles` is.
@@ -696,7 +732,8 @@ export class NeatMap {
    * is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned
    * or animated model as it stands in its bind pose. Its textures are fetched and decoded but never
    * drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as
-   * it serves its assets.
+   * it serves its assets. A label whose model's address is malformed is drawn as a box, as one
+   * without a model.
    */
   readonly models = input<NeatMapModels>({});
   /** The point in the middle of the map, in degrees; it follows the user. */
@@ -804,7 +841,7 @@ export class NeatMap {
     return [
       ...(tilesShown ? [OSM_CREDIT, OPENMAPTILES_CREDIT] : []),
       ...(tilesShown && this.tiles() === NEAT_MAP_OPENFREEMAP ? [OPENFREEMAP_CREDIT] : []),
-      ...(this.terrain() !== null ? [TERRAIN_MAP_CREDIT] : []),
+      ...(this.terrainGiven() !== null ? [TERRAIN_MAP_CREDIT] : []),
     ];
   });
   /**
@@ -955,24 +992,95 @@ export class NeatMap {
   /** The object `follow` named before, so a new id is tracked from the start. */
   private followed: NeatMapObjectId | null = null;
 
+  /**
+   * `address`, the value of the input `input`, resolved against the document (`resolveAddress`),
+   * or as `resolved` gives it; null for a malformed one, which counts as not given, said once in
+   * dev mode.
+   */
+  private address(
+    input: string,
+    address: string,
+    resolved: string | MalformedAddress = resolveAddress(address, this.document.baseURI),
+  ): string | null {
+    if (typeof resolved === 'string') return resolved;
+    const why = unresolved(address, this.document.baseURI, resolved.error);
+    sayOnce(
+      this.said,
+      `address ${input} ${address}`,
+      `${input} (${JSON.stringify(address)}) ${why}, so it counts as not given`,
+    );
+    return null;
+  }
+
+  /** `tiles` resolved; null without them or for a malformed address (`address`). */
+  private readonly tilesAddress = computed(() => {
+    const tiles = this.tiles();
+    return tiles === null ? null : this.address('tiles', tiles);
+  });
+
+  /** `extras` resolved; null without them or for a malformed address (`address`). */
+  private readonly extrasAddress = computed(() => {
+    const extras = this.extras();
+    return extras === null ? null : this.address('extras', extras);
+  });
+
+  /**
+   * `terrain` with its tiles' address resolved; null without terrain, and for terrain whose tiles'
+   * address is malformed (`address`), which counts as no terrain: none drawn, none credited.
+   */
+  private readonly terrainGiven = computed(() => {
+    const terrain = this.terrain();
+    const address = terrain && this.address('terrain.tiles', terrain.tiles);
+    return terrain && address ? { terrain, address } : null;
+  });
+
+  /**
+   * The assets folder's absolute address (`assetsFolder`); for a malformed `assets`, said once in
+   * dev mode, the default's, `neat-map/`. Null where not even the default resolves: the document's
+   * base is no base (an `about:blank` frame), said once in dev mode. The map then has no worker
+   * and no fonts, so it cannot draw (`make`).
+   */
+  private readonly assetsAddress = computed((): string | null => {
+    const base = this.document.baseURI;
+    const assets = this.assets();
+    const folder = this.address('assets', assets, assetsFolder(assets, base));
+    if (folder !== null) return folder;
+    const fallback = assetsFolder(DEFAULT_ASSETS, base);
+    if (typeof fallback === 'string') return fallback;
+    sayOnce(
+      this.said,
+      'assets base',
+      `the document's base (${base}) is no base for the assets folder ("${DEFAULT_ASSETS}" by ` +
+        `default), so the map has no worker and no fonts and cannot draw: give an absolute assets`,
+    );
+    return null;
+  });
+
+  /**
+   * The labels' models by their absolute addresses (`modelAddress`); a label whose model's address
+   * is malformed (`address`) is left out, as a label without a model is.
+   */
   private readonly modelAddresses = computed<Readonly<Record<string, string>>>(() => {
     const base = this.document.baseURI;
-    const assets = assetsFolder(this.assets(), base);
+    const assets = this.assetsAddress();
+    // Without an assets folder the map cannot draw, and so draws no model.
+    if (assets === null) return {};
     return Object.fromEntries(
-      Object.entries(this.models()).map(([label, address]) => [
-        label,
-        modelAddress(address, assets, base),
-      ]),
+      Object.entries(this.models()).flatMap(([label, address]) => {
+        const resolved = modelAddress(address, assets, base);
+        const model = this.address(`models[${JSON.stringify(label)}]`, address, resolved);
+        return model === null ? [] : [[label, model]];
+      }),
     );
   });
 
   /**
-   * The look drawn: `basemap`, but `none` without `tiles`, as no base map can be drawn from none;
-   * said once in dev mode for `full` and `quiet`.
+   * The look drawn: `basemap`, but `none` without `tiles` (or with a malformed address), as no base
+   * map can be drawn from none; said once in dev mode for `full` and `quiet`.
    */
   private readonly drawnBasemap = computed<NeatMapBasemap>(() => {
     const basemap = this.basemap();
-    if (basemap === 'none' || this.tiles() !== null) return basemap;
+    if (basemap === 'none' || this.tilesAddress() !== null) return basemap;
     sayOnce(
       this.said,
       'tiles',
@@ -983,46 +1091,58 @@ export class NeatMap {
 
   /** The style for the scheme's colors, the look and the tile source; null leaves it as it is. */
   private readonly style = computed(() => {
-    if (!this.made()) return null;
+    // Made only with an assets folder (`make`).
+    const assets = this.assetsAddress();
+    if (!this.made() || assets === null) return null;
     const basemap = this.drawnBasemap();
     const colors = mapColors(this.themeColors(), basemap);
     if (!colors) return null;
-    const base = this.document.baseURI;
     // Read only for a base map, so a `none` map's style never changes with them.
-    const tiles = basemap === 'none' ? null : this.tiles();
-    const extras = this.extras();
-    const terrain = this.terrain();
+    const tiles = basemap === 'none' ? null : this.tilesAddress();
+    const extras = this.extrasAddress();
+    const terrain = this.terrainGiven();
     return mapStyle({
       colors,
       basemap,
       labels: basemapLabelSet(basemap, this.basemapLabels()),
-      source: tiles === null ? null : tileSource(tiles, base),
-      glyphs: assetsFolder(this.assets(), base) + GLYPHS_PATH,
+      source: tiles === null ? null : tileSource(tiles),
+      glyphs: assets + GLYPHS_PATH,
       attribution: OSM_CREDIT.text,
-      extras: extras === null ? null : tileSource(extras, base),
-      terrain: terrain === null ? null : terrainSource(terrain, base),
-      pictures: this.pictureEntries().map(({ picture: { id, src, bounds }, name }) =>
-        name === null ? null : { id, src: new URL(src, base).href, bounds },
+      extras: extras === null ? null : tileSource(extras),
+      terrain: terrain === null ? null : terrainSource(terrain.address),
+      pictures: this.pictureEntries().map(({ picture: { id, bounds }, href }) =>
+        href === null ? null : { id, src: href, bounds },
       ),
       buildings: this.buildings(),
     });
   });
 
   /**
-   * `pictures` as the map takes them (`PictureEntry`). One is drawn as nothing, said once in dev
-   * mode, where its id an earlier picture has (said once per id), and where MapLibre cannot place
-   * its bounds (`boundsProblem`, said once per index): it throws for a corner that is no number or
-   * an image smaller than its deepest tile, and cannot place one beyond its latitudes.
+   * `pictures` as the map takes them (`PictureEntry`), each `src` resolved against the document as
+   * `tiles` is. One is drawn as nothing, said once in dev mode, where its id an earlier picture has
+   * (said once per id), where MapLibre cannot place its bounds (`boundsProblem`, said once per
+   * index): it throws for a corner that is no number or an image smaller than its deepest tile,
+   * and cannot place one beyond its latitudes; and where its `src` is malformed, a `load` failure
+   * whose message is the parser's (said once per index).
    */
   private readonly pictureEntries = computed((): readonly PictureEntry[] => {
     const ids = new Set<string>();
+    const base = this.document.baseURI;
     return this.pictures().map((picture, index) => {
       const { id, src, bounds } = picture;
       const key = JSON.stringify([id ?? index, src, bounds]);
-      const nothing = (reason: 'bounds' | 'id', said: string, why: string): PictureEntry => {
-        const message = `pictures[${index}] is drawn as nothing: ${why}`;
-        sayOnce(this.said, said, message);
-        return { picture, index, key, name: null, failure: { reason, message } };
+      // Said once per `once` in dev mode; the same words are the failure's message, but for a
+      // `message` of its own (a malformed address's, the parser's).
+      const nothing = (
+        reason: NeatMapPictureFailure['reason'],
+        once: string,
+        why: string,
+        message?: string,
+      ): PictureEntry => {
+        const words = `pictures[${index}] is drawn as nothing: ${why}`;
+        sayOnce(this.said, once, words);
+        const failure = { reason, message: message ?? words };
+        return { picture, index, key, name: null, href: null, failure };
       };
       if (id !== undefined) {
         if (ids.has(id)) {
@@ -1036,7 +1156,12 @@ export class NeatMap {
       }
       const outside = boundsProblem(bounds);
       if (outside !== null) return nothing('bounds', `picture ${index} bounds`, outside);
-      return { picture, index, key, name: pictureId(picture, index), failure: null };
+      const href = resolveAddress(src, base);
+      if (typeof href !== 'string') {
+        const why = `its src (${JSON.stringify(src)}) ${unresolved(src, base, href.error)}`;
+        return nothing('load', `picture ${index} src`, why, href.error);
+      }
+      return { picture, index, key, name: pictureId(picture, index), href, failure: null };
     });
   });
 
@@ -1137,7 +1262,7 @@ export class NeatMap {
     // As the style: from the engine's making on, so terrain given from the start reaches it.
     effect(() => {
       if (!this.made()) return;
-      const terrain = this.terrain();
+      const terrain = this.terrainGiven()?.terrain ?? null;
       const exaggeration = terrain === null ? null : terrainExaggeration(terrain);
       const onSlope = terrain?.objects === 'slope';
       untracked(() =>
@@ -1236,7 +1361,9 @@ export class NeatMap {
     effect(() => {
       if (!this.made()) return;
       const pose = this.navigationChevron();
-      const model = assetsFolder(this.assets(), this.document.baseURI) + NAVIGATION_MODEL;
+      const assets = this.assetsAddress();
+      if (assets === null) return;
+      const model = assets + NAVIGATION_MODEL;
       this.zone.runOutsideAngular(() => untracked(() => this.engine?.setNavigationChevron(pose, model)));
     });
     afterNextRender(() =>
@@ -1299,9 +1426,15 @@ export class NeatMap {
 
   /**
    * Makes the engine with the inputs as they are now; later changes reach it through the effects.
-   * Where the browser cannot draw (no WebGL), the figure says so and nothing is tried again.
+   * Where the browser cannot draw (no WebGL), or the map has no assets folder for its worker and
+   * fonts (`assetsAddress`), the figure says so and nothing is tried again.
    */
   private make(): void {
+    const assets = untracked(this.assetsAddress);
+    if (assets === null) {
+      this.unavailable.set(true);
+      return;
+    }
     const extent = untracked(this.zoomExtent);
     const view = constrainView(
       untracked(() => this.view()),
@@ -1315,7 +1448,7 @@ export class NeatMap {
         interactive: untracked(this.interactive),
         navigationAntialias: untracked(this.navigationChevron) !== undefined,
         label: untracked(this.label),
-        worker: assetsFolder(untracked(this.assets), this.document.baseURI) + WORKER_FILE,
+        worker: assets + WORKER_FILE,
         wheel: untracked(this.wheel),
         zoomExtent: extent,
         panBounds: untracked(this.panBounds),

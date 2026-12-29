@@ -29,26 +29,25 @@ export const TERRAIN_CREDIT = 'Terrain:\u00a0Mapterhorn';
 export const TERRAIN_CREDIT_SITE = 'https://mapterhorn.com/attribution';
 
 /**
- * The source address for `tiles` resolved against `baseURI`, so a relative address follows the
- * document's base, as under a sub-path deployment; a `.pmtiles` file goes through the `pmtiles`
- * protocol.
+ * A source's address for tiles at `address`, absolute (`resolveAddress` resolved it against the
+ * document, so a relative one follows the document's base, as under a sub-path deployment): a
+ * `.pmtiles` file goes through the `pmtiles` protocol, a TileJSON address stays as it is.
  */
-export function resolveTiles(tiles: NeatMapTiles, baseURI: string): string {
-  const url = new URL(tiles, baseURI).href;
-  return isPmtiles(tiles) ? `pmtiles://${url}` : url;
+export function tilesUrl(address: string): string {
+  return isPmtiles(address) ? `pmtiles://${address}` : address;
 }
 
-/** The style's elevation source for `terrain`: Terrarium-encoded 512 px tiles. */
-export function terrainSource(
-  terrain: NeatMapTerrain,
-  baseURI: string,
-): { type: 'raster-dem'; url: string; encoding: 'terrarium'; tileSize: 512 } {
-  return {
-    type: 'raster-dem',
-    url: resolveTiles(terrain.tiles, baseURI),
-    encoding: 'terrarium',
-    tileSize: 512,
-  };
+/**
+ * The style's elevation source for terrain tiles at `address`, absolute (`tilesUrl`):
+ * Terrarium-encoded 512 px tiles.
+ */
+export function terrainSource(address: string): {
+  type: 'raster-dem';
+  url: string;
+  encoding: 'terrarium';
+  tileSize: 512;
+} {
+  return { type: 'raster-dem', url: tilesUrl(address), encoding: 'terrarium', tileSize: 512 };
 }
 
 /** The terrain's exaggeration: 1 unless a finite number, held to 0 to 5. */

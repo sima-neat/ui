@@ -40,7 +40,6 @@ import type {
   NeatMapObjectId,
   NeatMapPosition,
   NeatMapRouteId,
-  NeatMapTiles,
   NeatMapWheel,
 } from './model';
 import { ModelStore } from './model-template';
@@ -58,7 +57,7 @@ import {
 } from './route-layers';
 import { type MapRouteLine, type RouteLineColors, RouteLinesLayer } from './route-lines-layer';
 import { loadThree, type ThreeModules } from './three-modules';
-import { resolveTiles } from './tiles';
+import { tilesUrl } from './tiles';
 
 /*
  * The one unit that holds MapLibre and the pmtiles reader. It knows no Angular and runs outside
@@ -349,12 +348,12 @@ function setWorker(module: MapLibreModule, address: string): string | null {
 }
 
 /**
- * The style's vector source for `tiles`: a `.pmtiles` file goes through the `pmtiles` protocol and
- * both kinds are resolved against `baseURI`, so a relative address follows the document's base, as
- * under a sub-path deployment (`/ui/`), not the origin.
+ * The style's vector source for tiles at `address`, absolute (`resolveAddress` resolved it against
+ * the document, so a relative one follows its base, as under a sub-path deployment, `/ui/`, not
+ * the origin): a `.pmtiles` file goes through the `pmtiles` protocol (`tilesUrl`).
  */
-export function tileSource(tiles: NeatMapTiles, baseURI: string): { type: 'vector'; url: string } {
-  return { type: 'vector', url: resolveTiles(tiles, baseURI) };
+export function tileSource(address: string): { type: 'vector'; url: string } {
+  return { type: 'vector', url: tilesUrl(address) };
 }
 
 function boundsOf(given: NeatMapBounds | null): [[number, number], [number, number]] | null {

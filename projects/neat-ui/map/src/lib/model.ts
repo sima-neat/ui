@@ -124,7 +124,7 @@ export interface NeatMapPicture {
   /**
    * The picture's address: a PNG, JPEG or WebP file, absolute or relative to the document, as
    * `tiles` is. On another origin its server must allow the page's origin (CORS), since the map
-   * fetches it.
+   * fetches it. A malformed address draws nothing, a `load` failure (`pictureFailed`).
    */
   readonly src: string;
   /**
@@ -149,13 +149,13 @@ export interface NeatMapPictureFailure {
   readonly index: number;
   /**
    * Why it is not drawn: `load`, its image did not load (a wrong address, a refused CORS request,
-   * an image that does not decode); `bounds`, the map cannot place its bounds
-   * (`NeatMapPicture.bounds`); `id`, an earlier picture has its id.
+   * an image that does not decode, or an address the browser cannot parse); `bounds`, the map
+   * cannot place its bounds (`NeatMapPicture.bounds`); `id`, an earlier picture has its id.
    */
   readonly reason: 'load' | 'bounds' | 'id';
   /**
    * What went wrong, in words for a log, not for a user: for `bounds` and `id` the words the map
-   * says in dev mode, for `load` MapLibre's error.
+   * says in dev mode, for `load` MapLibre's error (or, for a malformed address, the parser's).
    */
   readonly message: string;
 }

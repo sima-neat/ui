@@ -1482,6 +1482,26 @@ and a style language are where a renderer's years go.
   is), said once in dev mode. Why optional (decided 2026-12-28, with the base pictures; before, it
   was required): a map of pictures alone reads no tile, and a required input it never read made
   every such app pass a dummy.
+- **A malformed address counts as not given.** Every address the map takes (`tiles`, `extras`,
+  `terrain.tiles`, `assets`, a model in `models`, a picture's `src`) is resolved against
+  `document.baseURI` in one place, `resolveAddress` (`address.ts`), which gives the parser's words
+  instead of throwing for one `new URL` refuses (`http://[`); `NeatMap`'s `address` says it once in
+  dev mode, naming the input and the address, and takes it as not given: `tiles` as none (the map
+  draws as `none`), `extras` as null, terrain with such tiles as no terrain (nothing drawn or
+  credited), `assets` as its default `neat-map/` (the glyphs, the worker and the navigation
+  chevron's model), a label's model as none (a box), and a picture as not drawn, a `load` failure
+  for `pictureFailed` whose message is the parser's (said once per index). The resolved addresses
+  are computeds of their own (`tilesAddress`, `extrasAddress`, `terrainGiven`, `assetsAddress`,
+  `modelAddresses`, and `pictureEntries`' `href`), and `tileSource`, `terrainSource` and `tilesUrl`
+  take an address already resolved. Where the document's base is no base for a relative address (an
+  `about:blank` frame, `baseless`), the warning names the base, not the address; and where not even
+  the default assets folder resolves, the map has no worker and no fonts, so it cannot draw: said
+  once, the figure shows its note as without WebGL, and nothing is tried again (`make`). Why that
+  and not a guess: no address would serve, and a map that tried would fail in MapLibre instead,
+  unsaid. Why (decided 2026-12-29, after a review): `new URL` threw inside the computeds and effects
+  that read these inputs, so one bad picture address lost the whole style, its valid sibling
+  pictures with it, and `pictureFailed` never fired; one rule for every address keeps an app's typo
+  from taking the map down.
 - **The extras** are the details the OpenMapTiles schema leaves out: single trees, tree rows,
   hedges, fences and walls. They come from tiles of their own, `extras` (null by default, so a map
   without them fetches nothing), cut with the kit's Planetiler profile,

@@ -5400,13 +5400,13 @@ const CHUNK_2: readonly DocsSearchEntry[] = [
     "kind": "member",
     "name": "reason",
     "part": "NeatMapPictureFailure",
-    "text": "Why it is not drawn: load, its image did not load (a wrong address, a refused CORS request, an image that does not decode); bounds, the map…"
+    "text": "Why it is not drawn: load, its image did not load (a wrong address, a refused CORS request, an image that does not decode, or an address the…"
   },
   {
     "kind": "member",
     "name": "message",
     "part": "NeatMapPictureFailure",
-    "text": "What went wrong, in words for a log, not for a user: for bounds and id the words the map says in dev mode, for load MapLibre's error."
+    "text": "What went wrong, in words for a log, not for a user: for bounds and id the words the map says in dev mode, for load MapLibre's error (or,…"
   },
   {
     "kind": "part",

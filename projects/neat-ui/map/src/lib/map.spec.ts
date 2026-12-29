@@ -89,6 +89,21 @@ class PictureProbe {
   }
 }
 
+/** An address the URL parser refuses, and the parser's words for it. */
+const MALFORMED = 'http://[';
+function parserWords(): string {
+  try {
+    new URL(MALFORMED, document.baseURI);
+  } catch (error) {
+    return (error as Error).message;
+  }
+  throw new Error(`${MALFORMED} resolves`);
+}
+/** What the map says in dev mode of `MALFORMED` given as `input`. */
+const saidMalformed = (input: string) =>
+  `neat-map: ${input} ("${MALFORMED}") is no address the browser can resolve ` +
+  `(${parserWords()}), so it counts as not given`;
+
 @Component({
   imports: [NeatMap, NeatMapMarkerTemplate, PictureProbe],
   template: `<neat-map
@@ -633,6 +648,67 @@ describe('NeatMap', () => {
       host.extras.set(null);
       await settle();
       expect(styles()[2].sources).not.toHaveProperty('extras');
+    });
+
+    describe('a malformed address', () => {
+      let warn: MockInstance<typeof console.warn>;
+      const words = () => warn.mock.calls.map(([said]) => said);
+      beforeEach(() => {
+        warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      });
+
+      it('in tiles counts as no tiles: the map draws as none, credits no tiles and says so once', async () => {
+        host.basemap.set('none');
+        await settle();
+        const none = styles().at(-1)!;
+        host.basemap.set('full');
+        host.tiles.set(MALFORMED);
+        await settle();
+        host.basemap.set('quiet');
+        host.tiles.set(MALFORMED);
+        await settle();
+        expect(styles().at(-1)).toEqual(none);
+        expect(styles().at(-1)!.sources).not.toHaveProperty('openmaptiles');
+        expect(element.querySelector('.attribution')).toBeNull();
+        expect(words()).toEqual([
+          saidMalformed('tiles'),
+          'neat-map: basemap "full" draws no base map, as tiles is missing: it draws as "none" does',
+        ]);
+      });
+
+      it('in extras counts as no extras, said once', async () => {
+        host.extras.set(MALFORMED);
+        await settle();
+        host.basemap.set('quiet');
+        await settle();
+        expect(styles().at(-1)!.sources).not.toHaveProperty('extras');
+        expect(styles().at(-1)!.sources).toHaveProperty('openmaptiles');
+        expect(words()).toEqual([saidMalformed('extras')]);
+      });
+
+      it('in the terrain’s tiles counts as no terrain: none drawn, none credited, said once', async () => {
+        map().loadStyle();
+        host.pitch.set(30);
+        host.terrain.set({ tiles: MALFORMED, exaggeration: 2 });
+        await settle();
+        host.terrain.set({ tiles: MALFORMED });
+        await settle();
+        expect(styles().at(-1)!.sources).not.toHaveProperty('terrain');
+        expect(styles().at(-1)!.sources).not.toHaveProperty('hillshade');
+        expect(map().argsOf('setTerrain')).toEqual([]);
+        expect(element.querySelector('.attribution')?.textContent).not.toContain('Mapterhorn');
+        expect(words()).toEqual([saidMalformed('terrain.tiles')]);
+      });
+
+      it('in assets counts as not given: the glyphs come from the default folder, said once', async () => {
+        host.assets.set(MALFORMED);
+        await settle();
+        host.basemap.set('quiet');
+        await settle();
+        const folder = new URL('neat-map/', document.baseURI).href;
+        expect(styles().at(-1)!.glyphs).toBe(`${folder}glyphs/{fontstack}/{range}.pbf`);
+        expect(words()).toEqual([saidMalformed('assets')]);
+      });
     });
 
     it('stands the buildings solid by default, and see-through as the app says', async () => {
@@ -1345,6 +1421,24 @@ describe('NeatMap', () => {
           expect(told()).toEqual([
             ['load', 0, 'map/other.webp'],
             ['load', 1, 'map/site-2026.webp'],
+          ]);
+        });
+
+        it('tells a picture whose src is malformed as one that did not load, and draws the others', async () => {
+          const warn = vi.mocked(console.warn);
+          const malformed = { src: MALFORMED, bounds: DETAIL };
+          host.pictures.set([{ src: 'map/area.webp', bounds: AREA }, malformed]);
+          await settle();
+          host.pictures.set([{ src: 'map/area.webp', bounds: AREA }, { ...malformed }]);
+          await settle();
+          expect(pictureLayers()).toEqual(['picture-0']);
+          expect(picture(0)?.spec).toMatchObject({ coordinates: corners(AREA) });
+          expect(failures()).toEqual([
+            { picture: malformed, index: 1, reason: 'load', message: parserWords() },
+          ]);
+          expect(warn.mock.calls.map(([said]) => said)).toEqual([
+            `neat-map: pictures[1] is drawn as nothing: its src ("${MALFORMED}") is no address the ` +
+              `browser can resolve (${parserWords()})`,
           ]);
         });
 
@@ -2698,6 +2792,29 @@ describe('NeatMap', () => {
       expect(latest()).toEqual([null, 'https://h/ui/models/bus.glb', 'https://cdn.x/bike.glb']);
     });
 
+    it('draws a label whose model’s address is malformed as a box, said once', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.models.set({ bus: MALFORMED, bike: 'https://cdn.x/bike.glb' });
+      host.frame.set(frame);
+      await settle();
+      runFrames();
+      host.frame.set({ ...frame });
+      await settle();
+      runFrames();
+      expect(latest()).toEqual([null, null, 'https://cdn.x/bike.glb']);
+      expect(warn.mock.calls.map(([said]) => said)).toEqual([saidMalformed('models["bus"]')]);
+    });
+
+    it('finds the kit’s sedan in the default folder while assets is malformed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      host.models.set({ car: NEAT_MAP_SEDAN });
+      host.assets.set(MALFORMED);
+      host.frame.set({ objects: [car] });
+      await settle();
+      runFrames();
+      expect(latest()).toEqual(['https://h/ui/neat-map/models/sedan.glb']);
+    });
+
     it('finds the kit’s sedan in the assets folder, and follows the folder', async () => {
       host.models.set({ car: NEAT_MAP_SEDAN });
       host.frame.set({ objects: [car] });
@@ -2734,6 +2851,103 @@ describe('NeatMap', () => {
     expect(styles().at(-1)?.glyphs).toBe(
       'https://h/ui/static/neat-map/glyphs/{fontstack}/{range}.pbf',
     );
+  });
+
+  it('takes the worker and the glyphs from the default folder while assets is malformed, said once', async () => {
+    vi.spyOn(document, 'baseURI', 'get').mockReturnValue('https://h/ui/');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    TestBed.overrideProvider(MAP_ENGINE, {
+      useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+    });
+    fixture = TestBed.createComponent(Host);
+    host = fixture.componentInstance;
+    host.assets.set(MALFORMED);
+    await settle();
+    expect(styles()[0].glyphs).toBe('https://h/ui/neat-map/glyphs/{fontstack}/{range}.pbf');
+    expect(map().workerUrl).toBe(
+      `https://h/ui/neat-map/maplibre-gl-worker.mjs?v=${FAKE_MAPLIBRE_VERSION}`,
+    );
+    expect(warn.mock.calls.map(([said]) => said)).toEqual([saidMalformed('assets')]);
+  });
+
+  describe('in a document whose base is no base (an about:blank frame)', () => {
+    const BASE = 'about:blank';
+    let warn: MockInstance<typeof console.warn>;
+    beforeEach(() => {
+      vi.spyOn(document, 'baseURI', 'get').mockReturnValue(BASE);
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      TestBed.overrideProvider(MAP_ENGINE, {
+        useValue: (options: MapEngineOptions) => new MapEngine(options, module),
+      });
+    });
+
+    it('cannot draw without an assets folder, says why once, and makes no map', async () => {
+      fixture = TestBed.createComponent(Host);
+      host = fixture.componentInstance;
+      await settle();
+      element = fixture.nativeElement.querySelector('neat-map');
+      host.basemap.set('quiet');
+      await settle();
+      expect(module.maps).toHaveLength(0);
+      expect(element.querySelector('.note')?.textContent).toBe('This browser cannot draw the map.');
+      expect(warn.mock.calls.map(([said]) => said)).toEqual([
+        `neat-map: assets ("neat-map/") cannot be resolved against the document's base (${BASE}), ` +
+          'which is no base for an address, so it counts as not given',
+        `neat-map: the document's base (${BASE}) is no base for the assets folder ("neat-map/" by ` +
+          'default), so the map has no worker and no fonts and cannot draw: give an absolute assets',
+        // The relative tiles too, as the corner's credits read them.
+        `neat-map: tiles ("map/area.pmtiles") cannot be resolved against the document's base ` +
+          `(${BASE}), which is no base for an address, so it counts as not given`,
+        'neat-map: basemap "full" draws no base map, as tiles is missing: it draws as "none" does',
+      ]);
+    });
+
+    it('draws with an absolute assets folder, a relative address said as the base’s fault', async () => {
+      fixture = TestBed.createComponent(Host);
+      host = fixture.componentInstance;
+      host.assets.set('https://cdn.x/neat-map/');
+      const relative = {
+        src: 'map/area.webp',
+        bounds: { west: 9, south: 48, east: 9.1, north: 48.1 },
+      };
+      host.pictures.set([relative]);
+      await settle();
+      expect(map().workerUrl).toBe(
+        `https://cdn.x/neat-map/maplibre-gl-worker.mjs?v=${FAKE_MAPLIBRE_VERSION}`,
+      );
+      expect(styles().at(-1)!.glyphs).toBe('https://cdn.x/neat-map/glyphs/{fontstack}/{range}.pbf');
+      // The relative tiles count as none, so the map draws as none.
+      expect(styles().at(-1)!.sources).not.toHaveProperty('openmaptiles');
+      expect(host.pictureFailures).toMatchObject([{ picture: relative, index: 0, reason: 'load' }]);
+      const why = `cannot be resolved against the document's base (${BASE}), which is no base for an address`;
+      expect(warn.mock.calls.map(([said]) => said)).toEqual(
+        expect.arrayContaining([
+          `neat-map: pictures[0] is drawn as nothing: its src ("map/area.webp") ${why}`,
+          `neat-map: tiles ("map/area.pmtiles") ${why}, so it counts as not given`,
+        ]),
+      );
+    });
+
+    it('says a malformed address as its own fault, not the base’s', async () => {
+      fixture = TestBed.createComponent(Host);
+      host = fixture.componentInstance;
+      host.assets.set('https://cdn.x/neat-map/');
+      const malformed = {
+        src: 'http://[',
+        bounds: { west: 9, south: 48, east: 9.1, north: 48.1 },
+      };
+      host.pictures.set([malformed]);
+      await settle();
+      expect(host.pictureFailures).toMatchObject([
+        { picture: malformed, index: 0, reason: 'load' },
+      ]);
+      const said = warn.mock.calls
+        .map(([words]) => String(words))
+        .find((words) => words.startsWith('neat-map: pictures[0]'));
+      expect(said).toMatch(
+        /^neat-map: pictures\[0\] is drawn as nothing: its src \("http:\/\/\["\) is no address the browser can resolve \(.+\)$/,
+      );
+    });
   });
 
   it('takes the glyphs and the worker from the assets folder, resolved against the document base', async () => {

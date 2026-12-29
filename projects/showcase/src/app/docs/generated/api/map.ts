@@ -214,6 +214,71 @@ export const API: DocsEntry = {
           "kind": "paragraph",
           "spans": [
             {
+              "kind": "text",
+              "text": "Every address the map takes, absolute or relative to the document ("
+            },
+            {
+              "kind": "code",
+              "text": "tiles"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "extras"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "terrain.tiles"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "assets"
+            },
+            {
+              "kind": "text",
+              "text": ", a model in "
+            },
+            {
+              "kind": "code",
+              "text": "models"
+            },
+            {
+              "kind": "text",
+              "text": ", a picture's "
+            },
+            {
+              "kind": "code",
+              "text": "src"
+            },
+            {
+              "kind": "text",
+              "text": "), counts as not given where the browser cannot parse it ("
+            },
+            {
+              "kind": "code",
+              "text": "http://["
+            },
+            {
+              "kind": "text",
+              "text": "), said once in dev mode with the input and the address; the rest of the map draws as usual."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
               "kind": "code",
               "text": "basemap"
             },
@@ -1298,7 +1363,15 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "It draws with WebGL. Where the browser has none, the figure says \"This browser cannot draw the map.\" instead."
+              "text": "It draws with WebGL. Where the browser has none, or the map finds no assets folder ("
+            },
+            {
+              "kind": "code",
+              "text": "assets"
+            },
+            {
+              "kind": "text",
+              "text": "), the figure says \"This browser cannot draw the map.\" instead."
             }
           ]
         }
@@ -1388,7 +1461,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so."
+                  "text": " is), said once in dev mode. There is no default service, so an app that depends on one, and on the network, says so. A malformed address counts as none."
                 }
               ]
             }
@@ -1444,7 +1517,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing."
+                  "text": ", over the areas and under the roads, so a road and the vehicles on it stay clear. Null, the default, draws none and fetches nothing; so does a malformed address."
                 }
               ]
             }
@@ -1645,7 +1718,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ". Null, the default, is the map as without terrain: nothing is fetched or drawn."
+                  "text": ". Null, the default, is the map as without terrain: nothing is fetched or drawn. So is terrain whose tiles' address is malformed, which is credited neither."
                 }
               ]
             }
@@ -1744,7 +1817,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode) draws nothing, is said once in dev mode and reported by "
+                  "text": ", until every one is loaded and drawn or has failed, as for the base map's tiles. A picture that fails to load (a wrong address, a refused CORS request, an image that does not decode, a malformed address) draws nothing, is said once in dev mode and reported by "
                 },
                 {
                   "kind": "code",
@@ -2211,7 +2284,7 @@ export const API: DocsEntry = {
         {
           "name": "assets",
           "type": "string",
-          "default": "'neat-map/'",
+          "default": "DEFAULT_ASSETS",
           "doc": [
             {
               "kind": "paragraph",
@@ -2259,7 +2332,23 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": "). On the page's own origin neither is needed."
+                  "text": "). On the page's own origin neither is needed. A malformed address counts as not given: the default, "
+                },
+                {
+                  "kind": "code",
+                  "text": "neat-map/"
+                },
+                {
+                  "kind": "text",
+                  "text": ". In a document whose base is no base for a relative address (an "
+                },
+                {
+                  "kind": "code",
+                  "text": "about:blank"
+                },
+                {
+                  "kind": "text",
+                  "text": " frame), give an absolute one, from the map's first render on: without an assets folder the map has no worker and no fonts and cannot draw, said once in dev mode, and it is not made later."
                 }
               ]
             }
@@ -2381,7 +2470,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets."
+                  "text": " is 1.5 m tall. It is drawn in its label's color, not its own, as a see-through shape with edges, and a skinned or animated model as it stands in its bind pose. Its textures are fetched and decoded but never drawn, so strip them from the file, as the kit's sedan is stripped. The app serves the files as it serves its assets. A label whose model's address is malformed is drawn as a box, as one without a model."
                 }
               ]
             }
@@ -4657,7 +4746,23 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " is. On another origin its server must allow the page's origin (CORS), since the map fetches it."
+                  "text": " is. On another origin its server must allow the page's origin (CORS), since the map fetches it. A malformed address draws nothing, a "
+                },
+                {
+                  "kind": "code",
+                  "text": "load"
+                },
+                {
+                  "kind": "text",
+                  "text": " failure ("
+                },
+                {
+                  "kind": "code",
+                  "text": "pictureFailed"
+                },
+                {
+                  "kind": "text",
+                  "text": ")."
                 }
               ]
             }
@@ -4932,7 +5037,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": ", its image did not load (a wrong address, a refused CORS request, an image that does not decode); "
+                  "text": ", its image did not load (a wrong address, a refused CORS request, an image that does not decode, or an address the browser cannot parse); "
                 },
                 {
                   "kind": "code",
@@ -4997,7 +5102,7 @@ export const API: DocsEntry = {
                 },
                 {
                   "kind": "text",
-                  "text": " MapLibre's error."
+                  "text": " MapLibre's error (or, for a malformed address, the parser's)."
                 }
               ]
             }
