@@ -209,7 +209,7 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": ", so + and − always move the number shown the way they say. A button that cannot step (at a bound, or with no number shown) is "
+              "text": ": a number typed outside them is marked invalid and not counted. A button that cannot step (at a bound, or with no number shown) is "
             },
             {
               "kind": "code",

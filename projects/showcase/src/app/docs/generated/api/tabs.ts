@@ -208,7 +208,16 @@ export const API: DocsEntry = {
             },
             {
               "kind": "text",
-              "text": " stays as it is: the tab it names opens once it is there and enabled, unless the user has opened another. Focus in the tabs then goes to the tab that opens. While every tab is disabled, none is open."
+              "text": " stays as it is: the tab it names opens once it is there and enabled, unless the user has opened another. While every tab is disabled, none is open."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Focus in the tabs, on a tab or in its view, goes to the tab that opens, whoever opened it. Outside the tabs it stays where it is."
             }
           ]
         },

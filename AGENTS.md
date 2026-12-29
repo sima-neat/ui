@@ -2678,10 +2678,14 @@ and helm (Spartan's styled layer, generated into the repo). Apps see neither.
   `hidden`, unless `keepViews` is set: then a tab that has been open keeps its view in its hidden
   panel, for parts with state or motion such as gauges and charts. The tabs opened are tracked by
   `value` whether or not `keepViews` is on, and a tab that leaves the set is forgotten. Brain's ids
-  come from the keys alone, so the kit's keys are the instance's prefix and
-  the tab's index, never its `value`: a value with spaces ("Board 1") would be an invalid id.
+  come from the keys alone, so the kit's keys are a count over
+  the page's tabs, never a tab's `value`: a value with spaces ("Board 1") would be an invalid id. A
+  key stays with its value, not with the tab's place or its `neat-tab`, so a tab that changes places,
+  or that an app's poll gives a new object, keeps its ids and its view shown.
   A disabled tab is never open: when `value` names one, the first enabled tab is open, as when it
-  names none, `value` stays the app's, and focus in the tabs goes to the tab that opens. An app that
+  names none, and `value` stays the app's. Focus in the tabs, on a tab or in its view, goes to the
+  tab that opens, whoever opened it. That is decided once the tabs are drawn, from where the focus
+  then is, so what the app focused meanwhile keeps it. An app that
   wants its user to stay on a tab (a device that went away) leaves it enabled and says so inside it.
   The tab list is the kit's own, on CDK's `FocusKeyManager`, not brain's `BrnTabsList`: brain's
   reads the open tab at its first key press only and then keeps a place of its own, so after a click

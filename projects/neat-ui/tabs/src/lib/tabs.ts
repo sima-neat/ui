@@ -1,5 +1,6 @@
 import {
   type AfterContentChecked,
+  afterEveryRender,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -7,13 +8,16 @@ import {
   computed,
   contentChild,
   contentChildren,
+  effect,
   ElementRef,
   inject,
   Injector,
   input,
   linkedSignal,
   model,
+  NgZone,
   TemplateRef,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
@@ -119,8 +123,8 @@ function reveal(trigger: HTMLElement, strip: HTMLElement): void {
   }
 }
 
-/** Numbers each `neat-tabs`, so brain's ids (derived from the tab keys) are unique on a page. */
-let nextTabsId = 0;
+/** Numbers the tabs' keys, so brain's ids, which it makes of them, are unique on a page. */
+let nextTabKey = 0;
 
 /**
  * Tabs that show one panel at a time, for views inside one page.
@@ -142,8 +146,10 @@ let nextTabsId = 0;
  * The open tab is underlined. The tab list is named by `label`. When `value` names no tab or a
  * disabled one, or is unset, the first enabled tab is open, so the list stays reachable. `value`
  * stays as it is: the tab it names opens once it is there and enabled, unless the user has opened
- * another. Focus in the tabs then goes to the tab that opens. While every tab is disabled, none is
- * open.
+ * another. While every tab is disabled, none is open.
+ *
+ * Focus in the tabs, on a tab or in its view, goes to the tab that opens, whoever opened it. Outside
+ * the tabs it stays where it is.
  *
  * The arrow keys move to the next or previous tab and open it, skipping disabled tabs and wrapping.
  * Home and End jump to the ends. The open tab is the only tab stop.
@@ -170,6 +176,7 @@ let nextTabsId = 0;
     <div #strip [class]="stripClasses">
       <div
         role="tablist"
+        data-orientation="horizontal"
         aria-orientation="horizontal"
         data-variant="line"
         [attr.aria-label]="label()"
@@ -177,7 +184,7 @@ let nextTabsId = 0;
       >
         @for (tab of tabs(); track tab.value(); let index = $index) {
           <button
-            [brnTabsTrigger]="key(index)"
+            [brnTabsTrigger]="tabKeys().get(tab.value())!"
             [disabled]="tab.disabled()"
             [class]="triggerClasses"
             (keydown)="onKeydown($event, index)"
@@ -188,7 +195,7 @@ let nextTabsId = 0;
       </div>
     </div>
     @for (tab of tabs(); track tab.value(); let index = $index) {
-      <div [brnTabsContent]="key(index)" [class]="contentClasses">
+      <div #panel [brnTabsContent]="tabKeys().get(tab.value())!" [class]="contentClasses">
         @let visited = opened().has(tab.value());
         @if (index === openIndex() || (keepViews() && visited)) {
           <ng-container [ngTemplateOutlet]="tab.content()" />
@@ -201,10 +208,10 @@ export class NeatTabs implements AfterContentChecked {
   // Brain's tabs are the host directive; its trigger and content directives give the tabs and
   // panels their roles, ids and labeling. Brain derives element ids from the tab keys alone
   // (`brn-tabs-label-<key>`) and puts them in ids and `aria-controls` as they are. The kit's keys
-  // are the instance's prefix and the tab's place in the list, so two tab sets with the same values
-  // do not share ids and a value with spaces ("Board 1") is still a valid id. Brain's lazy content
-  // always keeps a visited panel alive, so the kit puts the template in its panel itself: the open
-  // tab's, and a visited tab's only with `keepViews`.
+  // are a count over the page's tabs, so two tab sets with the same values do not share ids and a
+  // value with spaces ("Board 1") is still a valid id.
+  // Brain's lazy content always keeps a visited panel alive, so the kit puts the template in its
+  // panel itself: the open tab's, and a visited tab's only with `keepViews`.
   // The tab list is the kit's own, not brain's `BrnTabsList`: that one reads the open tab at its
   // first key press only and then keeps a place of its own, so after a click the arrow keys went on
   // from the wrong tab, and it never sees tabs added or removed later.
@@ -236,7 +243,18 @@ export class NeatTabs implements AfterContentChecked {
     const named = tabs.findIndex((tab) => tab.value() === this.value() && !tab.disabled());
     return named >= 0 ? named : tabs.findIndex((tab) => !tab.disabled());
   });
-  private readonly openTab = computed((): NeatTab | undefined => this.tabs()[this.openIndex()]);
+  /**
+   * The key brain knows each tab by, for its `value`, as the drawn tabs are tracked by it. So a tab
+   * keeps its key, and its view shown, when it changes places or an app's poll gives a new
+   * `neat-tab` for it. Brain also keeps every key it was ever given for a tab still drawn.
+   */
+  protected readonly tabKeys = linkedSignal<string[], ReadonlyMap<string, string>>({
+    source: () => this.tabs().map((tab) => tab.value()),
+    computation: (values, previous) =>
+      new Map(
+        values.map((value) => [value, previous?.value.get(value) ?? `neat-tab-${++nextTabKey}`]),
+      ),
+  });
   /**
    * The values of the tabs that have been open, pruned to those still in the set. It is read by
    * every panel, so it follows the open tab whether or not `keepViews` is on.
@@ -256,9 +274,10 @@ export class NeatTabs implements AfterContentChecked {
   });
   private readonly strip = viewChild.required<ElementRef<HTMLElement>>('strip');
   private readonly triggers = viewChildren(BrnTabsTrigger);
+  private readonly panels = viewChildren<ElementRef<HTMLElement>>('panel');
+  private readonly directionality = inject(Directionality);
   /** Moves the focus along the tabs; brain's trigger opens its tab as it takes the focus. */
   private readonly keys = new FocusKeyManager(this.triggers, inject(Injector))
-    .withHorizontalOrientation(inject(Directionality).value)
     .withVerticalOrientation(false)
     .withHomeAndEnd()
     .withPageUpDown()
@@ -269,14 +288,13 @@ export class NeatTabs implements AfterContentChecked {
   protected readonly triggerClasses: string = TRIGGER_CLASSES;
   protected readonly contentClasses: string = TABS_HELM_CLASSES.content;
 
-  private readonly prefix = `neat-tabs-${++nextTabsId}-`;
-
   private readonly document = inject(DOCUMENT);
+  private readonly zone = inject(NgZone);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  /** The open tab as last drawn, and the `value` it was drawn for. */
-  private drawn: { tab: NeatTab | undefined; value: string | undefined } | null = null;
-  /** Whether the tab about to be drawn takes the focus. */
-  private takesFocus = false;
+  /** The tab last drawn open, and its value then. */
+  private drawn: { tab: NeatTab; value: string } | undefined;
+  /** What had the focus in the tabs as this render began, and the panel it was in, if any. */
+  private focused: { element: HTMLElement; panel: HTMLElement | undefined } | null = null;
 
   constructor() {
     const tabs = inject(BrnTabs);
@@ -284,46 +302,88 @@ export class NeatTabs implements AfterContentChecked {
     // bound inputs) have no `value` until the template's first update, and a plain effect runs before.
     afterRenderEffect(() => {
       const open = this.openIndex();
-      tabs.activeTab.set(open < 0 ? undefined : this.key(open));
-      this.drawn = { tab: this.openTab(), value: this.value() };
+      const value = this.tabs()[open]?.value();
+      tabs.activeTab.set(value === undefined ? undefined : this.tabKeys().get(value));
       const trigger: HTMLElement | undefined = this.triggers()[open]?.elementRef.nativeElement;
       if (trigger) {
         reveal(trigger, this.strip().nativeElement);
-        if (this.takesFocus) trigger.focus({ preventScroll: true });
       }
-      this.takesFocus = false;
+    });
+    // An app may set `value` on the component itself, which has the hook below not run.
+    effect(() => {
+      this.value();
+      untracked(() => this.noteFocus());
+    });
+    // Every render, not only those that change the open tab, so that a note is for one render only.
+    afterEveryRender(() => {
+      const { focused, drawn } = this;
+      const tab = this.tabs()[this.openIndex()];
+      this.focused = null;
+      this.drawn = tab && { tab, value: tab.value() };
+      if (focused) this.keepFocus(focused, drawn, this.drawn);
     });
     // Brain's output lives on this same host, so the subscription ends with it.
     tabs.tabActivated.subscribe((key) => {
-      const tab = this.tabs()[Number(key.slice(this.prefix.length))];
+      const tab = this.tabs().find((tab) => this.tabKeys().get(tab.value()) === key);
       if (tab) {
         this.value.set(tab.value());
       }
     });
   }
 
-  /**
-   * Notes the focus before another tab is drawn open that neither the user nor the app chose: the
-   * open one was turned off or taken away, or the one `value` names is on again. The old tab's
-   * trigger is then disabled and its view gone or hidden, which would drop the focus to the page.
-   *
-   * This hook, and not an effect as elsewhere in the kit, since it runs once the tabs have their
-   * inputs, also those a template's `@for` creates, and still before the panels are drawn.
-   */
   ngAfterContentChecked(): void {
-    const { drawn } = this;
-    if (!drawn?.tab || drawn.tab === this.openTab() || drawn.value !== this.value()) return;
-    this.takesFocus = this.host.contains(this.document.activeElement);
+    this.noteFocus();
+  }
+
+  /**
+   * Notes what has the focus in the tabs before they are drawn, since drawing them can drop it to
+   * the page. A second check in the same render, which finds it dropped already, keeps the note.
+   *
+   * A render is synchronous, so a note still there a microtask later is of a check that no render
+   * followed (an app's `detectChanges()`), and goes. The microtask is queued outside Angular's zone:
+   * inside, it would bring on the next check, which would queue another.
+   */
+  private noteFocus(): void {
+    const element = this.document.activeElement as HTMLElement | null;
+    if (!element || !this.host.contains(element)) return;
+    const panel = this.panels().find(({ nativeElement }) => nativeElement.contains(element));
+    const note = { element, panel: panel?.nativeElement };
+    this.focused = note;
+    this.zone.runOutsideAngular(() =>
+      queueMicrotask(() => {
+        if (this.focused === note) this.focused = null;
+      }),
+    );
+  }
+
+  /**
+   * Keeps the focus in the tabs once they are drawn. It goes to the open tab when that is another
+   * than before or when the tab or view it was in is gone, and back to its element when that only
+   * changed places. What the app focused meanwhile keeps it, and a control the app removed from the
+   * open view is the app's to follow up.
+   */
+  private keepFocus(
+    { element, panel }: NonNullable<typeof this.focused>,
+    before: typeof this.drawn,
+    now: typeof this.drawn,
+  ): void {
+    const active = this.document.activeElement;
+    if (active && active !== this.document.body && active !== element) return;
+    const open = this.openIndex();
+    const trigger: HTMLElement | undefined = this.triggers()[open]?.elementRef.nativeElement;
+    // A new `neat-tab` for the same value draws its view anew in the same panel.
+    const stays = panel
+      ? panel === this.panels()[open]?.nativeElement &&
+        (element.isConnected || before?.tab === now?.tab)
+      : element === trigger ||
+        (before?.value === now?.value && element.isConnected && !element.matches(':disabled'));
+    const target = stays ? element : trigger;
+    if (target !== active) target?.focus({ preventScroll: true });
   }
 
   /** Moves from the tab at `index`, which has the focus, however it got it: a key, a click or Tab. */
   protected onKeydown(event: KeyboardEvent, index: number): void {
-    this.keys.updateActiveItem(index);
+    this.keys.withHorizontalOrientation(this.directionality.value).updateActiveItem(index);
     this.keys.onKeydown(event);
-  }
-
-  /** The key brain knows a tab by: its place in the list, prefixed per instance. */
-  protected key(index: number): string {
-    return this.prefix + index;
   }
 }

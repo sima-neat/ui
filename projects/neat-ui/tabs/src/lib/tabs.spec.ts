@@ -1,4 +1,19 @@
-import { Component, inject, Injectable, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Dir, type Direction } from '@angular/cdk/bidi';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  computed,
+  ElementRef,
+  forwardRef,
+  inject,
+  Injectable,
+  input,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { contrastRatio, type NeatColorScheme } from '@sima-palette/ui';
 import helmTabs from '../../../src/lib/ui/tabs/src/lib/hlm-tabs.ts?source' with { loader: 'text' };
@@ -193,7 +208,12 @@ class KeepTabsHost {
     <neat-tabs label="Settings" [(value)]="value" [keepViews]="keep()">
       @for (name of names(); track name) {
         <neat-tab [label]="name" [value]="name" [disabled]="off().includes(name)">
-          <ng-template><input [attr.aria-label]="name + ' name'" /></ng-template>
+          <ng-template>
+            @if (editable()) {
+              <input [attr.aria-label]="name + ' name'" />
+            }
+            <button type="button" class="next" (click)="value.set('logs')">Next</button>
+          </ng-template>
         </neat-tab>
       }
     </neat-tabs>
@@ -205,6 +225,133 @@ class SwitchedTabsHost {
   readonly off = signal<string[]>([]);
   readonly value = signal<string | undefined>('device');
   readonly keep = signal(false);
+  readonly editable = signal(true);
+}
+
+@Component({
+  imports: [Dir, NeatTabs, NeatTab],
+  template: `
+    <div [dir]="dir()">
+      <neat-tabs label="Settings" [(value)]="value">
+        @for (name of ['a', 'b', 'c']; track name) {
+          <neat-tab [label]="name" [value]="name"><ng-template /></neat-tab>
+        }
+      </neat-tabs>
+    </div>
+  `,
+})
+class DirectedTabsHost {
+  readonly dir = signal<Direction>('rtl');
+  readonly value = signal('b');
+}
+
+/** A view that tells the app when it goes, which has the app's template checked twice in a render. */
+@Component({ selector: 'neat-test-field', template: `<input />` })
+class LeavingField implements OnDestroy {
+  readonly left = inject(AwayHost).left;
+  ngOnDestroy(): void {
+    this.left.update((left) => left + 1);
+  }
+}
+
+/** A notice that takes the focus as it is drawn. */
+@Component({ selector: 'neat-test-notice', template: `<button type="button">Reconnect</button>` })
+class FocusingNotice implements AfterViewInit {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  ngAfterViewInit(): void {
+    this.host.querySelector('button')!.focus();
+  }
+}
+
+@Component({
+  selector: 'neat-test-status',
+  imports: [FocusingNotice],
+  template: `@if (away()) {
+    <neat-test-notice />
+  }`,
+})
+class DeviceStatus {
+  readonly away = input.required<boolean>();
+}
+
+/** An app whose device goes away while its tab is open. */
+@Component({
+  imports: [NeatTabs, NeatTab, forwardRef(() => LeavingField), DeviceStatus],
+  template: `
+    <neat-tabs label="Settings" value="device">
+      <neat-tab label="General" value="general"><ng-template>general</ng-template></neat-tab>
+      <neat-tab label="Device" value="device" [disabled]="away()">
+        <ng-template>
+          @if (notice()) {
+            <input />
+          } @else {
+            <neat-test-field />
+          }
+        </ng-template>
+      </neat-tab>
+    </neat-tabs>
+    Views left: {{ left() }}
+    <neat-test-status [away]="away() && notice()" />
+  `,
+})
+class AwayHost {
+  readonly away = signal(false);
+  readonly notice = signal(false);
+  readonly left = signal(0);
+}
+
+let nextBoard = 0;
+
+/** An app whose every poll gives new objects for the same tabs. */
+@Component({
+  imports: [NeatTabs, NeatTab],
+  template: `
+    <neat-tabs label="Boards" value="b">
+      @for (board of boards(); track board.id) {
+        <neat-tab [label]="board.name" [value]="board.name"
+          ><ng-template><input /></ng-template
+        ></neat-tab>
+      }
+    </neat-tabs>
+  `,
+})
+class PolledTabsHost {
+  readonly boards = signal(PolledTabsHost.poll());
+  readonly tabs = viewChild.required(NeatTabs);
+  readonly changes = inject(ChangeDetectorRef);
+  static poll() {
+    return ['a', 'b', 'c'].map((name) => ({ name, id: ++nextBoard }));
+  }
+}
+
+/** A view that tells the app when it goes, as `LeavingField`, in tabs whose open one comes first. */
+@Component({ selector: 'neat-test-leaving', template: '' })
+class LeavingView implements OnDestroy {
+  private readonly left = inject(OpenFirstHost).left;
+  ngOnDestroy(): void {
+    this.left.update((left) => left + 1);
+  }
+}
+
+@Component({
+  imports: [NeatTabs, NeatTab, forwardRef(() => LeavingView)],
+  template: `
+    <neat-tabs label="Boards" [(value)]="value">
+      @for (name of names(); track name) {
+        <neat-tab [label]="name" [value]="name"
+          ><ng-template><neat-test-leaving /></ng-template
+        ></neat-tab>
+      }
+    </neat-tabs>
+    Views left: {{ left() }}
+  `,
+})
+class OpenFirstHost {
+  readonly value = signal('b');
+  readonly left = signal(0);
+  readonly names = computed(() =>
+    ['a', 'b', 'c'].sort((x, y) => Number(y === this.value()) - Number(x === this.value())),
+  );
 }
 
 async function render(setup: (host: TabsHost) => void = () => undefined) {
@@ -436,6 +583,23 @@ describe('NeatTabs', () => {
     expect(document.activeElement).toBe(tabs()[1]);
   });
 
+  it('keyboard: the arrows follow the direction of the text, also as it changes', async () => {
+    const fixture = TestBed.createComponent(DirectedTabsHost);
+    const host = fixture.componentInstance;
+    await fixture.whenStable();
+    const tabs = [...fixture.nativeElement.querySelectorAll('[role="tab"]')] as HTMLElement[];
+
+    key(tabs[1], 'ArrowRight');
+    await fixture.whenStable();
+    expect(host.value()).toBe('a');
+
+    host.dir.set('ltr');
+    await fixture.whenStable();
+    key(tabs[0], 'ArrowRight');
+    await fixture.whenStable();
+    expect(host.value()).toBe('b');
+  });
+
   it('keyboard: a key that moves nowhere opens nothing', async () => {
     const { fixture, host, tabs } = await render((host) => host.tab.set('unknown'));
     tabs()[0].focus();
@@ -556,6 +720,130 @@ describe('NeatTabs', () => {
         expect(document.activeElement).toBe(tabs()[1]);
       });
 
+      describe.each(['the tab', 'its view'])('on %s', (place) => {
+        async function focused() {
+          const setup = await switched();
+          (place === 'the tab' ? setup.tabs()[1] : setup.field()!).focus();
+          return setup;
+        }
+
+        it.each<[string, (host: SwitchedTabsHost) => void]>([
+          ['turned off', (host) => host.off.set(['device'])],
+          ['taken away', (host) => host.names.set(['general', 'logs'])],
+        ])('goes to the tab the app opens as this one is %s', async (_, leave) => {
+          const { fixture, host, tabs } = await focused();
+
+          leave(host);
+          host.value.set('logs');
+          await fixture.whenStable();
+
+          expect(selected(tabs()).at(-1)).toBe('true');
+          expect(document.activeElement).toBe(tabs().at(-1));
+        });
+
+        it('goes to the tab the app opens while this one stays', async () => {
+          const { fixture, host, tabs } = await focused();
+          host.value.set('logs');
+          await fixture.whenStable();
+          expect(document.activeElement).toBe(tabs()[2]);
+        });
+
+        it('stays as the tabs change places', async () => {
+          const { fixture, host, tabs } = await focused();
+          const element = document.activeElement;
+          for (const names of [
+            ['device', 'general', 'logs'],
+            ['logs', 'general', 'device'],
+            ['general', 'device', 'logs'],
+          ]) {
+            host.names.set(names);
+            await fixture.whenStable();
+            expect(tabs().map((tab) => tab.textContent!.trim())).toEqual(names);
+            expect(document.activeElement).toBe(element);
+          }
+        });
+      });
+
+      it('goes to the tab a button in the view opens', async () => {
+        const { fixture, root, tabs } = await switched();
+        const next = openPanel(root)!.querySelector<HTMLElement>('.next')!;
+        next.focus();
+        next.click();
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(tabs()[2]);
+      });
+
+      it('goes to the fallback when the user’s tab is turned off as they open it', async () => {
+        const { fixture, host, tabs } = await switched();
+        tabs()[2].focus();
+        tabs()[2].click();
+        host.off.set(['logs']);
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(tabs()[0]);
+      });
+
+      it('goes to the tab that opens though the view’s end changes the app', async () => {
+        const fixture = TestBed.createComponent(AwayHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        root.querySelector('input')!.focus();
+
+        fixture.componentInstance.away.set(true);
+        await fixture.whenStable();
+
+        expect(root.textContent).toContain('Views left: 1');
+        expect(document.activeElement).toBe(root.querySelector('[role="tab"]'));
+      });
+
+      it('stays on a tab that moves as the user opens it, though the view’s end changes the app', async () => {
+        const fixture = TestBed.createComponent(OpenFirstHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        for (const name of ['c', 'a', 'b', 'c']) {
+          const tab = [...root.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+            (candidate) => candidate.textContent!.trim() === name,
+          )!;
+          tab.focus();
+          tab.click();
+          await fixture.whenStable();
+          expect(root.querySelector('[role="tab"]')).toBe(tab);
+          expect(document.activeElement).toBe(tab);
+        }
+      });
+
+      it('leaves the focus to what the app focused meanwhile', async () => {
+        const fixture = TestBed.createComponent(AwayHost);
+        fixture.componentInstance.notice.set(true);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        root.querySelector('input')!.focus();
+
+        fixture.componentInstance.away.set(true);
+        await fixture.whenStable();
+
+        expect(document.activeElement?.textContent).toBe('Reconnect');
+      });
+
+      it('is not taken when the app removes what had it from the open view', async () => {
+        const { fixture, host, field } = await switched();
+        field()!.focus();
+        host.editable.set(false);
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(document.body);
+      });
+
+      it('is not taken once it has left the tabs', async () => {
+        const { fixture, host, field, turnOff } = await switched();
+        field()!.focus();
+        host.keep.set(true);
+        await fixture.whenStable();
+        field()!.blur();
+
+        await turnOff('device');
+
+        expect(document.activeElement).toBe(document.body);
+      });
+
       it('stays outside the tabs, and in a view that stays open', async () => {
         const { root, turnOff, field } = await switched();
         const outside = root.querySelector<HTMLElement>('.outside')!;
@@ -568,6 +856,64 @@ describe('NeatTabs', () => {
         await turnOff('device', 'logs');
         expect(document.activeElement).toBe(open);
       });
+    });
+  });
+
+  describe('when a poll gives new objects for the same tabs', () => {
+    async function polled() {
+      const fixture = TestBed.createComponent(PolledTabsHost);
+      await fixture.whenStable();
+      const host = fixture.componentInstance;
+      const root: HTMLElement = fixture.nativeElement;
+      const tabs = () => Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const poll = async () => {
+        host.boards.set(PolledTabsHost.poll());
+        await fixture.whenStable();
+      };
+      return { fixture, host, root, tabs, poll, field: () => root.querySelector('input')! };
+    }
+
+    it('keeps every tab and panel as it is: its id, its state, the open view never hidden', async () => {
+      const { root, poll } = await polled();
+      const changed: (string | null)[] = [];
+      const observer = new MutationObserver((records) =>
+        changed.push(...records.map((record) => record.attributeName)),
+      );
+      observer.observe(root, { attributes: true, subtree: true });
+
+      await poll();
+      observer.disconnect();
+
+      expect(changed).toEqual([]);
+    });
+
+    it('the focus stays on a tab, and goes to the open tab from its view, which is drawn anew', async () => {
+      const { tabs, poll, field } = await polled();
+      tabs()[2].focus();
+      await poll();
+      expect(document.activeElement).toBe(tabs()[2]);
+
+      field().focus();
+      await poll();
+      expect(document.activeElement).toBe(tabs()[1]);
+    });
+
+    it('focus the user took out of the tabs is not brought back after a check without a render', async () => {
+      const { fixture, host, field } = await polled();
+      field().focus();
+      host.changes.detectChanges();
+      field().blur();
+      host.changes.markForCheck();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('the focus goes to a tab the app opens on the component itself', async () => {
+      const { fixture, host, tabs, field } = await polled();
+      field().focus();
+      host.tabs().value.set('c');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(tabs()[2]);
     });
   });
 
