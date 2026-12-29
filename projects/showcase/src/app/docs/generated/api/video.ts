@@ -1211,6 +1211,12 @@ export const API: DocsEntry = {
             [
               {
                 "kind": "text",
+                "text": "Loops of an outline that wind against each other, as in a figure-eight, cancel out in that area. So such an outline may count as too small."
+              }
+            ],
+            [
+              {
+                "kind": "text",
                 "text": "The click the browser sends after the release adds no point."
               }
             ],

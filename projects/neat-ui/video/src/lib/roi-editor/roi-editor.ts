@@ -145,6 +145,8 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
  * - A stroke starts only while no polygon is open. With one open, a press places its next point.
  * - `regionsChange` emits the outline simplified, as it does a polygon. A stroke that encloses
  *   less than 100 square pixels on screen, such as a line, is dropped.
+ * - Loops of an outline that wind against each other, as in a figure-eight, cancel out in that
+ *   area. So such an outline may count as too small.
  * - The click the browser sends after the release adds no point.
  * - The stroke follows the pointer outside the box, clamped to its edge.
  * - Escape cancels the stroke, as it cancels a polygon, and so do the same changes from outside.

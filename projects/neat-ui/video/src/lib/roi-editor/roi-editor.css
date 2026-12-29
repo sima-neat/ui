@@ -29,8 +29,10 @@
 .surface[data-mode='exclusion'] {
   pointer-events: auto;
   cursor: crosshair;
-  /* A touch draws a stroke instead of panning the page. */
+  /* A touch draws a stroke instead of panning the page, and a drag selects no text around it. */
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Hover and right-click reach the regions in every mode, `off` included. */

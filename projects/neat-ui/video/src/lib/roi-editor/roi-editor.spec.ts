@@ -1341,7 +1341,7 @@ describe('NeatRoiEditor', () => {
       expect(editor().hasAttribute('tabindex'), 'no polygon is open').toBe(false);
     });
 
-    it('a loop that ends where it began, and an outline that crosses itself, each emit one region', async () => {
+    it('a loop that ends where it began, and a figure-eight with unequal lobes, each emit one region', async () => {
       await create();
 
       await stroke(RECTANGLE);
@@ -1529,15 +1529,17 @@ describe('NeatRoiEditor', () => {
       expect(draft()).toBeNull();
     });
 
-    it('stops the page from panning under a touch only while a mode is on', async () => {
+    it('stops the page from panning under a touch, and a drag from selecting text, only while a mode is on', async () => {
       await create();
 
       expect(getComputedStyle(surface()).touchAction).toBe('none');
+      expect(getComputedStyle(surface()).userSelect).toBe('none');
 
       host().mode.set('off');
       await fixture.whenStable();
 
       expect(getComputedStyle(surface()).touchAction).not.toBe('none');
+      expect(getComputedStyle(surface()).userSelect).not.toBe('none');
     });
 
     describe('is canceled by', () => {
