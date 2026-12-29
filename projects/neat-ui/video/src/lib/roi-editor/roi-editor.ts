@@ -22,16 +22,35 @@ import { NeatButton } from '@sima-palette/ui';
 import type { NeatRoiPolygon } from '../overlays/overlay-settings';
 import { OVERLAY_ROI_COLORS } from '../theme/overlay-palette';
 import { neatRoiNames } from './roi-names';
+import type { RoiPoint } from './roi-stroke';
+import { enclosedAreaPx, simplifyStroke } from './roi-stroke';
 import type { NeatVideoBox } from '../tile/video-tile';
 import { NeatVideoTile } from '../tile/video-tile';
 
 /** What a click does: nothing, or places points of an inclusion or an exclusion polygon. */
 export type NeatRoiDrawMode = 'off' | 'inclusion' | 'exclusion';
 
-type RoiPoint = NeatRoiPolygon['points'][number];
-
 /** Which box the editor draws on: the image while the tile plays, else the whole tile. */
 type BoxSource = 'video' | 'tile' | null;
+
+/** What a click or a stroke means and what it is drawn among; a change starts drawing over. */
+interface DrawContext {
+  readonly mode: NeatRoiDrawMode;
+  readonly regions: readonly NeatRoiPolygon[];
+  readonly boxSource: BoxSource;
+}
+
+/** A primary press in a drawing mode with no polygon open: a click until it moves far enough. */
+interface Press {
+  readonly pointerId: number;
+  /** Where it went down, in client pixels. */
+  readonly clientX: number;
+  readonly clientY: number;
+  /** Where it went down, normalized to the box. */
+  readonly start: RoiPoint;
+  /** Its points, normalized to the box, once it is a stroke; null while it is a click. */
+  readonly stroke: readonly RoiPoint[] | null;
+}
 
 /** The editor's own size, in CSS pixels. */
 interface Size {
@@ -48,6 +67,12 @@ interface RoiMenu {
 
 /** A click this close to the first point closes the polygon (CSS pixels, on the screen). */
 const CLOSE_DISTANCE_PX = 10;
+/** A press that moves farther than this from where it went down is a stroke (CSS pixels). */
+const STROKE_START_PX = 5;
+/** How far a stroke's simplified outline may stray from the drawn one (CSS pixels, on screen). */
+const STROKE_TOLERANCE_PX = 1.5;
+/** A stroke that encloses less is dropped (square CSS pixels, on the screen). */
+const MIN_STROKE_AREA_PX = 100;
 const MIN_POLYGON_POINTS = 3;
 const STROKE_WIDTH = 2;
 const HIGHLIGHT_STROKE_WIDTH = 3;
@@ -76,7 +101,8 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
 }
 
 /**
- * Draws regions of interest on a video tile's image, and lets the user add regions by clicking.
+ * Draws regions of interest on a video tile's image, and lets the user add regions by clicking or
+ * drawing.
  *
  * Project it into the `neat-video-tile` with `neatTileOverlay`:
  *
@@ -113,8 +139,20 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
  * - Escape cancels the whole polygon. So does a new `mode` or `regions` from outside, or the box it
  *   is drawn on changing between the image and the tile.
  *
- * Drawing is pointer-only. The polygon is open on the host, which takes focus on the first point,
- * so Backspace and Escape reach it.
+ * In the same modes, the user can also hold the button down and draw an outline:
+ * - A press that moves more than 5 px from where it went down is a stroke, and its release closes
+ *   it. A press that moves less is a click.
+ * - A stroke starts only while no polygon is open. With one open, a press places its next point.
+ * - `regionsChange` emits the outline simplified, as it does a polygon. A stroke that encloses
+ *   less than 100 square pixels on screen, such as a line, is dropped.
+ * - The click the browser sends after the release adds no point.
+ * - The stroke follows the pointer outside the box, clamped to its edge.
+ * - Escape cancels the stroke, as it cancels a polygon, and so do the same changes from outside.
+ *   A right-click or Backspace leaves it alone.
+ *
+ * Drawing is pointer-only, and in a drawing mode a touch on the image draws instead of panning the
+ * page. A polygon or a stroke is open on the host, which takes focus on the first point or as the
+ * stroke starts, so Backspace and Escape reach it.
  *
  * In every mode, `off` included, the regions themselves take the pointer:
  * - Hovering one sets `highlighted` to its index in `regions`, and leaving it sets null. Where
@@ -141,6 +179,9 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
     '[attr.aria-label]': 'drawing() ? "Region drawing surface" : null',
     // On the host, not the surface: drawing is pointer-only, and the lint rules for clicks on a
     // template element ask for a keyboard path that the app's region list provides instead.
+    '(pointerdown)': 'startPress($event)',
+    '(pointerup)': 'endPress($event)',
+    '(pointercancel)': 'cancelPress($event)',
     '(click)': 'onClick($event)',
     '(dblclick)': 'onDoubleClick($event)',
     '(keydown.escape)': 'cancelOnEscape($event)',
@@ -171,15 +212,17 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
             (contextmenu)="openMenu($event, region.index)"
           />
         }
-        @if (draft(); as open) {
+        @if (draft(); as draft) {
           <polyline
-            [attr.points]="open.line"
-            [attr.stroke]="open.stroke"
+            [attr.points]="draft.line"
+            [attr.stroke]="draft.stroke"
             fill="none"
             stroke-width="2"
             stroke-dasharray="4 4"
           />
-          <circle [attr.cx]="open.startX" [attr.cy]="open.startY" r="4" [attr.fill]="open.stroke" />
+          @if (draft.start; as start) {
+            <circle [attr.cx]="start.x" [attr.cy]="start.y" r="4" [attr.fill]="draft.stroke" />
+          }
         }
       </svg>
       @if (menuLabel(); as label) {
@@ -206,9 +249,9 @@ function polylinePoints(points: readonly RoiPoint[], box: NeatVideoBox): string 
   styleUrl: './roi-editor.css',
 })
 export class NeatRoiEditor {
-  // The open polygon lives in component signals: it changes per click, and the polyline follows
-  // the pointer only while a polygon is open, so a pointer that moves over an idle editor costs no
-  // change detection beyond entering and leaving a region.
+  // The open polygon and the stroke live in component signals: the polygon changes per click, and
+  // the polyline follows the pointer only while a polygon or a stroke is open, so a pointer that
+  // moves over an idle editor costs no change detection beyond entering and leaving a region.
 
   /** The regions to draw. One being drawn is not part of it until `regionsChange` brings it. */
   readonly regions = input.required<readonly NeatRoiPolygon[]>();
@@ -245,18 +288,29 @@ export class NeatRoiEditor {
     return size === null ? null : { x: 0, y: 0, width: size.width, height: size.height };
   });
 
+  private readonly drawContext = computed<DrawContext>(() => ({
+    mode: this.mode(),
+    regions: this.regions(),
+    boxSource: this.boxSource(),
+  }));
+
   /**
    * The open polygon's points, normalized to the box. A box that only changes size leaves it
    * alone (that is why it is normalized); anything that changes what a click would mean, or what
    * the polygon is drawn among, starts over.
    */
-  private readonly open = linkedSignal<
-    { mode: NeatRoiDrawMode; regions: readonly NeatRoiPolygon[]; boxSource: BoxSource },
-    readonly RoiPoint[]
-  >({
-    source: () => ({ mode: this.mode(), regions: this.regions(), boxSource: this.boxSource() }),
+  private readonly open = linkedSignal<DrawContext, readonly RoiPoint[]>({
+    source: this.drawContext,
     computation: () => [],
   });
+  /** The press in progress, which starts over as the open polygon does. */
+  private readonly press = linkedSignal<DrawContext, Press | null>({
+    source: this.drawContext,
+    computation: () => null,
+  });
+  private readonly stroke = computed(() => this.press()?.stroke ?? null);
+  /** Set from a press becoming a stroke to the next press, so the click after it adds no point. */
+  private swallowClick = false;
   /** The last place the pointer was, normalized; the open polyline runs to it. */
   private readonly pointer = signal<RoiPoint | null>(null);
 
@@ -274,7 +328,7 @@ export class NeatRoiEditor {
   /** What had focus when the bubble opened, given focus back when Escape or Delete closes it. */
   private focusBeforeMenu: HTMLElement | null = null;
 
-  protected readonly drawing = computed(() => this.open().length > 0);
+  protected readonly drawing = computed(() => this.open().length > 0 || this.stroke() !== null);
 
   protected readonly placed = computed(() => {
     const box = this.box();
@@ -299,17 +353,21 @@ export class NeatRoiEditor {
     );
   });
 
+  /** The dashed line of a stroke, or of the open polygon through the pointer, with a start dot. */
   protected readonly draft = computed(() => {
     const box = this.box();
     const mode = this.mode();
+    if (box === null || mode === 'off') return null;
+    const color = OVERLAY_ROI_COLORS[mode].stroke;
+    const stroke = this.stroke();
+    if (stroke !== null) return { line: polylinePoints(stroke, box), stroke: color, start: null };
     const points = this.open();
-    if (box === null || mode === 'off' || points.length === 0) return null;
+    if (points.length === 0) return null;
     const through = this.pointer() ?? points[points.length - 1];
     return {
       line: polylinePoints([...points, through], box),
-      stroke: OVERLAY_ROI_COLORS[mode].stroke,
-      startX: points[0].x * box.width,
-      startY: points[0].y * box.height,
+      stroke: color,
+      start: { x: points[0].x * box.width, y: points[0].y * box.height },
     };
   });
 
@@ -329,8 +387,12 @@ export class NeatRoiEditor {
     const destroyRef = inject(DestroyRef);
 
     // Not a template listener: those schedule change detection on every event, and a pointer
-    // passing over an idle editor must not.
-    const stopListening = this.renderer.listen(host, 'pointermove', (event: MouseEvent) => {
+    // passing over an idle editor, or a press not yet a stroke, must not.
+    const stopListening = this.renderer.listen(host, 'pointermove', (event: PointerEvent) => {
+      if (this.press() !== null) {
+        this.follow(event);
+        return;
+      }
       if (this.open().length === 0) return;
       const located = this.locate(event);
       if (located !== null) this.pointer.set(located.point);
@@ -369,7 +431,47 @@ export class NeatRoiEditor {
     });
   }
 
+  /** A press that may become a stroke: in a drawing mode, primary button, no polygon open. */
+  protected startPress(event: PointerEvent): void {
+    this.swallowClick = false;
+    if (this.mode() === 'off' || event.button !== 0 || !event.isPrimary) return;
+    // With a polygon open, a press is the click that places its next point.
+    if (this.open().length > 0 || this.inMenu(event.target)) return;
+    const located = this.locate(event);
+    if (located === null) return;
+    // Captured, so the stroke goes on and closes wherever the pointer goes.
+    this.host.nativeElement.setPointerCapture?.(event.pointerId);
+    this.press.set({
+      pointerId: event.pointerId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      start: located.point,
+      stroke: null,
+    });
+  }
+
+  /** Closes a stroke, simplified, unless it is too small to be a region. */
+  protected endPress(event: PointerEvent): void {
+    const press = this.press();
+    if (press === null || event.pointerId !== press.pointerId) return;
+    this.press.set(null);
+    const mode = this.mode();
+    const box = this.box();
+    // A press that stayed a click places its point on the click that follows.
+    if (press.stroke === null || mode === 'off' || box === null) return;
+    const points = simplifyStroke(press.stroke, box, STROKE_TOLERANCE_PX);
+    if (points.length >= MIN_POLYGON_POINTS && enclosedAreaPx(points, box) >= MIN_STROKE_AREA_PX) {
+      this.close(mode, points);
+    }
+  }
+
+  protected cancelPress(event: PointerEvent): void {
+    if (this.press()?.pointerId === event.pointerId) this.press.set(null);
+  }
+
   protected onClick(event: MouseEvent): void {
+    // The click a browser sends after a stroke's release.
+    if (this.swallowClick) return;
     const mode = this.mode();
     // The second click of a double-click: the first already placed its point or closed the
     // polygon, and `dblclick` follows to close. Counting it would stack a point on the first, or
@@ -391,12 +493,7 @@ export class NeatRoiEditor {
     }
     this.pointer.set(point);
     this.open.set([...points, point]);
-    if (points.length === 0) {
-      // After the render that makes the host focusable.
-      afterNextRender(() => this.host.nativeElement.focus({ preventScroll: true }), {
-        injector: this.injector,
-      });
-    }
+    if (points.length === 0) this.focusOnceDrawn();
   }
 
   protected onDoubleClick(event: MouseEvent): void {
@@ -408,10 +505,11 @@ export class NeatRoiEditor {
   }
 
   protected cancelOnEscape(event: Event): void {
-    // An Escape with nothing open belongs to whoever is around the editor (a dialog, a selection).
-    if (this.open().length === 0) return;
+    // An Escape with nothing drawn belongs to whoever is around the editor (a dialog, a selection).
+    if (!this.drawing()) return;
     event.stopPropagation();
     this.open.set([]);
+    this.press.set(null);
   }
 
   protected undoOnBackspace(event: Event): void {
@@ -423,18 +521,20 @@ export class NeatRoiEditor {
   }
 
   protected undoOnRightClick(event: MouseEvent): void {
-    // Without an open polygon the right-click is a region's (its own handler opens the bubble) or
-    // the browser's.
-    if (this.open().length === 0) return;
+    // Without an open polygon or a stroke the right-click is a region's (its own handler opens the
+    // bubble) or the browser's.
+    if (!this.drawing()) return;
     event.preventDefault();
-    this.undoPoint();
+    // A stroke has no points to take back one by one.
+    if (this.open().length > 0) this.undoPoint();
   }
 
   /** Opens the Delete bubble for the region at `index` at the pointer, instead of the browser's. */
   protected openMenu(event: MouseEvent, index: number): void {
     event.preventDefault();
-    // An open polygon takes the right-click as an undo, from the host it bubbles to.
-    if (this.open().length > 0) return;
+    // An open polygon takes the right-click as an undo, from the host it bubbles to; a stroke
+    // ignores it.
+    if (this.drawing()) return;
     // The index is from the last render: a right-click that arrives after `regions` shrank and
     // before the next render names a region that is gone.
     if (index >= this.regions().length) return;
@@ -492,6 +592,33 @@ export class NeatRoiEditor {
   private inMenu(target: EventTarget | null): boolean {
     const element = this.menuElement()?.nativeElement;
     return element !== undefined && target instanceof Node && element.contains(target);
+  }
+
+  /**
+   * Feeds a move to the press: farther than `STROKE_START_PX` from where it went down, it becomes a
+   * stroke, whose outline then follows the pointer.
+   */
+  private follow(event: PointerEvent): void {
+    const press = this.press();
+    if (press === null || event.pointerId !== press.pointerId) return;
+    const located = this.locate(event);
+    if (located === null) return;
+    if (press.stroke !== null) {
+      this.press.set({ ...press, stroke: [...press.stroke, located.point] });
+      return;
+    }
+    const moved = Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY);
+    if (moved <= STROKE_START_PX) return;
+    this.swallowClick = true;
+    this.press.set({ ...press, stroke: [press.start, located.point] });
+    this.focusOnceDrawn();
+  }
+
+  /** Focuses the host after the render that makes it focusable, so Backspace and Escape arrive. */
+  private focusOnceDrawn(): void {
+    afterNextRender(() => this.host.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 
   /** Drops the open polygon's last point; the polygon is gone with its only one. */

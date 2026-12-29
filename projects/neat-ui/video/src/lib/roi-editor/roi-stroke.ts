@@ -1,7 +1,8 @@
 import type { NeatRoiPolygon } from '../overlays/overlay-settings';
 import type { NeatVideoBox } from '../tile/video-tile';
 
-type RoiPoint = NeatRoiPolygon['points'][number];
+/** A point of a region, normalized to the box it was drawn on. */
+export type RoiPoint = NeatRoiPolygon['points'][number];
 
 interface ScreenPoint {
   readonly x: number;
@@ -24,7 +25,7 @@ function distanceToSegment(p: ScreenPoint, a: ScreenPoint, b: ScreenPoint): numb
 
 /**
  * Thins a freehand stroke with the Ramer-Douglas-Peucker algorithm: the result keeps both ends and
- * every point that lies more than `tolerancePx` screen pixels from the line its neighbours leave.
+ * every point that lies more than `tolerancePx` screen pixels from the segment its neighbors leave.
  * The points are normalized to `box`; the tolerance is measured on screen, so a wide image is not skewed.
  */
 export function simplifyStroke(

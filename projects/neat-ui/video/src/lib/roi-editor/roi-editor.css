@@ -29,6 +29,8 @@
 .surface[data-mode='exclusion'] {
   pointer-events: auto;
   cursor: crosshair;
+  /* A touch draws a stroke instead of panning the page. */
+  touch-action: none;
 }
 
 /* Hover and right-click reach the regions in every mode, `off` included. */

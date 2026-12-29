@@ -6,6 +6,7 @@ import type { NeatVideoBox } from '../tile/video-tile';
 import { NeatVideoTile } from '../tile/video-tile';
 import type { NeatRoiDrawMode } from './roi-editor';
 import { NeatRoiEditor } from './roi-editor';
+import type { RoiPoint } from './roi-stroke';
 
 /** A 200×100 image with a 50 px and 30 px margin inside its tile. */
 const BOX: NeatVideoBox = { x: 50, y: 30, width: 200, height: 100 };
@@ -1196,6 +1197,395 @@ describe('NeatRoiEditor', () => {
 
       expect(draft()?.getAttribute('points')).toBe('100,50 100,50');
       expect(deleteButton()).toBeNull();
+    });
+  });
+
+  describe('strokes', () => {
+    type At = readonly [number, number];
+
+    /** Dispatches a mouse pointer event at tile coordinates, on the surface or `target`. */
+    async function pointer(
+      type: string,
+      x: number,
+      y: number,
+      button = 0,
+      target: Element = surface(),
+    ): Promise<PointerEvent> {
+      const event = new PointerEvent(type, {
+        clientX: x,
+        clientY: y,
+        button,
+        pointerId: 1,
+        isPrimary: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      await fixture.whenStable();
+      return event;
+    }
+
+    /** A press at the first point that moves through the rest; it stays down. */
+    async function pressAndMove(points: readonly At[]): Promise<void> {
+      const [[x, y], ...moves] = points;
+      await pointer('pointerdown', x, y);
+      for (const [moveX, moveY] of moves) await pointer('pointermove', moveX, moveY);
+    }
+
+    /** Releases the press at `[x, y]` and sends the click a browser sends after it. */
+    async function release([x, y]: At): Promise<void> {
+      await pointer('pointerup', x, y);
+      await click(x, y);
+    }
+
+    /** What a browser sends for a press that moves through `points` and is released at the last. */
+    async function stroke(points: readonly At[]): Promise<void> {
+      await pressAndMove(points);
+      await release(points[points.length - 1]);
+    }
+
+    /** A click as a browser sends it, with the press before it. */
+    async function realClick(x: number, y: number): Promise<void> {
+      await stroke([[x, y]]);
+    }
+
+    /** `count` evenly spaced points from `from` to `to`, `to` included and `from` not. */
+    function steps(from: At, to: At, count: number): At[] {
+      return Array.from({ length: count }, (_, i): At => {
+        const t = (i + 1) / count;
+        return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+      });
+    }
+
+    /** The box's corners at 20% and 80%, in tile coordinates. */
+    const CORNERS: readonly At[] = [
+      [90, 50],
+      [210, 50],
+      [210, 110],
+      [90, 110],
+    ];
+    /** Round the corners and back to the first, in 20 moves. */
+    const RECTANGLE: readonly At[] = [
+      CORNERS[0],
+      ...CORNERS.flatMap((corner, i) => steps(corner, CORNERS[(i + 1) % 4], 5)),
+    ];
+    const RECTANGLE_REGION: readonly RoiPoint[] = [
+      { x: 0.2, y: 0.2 },
+      { x: 0.8, y: 0.2 },
+      { x: 0.8, y: 0.8 },
+      { x: 0.2, y: 0.8 },
+      { x: 0.2, y: 0.2 },
+    ];
+
+    /** The last region emitted, the one a stroke appended. */
+    const drawn = (): NeatRoiPolygon | undefined => host().emitted.at(-1)?.at(-1);
+
+    it('a press that moves round an outline and is released emits it, simplified, as a region of the mode', async () => {
+      await create();
+      host().regions.set([EXISTING]);
+      await fixture.whenStable();
+
+      await stroke(RECTANGLE);
+
+      expect(host().emitted).toHaveLength(1);
+      const [regions] = host().emitted;
+      expect(regions[0]).toBe(EXISTING);
+      expect(regions).toHaveLength(2);
+      const region = regions[1];
+      expect(region.type).toBe('inclusion');
+      expect(region.points.length).toBeGreaterThanOrEqual(4);
+      expect(region.points.length).toBeLessThan(20);
+      for (const point of region.points) {
+        expect(point.x).toBeGreaterThanOrEqual(0);
+        expect(point.x).toBeLessThanOrEqual(1);
+        expect(point.y).toBeGreaterThanOrEqual(0);
+        expect(point.y).toBeLessThanOrEqual(1);
+      }
+      expect(draft(), 'nothing is left open').toBeNull();
+    });
+
+    it('emits an exclusion region in exclusion mode', async () => {
+      await create();
+      host().mode.set('exclusion');
+      await fixture.whenStable();
+
+      await stroke(RECTANGLE);
+
+      expect(drawn()?.type).toBe('exclusion');
+    });
+
+    it('a press that moves 5 px stays a click and places a point', async () => {
+      await create();
+
+      // 4 px right and 3 px down: 5 px, to the box's 25%/25%.
+      await stroke([
+        [96, 52],
+        [100, 55],
+      ]);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()?.getAttribute('points')).toBe('50,25 50,25');
+    });
+
+    it('a press that moves 6 px and back is a stroke too small to keep, and places no point', async () => {
+      await create();
+
+      await stroke([
+        [100, 55],
+        [106, 55],
+        [100, 55],
+      ]);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()).toBeNull();
+      expect(editor().hasAttribute('tabindex'), 'no polygon is open').toBe(false);
+    });
+
+    it('a loop that ends where it began, and an outline that crosses itself, each emit one region', async () => {
+      await create();
+
+      await stroke(RECTANGLE);
+
+      expect(drawn()?.points).toEqual(RECTANGLE_REGION);
+
+      // A figure-eight: round a large lobe right of (150, 80), then a small one left of it.
+      const around = (cx: number, r: number, from: number, turn: number, count: number): At[] =>
+        Array.from({ length: count }, (_, i): At => {
+          const angle = from + (turn * (i + 1)) / count;
+          return [cx + r * Math.cos(angle), 80 + r * Math.sin(angle)];
+        });
+      await stroke([
+        [150, 80],
+        ...around(190, 40, Math.PI, 2 * Math.PI, 16),
+        ...around(130, 20, 0, -2 * Math.PI, 12),
+      ]);
+
+      expect(host().emitted).toHaveLength(2);
+      expect(drawn()?.points.length).toBeGreaterThanOrEqual(3);
+    });
+
+    it('a stroke that leaves the box and is released outside it closes, its points clamped to 0..1', async () => {
+      await create();
+      const capture = vi.fn();
+      editor().setPointerCapture = capture;
+
+      await pressAndMove([
+        [100, 55],
+        [300, 55],
+        [300, 200],
+        [100, 200],
+      ]);
+      // The captured pointer's release goes to the host, wherever it is.
+      await pointer('pointerup', 100, 200, 0, editor());
+      await click(100, 200);
+
+      expect(capture).toHaveBeenCalledWith(1);
+      expect(host().emitted).toHaveLength(1);
+      expect(drawn()?.points).toEqual([
+        { x: 0.25, y: 0.25 },
+        { x: 1, y: 0.25 },
+        { x: 1, y: 1 },
+        { x: 0.25, y: 1 },
+      ]);
+    });
+
+    it('swallows the click and double-click after a stroke once: a second stroke and a later click work', async () => {
+      await create();
+
+      await stroke(RECTANGLE);
+      await mouse('dblclick', ...RECTANGLE[RECTANGLE.length - 1]);
+
+      expect(host().emitted).toHaveLength(1);
+      expect(draft(), 'the click after the stroke placed no point').toBeNull();
+
+      await stroke(RECTANGLE);
+
+      expect(host().emitted).toHaveLength(2);
+      expect(drawn()?.points).toEqual(RECTANGLE_REGION);
+
+      await realClick(100, 55);
+
+      expect(draft()?.getAttribute('points')).toBe('50,25 50,25');
+    });
+
+    it('drops a stroke that encloses less than 100 px², such as a line 3 px wide', async () => {
+      await create();
+
+      // 30 by 3 px: 90 px².
+      await stroke([
+        [100, 55],
+        [115, 55],
+        [130, 55],
+        [130, 58],
+        [115, 58],
+        [100, 58],
+      ]);
+      // A straight line simplifies to its two ends.
+      await stroke([
+        [100, 55],
+        [125, 55],
+        [150, 55],
+      ]);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()).toBeNull();
+    });
+
+    it('starts no stroke while a clicked polygon is open: the drag ends in one point', async () => {
+      await create();
+      await drawOpenTriangle();
+
+      await stroke([[100, 55], ...steps([100, 55], [150, 55], 5)]);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()?.getAttribute('points')).toBe('20,10 180,10 180,90 100,25 100,25');
+    });
+
+    it('draws the stroke as the dashed draft line without the start dot, and takes focus', async () => {
+      await create();
+
+      await pressAndMove([
+        [90, 50],
+        [100, 50],
+        [150, 50],
+        [200, 55],
+      ]);
+
+      expect(draft()?.getAttribute('points')).toBe('40,20 50,20 100,20 150,25');
+      expect(draft()?.getAttribute('stroke-dasharray')).toBe('4 4');
+      expect(draft()?.getAttribute('stroke')).toBe(OVERLAY_ROI_COLORS.inclusion.stroke);
+      expect(editor().querySelector('circle')).toBeNull();
+      expect(editor().getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement, 'so Escape reaches it').toBe(editor());
+    });
+
+    it('Escape cancels a stroke and stops propagation; the release and its click add nothing', async () => {
+      await create();
+      const outside = vi.fn();
+      fixture.nativeElement.addEventListener('keydown', outside);
+      await pressAndMove(RECTANGLE.slice(0, 10));
+
+      expect(draft()).not.toBeNull();
+
+      await press('Escape');
+
+      expect(outside).not.toHaveBeenCalled();
+      expect(draft()).toBeNull();
+
+      await pointer('pointermove', ...RECTANGLE[10]);
+      await release(RECTANGLE[10]);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()).toBeNull();
+    });
+
+    it('pointercancel cancels a stroke', async () => {
+      await create();
+      await pressAndMove(RECTANGLE.slice(0, 15));
+
+      expect(draft()).not.toBeNull();
+
+      await pointer('pointercancel', ...RECTANGLE[14]);
+
+      expect(draft()).toBeNull();
+
+      await pointer('pointermove', ...RECTANGLE[20]);
+      await pointer('pointerup', ...RECTANGLE[20]);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()).toBeNull();
+    });
+
+    it('a right-click or Backspace during a stroke leaves it alone and opens no bubble', async () => {
+      await create();
+      host().regions.set([INCLUSION]);
+      await fixture.whenStable();
+      await pressAndMove(RECTANGLE.slice(0, 10));
+
+      for (const target of [polygons()[0], surface()]) {
+        const menu = new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true });
+        target.dispatchEvent(menu);
+        await fixture.whenStable();
+        expect(menu.defaultPrevented, 'no browser menu mid-stroke').toBe(true);
+      }
+      await press('Backspace');
+
+      expect(editor().querySelector('button'), 'no Delete bubble').toBeNull();
+
+      for (const at of RECTANGLE.slice(10)) await pointer('pointermove', ...at);
+      await release(RECTANGLE[20]);
+
+      expect(drawn()?.points).toEqual(RECTANGLE_REGION);
+    });
+
+    it('in mode off a drag draws nothing', async () => {
+      await create();
+      host().mode.set('off');
+      await fixture.whenStable();
+
+      await stroke(RECTANGLE);
+
+      expect(host().emitted).toEqual([]);
+      expect(draft()).toBeNull();
+    });
+
+    it('stops the page from panning under a touch only while a mode is on', async () => {
+      await create();
+
+      expect(getComputedStyle(surface()).touchAction).toBe('none');
+
+      host().mode.set('off');
+      await fixture.whenStable();
+
+      expect(getComputedStyle(surface()).touchAction).not.toBe('none');
+    });
+
+    describe('is canceled by', () => {
+      const changes: [string, () => void][] = [
+        ['a new mode', () => host().mode.set('exclusion')],
+        ['new regions', () => host().regions.set([EXISTING])],
+        ['the box changing from the image to the tile', () => host().box.set(null)],
+      ];
+
+      for (const [name, change] of changes) {
+        it(name, async () => {
+          await create();
+          await pressAndMove(RECTANGLE.slice(0, 10));
+
+          change();
+          await fixture.whenStable();
+
+          expect(draft()).toBeNull();
+
+          for (const at of RECTANGLE.slice(10)) await pointer('pointermove', ...at);
+          await release(RECTANGLE[20]);
+
+          expect(host().emitted).toEqual([]);
+          expect(draft(), 'neither a new stroke nor a point from the click').toBeNull();
+        });
+      }
+    });
+
+    it('costs no change detection for the moves of a press that is still a click', async () => {
+      await create();
+      await pointer('pointerdown', 100, 55);
+      let ticks = 0;
+      TestBed.runInInjectionContext(() => afterEveryRender(() => ticks++));
+      await fixture.whenStable();
+      const before = ticks;
+
+      surface().dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: 103,
+          clientY: 55,
+          pointerId: 1,
+          isPrimary: true,
+          bubbles: true,
+        }),
+      );
+      await fixture.whenStable();
+
+      expect(ticks - before).toBe(0);
     });
   });
 

@@ -4,7 +4,7 @@
 
 _Components › Video_ · [All topics](../README.md)
 
-Draws regions of interest on a video tile's image, and lets the user add regions by clicking.
+Draws regions of interest on a video tile's image, and lets the user add regions by clicking or drawing.
 
 <picture>
 <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../images/roi-editor/drawing-regions.dark.webp">
@@ -23,7 +23,7 @@ import { NeatRoiEditor, NeatRoiSwatch, neatRoiNames } from '@sima-palette/ui/vid
 
 An editor on a tile that plays a test pattern, with the page keeping the regions.
 
-Try drawing polygons in either mode. Then hover one to highlight it, and the readout names it, or right-click it to delete it. While drawing, a right-click or Backspace takes back the last point.
+Try drawing regions in either mode: click points, or hold and draw an outline. Then hover one to highlight it, and the readout names it, or right-click it to delete it. While drawing, a right-click or Backspace takes back the last point.
 
 The tile gets the same regions to filter with, so a box shows only where the regions let it. Pause the source and the tile stops, and the editor keeps working on the tile's whole box.
 
@@ -332,7 +332,16 @@ With a `mode` of `inclusion` or `exclusion`, each click adds a point:
 - A right-click or Backspace removes the open polygon's last point, and the polygon with its only point.
 - Escape cancels the whole polygon. So does a new `mode` or `regions` from outside, or the box it is drawn on changing between the image and the tile.
 
-Drawing is pointer-only. The polygon is open on the host, which takes focus on the first point, so Backspace and Escape reach it.
+In the same modes, the user can also hold the button down and draw an outline:
+
+- A press that moves more than 5 px from where it went down is a stroke, and its release closes it. A press that moves less is a click.
+- A stroke starts only while no polygon is open. With one open, a press places its next point.
+- `regionsChange` emits the outline simplified, as it does a polygon. A stroke that encloses less than 100 square pixels on screen, such as a line, is dropped.
+- The click the browser sends after the release adds no point.
+- The stroke follows the pointer outside the box, clamped to its edge.
+- Escape cancels the stroke, as it cancels a polygon, and so do the same changes from outside. A right-click or Backspace leaves it alone.
+
+Drawing is pointer-only, and in a drawing mode a touch on the image draws instead of panning the page. A polygon or a stroke is open on the host, which takes focus on the first point or as the stroke starts, so Backspace and Escape reach it.
 
 In every mode, `off` included, the regions themselves take the pointer:
 

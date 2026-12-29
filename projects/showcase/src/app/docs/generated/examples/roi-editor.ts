@@ -25,7 +25,7 @@ export const EXAMPLES: readonly DocsExample[] = [
         "spans": [
           {
             "kind": "text",
-            "text": "Try drawing polygons in either mode. Then hover one to highlight it, and the readout names it, or right-click it to delete it. While drawing, a right-click or Backspace takes back the last point."
+            "text": "Try drawing regions in either mode: click points, or hold and draw an outline. Then hover one to highlight it, and the readout names it, or right-click it to delete it. While drawing, a right-click or Backspace takes back the last point."
           }
         ]
       },

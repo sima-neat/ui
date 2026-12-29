@@ -999,7 +999,7 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "Draws regions of interest on a video tile's image, and lets the user add regions by clicking."
+              "text": "Draws regions of interest on a video tile's image, and lets the user add regions by clicking or drawing."
             }
           ]
         },
@@ -1179,7 +1179,61 @@ export const API: DocsEntry = {
           "spans": [
             {
               "kind": "text",
-              "text": "Drawing is pointer-only. The polygon is open on the host, which takes focus on the first point, so Backspace and Escape reach it."
+              "text": "In the same modes, the user can also hold the button down and draw an outline:"
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "A press that moves more than 5 px from where it went down is a stroke, and its release closes it. A press that moves less is a click."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "A stroke starts only while no polygon is open. With one open, a press places its next point."
+              }
+            ],
+            [
+              {
+                "kind": "code",
+                "text": "regionsChange"
+              },
+              {
+                "kind": "text",
+                "text": " emits the outline simplified, as it does a polygon. A stroke that encloses less than 100 square pixels on screen, such as a line, is dropped."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The click the browser sends after the release adds no point."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The stroke follows the pointer outside the box, clamped to its edge."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Escape cancels the stroke, as it cancels a polygon, and so do the same changes from outside. A right-click or Backspace leaves it alone."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "spans": [
+            {
+              "kind": "text",
+              "text": "Drawing is pointer-only, and in a drawing mode a touch on the image draws instead of panning the page. A polygon or a stroke is open on the host, which takes focus on the first point or as the stroke starts, so Backspace and Escape reach it."
             }
           ]
         },

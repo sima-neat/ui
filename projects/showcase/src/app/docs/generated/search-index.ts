@@ -7425,7 +7425,7 @@ const CHUNK_3: readonly DocsSearchEntry[] = [
     "kind": "part",
     "name": "NeatRoiEditor",
     "partKind": "component",
-    "text": "Draws regions of interest on a video tile's image, and lets the user add regions by clicking."
+    "text": "Draws regions of interest on a video tile's image, and lets the user add regions by clicking or drawing."
   },
   {
     "kind": "member",
